@@ -1,0 +1,20 @@
+import type { FaqItem } from "@/data/types";
+import { Icon } from "./Icon";
+
+/** Native <details> accordion: keyboard and screen-reader friendly with no JS. */
+export function Faq({ items, tone = "paper" }: { items: FaqItem[]; tone?: "paper" | "night" }) {
+  const line = tone === "paper" ? "border-paper-line" : "border-night-line";
+  return (
+    <div className={`border-t ${line}`}>
+      {items.map((f) => (
+        <details key={f.q} className={`acc group border-b ${line}`}>
+          <summary className="flex min-h-14 items-center justify-between gap-6 py-4 text-left font-semibold">
+            <span>{f.q}</span>
+            <Icon name="plus" size={18} className={`acc-icon flex-none ${tone === "paper" ? "text-brass" : "text-champagne"}`} />
+          </summary>
+          <p className={`measure pb-5 ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}

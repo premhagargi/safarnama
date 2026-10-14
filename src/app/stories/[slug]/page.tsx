@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Scene } from "@/components/art/Scene";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { TripCard } from "@/components/trip/TripCard";
+import { Meridian, Placeholder } from "@/components/ui/primitives";
+import { getDestination } from "@/data/destinations";
+import { STORIES } from "@/data/stories";
+import { getTrip } from "@/data/queries";
+import { articleLd, pageMetadata } from "@/lib/seo";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return STORIES.map((s) => ({ slug: s.slug }));
+}
+const find = (s: string) => STORIES.find((x) => x.slug === s);
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const s = find((await params).slug);
+  if (!s) return {};
+  return pageMetadata({ title: s.title, description: s.dek, path: `/stories/${s.slug}/`, image: `/og/story-${s.slug}.png`, type: "article" });
+}
+
+export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  const s = find((await params).slug);
+  if (!s) notFound();
+  const dest = getDestination(s.destination);
+  const trip = s.relatedTrip ? getTrip(s.relatedTrip) : null;
+  const date = new Date(`${s.published}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+  return (
+    <article>
+      <header className="surface-night relative isolate overflow-hidden">
+        <Scene destination={dest} idSuffix="story" shift={0} scale={1} decorative className="absolute inset-0 -z-10" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_10_8/0.35),rgb(11_10_8/0.2)_30%,#0b0a08_85%)]" />
+        <div className="wrap grid min-h-[70svh] content-end gap-6 pb-14 pt-24 lg:pb-20">
+          <Breadcrumbs
+            items={[
+              { name: "Stories", href: "/stories/" },
+              { name: s.title, href: `/stories/${s.slug}/` },
+            ]}
+          />
+          <Meridian lead end className="max-w-sm">
+            {dest.city} · {s.readMinutes} min read
+          </Meridian>
+          <h1 className="t-display-l max-w-4xl">{s.title}</h1>
+          <p className="t-body-l measure text-ivory/85">{s.dek}</p>
+          <p className="t-meta flex flex-wrap items-center gap-3 text-ivory-muted">
+            <span>{s.author}</span>
+            <span aria-hidden>·</span>
+            <time dateTime={s.published}>{date}</time>
+            <Placeholder show={s.provisional} label="Sample story" />
+          </p>
+        </div>
+      </header>
+      <div className="surface-paper section">
+        <div className="wrap grid gap-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-20">
+          <div className="prose-onex mx-auto w-full max-w-[680px]">
+            {s.body.map((b, i) =>
+              b.type === "h2" ? (
+                <h2 key={i}>{b.text}</h2>
+              ) : b.type === "quote" ? (
+                <blockquote key={i}>{b.text}</blockquote>
+              ) : (
+                <p key={i}>{b.text}</p>
+              )
+            )}
+          </div>
+          {trip ? (
+            <aside aria-label="The trip in this story" className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
+              <p className="t-meta text-brass">The trip in this story</p>
+              <TripCard trip={trip} />
+            </aside>
+          ) : null}
+        </div>
+      </div>
+      <JsonLd data={articleLd(s)} />
+    </article>
+  );
+}

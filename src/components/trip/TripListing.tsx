@@ -1,0 +1,121 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useOrigin } from "@/components/origin/OriginContext";
+import { TripCard } from "./TripCard";
+import { ORIGINS, originName } from "@/data/origins";
+import { departsFrom, departureMonths, nextDeparture } from "@/data/queries";
+import type { OriginCity, Trip } from "@/data/types";
+import { monthShort } from "@/lib/format";
+
+type Length = "all" | "short" | "long";
+
+/**
+ * Filterable grid: origin, month, length. Pure client-side over static data.
+ * The server-rendered HTML lists every trip (default: all origins), so the
+ * page is complete for crawlers and no-JS visitors.
+ */
+export function TripListing({ trips, showLength = true }: { trips: Trip[]; showLength?: boolean }) {
+  const { origin, setOrigin, ready } = useOrigin();
+  const [useOriginFilter, setUseOriginFilter] = useState(true);
+  const [month, setMonth] = useState<string>("all");
+  const [length, setLength] = useState<Length>("all");
+
+  const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
+  const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
+
+  const list = trips
+    .filter((t) => (activeOrigin ? departsFrom(t, activeOrigin) : true))
+    .filter((t) => (month === "all" ? true : departureMonths(t).includes(month)))
+    .filter((t) => (length === "all" ? true : length === "short" ? t.days <= 4 : t.days > 4))
+    .sort((a, b) => (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(nextDeparture(b, activeOrigin)?.departure.start ?? "9"));
+
+  const reset = () => {
+    setUseOriginFilter(false);
+    setMonth("all");
+    setLength("all");
+  };
+
+  return (
+    <div className="grid gap-10">
+      <div className="grid gap-5 border-y border-paper-line py-5" role="group" aria-label="Filter trips">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Leaving from</span>
+          <button type="button" className="chip chip--paper" aria-pressed={!useOriginFilter} onClick={() => setUseOriginFilter(false)}>
+            Any city
+          </button>
+          {ORIGINS.map((o) => (
+            <button
+              key={o.slug}
+              type="button"
+              className="chip chip--paper"
+              aria-pressed={useOriginFilter && ready && origin === o.slug}
+              onClick={() => {
+                setOrigin(o.slug);
+                setUseOriginFilter(true);
+              }}
+            >
+              {o.name}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Month</span>
+          <button type="button" className="chip chip--paper" aria-pressed={month === "all"} onClick={() => setMonth("all")}>
+            Any month
+          </button>
+          {months.map((m) => (
+            <button key={m} type="button" className="chip chip--paper tnum" aria-pressed={month === m} onClick={() => setMonth(m)}>
+              {monthShort(m)}
+            </button>
+          ))}
+        </div>
+        {showLength ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Length</span>
+            {(
+              [
+                ["all", "Any length"],
+                ["short", "Up to 4 days"],
+                ["long", "5 days or more"],
+              ] as const
+            ).map(([v, l]) => (
+              <button key={v} type="button" className="chip chip--paper" aria-pressed={length === v} onClick={() => setLength(v)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <p className="text-[0.9375rem] text-ink-muted" aria-live="polite">
+        {list.length} {list.length === 1 ? "trip" : "trips"}
+        {activeOrigin ? ` leaving from ${originName(activeOrigin)}` : ""}
+        {month !== "all" ? ` in ${monthShort(month)}` : ""}
+      </p>
+
+      {list.length ? (
+        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
+          {list.map((t) => (
+            <li key={t.slug}>
+              <TripCard trip={t} origin={activeOrigin} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="grid justify-items-start gap-4 border border-dashed border-paper-line bg-paper-0 p-8">
+          <p className="t-heading-m">Nothing matches, yet.</p>
+          <p className="text-ink-muted">New dates open regularly. Try another month or city, or get first word.</p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="btn btn-ghost-paper" onClick={reset}>
+              Clear filters
+            </button>
+            <a href="/#first-word" className="btn btn-primary-paper">
+              Get first word
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
