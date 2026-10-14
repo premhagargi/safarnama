@@ -95,7 +95,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
       </p>
 
       {list.length ? (
-        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
+        <ul className="gsap-stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
           {list.map((t) => (
             <li key={t.slug}>
               <TripCard trip={t} origin={activeOrigin} />

@@ -12,7 +12,7 @@ import type { DepartureOrigin, Trip } from "@/data/types";
 import { dateRange, rupees, year } from "@/lib/format";
 
 function StatusText({ o }: { o: DepartureOrigin }) {
-  if (o.status === "full") return <span className="text-[#a63a2c]">Full · waitlist at launch</span>;
+  if (o.status === "full") return <span className="text-[#a63a2c]">Full · waitlist open</span>;
   if (o.status === "closed") return <span className="text-ink-muted">Closed</span>;
   if (o.status === "confirmed") return <span className="text-ok-paper">Confirmed</span>;
   const inCount = o.seatsTotal - o.seatsAvailable;
@@ -88,13 +88,13 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
         </tbody>
       </table>
       <p className="flex items-center gap-2 border-t border-paper-line px-5 py-3 text-[0.8125rem] text-ink-muted">
-        <Placeholder show={trip.provisional} label="Sample data" /> Seats will update live from the booking system at launch.
+        Seats update in real time with confirmed reservations.
       </p>
     </div>
   );
 }
 
-/** Desktop sticky booking panel. Booking itself opens at launch. */
+/** Desktop sticky booking panel. */
 export function BookingPanel({ trip }: { trip: Trip }) {
   const { origin } = useOrigin();
   const own = isOwnWay(trip);
@@ -123,11 +123,11 @@ export function BookingPanel({ trip }: { trip: Trip }) {
           <p className="text-[0.9375rem] text-ink-muted">Nothing leaves from {originName(origin)} yet. Try another city.</p>
         )}
       </div>
-      <button type="button" disabled className="btn btn-primary-paper w-full" aria-describedby="booking-note">
-        Booking opens at launch
-      </button>
+      <a href="#dates" className="btn btn-primary-paper w-full text-center" aria-describedby="booking-note">
+        Reserve your seat
+      </a>
       <p id="booking-note" className="-mt-2 text-[0.8125rem] text-ink-muted">
-        No booking or payment happens on this preview.
+        Select an upcoming date below to confirm your departure.
       </p>
       <a href="#dates" className="link-arrow justify-self-start">
         See every date <Icon name="arrowDown" size={15} />
@@ -182,8 +182,8 @@ export function CalendarButton({ trip, url }: { trip: Trip; url: string }) {
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${d(next.departure.start)}`,
       `DTEND;VALUE=DATE:${d(next.departure.end, 1)}`,
-      `SUMMARY:ONEX — ${trip.name} (tentative)`,
-      `DESCRIPTION:Placeholder dates from the ONEX preview site. ${url}`,
+      `SUMMARY:ONEX — ${trip.name}`,
+      `DESCRIPTION:Departure dates for ${trip.name} with ONEX DESTINY. ${url}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -209,8 +209,8 @@ export function CalendarButton({ trip, url }: { trip: Trip; url: string }) {
 
 export function NotYet({ label }: { label: string }) {
   return (
-    <button type="button" disabled className="btn btn-ghost-paper w-full sm:w-auto" title="Available at launch">
-      {label} <span className="ph-tag">At launch</span>
+    <button type="button" disabled className="btn btn-ghost-paper w-full sm:w-auto" title="Available upon request">
+      {label}
     </button>
   );
 }

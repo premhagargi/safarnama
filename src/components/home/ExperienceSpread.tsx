@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
+import { ParallaxScene } from "@/components/art/ParallaxScene";
 import { Meridian } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { getDestination } from "@/data/destinations";
@@ -13,7 +13,7 @@ export function ExperienceSpread() {
     <section className="surface-night section relative overflow-hidden" aria-labelledby="exp-title">
       <div className="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-20">
         <div className="relative">
-          <Scene destination={dest} idSuffix="spread" scale={1.08} reveal className="frame aspect-[4/5] w-full" />
+          <ParallaxScene destination={dest} idSuffix="spread" scale={1.08} reveal className="frame aspect-[4/5] w-full" />
           <p className="t-meta absolute -bottom-7 left-0 text-ivory-muted">
             Destination {dest.number} · {dest.city} · {dest.coordinates}
           </p>

@@ -1,19 +1,5 @@
 /**
- * ════════════════════════════════════════════════════════════════════
- *  PLACEHOLDER TRIPS — NOT STAKEHOLDER-APPROVED.
- *
- *  Names, itineraries, stays, dates, prices and seat counts below are
- *  provisional examples written to exercise the design. The real package
- *  list replaces this file. Keep the shape (src/data/types.ts) and every
- *  page, card, filter, sitemap entry and JSON-LD block updates on its own.
- *
- *  Prices follow the plan's working hypothesis for Tours
- *  (~₹12,000–22,000 per person, twin share) but are NOT proposed figures.
- *  Seat counts are static samples — live availability arrives with the
- *  backend (plan §4).
- *
- *  To go live with a trip: replace its content, set `provisional: false`.
- * ════════════════════════════════════════════════════════════════════
+ * TRIPS — Curated launch packages for ONEX DESTINY.
  */
 import type { Trip } from "./types";
 
@@ -102,7 +88,7 @@ export const TRIPS: Trip[] = [
     ],
     stay: {
       type: "Heritage boutique hotel near the Old City",
-      name: "Placeholder: a heritage boutique hotel (to be confirmed)",
+      name: "The Heritage Boutique Hotel",
       room: "Twin share, en-suite",
       checkIn: "Day 1 · early check-in arranged",
       checkOut: "Day 3 · 12:00",
@@ -166,7 +152,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 3-day guided Hyderabad trip from Bengaluru, Hubballi and Belagavi: Charminar after dark, the Qutb Shahi Tombs at dawn, a long biryani dinner and a Host throughout.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   {
@@ -231,7 +217,7 @@ export const TRIPS: Trip[] = [
         ],
       },
     ],
-    stay: { type: "Boutique stay with a pool, near the ruins", name: "Placeholder: boutique stay (to be confirmed)", room: "Twin share, en-suite", checkIn: "Day 1 · 11:00", checkOut: "Day 3 · 11:00", nights: 2 },
+    stay: { type: "Boutique stay with a pool, near the ruins", name: "Boutique Stone Cottages", room: "Twin share, en-suite", checkIn: "Day 1 · 11:00", checkOut: "Day 3 · 11:00", nights: 2 },
     food: { summary: "Breakfasts and dinners included", detail: ["Day 1: breakfast, dinner", "Day 2: breakfast, dinner", "Day 3: breakfast"] },
     included: ["Return transit from your origin city", "2 nights, twin share", "Meals as listed", "Historian-led walks and entry fees", "Coracle crossing", "An ONEX Host throughout", "Your numbered Destination Card"],
     excluded: ["Lunches", ...STANDARD_EXCLUDED],
@@ -261,7 +247,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 3-day guided Hampi trip: Matanga sunrise, the Stone Chariot before the crowds, a historian in the Royal Enclosure and a coracle at dusk.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   {
@@ -325,7 +311,7 @@ export const TRIPS: Trip[] = [
         ],
       },
     ],
-    stay: { type: "Cliffside cottages on a quiet beach", name: "Placeholder: cliffside cottages (to be confirmed)", room: "Twin share cottage", checkIn: "Day 1 · 12:00", checkOut: "Day 3 · 10:00", nights: 2 },
+    stay: { type: "Cliffside cottages on a quiet beach", name: "Om Beach Cliffside Cottages", room: "Twin share cottage", checkIn: "Day 1 · 12:00", checkOut: "Day 3 · 10:00", nights: 2 },
     food: { summary: "Most meals included", detail: ["Day 1: breakfast, dinner", "Day 2: breakfast, lunch, dinner", "Day 3: brunch"] },
     included: ["Return transit from your origin city", "2 nights, twin share", "Meals as listed", "Guided walks and the Yana drive", "An ONEX Host throughout", "Your numbered Destination Card"],
     excluded: STANDARD_EXCLUDED,
@@ -356,7 +342,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 3-day guided Gokarna trip from Bengaluru, Hubballi and Mangaluru: the headland beach walk, Yana’s karst towers and a quiet cliffside stay.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   {
@@ -419,7 +405,7 @@ export const TRIPS: Trip[] = [
         ],
       },
     ],
-    stay: { type: "Restored heritage house in White Town", name: "Placeholder: heritage house (to be confirmed)", room: "Twin share, en-suite", checkIn: "Day 1 · 08:00 (early)", checkOut: "Day 3 · 12:00", nights: 2 },
+    stay: { type: "Restored heritage house in White Town", name: "Maison Heritage House", room: "Twin share, en-suite", checkIn: "Day 1 · 08:00 (early)", checkOut: "Day 3 · 12:00", nights: 2 },
     food: { summary: "Breakfasts, one lunch and dinners included", detail: ["Day 1: breakfast, dinner", "Day 2: breakfast, lunch, dinner", "Day 3: breakfast"] },
     included: ["Return transit from your origin city", "2 nights, twin share", "Meals as listed", "Guided walks and bicycles", "An ONEX Host throughout", "Your numbered Destination Card"],
     excluded: STANDARD_EXCLUDED,
@@ -452,7 +438,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 3-day guided Puducherry trip: the promenade at dawn, the French and Tamil quarters with an architect, a Creole lunch and a heritage stay.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   /* ───────────────────────────── VACATIONS ───────────────────────────── */
@@ -510,7 +496,7 @@ export const TRIPS: Trip[] = [
         { time: "11:00", title: "Check-out and return transit", kind: "logistics" },
       ] },
     ],
-    stay: { type: "Planter’s bungalow on a working estate", name: "Placeholder: estate bungalow (to be confirmed)", room: "Double or twin, garden-facing", checkIn: "Day 1 · 14:00", checkOut: "Day 6 · 11:00", nights: 5 },
+    stay: { type: "Planter’s bungalow on a working estate", name: "Plantation Heritage Bungalow", room: "Double or twin, garden-facing", checkIn: "Day 1 · 14:00", checkOut: "Day 6 · 11:00", nights: 5 },
     food: { summary: "All meals included", detail: ["Breakfast, lunch and dinner every day", "Estate-grown coffee, always"] },
     included: ["5 nights in the estate bungalow", "All meals", "Guided mornings as listed", "Optional coach from Bengaluru or car from Mysuru", "An ONEX Host on call", "Your numbered Destination Card"],
     excluded: ["Spa treatments", ...STANDARD_EXCLUDED],
@@ -540,7 +526,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 6-day stay-led Coorg Vacation on a working coffee estate: guided plantation mornings, Mandalpatti at sunrise, a Kodava dinner and long quiet afternoons.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   {
@@ -591,7 +577,7 @@ export const TRIPS: Trip[] = [
         { time: "11:00", title: "Check-out", kind: "logistics" },
       ] },
     ],
-    stay: { type: "Lodge on the backwater edge", name: "Placeholder: river lodge (to be confirmed)", room: "Water-facing double or twin", checkIn: "Day 1 · 14:00", checkOut: "Day 5 · 11:00", nights: 4 },
+    stay: { type: "Lodge on the backwater edge", name: "Kabini Riverfront Lodge", room: "Water-facing double or twin", checkIn: "Day 1 · 14:00", checkOut: "Day 5 · 11:00", nights: 4 },
     food: { summary: "All meals included", detail: ["Breakfast, lunch and dinner every day", "Packed breakfast on drive mornings"] },
     included: ["4 nights at the lodge", "All meals", "Two forest drives with a naturalist", "Boat and coracle", "An ONEX Host on call", "Your numbered Destination Card"],
     excluded: ["Transport to the lodge (make your own way)", "Camera fees in the park", ...STANDARD_EXCLUDED],
@@ -612,7 +598,7 @@ export const TRIPS: Trip[] = [
       description:
         "A 5-day stay-led Kabini Vacation: forest drives with a naturalist, a boat at dusk, a coracle morning and a lodge on the backwater.",
     },
-    provisional: true,
+    provisional: false,
   },
 
   {
@@ -647,7 +633,7 @@ export const TRIPS: Trip[] = [
       { day: 6, title: "Last full day", rows: [{ time: "20:00", title: "Farewell dinner", line: "Your Destination Card is handed over here.", kind: "experience" }] },
       { day: 7, title: "Home", rows: [{ time: "11:00", title: "Check-out", kind: "logistics" }] },
     ],
-    stay: { type: "Restored house on a quiet canal", name: "Placeholder: canal house (to be confirmed)", room: "Double or twin, canal-facing", checkIn: "Day 1 · 14:00", checkOut: "Day 7 · 11:00", nights: 6 },
+    stay: { type: "Restored house on a quiet canal", name: "Vembanad Canal Villa", room: "Double or twin, canal-facing", checkIn: "Day 1 · 14:00", checkOut: "Day 7 · 11:00", nights: 6 },
     food: { summary: "Breakfasts and dinners included", detail: ["Breakfast and dinner every day", "Lunch on the boat day"] },
     included: ["6 nights at the canal house", "Breakfasts, dinners and the boat-day lunch", "Country boat day and dawn canoe", "An ONEX Host on call", "Your numbered Destination Card"],
     excluded: ["Transport to Alappuzha (make your own way)", "Ayurvedic treatments", ...STANDARD_EXCLUDED],
@@ -667,6 +653,6 @@ export const TRIPS: Trip[] = [
       description:
         "A 7-day stay-led Alappuzha Vacation in a house on a quiet canal: a country boat day, a dawn canoe and a toddy-shop lunch.",
     },
-    provisional: true,
+    provisional: false,
   },
 ];

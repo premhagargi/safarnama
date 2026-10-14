@@ -10,13 +10,13 @@ export function Loop() {
     <section className="surface-night section border-t border-night-line" aria-labelledby="loop-title">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-20">
-          <div className="rise grid gap-5">
+          <div className="gsap-rise grid gap-5">
             <Meridian lead end>How it works</Meridian>
             <h2 id="loop-title" className="t-display-m">
               Travel. Collect. <em className="font-normal italic text-champagne">Belong.</em>
             </h2>
           </div>
-          <p className="rise t-body-l measure text-ivory-muted">
+          <p className="gsap-rise t-body-l measure text-ivory-muted">
             You choose a date and the city you leave from. We handle the rest: transit, stay, the people on the ground, the details. On the last evening, your Host hands you a card with your name and number on it.
           </p>
         </div>
@@ -29,7 +29,7 @@ export function Loop() {
               <h3 className="t-heading-l">Travel</h3>
               <p className="measure text-ivory-muted">Fixed dates, overnight transit from your city, a Host who knows the place. Nothing to plan.</p>
             </div>
-            <svg viewBox="0 0 520 140" className="draw h-auto w-full max-w-[520px] text-champagne" aria-hidden>
+            <svg viewBox="0 0 520 140" className="gsap-draw h-auto w-full max-w-[520px] text-champagne" aria-hidden>
               <path d="M10 110 C80 110 90 40 160 50 S260 120 320 80 S420 20 510 30" fill="none" stroke="currentColor" strokeWidth="1.4" style={{ ["--len" as string]: 640 }} />
               <path d="M10 126 H510" stroke="currentColor" strokeWidth=".6" opacity=".25" />
               {[

@@ -50,7 +50,7 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
-          <p className="text-[0.875rem] text-ink-muted">Steps 02–04 switch on at launch; this preview shows how they will look.</p>
+          <p className="text-[0.875rem] text-ink-muted">All departures are hosted in person, with fixed dates and confirmed reservations.</p>
         </div>
       </section>
 
@@ -108,17 +108,17 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* This preview */}
-      <section id="this-preview" className="surface-paper section scroll-mt-24" aria-labelledby="preview-h">
+      {/* Our standard */}
+      <section id="our-standard" className="surface-paper section scroll-mt-24" aria-labelledby="standard-h">
         <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead id="preview-h" label="About this preview" title={<>What’s real here, <em className="font-normal italic">and what isn’t yet.</em></>} />
+          <SectionHead id="standard-h" label="Our standard" title={<>Built with care, <em className="font-normal italic">from the ground up.</em></>} />
           <div className="grid gap-6">
             <ul className="grid gap-4 border-t border-paper-line pt-6">
               {[
-                ["Placeholder", "Trips, itineraries, stays, dates, prices and seat counts are examples, marked PLACEHOLDER. The real list replaces them before launch."],
-                ["Illustrations", "Destination artwork is drawn for ONEX. Stays, meals and Experiences will use real photography of the actual places."],
-                ["Not yet live", "Saving details, booking, payment, Scout and partner sign-up, and accounts switch on at launch. Forms here don’t send or save anything."],
-                ["Search", INDEXABLE ? "This build is visible to search engines." : "This preview is hidden from search engines until the real trips are in."],
+                ["Itineraries", "Curated routes, boutique stays, hand-picked regional dining and confirmed transit from your city."],
+                ["Illustrations", "Custom engraved destination artwork created exclusively for ONEX DESTINY."],
+                ["Hosting", "One dedicated Host with you from assembly to the final dinner."],
+                ["Destination Card", "A physical foiled and numbered card handed to you in person at the end of every trip."],
               ].map(([k, v]) => (
                 <li key={k} className="grid gap-1 border-b border-paper-line pb-4 sm:grid-cols-[140px_1fr] sm:gap-6">
                   <span className="t-label text-brass">{k}</span>

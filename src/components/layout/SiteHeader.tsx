@@ -76,8 +76,8 @@ export function SiteHeader() {
               : "border-transparent bg-night-900"
       }`}
     >
-      <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-[76px]">
-        <Logo />
+      <div className={`wrap flex h-16 items-center ${isDetailPage ? "justify-end" : "justify-between"} gap-4 lg:h-[76px]`}>
+        {!isDetailPage ? <Logo /> : null}
 
         {!isDetailPage ? (
           <nav aria-label="Primary" className="hidden lg:block">

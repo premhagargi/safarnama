@@ -60,7 +60,7 @@ export function CardSpec({ withLink = true, idSuffix = "spec" }: { withLink?: bo
         </div>
 
         {/* Technical drawing */}
-        <figure className="rise relative grid content-center">
+        <figure className="gsap-rise relative grid content-center">
           <div className="relative mx-auto grid w-full max-w-[640px] grid-cols-2 gap-6 sm:gap-12">
             {[
               { side: "Front", node: <CardFront data={data} idSuffix={idSuffix} /> },

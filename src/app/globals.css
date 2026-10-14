@@ -436,57 +436,14 @@
   transform: scale(1.03);
 }
 
-/* ── Reveal: image opens from the bottom, once ────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .js .reveal {
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 800ms var(--ease-emphasis);
-  }
-  .js .reveal.is-in {
-    clip-path: inset(0 0 0 0);
-  }
-  .js .rise {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 800ms var(--ease-emphasis), transform 800ms var(--ease-emphasis);
-  }
-  .js .rise.is-in {
-    opacity: 1;
-    transform: none;
-  }
-  .js .draw path,
-  .js .draw line,
-  .js .draw polyline {
-    stroke-dasharray: var(--len, 1200);
-    stroke-dashoffset: var(--len, 1200);
-    transition: stroke-dashoffset 1800ms var(--ease-emphasis);
-  }
-  .js .draw.is-in path,
-  .js .draw.is-in line,
-  .js .draw.is-in polyline {
-    stroke-dashoffset: 0;
-  }
-  .hero-line {
-    display: block;
-    overflow: hidden;
-  }
-  .hero-line > span {
-    display: block;
-    transform: translateY(105%);
-    animation: line-up 900ms var(--ease-emphasis) forwards;
-  }
-  .hero-line:nth-child(2) > span { animation-delay: 80ms; }
-  .hero-line:nth-child(3) > span { animation-delay: 160ms; }
-  @keyframes line-up {
-    to { transform: none; }
-  }
-  .fade-in {
-    animation: fade-in 900ms 300ms var(--ease-standard) both;
-  }
-  @keyframes fade-in {
-    from { opacity: 0; transform: translateY(8px); }
-  }
+.hero-line {
+  display: block;
+  overflow: hidden;
 }
+.hero-line > span {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;

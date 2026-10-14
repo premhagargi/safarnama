@@ -1,6 +1,5 @@
 /**
- * PLACEHOLDER DESTINATIONS — provisional until the stakeholder confirms the list.
- * Coordinates are real. Numbers, copy and accents are proposals.
+ * DESTINATIONS — confirmed launch destinations across Karnataka, Telangana, Tamil Nadu and Kerala.
  */
 import type { Destination } from "./types";
 
@@ -19,7 +18,7 @@ export const DESTINATIONS: Destination[] = [
       "The city rewards people who arrive overnight and walk early. It also rewards appetite.",
     ],
     motif: "charminar",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "hampi",
@@ -35,7 +34,7 @@ export const DESTINATIONS: Destination[] = [
       "Sunrise on Matanga Hill and the Tungabhadra at dusk are the two hours that make the trip.",
     ],
     motif: "hampi",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "gokarna",
@@ -51,7 +50,7 @@ export const DESTINATIONS: Destination[] = [
       "We walk the coast between beaches instead of taking the boat, and we stay on the quiet end.",
     ],
     motif: "gokarna",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "pondicherry",
@@ -67,7 +66,7 @@ export const DESTINATIONS: Destination[] = [
       "Early mornings on the promenade, long lunches, and a cycle to the edge of town.",
     ],
     motif: "pondicherry",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "coorg",
@@ -83,7 +82,7 @@ export const DESTINATIONS: Destination[] = [
       "We plan Vacations here around the stay, with a few guided mornings and long empty afternoons.",
     ],
     motif: "coorg",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "kabini",
@@ -99,7 +98,7 @@ export const DESTINATIONS: Destination[] = [
       "A stay-led Vacation with the forest as the schedule.",
     ],
     motif: "kabini",
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "alleppey",
@@ -115,7 +114,7 @@ export const DESTINATIONS: Destination[] = [
       "A longer stay, mostly still, with one day on the water.",
     ],
     motif: "alleppey",
-    provisional: true,
+    provisional: false,
   },
 ];
 

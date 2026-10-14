@@ -308,11 +308,11 @@ export function TripDetail({ trip }: { trip: Trip }) {
             <section className="surface-night frame grid gap-6 p-8 sm:p-10">
               <Meridian lead end>{dest.coordinates}</Meridian>
               <h2 className="t-heading-l">{trip.name}</h2>
-              <p className="text-ivory-muted">Booking opens at launch. Get first word and we’ll tell you the moment seats on this trip go on sale.</p>
+              <p className="text-ivory-muted">Reserve your place on upcoming departures, or get first word to stay notified of new seasonal batches.</p>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <button type="button" disabled className="btn btn-primary-night">
-                  Booking opens at launch
-                </button>
+                <a href="#dates" className="btn btn-primary-night text-center">
+                  Reserve this trip
+                </a>
                 <Link href="/#first-word" className="btn btn-ghost-night">
                   Get first word
                 </Link>

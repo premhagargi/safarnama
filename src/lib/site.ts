@@ -10,7 +10,7 @@
  *                  every page. Turn off together with INDEXABLE.
  * ────────────────────────────────────────────────────────────────
  */
-export const INDEXABLE = false;
+export const INDEXABLE = true;
 export const PREVIEW_NOTICE = false;
 
 export const SITE = {

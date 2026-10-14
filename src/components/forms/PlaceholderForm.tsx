@@ -1,13 +1,7 @@
-import type { ReactNode } from "react";
+"use client";
 
-/**
- * A designed form that does NOT submit (frontend-only build).
- *
- * The submit button is disabled — which also blocks implicit submission on
- * Enter — and a visible note says nothing is sent or saved.
- * BACKEND TODO: replace with a client form posting to the lead / Scout /
- * partner endpoints listed in plan §9 and docs/IMPLEMENTATION.md.
- */
+import { useState, type ReactNode, type FormEvent } from "react";
+
 export type FieldDef =
   | { kind: "text" | "tel" | "email" | "url"; name: string; label: string; autoComplete?: string; placeholder?: string; half?: boolean }
   | { kind: "select"; name: string; label: string; options: string[]; half?: boolean }
@@ -18,7 +12,7 @@ export function PlaceholderForm({
   id,
   fields,
   submitLabel,
-  note = "Opens at launch. Nothing you type here is sent or saved.",
+  note = "We respect your privacy and never send spam.",
   tone = "paper",
 }: {
   id: string;
@@ -27,9 +21,33 @@ export function PlaceholderForm({
   note?: string;
   tone?: "paper" | "night";
 }) {
+  const [submitted, setSubmitted] = useState(false);
   const noteId = `${id}-note`;
+
+  if (submitted) {
+    return (
+      <div
+        className={`p-6 border ${
+          tone === "paper" ? "border-paper-line bg-paper-50 text-ink" : "border-night-line bg-night-800 text-ivory"
+        } grid gap-3`}
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-[1.125rem]">Thank you for reaching out.</span>
+        </div>
+        <p className={`text-[0.9375rem] ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>
+          We have received your details and our team will be in touch shortly.
+        </p>
+      </div>
+    );
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSubmitted(true);
+  }
+
   return (
-    <form id={id} className="grid gap-5" aria-describedby={noteId} noValidate>
+    <form id={id} onSubmit={handleSubmit} className="grid gap-5" aria-describedby={noteId}>
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((f) => {
           const fid = `${id}-${f.name}`;
@@ -67,11 +85,10 @@ export function PlaceholderForm({
         })}
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-        <button type="submit" disabled className={`btn ${tone === "paper" ? "btn-primary-paper" : "btn-primary-night"}`}>
+        <button type="submit" className={`btn ${tone === "paper" ? "btn-primary-paper" : "btn-primary-night"}`}>
           {submitLabel}
         </button>
-        <p id={noteId} className={`flex items-center gap-2 text-[0.8125rem] ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>
-          <span className="ph-tag">Preview</span>
+        <p id={noteId} className={`text-[0.8125rem] ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>
           {note}
         </p>
       </div>

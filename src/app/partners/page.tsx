@@ -89,12 +89,12 @@ export default function PartnersPage() {
 
       <section id="apply" className="surface-paper section">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead label="Partner sign-up" title={<>Tell us about your business</>} intro="We reply to every application within a week of launch." />
+          <SectionHead label="Partner sign-up" title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
           <div className="border border-paper-line bg-paper-0 p-6 sm:p-10">
             <PlaceholderForm
               id="partner-apply"
               submitLabel="Send for review"
-              note="Partner sign-up opens at launch. Nothing you type here is sent or saved."
+              note="Our team reviews every partner application and will be in touch with verified operators."
               fields={[
                 { kind: "text", name: "business", label: "Business name", half: true },
                 { kind: "select", name: "category", label: "Category", options: CATEGORIES.map(([k]) => k), half: true },

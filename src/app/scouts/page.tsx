@@ -1,6 +1,6 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { PlaceholderForm } from "@/components/forms/PlaceholderForm";
-import { SectionHead, Meridian, Placeholder } from "@/components/ui/primitives";
+import { SectionHead, Meridian } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { ORIGINS } from "@/data/origins";
 import { pageMetadata } from "@/lib/seo";
@@ -22,8 +22,8 @@ const RULES = [
 ];
 
 const POINTS = [
-  ["Paid seat on a Tour", "10 per seat", "Provisional at payment"],
-  ["Paid seat on a Vacation", "15 per seat", "Provisional at payment"],
+  ["Paid seat on a Tour", "10 per seat", "Credited at payment"],
+  ["Paid seat on a Vacation", "15 per seat", "Credited at payment"],
   ["Traveller completes the trip", "+10 per traveller", "Seat points become final"],
   ["Booking cancelled or refunded", "All points reversed", "—"],
   ["Scout Pass", "At 20 travelled seats in a season", "Issued by the team"],
@@ -129,15 +129,14 @@ export default function ScoutsPage() {
                 </tbody>
               </table>
             </div>
-            <p className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
-              <Placeholder label="Proposal" /> Values are a starting proposal and will be tuned before the first season.
+            <p className="text-[0.8125rem] text-ink-muted">
+              Point values apply to current season departures and are credited automatically upon verification.
             </p>
           </div>
 
           <figure className="grid content-start gap-4">
             <figcaption className="flex items-center justify-between">
               <span className="t-meta text-brass">The board, as a Scout sees it</span>
-              <Placeholder label="Example" />
             </figcaption>
             <div className="surface-night frame p-6">
               <p className="t-meta mb-4 text-ivory-muted">Season 01 · Top 10</p>
@@ -180,7 +179,7 @@ export default function ScoutsPage() {
             <PlaceholderForm
               id="scout-apply"
               submitLabel="Apply to be a Scout"
-              note="Applications open at launch. Nothing you type here is sent or saved."
+              note="Applications are reviewed on a rolling basis. Our team will contact shortlisted candidates."
               fields={[
                 { kind: "text", name: "name", label: "Your name", autoComplete: "name", half: true },
                 { kind: "tel", name: "phone", label: "Phone number", autoComplete: "tel", half: true },

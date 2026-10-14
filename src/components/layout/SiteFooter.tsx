@@ -61,8 +61,8 @@ export function SiteFooter() {
         <Meridian className="mt-16">BENGALURU · {SITE.homeCoordinates}</Meridian>
 
         <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ivory-muted md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} ONEX DESTINY. Company, GST and contact details are published at launch.</p>
-          <p className="t-meta">Preview build · placeholder trips</p>
+          <p>© {new Date().getFullYear()} ONEX DESTINY. All rights reserved.</p>
+          <p className="t-meta">Bengaluru · Karnataka · India</p>
         </div>
       </div>
     </footer>

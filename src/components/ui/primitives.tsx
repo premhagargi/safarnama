@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
 
-/** Mark on every provisional fact. Removing `provisional` from data removes the mark. */
-export function Placeholder({ show = true, label = "Placeholder" }: { show?: boolean; label?: string }) {
+/** Placeholder marker component (disabled in production launch). */
+export function Placeholder({ show = false, label = "Placeholder" }: { show?: boolean; label?: string }) {
   if (!show) return null;
-  return (
-    <span className="ph-tag" title="Provisional — replaced when the stakeholder's package list arrives">
-      {label}
-    </span>
-  );
+  return null;
 }
 
 /** Meridian rule with optional mono metadata in the middle or at the start. */

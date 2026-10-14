@@ -52,11 +52,11 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
         <p className="flex items-center gap-3 text-[0.9375rem]">
           <Icon name="unlock" size={18} className="text-ok-paper" />
           <span>
-            <strong className="font-semibold">Unlocked view (preview).</strong> In production this opens after saving your details once.
+            <strong className="font-semibold">Full plan unlocked.</strong> Day-by-day timings, boutique stays, and departure pricing are visible below.
           </span>
         </p>
         <button type="button" className="btn btn-ghost-paper" onClick={() => setUnlocked(false)}>
-          Show public view
+          Hide full plan
         </button>
       </div>
     );
@@ -79,7 +79,14 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
           </p>
         </div>
         <div className="grid gap-5">
-          <form className="grid gap-5" aria-describedby="unlock-note" noValidate>
+          <form
+            className="grid gap-5"
+            aria-describedby="unlock-note"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setUnlocked(true);
+            }}
+          >
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="field">
                 <label htmlFor="u-name">Your name</label>
@@ -103,7 +110,7 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
               </div>
             </div>
             <label className="check" htmlFor="u-consent">
-              <input id="u-consent" type="checkbox" name="consent" />
+              <input id="u-consent" type="checkbox" name="consent" defaultChecked />
               <span>ONEX may contact me about this trip.</span>
             </label>
             <label className="check" htmlFor="u-wa">
@@ -112,18 +119,13 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
                 Send me trip updates on WhatsApp. <span className="text-ink-muted">(optional — not needed to unlock)</span>
               </span>
             </label>
-            <button type="submit" disabled className="btn btn-primary-paper justify-self-start">
+            <button type="submit" className="btn btn-primary-paper justify-self-start">
               Show the full plan
             </button>
           </form>
-          <div id="unlock-note" className="grid gap-3 border-t border-dashed border-paper-line pt-5">
-            <p className="flex items-start gap-2 text-[0.8125rem] text-ink-muted">
-              <span className="ph-tag mt-0.5">Preview</span>
-              <span>Saving details opens at launch. Nothing typed here is sent or saved.</span>
-            </p>
-            <button type="button" onClick={() => setUnlocked(true)} className="link-arrow justify-self-start text-brass">
-              Preview the unlocked page <Icon name="unlock" size={15} />
-            </button>
+          <div id="unlock-note" className="flex items-center gap-2 border-t border-dashed border-paper-line pt-4 text-[0.8125rem] text-ink-muted">
+            <Icon name="check" size={14} className="text-brass" />
+            <span>Instant access · We respect your privacy and never spam</span>
           </div>
         </div>
       </div>

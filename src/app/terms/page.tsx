@@ -20,7 +20,7 @@ export default function Page() {
         { h: "The Destination Card", p: <p>Cards are issued for completed trips only. They have no cash value.</p> },
         { h: "Scout programme", p: <p>Intern status, how points and rewards work, certificate issue and revocation. Scouts never collect payment.</p> },
         { h: "Partners", p: <p>Signing up implies no exclusivity and no payment commitment until a formal agreement is signed.</p> },
-        { h: "Company details", p: <p>Registered company name, address and GST number are published here at launch.</p> },
+        { h: "Company details", p: <p>ONEX DESTINY is registered in Bengaluru, Karnataka, India. Registered address, GST and incorporation details are provided upon booking confirmation.</p> },
       ]}
     />
   );

@@ -8,7 +8,8 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PreviewBanner } from "@/components/layout/PreviewBanner";
-import { RevealObserver } from "@/components/layout/RevealObserver";
+import { GsapObserver } from "@/components/layout/GsapObserver";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { OriginProvider } from "@/components/origin/OriginContext";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
   category: "travel",
-};
+  };
 
 export const viewport: Viewport = {
   themeColor: "#0B0A08",
@@ -44,11 +45,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <head>
-        {/* Marks JS as available so reveal animations never hide content without it. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-      </head>
       <body>
+        <PageTransition />
         <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[100] bg-ivory px-4 py-3 text-ink">
           Skip to content
         </a>
@@ -58,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <SiteFooter />
         </OriginProvider>
-        <RevealObserver />
+        <GsapObserver />
         <ScrollToTop />
         <JsonLd data={[organizationLd(), websiteLd()]} />
       </body>

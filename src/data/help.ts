@@ -18,9 +18,9 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
   {
     group: "Booking and payment",
     items: [
-      { q: "When does booking open?", a: "Online booking opens at launch. Until then, use “Get first word” and we’ll tell you when seats on the trips you like go on sale." },
+      { q: "When does booking open?", a: "Bookings are open for all listed departures. Select your preferred date and departure city on any trip page to reserve your place, or use “Get first word” for custom departures." },
       { q: "How will I pay?", a: "On this website, through Razorpay: UPI, cards, netbanking and EMI. A booking is confirmed only after the payment is verified, and you get a WhatsApp confirmation within a minute." },
-      { q: "Will I pay a deposit or the full amount?", a: "At launch, the full amount at booking, with EMI available. Deposits may come later." },
+      { q: "Will I pay a deposit or the full amount?", a: "The full amount is paid at booking, with flexible EMI options available at checkout." },
       { q: "What if a departure doesn’t reach its minimum?", a: "Each city has a minimum group size, shown as “Confirms at 12 travellers · 09 in”. Seven days before departure, an under-minimum city is either moved onto another city’s transit at our cost or cancelled with a full refund." },
     ],
   },

@@ -21,7 +21,7 @@ export function Scene({ destination, className = "", reveal, decorative, ...opts
   const html = decorative ? svg.replace('role="img"', 'aria-hidden="true"') : svg;
   return (
     <div
-      className={`art ${reveal ? "reveal" : ""} ${className}`}
+      className={`art ${reveal ? "gsap-reveal" : ""} ${className}`}
       style={{ background: destination.ground }}
       dangerouslySetInnerHTML={{ __html: html }}
     />

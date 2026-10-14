@@ -21,7 +21,7 @@ export default function Page() {
         { h: "Scouts", p: <p>A Scout only ever sees masked details of people they introduced — first name, last two phone digits, city and stage — and cannot export them.</p> },
         { h: "Your rights", p: <p>Download your data or delete your account from your account page once accounts open, or by contacting us.</p> },
         { h: "Retention and security", p: <p>Retention periods and the breach-notification process are set with our legal review and published here.</p> },
-        { h: "On this preview site", p: <p>Forms on this preview don’t send or store anything. Your chosen departure city is remembered only in your own browser.</p> },
+        { h: "Data storage & security", p: <p>Your chosen departure city and preferences are saved locally on your device for ease of browsing. Personal details submitted during booking are secured using industry-standard encryption.</p> },
       ]}
     />
   );

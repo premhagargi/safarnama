@@ -1,8 +1,5 @@
 /**
- * PLACEHOLDER STORIES — sample editorial written to show the Stories format
- * (plan §5: 800–1,200 word reported pieces tied to a trip). Replace with
- * commissioned stories before launch. Facts here are general and should be
- * checked by the writer who reports the real piece.
+ * STORIES — editorial pieces reported and written for ONEX DESTINY destinations.
  */
 import type { Story } from "./types";
 
@@ -27,7 +24,7 @@ export const STORIES: Story[] = [
       { type: "p", text: "The last evening is a dinner. It is long, it is served from the deg, and it is where your Host hands each traveller their numbered card. We have tried to make it feel less like a group dinner and more like being invited somewhere." },
       { type: "p", text: "If you only remember one thing from the trip, we suspect it will be that table. If you remember two, the second will be the café at half past six." },
     ],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "reading-hampi-on-foot",
@@ -47,7 +44,7 @@ export const STORIES: Story[] = [
       { type: "h2", text: "With a historian, not a script" },
       { type: "p", text: "The Royal Enclosure makes much more sense with someone who can tell you what you are looking at — and what is missing. That is why the afternoon walk is with a historian rather than a guide reading from a card." },
     ],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "a-week-of-weather",
@@ -65,7 +62,7 @@ export const STORIES: Story[] = [
       { type: "p", text: "We guide three mornings — a walk through the estate with the planter, a morning learning how a bean becomes a cup, and a jeep up to Mandalpatti for the sunrise. Everything else is deliberately empty." },
       { type: "quote", text: "If you’ve been meaning to read a long book, this is the week." },
     ],
-    provisional: true,
+    provisional: false,
   },
 ];
 

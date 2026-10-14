@@ -4,6 +4,7 @@ import { CardBack, CardFront, type CardData } from "@/components/card/Destinatio
 import { Meridian } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { NextFromLine } from "./OriginAware";
+import { HeroEntrance } from "./HeroEntrance";
 import { getDestination } from "@/data/destinations";
 import { featureTrip, nextDeparture } from "@/data/queries";
 import { dateRange, year } from "@/lib/format";
@@ -38,37 +39,41 @@ export function HomeHero() {
       </div>
 
       <div className="wrap grid items-center gap-14 pb-16 pt-12 md:pt-16 lg:min-h-[calc(100svh-112px)] lg:grid-cols-[1.25fr_0.75fr] lg:gap-10 lg:pb-24 xl:gap-20">
-        <div className="grid gap-8 lg:gap-10">
-          <Meridian lead end className="max-w-md">
-            Destination {dest.number} · {dest.coordinates}
-          </Meridian>
-          <h1 id="hero-title" className="t-display-xl">
-            <span className="hero-line">
-              <span>Places</span>
-            </span>
-            <span className="hero-line">
-              <span>
-                worth <em className="font-normal italic text-champagne">keeping.</em>
+        <HeroEntrance>
+          <div className="grid gap-8 lg:gap-10">
+            <div className="hero-meridian">
+              <Meridian lead end className="max-w-md">
+                Destination {dest.number} · {dest.coordinates}
+              </Meridian>
+            </div>
+            <h1 id="hero-title" className="t-display-xl">
+              <span className="hero-line hero-line-1">
+                <span>Places</span>
               </span>
-            </span>
-          </h1>
-          <p className="fade-in t-body-l measure max-w-[34rem] text-ivory-muted">
-            Tours and Vacations from Bengaluru and across Karnataka, on fixed dates, with a Host on the ground. Every trip ends with a numbered card you keep.
-          </p>
-          <div className="fade-in flex flex-col gap-3 sm:flex-row">
-            <Link href="/tours/" className="btn btn-primary-night">
-              See Tours <Icon name="arrow" size={16} />
-            </Link>
-            <Link href="/vacations/" className="btn btn-ghost-night">
-              See Vacations
-            </Link>
+              <span className="hero-line hero-line-2">
+                <span>
+                  worth <em className="font-normal italic text-champagne">keeping.</em>
+                </span>
+              </span>
+            </h1>
+            <p className="hero-body t-body-l measure max-w-[34rem] text-ivory-muted">
+              Tours and Vacations from Bengaluru and across Karnataka, on fixed dates, with a Host on the ground. Every trip ends with a numbered card you keep.
+            </p>
+            <div className="hero-ctas flex flex-col gap-3 sm:flex-row">
+              <Link href="/tours/" className="btn btn-primary-night">
+                See Tours <Icon name="arrow" size={16} />
+              </Link>
+              <Link href="/vacations/" className="btn btn-ghost-night">
+                See Vacations
+              </Link>
+            </div>
+            <div className="hero-next border-t border-night-line pt-6">
+              <NextFromLine />
+            </div>
           </div>
-          <div className="fade-in border-t border-night-line pt-6">
-            <NextFromLine />
-          </div>
-        </div>
+        </HeroEntrance>
 
-        <div className="fade-in mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[360px]">
+        <div className="mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[360px]">
           <Card3D label="the card" front={<CardFront data={card} idSuffix="hero" />} back={<CardBack data={card} />} />
         </div>
       </div>

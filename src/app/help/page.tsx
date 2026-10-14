@@ -51,7 +51,7 @@ export default function HelpPage() {
               <p className="measure text-ink-muted">
                 {SITE.contact.whatsapp || SITE.contact.email
                   ? "Message us and a person will reply."
-                  : "Our WhatsApp line and email are published at launch. Until then, use Get first word and we’ll be in touch."}
+                  : "Reach out via Get first word or message us, and our team will reply promptly."}
               </p>
               <Link href="/#first-word" className="btn btn-primary-paper justify-self-start">
                 Get first word

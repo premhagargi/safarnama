@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Scene } from "@/components/art/Scene";
+import { ParallaxScene } from "@/components/art/ParallaxScene";
 import { Breadcrumbs, type Crumb } from "@/components/seo/Breadcrumbs";
 import { Meridian } from "@/components/ui/primitives";
 import type { Destination } from "@/data/types";
@@ -39,7 +39,7 @@ export function PageHero({
           <h1 className="t-display-l max-w-4xl">{title}</h1>
           {intro ? <div className="t-body-l measure text-ivory-muted">{intro}</div> : null}
         </div>
-        {art ? <Scene destination={art} idSuffix="pagehero" reveal decorative className="frame order-first aspect-[16/10] w-full lg:order-none lg:aspect-[4/3]" /> : null}
+        {art ? <ParallaxScene destination={art} idSuffix="pagehero" reveal decorative className="frame order-first aspect-[16/10] w-full lg:order-none lg:aspect-[4/3]" /> : null}
         {aside && !art ? aside : null}
       </div>
     </section>
