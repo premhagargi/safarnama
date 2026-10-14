@@ -54,8 +54,6 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
-    scroll-padding-top: 88px;
   }
   body {
     background: var(--color-paper-50);
@@ -545,19 +543,21 @@
   pointer-events: none;
   mix-blend-mode: soft-light;
   opacity: 0;
-  transition: opacity 400ms var(--ease-standard);
+  transition: opacity 500ms var(--ease-standard);
   background: linear-gradient(
     115deg,
-    transparent 30%,
-    rgb(255 240 210 / 0.55) calc(var(--sx, 50%) - 4%),
-    rgb(255 255 255 / 0.75) var(--sx, 50%),
-    rgb(255 240 210 / 0.4) calc(var(--sx, 50%) + 6%),
-    transparent 70%
+    transparent calc(var(--sx, 50%) - 28%),
+    rgb(255 240 210 / 0.18) calc(var(--sx, 50%) - 14%),
+    rgb(255 255 255 / 0.38) calc(var(--sx, 50%) - 2%),
+    rgb(255 255 255 / 0.42) var(--sx, 50%),
+    rgb(255 255 255 / 0.38) calc(var(--sx, 50%) + 2%),
+    rgb(255 240 210 / 0.18) calc(var(--sx, 50%) + 14%),
+    transparent calc(var(--sx, 50%) + 28%)
   );
-  z-index: 5;
+  z-index: 25;
 }
 .card3d.is-active .card3d__sheen {
-  opacity: 0.6;
+  opacity: 0.5;
 }
 .card-shadow {
   position: absolute;

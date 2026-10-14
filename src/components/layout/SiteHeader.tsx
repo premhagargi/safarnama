@@ -22,6 +22,8 @@ export function SiteHeader() {
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
+  const isDetailPage = /^\/(tours|vacations)\/[^/]+/.test(pathname);
+
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
@@ -62,51 +64,65 @@ export function SiteHeader() {
   return (
     <header
       ref={bar}
-      className={`surface-night sticky top-0 z-50 border-b transition-[border-color,background-color] duration-300 ${
-        open ? "border-night-line bg-night-900" : scrolled ? "border-night-line bg-night-900/95 backdrop-blur-md" : "border-transparent"
+      className={`z-50 border-b transition-[border-color,background-color] duration-300 ${
+        isDetailPage ? "fixed top-0 inset-x-0" : "sticky top-0 surface-night"
+      } ${
+        open
+          ? "border-night-line bg-night-900"
+          : scrolled
+            ? "border-night-line bg-night-900/95 backdrop-blur-md"
+            : isDetailPage
+              ? "border-transparent bg-transparent"
+              : "border-transparent bg-night-900"
       }`}
     >
       <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-[76px]">
         <Logo />
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {PRIMARY_NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`group relative inline-flex min-h-11 items-center px-3.5 text-[0.875rem] font-medium tracking-[0.02em] transition-colors ${
-                      active ? "text-ivory" : "text-ivory-muted hover:text-ivory"
-                    }`}
-                  >
-                    {item.label}
-                    <span
-                      aria-hidden
-                      className={`absolute inset-x-3.5 bottom-2 h-px origin-left bg-champagne transition-transform duration-300 ${
-                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+        {!isDetailPage ? (
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-1">
+              {PRIMARY_NAV.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`group relative inline-flex min-h-11 items-center px-3.5 text-[0.875rem] font-medium tracking-[0.02em] transition-colors ${
+                        active ? "text-ivory" : "text-ivory-muted hover:text-ivory"
                       }`}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                    >
+                      {item.label}
+                      <span
+                        aria-hidden
+                        className={`absolute inset-x-3.5 bottom-2 h-px origin-left bg-champagne transition-transform duration-300 ${
+                          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                        }`}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
 
         <div className="flex items-center gap-2">
-          <div className="hidden md:block">
-            <OriginPicker compact />
-          </div>
-          <Link href="/#first-word" className="btn btn-ghost-night hidden !min-h-10 !px-4 lg:inline-flex">
-            Get first word
-          </Link>
+          {!isDetailPage ? (
+            <>
+              <div className="hidden md:block">
+                <OriginPicker compact />
+              </div>
+              <Link href="/#first-word" className="btn btn-ghost-night hidden !min-h-10 !px-4 lg:inline-flex">
+                Get first word
+              </Link>
+            </>
+          ) : null}
           <button
             ref={toggle}
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center text-ivory lg:hidden"
+            className={`inline-flex h-11 w-11 items-center justify-center text-ivory ${isDetailPage ? "" : "lg:hidden"}`}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -117,13 +133,15 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile / overlay menu */}
       <div
         id="mobile-menu"
         ref={panel}
         hidden={!open}
         style={{ top: menuTop }}
-        className="surface-night fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-night-line lg:hidden"
+        className={`surface-night fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-night-line ${
+          isDetailPage ? "" : "lg:hidden"
+        }`}
       >
         <div className="wrap flex min-h-full flex-col pb-10 pt-6">
           <div className="mb-6 md:hidden">

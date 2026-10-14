@@ -71,7 +71,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
         <Scene destination={dest} idSuffix="hero" shift={230} scale={0.86} crop={[250, 560]} decorative className="absolute inset-0 -z-10 hidden md:block" />
         <Scene destination={dest} idSuffix="hero-m" scale={1.1} decorative className="absolute inset-x-0 top-0 -z-10 h-[62%] md:hidden" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_25%,#0b0a08_62%)] md:bg-[linear-gradient(90deg,#0b0a08_0%,rgb(11_10_8/0.85)_38%,transparent_70%),linear-gradient(0deg,#0b0a08,transparent_30%)]" />
-        <div className="wrap grid min-h-[78svh] content-end gap-8 pb-12 pt-[38svh] md:min-h-[72vh] md:pt-24 lg:pb-16">
+        <div className="wrap grid min-h-[78svh] content-end gap-8 pb-12 pt-[38svh] md:min-h-[72vh] md:pt-28 lg:pt-32 lg:pb-16">
           <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} />
           <div className="grid max-w-3xl gap-6">
             <Meridian lead end className="max-w-sm">

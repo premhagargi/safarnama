@@ -36,6 +36,7 @@ export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNo
     el.style.setProperty("--ry", `${(px - 0.5) * 26 - 8}deg`);
     el.style.setProperty("--rx", `${(0.5 - py) * 18 + 2}deg`);
     el.style.setProperty("--sx", `${Math.round(px * 100)}%`);
+    el.style.setProperty("--sy", `${Math.round(py * 100)}%`);
     setInteracting(true);
   }
 
@@ -45,6 +46,7 @@ export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNo
     el.style.removeProperty("--ry");
     el.style.removeProperty("--rx");
     el.style.removeProperty("--sx");
+    el.style.removeProperty("--sy");
     setInteracting(false);
   }
 

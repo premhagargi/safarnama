@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PreviewBanner } from "@/components/layout/PreviewBanner";
 import { RevealObserver } from "@/components/layout/RevealObserver";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { OriginProvider } from "@/components/origin/OriginContext";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE } from "@/lib/site";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
         </OriginProvider>
         <RevealObserver />
+        <ScrollToTop />
         <JsonLd data={[organizationLd(), websiteLd()]} />
       </body>
     </html>
