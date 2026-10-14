@@ -11,7 +11,7 @@
  * ────────────────────────────────────────────────────────────────
  */
 export const INDEXABLE = false;
-export const PREVIEW_NOTICE = true;
+export const PREVIEW_NOTICE = false;
 
 export const SITE = {
   name: "ONEX DESTINY",
