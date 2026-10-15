@@ -1,67 +1,43 @@
-import Link from "next/link";
-import { HomeHero } from "@/components/home/Hero";
-import { TwoDoors } from "@/components/home/TwoDoors";
-import { Loop } from "@/components/home/Loop";
-import { LeavingSoon } from "@/components/home/OriginAware";
-import { ExperienceSpread } from "@/components/home/ExperienceSpread";
-import { CardSpec } from "@/components/home/CardSpec";
-import { Honesty } from "@/components/home/Honesty";
-import { Community } from "@/components/home/Community";
-import { FirstWord } from "@/components/forms/FirstWord";
-import { StoryCard } from "@/components/story/StoryCard";
-import { SectionHead } from "@/components/ui/primitives";
-import { Icon } from "@/components/ui/Icon";
-import { STORIES } from "@/data/stories";
+import { LaunchHero } from "@/components/campaign/LaunchHero";
+import { DestinationTeaser } from "@/components/campaign/DestinationTeaser";
+import { CampaignManifesto } from "@/components/campaign/CampaignManifesto";
+import { PrivilegeLedger } from "@/components/campaign/PrivilegeLedger";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
+import { CAMPAIGN_CONFIG } from "@/lib/campaign";
 
 export const metadata = pageMetadata({
-  title: `${SITE.name} — Tours and Vacations from Bengaluru and Karnataka`,
-  description:
-    "Premium guided Tours and stay-led Vacations from Bengaluru, Mysuru, Hubballi, Belagavi and Mangaluru. Fixed dates, a Host on the ground, and a numbered Destination Card from every trip.",
+  title: `${SITE.name} — ${CAMPAIGN_CONFIG.headline}`,
+  description: `${CAMPAIGN_CONFIG.supportingStatement} ${CAMPAIGN_CONFIG.priorityListMessage}`,
   path: "/",
   absoluteTitle: true,
 });
 
-export default function HomePage() {
+/**
+ * ONEX DESTINY — Exclusive Launch Campaign Homepage
+ *
+ * Current Phase: Main branch temporary launch announcement.
+ * Displays exclusively a single, premium, art-directed launch announcement
+ * designed to build anticipation, communicate exclusivity, and invite
+ * visitors to join the priority list via the dedicated QR invitation.
+ *
+ * All public navigation to package catalogues, booking engines, and
+ * secondary pages is intentionally omitted for this campaign phase.
+ */
+export default function LaunchHomePage() {
   return (
     <>
-      <HomeHero />
-      <TwoDoors />
-      <Loop />
-      <section className="surface-paper section" aria-label="Leaving soon">
-        <div className="wrap">
-          <LeavingSoon />
-        </div>
-      </section>
-      <ExperienceSpread />
-      <CardSpec />
-      <Honesty />
-      <section className="surface-paper section border-t border-paper-line" aria-labelledby="stories-title">
-        <div className="wrap grid gap-14">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead
-              id="stories-title"
-              label="Stories"
-              title={
-                <>
-                  Reported, <em className="font-normal italic">not sponsored.</em>
-                </>
-              }
-            />
-            <Link href="/stories/" className="link-arrow">
-              All stories <Icon name="arrow" size={16} />
-            </Link>
-          </div>
-          <div className="grid gap-12 md:grid-cols-2 md:gap-x-10 md:gap-y-16">
-            {STORIES.map((s, i) => (
-              <StoryCard key={s.slug} story={s} lead={i === 0} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <Community />
-      <FirstWord />
+      {/* Hero Announcement Centerpiece */}
+      <LaunchHero />
+
+      {/* Chapter I: Editorial Campaign Manifesto */}
+      <CampaignManifesto />
+
+      {/* Chapter II: The 7 Inaugural Horizons */}
+      <DestinationTeaser />
+
+      {/* Chapter III: Founding Privileges & Dedicated Luxury QR Frame */}
+      <PrivilegeLedger />
     </>
   );
 }

@@ -1,8 +1,19 @@
-# ONEX DESTINY — website (static preview build)
+# ONEX DESTINY — Launch Campaign (Exclusive Preview)
 
-The complete static frontend for ONEX DESTINY, built from the **Master Product, Design & Technical Plan v2** (14 Oct 2026). It covers all public pages, the design system, the art and placeholder trip data. It has **no backend**: no booking, payment, accounts or lead capture.
+> **Current Phase: Launch Campaign Announcement.**
+> The main branch serves a single, exclusive, art-directed launch announcement homepage. Full catalogue pages, pricing grids, and booking systems are reserved for the subsequent launch phase. See [docs/LAUNCH_CAMPAIGN.md](docs/LAUNCH_CAMPAIGN.md).
 
-> **Placeholder data.** Every trip, itinerary, stay, date, price and seat count is a provisional example in `src/data/`, marked PLACEHOLDER on the site. See [Replacing the placeholder trips](#replacing-the-placeholder-trips).
+### Quick Setup: Adding Real QR Code & Google Form
+When your square QR code asset and Google Form are ready:
+1. Save the square QR image in `public/` (e.g. `public/qr-priority.png`).
+2. Open `src/lib/campaign.ts` and set:
+   ```ts
+   export const CAMPAIGN_CONFIG = {
+     qrImageSrc: "/qr-priority.png",
+     googleFormUrl: "https://forms.gle/your-form-id",
+   };
+   ```
+3. Run `npm run build`. The QR frame will display the live code with full contrast, and the mobile direct link will activate.
 
 ## Run it
 

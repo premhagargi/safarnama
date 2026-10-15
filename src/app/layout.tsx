@@ -5,9 +5,12 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
 
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { PreviewBanner } from "@/components/layout/PreviewBanner";
+import { LaunchHeader } from "@/components/campaign/LaunchHeader";
+import { LaunchFooter } from "@/components/campaign/LaunchFooter";
+// Pre-launch full navigation preserved for subsequent release phases:
+// import { SiteHeader } from "@/components/layout/SiteHeader";
+// import { SiteFooter } from "@/components/layout/SiteFooter";
+// import { PreviewBanner } from "@/components/layout/PreviewBanner";
 import { GsapObserver } from "@/components/layout/GsapObserver";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -51,10 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <OriginProvider>
-          <PreviewBanner />
-          <SiteHeader />
+          <LaunchHeader />
           <main id="main">{children}</main>
-          <SiteFooter />
+          <LaunchFooter />
         </OriginProvider>
         <GsapObserver />
         <ScrollToTop />
