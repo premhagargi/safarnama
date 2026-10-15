@@ -1,43 +1,47 @@
-import { LaunchHero } from "@/components/campaign/LaunchHero";
-import { DestinationTeaser } from "@/components/campaign/DestinationTeaser";
-import { CampaignManifesto } from "@/components/campaign/CampaignManifesto";
-import { PrivilegeLedger } from "@/components/campaign/PrivilegeLedger";
-import { pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
-import { CAMPAIGN_CONFIG } from "@/lib/campaign";
+import fs from "node:fs";
+import path from "node:path";
 
-export const metadata = pageMetadata({
-  title: `${SITE.name} — ${CAMPAIGN_CONFIG.headline}`,
-  description: `${CAMPAIGN_CONFIG.supportingStatement} ${CAMPAIGN_CONFIG.priorityListMessage}`,
-  path: "/",
-  absoluteTitle: true,
-});
+function getUserHtml() {
+  const filePath = path.join(process.cwd(), "public", "index.html");
+  const raw = fs.readFileSync(filePath, "utf8");
 
-/**
- * ONEX DESTINY — Exclusive Launch Campaign Homepage
- *
- * Current Phase: Main branch temporary launch announcement.
- * Displays exclusively a single, premium, art-directed launch announcement
- * designed to build anticipation, communicate exclusivity, and invite
- * visitors to join the priority list via the dedicated QR invitation.
- *
- * All public navigation to package catalogues, booking engines, and
- * secondary pages is intentionally omitted for this campaign phase.
- */
+  const styleMatch = raw.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+  const bodyMatch = raw.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+
+  const styleCss = styleMatch ? styleMatch[1] : "";
+  const bodyInner = bodyMatch ? bodyMatch[1] : "";
+
+  const scriptMatch = bodyInner.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+  const scriptJs = scriptMatch ? scriptMatch[1] : "";
+  const bodyHtml = bodyInner
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/i, "")
+    .trim();
+
+  return { styleCss, bodyHtml, scriptJs };
+}
+
 export default function LaunchHomePage() {
+  const { styleCss, bodyHtml, scriptJs } = getUserHtml();
+
   return (
     <>
-      {/* Hero Announcement Centerpiece */}
-      <LaunchHero />
-
-      {/* Chapter I: Editorial Campaign Manifesto */}
-      <CampaignManifesto />
-
-      {/* Chapter II: The 7 Inaugural Horizons */}
-      <DestinationTeaser />
-
-      {/* Chapter III: Founding Privileges & Dedicated Luxury QR Frame */}
-      <PrivilegeLedger />
+      {styleCss && (
+        <style
+          id="launch-user-styles"
+          dangerouslySetInnerHTML={{ __html: styleCss }}
+        />
+      )}
+      <div
+        id="launch-user-content"
+        style={{ display: "contents" }}
+        dangerouslySetInnerHTML={{ __html: bodyHtml }}
+      />
+      {scriptJs && (
+        <script
+          id="launch-user-script"
+          dangerouslySetInnerHTML={{ __html: scriptJs }}
+        />
+      )}
     </>
   );
 }

@@ -5,7 +5,7 @@
   "description": "ONEX DESTINY — static frontend (preview build, placeholder trips)",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/copy-user-index.mjs",
     "start": "npx serve out",
     "lint": "next lint",
     "og": "node scripts/og.mts"
