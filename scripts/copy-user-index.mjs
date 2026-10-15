@@ -13,3 +13,13 @@ if (fs.existsSync(srcPath) && fs.existsSync(path.dirname(destPath))) {
 } else {
   console.warn("Could not copy index.html: source or destination directory missing.");
 }
+
+const assets = ["travel-kit.webp", "fomr-form-qr-code.png"];
+for (const asset of assets) {
+  const assetSrc = path.join(rootDir, "public", asset);
+  const assetDest = path.join(rootDir, "out", asset);
+  if (fs.existsSync(assetSrc) && fs.existsSync(path.dirname(assetDest))) {
+    fs.copyFileSync(assetSrc, assetDest);
+    console.log(`Successfully ensured out/${asset} is present.`);
+  }
+}
