@@ -139,8 +139,8 @@ h1 em{ font-style:italic; color:var(--gold); }
 .invite-head small{ display:block; margin-top:4px; font-size:10px; letter-spacing:.2em; color:var(--cream-muted); }
 .qr-wrap{ margin:20px auto 0; width:var(--qr); position:relative; }
 .qr-wrap::before{ content:""; position:absolute; inset:-8px; border:1px solid rgba(233,185,73,.7); pointer-events:none; }
-.qr-slot{ width:100%; aspect-ratio:1/1; background:#FFFFFF; padding:12px; display:grid; place-items:center; overflow:hidden; }
-.qr-slot img{ display:block; width:100%; height:100%; object-fit:contain; }
+.qr-slot{ width:100%; aspect-ratio:1/1; background:#FFFFFF; padding:12px; display:grid; place-items:center; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.qr-slot img{ display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
 .qr-slot a{ display:block; width:100%; height:100%; }
 .qr-placeholder{
   width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:10px;
@@ -210,7 +210,7 @@ h1 em{ font-style:italic; color:var(--gold); }
   background:radial-gradient(closest-side, rgba(243,213,138,.38), rgba(255,63,108,.16) 55%, transparent 100%); }
 .tilt::after{ content:""; position:absolute; left:50%; bottom:2%; width:80%; height:16%; transform:translateX(-50%); z-index:0; pointer-events:none;
   background:radial-gradient(closest-side, rgba(10,1,3,.45), transparent); }
-.tilt img{ position:relative; z-index:1; display:block; width:100%; height:auto; user-select:none; -webkit-user-drag:none;
+.tilt img{ position:relative; z-index:1; display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none; pointer-events:none;
   filter:drop-shadow(0 18px 30px rgba(10,1,3,.35)); animation:float 7s ease-in-out infinite; }
 @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
 @media (max-width:600px){ .stage{ width:calc(100% + 2 * var(--pad) - 16px); margin-left:calc(-1 * var(--pad) + 8px); } }
@@ -368,8 +368,8 @@ h1 em{ font-style:italic; color:var(--gold); }
           </div>
 
           <div class="qr-wrap">
-            <div class="qr-slot" id="qrSlot" data-state="live">
-              <img src="fomr-form-qr-code.png" width="600" height="600" alt="QR code: scan to join the ONE-X-DESTINY priority list">
+            <div class="qr-slot" id="qrSlot" data-state="live" oncontextmenu="return false;">
+              <img src="fomr-form-qr-code.png" width="600" height="600" alt="QR code: scan to join the ONE-X-DESTINY priority list" draggable="false" oncontextmenu="return false;">
             </div>
           </div>
 
@@ -413,7 +413,7 @@ h1 em{ font-style:italic; color:var(--gold); }
         <div class="tilt" id="tilt">
           <!-- TRAVEL KIT IMAGE: paste the original data:image/webp;base64,... value from the old file into src below,
                or save the image as travel-kit.webp next to this file. -->
-          <img src="travel-kit.webp" width="1400" height="1050" alt="An illustrated travel kit: a maroon suitcase, a passport with a boarding pass, a pink neck pillow, two tickets and a gold map pin." decoding="async">
+          <img src="travel-kit.webp" width="1400" height="1050" alt="An illustrated travel kit: a maroon suitcase, a passport with a boarding pass, a pink neck pillow, two tickets and a gold map pin." decoding="async" draggable="false" oncontextmenu="return false;">
         </div>
       </div>
 
@@ -491,6 +491,8 @@ const LAUNCH = {
     const img = new Image();
     img.alt = 'QR code: scan to join the ONE-X-DESTINY priority list';
     img.width = 600; img.height = 600;
+    img.draggable = false;
+    img.oncontextmenu = () => false;
     img.onload = () => {
       let node = img;
       if (live) {
@@ -506,6 +508,18 @@ const LAUNCH = {
     img.onerror = () => console.warn('[ONEX] QR image not found:', LAUNCH.qrImage);
     img.src = LAUNCH.qrImage;
   }
+})();
+
+/* ---------------- Protect images from copying / context menu ---------------- */
+(function protectImages(){
+  ['contextmenu', 'dragstart'].forEach(ev => {
+    document.addEventListener(ev, e => {
+      if (e.target.closest('img, .qr-slot, .tilt, .qr-wrap, .stage')) {
+        e.preventDefault();
+        return false;
+      }
+    }, { capture: true });
+  });
 })();
 
 /* ---------------- Travel kit: gentle 3D tilt + jump highlight ---------------- */
