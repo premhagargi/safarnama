@@ -41,12 +41,13 @@
 @media (min-width:1280px){ :root{ --qr:236px; } }
 
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-html,body{ overflow-x:clip; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; overflow-x:hidden; }
+html,body{ overflow-x:hidden; }
 body{
   background:var(--maroon-900); color:var(--cream);
   font-family:var(--f-sans); font-size:16px; line-height:1.6;
   -webkit-font-smoothing:antialiased; text-align:center;
+  position:relative;
 }
 /* film grain over everything */
 body::after{
@@ -134,7 +135,7 @@ h1 em{ font-style:italic; color:var(--gold); }
 @keyframes twinkle{ 0%,100%{ opacity:.35; transform:scale(.85); } 50%{ opacity:1; transform:scale(1.1); } }
 
 /* ---------- The invitation card ---------- */
-.invite{ position:relative; z-index:2; padding:6px 4px 10px; color:var(--cream); }
+.invite{ position:relative; z-index:2; padding:6px 4px 10px; color:var(--cream); scroll-margin-top:60px; }
 .invite-head{ color:var(--gold); }
 .invite-head small{ display:block; margin-top:4px; font-size:10px; letter-spacing:.2em; color:var(--cream-muted); }
 .qr-wrap{ margin:20px auto 0; width:var(--qr); position:relative; }
@@ -317,7 +318,7 @@ h1 em{ font-style:italic; color:var(--gold); }
 <body>
 
 <!-- sliding announcement bar -->
-<div class="topbar slide" aria-hidden="true">
+<div class="topbar slide" id="top" aria-hidden="true">
   <div class="slide-track">
     <span>Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i> Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i></span>
     <span>Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i> Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i></span>
@@ -329,7 +330,7 @@ h1 em{ font-style:italic; color:var(--gold); }
     <div class="halftone" aria-hidden="true"></div>
     <div class="wrap">
       <header class="top">
-        <a class="brand" href="./">ONE-X-DESTINY</a>
+        <a class="brand" href="#top" title="Back to top">ONE-X-DESTINY</a>
         <p class="status label"><span class="dot" aria-hidden="true"></span>Early access</p>
       </header>
 
@@ -539,20 +540,23 @@ const LAUNCH = {
   }));
 })();
 
-/* ---------------- In-page links: smooth on click, never fights the visitor ---------------- */
+/* ---------------- In-page links: smooth navigation ---------------- */
 (function anchors(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const t = document.querySelector(a.getAttribute('href'));
+  document.querySelectorAll('a[href^="#"], a.brand').forEach(a => a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    if (!href || href === '#' || href === '#top' || a.classList.contains('brand')) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      history.replaceState(null, '', window.location.pathname);
+      return;
+    }
+    const t = document.querySelector(href);
     if (!t) return;
     e.preventDefault();
-    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: a.getAttribute('href') === '#join' ? 'center' : 'start' });
-    history.replaceState(null, '', a.getAttribute('href'));
+    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', href);
   }));
-  const stop = () => { window.scrollTo({ top: window.scrollY, behavior: 'instant' }); };
-  let auto = false;
-  document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) { auto = true; setTimeout(() => auto = false, 1200); } });
-  ['wheel','touchstart','keydown'].forEach(ev => addEventListener(ev, () => { if (auto) { auto = false; stop(); } }, { passive: true }));
 })();
 
 /* ---------------- Arch: gentle 3D tilt ---------------- */
