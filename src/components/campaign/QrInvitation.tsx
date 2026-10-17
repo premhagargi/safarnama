@@ -89,7 +89,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
               <div className="relative h-full w-full">
                 <img
                   src={qrImageSrc}
-                  alt="Scan QR code to join ONEX DESTINY priority list"
+                  alt="Scan QR code to join ONE-X-DESTINY priority list"
                   className="h-full w-full object-contain"
                 />
               </div>

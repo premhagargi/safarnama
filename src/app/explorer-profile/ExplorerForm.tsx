@@ -499,7 +499,7 @@ export default function ExplorerForm() {
       <header className="exp-header">
         <div className="exp-header-inner">
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <span className="exp-brand">✦ ONEX DESTINY</span>
+            <span className="exp-brand">✦ ONE-X-DESTINY</span>
             <span style={{
               fontSize: "11px",
               fontWeight: 800,

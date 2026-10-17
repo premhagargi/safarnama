@@ -2,7 +2,7 @@
   "name": "onex-destiny-web",
   "version": "0.1.0",
   "private": true,
-  "description": "ONEX DESTINY — static frontend (preview build, placeholder trips)",
+  "description": "ONE-X-DESTINY — static frontend (preview build, placeholder trips)",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/copy-user-index.mjs",

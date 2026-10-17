@@ -88,7 +88,7 @@ export function LaunchHero() {
 
             {/* Editorial Campaign Context */}
             <p className="measure text-[0.9375rem] leading-relaxed text-ivory-muted">
-              ONEX DESTINY is preparing a new standard of unhurried travel through South India.
+              ONE-X-DESTINY is preparing a new standard of unhurried travel through South India.
               Departures on fixed dates from Bengaluru, private cohorts capped at twelve guests,
               and a Host on the ground. Every journey concludes with an engraved Destination Card.
             </p>

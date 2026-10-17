@@ -62,7 +62,7 @@ export function Loop() {
                   className="grid aspect-[63/88] w-[84px] content-between border border-champagne/50 bg-night-800 p-2.5 shadow-[0_18px_40px_rgb(0_0_0/0.5)] sm:w-[104px]"
                   style={{ transform: `rotate(${(i - 1) * 6}deg) translateY(${i === 1 ? -8 : 0}px)` }}
                 >
-                  <span className="t-meta !text-[0.5625rem] text-ivory/60">ONEX</span>
+                  <span className="t-meta !text-[0.5625rem] text-ivory/60">ONE-X</span>
                   <span className="font-[family-name:var(--font-mono)] text-[1.35rem] leading-none text-champagne">{n}</span>
                   <span className="h-px bg-champagne/60" />
                 </div>
@@ -78,7 +78,7 @@ export function Loop() {
               <p className="measure text-ivory-muted">Your first trip gives you a member number. It stays yours, it goes on every card, and it will matter when the Club opens.</p>
             </div>
             <div className="grid gap-2">
-              <span className="t-meta text-ivory-muted">ONEX DESTINY · Member</span>
+              <span className="t-meta text-ivory-muted">ONE-X-DESTINY · Member</span>
               <span className="font-[family-name:var(--font-mono)] text-[clamp(2rem,6vw,3.75rem)] leading-none tracking-[0.04em] text-ivory">
                 OXD<span className="text-champagne">-</span>000037
               </span>

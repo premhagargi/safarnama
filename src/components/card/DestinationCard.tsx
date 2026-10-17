@@ -26,7 +26,7 @@ export function CardFront({ data, idSuffix = "card" }: { data: CardData; idSuffi
       <Scene destination={{ ...d }} idSuffix={idSuffix} scale={0.92} decorative className="absolute inset-0" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_10_8/0.65)_0%,transparent_22%,transparent_52%,rgb(11_10_8/0.92)_80%)]" />
       <div className="absolute inset-x-[7cqw] top-[7cqw] z-10 flex items-start justify-between">
-        <span className="font-[family-name:var(--font-mono)] text-[3.6cqw] uppercase tracking-[0.18em] text-ivory/85">ONEX DESTINY</span>
+        <span className="font-[family-name:var(--font-mono)] text-[3.6cqw] uppercase tracking-[0.18em] text-ivory/85">ONE-X-DESTINY</span>
         <span className="text-right font-[family-name:var(--font-mono)] text-[3.6cqw] uppercase leading-[1.25] tracking-[0.14em] text-champagne">
           Destination
           <br />
@@ -89,7 +89,7 @@ export function CardBack({ data }: { data: CardData }) {
       />
       <div className="relative z-10 flex h-full flex-col p-[8cqw]">
         <div className="flex items-start justify-between">
-          <span className="font-[family-name:var(--font-mono)] text-[3.4cqw] uppercase tracking-[0.18em]">ONEX DESTINY · Member</span>
+          <span className="font-[family-name:var(--font-mono)] text-[3.4cqw] uppercase tracking-[0.18em]">ONE-X-DESTINY · Member</span>
           <span className="font-[family-name:var(--font-mono)] text-[3.4cqw] tracking-[0.1em] text-brass">{data.destination.number}</span>
         </div>
         <div className="mt-[7cqw] font-[family-name:var(--font-display)] text-[9cqw] font-semibold leading-none">{data.traveller ?? "Your name"}</div>

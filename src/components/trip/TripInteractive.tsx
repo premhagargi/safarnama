@@ -176,14 +176,14 @@ export function CalendarButton({ trip, url }: { trip: Trip; url: string }) {
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//ONEX DESTINY//Trip//EN",
+      "PRODID:-//ONE-X-DESTINY//Trip//EN",
       "BEGIN:VEVENT",
       `UID:${next.departure.id}@onexdestiny.com`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${d(next.departure.start)}`,
       `DTEND;VALUE=DATE:${d(next.departure.end, 1)}`,
-      `SUMMARY:ONEX — ${trip.name}`,
-      `DESCRIPTION:Departure dates for ${trip.name} with ONEX DESTINY. ${url}`,
+      `SUMMARY:ONE-X — ${trip.name}`,
+      `DESCRIPTION:Departure dates for ${trip.name} with ONE-X-DESTINY. ${url}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");

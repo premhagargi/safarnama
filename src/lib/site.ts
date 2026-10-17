@@ -14,8 +14,8 @@ export const INDEXABLE = true;
 export const PREVIEW_NOTICE = false;
 
 export const SITE = {
-  name: "ONEX DESTINY",
-  shortName: "ONEX",
+  name: "ONE-X-DESTINY",
+  shortName: "ONE-X",
   url: "https://onexdestiny.com", // TODO(launch): confirm production domain
   locale: "en_IN",
   tagline: "Places worth keeping.",

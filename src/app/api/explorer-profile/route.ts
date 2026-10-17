@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
           <!-- Header -->
           <tr>
             <td style="background:linear-gradient(135deg, #be185d 0%, #e11d48 50%, #fb7185 100%);padding:32px 28px;text-align:center;color:#ffffff;">
-              <p style="margin:0 0 6px 0;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;color:#ffe4e6;">✦ ONEX DESTINY · EXPEDITION DISPATCH ✦</p>
+              <p style="margin:0 0 6px 0;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;color:#ffe4e6;">✦ ONE-X-DESTINY · EXPEDITION DISPATCH ✦</p>
               <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.5px;">New Explorer Profile Unlocked ✨</h1>
               <p style="margin:8px 0 0 0;font-size:14px;color:#ffe4e6;">A new explorer has submitted their blueprint for Batch Nº 001</p>
             </td>
@@ -184,7 +184,7 @@ export async function POST(req: NextRequest) {
               <!-- Submission Metadata -->
               <div style="margin-top:28px;padding-top:16px;border-top:1px solid #f3e8ff;font-size:12px;color:#9ca3af;text-align:center;">
                 <p style="margin:0 0 4px 0;">Submitted on: <strong style="color:#6b7280;">${timestamp}</strong></p>
-                <p style="margin:0;">Dispatched automatically by ONEX DESTINY Web Core</p>
+                <p style="margin:0;">Dispatched automatically by ONE-X-DESTINY Web Core</p>
               </div>
             </td>
           </tr>
@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
     const transporter = nodemailer.createTransport(SMTP_CONFIG);
 
     const info = await transporter.sendMail({
-      from: `"ONEX DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,
+      from: `"ONE-X-DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,
       to: RECIPIENT_EMAIL,
       replyTo: email,
       subject: `🌟 New Explorer Profile: ${fullName} (${whatsapp || email})`,

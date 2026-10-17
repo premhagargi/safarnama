@@ -34,7 +34,7 @@ export function LaunchFooter() {
           </Meridian>
 
           <div className="flex flex-col items-center gap-2 text-[0.75rem] text-ivory-muted/70 sm:flex-row sm:gap-6">
-            <p>© {new Date().getFullYear()} ONEX DESTINY. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} ONE-X-DESTINY. All rights reserved.</p>
             <span aria-hidden className="hidden sm:inline text-champagne/40">·</span>
             <p className="t-meta !text-[0.6875rem] !tracking-wider text-champagne/80">
               PHASE 01 · PRIORITY ADMISSION
