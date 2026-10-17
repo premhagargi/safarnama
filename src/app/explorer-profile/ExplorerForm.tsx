@@ -812,45 +812,9 @@ export default function ExplorerForm() {
               )}
             </div>
 
-            {/* Q6: HORIZONS */}
+            {/* Q6: BUCKET LIST */}
             <div className="exp-card">
-              <div className="exp-step-tag"><span className="num">6</span> HORIZONS</div>
-              <h2>If the world were yours to explore, where would you disappear to?</h2>
-              <div className="exp-opt-grid" style={{ marginTop: "14px" }}>
-                {DREAM_DESTINATIONS.map((dest) => {
-                  const selected = dreamDestination === dest.label;
-                  return (
-                    <button
-                      type="button"
-                      key={dest.id}
-                      onClick={() => setDreamDestination(dest.label)}
-                      className={`exp-btn ${selected ? "active" : ""}`}
-                    >
-                      <div>
-                        <div><strong>{dest.id}</strong> · {dest.label}</div>
-                        <div className="exp-sub" style={{ fontSize: "11.5px", marginTop: "2px" }}>{dest.location}</div>
-                      </div>
-                      <span style={{ fontSize: "20px" }}>{dest.icon}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {dreamDestination === "Custom dream destination" && (
-                <div style={{ marginTop: "12px" }}>
-                  <input
-                    type="text"
-                    value={dreamDestinationCustom}
-                    onChange={(e) => setDreamDestinationCustom(e.target.value)}
-                    placeholder="Where is your heart's secret destination?"
-                    className="exp-input"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Q7: BUCKET LIST */}
-            <div className="exp-card">
-              <div className="exp-step-tag"><span className="num">7</span> BUCKET LIST</div>
+              <div className="exp-step-tag"><span className="num">6</span> BUCKET LIST</div>
               <h2>Tourist destination wishlist</h2>
               <p className="exp-card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
               <div className="exp-opt-grid exp-grid-2">
@@ -874,9 +838,9 @@ export default function ExplorerForm() {
               </div>
             </div>
 
-            {/* Q8: INTERESTS */}
+            {/* Q7: INTERESTS */}
             <div className="exp-card">
-              <div className="exp-step-tag"><span className="num">8</span> INTERESTS & VIBES</div>
+              <div className="exp-step-tag"><span className="num">7</span> INTERESTS & VIBES</div>
               <h2>Interests & Travel Vibes</h2>
               <p className="exp-card-desc">What sparks your wanderlust the most? Select all that apply.</p>
               <div className="exp-pill-wrap">
