@@ -1189,7 +1189,7 @@ export default function ExplorerForm() {
                 disabled={isSubmitting}
                 className="exp-btn-submit"
               >
-                {isSubmitting ? "Dispatching Profile to Founding Team..." : "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨"}
+                {isSubmitting ? "Dispatching Profile to Founding Team..." : "REQUEST PRIVATE INVITATION & CLAIM ACCESS ✨"}
               </button>
               <p style={{ marginTop: "12px", fontSize: "12px", color: "#9d174d", fontWeight: 500 }}>
                 🔒 Your response is strictly confidential. Only curated invitations will be sent.
