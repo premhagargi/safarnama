@@ -549,12 +549,11 @@
   <div class="orb orb-2" aria-hidden="true"></div>
   <div class="orb orb-3" aria-hidden="true"></div>
 
-  <!-- Sticky Urgency Bar -->
+  <!-- Sticky Top Bar -->
   <header class="top-bar">
     <div class="top-bar-inner">
-      <div class="live-badge">
-        <span class="ping-dot"></span>
-        <span id="spotsText">FOUNDING BATCH Nº 001 · 47 SPOTS LEFT</span>
+      <div class="live-badge" style="font-weight:900; letter-spacing:2px; color:#e11d48; font-size:12px;">
+        ✦ ONEX DESTINY
       </div>
       <a href="/" class="back-btn">← Home</a>
     </div>
@@ -665,10 +664,6 @@
         <p class="hero-desc">
           We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!
         </p>
-        <div class="hero-fomo">
-          <span>⏳</span>
-          <span><strong>Founding Cohort Batch Nº 001:</strong> Curated strictly in sequence of receipt. Complete your blueprint below.</span>
-        </div>
       </div>
 
       <div class="error-alert" id="errorAlert"></div>
@@ -796,71 +791,9 @@
           </div>
         </div>
 
-        <!-- Q7: TOURIST VS EXPERIENCE COLLECTOR -->
+        <!-- Q7: TOURIST DESTINATIONS WISHLIST -->
         <div class="card">
-          <div class="step-tag"><span class="num">7</span> ARCHETYPE</div>
-          <h2>Are you a tourist or an experience collector?</h2>
-          <p class="card-desc">Select all that apply.</p>
-          <div class="options-grid grid-2">
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Adrenaline & thrill seeker">
-              <span class="opt-left"><span class="opt-check">☐</span> Adrenaline & thrill seeker</span>
-              <span class="opt-icon">⚡</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Hidden gems & secret spots">
-              <span class="opt-left"><span class="opt-check">☐</span> Hidden gems & secret spots</span>
-              <span class="opt-icon">🗝️</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Deep cultural immersion">
-              <span class="opt-left"><span class="opt-check">☐</span> Deep cultural immersion</span>
-              <span class="opt-icon">🏮</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Uncompromising luxury & fine dining">
-              <span class="opt-left"><span class="opt-check">☐</span> Luxury & fine dining</span>
-              <span class="opt-icon">🥂</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Slow, mindful travel">
-              <span class="opt-left"><span class="opt-check">☐</span> Slow, mindful travel</span>
-              <span class="opt-icon">🌿</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Spontaneous road trips & last-minute flights">
-              <span class="opt-left"><span class="opt-check">☐</span> Spontaneous road trips</span>
-              <span class="opt-icon">✈️</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Q8: KIND OF ESCAPE -->
-        <div class="card">
-          <div class="step-tag"><span class="num">8</span> ESCAPE STYLE</div>
-          <h2>What's your kind of escape?</h2>
-          <p class="card-desc">Select all that apply.</p>
-          <div class="options-grid grid-2">
-            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Quick weekend getaways">
-              <span class="opt-left"><span class="opt-check">☐</span> Quick weekend getaways</span>
-              <span class="opt-icon">⚡</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Curated group adventures">
-              <span class="opt-left"><span class="opt-check">☐</span> Curated group adventures</span>
-              <span class="opt-icon">👥</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Premium stays & boutique hotels">
-              <span class="opt-left"><span class="opt-check">☐</span> Premium stays & hotels</span>
-              <span class="opt-icon">🏨</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Nature & wilderness retreats">
-              <span class="opt-left"><span class="opt-check">☐</span> Nature & wilderness</span>
-              <span class="opt-icon">🌲</span>
-            </button>
-            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Offbeat & untouched destinations">
-              <span class="opt-left"><span class="opt-check">☐</span> Offbeat & untouched</span>
-              <span class="opt-icon">🏔️</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Q9: TOURIST DESTINATIONS WISHLIST -->
-        <div class="card">
-          <div class="step-tag"><span class="num">9</span> BUCKET LIST</div>
+          <div class="step-tag"><span class="num">7</span> BUCKET LIST</div>
           <h2>Tourist destination wishlist</h2>
           <p class="card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
           <div class="options-grid grid-2">
@@ -907,9 +840,9 @@
           </div>
         </div>
 
-        <!-- Q10: INTERESTS -->
+        <!-- Q8: INTERESTS -->
         <div class="card">
-          <div class="step-tag"><span class="num">10</span> INTERESTS & VIBES</div>
+          <div class="step-tag"><span class="num">8</span> INTERESTS & VIBES</div>
           <h2>Interests & Travel Vibes</h2>
           <p class="card-desc">What sparks your wanderlust the most? Select all that apply.</p>
           <div class="pills-wrap">
@@ -938,7 +871,6 @@
 
         <!-- SUBMIT -->
         <div class="submit-card">
-          <div class="fomo-countdown">🔥 FOUNDING BATCH Nº 001 · 47 SPOTS REMAINING</div>
           <button type="submit" class="btn-submit" id="submitBtn">
             SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨
           </button>
@@ -1087,7 +1019,7 @@
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "Securing Your Spot in Batch Nº 001...";
+      submitBtn.textContent = "Securing Your Explorer Profile...";
 
       const payload = {
         fullName: name,

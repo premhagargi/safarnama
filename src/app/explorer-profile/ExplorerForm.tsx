@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 
 const LIFE_CHAPTERS = [
@@ -17,24 +17,7 @@ const DREAM_DESTINATIONS = [
   { id: "c", label: "Sailing through the Norwegian Fjords", icon: "⛵", location: "Norway" },
   { id: "d", label: "Unwinding in a secluded Kyoto ryokan", icon: "🍵", location: "Japan" },
   { id: "e", label: "Exploring ancient ruins in Petra", icon: "🏺", location: "Jordan" },
-  { id: "f", label: "Custom dream destination", icon: "🗺️", location: "Your Vision" },
-];
-
-const COLLECTOR_TRAITS = [
-  { label: "Adrenaline & thrill seeker", icon: "⚡" },
-  { label: "Hidden gems & secret spots", icon: "🗝️" },
-  { label: "Deep cultural immersion", icon: "🏮" },
-  { label: "Uncompromising luxury & fine dining", icon: "🥂" },
-  { label: "Slow, mindful travel", icon: "🌿" },
-  { label: "Spontaneous road trips & last-minute flights", icon: "✈️" },
-];
-
-const ESCAPE_KINDS = [
-  { label: "Quick weekend getaways", icon: "⚡" },
-  { label: "Curated group adventures", icon: "👥" },
-  { label: "Premium stays & boutique hotels", icon: "🏨" },
-  { label: "Nature & wilderness retreats", icon: "🌲" },
-  { label: "Offbeat & untouched destinations", icon: "🏔️" },
+  { id: "f", label: "Custom dream destination", icon: "🗺️", location: "Your Secret Vision" },
 ];
 
 const WISHLIST_DESTINATIONS = [
@@ -64,13 +47,6 @@ const INTERESTS = [
   { name: "Adventure activities", icon: "🧗" },
 ];
 
-const LIVE_FEEDS = [
-  "⚡ Ananya from Bengaluru just unlocked her Explorer Profile",
-  "🔥 Kabir from Mumbai claimed an invitation 3 mins ago",
-  "✨ Zoya from Delhi submitted her dream horizon wishlist",
-  "🧭 Rohan from Hyderabad joined Founding Batch Nº 001",
-];
-
 export default function ExplorerForm() {
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState("");
@@ -81,14 +57,10 @@ export default function ExplorerForm() {
   const [lifeChapterOther, setLifeChapterOther] = useState("");
   const [dreamDestination, setDreamDestination] = useState("");
   const [dreamDestinationCustom, setDreamDestinationCustom] = useState("");
-  const [collectorTraits, setCollectorTraits] = useState<string[]>([]);
-  const [escapeKinds, setEscapeKinds] = useState<string[]>([]);
   const [wishlistDestinations, setWishlistDestinations] = useState<string[]>([]);
   const [interests, setInterests] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
 
-  const [spotsLeft, setSpotsLeft] = useState(47);
-  const [liveIndex, setLiveIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submissionId, setSubmissionId] = useState("");
@@ -99,59 +71,31 @@ export default function ExplorerForm() {
     if (dreamDestination.includes("Atacama") || interests.includes("Outdoor camping")) {
       return { title: "The Celestial Nomad 🌌", vibe: "Drawn to infinite desert skies, starlight, and solitary wilderness." };
     }
-    if (dreamDestination.includes("Kyoto") || collectorTraits.includes("Slow, mindful travel")) {
+    if (dreamDestination.includes("Kyoto") || interests.includes("Wellness & Spiritual Tourism")) {
       return { title: "The Mindful Esthete 🍵", vibe: "Seeking secluded tea sanctuaries, quiet architecture, and deep stillness." };
     }
-    if (collectorTraits.includes("Adrenaline & thrill seeker") || interests.includes("Adventure activities")) {
+    if (interests.includes("Adventure activities") || interests.includes("Day Hiking")) {
       return { title: "The High-Altitude Pioneer ⚡", vibe: "Living on the edge of uncharted peaks, thrills, and expeditions." };
     }
-    if (collectorTraits.includes("Uncompromising luxury & fine dining")) {
-      return { title: "The Epicurean Voyager 🥂", vibe: "Curating bespoke elegance, boutique retreats, and fine culinary art." };
+    if (interests.includes("Boutique & Street Shopping") || interests.includes("Pub Crawling")) {
+      return { title: "The Epicurean Voyager 🥂", vibe: "Curating vibrant city vibes, boutique finds, and fine culinary art." };
     }
-    return { title: "The Horizon Collector 🧭", vibe: "Exploring hidden gems, rare sanctuaries, and deep cultural immersion." };
-  }, [dreamDestination, interests, collectorTraits]);
-
-  // Rotate live notification every 5 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setLiveIndex((prev) => (prev + 1) % LIVE_FEEDS.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Occasional random spot ticker decrement for FOMO
-  useEffect(() => {
-    const spotTimer = setTimeout(() => {
-      setSpotsLeft((prev) => Math.max(38, prev - 1));
-    }, 18000);
-    return () => clearTimeout(spotTimer);
-  }, []);
+    return { title: "The Horizon Collector 🧭", vibe: "Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail." };
+  }, [dreamDestination, interests]);
 
   // Calculate completion progress
   const progressPercent = useMemo(() => {
     let score = 0;
-    if (fullName.trim()) score += 15;
+    if (fullName.trim()) score += 20;
     if (gender) score += 10;
-    if (email.trim() && whatsapp.trim()) score += 20;
-    else if (email.trim() || whatsapp.trim()) score += 10;
+    if (email.trim() && whatsapp.trim()) score += 25;
+    else if (email.trim() || whatsapp.trim()) score += 15;
     if (dob) score += 10;
     if (lifeChapter) score += 10;
     if (dreamDestination) score += 15;
-    if (collectorTraits.length > 0) score += 10;
     if (wishlistDestinations.length > 0 || interests.length > 0) score += 10;
-    return Math.min(100, score);
-  }, [
-    fullName,
-    gender,
-    email,
-    whatsapp,
-    dob,
-    lifeChapter,
-    dreamDestination,
-    collectorTraits,
-    wishlistDestinations,
-    interests,
-  ]);
+    return Math.min(100, Math.max(10, score));
+  }, [fullName, gender, email, whatsapp, dob, lifeChapter, dreamDestination, wishlistDestinations, interests]);
 
   const toggleMulti = (
     item: string,
@@ -171,17 +115,17 @@ export default function ExplorerForm() {
 
     if (!fullName.trim()) {
       setErrorMessage("Please share your name so we know who to invite!");
-      window.scrollTo({ top: 300, behavior: "smooth" });
+      window.scrollTo({ top: 200, behavior: "smooth" });
       return;
     }
     if (!email.trim() || !email.includes("@")) {
       setErrorMessage("Please provide a valid email address so we can reach you.");
-      window.scrollTo({ top: 400, behavior: "smooth" });
+      window.scrollTo({ top: 300, behavior: "smooth" });
       return;
     }
     if (!whatsapp.trim()) {
       setErrorMessage("Please provide your WhatsApp / contact number for VIP invitations.");
-      window.scrollTo({ top: 400, behavior: "smooth" });
+      window.scrollTo({ top: 300, behavior: "smooth" });
       return;
     }
 
@@ -197,8 +141,8 @@ export default function ExplorerForm() {
       lifeChapterOther,
       dreamDestination,
       dreamDestinationCustom,
-      collectorTraits,
-      escapeKinds,
+      collectorTraits: [],
+      escapeKinds: [],
       wishlistDestinations,
       interests,
       notes,
@@ -207,9 +151,7 @@ export default function ExplorerForm() {
     try {
       const res = await fetch("/api/explorer-profile/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -221,174 +163,476 @@ export default function ExplorerForm() {
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        setErrorMessage(
-          json.error || "Unable to send your profile at this moment. Please check your network and retry."
-        );
+        setErrorMessage(json.error || "Unable to send your profile. Please check your network and retry.");
       }
     } catch (err: any) {
       console.error("Submission error:", err);
-      setErrorMessage(
-        "Network connection interrupted. Please try clicking submit again."
-      );
+      setErrorMessage("Network connection interrupted. Please try clicking submit again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden font-sans selection:bg-pink-300 selection:text-pink-900 bg-gradient-to-b from-[#FFF5F7] via-[#FFE8EE] to-[#FFF0F5] text-stone-800">
-      {/* Ambient background glows */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-pink-300/40 blur-3xl" />
-        <div className="absolute top-1/4 -right-32 h-[500px] w-[500px] rounded-full bg-rose-200/50 blur-3xl" />
-        <div className="absolute top-2/3 left-1/3 h-80 w-80 rounded-full bg-pink-200/40 blur-3xl" />
-        <div className="absolute -bottom-20 right-1/4 h-96 w-96 rounded-full bg-rose-300/30 blur-3xl" />
-      </div>
+    <div className="exp-wrapper">
+      <style dangerouslySetInnerHTML={{ __html: `
+        .exp-wrapper {
+          min-height: 100vh;
+          background: linear-gradient(180deg, #FFF5F7 0%, #FFE4EC 45%, #FFF0F5 100%);
+          font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          color: #374151;
+          position: relative;
+          overflow-x: hidden;
+          padding-bottom: 60px;
+        }
+        .exp-header {
+          position: sticky;
+          top: 0;
+          z-index: 50;
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border-bottom: 1px solid rgba(251, 113, 133, 0.3);
+        }
+        .exp-header-inner {
+          max-width: 780px;
+          margin: 0 auto;
+          padding: 12px 20px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .exp-brand {
+          font-weight: 900;
+          font-size: 13px;
+          letter-spacing: 2px;
+          color: #e11d48;
+          text-transform: uppercase;
+        }
+        .exp-back {
+          text-decoration: none;
+          color: #881337;
+          background: #fff1f2;
+          border: 1px solid #fbcfe8;
+          padding: 6px 14px;
+          border-radius: 9999px;
+          font-size: 12px;
+          font-weight: 700;
+          transition: all 0.2s;
+        }
+        .exp-back:hover {
+          background: #fce7f3;
+          border-color: #f472b6;
+        }
+        .exp-progress-bar {
+          width: 100%;
+          height: 5px;
+          background: #fce7f3;
+        }
+        .exp-progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, #f43f5e, #e11d48);
+          transition: width 0.4s ease;
+        }
+        .exp-main {
+          max-width: 760px;
+          margin: 0 auto;
+          padding: 36px 20px 20px 20px;
+          position: relative;
+          z-index: 10;
+        }
+        .exp-hero {
+          text-align: center;
+          margin-bottom: 36px;
+        }
+        .exp-hero-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid rgba(244, 114, 182, 0.5);
+          padding: 5px 16px;
+          border-radius: 9999px;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+          color: #e11d48;
+          text-transform: uppercase;
+          margin-bottom: 14px;
+        }
+        .exp-hero h1 {
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: clamp(34px, 5.5vw, 50px);
+          font-weight: 700;
+          color: #4c0519;
+          line-height: 1.1;
+          margin-bottom: 8px;
+        }
+        .exp-hero-sub {
+          font-size: clamp(17px, 3vw, 22px);
+          font-weight: 700;
+          color: #e11d48;
+          margin-bottom: 12px;
+        }
+        .exp-hero-desc {
+          font-size: 15px;
+          color: #701a75;
+          max-width: 580px;
+          margin: 0 auto;
+          line-height: 1.6;
+        }
+        .exp-card {
+          background: rgba(255, 255, 255, 0.92);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border: 1.5px solid rgba(251, 113, 133, 0.35);
+          border-radius: 24px;
+          padding: 26px;
+          margin-bottom: 24px;
+          box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.08);
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .exp-card:hover {
+          border-color: rgba(244, 114, 182, 0.6);
+          box-shadow: 0 14px 34px -10px rgba(244, 63, 94, 0.12);
+        }
+        .exp-step-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 11px;
+          font-weight: 800;
+          color: #e11d48;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 6px;
+        }
+        .exp-step-tag .num {
+          width: 18px;
+          height: 18px;
+          background: #ffe4e6;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+        }
+        .exp-card h2 {
+          font-size: 19px;
+          font-weight: 800;
+          color: #4c0519;
+          margin-bottom: 4px;
+        }
+        .exp-card-desc {
+          font-size: 12px;
+          color: #9d174d;
+          margin-bottom: 16px;
+          font-weight: 500;
+        }
+        .exp-input {
+          width: 100%;
+          background: #fff8fa;
+          border: 1.5px solid #fecdd3;
+          border-radius: 14px;
+          padding: 13px 18px;
+          font-size: 15px;
+          font-family: inherit;
+          font-weight: 600;
+          color: #4c0519;
+          transition: all 0.2s;
+          box-sizing: border-box;
+        }
+        .exp-input:focus {
+          outline: none;
+          background: #ffffff;
+          border-color: #e11d48;
+          box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+        }
+        .exp-input-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        @media (min-width: 600px) {
+          .exp-input-grid-2 { grid-template-columns: 1fr 1fr; }
+        }
+        .exp-label {
+          display: block;
+          font-size: 11px;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          color: #881337;
+          margin-bottom: 6px;
+        }
+        .exp-opt-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        @media (min-width: 560px) {
+          .exp-grid-2 { grid-template-columns: 1fr 1fr; }
+          .exp-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+        .exp-btn {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          background: #fff8fa;
+          border: 1.5px solid #fbcfe8;
+          border-radius: 14px;
+          padding: 13px 16px;
+          font-family: inherit;
+          font-size: 14px;
+          font-weight: 700;
+          color: #881337;
+          text-align: left;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .exp-btn:hover {
+          background: #fff0f5;
+          border-color: #f472b6;
+          transform: translateY(-1px);
+        }
+        .exp-btn.active {
+          background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+          border-color: #be185d;
+          color: #ffffff;
+          box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+        }
+        .exp-btn.active .exp-sub {
+          color: #ffe4e6;
+        }
+        .exp-pill-wrap {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        .exp-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: #fff8fa;
+          border: 1.5px solid #fbcfe8;
+          border-radius: 9999px;
+          padding: 8px 16px;
+          font-size: 13px;
+          font-weight: 700;
+          color: #881337;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .exp-pill:hover {
+          background: #fff0f5;
+          border-color: #f472b6;
+          transform: scale(1.02);
+        }
+        .exp-pill.active {
+          background: linear-gradient(135deg, #f43f5e, #e11d48);
+          border-color: #be185d;
+          color: #ffffff;
+          box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
+        }
+        .exp-submit-card {
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 241, 245, 0.95));
+          border: 2px solid #f472b6;
+          border-radius: 28px;
+          padding: 32px 24px;
+          text-align: center;
+          box-shadow: 0 16px 40px rgba(225, 29, 72, 0.12);
+        }
+        .exp-btn-submit {
+          width: 100%;
+          background: linear-gradient(135deg, #ff3366 0%, #e11d48 50%, #be185d 100%);
+          color: #ffffff;
+          border: none;
+          border-radius: 9999px;
+          padding: 16px 28px;
+          font-size: 16px;
+          font-weight: 900;
+          font-family: inherit;
+          cursor: pointer;
+          box-shadow: 0 10px 25px rgba(225, 29, 72, 0.35);
+          transition: all 0.25s;
+        }
+        .exp-btn-submit:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 14px 30px rgba(225, 29, 72, 0.45);
+        }
+        .exp-btn-submit:active {
+          transform: translateY(1px);
+        }
+        .exp-btn-submit:disabled {
+          opacity: 0.7;
+          cursor: wait;
+        }
+        .exp-error {
+          background: #fef2f2;
+          border: 1px solid #f87171;
+          color: #b91c1c;
+          padding: 12px 18px;
+          border-radius: 12px;
+          font-size: 13.5px;
+          font-weight: 700;
+          margin-bottom: 20px;
+          text-align: center;
+        }
+        .exp-success {
+          background: #ffffff;
+          border: 1px solid #fbcfe8;
+          border-radius: 28px;
+          padding: 40px 24px;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(244, 63, 94, 0.15);
+        }
+      `}} />
 
-      {/* Top Floating Urgency Bar */}
-      <header className="sticky top-0 z-40 border-b border-pink-200/70 bg-white/80 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5 text-xs font-semibold sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-600"></span>
-            </span>
-            <span className="text-rose-900 tracking-wide uppercase font-bold text-[11px] sm:text-xs">
-              FOUNDING BATCH Nº 001 · ONLY {spotsLeft} SPOTS REMAINING
-            </span>
-          </div>
-
-          <div className="hidden sm:flex items-center gap-2 text-rose-700/80">
-            <span className="transition-opacity duration-300">
-              {LIVE_FEEDS[liveIndex]}
-            </span>
-          </div>
-
-          <Link
-            href="/"
-            className="rounded-full border border-pink-300 bg-pink-50/80 px-3 py-1 text-[11px] font-bold text-pink-900 transition hover:bg-pink-100 hover:border-pink-400"
-          >
-            ← Back to Home
-          </Link>
+      {/* Top Header */}
+      <header className="exp-header">
+        <div className="exp-header-inner">
+          <span className="exp-brand">✦ ONEX DESTINY</span>
+          <Link href="/" className="exp-back">← Back to Home</Link>
         </div>
-
-        {/* Real-time Dynamic Progress bar */}
-        <div className="h-1.5 w-full bg-pink-100">
-          <div
-            className="h-full bg-gradient-to-r from-pink-400 via-rose-500 to-rose-600 transition-all duration-500 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
+        <div className="exp-progress-bar">
+          <div className="exp-progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="exp-main">
         {submitted ? (
-          /* ================= SUCCESS CELEBRATION SCREEN ================= */
-          <div className="animate-fade-in rounded-3xl border border-pink-200 bg-white/95 p-6 sm:p-12 text-center shadow-2xl backdrop-blur-xl">
-            <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-tr from-pink-400 to-rose-500 text-5xl shadow-lg shadow-pink-300/50 animate-bounce">
-              🎉
+          /* ================= SUCCESS CELEBRATION VIEW ================= */
+          <div className="exp-success">
+            <div style={{ fontSize: "54px", marginBottom: "14px" }}>🎉</div>
+            <div style={{
+              display: "inline-block",
+              background: "#ffe4e6",
+              color: "#e11d48",
+              padding: "4px 16px",
+              borderRadius: "9999px",
+              fontSize: "11px",
+              fontWeight: 900,
+              letterSpacing: "1.5px",
+              textTransform: "uppercase",
+              marginBottom: "12px"
+            }}>
+              ✦ APPLICATION CONFIRMED ✦
             </div>
 
-            <span className="inline-block rounded-full bg-pink-100 px-4 py-1 text-xs font-black uppercase tracking-wider text-rose-700">
-              ✦ APPLICATION CONFIRMED ✦
-            </span>
-
-            <h1 className="mt-3 text-3xl font-black tracking-tight text-rose-950 sm:text-4xl">
+            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "36px", color: "#4c0519", marginBottom: "8px" }}>
               Welcome to the Inner Circle, {fullName || "Explorer"}! ✨
             </h1>
 
-            {/* Dynamic Archetype Banner */}
-            <div className="mx-auto my-6 max-w-lg rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-rose-500">
+            {/* Archetype Reveal */}
+            <div style={{
+              maxWidth: "480px",
+              margin: "20px auto",
+              background: "#fff1f2",
+              border: "1px solid #fecdd3",
+              borderRadius: "18px",
+              padding: "16px",
+              textAlign: "center"
+            }}>
+              <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "1.5px", color: "#f43f5e" }}>
                 YOUR EXPLORER ARCHETYPE
-              </span>
-              <h2 className="mt-1 text-xl font-black text-rose-950">
+              </div>
+              <div style={{ fontSize: "20px", fontWeight: 900, color: "#881337", marginTop: "4px" }}>
                 {archetype.title}
-              </h2>
-              <p className="mt-1 text-xs text-rose-800/80">
+              </div>
+              <div style={{ fontSize: "13px", color: "#9d174d", marginTop: "4px" }}>
                 {archetype.vibe}
-              </p>
+              </div>
             </div>
 
-            <p className="mx-auto mt-2 max-w-lg text-sm sm:text-base text-rose-800/90 leading-relaxed">
-              Your Explorer Blueprint has been officially recorded in{" "}
-              <strong>Founding Cohort Batch Nº 001</strong>. Our curators have
-              received your submission and will reach out with your private invitation.
+            <p style={{ fontSize: "14.5px", color: "#701a75", maxWidth: "520px", margin: "0 auto", lineHeight: "1.6" }}>
+              Your Explorer Blueprint has been officially recorded. Our founding team has received your submission and will be in touch with your private invitation.
             </p>
 
             {/* Boarding Pass Ticket */}
-            <div className="mx-auto my-8 max-w-md overflow-hidden rounded-2xl border-2 border-dashed border-rose-300 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100/60 p-6 text-left shadow-inner">
-              <div className="flex items-center justify-between border-b border-rose-200/70 pb-3">
-                <span className="font-mono text-xs font-black tracking-widest text-rose-900 uppercase">
-                  ONEX DESTINY PASS
-                </span>
-                <span className="rounded bg-rose-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-                  PRIORITY VIP
-                </span>
+            <div style={{
+              maxWidth: "420px",
+              margin: "24px auto",
+              border: "2px dashed #f472b6",
+              borderRadius: "18px",
+              background: "#fff5f7",
+              padding: "20px",
+              textAlign: "left"
+            }}>
+              <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #fecdd3", paddingBottom: "10px", fontSize: "11px", fontWeight: 800, color: "#e11d48" }}>
+                <span>ONEX DESTINY PASS</span>
+                <span style={{ background: "#e11d48", color: "#fff", padding: "2px 8px", borderRadius: "4px" }}>PRIORITY VIP</span>
               </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginTop: "14px", fontSize: "12px" }}>
                 <div>
-                  <p className="text-rose-500 font-bold uppercase tracking-wider text-[10px]">Explorer</p>
-                  <p className="font-bold text-rose-950 text-sm mt-0.5">{fullName}</p>
+                  <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", color: "#9d174d" }}>Explorer</div>
+                  <div style={{ fontWeight: 700, color: "#4c0519", marginTop: "2px" }}>{fullName}</div>
                 </div>
                 <div>
-                  <p className="text-rose-500 font-bold uppercase tracking-wider text-[10px]">Pass ID</p>
-                  <p className="font-mono font-bold text-rose-900 text-sm mt-0.5">{submissionId}</p>
+                  <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", color: "#9d174d" }}>Pass ID</div>
+                  <div style={{ fontWeight: 700, color: "#4c0519", marginTop: "2px" }}>{submissionId}</div>
                 </div>
                 <div>
-                  <p className="text-rose-500 font-bold uppercase tracking-wider text-[10px]">Primary Reach</p>
-                  <p className="font-semibold text-rose-900 mt-0.5 truncate">{email}</p>
+                  <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", color: "#9d174d" }}>Primary Reach</div>
+                  <div style={{ fontWeight: 700, color: "#4c0519", marginTop: "2px" }}>{email}</div>
                 </div>
                 <div>
-                  <p className="text-rose-500 font-bold uppercase tracking-wider text-[10px]">Status</p>
-                  <p className="font-semibold text-emerald-700 mt-0.5">● Dispatch Received</p>
+                  <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", color: "#9d174d" }}>Status</div>
+                  <div style={{ fontWeight: 700, color: "#059669", marginTop: "2px" }}>● Confirmed</div>
                 </div>
               </div>
             </div>
 
-            {/* What Happens Next Timeline */}
-            <div className="mx-auto my-8 max-w-lg rounded-2xl border border-pink-200 bg-white/70 p-5 text-left">
-              <h3 className="text-xs font-black uppercase tracking-wider text-rose-800 border-b border-pink-100 pb-2 mb-3">
+            {/* What Happens Next */}
+            <div style={{
+              maxWidth: "480px",
+              margin: "20px auto",
+              background: "#fff8fa",
+              border: "1px solid #fbcfe8",
+              borderRadius: "18px",
+              padding: "18px",
+              textAlign: "left",
+              fontSize: "12.5px"
+            }}>
+              <div style={{ fontWeight: 800, textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.5px", color: "#881337", borderBottom: "1px solid #fce7f3", paddingBottom: "6px", marginBottom: "12px" }}>
                 What Happens Next
-              </h3>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">✓</span>
-                  <div>
-                    <p className="font-bold text-rose-950">1. Blueprint Dispatched & Secured</p>
-                    <p className="text-rose-700/80 text-[11px]">Your profile and travel criteria are logged in Founding Batch Nº 001.</p>
-                  </div>
+              </div>
+              <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+                <span style={{ background: "#d1fae5", color: "#065f46", fontWeight: 800, borderRadius: "50%", width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", flexShrink: 0 }}>✓</span>
+                <div>
+                  <strong style={{ color: "#4c0519" }}>1. Blueprint Logged</strong>
+                  <div style={{ color: "#9d174d", fontSize: "11.5px" }}>Your profile and preferences are confirmed with the founding team.</div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">2</span>
-                  <div>
-                    <p className="font-bold text-rose-950">2. Curator Matching</p>
-                    <p className="text-rose-700/80 text-[11px]">Our expedition architects map your interests to unreleased itineraries.</p>
-                  </div>
+              </div>
+              <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+                <span style={{ background: "#ffe4e6", color: "#be185d", fontWeight: 800, borderRadius: "50%", width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", flexShrink: 0 }}>2</span>
+                <div>
+                  <strong style={{ color: "#4c0519" }}>2. Curator Matching</strong>
+                  <div style={{ color: "#9d174d", fontSize: "11.5px" }}>Expedition designers map your profile to unreleased itineraries.</div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-100 text-pink-700 font-bold text-[11px]">3</span>
-                  <div>
-                    <p className="font-bold text-rose-950">3. Private Priority Invitation</p>
-                    <p className="text-rose-700/80 text-[11px]">You receive early access to claim your spot before public announcement.</p>
-                  </div>
+              </div>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <span style={{ background: "#fce7f3", color: "#9d174d", fontWeight: 800, borderRadius: "50%", width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", flexShrink: 0 }}>3</span>
+                <div>
+                  <strong style={{ color: "#4c0519" }}>3. Private Priority Invitation</strong>
+                  <div style={{ color: "#9d174d", fontSize: "11.5px" }}>Direct access dispatched to your WhatsApp and email.</div>
                 </div>
               </div>
             </div>
 
-            {/* Share / Companion Invite */}
-            <div className="mx-auto mb-8 max-w-lg rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 p-4">
-              <p className="text-xs font-bold text-rose-900">
-                Traveling with someone special?
-              </p>
-              <p className="text-[11px] text-rose-700/80 mt-0.5">
-                Share this link so your travel companion can unlock their explorer profile before Batch Nº 001 spots fill up.
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            {/* Share / Companion */}
+            <div style={{
+              maxWidth: "480px",
+              margin: "18px auto",
+              background: "#fff1f2",
+              border: "1px dashed #f472b6",
+              borderRadius: "18px",
+              padding: "16px",
+              textAlign: "center"
+            }}>
+              <div style={{ fontSize: "12.5px", fontWeight: 800, color: "#881337" }}>Traveling with someone special?</div>
+              <div style={{ fontSize: "11.5px", color: "#9d174d", marginTop: "2px" }}>Share private access before invitations close.</div>
+              <div style={{ marginTop: "12px", display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -396,105 +640,82 @@ export default function ExplorerForm() {
                     setCopied(true);
                     setTimeout(() => setCopied(false), 3000);
                   }}
-                  className="rounded-full border border-pink-300 bg-white px-4 py-1.5 text-xs font-bold text-rose-800 shadow-xs hover:bg-pink-50 transition"
+                  style={{
+                    background: "#fff",
+                    border: "1px solid #fbcfe8",
+                    borderRadius: "9999px",
+                    padding: "7px 16px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#881337",
+                    cursor: "pointer"
+                  }}
                 >
                   {copied ? "Link Copied! 📋" : "Copy Invitation Link 🔗"}
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    "Hey! I just unlocked my Explorer Profile for ONEX DESTINY's founding cohort. Join before Batch Nº 001 closes: https://onexdestiny.com/explorer-profile/"
+                    "Hey! I just unlocked my Explorer Profile for ONEX DESTINY's founding cohort. Join before spots close: https://onexdestiny.com/explorer-profile/"
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
+                  style={{
+                    background: "#059669",
+                    color: "#fff",
+                    borderRadius: "9999px",
+                    padding: "7px 16px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    textDecoration: "none"
+                  }}
                 >
                   Share on WhatsApp 💬
                 </a>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/"
-                className="w-full sm:w-auto rounded-full bg-gradient-to-r from-pink-500 to-rose-600 px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-300/40 transition hover:from-pink-600 hover:to-rose-700 hover:scale-[1.02]"
-              >
-                Return to ONEX DESTINY Homepage →
+            <div style={{ marginTop: "24px" }}>
+              <Link href="/" className="exp-btn-submit" style={{ display: "inline-block", maxWidth: "320px", textDecoration: "none", boxSizing: "border-box" }}>
+                Return to Homepage →
               </Link>
             </div>
           </div>
         ) : (
-          /* ================= MAIN FORM EXPERIENCE ================= */
-          <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Hero Header */}
-            <div className="text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-pink-300/80 bg-white/80 px-4 py-1.5 text-xs font-black tracking-widest uppercase text-rose-700 shadow-xs backdrop-blur-xs">
-                <span>✦</span>
-                <span>FOUNDING EXPLORER INVITATION</span>
-                <span>✦</span>
-              </div>
-
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-rose-950 sm:text-5xl font-serif">
-                Explorer Profile
-              </h1>
-
-              <p className="mt-3 text-lg font-bold text-rose-600 sm:text-xl">
-                Your Next Great Story Starts Here ✨
+          /* ================= FORM VIEW ================= */
+          <form onSubmit={handleSubmit}>
+            <div className="exp-hero">
+              <div className="exp-hero-pill">✦ FOUNDING EXPLORER INVITATION ✦</div>
+              <h1>Explorer Profile</h1>
+              <p className="exp-hero-sub">Your Next Great Story Starts Here ✨</p>
+              <p className="exp-hero-desc">
+                We're building something exclusive for people who want more than ordinary trips.
+                Tell us what makes you tick, and let's discover your explorer personality!
               </p>
-
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-rose-800/80 sm:text-base">
-                We're building something exclusive for people who want more than
-                ordinary trips. Tell us what makes you tick, and let's discover
-                your explorer personality!
-              </p>
-
-              {/* Urgency Ribbon Card */}
-              <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/80 p-3 text-xs text-rose-900 shadow-xs">
-                <span className="text-base">⏳</span>
-                <span>
-                  <strong>Batch Nº 001 Closes Soon:</strong> Profiles are
-                  curated in the sequence they arrive. Complete yours below.
-                </span>
-              </div>
             </div>
 
-            {/* Error Message Alert */}
-            {errorMessage && (
-              <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-center text-sm font-bold text-red-700 shadow-xs">
-                ⚠️ {errorMessage}
-              </div>
-            )}
+            {errorMessage && <div className="exp-error">⚠️ {errorMessage}</div>}
 
-            {/* ---------------- QUESTION 1: NAME ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">1</span>
-                <span>IDENTITY</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                What should we call our next explorer? <span className="text-rose-500">*</span>
-              </h2>
-              <div className="mt-4">
+            {/* Q1: IDENTITY */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">1</span> IDENTITY</div>
+              <h2>What should we call our next explorer? *</h2>
+              <div style={{ marginTop: "14px" }}>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3.5 text-base font-semibold text-rose-950 placeholder:text-rose-300 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                  className="exp-input"
                 />
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 2: GENDER ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">2</span>
-                <span>GENDER</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Gender
-              </h2>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Q2: GENDER */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">2</span> GENDER</div>
+              <h2>Gender</h2>
+              <div className="exp-opt-grid exp-grid-3" style={{ marginTop: "14px" }}>
                 {["Female", "Male", "Prefer not to say"].map((opt) => {
                   const selected = gender === opt;
                   return (
@@ -502,96 +723,66 @@ export default function ExplorerForm() {
                       type="button"
                       key={opt}
                       onClick={() => setGender(opt)}
-                      className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.02]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
+                      className={`exp-btn ${selected ? "active" : ""}`}
                     >
-                      <span>{selected ? "✓" : "○"}</span>
-                      <span>{opt}</span>
+                      <span>{selected ? "✓" : "○"} {opt}</span>
                     </button>
                   );
                 })}
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 3: CONTACT (EMAIL + WHATSAPP) ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">3</span>
-                <span>INVITATION DISPATCH</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Where can we reach you when adventure calls? <span className="text-rose-500">*</span>
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                We respect your inbox—only true updates and invitations.
-              </p>
-
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Q3: REACH */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">3</span> INVITATION DISPATCH</div>
+              <h2>Where can we reach you when adventure calls? *</h2>
+              <p className="exp-card-desc">We respect your inbox—only true updates and invitations.</p>
+              <div className="exp-input-grid exp-input-grid-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-rose-900 mb-1.5">
-                    Email Address <span className="text-rose-500">*</span>
-                  </label>
+                  <label className="exp-label">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@example.com"
-                    className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3.5 text-base font-semibold text-rose-950 placeholder:text-rose-300 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                    className="exp-input"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-rose-900 mb-1.5">
-                    Contact / WhatsApp Number <span className="text-rose-500">*</span>
-                  </label>
+                  <label className="exp-label">Contact / WhatsApp Number *</label>
                   <input
                     type="tel"
                     required
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3.5 text-base font-semibold text-rose-950 placeholder:text-rose-300 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                    className="exp-input"
                   />
                 </div>
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 4: DATE OF BIRTH ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">4</span>
-                <span>ORIGIN</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                When did your story begin?
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                Date of birth
-              </p>
-              <div className="mt-4 max-w-sm">
+            {/* Q4: ORIGIN */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">4</span> ORIGIN</div>
+              <h2>When did your story begin?</h2>
+              <p className="exp-card-desc">Date of birth</p>
+              <div style={{ maxWidth: "300px" }}>
                 <input
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3.5 text-base font-semibold text-rose-950 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                  className="exp-input"
                 />
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 5: CHAPTER OF LIFE ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">5</span>
-                <span>LIFE STAGE</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Which chapter of life are you in?
-              </h2>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Q5: LIFE STAGE */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">5</span> LIFE STAGE</div>
+              <h2>Which chapter of life are you in?</h2>
+              <div className="exp-opt-grid exp-grid-2" style={{ marginTop: "14px" }}>
                 {LIFE_CHAPTERS.map((chap) => {
                   const selected = lifeChapter === chap.label;
                   return (
@@ -599,47 +790,33 @@ export default function ExplorerForm() {
                       type="button"
                       key={chap.id}
                       onClick={() => setLifeChapter(chap.label)}
-                      className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.01]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
+                      className={`exp-btn ${selected ? "active" : ""}`}
+                      style={chap.label === "Other" ? { gridColumn: "1 / -1" } : {}}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold opacity-80 uppercase">
-                          {chap.id}
-                        </span>
-                        <span className="font-bold text-sm">{chap.label}</span>
-                      </div>
-                      <span className="text-xl">{chap.icon}</span>
+                      <span><strong>{chap.id}</strong> · {chap.label}</span>
+                      <span style={{ fontSize: "18px" }}>{chap.icon}</span>
                     </button>
                   );
                 })}
               </div>
-
               {lifeChapter === "Other" && (
-                <div className="mt-3">
+                <div style={{ marginTop: "12px" }}>
                   <input
                     type="text"
                     value={lifeChapterOther}
                     onChange={(e) => setLifeChapterOther(e.target.value)}
                     placeholder="Tell us about your current chapter..."
-                    className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3 text-sm font-semibold text-rose-950 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                    className="exp-input"
                   />
                 </div>
               )}
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 6: DREAM DISAPPEARANCE DESTINATION ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">6</span>
-                <span>HORIZONS</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                If the world were yours to explore, where would you disappear to?
-              </h2>
-              <div className="mt-4 grid grid-cols-1 gap-3">
+            {/* Q6: HORIZONS */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">6</span> HORIZONS</div>
+              <h2>If the world were yours to explore, where would you disappear to?</h2>
+              <div className="exp-opt-grid" style={{ marginTop: "14px" }}>
                 {DREAM_DESTINATIONS.map((dest) => {
                   const selected = dreamDestination === dest.label;
                   return (
@@ -647,284 +824,112 @@ export default function ExplorerForm() {
                       type="button"
                       key={dest.id}
                       onClick={() => setDreamDestination(dest.label)}
-                      className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.01]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
+                      className={`exp-btn ${selected ? "active" : ""}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold opacity-80 uppercase">
-                          {dest.id}
-                        </span>
-                        <div>
-                          <p className="font-bold text-sm">{dest.label}</p>
-                          <p className={`text-xs ${selected ? "text-pink-100" : "text-rose-600/70"}`}>
-                            {dest.location}
-                          </p>
-                        </div>
+                      <div>
+                        <div><strong>{dest.id}</strong> · {dest.label}</div>
+                        <div className="exp-sub" style={{ fontSize: "11.5px", marginTop: "2px" }}>{dest.location}</div>
                       </div>
-                      <span className="text-xl">{dest.icon}</span>
+                      <span style={{ fontSize: "20px" }}>{dest.icon}</span>
                     </button>
                   );
                 })}
               </div>
-
               {dreamDestination === "Custom dream destination" && (
-                <div className="mt-3">
+                <div style={{ marginTop: "12px" }}>
                   <input
                     type="text"
                     value={dreamDestinationCustom}
                     onChange={(e) => setDreamDestinationCustom(e.target.value)}
                     placeholder="Where is your heart's secret destination?"
-                    className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 px-5 py-3 text-sm font-semibold text-rose-950 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                    className="exp-input"
                   />
                 </div>
               )}
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 7: TOURIST VS EXPERIENCE COLLECTOR ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">7</span>
-                <span>EXPLORER ARCHETYPE</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Are you a tourist or an experience collector?
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                Select all that apply.
-              </p>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {COLLECTOR_TRAITS.map((item) => {
-                  const selected = collectorTraits.includes(item.label);
-                  return (
-                    <button
-                      type="button"
-                      key={item.label}
-                      onClick={() =>
-                        toggleMulti(item.label, collectorTraits, setCollectorTraits)
-                      }
-                      className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.01]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-base">{selected ? "☑" : "☐"}</span>
-                        <span className="font-bold text-sm">{item.label}</span>
-                      </div>
-                      <span className="text-xl">{item.icon}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* ---------------- QUESTION 8: KIND OF ESCAPE ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">8</span>
-                <span>ESCAPE STYLE</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                What's your kind of escape?
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                Select all that apply.
-              </p>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {ESCAPE_KINDS.map((item) => {
-                  const selected = escapeKinds.includes(item.label);
-                  return (
-                    <button
-                      type="button"
-                      key={item.label}
-                      onClick={() =>
-                        toggleMulti(item.label, escapeKinds, setEscapeKinds)
-                      }
-                      className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.01]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-base">{selected ? "☑" : "☐"}</span>
-                        <span className="font-bold text-sm">{item.label}</span>
-                      </div>
-                      <span className="text-xl">{item.icon}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* ---------------- QUESTION 9: TOURIST DESTINATION WISHLIST ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">9</span>
-                <span>BUCKET LIST</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Tourist destination wishlist
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                Which of these sanctuaries are calling you? Select all that apply.
-              </p>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Q7: BUCKET LIST */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">7</span> BUCKET LIST</div>
+              <h2>Tourist destination wishlist</h2>
+              <p className="exp-card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
+              <div className="exp-opt-grid exp-grid-2">
                 {WISHLIST_DESTINATIONS.map((dest) => {
                   const selected = wishlistDestinations.includes(dest.name);
                   return (
                     <button
                       type="button"
                       key={dest.name}
-                      onClick={() =>
-                        toggleMulti(
-                          dest.name,
-                          wishlistDestinations,
-                          setWishlistDestinations
-                        )
-                      }
-                      className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-[1.01]"
-                          : "border-pink-200 bg-pink-50/30 text-rose-900 hover:border-pink-300 hover:bg-pink-100/50"
-                      }`}
+                      onClick={() => toggleMulti(dest.name, wishlistDestinations, setWishlistDestinations)}
+                      className={`exp-btn ${selected ? "active" : ""}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="text-base">{selected ? "☑" : "☐"}</span>
-                        <div>
-                          <p className="font-bold text-sm">{dest.name}</p>
-                          <p
-                            className={`text-xs ${
-                              selected ? "text-pink-100" : "text-rose-600/70"
-                            }`}
-                          >
-                            {dest.tag}
-                          </p>
-                        </div>
+                      <div>
+                        <div>{selected ? "☑" : "☐"} <strong>{dest.name}</strong></div>
+                        <div className="exp-sub" style={{ fontSize: "11px", marginTop: "2px" }}>{dest.tag}</div>
                       </div>
-                      <span className="text-xl">{dest.icon}</span>
+                      <span style={{ fontSize: "18px" }}>{dest.icon}</span>
                     </button>
                   );
                 })}
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- QUESTION 10: INTERESTS & DOPAMINE ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">10</span>
-                <span>INTERESTS & VIBES</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Interests & Travel Vibes
-              </h2>
-              <p className="mt-1 text-xs text-rose-700/80 font-medium">
-                What sparks your wanderlust the most? Select all that apply.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
+            {/* Q8: INTERESTS */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">8</span> INTERESTS & VIBES</div>
+              <h2>Interests & Travel Vibes</h2>
+              <p className="exp-card-desc">What sparks your wanderlust the most? Select all that apply.</p>
+              <div className="exp-pill-wrap">
                 {INTERESTS.map((item) => {
                   const selected = interests.includes(item.name);
                   return (
                     <button
                       type="button"
                       key={item.name}
-                      onClick={() =>
-                        toggleMulti(item.name, interests, setInterests)
-                      }
-                      className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
-                        selected
-                          ? "border-rose-500 bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-200 scale-105"
-                          : "border-pink-200 bg-pink-50/50 text-rose-900 hover:border-pink-300 hover:bg-pink-100"
-                      }`}
+                      onClick={() => toggleMulti(item.name, interests, setInterests)}
+                      className={`exp-pill ${selected ? "active" : ""}`}
                     >
                       <span>{item.icon}</span>
                       <span>{item.name}</span>
-                      {selected && <span className="ml-1 text-xs">✓</span>}
+                      {selected && <span style={{ fontSize: "11px" }}>✓</span>}
                     </button>
                   );
                 })}
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- OPTIONAL: SPECIAL NOTES ---------------- */}
-            <section className="rounded-3xl border border-pink-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition hover:border-pink-300 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100 text-[11px] font-bold">✦</span>
-                <span>YOUR VISION</span>
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-rose-950 sm:text-2xl">
-                Any secret wishlist or travel dreams you'd like us to know?
-              </h2>
-              <div className="mt-4">
+            {/* SPECIAL NOTES */}
+            <div className="exp-card">
+              <div className="exp-step-tag"><span className="num">✦</span> YOUR VISION</div>
+              <h2>Any secret wishlist or travel dreams you'd like us to know?</h2>
+              <div style={{ marginTop: "12px" }}>
                 <textarea
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Tell us what makes a journey unforgettable for you..."
-                  className="w-full rounded-2xl border border-pink-200 bg-pink-50/40 p-4 text-sm font-semibold text-rose-950 placeholder:text-rose-300 focus:border-rose-500 focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-rose-200/60 transition"
+                  className="exp-input"
+                  style={{ resize: "vertical" }}
                 />
               </div>
-            </section>
+            </div>
 
-            {/* ---------------- SUBMISSION ACTION & FOMO FOOTER ---------------- */}
-            <div className="rounded-3xl border-2 border-rose-300/80 bg-gradient-to-b from-white/90 to-pink-50/90 p-6 sm:p-8 text-center shadow-xl backdrop-blur-md">
-              <div className="mb-4 flex items-center justify-center gap-2 font-mono text-xs font-bold text-rose-700 uppercase tracking-widest">
-                <span>🔥</span>
-                <span>FOUNDING BATCH Nº 001 · {spotsLeft} SPOTS REMAINING</span>
-              </div>
-
+            {/* SUBMIT BUTTON */}
+            <div className="exp-submit-card">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`w-full rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-rose-600 px-8 py-4 text-base font-black text-white shadow-xl shadow-rose-300/60 transition-all hover:scale-[1.02] hover:shadow-2xl hover:shadow-rose-400/50 active:scale-95 ${
-                  isSubmitting ? "opacity-75 cursor-wait" : ""
-                }`}
+                className="exp-btn-submit"
               >
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <svg
-                      className="h-5 w-5 animate-spin text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v8H4z"
-                      ></path>
-                    </svg>
-                    Dispatching Profile to Founding Team...
-                  </span>
-                ) : (
-                  <span>SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨</span>
-                )}
+                {isSubmitting ? "Dispatching Profile to Founding Team..." : "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨"}
               </button>
-
-              <p className="mt-3 text-xs text-rose-600/70 font-medium">
+              <p style={{ marginTop: "12px", fontSize: "12px", color: "#9d174d", fontWeight: 500 }}>
                 🔒 Your response is strictly confidential. Only curated invitations will be sent.
               </p>
             </div>
           </form>
         )}
       </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-pink-200/60 bg-white/40 py-6 text-center text-xs text-rose-900/60">
-        <p>© {new Date().getFullYear()} ONEX DESTINY · Private Travel Society. All rights reserved.</p>
-      </footer>
     </div>
   );
 }
