@@ -75,32 +75,45 @@ export default function ExplorerForm() {
     const audio = new Audio("/audio/form-ambient.mpeg");
     audio.loop = true;
     audio.volume = 0.18; // Suppressed ambient level so it doesn't get loud or intrusive
+    audio.preload = "auto";
     audioRef.current = audio;
 
-    const startAudio = () => {
+    const events = [
+      "mousemove",
+      "pointermove",
+      "pointerdown",
+      "mousedown",
+      "touchstart",
+      "wheel",
+      "scroll",
+      "keydown",
+      "click",
+      "focus"
+    ];
+
+    const playAudio = () => {
+      if (!audio.paused) return;
       audio.play()
         .then(() => {
           setIsPlayingAudio(true);
           cleanupListeners();
         })
         .catch(() => {
-          // Autoplay was prevented by browser policy; will start on first user interaction
+          // Autoplay restricted until first interaction gesture
         });
     };
 
     const cleanupListeners = () => {
-      window.removeEventListener("click", startAudio);
-      window.removeEventListener("keydown", startAudio);
-      window.removeEventListener("touchstart", startAudio);
-      window.removeEventListener("scroll", startAudio);
+      events.forEach((ev) => window.removeEventListener(ev, playAudio));
     };
 
-    startAudio();
+    // 1. Immediately attempt playback on page entry
+    playAudio();
 
-    window.addEventListener("click", startAudio, { passive: true });
-    window.addEventListener("keydown", startAudio, { passive: true });
-    window.addEventListener("touchstart", startAudio, { passive: true });
-    window.addEventListener("scroll", startAudio, { passive: true });
+    // 2. Unlock immediately on any cursor movement, touch, or scroll on page entry
+    events.forEach((ev) => {
+      window.addEventListener(ev, playAudio, { passive: true });
+    });
 
     return () => {
       cleanupListeners();

@@ -676,7 +676,7 @@
   </header>
 
   <!-- Background Ambient Audio (suppressed volume) -->
-  <audio id="ambientAudio" loop preload="auto">
+  <audio id="ambientAudio" autoplay loop preload="auto" playsinline>
     <source src="/audio/form-ambient.mpeg" type="audio/mpeg">
     <source src="/audio/form-ambient.mp3" type="audio/mpeg">
   </audio>
@@ -1361,27 +1361,42 @@
         }
       }
 
+      const entryEvents = [
+        'mousemove',
+        'pointermove',
+        'pointerdown',
+        'mousedown',
+        'touchstart',
+        'wheel',
+        'scroll',
+        'keydown',
+        'click',
+        'focus'
+      ];
+
       function startAmbientAudio() {
+        if (!ambientAudio || !ambientAudio.paused) return;
         ambientAudio.play().then(() => {
           updateAudioUI(true);
           cleanupAudioListeners();
         }).catch(() => {
-          // Autoplay was blocked by browser policy; will retry on next user interaction
+          // Autoplay restricted until first interaction gesture
         });
       }
 
       function cleanupAudioListeners() {
-        window.removeEventListener('click', startAmbientAudio);
-        window.removeEventListener('keydown', startAmbientAudio);
-        window.removeEventListener('touchstart', startAmbientAudio);
-        window.removeEventListener('scroll', startAmbientAudio);
+        entryEvents.forEach(ev => window.removeEventListener(ev, startAmbientAudio));
       }
 
+      // 1. Immediately attempt playback on page entry
       startAmbientAudio();
-      window.addEventListener('click', startAmbientAudio, { passive: true });
-      window.addEventListener('keydown', startAmbientAudio, { passive: true });
-      window.addEventListener('touchstart', startAmbientAudio, { passive: true });
-      window.addEventListener('scroll', startAmbientAudio, { passive: true });
+      window.addEventListener('load', startAmbientAudio);
+      window.addEventListener('pageshow', startAmbientAudio);
+
+      // 2. Unlock immediately on any movement, touch, or scroll on entry
+      entryEvents.forEach(ev => {
+        window.addEventListener(ev, startAmbientAudio, { passive: true });
+      });
 
       if (audioToggleBtn) {
         audioToggleBtn.addEventListener('click', (e) => {
