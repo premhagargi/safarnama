@@ -186,13 +186,17 @@ export default function ExplorerForm() {
           padding-bottom: 60px;
         }
         .exp-header {
-          position: sticky;
+          position: fixed;
           top: 0;
-          z-index: 50;
-          background: rgba(255, 255, 255, 0.9);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border-bottom: 1px solid rgba(251, 113, 133, 0.3);
+          left: 0;
+          right: 0;
+          width: 100%;
+          z-index: 999;
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-bottom: 1px solid rgba(251, 113, 133, 0.35);
+          box-shadow: 0 4px 20px rgba(225, 29, 72, 0.08);
         }
         .exp-header-inner {
           max-width: 780px;
@@ -201,6 +205,7 @@ export default function ExplorerForm() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 12px;
         }
         .exp-brand {
           font-weight: 900;
@@ -226,18 +231,19 @@ export default function ExplorerForm() {
         }
         .exp-progress-bar {
           width: 100%;
-          height: 5px;
+          height: 6px;
           background: #fce7f3;
         }
         .exp-progress-fill {
           height: 100%;
-          background: linear-gradient(90deg, #f43f5e, #e11d48);
+          background: linear-gradient(90deg, #f43f5e, #e11d48, #be185d);
+          box-shadow: 0 0 8px rgba(225, 29, 72, 0.4);
           transition: width 0.4s ease;
         }
         .exp-main {
           max-width: 760px;
           margin: 0 auto;
-          padding: 36px 20px 20px 20px;
+          padding: 85px 20px 20px 20px;
           position: relative;
           z-index: 10;
         }
@@ -489,10 +495,22 @@ export default function ExplorerForm() {
         }
       `}} />
 
-      {/* Top Header */}
+      {/* Top Fixed Sticky Header */}
       <header className="exp-header">
         <div className="exp-header-inner">
-          <span className="exp-brand">✦ ONEX DESTINY</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span className="exp-brand">✦ ONEX DESTINY</span>
+            <span style={{
+              fontSize: "11px",
+              fontWeight: 800,
+              color: "#e11d48",
+              background: "#ffe4e6",
+              padding: "2px 8px",
+              borderRadius: "9999px"
+            }}>
+              {progressPercent}% Complete
+            </span>
+          </div>
           <Link href="/" className="exp-back">← Back to Home</Link>
         </div>
         <div className="exp-progress-bar">
