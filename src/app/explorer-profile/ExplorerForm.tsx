@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 
 const LIFE_CHAPTERS = [
@@ -66,6 +66,60 @@ export default function ExplorerForm() {
   const [submissionId, setSubmissionId] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [copied, setCopied] = useState(false);
+
+  // Background Ambient Audio (suppressed volume)
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  useEffect(() => {
+    const audio = new Audio("/audio/form-ambient.mpeg");
+    audio.loop = true;
+    audio.volume = 0.18; // Suppressed ambient level so it doesn't get loud or intrusive
+    audioRef.current = audio;
+
+    const startAudio = () => {
+      audio.play()
+        .then(() => {
+          setIsPlayingAudio(true);
+          cleanupListeners();
+        })
+        .catch(() => {
+          // Autoplay was prevented by browser policy; will start on first user interaction
+        });
+    };
+
+    const cleanupListeners = () => {
+      window.removeEventListener("click", startAudio);
+      window.removeEventListener("keydown", startAudio);
+      window.removeEventListener("touchstart", startAudio);
+      window.removeEventListener("scroll", startAudio);
+    };
+
+    startAudio();
+
+    window.addEventListener("click", startAudio, { passive: true });
+    window.addEventListener("keydown", startAudio, { passive: true });
+    window.addEventListener("touchstart", startAudio, { passive: true });
+    window.addEventListener("scroll", startAudio, { passive: true });
+
+    return () => {
+      cleanupListeners();
+      audio.pause();
+      audio.src = "";
+    };
+  }, []);
+
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.volume = 0.18;
+      audio.play().then(() => setIsPlayingAudio(true)).catch(console.error);
+    } else {
+      audio.pause();
+      setIsPlayingAudio(false);
+    }
+  };
 
   // Field validation state
   const [errors, setErrors] = useState<{
@@ -402,6 +456,51 @@ export default function ExplorerForm() {
           background: #fce7f3;
           border-color: #f472b6;
         }
+        .exp-audio-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: #fff1f2;
+          border: 1px solid #fecdd3;
+          color: #e11d48;
+          padding: 5px 12px;
+          border-radius: 9999px;
+          font-size: 11.5px;
+          font-weight: 700;
+          font-family: inherit;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        .exp-audio-btn:hover {
+          background: #ffe4e6;
+          border-color: #f472b6;
+          transform: translateY(-1px);
+        }
+        .exp-audio-btn.muted {
+          color: #9ca3af;
+          background: #f9fafb;
+          border-color: #e5e7eb;
+        }
+        .exp-sound-waves {
+          display: inline-flex;
+          align-items: flex-end;
+          gap: 2px;
+          height: 11px;
+          margin-left: 2px;
+        }
+        .exp-wave-bar {
+          width: 2px;
+          background: #e11d48;
+          border-radius: 1px;
+          animation: expWavePulse 1.2s ease-in-out infinite alternate;
+        }
+        .exp-wave-bar.w1 { height: 5px; animation-delay: 0s; }
+        .exp-wave-bar.w2 { height: 11px; animation-delay: 0.3s; }
+        .exp-wave-bar.w3 { height: 7px; animation-delay: 0.6s; }
+        @keyframes expWavePulse {
+          0% { height: 3px; }
+          100% { height: 11px; }
+        }
         .exp-progress-bar {
           width: 100%;
           height: 6px;
@@ -725,7 +824,26 @@ export default function ExplorerForm() {
               {progressPercent}% Complete
             </span>
           </div>
-          <Link href="/" className="exp-back">← Back to Home</Link>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              type="button"
+              onClick={toggleAudio}
+              className={`exp-audio-btn ${isPlayingAudio ? "playing" : "muted"}`}
+              title={isPlayingAudio ? "Ambient sound playing (click to pause)" : "Ambient sound paused (click to play)"}
+              aria-label={isPlayingAudio ? "Mute ambient sound" : "Play ambient sound"}
+            >
+              <span>{isPlayingAudio ? "🔊" : "🔇"}</span>
+              <span>{isPlayingAudio ? "Ambience" : "Muted"}</span>
+              {isPlayingAudio && (
+                <span className="exp-sound-waves" aria-hidden="true">
+                  <span className="exp-wave-bar w1"></span>
+                  <span className="exp-wave-bar w2"></span>
+                  <span className="exp-wave-bar w3"></span>
+                </span>
+              )}
+            </button>
+            <Link href="/" className="exp-back">← Back to Home</Link>
+          </div>
         </div>
         <div className="exp-progress-bar">
           <div className="exp-progress-fill" style={{ width: `${progressPercent}%` }} />
