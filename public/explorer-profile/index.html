@@ -325,6 +325,53 @@
       border-color: var(--rose-primary);
       box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
     }
+    input.input-error, textarea.input-error {
+      border-color: #ef4444 !important;
+      background: #fff8f8 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+    }
+    input.input-error:focus, textarea.input-error:focus {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25) !important;
+    }
+    .field-error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #dc2626;
+      animation: expFadeIn 0.2s ease-in-out;
+    }
+    .field-error-msg.visible {
+      display: flex;
+    }
+    .card.card-error {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18), 0 10px 30px -10px rgba(239, 68, 68, 0.15) !important;
+    }
+    .selection-error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 8px 14px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #dc2626;
+      animation: expFadeIn 0.2s ease-in-out;
+    }
+    .selection-error-msg.visible {
+      display: flex;
+    }
+    @keyframes expFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Option Grids & Buttons */
     .options-grid {
@@ -611,18 +658,19 @@
 
       <div class="error-alert" id="errorAlert"></div>
 
-      <form id="explorerForm">
+      <form id="explorerForm" novalidate>
         <!-- Q1: NAME -->
-        <div class="card">
+        <div class="card" id="card-identity">
           <div class="step-tag"><span class="num">1</span> IDENTITY</div>
           <h2>What should we call our next explorer? *</h2>
           <div style="margin-top: 14px;">
-            <input type="text" id="fullName" required placeholder="Your full name" />
+            <input type="text" id="fullName" placeholder="Your full name" />
+            <div class="field-error-msg" id="fullNameError"><span>⚠️</span> Please enter your full name.</div>
           </div>
         </div>
 
         <!-- Q2: GENDER -->
-        <div class="card">
+        <div class="card" id="card-gender">
           <div class="step-tag"><span class="num">2</span> GENDER</div>
           <h2>Gender</h2>
           <div class="options-grid grid-3" style="margin-top: 14px;">
@@ -639,21 +687,24 @@
               <span class="opt-icon">✨</span>
             </button>
           </div>
+          <div class="selection-error-msg" id="genderError"><span>⚠️</span> Please select your gender.</div>
         </div>
 
         <!-- Q3: REACH -->
-        <div class="card">
+        <div class="card" id="card-reach">
           <div class="step-tag"><span class="num">3</span> INVITATION DISPATCH</div>
           <h2>Where can we reach you when adventure calls? *</h2>
           <p class="card-desc">We respect your inbox—only true updates and invitations.</p>
           <div class="input-row input-row-2">
             <div>
               <label class="field-label">Email Address *</label>
-              <input type="email" id="email" required placeholder="alex@example.com" />
+              <input type="email" id="email" placeholder="alex@example.com" />
+              <div class="field-error-msg" id="emailError"><span>⚠️</span> Please enter your email address.</div>
             </div>
             <div>
               <label class="field-label">Contact / WhatsApp Number *</label>
-              <input type="tel" id="whatsapp" required placeholder="+91 98765 43210" />
+              <input type="tel" id="whatsapp" placeholder="+91 98765 43210" />
+              <div class="field-error-msg" id="whatsappError"><span>⚠️</span> Please enter your contact or WhatsApp number.</div>
             </div>
           </div>
         </div>
@@ -669,7 +720,7 @@
         </div>
 
         <!-- Q5: CHAPTER OF LIFE -->
-        <div class="card">
+        <div class="card" id="card-lifeChapter">
           <div class="step-tag"><span class="num">5</span> LIFE STAGE</div>
           <h2>Which chapter of life are you in?</h2>
           <div class="options-grid grid-2" style="margin-top: 14px;">
@@ -696,11 +747,13 @@
           </div>
           <div id="chapterOtherWrap" style="display:none; margin-top: 10px;">
             <input type="text" id="chapterOther" placeholder="Describe your current chapter..." />
+            <div class="field-error-msg" id="chapterOtherError"><span>⚠️</span> Please describe your current chapter.</div>
           </div>
+          <div class="selection-error-msg" id="lifeChapterError"><span>⚠️</span> Please select your current chapter of life.</div>
         </div>
 
         <!-- Q6: TOURIST DESTINATIONS WISHLIST -->
-        <div class="card">
+        <div class="card" id="card-wishlist">
           <div class="step-tag"><span class="num">6</span> BUCKET LIST</div>
           <h2>Tourist destination wishlist</h2>
           <p class="card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
@@ -746,10 +799,11 @@
               <span class="opt-icon">🍵</span>
             </button>
           </div>
+          <div class="selection-error-msg" id="wishlistError"><span>⚠️</span> Please select at least one sanctuary or destination from your bucket list.</div>
         </div>
 
         <!-- Q7: INTERESTS -->
-        <div class="card">
+        <div class="card" id="card-interests">
           <div class="step-tag"><span class="num">7</span> INTERESTS & VIBES</div>
           <h2>Interests & Travel Vibes</h2>
           <p class="card-desc">What sparks your wanderlust the most? Select all that apply.</p>
@@ -766,6 +820,7 @@
             <button type="button" class="pill-btn interest-pill" data-val="Wellness & Spiritual Tourism">🧘 Wellness & Spiritual</button>
             <button type="button" class="pill-btn interest-pill" data-val="Adventure activities">🧗 Adventure activities</button>
           </div>
+          <div class="selection-error-msg" id="interestsError"><span>⚠️</span> Please select at least one interest or travel vibe.</div>
         </div>
 
         <!-- SPECIAL NOTES -->
@@ -816,16 +871,33 @@
     const errorAlert = document.getElementById('errorAlert');
     const submitBtn = document.getElementById('submitBtn');
 
+    // Cards & Error Elements
+    const cardIdentity = document.getElementById('card-identity');
+    const cardGender = document.getElementById('card-gender');
+    const cardReach = document.getElementById('card-reach');
+    const cardLifeChapter = document.getElementById('card-lifeChapter');
+    const cardWishlist = document.getElementById('card-wishlist');
+    const cardInterests = document.getElementById('card-interests');
+
+    const fullNameError = document.getElementById('fullNameError');
+    const emailError = document.getElementById('emailError');
+    const whatsappError = document.getElementById('whatsappError');
+    const chapterOtherError = document.getElementById('chapterOtherError');
+    const genderError = document.getElementById('genderError');
+    const lifeChapterError = document.getElementById('lifeChapterError');
+    const wishlistError = document.getElementById('wishlistError');
+    const interestsError = document.getElementById('interestsError');
+
     function updateProgress() {
       let score = 0;
       if (fullNameInput.value.trim()) score += 20;
       if (state.gender) score += 10;
       if (emailInput.value.trim() && whatsappInput.value.trim()) score += 25;
       else if (emailInput.value.trim() || whatsappInput.value.trim()) score += 15;
-      if (dobInput.value) score += 10;
+      if (dobInput && dobInput.value) score += 10;
       if (state.lifeChapter) score += 10;
-      if (state.dreamDestination) score += 15;
-      if (state.wishlistDestinations.length > 0 || state.interests.length > 0) score += 10;
+      if (state.wishlistDestinations.length > 0) score += 10;
+      if (state.interests.length > 0) score += 10;
       const pct = Math.min(100, Math.max(15, score));
       progressFill.style.width = pct + '%';
       const textEl = document.getElementById('progressText');
@@ -833,19 +905,195 @@
     }
 
     [fullNameInput, emailInput, whatsappInput, dobInput].forEach(el => {
-      el.addEventListener('input', updateProgress);
+      if (el) el.addEventListener('input', updateProgress);
     });
+
+    // Validation Functions
+    function validateName() {
+      const val = fullNameInput.value.trim();
+      if (!val) {
+        fullNameInput.classList.add('input-error');
+        if (fullNameError) {
+          fullNameError.textContent = '⚠️ Please enter your full name.';
+          fullNameError.classList.add('visible');
+        }
+        if (cardIdentity) cardIdentity.classList.add('card-error');
+        return false;
+      }
+      fullNameInput.classList.remove('input-error');
+      if (fullNameError) fullNameError.classList.remove('visible');
+      if (cardIdentity) cardIdentity.classList.remove('card-error');
+      return true;
+    }
+
+    function validateGender() {
+      if (!state.gender) {
+        if (cardGender) cardGender.classList.add('card-error');
+        if (genderError) genderError.classList.add('visible');
+        return false;
+      }
+      if (cardGender) cardGender.classList.remove('card-error');
+      if (genderError) genderError.classList.remove('visible');
+      return true;
+    }
+
+    function validateEmail() {
+      const val = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!val) {
+        emailInput.classList.add('input-error');
+        if (emailError) {
+          emailError.textContent = '⚠️ Please enter your email address.';
+          emailError.classList.add('visible');
+        }
+        return false;
+      }
+      if (!emailRegex.test(val)) {
+        emailInput.classList.add('input-error');
+        if (emailError) {
+          emailError.textContent = '⚠️ Please enter a valid email address (e.g. name@example.com).';
+          emailError.classList.add('visible');
+        }
+        return false;
+      }
+      emailInput.classList.remove('input-error');
+      if (emailError) emailError.classList.remove('visible');
+      return true;
+    }
+
+    function validatePhone() {
+      const val = whatsappInput.value.trim();
+      const digits = val.replace(/\D/g, '');
+      if (!val) {
+        whatsappInput.classList.add('input-error');
+        if (whatsappError) {
+          whatsappError.textContent = '⚠️ Please enter your contact or WhatsApp number.';
+          whatsappError.classList.add('visible');
+        }
+        return false;
+      }
+      if (digits.length < 10) {
+        whatsappInput.classList.add('input-error');
+        if (whatsappError) {
+          whatsappError.textContent = '⚠️ Please enter a valid phone number (at least 10 digits).';
+          whatsappError.classList.add('visible');
+        }
+        return false;
+      }
+      whatsappInput.classList.remove('input-error');
+      if (whatsappError) whatsappError.classList.remove('visible');
+      return true;
+    }
+
+    function validateReach() {
+      const emailOk = validateEmail();
+      const phoneOk = validatePhone();
+      if (!emailOk || !phoneOk) {
+        if (cardReach) cardReach.classList.add('card-error');
+        return false;
+      }
+      if (cardReach) cardReach.classList.remove('card-error');
+      return true;
+    }
+
+    function validateLifeChapter() {
+      if (!state.lifeChapter) {
+        if (cardLifeChapter) cardLifeChapter.classList.add('card-error');
+        if (lifeChapterError) lifeChapterError.classList.add('visible');
+        return false;
+      }
+      if (lifeChapterError) lifeChapterError.classList.remove('visible');
+
+      if (state.lifeChapter === 'Other') {
+        const val = chapterOtherInput ? chapterOtherInput.value.trim() : '';
+        if (!val) {
+          if (chapterOtherInput) chapterOtherInput.classList.add('input-error');
+          if (chapterOtherError) chapterOtherError.classList.add('visible');
+          if (cardLifeChapter) cardLifeChapter.classList.add('card-error');
+          return false;
+        } else {
+          if (chapterOtherInput) chapterOtherInput.classList.remove('input-error');
+          if (chapterOtherError) chapterOtherError.classList.remove('visible');
+        }
+      }
+      if (cardLifeChapter) cardLifeChapter.classList.remove('card-error');
+      return true;
+    }
+
+    function validateWishlist() {
+      if (!state.wishlistDestinations || state.wishlistDestinations.length === 0) {
+        if (cardWishlist) cardWishlist.classList.add('card-error');
+        if (wishlistError) wishlistError.classList.add('visible');
+        return false;
+      }
+      if (cardWishlist) cardWishlist.classList.remove('card-error');
+      if (wishlistError) wishlistError.classList.remove('visible');
+      return true;
+    }
+
+    function validateInterests() {
+      if (!state.interests || state.interests.length === 0) {
+        if (cardInterests) cardInterests.classList.add('card-error');
+        if (interestsError) interestsError.classList.add('visible');
+        return false;
+      }
+      if (cardInterests) cardInterests.classList.remove('card-error');
+      if (interestsError) interestsError.classList.remove('visible');
+      return true;
+    }
+
+    // Input listeners
+    fullNameInput.addEventListener('input', () => {
+      if (fullNameInput.classList.contains('input-error') || (cardIdentity && cardIdentity.classList.contains('card-error'))) {
+        validateName();
+      }
+    });
+    fullNameInput.addEventListener('blur', validateName);
+
+    emailInput.addEventListener('input', () => {
+      if (emailInput.classList.contains('input-error')) {
+        validateEmail();
+        if (validatePhone() && cardReach) cardReach.classList.remove('card-error');
+      }
+    });
+    emailInput.addEventListener('blur', () => {
+      validateEmail();
+      if (!validateEmail() && cardReach) cardReach.classList.add('card-error');
+    });
+
+    whatsappInput.addEventListener('input', () => {
+      if (whatsappInput.classList.contains('input-error')) {
+        validatePhone();
+        if (validateEmail() && cardReach) cardReach.classList.remove('card-error');
+      }
+    });
+    whatsappInput.addEventListener('blur', () => {
+      validatePhone();
+      if (!validatePhone() && cardReach) cardReach.classList.add('card-error');
+    });
+
+    if (chapterOtherInput) {
+      chapterOtherInput.addEventListener('input', () => {
+        if (state.lifeChapter === 'Other') validateLifeChapter();
+      });
+      chapterOtherInput.addEventListener('blur', () => {
+        if (state.lifeChapter === 'Other') validateLifeChapter();
+      });
+    }
 
     // Single Select: Gender
     document.querySelectorAll('.gender-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.gender-btn').forEach(b => {
           b.classList.remove('active');
-          b.querySelector('.opt-check').textContent = '○';
+          const chk = b.querySelector('.opt-check');
+          if (chk) chk.textContent = '○';
         });
         btn.classList.add('active');
-        btn.querySelector('.opt-check').textContent = '✓';
+        const chk = btn.querySelector('.opt-check');
+        if (chk) chk.textContent = '✓';
         state.gender = btn.dataset.val;
+        validateGender();
         updateProgress();
       });
     });
@@ -856,20 +1104,11 @@
         document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.lifeChapter = btn.dataset.val;
-        document.getElementById('chapterOtherWrap').style.display =
-          state.lifeChapter === 'Other' ? 'block' : 'none';
-        updateProgress();
-      });
-    });
-
-    // Single Select: Dream Destination
-    document.querySelectorAll('.dest-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.dreamDestination = btn.dataset.val;
-        document.getElementById('destCustomWrap').style.display =
-          state.dreamDestination === 'Custom dream destination' ? 'block' : 'none';
+        const otherWrap = document.getElementById('chapterOtherWrap');
+        if (otherWrap) {
+          otherWrap.style.display = state.lifeChapter === 'Other' ? 'block' : 'none';
+        }
+        validateLifeChapter();
         updateProgress();
       });
     });
@@ -890,43 +1129,58 @@
             btn.classList.add('active');
             if (check) check.textContent = '☑';
           }
+          if (listKey === 'wishlistDestinations' && cardWishlist && cardWishlist.classList.contains('card-error')) {
+            validateWishlist();
+          }
+          if (listKey === 'interests' && cardInterests && cardInterests.classList.contains('card-error')) {
+            validateInterests();
+          }
           updateProgress();
         });
       });
     }
 
-    handleMulti('.trait-btn', 'collectorTraits');
-    handleMulti('.escape-btn', 'escapeKinds');
     handleMulti('.wish-btn', 'wishlistDestinations');
     handleMulti('.interest-pill', 'interests');
 
     // Submit handler
     document.getElementById('explorerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      errorAlert.style.display = 'none';
+      if (errorAlert) errorAlert.style.display = 'none';
+
+      const isNameValid = validateName();
+      const isGenderValid = validateGender();
+      const isReachValid = validateReach();
+      const isChapValid = validateLifeChapter();
+      const isWishlistValid = validateWishlist();
+      const isInterestsValid = validateInterests();
+
+      if (!isNameValid || !isGenderValid || !isReachValid || !isChapValid || !isWishlistValid || !isInterestsValid) {
+        if (!isNameValid) {
+          fullNameInput.focus();
+          if (cardIdentity) cardIdentity.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (!isGenderValid) {
+          if (cardGender) cardGender.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (!isReachValid) {
+          if (!validateEmail()) emailInput.focus();
+          else whatsappInput.focus();
+          if (cardReach) cardReach.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (!isChapValid) {
+          if (state.lifeChapter === 'Other' && chapterOtherInput && !chapterOtherInput.value.trim()) {
+            chapterOtherInput.focus();
+          }
+          if (cardLifeChapter) cardLifeChapter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (!isWishlistValid) {
+          if (cardWishlist) cardWishlist.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (!isInterestsValid) {
+          if (cardInterests) cardInterests.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
 
       const name = fullNameInput.value.trim();
       const email = emailInput.value.trim();
       const whatsapp = whatsappInput.value.trim();
-
-      if (!name) {
-        errorAlert.textContent = "Please share your name so we know who to invite!";
-        errorAlert.style.display = 'block';
-        window.scrollTo({ top: 300, behavior: 'smooth' });
-        return;
-      }
-      if (!email || !email.includes('@')) {
-        errorAlert.textContent = "Please provide a valid email address.";
-        errorAlert.style.display = 'block';
-        window.scrollTo({ top: 400, behavior: 'smooth' });
-        return;
-      }
-      if (!whatsapp) {
-        errorAlert.textContent = "Please provide your WhatsApp / contact number.";
-        errorAlert.style.display = 'block';
-        window.scrollTo({ top: 400, behavior: 'smooth' });
-        return;
-      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Securing Your Explorer Profile...";
@@ -936,16 +1190,16 @@
         gender: state.gender,
         email: email,
         whatsapp: whatsapp,
-        dob: dobInput.value,
+        dob: dobInput ? dobInput.value : '',
         lifeChapter: state.lifeChapter,
-        lifeChapterOther: chapterOtherInput.value,
-        dreamDestination: state.dreamDestination,
-        dreamDestinationCustom: destCustomInput.value,
-        collectorTraits: state.collectorTraits,
-        escapeKinds: state.escapeKinds,
+        lifeChapterOther: chapterOtherInput ? chapterOtherInput.value : '',
+        dreamDestination: state.dreamDestination || '',
+        dreamDestinationCustom: destCustomInput ? destCustomInput.value : '',
+        collectorTraits: state.collectorTraits || [],
+        escapeKinds: state.escapeKinds || [],
         wishlistDestinations: state.wishlistDestinations,
         interests: state.interests,
-        notes: notesInput.value
+        notes: notesInput ? notesInput.value : ''
       };
 
       try {
@@ -958,43 +1212,53 @@
 
         if (res.ok && json.success) {
           const passId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
-          document.getElementById('confirmedName').textContent = name;
-          document.getElementById('ticketName').textContent = name;
-          document.getElementById('ticketReach').textContent = email;
-          document.getElementById('ticketId').textContent = passId;
+          const confEl = document.getElementById('confirmedName');
+          if (confEl) confEl.textContent = name;
+          const tName = document.getElementById('ticketName');
+          if (tName) tName.textContent = name;
+          const tReach = document.getElementById('ticketReach');
+          if (tReach) tReach.textContent = email;
+          const tId = document.getElementById('ticketId');
+          if (tId) tId.textContent = passId;
 
           // Compute Archetype
           let archTitle = "The Horizon Collector 🧭";
           let archVibe = "Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail.";
-          if (state.dreamDestination.includes("Atacama") || state.interests.includes("Outdoor camping")) {
+          if (state.interests.includes("Outdoor camping") || state.wishlistDestinations.includes("Pangong Tso")) {
             archTitle = "The Celestial Nomad 🌌";
             archVibe = "Drawn to infinite desert skies, starlight, and solitary wilderness.";
-          } else if (state.dreamDestination.includes("Kyoto") || state.collectorTraits.includes("Slow, mindful travel")) {
+          } else if (state.interests.includes("Wellness & Spiritual Tourism") || state.wishlistDestinations.includes("Key Monastery")) {
             archTitle = "The Mindful Esthete 🍵";
             archVibe = "Seeking secluded tea sanctuaries, quiet architecture, and deep stillness.";
-          } else if (state.collectorTraits.includes("Adrenaline & thrill seeker") || state.interests.includes("Adventure activities")) {
+          } else if (state.interests.includes("Adventure activities") || state.interests.includes("Day Hiking")) {
             archTitle = "The High-Altitude Pioneer ⚡";
             archVibe = "Living on the edge of uncharted peaks, thrills, and expeditions.";
-          } else if (state.collectorTraits.includes("Uncompromising luxury & fine dining")) {
+          } else if (state.interests.includes("Boutique & Street Shopping") || state.interests.includes("Pub Crawling")) {
             archTitle = "The Epicurean Voyager 🥂";
-            archVibe = "Curating bespoke elegance, boutique retreats, and fine culinary art.";
+            archVibe = "Curating vibrant city vibes, boutique finds, and fine culinary art.";
           }
-          document.getElementById('archetypeTitle').textContent = archTitle;
-          document.getElementById('archetypeVibe').textContent = archVibe;
+          const aTitle = document.getElementById('archetypeTitle');
+          if (aTitle) aTitle.textContent = archTitle;
+          const aVibe = document.getElementById('archetypeVibe');
+          if (aVibe) aVibe.textContent = archVibe;
 
           document.getElementById('formView').style.display = 'none';
           document.getElementById('successView').style.display = 'block';
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          errorAlert.textContent = json.error || "Unable to send your profile. Please retry.";
-          errorAlert.style.display = 'block';
+          if (errorAlert) {
+            errorAlert.textContent = json.error || "Unable to send your profile. Please retry.";
+            errorAlert.style.display = 'block';
+          }
           submitBtn.disabled = false;
           submitBtn.textContent = "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨";
         }
       } catch (err) {
         console.error(err);
-        errorAlert.textContent = "Connection error. Please retry.";
-        errorAlert.style.display = 'block';
+        if (errorAlert) {
+          errorAlert.textContent = "Connection error. Please retry.";
+          errorAlert.style.display = 'block';
+        }
         submitBtn.disabled = false;
         submitBtn.textContent = "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨";
       }

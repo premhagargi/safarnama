@@ -67,6 +67,130 @@ export default function ExplorerForm() {
   const [errorMessage, setErrorMessage] = useState("");
   const [copied, setCopied] = useState(false);
 
+  // Field validation state
+  const [errors, setErrors] = useState<{
+    fullName?: string;
+    gender?: string;
+    email?: string;
+    whatsapp?: string;
+    lifeChapter?: string;
+    lifeChapterOther?: string;
+    wishlistDestinations?: string;
+    interests?: string;
+  }>({});
+  const [touched, setTouched] = useState<{
+    fullName?: boolean;
+    gender?: boolean;
+    email?: boolean;
+    whatsapp?: boolean;
+    lifeChapter?: boolean;
+    lifeChapterOther?: boolean;
+    wishlistDestinations?: boolean;
+    interests?: boolean;
+  }>({});
+
+  const validateFullName = (val: string) => {
+    if (!val.trim()) return "Please enter your full name.";
+    return "";
+  };
+
+  const validateGender = (val: string) => {
+    if (!val) return "Please select your gender.";
+    return "";
+  };
+
+  const validateEmail = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Please enter your email address.";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmed)) return "Please enter a valid email address (e.g. name@example.com).";
+    return "";
+  };
+
+  const validateWhatsapp = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Please enter your contact or WhatsApp number.";
+    const digits = trimmed.replace(/\D/g, "");
+    if (digits.length < 10) return "Please enter a valid phone number (at least 10 digits).";
+    return "";
+  };
+
+  const validateLifeChapter = (val: string) => {
+    if (!val) return "Please select your current chapter of life.";
+    return "";
+  };
+
+  const validateLifeChapterOther = (val: string, chapter: string) => {
+    if (chapter === "Other" && !val.trim()) return "Please describe your current chapter.";
+    return "";
+  };
+
+  const validateWishlist = (list: string[]) => {
+    if (list.length === 0) return "Please select at least one sanctuary or destination.";
+    return "";
+  };
+
+  const validateInterests = (list: string[]) => {
+    if (list.length === 0) return "Please select at least one travel interest or vibe.";
+    return "";
+  };
+
+  const handleFullNameChange = (val: string) => {
+    setFullName(val);
+    if (touched.fullName) {
+      const err = validateFullName(val);
+      setErrors((prev) => ({ ...prev, fullName: err || undefined }));
+    }
+  };
+
+  const handleEmailChange = (val: string) => {
+    setEmail(val);
+    if (touched.email) {
+      const err = validateEmail(val);
+      setErrors((prev) => ({ ...prev, email: err || undefined }));
+    }
+  };
+
+  const handleWhatsappChange = (val: string) => {
+    setWhatsapp(val);
+    if (touched.whatsapp) {
+      const err = validateWhatsapp(val);
+      setErrors((prev) => ({ ...prev, whatsapp: err || undefined }));
+    }
+  };
+
+  const handleLifeChapterOtherChange = (val: string) => {
+    setLifeChapterOther(val);
+    if (touched.lifeChapterOther) {
+      const err = validateLifeChapterOther(val, lifeChapter);
+      setErrors((prev) => ({ ...prev, lifeChapterOther: err || undefined }));
+    }
+  };
+
+  const handleFullNameBlur = () => {
+    setTouched((prev) => ({ ...prev, fullName: true }));
+    const err = validateFullName(fullName);
+    setErrors((prev) => ({ ...prev, fullName: err || undefined }));
+  };
+
+  const handleEmailBlur = () => {
+    setTouched((prev) => ({ ...prev, email: true }));
+    const err = validateEmail(email);
+    setErrors((prev) => ({ ...prev, email: err || undefined }));
+  };
+
+  const handleWhatsappBlur = () => {
+    setTouched((prev) => ({ ...prev, whatsapp: true }));
+    const err = validateWhatsapp(whatsapp);
+    setErrors((prev) => ({ ...prev, whatsapp: err || undefined }));
+  };
+
+  const handleLifeChapterOtherBlur = () => {
+    setTouched((prev) => ({ ...prev, lifeChapterOther: true }));
+    const err = validateLifeChapterOther(lifeChapterOther, lifeChapter);
+    setErrors((prev) => ({ ...prev, lifeChapterOther: err || undefined }));
+  };
+
   const archetype = useMemo(() => {
     if (dreamDestination.includes("Atacama") || interests.includes("Outdoor camping")) {
       return { title: "The Celestial Nomad 🌌", vibe: "Drawn to infinite desert skies, starlight, and solitary wilderness." };
@@ -113,19 +237,68 @@ export default function ExplorerForm() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!fullName.trim()) {
-      setErrorMessage("Please share your name so we know who to invite!");
-      window.scrollTo({ top: 200, behavior: "smooth" });
-      return;
-    }
-    if (!email.trim() || !email.includes("@")) {
-      setErrorMessage("Please provide a valid email address so we can reach you.");
-      window.scrollTo({ top: 300, behavior: "smooth" });
-      return;
-    }
-    if (!whatsapp.trim()) {
-      setErrorMessage("Please provide your WhatsApp / contact number for VIP invitations.");
-      window.scrollTo({ top: 300, behavior: "smooth" });
+    const nameErr = validateFullName(fullName);
+    const genderErr = validateGender(gender);
+    const emailErr = validateEmail(email);
+    const waErr = validateWhatsapp(whatsapp);
+    const chapterErr = validateLifeChapter(lifeChapter);
+    const chapErr = validateLifeChapterOther(lifeChapterOther, lifeChapter);
+    const wishErr = validateWishlist(wishlistDestinations);
+    const intErr = validateInterests(interests);
+
+    const newErrors: {
+      fullName?: string;
+      gender?: string;
+      email?: string;
+      whatsapp?: string;
+      lifeChapter?: string;
+      lifeChapterOther?: string;
+      wishlistDestinations?: string;
+      interests?: string;
+    } = {};
+
+    if (nameErr) newErrors.fullName = nameErr;
+    if (genderErr) newErrors.gender = genderErr;
+    if (emailErr) newErrors.email = emailErr;
+    if (waErr) newErrors.whatsapp = waErr;
+    if (chapterErr) newErrors.lifeChapter = chapterErr;
+    if (chapErr) newErrors.lifeChapterOther = chapErr;
+    if (wishErr) newErrors.wishlistDestinations = wishErr;
+    if (intErr) newErrors.interests = intErr;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setTouched({
+        fullName: true,
+        gender: true,
+        email: true,
+        whatsapp: true,
+        lifeChapter: true,
+        lifeChapterOther: true,
+        wishlistDestinations: true,
+        interests: true,
+      });
+
+      // Scroll and focus first invalid card
+      if (newErrors.fullName) {
+        document.getElementById("exp-fullName")?.focus();
+        document.getElementById("card-identity")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.gender) {
+        document.getElementById("card-gender")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.email) {
+        document.getElementById("exp-email")?.focus();
+        document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.whatsapp) {
+        document.getElementById("exp-whatsapp")?.focus();
+        document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.lifeChapter || newErrors.lifeChapterOther) {
+        if (newErrors.lifeChapterOther) document.getElementById("exp-lifeChapterOther")?.focus();
+        document.getElementById("card-lifeChapter")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.wishlistDestinations) {
+        document.getElementById("card-wishlist")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (newErrors.interests) {
+        document.getElementById("card-interests")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
 
@@ -354,6 +527,47 @@ export default function ExplorerForm() {
           border-color: #e11d48;
           box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
         }
+        .exp-input.exp-input-error {
+          border-color: #ef4444 !important;
+          background: #fff8f8 !important;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+        }
+        .exp-input.exp-input-error:focus {
+          border-color: #dc2626 !important;
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25) !important;
+        }
+        .exp-field-error {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 6px;
+          font-size: 12px;
+          font-weight: 700;
+          color: #dc2626;
+          animation: expFadeIn 0.2s ease-in-out;
+        }
+        .exp-card.exp-card-error {
+          border-color: #ef4444 !important;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18), 0 10px 30px -10px rgba(239, 68, 68, 0.15) !important;
+        }
+        .exp-selection-error {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 12px;
+          padding: 8px 14px;
+          background: #fff1f2;
+          border: 1px solid #fecdd3;
+          border-radius: 12px;
+          font-size: 12.5px;
+          font-weight: 700;
+          color: #dc2626;
+          animation: expFadeIn 0.2s ease-in-out;
+        }
+        @keyframes expFadeIn {
+          from { opacity: 0; transform: translateY(-4px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
         .exp-input-grid {
           display: grid;
           grid-template-columns: 1fr;
@@ -572,7 +786,7 @@ export default function ExplorerForm() {
           </div>
         ) : (
           /* ================= FORM VIEW ================= */
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="exp-hero">
               <div className="exp-hero-pill">✦ FOUNDING EXPLORER INVITATION ✦</div>
               <h1>Explorer Profile</h1>
@@ -586,23 +800,30 @@ export default function ExplorerForm() {
             {errorMessage && <div className="exp-error">⚠️ {errorMessage}</div>}
 
             {/* Q1: IDENTITY */}
-            <div className="exp-card">
+            <div id="card-identity" className={`exp-card ${errors.fullName ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">1</span> IDENTITY</div>
               <h2>What should we call our next explorer? *</h2>
               <div style={{ marginTop: "14px" }}>
                 <input
+                  id="exp-fullName"
                   type="text"
-                  required
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => handleFullNameChange(e.target.value)}
+                  onBlur={handleFullNameBlur}
                   placeholder="Your full name"
-                  className="exp-input"
+                  className={`exp-input ${errors.fullName ? "exp-input-error" : ""}`}
                 />
+                {errors.fullName && (
+                  <div className="exp-field-error">
+                    <span>⚠️</span>
+                    <span>{errors.fullName}</span>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Q2: GENDER */}
-            <div className="exp-card">
+            <div id="card-gender" className={`exp-card ${errors.gender ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">2</span> GENDER</div>
               <h2>Gender</h2>
               <div className="exp-opt-grid exp-grid-3" style={{ marginTop: "14px" }}>
@@ -612,7 +833,14 @@ export default function ExplorerForm() {
                     <button
                       type="button"
                       key={opt}
-                      onClick={() => setGender(opt)}
+                      onClick={() => {
+                        setGender(opt);
+                        setErrors((prev) => {
+                          const copy = { ...prev };
+                          delete copy.gender;
+                          return copy;
+                        });
+                      }}
                       className={`exp-btn ${selected ? "active" : ""}`}
                     >
                       <span>{selected ? "✓" : "○"} {opt}</span>
@@ -620,10 +848,16 @@ export default function ExplorerForm() {
                   );
                 })}
               </div>
+              {errors.gender && (
+                <div className="exp-selection-error">
+                  <span>⚠️</span>
+                  <span>{errors.gender}</span>
+                </div>
+              )}
             </div>
 
             {/* Q3: REACH */}
-            <div className="exp-card">
+            <div id="card-reach" className={`exp-card ${(errors.email || errors.whatsapp) ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">3</span> INVITATION DISPATCH</div>
               <h2>Where can we reach you when adventure calls? *</h2>
               <p className="exp-card-desc">We respect your inbox—only true updates and invitations.</p>
@@ -631,24 +865,38 @@ export default function ExplorerForm() {
                 <div>
                   <label className="exp-label">Email Address *</label>
                   <input
+                    id="exp-email"
                     type="email"
-                    required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    onBlur={handleEmailBlur}
                     placeholder="alex@example.com"
-                    className="exp-input"
+                    className={`exp-input ${errors.email ? "exp-input-error" : ""}`}
                   />
+                  {errors.email && (
+                    <div className="exp-field-error">
+                      <span>⚠️</span>
+                      <span>{errors.email}</span>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="exp-label">Contact / WhatsApp Number *</label>
                   <input
+                    id="exp-whatsapp"
                     type="tel"
-                    required
                     value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
+                    onChange={(e) => handleWhatsappChange(e.target.value)}
+                    onBlur={handleWhatsappBlur}
                     placeholder="+91 98765 43210"
-                    className="exp-input"
+                    className={`exp-input ${errors.whatsapp ? "exp-input-error" : ""}`}
                   />
+                  {errors.whatsapp && (
+                    <div className="exp-field-error">
+                      <span>⚠️</span>
+                      <span>{errors.whatsapp}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -669,7 +917,7 @@ export default function ExplorerForm() {
             </div>
 
             {/* Q5: LIFE STAGE */}
-            <div className="exp-card">
+            <div id="card-lifeChapter" className={`exp-card ${(errors.lifeChapter || errors.lifeChapterOther) ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">5</span> LIFE STAGE</div>
               <h2>Which chapter of life are you in?</h2>
               <div className="exp-opt-grid exp-grid-2" style={{ marginTop: "14px" }}>
@@ -679,7 +927,15 @@ export default function ExplorerForm() {
                     <button
                       type="button"
                       key={chap.id}
-                      onClick={() => setLifeChapter(chap.label)}
+                      onClick={() => {
+                        setLifeChapter(chap.label);
+                        setErrors((prev) => {
+                          const copy = { ...prev };
+                          delete copy.lifeChapter;
+                          if (chap.label !== "Other") delete copy.lifeChapterOther;
+                          return copy;
+                        });
+                      }}
                       className={`exp-btn ${selected ? "active" : ""}`}
                       style={chap.label === "Other" ? { gridColumn: "1 / -1" } : {}}
                     >
@@ -689,21 +945,35 @@ export default function ExplorerForm() {
                   );
                 })}
               </div>
+              {errors.lifeChapter && (
+                <div className="exp-selection-error">
+                  <span>⚠️</span>
+                  <span>{errors.lifeChapter}</span>
+                </div>
+              )}
               {lifeChapter === "Other" && (
                 <div style={{ marginTop: "12px" }}>
                   <input
+                    id="exp-lifeChapterOther"
                     type="text"
                     value={lifeChapterOther}
-                    onChange={(e) => setLifeChapterOther(e.target.value)}
+                    onChange={(e) => handleLifeChapterOtherChange(e.target.value)}
+                    onBlur={handleLifeChapterOtherBlur}
                     placeholder="Tell us about your current chapter..."
-                    className="exp-input"
+                    className={`exp-input ${errors.lifeChapterOther ? "exp-input-error" : ""}`}
                   />
+                  {errors.lifeChapterOther && (
+                    <div className="exp-field-error">
+                      <span>⚠️</span>
+                      <span>{errors.lifeChapterOther}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
             {/* Q6: BUCKET LIST */}
-            <div className="exp-card">
+            <div id="card-wishlist" className={`exp-card ${errors.wishlistDestinations ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">6</span> BUCKET LIST</div>
               <h2>Tourist destination wishlist</h2>
               <p className="exp-card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
@@ -714,7 +984,14 @@ export default function ExplorerForm() {
                     <button
                       type="button"
                       key={dest.name}
-                      onClick={() => toggleMulti(dest.name, wishlistDestinations, setWishlistDestinations)}
+                      onClick={() => {
+                        toggleMulti(dest.name, wishlistDestinations, setWishlistDestinations);
+                        setErrors((prev) => {
+                          const copy = { ...prev };
+                          delete copy.wishlistDestinations;
+                          return copy;
+                        });
+                      }}
                       className={`exp-btn ${selected ? "active" : ""}`}
                     >
                       <div>
@@ -726,10 +1003,16 @@ export default function ExplorerForm() {
                   );
                 })}
               </div>
+              {errors.wishlistDestinations && (
+                <div className="exp-selection-error">
+                  <span>⚠️</span>
+                  <span>{errors.wishlistDestinations}</span>
+                </div>
+              )}
             </div>
 
             {/* Q7: INTERESTS */}
-            <div className="exp-card">
+            <div id="card-interests" className={`exp-card ${errors.interests ? "exp-card-error" : ""}`}>
               <div className="exp-step-tag"><span className="num">7</span> INTERESTS & VIBES</div>
               <h2>Interests & Travel Vibes</h2>
               <p className="exp-card-desc">What sparks your wanderlust the most? Select all that apply.</p>
@@ -740,7 +1023,14 @@ export default function ExplorerForm() {
                     <button
                       type="button"
                       key={item.name}
-                      onClick={() => toggleMulti(item.name, interests, setInterests)}
+                      onClick={() => {
+                        toggleMulti(item.name, interests, setInterests);
+                        setErrors((prev) => {
+                          const copy = { ...prev };
+                          delete copy.interests;
+                          return copy;
+                        });
+                      }}
                       className={`exp-pill ${selected ? "active" : ""}`}
                     >
                       <span>{item.icon}</span>
@@ -750,6 +1040,12 @@ export default function ExplorerForm() {
                   );
                 })}
               </div>
+              {errors.interests && (
+                <div className="exp-selection-error">
+                  <span>⚠️</span>
+                  <span>{errors.interests}</span>
+                </div>
+              )}
             </div>
 
             {/* SPECIAL NOTES */}
