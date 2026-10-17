@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorer Profile · Your Next Great Story Starts Here ✨ | ONEX DESTINY</title>
+  <meta name="description" content="We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and discover your explorer personality! Early access Batch Nº 001." />
+  <meta name="keywords" content="ONEX DESTINY, Explorer Profile, Luxury travel, Founding Explorer, Offbeat destinations, Boutique retreats, Travel wishlist, Private invitations, Experience collector" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://onexdestiny.com/explorer-profile/" />
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ONEX DESTINY" />
+  <meta property="og:title" content="Explorer Profile · Your Next Great Story Starts Here ✨" />
+  <meta property="og:description" content="We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and discover your explorer personality!" />
+  <meta property="og:url" content="https://onexdestiny.com/explorer-profile/" />
+  <meta property="og:image" content="https://onexdestiny.com/travel-v2.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Explorer Profile · Your Next Great Story Starts Here ✨" />
+  <meta name="twitter:description" content="We're building something exclusive for people who want more than ordinary trips. Unlock priority invitations with ONEX DESTINY." />
+  <meta name="twitter:image" content="https://onexdestiny.com/travel-v2.png" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://onexdestiny.com/explorer-profile/#webpage",
+        "url": "https://onexdestiny.com/explorer-profile/",
+        "name": "Explorer Profile · Your Next Great Story Starts Here ✨ | ONEX DESTINY",
+        "description": "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://onexdestiny.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Explorer Profile", "item": "https://onexdestiny.com/explorer-profile/" }
+          ]
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://onexdestiny.com/#organization",
+        "name": "ONEX DESTINY",
+        "url": "https://onexdestiny.com/",
+        "logo": "https://onexdestiny.com/travel-v2.png"
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --pink-bg-1: #FFF5F7;
+      --pink-bg-2: #FFE4EC;
+      --pink-bg-3: #FFF0F5;
+      --pink-border: rgba(251, 113, 133, 0.35);
+      --pink-card: rgba(255, 255, 255, 0.9);
+      --rose-primary: #e11d48;
+      --rose-dark: #881337;
+      --rose-deep: #4c0519;
+      --rose-light: #fce7f3;
+      --rose-accent: #fb7185;
+      --text-main: #374151;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, var(--pink-bg-1) 0%, var(--pink-bg-2) 50%, var(--pink-bg-3) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #fbcfe8; top: -100px; left: -100px; }
+    .orb-2 { width: 450px; height: 450px; background: #fda4af; top: 30%; right: -120px; }
+    .orb-3 { width: 340px; height: 340px; background: #fce7f3; bottom: 5%; left: 10%; }
+
+    /* Top Sticky Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(244, 114, 182, 0.3);
+    }
+    .top-bar-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--rose-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ping-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--rose-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--rose-dark);
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      background: #fce7f3;
+      border-color: #f472b6;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #fce7f3;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #f43f5e, #e11d48, #be185d);
+      transition: width 0.4s ease;
+    }
+
+    /* Container */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 16px 64px 16px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      padding: 4px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--rose-primary);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 6vw, 48px);
+      font-weight: 700;
+      color: var(--rose-deep);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 3vw, 20px);
+      font-weight: 700;
+      color: var(--rose-primary);
+      margin-bottom: 12px;
+    }
+    .hero-desc {
+      font-size: 14.5px;
+      color: #6b21a8;
+      color: #701a75;
+      max-width: 580px;
+      margin: 0 auto 20px auto;
+      line-height: 1.6;
+    }
+    .hero-fomo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 12px;
+      color: var(--rose-dark);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.05);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--pink-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--pink-border);
+      border-radius: 24px;
+      padding: 24px sm:30px;
+      padding: 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.08);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      border-color: rgba(244, 114, 182, 0.6);
+      box-shadow: 0 14px 34px -10px rgba(244, 63, 94, 0.12);
+    }
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--rose-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .step-tag .num {
+      width: 18px;
+      height: 18px;
+      background: #ffe4e6;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .card h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--rose-deep);
+      margin-bottom: 4px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: #9d174d;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    /* Inputs */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 600px) {
+      .input-row-2 { grid-template-columns: 1fr 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--rose-dark);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], textarea {
+      width: 100%;
+      background: #fff8fa;
+      border: 1.5px solid #fecdd3;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--rose-deep);
+      transition: all 0.2s;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #f472b6;
+      opacity: 0.6;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--rose-primary);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+    }
+
+    /* Option Grids & Buttons */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff8fa;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .opt-btn:hover {
+      background: #fff0f5;
+      border-color: #f472b6;
+      transform: translateY(-1px);
+    }
+    .opt-btn.active {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      border-color: #be185d;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+    }
+    .opt-btn.active .opt-sub {
+      color: #ffe4e6;
+    }
+    .opt-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-check {
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .opt-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: #9d174d;
+    }
+
+    /* Pill Tags */
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8fa;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 9999px;
+      padding: 8px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn:hover {
+      background: #fff0f5;
+      border-color: #f472b6;
+      transform: scale(1.02);
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      border-color: #be185d;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
+    }
+
+    /* Submit Section */
+    .submit-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 241, 245, 0.95));
+      border: 2px solid #f472b6;
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(225, 29, 72, 0.12);
+    }
+    .fomo-countdown {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--rose-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #ff3366 0%, #e11d48 50%, #be185d 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 16px 28px;
+      font-size: 16px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.35);
+      transition: all 0.25s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(225, 29, 72, 0.45);
+    }
+    .btn-submit:active {
+      transform: translateY(1px);
+    }
+    .btn-submit:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+    .submit-note {
+      font-size: 12px;
+      color: #9d174d;
+      margin-top: 12px;
+    }
+    .error-alert {
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      color: #b91c1c;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    /* Success Card */
+    .success-card {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #fbcfe8;
+      border-radius: 28px;
+      padding: 40px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(244, 63, 94, 0.15);
+    }
+    .success-badge {
+      display: inline-block;
+      background: #ffe4e6;
+      color: var(--rose-primary);
+      padding: 4px 16px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .ticket {
+      max-width: 420px;
+      margin: 24px auto;
+      border: 2px dashed #f472b6;
+      border-radius: 18px;
+      background: #fff5f7;
+      padding: 20px;
+      text-align: left;
+    }
+    .ticket-head {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #fecdd3;
+      padding-bottom: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--rose-primary);
+    }
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+    .ticket-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #9d174d;
+    }
+    .ticket-val {
+      font-weight: 700;
+      color: var(--rose-deep);
+      margin-top: 2px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 11.5px;
+      color: #9d174d;
+      opacity: 0.8;
+      border-top: 1px solid rgba(251, 113, 133, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Orbs -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- Sticky Urgency Bar -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="live-badge">
+        <span class="ping-dot"></span>
+        <span id="spotsText">FOUNDING BATCH Nº 001 · 47 SPOTS LEFT</span>
+      </div>
+      <a href="/" class="back-btn">← Home</a>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Success Celebration View -->
+    <div class="success-card" id="successView">
+      <div style="font-size: 54px; margin-bottom: 14px;">🎉</div>
+      <span class="success-badge">✦ APPLICATION CONFIRMED ✦</span>
+      <h1 style="font-family: var(--font-serif); font-size: 34px; color: var(--rose-deep); margin-bottom: 8px;">
+        Welcome to the Inner Circle, <span id="confirmedName">Explorer</span>! ✨
+      </h1>
+
+      <!-- Dynamic Archetype Banner -->
+      <div style="max-width: 460px; margin: 18px auto; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 16px; padding: 14px; text-align: center;">
+        <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #f43f5e;">YOUR EXPLORER ARCHETYPE</div>
+        <div id="archetypeTitle" style="font-size: 18px; font-weight: 900; color: #881337; margin-top: 4px;">The Horizon Collector 🧭</div>
+        <div id="archetypeVibe" style="font-size: 12px; color: #9d174d; margin-top: 3px;">Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail.</div>
+      </div>
+
+      <p style="font-size: 14px; color: #701a75; max-width: 500px; margin: 0 auto; line-height: 1.5;">
+        Your Explorer Blueprint has been officially recorded in <strong>Founding Batch Nº 001</strong>. Our founding curators have received your submission and will be in touch with your private invitation.
+      </p>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <span>ONEX DESTINY PASS</span>
+          <span style="background: var(--rose-primary); color:#fff; padding: 2px 6px; border-radius:4px;">PRIORITY VIP</span>
+        </div>
+        <div class="ticket-grid">
+          <div>
+            <div class="ticket-label">Explorer</div>
+            <div class="ticket-val" id="ticketName">-</div>
+          </div>
+          <div>
+            <div class="ticket-label">Pass ID</div>
+            <div class="ticket-val" id="ticketId">EXP-847291</div>
+          </div>
+          <div>
+            <div class="ticket-label">Reach</div>
+            <div class="ticket-val" id="ticketReach">-</div>
+          </div>
+          <div>
+            <div class="ticket-label">Status</div>
+            <div class="ticket-val" style="color:#059669;">● Confirmed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What Happens Next -->
+      <div style="max-width: 460px; margin: 20px auto; background: #fff8fa; border: 1px solid #fbcfe8; border-radius: 16px; padding: 16px; text-align: left; font-size: 12px;">
+        <div style="font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; color: var(--rose-dark); border-bottom: 1px solid #fce7f3; padding-bottom: 6px; margin-bottom: 10px;">
+          What Happens Next
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+          <span style="background: #d1fae5; color: #065f46; font-weight: 800; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;">✓</span>
+          <div>
+            <strong style="color: var(--rose-deep);">1. Blueprint Dispatched & Logged</strong>
+            <div style="color: #9d174d; font-size: 11px;">Your travel profile is secured in Founding Batch Nº 001.</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+          <span style="background: #ffe4e6; color: #be185d; font-weight: 800; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;">2</span>
+          <div>
+            <strong style="color: var(--rose-deep);">2. Curator Matching</strong>
+            <div style="color: #9d174d; font-size: 11px;">Our architects map your preferences to unreleased journeys.</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <span style="background: #fce7f3; color: #9d174d; font-weight: 800; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;">3</span>
+          <div>
+            <strong style="color: var(--rose-deep);">3. Private Priority Invitation</strong>
+            <div style="color: #9d174d; font-size: 11px;">Early notification sent directly to your WhatsApp and email.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share Companion -->
+      <div style="max-width: 460px; margin: 16px auto; background: #fff1f2; border: 1px dashed #f472b6; border-radius: 16px; padding: 14px; text-align: center;">
+        <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark);">Traveling with someone special?</div>
+        <div style="font-size: 11px; color: #9d174d; margin-top: 2px;">Share private access before Batch Nº 001 fills up.</div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" id="copyShareBtn" style="background:#fff; border: 1px solid #fbcfe8; border-radius: 9999px; padding: 6px 14px; font-size: 11.5px; font-weight: 700; color: var(--rose-dark); cursor: pointer;">
+            Copy Invitation Link 🔗
+          </button>
+          <a href="https://wa.me/?text=Hey!%20I%20just%20unlocked%20my%20Explorer%20Profile%20for%20ONEX%20DESTINY%27s%20founding%20cohort.%20Join%20before%20Batch%20N%C2%BA%20001%20closes%3A%20https%3A%2F%2Fonexdestiny.com%2Fexplorer-profile%2F" target="_blank" rel="noopener noreferrer" style="background:#059669; color:#fff; border-radius: 9999px; padding: 6px 14px; font-size: 11.5px; font-weight: 700; text-decoration: none;">
+            Share on WhatsApp 💬
+          </a>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <a href="/" class="btn-submit" style="display:inline-block; max-width: 300px; text-decoration:none;">Return to Homepage →</a>
+      </div>
+    </div>
+
+    <!-- Main Form View -->
+    <div id="formView">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-tag">✦ FOUNDING EXPLORER INVITATION ✦</div>
+        <h1>Explorer Profile</h1>
+        <p class="hero-sub">Your Next Great Story Starts Here ✨</p>
+        <p class="hero-desc">
+          We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!
+        </p>
+        <div class="hero-fomo">
+          <span>⏳</span>
+          <span><strong>Founding Cohort Batch Nº 001:</strong> Curated strictly in sequence of receipt. Complete your blueprint below.</span>
+        </div>
+      </div>
+
+      <div class="error-alert" id="errorAlert"></div>
+
+      <form id="explorerForm">
+        <!-- Q1: NAME -->
+        <div class="card">
+          <div class="step-tag"><span class="num">1</span> IDENTITY</div>
+          <h2>What should we call our next explorer? *</h2>
+          <div style="margin-top: 14px;">
+            <input type="text" id="fullName" required placeholder="Your full name" />
+          </div>
+        </div>
+
+        <!-- Q2: GENDER -->
+        <div class="card">
+          <div class="step-tag"><span class="num">2</span> GENDER</div>
+          <h2>Gender</h2>
+          <div class="options-grid grid-3" style="margin-top: 14px;">
+            <button type="button" class="opt-btn gender-btn" data-val="Female">
+              <span class="opt-left"><span class="opt-check">○</span> Female</span>
+              <span class="opt-icon">🌸</span>
+            </button>
+            <button type="button" class="opt-btn gender-btn" data-val="Male">
+              <span class="opt-left"><span class="opt-check">○</span> Male</span>
+              <span class="opt-icon">⚡</span>
+            </button>
+            <button type="button" class="opt-btn gender-btn" data-val="Prefer not to say">
+              <span class="opt-left"><span class="opt-check">○</span> Prefer not to say</span>
+              <span class="opt-icon">✨</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q3: REACH -->
+        <div class="card">
+          <div class="step-tag"><span class="num">3</span> INVITATION DISPATCH</div>
+          <h2>Where can we reach you when adventure calls? *</h2>
+          <p class="card-desc">We respect your inbox—only true updates and invitations.</p>
+          <div class="input-row input-row-2">
+            <div>
+              <label class="field-label">Email Address *</label>
+              <input type="email" id="email" required placeholder="alex@example.com" />
+            </div>
+            <div>
+              <label class="field-label">Contact / WhatsApp Number *</label>
+              <input type="tel" id="whatsapp" required placeholder="+91 98765 43210" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4: DOB -->
+        <div class="card">
+          <div class="step-tag"><span class="num">4</span> ORIGIN</div>
+          <h2>When did your story begin?</h2>
+          <p class="card-desc">Date of birth</p>
+          <div style="max-width: 320px;">
+            <input type="date" id="dob" />
+          </div>
+        </div>
+
+        <!-- Q5: CHAPTER OF LIFE -->
+        <div class="card">
+          <div class="step-tag"><span class="num">5</span> LIFE STAGE</div>
+          <h2>Which chapter of life are you in?</h2>
+          <div class="options-grid grid-2" style="margin-top: 14px;">
+            <button type="button" class="opt-btn chapter-btn" data-val="Student">
+              <span class="opt-left"><span class="opt-check">a</span> Student</span>
+              <span class="opt-icon">🎓</span>
+            </button>
+            <button type="button" class="opt-btn chapter-btn" data-val="Working Professional">
+              <span class="opt-left"><span class="opt-check">b</span> Working Professional</span>
+              <span class="opt-icon">💼</span>
+            </button>
+            <button type="button" class="opt-btn chapter-btn" data-val="Entrepreneur">
+              <span class="opt-left"><span class="opt-check">c</span> Entrepreneur</span>
+              <span class="opt-icon">🚀</span>
+            </button>
+            <button type="button" class="opt-btn chapter-btn" data-val="Business Owner">
+              <span class="opt-left"><span class="opt-check">d</span> Business Owner</span>
+              <span class="opt-icon">🏛️</span>
+            </button>
+            <button type="button" class="opt-btn chapter-btn" data-val="Other" style="grid-column: 1 / -1;">
+              <span class="opt-left"><span class="opt-check">e</span> Other</span>
+              <span class="opt-icon">✨</span>
+            </button>
+          </div>
+          <div id="chapterOtherWrap" style="display:none; margin-top: 10px;">
+            <input type="text" id="chapterOther" placeholder="Describe your current chapter..." />
+          </div>
+        </div>
+
+        <!-- Q6: DREAM DESTINATION -->
+        <div class="card">
+          <div class="step-tag"><span class="num">6</span> HORIZONS</div>
+          <h2>If the world were yours to explore, where would you disappear to?</h2>
+          <div class="options-grid" style="margin-top: 14px;">
+            <button type="button" class="opt-btn dest-btn" data-val="Stargazing in the Atacama Desert">
+              <span class="opt-left"><span class="opt-check">a</span> Stargazing in the Atacama Desert</span>
+              <span class="opt-icon">🌌</span>
+            </button>
+            <button type="button" class="opt-btn dest-btn" data-val="Private island hopping in Raja Ampat">
+              <span class="opt-left"><span class="opt-check">b</span> Private island hopping in Raja Ampat</span>
+              <span class="opt-icon">🏝️</span>
+            </button>
+            <button type="button" class="opt-btn dest-btn" data-val="Sailing through the Norwegian Fjords">
+              <span class="opt-left"><span class="opt-check">c</span> Sailing through the Norwegian Fjords</span>
+              <span class="opt-icon">⛵</span>
+            </button>
+            <button type="button" class="opt-btn dest-btn" data-val="Unwinding in a secluded Kyoto ryokan">
+              <span class="opt-left"><span class="opt-check">d</span> Unwinding in a secluded Kyoto ryokan</span>
+              <span class="opt-icon">🍵</span>
+            </button>
+            <button type="button" class="opt-btn dest-btn" data-val="Exploring ancient ruins in Petra">
+              <span class="opt-left"><span class="opt-check">e</span> Exploring ancient ruins in Petra</span>
+              <span class="opt-icon">🏺</span>
+            </button>
+            <button type="button" class="opt-btn dest-btn" data-val="Custom dream destination">
+              <span class="opt-left"><span class="opt-check">f</span> Custom dream destination</span>
+              <span class="opt-icon">🗺️</span>
+            </button>
+          </div>
+          <div id="destCustomWrap" style="display:none; margin-top: 10px;">
+            <input type="text" id="destCustom" placeholder="Where is your heart's secret destination?" />
+          </div>
+        </div>
+
+        <!-- Q7: TOURIST VS EXPERIENCE COLLECTOR -->
+        <div class="card">
+          <div class="step-tag"><span class="num">7</span> ARCHETYPE</div>
+          <h2>Are you a tourist or an experience collector?</h2>
+          <p class="card-desc">Select all that apply.</p>
+          <div class="options-grid grid-2">
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Adrenaline & thrill seeker">
+              <span class="opt-left"><span class="opt-check">☐</span> Adrenaline & thrill seeker</span>
+              <span class="opt-icon">⚡</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Hidden gems & secret spots">
+              <span class="opt-left"><span class="opt-check">☐</span> Hidden gems & secret spots</span>
+              <span class="opt-icon">🗝️</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Deep cultural immersion">
+              <span class="opt-left"><span class="opt-check">☐</span> Deep cultural immersion</span>
+              <span class="opt-icon">🏮</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Uncompromising luxury & fine dining">
+              <span class="opt-left"><span class="opt-check">☐</span> Luxury & fine dining</span>
+              <span class="opt-icon">🥂</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Slow, mindful travel">
+              <span class="opt-left"><span class="opt-check">☐</span> Slow, mindful travel</span>
+              <span class="opt-icon">🌿</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn trait-btn" data-val="Spontaneous road trips & last-minute flights">
+              <span class="opt-left"><span class="opt-check">☐</span> Spontaneous road trips</span>
+              <span class="opt-icon">✈️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q8: KIND OF ESCAPE -->
+        <div class="card">
+          <div class="step-tag"><span class="num">8</span> ESCAPE STYLE</div>
+          <h2>What's your kind of escape?</h2>
+          <p class="card-desc">Select all that apply.</p>
+          <div class="options-grid grid-2">
+            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Quick weekend getaways">
+              <span class="opt-left"><span class="opt-check">☐</span> Quick weekend getaways</span>
+              <span class="opt-icon">⚡</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Curated group adventures">
+              <span class="opt-left"><span class="opt-check">☐</span> Curated group adventures</span>
+              <span class="opt-icon">👥</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Premium stays & boutique hotels">
+              <span class="opt-left"><span class="opt-check">☐</span> Premium stays & hotels</span>
+              <span class="opt-icon">🏨</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Nature & wilderness retreats">
+              <span class="opt-left"><span class="opt-check">☐</span> Nature & wilderness</span>
+              <span class="opt-icon">🌲</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn escape-btn" data-val="Offbeat & untouched destinations">
+              <span class="opt-left"><span class="opt-check">☐</span> Offbeat & untouched</span>
+              <span class="opt-icon">🏔️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q9: TOURIST DESTINATIONS WISHLIST -->
+        <div class="card">
+          <div class="step-tag"><span class="num">9</span> BUCKET LIST</div>
+          <h2>Tourist destination wishlist</h2>
+          <p class="card-desc">Which of these sanctuaries are calling you? Select all that apply.</p>
+          <div class="options-grid grid-2">
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Pangong Tso">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Pangong Tso</strong><br><span class="opt-sub">High Altitude Lake</span></span></span>
+              <span class="opt-icon">💎</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Key Monastery">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Key Monastery</strong><br><span class="opt-sub">Spiti Sanctuary</span></span></span>
+              <span class="opt-icon">🛕</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Sissu">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Sissu</strong><br><span class="opt-sub">Lahaul Waterfall</span></span></span>
+              <span class="opt-icon">🌊</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="President's Estate">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>President's Estate</strong><br><span class="opt-sub">Architectural Heritage</span></span></span>
+              <span class="opt-icon">🏛️</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Landour">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Landour</strong><br><span class="opt-sub">Pines & Mist</span></span></span>
+              <span class="opt-icon">🌲</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Northern state">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Northern state</strong><br><span class="opt-sub">Himalayan Frontiers</span></span></span>
+              <span class="opt-icon">🏔️</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Bhandardara">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Bhandardara</strong><br><span class="opt-sub">Lakeside Stargazing</span></span></span>
+              <span class="opt-icon">✨</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Chittakula Island">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Chittakula Island</strong><br><span class="opt-sub">Estuary Haven</span></span></span>
+              <span class="opt-icon">🏝️</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Thenmala">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Thenmala</strong><br><span class="opt-sub">Eco-Reserve</span></span></span>
+              <span class="opt-icon">🍃</span>
+            </button>
+            <button type="button" class="opt-btn multi-btn wish-btn" data-val="Meghamalai">
+              <span class="opt-left"><span class="opt-check">☐</span> <span><strong>Meghamalai</strong><br><span class="opt-sub">High Cloud Forests</span></span></span>
+              <span class="opt-icon">🍵</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q10: INTERESTS -->
+        <div class="card">
+          <div class="step-tag"><span class="num">10</span> INTERESTS & VIBES</div>
+          <h2>Interests & Travel Vibes</h2>
+          <p class="card-desc">What sparks your wanderlust the most? Select all that apply.</p>
+          <div class="pills-wrap">
+            <button type="button" class="pill-btn interest-pill" data-val="Cafe Hopping">☕ Cafe Hopping</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Pub Crawling">🍻 Pub Crawling</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Food Street Walks">🍜 Food Street Walks</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Beach Walking">🏖️ Beach Walking</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Day Hiking">🥾 Day Hiking</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Outdoor camping">⛺ Outdoor camping</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Heritage & cultural Walking & Monument Tours">🏛️ Heritage Walking & Tours</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Wildlife Safaris">🦁 Wildlife Safaris</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Boutique & Street Shopping">🛍️ Boutique Shopping</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Wellness & Spiritual Tourism">🧘 Wellness & Spiritual</button>
+            <button type="button" class="pill-btn interest-pill" data-val="Adventure activities">🧗 Adventure activities</button>
+          </div>
+        </div>
+
+        <!-- SPECIAL NOTES -->
+        <div class="card">
+          <div class="step-tag"><span class="num">✦</span> YOUR VISION</div>
+          <h2>Any secret wishlist or travel dreams you'd like us to know?</h2>
+          <div style="margin-top: 12px;">
+            <textarea id="notes" rows="3" placeholder="Tell us what makes a journey unforgettable for you..."></textarea>
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="submit-card">
+          <div class="fomo-countdown">🔥 FOUNDING BATCH Nº 001 · 47 SPOTS REMAINING</div>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨
+          </button>
+          <p class="submit-note">🔒 Your response is strictly confidential. Only curated invitations will be sent.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 ONEX DESTINY · Private Travel Society. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // State
+    const state = {
+      gender: '',
+      lifeChapter: '',
+      dreamDestination: '',
+      collectorTraits: [],
+      escapeKinds: [],
+      wishlistDestinations: [],
+      interests: []
+    };
+
+    // DOM Elements
+    const fullNameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const whatsappInput = document.getElementById('whatsapp');
+    const dobInput = document.getElementById('dob');
+    const chapterOtherInput = document.getElementById('chapterOther');
+    const destCustomInput = document.getElementById('destCustom');
+    const notesInput = document.getElementById('notes');
+    const progressFill = document.getElementById('progressFill');
+    const errorAlert = document.getElementById('errorAlert');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function updateProgress() {
+      let score = 0;
+      if (fullNameInput.value.trim()) score += 15;
+      if (state.gender) score += 10;
+      if (emailInput.value.trim() && whatsappInput.value.trim()) score += 20;
+      else if (emailInput.value.trim() || whatsappInput.value.trim()) score += 10;
+      if (dobInput.value) score += 10;
+      if (state.lifeChapter) score += 10;
+      if (state.dreamDestination) score += 15;
+      if (state.collectorTraits.length > 0) score += 10;
+      if (state.wishlistDestinations.length > 0 || state.interests.length > 0) score += 10;
+      progressFill.style.width = Math.min(100, Math.max(15, score)) + '%';
+    }
+
+    [fullNameInput, emailInput, whatsappInput, dobInput].forEach(el => {
+      el.addEventListener('input', updateProgress);
+    });
+
+    // Single Select: Gender
+    document.querySelectorAll('.gender-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gender-btn').forEach(b => {
+          b.classList.remove('active');
+          b.querySelector('.opt-check').textContent = '○';
+        });
+        btn.classList.add('active');
+        btn.querySelector('.opt-check').textContent = '✓';
+        state.gender = btn.dataset.val;
+        updateProgress();
+      });
+    });
+
+    // Single Select: Life Chapter
+    document.querySelectorAll('.chapter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.lifeChapter = btn.dataset.val;
+        document.getElementById('chapterOtherWrap').style.display =
+          state.lifeChapter === 'Other' ? 'block' : 'none';
+        updateProgress();
+      });
+    });
+
+    // Single Select: Dream Destination
+    document.querySelectorAll('.dest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dreamDestination = btn.dataset.val;
+        document.getElementById('destCustomWrap').style.display =
+          state.dreamDestination === 'Custom dream destination' ? 'block' : 'none';
+        updateProgress();
+      });
+    });
+
+    // Multi-Select Helper
+    function handleMulti(selector, listKey) {
+      document.querySelectorAll(selector).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.val;
+          const idx = state[listKey].indexOf(val);
+          const check = btn.querySelector('.opt-check');
+          if (idx > -1) {
+            state[listKey].splice(idx, 1);
+            btn.classList.remove('active');
+            if (check) check.textContent = '☐';
+          } else {
+            state[listKey].push(val);
+            btn.classList.add('active');
+            if (check) check.textContent = '☑';
+          }
+          updateProgress();
+        });
+      });
+    }
+
+    handleMulti('.trait-btn', 'collectorTraits');
+    handleMulti('.escape-btn', 'escapeKinds');
+    handleMulti('.wish-btn', 'wishlistDestinations');
+    handleMulti('.interest-pill', 'interests');
+
+    // Submit handler
+    document.getElementById('explorerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorAlert.style.display = 'none';
+
+      const name = fullNameInput.value.trim();
+      const email = emailInput.value.trim();
+      const whatsapp = whatsappInput.value.trim();
+
+      if (!name) {
+        errorAlert.textContent = "Please share your name so we know who to invite!";
+        errorAlert.style.display = 'block';
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        errorAlert.textContent = "Please provide a valid email address.";
+        errorAlert.style.display = 'block';
+        window.scrollTo({ top: 400, behavior: 'smooth' });
+        return;
+      }
+      if (!whatsapp) {
+        errorAlert.textContent = "Please provide your WhatsApp / contact number.";
+        errorAlert.style.display = 'block';
+        window.scrollTo({ top: 400, behavior: 'smooth' });
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Securing Your Spot in Batch Nº 001...";
+
+      const payload = {
+        fullName: name,
+        gender: state.gender,
+        email: email,
+        whatsapp: whatsapp,
+        dob: dobInput.value,
+        lifeChapter: state.lifeChapter,
+        lifeChapterOther: chapterOtherInput.value,
+        dreamDestination: state.dreamDestination,
+        dreamDestinationCustom: destCustomInput.value,
+        collectorTraits: state.collectorTraits,
+        escapeKinds: state.escapeKinds,
+        wishlistDestinations: state.wishlistDestinations,
+        interests: state.interests,
+        notes: notesInput.value
+      };
+
+      try {
+        const res = await fetch('/api/explorer-profile/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (res.ok && json.success) {
+          const passId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
+          document.getElementById('confirmedName').textContent = name;
+          document.getElementById('ticketName').textContent = name;
+          document.getElementById('ticketReach').textContent = email;
+          document.getElementById('ticketId').textContent = passId;
+
+          // Compute Archetype
+          let archTitle = "The Horizon Collector 🧭";
+          let archVibe = "Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail.";
+          if (state.dreamDestination.includes("Atacama") || state.interests.includes("Outdoor camping")) {
+            archTitle = "The Celestial Nomad 🌌";
+            archVibe = "Drawn to infinite desert skies, starlight, and solitary wilderness.";
+          } else if (state.dreamDestination.includes("Kyoto") || state.collectorTraits.includes("Slow, mindful travel")) {
+            archTitle = "The Mindful Esthete 🍵";
+            archVibe = "Seeking secluded tea sanctuaries, quiet architecture, and deep stillness.";
+          } else if (state.collectorTraits.includes("Adrenaline & thrill seeker") || state.interests.includes("Adventure activities")) {
+            archTitle = "The High-Altitude Pioneer ⚡";
+            archVibe = "Living on the edge of uncharted peaks, thrills, and expeditions.";
+          } else if (state.collectorTraits.includes("Uncompromising luxury & fine dining")) {
+            archTitle = "The Epicurean Voyager 🥂";
+            archVibe = "Curating bespoke elegance, boutique retreats, and fine culinary art.";
+          }
+          document.getElementById('archetypeTitle').textContent = archTitle;
+          document.getElementById('archetypeVibe').textContent = archVibe;
+
+          document.getElementById('formView').style.display = 'none';
+          document.getElementById('successView').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          errorAlert.textContent = json.error || "Unable to send your profile. Please retry.";
+          errorAlert.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨";
+        }
+      } catch (err) {
+        console.error(err);
+        errorAlert.textContent = "Connection error. Please retry.";
+        errorAlert.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = "SUBMIT EXPLORER PROFILE & CLAIM ACCESS ✨";
+      }
+    });
+
+    // Copy share link button
+    document.getElementById('copyShareBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText('https://onexdestiny.com/explorer-profile/');
+      const btn = document.getElementById('copyShareBtn');
+      btn.textContent = 'Link Copied! 📋';
+      setTimeout(() => { btn.textContent = 'Copy Invitation Link 🔗'; }, 3000);
+    });
+  </script>
+</body>
+</html>

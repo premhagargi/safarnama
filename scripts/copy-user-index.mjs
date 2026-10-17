@@ -14,7 +14,7 @@ if (fs.existsSync(srcPath) && fs.existsSync(path.dirname(destPath))) {
   console.warn("Could not copy index.html: source or destination directory missing.");
 }
 
-const assets = ["travel-kit.webp", "fomr-form-qr-code.png"];
+const assets = ["travel-kit.webp", "travel-v2.png", "fomr-form-qr-code.png"];
 for (const asset of assets) {
   const assetSrc = path.join(rootDir, "public", asset);
   const assetDest = path.join(rootDir, "out", asset);
@@ -22,4 +22,13 @@ for (const asset of assets) {
     fs.copyFileSync(assetSrc, assetDest);
     console.log(`Successfully ensured out/${asset} is present.`);
   }
+}
+
+const explorerSrc = path.join(rootDir, "public", "explorer-profile", "index.html");
+const explorerDest = path.join(rootDir, "out", "explorer-profile", "index.html");
+if (fs.existsSync(explorerSrc) && fs.existsSync(path.dirname(path.dirname(explorerDest)))) {
+  const destDir = path.dirname(explorerDest);
+  if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
+  fs.copyFileSync(explorerSrc, explorerDest);
+  console.log("Successfully copied public/explorer-profile/index.html to out/explorer-profile/index.html.");
 }

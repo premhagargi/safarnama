@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
 /**
- * Static export: `npm run build` writes a fully static site to /out.
- * No server, no API routes, no runtime data — this is the frontend-only
- * preview build described in docs/IMPLEMENTATION.md.
+ * Full Next.js server & API routes build: supports dynamic Route Handlers (/api/explorer-profile)
+ * and seamless serverless / Node deployment.
  */
 const nextConfig: NextConfig = {
-  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,

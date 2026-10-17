@@ -378,7 +378,7 @@ h1 em{ font-style:italic; color:var(--gold); }
 
           <p class="scan">Scan to join</p>
           <p class="join">Join the priority list.</p>
-          <a class="form-link" id="formLink" href="https://fomr.io/s/o6JBjQysAr" target="_blank" rel="noopener">Open the priority form <span aria-hidden="true">→</span></a>
+          <a class="form-link" id="formLink" href="/explorer-profile/">Open Explorer Profile <span aria-hidden="true">→</span></a>
         </aside>
       </div>
 
@@ -414,9 +414,8 @@ h1 em{ font-style:italic; color:var(--gold); }
 
       <div class="stage" id="stage">
         <div class="tilt" id="tilt">
-          <!-- TRAVEL KIT IMAGE: paste the original data:image/webp;base64,... value from the old file into src below,
-               or save the image as travel-kit.webp next to this file. -->
-          <img src="travel-kit.webp" width="1400" height="1050" alt="An illustrated travel kit: a maroon suitcase, a passport with a boarding pass, a pink neck pillow, two tickets and a gold map pin." decoding="async" draggable="false" oncontextmenu="return false;">
+          <!-- TRAVEL KIT IMAGE: Updated to travel-v2.png -->
+          <img src="travel-v2.png" width="1400" height="1050" alt="An illustrated travel kit: a suitcase, a passport with a boarding pass, travel essentials and a gold map pin." decoding="async" draggable="false" oncontextmenu="return false;">
         </div>
       </div>
 
@@ -480,7 +479,7 @@ h1 em{ font-style:italic; color:var(--gold); }
    ================================================================= */
 const LAUNCH = {
   qrImage: "fomr-form-qr-code.png",
-  formUrl: "https://fomr.io/s/o6JBjQysAr"
+  formUrl: "/explorer-profile/"
 };
 
 (function setupInvite(){
@@ -500,8 +499,8 @@ const LAUNCH = {
       let node = img;
       if (live) {
         const a = document.createElement('a');
-        a.href = LAUNCH.formUrl; a.target = '_blank'; a.rel = 'noopener';
-        a.setAttribute('aria-label', 'Open the priority list form');
+        a.href = LAUNCH.formUrl;
+        a.setAttribute('aria-label', 'Open the explorer profile form');
         a.appendChild(img); node = a;
       }
       slot.replaceChildren(node);
