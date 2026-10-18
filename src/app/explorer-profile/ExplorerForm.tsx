@@ -472,15 +472,16 @@ export default function ExplorerForm() {
         .exp-audio-btn {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
+          justify-content: center;
           background: #fff1f2;
           border: 1px solid #fecdd3;
           color: #e11d48;
-          padding: 5px 12px;
+          width: 32px;
+          height: 32px;
+          padding: 0;
           border-radius: 9999px;
-          font-size: 11.5px;
-          font-weight: 700;
-          font-family: inherit;
+          font-size: 14px;
+          line-height: 1;
           cursor: pointer;
           transition: all 0.2s ease;
         }
@@ -846,14 +847,6 @@ export default function ExplorerForm() {
               aria-label={isPlayingAudio ? "Mute ambient sound" : "Play ambient sound"}
             >
               <span>{isPlayingAudio ? "🔊" : "🔇"}</span>
-              <span>{isPlayingAudio ? "Ambience" : "Muted"}</span>
-              {isPlayingAudio && (
-                <span className="exp-sound-waves" aria-hidden="true">
-                  <span className="exp-wave-bar w1"></span>
-                  <span className="exp-wave-bar w2"></span>
-                  <span className="exp-wave-bar w3"></span>
-                </span>
-              )}
             </button>
             <Link href="/" className="exp-back">← Back to Home</Link>
           </div>

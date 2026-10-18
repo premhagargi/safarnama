@@ -259,27 +259,32 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 /* ---------- Crossing campaign ribbons ---------- */
 /* ribbons sit on the bottom of the hero so its photo + wash show through behind them */
 .ribbons{ position:relative; z-index:2; height:var(--rib); margin-top:calc(-1 * var(--rib)); overflow:hidden; overflow-x:clip; overflow-y:visible; background:transparent; pointer-events:none; }
-.ribbons{ perspective:1000px; }
-.ribbon{ position:absolute; left:-10%; width:120%; padding-block:13px;
-  border-block:1px solid rgba(6,34,56,.55); transform-style:preserve-3d; }
-.ribbon .slide-track > span{ font-size:clamp(34px, 7vw, 60px); }
-/* front band — curved surface: light catches the top edge, shade rolls under the bottom */
-.ribbon.a{ top:34px; z-index:2; color:var(--white);
-  transform:rotateX(14deg) rotate(-3.5deg);
-  background:linear-gradient(180deg, #3A93BE 0%, #1F78A3 22%, var(--ocean-600) 55%, #135B80 82%, #0E4A6A 100%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(4,24,40,.35),
-             0 3px 0 #0B3D59, 0 16px 22px -6px rgba(6,34,56,.45), 0 34px 40px -18px rgba(6,34,56,.35); }
-.ribbon.a .slide-track > span{ text-shadow:0 1px 0 rgba(4,24,40,.45), 0 -1px 0 rgba(255,255,255,.12); }
+.ribbon{ position:absolute; left:-10%; width:120%; padding-block:14px; }
+.ribbon .slide-track > span{ font-size:clamp(34px, 7vw, 60px); position:relative; z-index:2; }
+/* glossy specular streak along the upper curve */
+.ribbon::after{ content:""; position:absolute; left:0; right:0; top:18%; height:14%; z-index:1; pointer-events:none;
+  background:linear-gradient(180deg, transparent, var(--gloss) 50%, transparent); filter:blur(1px); }
+
+/* front band — deep ocean satin */
+.ribbon.a{ top:38px; z-index:2; transform:rotate(-3.5deg); color:var(--white); --stitch:rgba(255,255,255,.38); --gloss:rgba(255,255,255,.30);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #0C4565 0%, #2389BA 14%, #3FA6D6 26%, #1E7EAD 44%, #15668F 66%, #0E5274 84%, #093C57 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(2,18,30,.45),
+             0 2px 0 rgba(6,34,56,.25), 0 14px 18px -8px rgba(6,34,56,.45), 0 30px 36px -20px rgba(6,34,56,.35); }
+.ribbon.a .slide-track > span{ text-shadow:0 1px 0 rgba(3,22,36,.55), 0 -1px 0 rgba(255,255,255,.12); }
 .ribbon.a i{ color:var(--aqua-200); }
-/* back band — pearl white with a cool shade, sits behind and receives the front band's shadow */
-.ribbon.b{ top:112px; z-index:1; color:var(--navy-900);
-  transform:rotateX(-12deg) rotate(2.5deg);
-  background:linear-gradient(180deg, #FFFFFF 0%, #F7FBFD 30%, #E6F2F8 70%, #CFE3EE 100%);
-  box-shadow:inset 0 1.5px 0 #FFFFFF, inset 0 -3px 6px rgba(26,110,150,.18),
-             0 3px 0 #B5D2E2, 0 14px 22px -8px rgba(6,34,56,.30); }
-.ribbon.b .slide-track > span{ text-shadow:0 1px 0 rgba(255,255,255,.9); }
+
+/* back band — pearl satin */
+.ribbon.b{ top:100px; z-index:1; transform:rotate(2.5deg); color:var(--navy-900); --stitch:rgba(18,87,122,.28); --gloss:rgba(255,255,255,.95);
+  background:
+    repeating-linear-gradient(90deg, rgba(18,87,122,.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #C9DEEA 0%, #F4F9FC 14%, #FFFFFF 26%, #EEF5F9 46%, #DDEAF2 68%, #CADDE8 86%, #B3CCDB 100%);
+  box-shadow:inset 0 1px 0 #FFFFFF, inset 0 -2px 3px rgba(18,87,122,.22),
+             0 2px 0 rgba(6,34,56,.12), 0 14px 18px -8px rgba(6,34,56,.30), 0 28px 34px -20px rgba(6,34,56,.25); }
+.ribbon.b .slide-track > span{ text-shadow:0 1px 0 rgba(255,255,255,.95), 0 -1px 0 rgba(6,34,56,.10); }
 .ribbon.b i{ color:var(--sky-500); }
-@media (min-width:768px){ .ribbon.a{ top:48px; } .ribbon.b{ top:138px; } }
+@media (min-width:768px){ .ribbon.a{ top:60px; } .ribbon.b{ top:128px; } }
 
 /* ---------- The kit: destination photography + priority perks ---------- */
 .kit{ position:relative; isolation:isolate; overflow:hidden; padding-block:104px 140px; background:#FFFFFF; }

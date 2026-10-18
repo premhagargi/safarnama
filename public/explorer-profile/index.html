@@ -158,15 +158,16 @@
     .audio-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
       background: #fff1f2;
       border: 1px solid #fecdd3;
       color: #e11d48;
-      padding: 4px 12px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
       border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: inherit;
+      font-size: 14px;
+      line-height: 1;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -660,12 +661,6 @@
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" class="audio-btn" id="audioToggleBtn" title="Ambient sound (click to toggle)" aria-label="Toggle ambient sound">
           <span id="audioIcon">🔊</span>
-          <span id="audioLabel">Ambience</span>
-          <span class="sound-waves" id="soundWaves" aria-hidden="true">
-            <span class="wave-bar w1"></span>
-            <span class="wave-bar w2"></span>
-            <span class="wave-bar w3"></span>
-          </span>
         </button>
         <a href="/" class="back-btn">← Home</a>
       </div>
@@ -1350,14 +1345,14 @@
         if (!audioToggleBtn) return;
         if (isPlaying) {
           audioToggleBtn.classList.remove('muted');
+          audioToggleBtn.setAttribute('title', 'Ambient sound playing (click to mute)');
+          audioToggleBtn.setAttribute('aria-label', 'Mute ambient sound');
           if (audioIcon) audioIcon.textContent = '🔊';
-          if (audioLabel) audioLabel.textContent = 'Ambience';
-          if (soundWaves) soundWaves.style.display = 'inline-flex';
         } else {
           audioToggleBtn.classList.add('muted');
+          audioToggleBtn.setAttribute('title', 'Ambient sound muted (click to play)');
+          audioToggleBtn.setAttribute('aria-label', 'Play ambient sound');
           if (audioIcon) audioIcon.textContent = '🔇';
-          if (audioLabel) audioLabel.textContent = 'Muted';
-          if (soundWaves) soundWaves.style.display = 'none';
         }
       }
 
