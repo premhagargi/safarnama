@@ -84,22 +84,22 @@ export default function ExplorerForm() {
     audio.addEventListener("pause", onPause);
 
     const events = [
-      "click",
-      "touchstart",
-      "touchend",
+      "mousemove",
+      "pointermove",
       "pointerdown",
       "mousedown",
-      "scroll",
+      "touchstart",
+      "touchend",
       "wheel",
+      "scroll",
       "keydown",
-      "mousemove"
+      "click",
+      "focus"
     ];
 
     const playAudio = () => {
-      if (!audio.paused) {
-        cleanupListeners();
-        return;
-      }
+      audio.muted = false;
+      audio.volume = 0.22;
       const promise = audio.play();
       if (promise !== undefined) {
         promise
@@ -108,17 +108,26 @@ export default function ExplorerForm() {
             cleanupListeners();
           })
           .catch(() => {
-            // Browser restricted zero-gesture autoplay; waits for next gesture
+            // If browser restricted unmuted autoplay, immediately begin playing muted
+            // so stream is active and un-mutes on user's first touch/scroll/key
+            if (audio.paused) {
+              audio.muted = true;
+              audio.play().catch(() => {});
+            }
           });
       }
     };
 
     const cleanupListeners = () => {
       events.forEach((ev) => window.removeEventListener(ev, playAudio));
+      window.removeEventListener("load", playAudio);
+      window.removeEventListener("pageshow", playAudio);
     };
 
     // 1. Immediately attempt playback on page entry
     playAudio();
+    window.addEventListener("load", playAudio);
+    window.addEventListener("pageshow", playAudio);
 
     // 2. Unlock immediately on any first gesture
     events.forEach((ev) => {
@@ -137,7 +146,8 @@ export default function ExplorerForm() {
   const toggleAudio = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) {
+    if (audio.paused || audio.muted) {
+      audio.muted = false;
       audio.volume = 0.22;
       audio.play().then(() => setIsPlayingAudio(true)).catch(console.error);
     } else {
