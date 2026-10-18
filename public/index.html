@@ -182,13 +182,19 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
           mask:radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
 }
 .portal .invite{
-  border-radius:0 0 16px 16px; padding:20px 22px 22px !important;
+  border-radius:0 0 16px 16px; padding:32px 22px 22px !important;
   -webkit-mask:radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
           mask:radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
 }
+/* auspicious seal: a small upright swastik sitting on the tear line, like a stamp on a pass */
+.seal-row{ position:relative; height:0; z-index:3; }
+.seal{ position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
+  display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  background:rgba(249,252,254,.96); border:1px solid rgba(196,164,106,.38);
+  color:var(--sand-deep); box-shadow:0 2px 6px rgba(6,34,56,.06); }
 /* perforation */
 .portal .invite::after{ content:""; position:absolute; top:0; left:22px; right:22px; border-top:2px dashed rgba(26,110,150,.28); }
-@media (min-width:768px){ .ticket-top{ padding:22px 32px 18px; } .portal .invite{ padding:22px 32px 24px !important; } }
+@media (min-width:768px){ .ticket-top{ padding:22px 32px 18px; } .portal .invite{ padding:34px 32px 24px !important; } }
 
 /* ---------- The invitation card ---------- */
 .invite{ position:relative; z-index:2; padding:6px 4px 10px; color:var(--ink); scroll-margin-top:60px; }
@@ -276,9 +282,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 @media (min-width:768px){ .ribbon.a{ top:48px; } .ribbon.b{ top:138px; } }
 
 /* ---------- The kit: destination photography + priority perks ---------- */
-.kit{ position:relative; isolation:isolate; overflow:hidden; padding-block:104px 96px; background:var(--mist); }
+.kit{ position:relative; isolation:isolate; overflow:hidden; padding-block:104px 140px; background:#FFFFFF; }
 .kit-bg{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 50%;
-  user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none;
+  /* bottom edge: soft, slightly tilted curve into the white section below (no straight band) */
+  -webkit-mask-image:radial-gradient(ellipse 90% 100% at 40% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 100% at 40% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%); }
 /* straight fades only: melts in from the ribbons above, light wash behind the heading, clear water in the middle, melts into white below */
 .kit::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(180deg,
@@ -287,15 +296,16 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
     rgba(244,250,253,.40) 140px,
     rgba(244,250,253,.26) 300px,
     rgba(244,250,253,.08) 440px,
-    rgba(244,250,253,.06) calc(100% - 300px),
-    rgba(255,255,255,.72) calc(100% - 90px),
-    #FFFFFF 100%); }
+    rgba(244,250,253,.06) 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 100% at 40% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 100% at 40% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%); }
 .kit .eyebrow{ color:var(--ocean-600); }
 .kit h2{ text-shadow:0 2px 20px rgba(255,255,255,.8); margin:18px auto 0; font-family:var(--f-display); font-weight:500; font-size:clamp(2.6rem, 9vw, 4.6rem); line-height:1; letter-spacing:-.015em; color:var(--navy-950); }
 .kit h2 em{ font-style:italic; color:var(--ocean-600); }
 .kit .sub{ margin:16px auto 0; max-width:34ch; color:var(--ink); font-size:17px; font-weight:600; text-shadow:0 1px 12px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.8); }
 .kit .eyebrow{ text-shadow:0 1px 10px rgba(255,255,255,.95); }
 .kit-gap{ height:clamp(240px, 38vw, 480px); }
+@media (min-width:768px){ .kit-gap{ height:clamp(180px, 20vw, 290px); } }
 
 /* priority perks — "boarding pass" tickets */
 .perks{ list-style:none; margin:0 auto;  max-width:1000px; display:grid; gap:16px; }
@@ -343,9 +353,14 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 }
 
 /* ---------- Footer (deep-ocean anchor over the coastline photo) ---------- */
-.foot{ position:relative; isolation:isolate; background:var(--navy-950); padding-block:0 32px; overflow:hidden; color:var(--white); }
+.foot{ position:relative; isolation:isolate; background:#FFFFFF; padding-block:220px 32px; overflow:hidden; color:var(--white); }
 .foot-bg{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 40%; }
-.foot::before{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(6,34,56,.78), rgba(6,34,56,.92)); }
+/* top edge: soft, slightly tilted curve rising out of the white section above (mirrors the hero curve) */
+.foot-bg, .foot::before{
+  -webkit-mask-image:radial-gradient(ellipse 90% 100% at 60% 100%, #000 60%, rgba(0,0,0,.55) 80%, rgba(0,0,0,.15) 92%, transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 100% at 60% 100%, #000 60%, rgba(0,0,0,.55) 80%, rgba(0,0,0,.15) 92%, transparent 100%); }
+.foot::before{ content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(6,34,56,.10) 0, rgba(6,34,56,.40) 200px, rgba(6,34,56,.80) 330px, rgba(6,34,56,.93) 100%); }
 .foot .slide{ padding-block:28px 8px; }
 .foot .slide-track{ animation-duration:60s; }
 .foot .slide-track > span{ font-size:clamp(80px, 18vw, 200px); color:transparent; -webkit-text-stroke:1px rgba(191,234,240,.5); }
@@ -373,7 +388,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 /* ---------- Ambient sound toggle ---------- */
 .sound{
   position:fixed; z-index:70; right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom));
-  display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:0 16px 0 12px;
+  display:inline-grid; place-items:center; width:48px; height:48px; padding:0;
   background:rgba(255,255,255,.88); color:var(--navy-900);
   border:1px solid rgba(26,110,150,.3); border-radius:999px; cursor:pointer;
   box-shadow:0 10px 30px rgba(6,34,56,.16);
@@ -391,7 +406,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .sound .ico-on{ display:none; }
 .sound[aria-pressed="true"] .ico-on{ display:block; }
 .sound[aria-pressed="true"] .ico-off{ display:none; }
-@media (max-width:420px){ .sound .txt{ display:none; } .sound{ padding:0 14px; } }
+
 
 /* ---------- Motion ---------- */
 .up{ opacity:0; transform:translateY(16px); animation:up 1s var(--ease) forwards; }
@@ -458,6 +473,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
           </div>
         </div>
 
+        <div class="seal-row" aria-hidden="true"><span class="seal"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16M12 4h6M20 12v6M12 20H6M4 12V6"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="8" cy="16" r="1.4"/></g></svg></span></div>
         <aside class="invite" id="join" aria-labelledby="invite-title">
                     <div class="qr-wrap">
             <div class="qr-slot" id="qrSlot" data-state="live" oncontextmenu="return false;">
@@ -568,7 +584,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
       <span class="brand-line">ONE-X-DESTINY</span>
       <span class="line">Places worth keeping.</span>
       <small>© 2026 ONE-X-DESTINY</small>
-      <small class="credits">Photography via <a href="https://unsplash.com" rel="noopener">Unsplash</a>: Adrian Sulyok (<a href="https://www.sulyokimaging.ro" rel="noopener">sulyokimaging.ro</a>), Hussain Faruhaan.</small>
     </div>
   </div>
 </footer>
@@ -577,8 +592,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Play ambient ocean sound">
   <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
   <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-  <span class="txt">Sound</span>
-  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
 </button>
 
 <script>
