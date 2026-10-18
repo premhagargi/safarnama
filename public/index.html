@@ -715,7 +715,9 @@ const LAUNCH = {
   function startMuted(){
     audio.muted = true;
     const p = audio.play();
-    if (p) p.catch(err => console.warn('[ONEX audio] muted start failed:', err.name));
+    /* some browsers block even muted playback until the first tap — that's fine,
+       the first tap / click below starts it with sound */
+    if (p) p.catch(() => console.info('[ONEX audio] waiting for first tap to start sound'));
   }
 
   /* call from inside a user gesture for guaranteed success */
