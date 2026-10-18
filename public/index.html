@@ -585,9 +585,8 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
 </button>
 
-<audio id="ambientAudio" autoplay loop preload="auto" playsinline>
-  <source src="/audio/form-ambient.mp3" type="audio/mpeg">
-</audio>
+<!-- src is set by the script (with a fallback path) so load errors can be detected -->
+<audio id="ambientAudio" loop preload="auto" playsinline></audio>
 
 <script>
 window.__onexScriptsRan = true;
@@ -679,91 +678,113 @@ const LAUNCH = {
 })();
 
 /* =================================================================
-   AMBIENT SOUND — autoplay
-   1. Tries to play with sound the instant the page opens
-      (works wherever the browser allows it — returning visitors,
-       desktop Chrome with media engagement, many Android browsers).
-   2. If blocked, starts on the very FIRST tap / click / key press
-      anywhere on the page. Only these count as a "user gesture"
-      for browsers — scroll, mouse-move and hover never do, which is
-      why the old version silently failed.
-   3. The sound button pulses gently until audio is running.
-   4. User's choice to mute is remembered and respected.
+   AMBIENT SOUND
+   How it works (within what browsers allow):
+   1. On open it tries to play WITH sound. Some browsers allow this
+      (e.g. desktop Chrome for sites the visitor already engaged with).
+   2. If blocked, it starts the track MUTED straight away — muted
+      playback is always allowed — so it's already running.
+   3. The first tap / click / key press anywhere simply unmutes it,
+      so the sound comes in instantly, no restart.
+   4. The button toggles mute/unmute and always reflects the real state.
+   Open the browser console and look for "[ONEX audio]" if anything fails.
    ================================================================= */
 (function ambient(){
-  const btn = document.getElementById('soundBtn');
+  const btn   = document.getElementById('soundBtn');
   const audio = document.getElementById('ambientAudio');
-  if (!audio) return;
+  if (!audio || !btn) return;
 
   const VOL = 0.20;
+  /* tried in order — the second covers the site being served from a sub-folder */
+  const SOURCES = [LAUNCH.ambient || '/audio/form-ambient.mp3', 'audio/form-ambient.mp3'];
+  let srcIdx = 0;
+  let wantSound = true;   // false once the visitor mutes on purpose
+
+  audio.loop = true;
   audio.volume = VOL;
-  let userMuted = false;
-  try { userMuted = localStorage.getItem('onexMuted') === '1'; } catch(e){}
 
-  const setUI = playing => {
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', String(playing));
-    btn.setAttribute('aria-label', playing ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
-    btn.classList.toggle('waiting', !playing && !userMuted);
-  };
+  const isAudible = () => !audio.paused && !audio.muted;
 
-  /* gentle fade-in so the sound doesn't jump in abruptly */
-  const fadeIn = () => {
-    audio.volume = 0;
-    let v = 0;
-    const t = setInterval(() => {
-      v = Math.min(VOL, v + 0.02);
-      audio.volume = v;
-      if (v >= VOL) clearInterval(t);
-    }, 80);
-  };
-
-  const tryPlay = () => {
-    if (userMuted || !audio.paused) return Promise.resolve(!audio.paused);
-    audio.muted = false;
-    return audio.play().then(() => { fadeIn(); setUI(true); removeGestures(); return true; })
-                       .catch(() => { setUI(false); return false; });
-  };
-
-  /* events browsers accept as a real user activation */
-  const gestures = ['pointerdown', 'mousedown', 'touchend', 'keydown', 'click'];
-  const onGesture = e => {
-    if (btn && btn.contains(e.target)) return;   // button handles itself
-    tryPlay();
-  };
-  function addGestures(){ gestures.forEach(ev => document.addEventListener(ev, onGesture, { capture: true, passive: true })); }
-  function removeGestures(){ gestures.forEach(ev => document.removeEventListener(ev, onGesture, { capture: true })); }
-
-  addGestures();
-  tryPlay();
-  audio.addEventListener('canplay', tryPlay, { once: true });
-  addEventListener('pageshow', tryPlay);
-
-  if (btn) {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      if (audio.paused) {
-        userMuted = false;
-        try { localStorage.removeItem('onexMuted'); } catch(e){}
-        tryPlay();
-      } else {
-        audio.pause();
-        userMuted = true;
-        try { localStorage.setItem('onexMuted', '1'); } catch(e){}
-        setUI(false);
-      }
-    });
+  function setUI(){
+    const on = isAudible();
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
+    btn.classList.toggle('waiting', !on && wantSound);
   }
+
+  function startMuted(){
+    audio.muted = true;
+    const p = audio.play();
+    if (p) p.catch(err => console.warn('[ONEX audio] muted start failed:', err.name));
+  }
+
+  /* call from inside a user gesture for guaranteed success */
+  function makeAudible(){
+    audio.muted = false;
+    audio.volume = VOL;
+    const p = audio.play();
+    if (p) p.then(() => { removeGestures(); setUI(); })
+            .catch(err => { console.warn('[ONEX audio] play blocked:', err.name); setUI(); });
+    setUI();
+  }
+
+  /* load the file, falling back to the next path if it 404s */
+  audio.addEventListener('error', () => {
+    srcIdx++;
+    if (srcIdx < SOURCES.length) {
+      console.warn('[ONEX audio] not found, trying', SOURCES[srcIdx]);
+      audio.src = SOURCES[srcIdx];
+      audio.load();
+      startMuted();
+    } else {
+      console.error('[ONEX audio] audio file could not be loaded from:', SOURCES.join(' or '));
+      btn.classList.remove('waiting');
+    }
+  });
+  audio.src = SOURCES[0];
+
+  /* 1 → try with sound, 2 → fall back to muted playback */
+  audio.muted = false;
+  const first = audio.play();
+  if (first) first.then(() => { removeGestures(); setUI(); })
+                  .catch(() => { startMuted(); setUI(); });
+
+  /* 3 → first real interaction unmutes (scroll / hover don't count for browsers) */
+  const gestures = ['pointerdown', 'touchend', 'keydown', 'click'];
+  function onGesture(e){
+    if (btn.contains(e.target)) return;          // the button handles itself
+    if (wantSound && !isAudible()) makeAudible();
+  }
+  function removeGestures(){ gestures.forEach(ev => document.removeEventListener(ev, onGesture, true)); }
+  gestures.forEach(ev => document.addEventListener(ev, onGesture, true));
+
+  /* 4 → the button */
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (isAudible()) {
+      wantSound = false;
+      audio.muted = true;      // keeps running silently, so unmuting is instant
+    } else {
+      wantSound = true;
+      makeAudible();
+    }
+    setUI();
+  });
+
+  /* keep the button honest whatever happens */
+  ['play', 'pause', 'volumechange'].forEach(ev => audio.addEventListener(ev, setUI));
 
   /* pause when the tab is hidden, resume when it comes back */
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { audio.pause(); }
-    else if (!userMuted) { audio.play().then(() => setUI(true)).catch(() => { setUI(false); addGestures(); }); }
+    if (document.hidden) audio.pause();
+    else audio.play().catch(() => startMuted());
   });
 
+  setUI();
+
   window.__onexAudioController = {
-    start: tryPlay,
-    stop: () => { audio.pause(); setUI(false); }
+    start: makeAudible,
+    stop: () => { wantSound = false; audio.muted = true; setUI(); }
   };
 })();
 </script>
