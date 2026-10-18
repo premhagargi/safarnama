@@ -594,7 +594,7 @@ window.__onexScriptsRan = true;
 const LAUNCH = {
   qrImage: "adobe-express-qr-code.png",
   formUrl: "/explorer-profile/",
-  ambient: "/audio/form-ambient.mp3"
+  ambient: ""   // generated live in the browser — no audio file needed
 };
 
 (function setupInvite(){
@@ -676,93 +676,242 @@ const LAUNCH = {
 })();
 
 /* =================================================================
-   AMBIENT SOUND — same logic as the Explorer Profile page
-   1. Try to play with sound immediately.
-   2. If the browser blocks that, start muted so the stream is live.
-   3. Retry on load / pageshow and on the first interaction of any kind.
-   4. Button: plays (and unmutes) or pauses.
+   AMBIENT SOUND — generated live in the browser (Web Audio), no file.
+   Light, warm "beach morning" mood (major key, nothing low or dark):
+   · Shore     : very soft, airy wave wash (no rumble)
+   · Warm pad  : gentle major chords drifting I → IV → vi → V
+   · Kalimba   : slow, soft plucked melody that wanders a happy pentatonic
+   Quiet by default. Starts on page entry where the browser allows it,
+   otherwise on the first tap / click / key press.
    ================================================================= */
 (function ambient(){
   const btn = document.getElementById('soundBtn');
-  const VOL = 0.22;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { if (btn) btn.hidden = true; return; }
 
-  const audio = new Audio(LAUNCH.ambient || '/audio/form-ambient.mp3');
-  audio.loop = true;
-  audio.volume = VOL;
-  audio.preload = 'auto';
-  audio.setAttribute('playsinline', '');
+  const VOL = 0.16;   // ← overall volume (0–1). Kept low on purpose.
+  let ctx = null, master = null, bus = null, rev = null;
+  let built = false, wantSound = true, noteTimer = null, chordTimer = null;
+  let padVoices = [];
 
-  const isPlaying = () => !audio.paused && !audio.muted;
-  const setUI = () => {
+  /* ---------- helpers ---------- */
+  function whiteNoise(seconds){
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+    return buf;
+  }
+  function impulse(seconds, decay){
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+    return buf;
+  }
+  function lfo(freq, depth, target, delay){
+    const o = ctx.createOscillator(); o.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.value = depth;
+    o.connect(g).connect(target); o.start(ctx.currentTime + (delay || 0));
+  }
+
+  /* ---------- build ---------- */
+  function build(){
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0;
+    master.connect(ctx.destination);
+    bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master);
+
+    rev = ctx.createConvolver(); rev.buffer = impulse(3, 3);
+    const revOut = ctx.createGain(); revOut.gain.value = 0.35;
+    rev.connect(revOut).connect(bus);
+
+    /* shore — soft airy wash: band-passed noise, high and light, slow swell */
+    const noise = whiteNoise(6);
+    [[1/8.5, 0, -0.4], [1/12.5, 2.4, 0.4]].forEach(([rate, delay, pan]) => {
+      const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';  lp.frequency.value = 2200;
+      const amp = ctx.createGain(); amp.gain.value = 0.022;
+      src.connect(hp).connect(lp).connect(amp);
+      if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = pan; amp.connect(pn).connect(bus); }
+      else amp.connect(bus);
+      lfo(rate, 0.019, amp.gain, delay);
+      lfo(rate, 900, lp.frequency, delay);
+      src.start(ctx.currentTime + Math.random());
+    });
+
+    /* warm pad — each chord is its own set of steady tones; chords CROSSFADE
+       (no pitch glides, so nothing slides up/down like a siren) */
+    const padOut = ctx.createGain(); padOut.gain.value = 1;
+    const padLP = ctx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1800;
+    padLP.connect(padOut); padOut.connect(bus); padOut.connect(rev);
+    padVoices = CHORDS.map((notes, ci) => {
+      const cg = ctx.createGain(); cg.gain.value = ci === 0 ? 1 : 0;
+      notes.forEach(f => [-3, 3].forEach(cents => {
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = cents;
+        const g = ctx.createGain(); g.gain.value = 0.011;
+        o.connect(g).connect(cg); o.start();
+      }));
+      cg.connect(padLP);
+      return cg;
+    });
+
+    built = true;
+  }
+
+  /* bright progression: C(add9) → F(maj7) → Am(7) → G(add9) */
+  const CHORDS = [
+    [261.63, 329.63, 392.00, 587.33],   // C  E  G  D
+    [349.23, 440.00, 523.25, 659.25],   // F  A  C  E
+    [440.00, 523.25, 659.25, 783.99],   // A  C  E  G
+    [392.00, 493.88, 587.33, 880.00]    // G  B  D  A
+  ];
+  let chordIdx = 0;
+  function driftChords(){
+    clearTimeout(chordTimer);
+    chordTimer = setTimeout(() => {
+      if (ctx && ctx.state === 'running') {
+        chordIdx = (chordIdx + 1) % CHORDS.length;
+        const t = ctx.currentTime;
+        padVoices.forEach((cg, i) => cg.gain.setTargetAtTime(i === chordIdx ? 1 : 0, t, 1.4));
+      }
+      driftChords();
+    }, 9000);
+  }
+
+  /* wind chimes — soft, high bells taken from the current chord (always in tune),
+     sometimes a little cluster of 2–3 like a breeze passing through */
+  let chimeTimer = null;
+  function bell(f, level){
+    const t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 5);
+    [[1, 1], [2.0, 0.12], [3.01, 0.05]].forEach(([ratio, lvl]) => {   // gentle, pure partials
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * ratio;
+      const pg = ctx.createGain(); pg.gain.value = lvl;
+      o.connect(pg).connect(g); o.start(t); o.stop(t + 5.1);
+    });
+    const dry = ctx.createGain(); dry.gain.value = 0.45;
+    if (ctx.createStereoPanner) {
+      const pn = ctx.createStereoPanner(); pn.pan.value = Math.random() * 1.2 - 0.6;
+      g.connect(pn); pn.connect(dry).connect(bus); pn.connect(rev);
+    } else { g.connect(dry).connect(bus); g.connect(rev); }
+  }
+  function chimes(){
+    clearTimeout(chimeTimer);
+    chimeTimer = setTimeout(() => {
+      if (ctx && ctx.state === 'running' && wantSound) {
+        const notes = CHORDS[chordIdx].map(f => f * (Math.random() < 0.5 ? 2 : 4)).filter(f => f < 2700);
+        const count = Math.random() < 0.4 ? 1 + Math.floor(Math.random() * 3) : 1;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            if (ctx.state === 'running' && wantSound)
+              bell(notes[Math.floor(Math.random() * notes.length)], 0.03 + Math.random() * 0.015);
+          }, i * (180 + Math.random() * 320));
+        }
+      }
+      chimes();
+    }, 3000 + Math.random() * 5000);
+  }
+
+  /* kalimba — soft plucks wandering the C major pentatonic */
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+  let step = 2;
+  function pluck(f, level){
+    const t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;   // soft octave sparkle
+    const g2 = ctx.createGain(); g2.gain.value = 0.15;
+    o.connect(g); o2.connect(g2).connect(g);
+    o.start(t); o2.start(t); o.stop(t + 2.3); o2.stop(t + 2.3);
+    const dry = ctx.createGain(); dry.gain.value = 0.6;
+    if (ctx.createStereoPanner) {
+      const pn = ctx.createStereoPanner(); pn.pan.value = Math.random() * 0.8 - 0.4;
+      g.connect(pn); pn.connect(dry).connect(bus); pn.connect(rev);
+    } else { g.connect(dry).connect(bus); g.connect(rev); }
+  }
+  function melody(){
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      if (ctx && ctx.state === 'running' && wantSound && Math.random() > 0.2) {   // some rests
+        step = Math.max(0, Math.min(SCALE.length - 1, step + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+        pluck(SCALE[step], 0.035 + Math.random() * 0.015);
+      }
+      melody();
+    }, 700 + Math.random() * 900);
+  }
+
+  /* ---------- play / stop ---------- */
+  const isPlaying = () => !!ctx && ctx.state === 'running' && wantSound;
+  function setUI(){
     if (!btn) return;
     const on = isPlaying();
     btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
-    btn.classList.toggle('waiting', !on);
-  };
-  ['play', 'pause', 'volumechange'].forEach(ev => audio.addEventListener(ev, setUI));
-
-  const events = [
-    'mousemove', 'pointermove', 'pointerdown', 'mousedown',
-    'touchstart', 'touchend', 'wheel', 'scroll', 'keydown', 'click', 'focus'
-  ];
-
-  const playAudio = (e) => {
-    if (e && btn && e.target && btn.contains && btn.contains(e.target)) return; // button handles itself
-    audio.muted = false;
-    audio.volume = VOL;
-    const promise = audio.play();
-    if (promise !== undefined) {
-      promise
-        .then(() => { setUI(); cleanupListeners(); })
-        .catch(() => {
-          // unmuted autoplay restricted — keep the stream running muted until the first gesture
-          if (audio.paused) {
-            audio.muted = true;
-            audio.play().catch(() => {});
-          }
-          setUI();
-        });
-    }
-  };
-
-  function cleanupListeners(){
-    events.forEach(ev => window.removeEventListener(ev, playAudio));
-    window.removeEventListener('load', playAudio);
-    window.removeEventListener('pageshow', playAudio);
+    btn.setAttribute('aria-label', on ? 'Mute ambient sound' : 'Play ambient sound');
+    btn.classList.toggle('waiting', !on && wantSound);
   }
 
-  // 1. attempt playback on page entry
-  playAudio();
-  window.addEventListener('load', playAudio);
-  window.addEventListener('pageshow', playAudio);
+  function start(){
+    if (!wantSound) return;
+    if (!built) { build(); ctx.addEventListener('statechange', setUI); }
+    const go = () => {
+      if (ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.setTargetAtTime(VOL, t, 2);   // slow, gentle fade-in
+      driftChords(); chimes();
+      cleanupGestures(); setUI();
+    };
+    if (ctx.state === 'running') go();
+    else ctx.resume().then(go).catch(() => {});
+    setUI();
+  }
 
-  // 2. unlock on the first gesture
-  events.forEach(ev => window.addEventListener(ev, playAudio, { passive: true }));
+  function stop(){
+    wantSound = false;
+    if (ctx) {
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.setTargetAtTime(0, t, 0.25);
+      setTimeout(() => { if (!wantSound) ctx.suspend().then(setUI); }, 900);
+    }
+    clearTimeout(noteTimer); clearTimeout(chordTimer); clearTimeout(chimeTimer);
+    setUI();
+  }
 
-  // 3. the button
+  const gestures = ['pointerdown', 'touchend', 'keydown', 'click'];
+  function onGesture(e){
+    if (btn && btn.contains(e.target)) return;
+    start();
+  }
+  function cleanupGestures(){ gestures.forEach(ev => window.removeEventListener(ev, onGesture, true)); }
+  gestures.forEach(ev => window.addEventListener(ev, onGesture, true));
+
+  start();
+
   if (btn) {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      if (audio.paused || audio.muted) {
-        audio.muted = false;
-        audio.volume = VOL;
-        audio.play().then(() => { setUI(); cleanupListeners(); }).catch(console.error);
-      } else {
-        audio.pause();
-        setUI();
-      }
+      if (isPlaying()) stop();
+      else { wantSound = true; start(); }
     });
   }
 
-  // pause when the tab is hidden, resume when it comes back
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) audio.pause();
-    else if (audio.muted || audio.currentTime > 0) audio.play().catch(() => {});
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend();
+    else if (wantSound) ctx.resume().catch(() => {});
   });
 
   setUI();
-  window.__onexAudioController = { start: playAudio, stop: () => { audio.pause(); setUI(); } };
+  window.__onexAudioController = { start: () => { wantSound = true; start(); }, stop };
 })();
 </script>
 </body>
