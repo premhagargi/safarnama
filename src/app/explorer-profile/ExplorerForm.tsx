@@ -72,35 +72,45 @@ export default function ExplorerForm() {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   useEffect(() => {
-    const audio = new Audio("/audio/form-ambient.mpeg");
+    const audio = new Audio("/audio/form-ambient.mp3");
     audio.loop = true;
-    audio.volume = 0.18; // Suppressed ambient level so it doesn't get loud or intrusive
+    audio.volume = 0.22; // Comfortable ambient volume
     audio.preload = "auto";
     audioRef.current = audio;
 
+    const onPlay = () => setIsPlayingAudio(true);
+    const onPause = () => setIsPlayingAudio(false);
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+
     const events = [
-      "mousemove",
-      "pointermove",
+      "click",
+      "touchstart",
+      "touchend",
       "pointerdown",
       "mousedown",
-      "touchstart",
-      "wheel",
       "scroll",
+      "wheel",
       "keydown",
-      "click",
-      "focus"
+      "mousemove"
     ];
 
     const playAudio = () => {
-      if (!audio.paused) return;
-      audio.play()
-        .then(() => {
-          setIsPlayingAudio(true);
-          cleanupListeners();
-        })
-        .catch(() => {
-          // Autoplay restricted until first interaction gesture
-        });
+      if (!audio.paused) {
+        cleanupListeners();
+        return;
+      }
+      const promise = audio.play();
+      if (promise !== undefined) {
+        promise
+          .then(() => {
+            setIsPlayingAudio(true);
+            cleanupListeners();
+          })
+          .catch(() => {
+            // Browser restricted zero-gesture autoplay; waits for next gesture
+          });
+      }
     };
 
     const cleanupListeners = () => {
@@ -110,13 +120,15 @@ export default function ExplorerForm() {
     // 1. Immediately attempt playback on page entry
     playAudio();
 
-    // 2. Unlock immediately on any cursor movement, touch, or scroll on page entry
+    // 2. Unlock immediately on any first gesture
     events.forEach((ev) => {
       window.addEventListener(ev, playAudio, { passive: true });
     });
 
     return () => {
       cleanupListeners();
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
       audio.pause();
       audio.src = "";
     };
@@ -126,7 +138,7 @@ export default function ExplorerForm() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      audio.volume = 0.18;
+      audio.volume = 0.22;
       audio.play().then(() => setIsPlayingAudio(true)).catch(console.error);
     } else {
       audio.pause();
@@ -416,11 +428,14 @@ export default function ExplorerForm() {
   return (
     <div className="exp-wrapper">
       <style dangerouslySetInnerHTML={{ __html: `
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+
         .exp-wrapper {
           min-height: 100vh;
-          background: linear-gradient(180deg, #FFF5F7 0%, #FFE4EC 45%, #FFF0F5 100%);
-          font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          color: #374151;
+          background: linear-gradient(180deg, #F4FAFD 0%, #E3F3FB 40%, #EEF7FB 100%);
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          letter-spacing: -0.01em;
+          color: #0B2A3F;
           position: relative;
           overflow-x: hidden;
           padding-bottom: 60px;
@@ -432,11 +447,11 @@ export default function ExplorerForm() {
           right: 0;
           width: 100%;
           z-index: 999;
-          background: rgba(255, 255, 255, 0.95);
+          background: rgba(244, 250, 253, 0.96);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
-          border-bottom: 1px solid rgba(251, 113, 133, 0.35);
-          box-shadow: 0 4px 20px rgba(225, 29, 72, 0.08);
+          border-bottom: 1px solid rgba(26, 110, 150, 0.25);
+          box-shadow: 0 4px 20px rgba(11, 53, 80, 0.07);
         }
         .exp-header-inner {
           max-width: 780px;
@@ -448,34 +463,35 @@ export default function ExplorerForm() {
           gap: 12px;
         }
         .exp-brand {
-          font-weight: 900;
+          font-weight: 500;
           font-size: 13px;
-          letter-spacing: 2px;
-          color: #e11d48;
+          letter-spacing: 0.2em;
+          color: #0B3550;
           text-transform: uppercase;
         }
         .exp-back {
           text-decoration: none;
-          color: #881337;
-          background: #fff1f2;
-          border: 1px solid #fbcfe8;
+          color: #12577A;
+          background: #E3F3FB;
+          border: 1px solid rgba(26, 110, 150, 0.3);
           padding: 6px 14px;
           border-radius: 9999px;
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 400;
+          letter-spacing: -0.01em;
           transition: all 0.2s;
         }
         .exp-back:hover {
-          background: #fce7f3;
-          border-color: #f472b6;
+          background: #BFEAF0;
+          border-color: rgba(92, 201, 214, 0.6);
         }
         .exp-audio-btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          background: #fff1f2;
-          border: 1px solid #fecdd3;
-          color: #e11d48;
+          background: #E3F3FB;
+          border: 1px solid rgba(26, 110, 150, 0.3);
+          color: #1A6E96;
           width: 32px;
           height: 32px;
           padding: 0;
@@ -486,14 +502,14 @@ export default function ExplorerForm() {
           transition: all 0.2s ease;
         }
         .exp-audio-btn:hover {
-          background: #ffe4e6;
-          border-color: #f472b6;
+          background: #BFEAF0;
+          border-color: rgba(92, 201, 214, 0.6);
           transform: translateY(-1px);
         }
         .exp-audio-btn.muted {
-          color: #9ca3af;
-          background: #f9fafb;
-          border-color: #e5e7eb;
+          color: #4A6A80;
+          background: #F4FAFD;
+          border-color: rgba(26, 110, 150, 0.2);
         }
         .exp-sound-waves {
           display: inline-flex;
@@ -504,7 +520,7 @@ export default function ExplorerForm() {
         }
         .exp-wave-bar {
           width: 2px;
-          background: #e11d48;
+          background: #1A6E96;
           border-radius: 1px;
           animation: expWavePulse 1.2s ease-in-out infinite alternate;
         }
@@ -517,13 +533,13 @@ export default function ExplorerForm() {
         }
         .exp-progress-bar {
           width: 100%;
-          height: 6px;
-          background: #fce7f3;
+          height: 5px;
+          background: #BFEAF0;
         }
         .exp-progress-fill {
           height: 100%;
-          background: linear-gradient(90deg, #f43f5e, #e11d48, #be185d);
-          box-shadow: 0 0 8px rgba(225, 29, 72, 0.4);
+          background: linear-gradient(90deg, #3BA4D9, #1A6E96, #0B3550);
+          box-shadow: 0 0 8px rgba(26, 110, 150, 0.35);
           transition: width 0.4s ease;
         }
         .exp-main {
@@ -542,112 +558,119 @@ export default function ExplorerForm() {
           align-items: center;
           gap: 6px;
           background: rgba(255, 255, 255, 0.9);
-          border: 1px solid rgba(244, 114, 182, 0.5);
+          border: 1px solid rgba(26, 110, 150, 0.4);
           padding: 5px 16px;
           border-radius: 9999px;
           font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1.5px;
-          color: #e11d48;
+          font-weight: 500;
+          letter-spacing: 0.18em;
+          color: #1A6E96;
           text-transform: uppercase;
           margin-bottom: 14px;
         }
         .exp-hero h1 {
           font-family: 'Cormorant Garamond', Georgia, serif;
           font-size: clamp(34px, 5.5vw, 50px);
-          font-weight: 700;
-          color: #4c0519;
-          line-height: 1.1;
+          font-weight: 500;
+          color: #062238;
+          line-height: 1.05;
+          letter-spacing: -0.02em;
           margin-bottom: 8px;
         }
         .exp-hero-sub {
           font-size: clamp(17px, 3vw, 22px);
-          font-weight: 700;
-          color: #e11d48;
+          font-weight: 500;
+          letter-spacing: -0.02em;
+          color: #1A6E96;
           margin-bottom: 12px;
         }
         .exp-hero-desc {
           font-size: 15px;
-          color: #701a75;
+          color: #4A6A80;
           max-width: 580px;
           margin: 0 auto;
           line-height: 1.6;
+          letter-spacing: -0.01em;
+          font-weight: 400;
         }
         .exp-card {
-          background: rgba(255, 255, 255, 0.92);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          border: 1.5px solid rgba(251, 113, 133, 0.35);
-          border-radius: 24px;
-          padding: 26px;
-          margin-bottom: 24px;
-          box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.08);
+          background: rgba(255, 255, 255, 0.93);
+          border: 1.5px solid rgba(26, 110, 150, 0.2);
+          border-radius: 20px;
+          padding: 24px;
+          margin-bottom: 20px;
+          box-shadow: 0 8px 24px -8px rgba(11, 53, 80, 0.08);
           transition: border-color 0.2s, box-shadow 0.2s;
         }
         .exp-card:hover {
-          border-color: rgba(244, 114, 182, 0.6);
-          box-shadow: 0 14px 34px -10px rgba(244, 63, 94, 0.12);
+          border-color: rgba(92, 201, 214, 0.5);
+          box-shadow: 0 12px 30px -8px rgba(11, 53, 80, 0.12);
         }
         .exp-step-tag {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          font-size: 11px;
-          font-weight: 800;
-          color: #e11d48;
+          font-size: 10px;
+          font-weight: 500;
+          color: #1A6E96;
           text-transform: uppercase;
-          letter-spacing: 1px;
+          letter-spacing: 0.18em;
           margin-bottom: 6px;
         }
         .exp-step-tag .num {
           width: 18px;
           height: 18px;
-          background: #ffe4e6;
+          background: #E3F3FB;
           border-radius: 50%;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           font-size: 10px;
+          color: #0B3550;
+          font-weight: 500;
         }
         .exp-card h2 {
-          font-size: 19px;
-          font-weight: 800;
-          color: #4c0519;
+          font-size: 18px;
+          font-weight: 500;
+          letter-spacing: -0.025em;
+          color: #062238;
           margin-bottom: 4px;
         }
         .exp-card-desc {
           font-size: 12px;
-          color: #9d174d;
+          color: #4A6A80;
           margin-bottom: 16px;
-          font-weight: 500;
+          font-weight: 400;
+          letter-spacing: -0.01em;
         }
         .exp-input {
           width: 100%;
-          background: #fff8fa;
-          border: 1.5px solid #fecdd3;
-          border-radius: 14px;
-          padding: 13px 18px;
+          background: #F4FAFD;
+          border: 1.5px solid rgba(26, 110, 150, 0.25);
+          border-radius: 12px;
+          padding: 13px 16px;
           font-size: 15px;
-          font-family: inherit;
-          font-weight: 600;
-          color: #4c0519;
+          font-family: 'Inter', inherit;
+          font-weight: 400;
+          letter-spacing: -0.01em;
+          color: #062238;
           transition: all 0.2s;
           box-sizing: border-box;
         }
         .exp-input:focus {
           outline: none;
           background: #ffffff;
-          border-color: #e11d48;
-          box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+          border-color: #1A6E96;
+          box-shadow: 0 0 0 4px rgba(26, 110, 150, 0.12);
         }
         .exp-input.exp-input-error {
           border-color: #ef4444 !important;
           background: #fff8f8 !important;
-          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
         }
         .exp-input.exp-input-error:focus {
           border-color: #dc2626 !important;
-          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25) !important;
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2) !important;
         }
         .exp-field-error {
           display: flex;
@@ -655,13 +678,13 @@ export default function ExplorerForm() {
           gap: 6px;
           margin-top: 6px;
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 400;
           color: #dc2626;
           animation: expFadeIn 0.2s ease-in-out;
         }
         .exp-card.exp-card-error {
           border-color: #ef4444 !important;
-          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18), 0 10px 30px -10px rgba(239, 68, 68, 0.15) !important;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12), 0 8px 24px -8px rgba(239, 68, 68, 0.12) !important;
         }
         .exp-selection-error {
           display: flex;
@@ -669,11 +692,11 @@ export default function ExplorerForm() {
           gap: 6px;
           margin-top: 12px;
           padding: 8px 14px;
-          background: #fff1f2;
-          border: 1px solid #fecdd3;
-          border-radius: 12px;
+          background: #FEF2F2;
+          border: 1px solid rgba(239, 68, 68, 0.25);
+          border-radius: 10px;
           font-size: 12.5px;
-          font-weight: 700;
+          font-weight: 400;
           color: #dc2626;
           animation: expFadeIn 0.2s ease-in-out;
         }
@@ -691,11 +714,11 @@ export default function ExplorerForm() {
         }
         .exp-label {
           display: block;
-          font-size: 11px;
-          font-weight: 800;
+          font-size: 10px;
+          font-weight: 500;
           text-transform: uppercase;
-          letter-spacing: 0.5px;
-          color: #881337;
+          letter-spacing: 0.18em;
+          color: #12577A;
           margin-bottom: 6px;
         }
         .exp-opt-grid {
@@ -712,87 +735,93 @@ export default function ExplorerForm() {
           align-items: center;
           justify-content: space-between;
           gap: 10px;
-          background: #fff8fa;
-          border: 1.5px solid #fbcfe8;
-          border-radius: 14px;
-          padding: 13px 16px;
-          font-family: inherit;
+          background: #F4FAFD;
+          border: 1.5px solid rgba(26, 110, 150, 0.22);
+          border-radius: 12px;
+          padding: 12px 14px;
+          font-family: 'Inter', inherit;
           font-size: 14px;
-          font-weight: 700;
-          color: #881337;
+          font-weight: 400;
+          letter-spacing: -0.01em;
+          color: #0B3550;
           text-align: left;
           cursor: pointer;
           transition: all 0.2s;
         }
+        .exp-btn strong {
+          font-weight: 500;
+        }
         .exp-btn:hover {
-          background: #fff0f5;
-          border-color: #f472b6;
+          background: #E3F3FB;
+          border-color: rgba(92, 201, 214, 0.5);
           transform: translateY(-1px);
         }
         .exp-btn.active {
-          background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-          border-color: #be185d;
+          background: linear-gradient(135deg, #1A6E96 0%, #0B3550 100%);
+          border-color: #062238;
           color: #ffffff;
-          box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+          box-shadow: 0 6px 16px rgba(11, 53, 80, 0.22);
         }
         .exp-btn.active .exp-sub {
-          color: #ffe4e6;
+          color: #BFEAF0;
         }
         .exp-pill-wrap {
           display: flex;
           flex-wrap: wrap;
-          gap: 9px;
+          gap: 8px;
         }
         .exp-pill {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: #fff8fa;
-          border: 1.5px solid #fbcfe8;
+          background: #F4FAFD;
+          border: 1.5px solid rgba(26, 110, 150, 0.22);
           border-radius: 9999px;
-          padding: 8px 16px;
+          padding: 7px 14px;
           font-size: 13px;
-          font-weight: 700;
-          color: #881337;
+          font-weight: 400;
+          letter-spacing: -0.01em;
+          color: #0B3550;
           cursor: pointer;
           transition: all 0.2s;
         }
         .exp-pill:hover {
-          background: #fff0f5;
-          border-color: #f472b6;
+          background: #E3F3FB;
+          border-color: rgba(92, 201, 214, 0.5);
           transform: scale(1.02);
         }
         .exp-pill.active {
-          background: linear-gradient(135deg, #f43f5e, #e11d48);
-          border-color: #be185d;
+          background: linear-gradient(135deg, #3BA4D9, #1A6E96);
+          border-color: #0B3550;
           color: #ffffff;
-          box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
+          box-shadow: 0 4px 12px rgba(26, 110, 150, 0.22);
         }
         .exp-submit-card {
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 241, 245, 0.95));
-          border: 2px solid #f472b6;
-          border-radius: 28px;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(227, 243, 251, 0.95));
+          border: 2px solid rgba(92, 201, 214, 0.55);
+          border-radius: 24px;
           padding: 32px 24px;
           text-align: center;
-          box-shadow: 0 16px 40px rgba(225, 29, 72, 0.12);
+          box-shadow: 0 16px 40px rgba(11, 53, 80, 0.10);
         }
         .exp-btn-submit {
           width: 100%;
-          background: linear-gradient(135deg, #ff3366 0%, #e11d48 50%, #be185d 100%);
+          background: linear-gradient(135deg, #3BA4D9 0%, #1A6E96 50%, #0B3550 100%);
           color: #ffffff;
           border: none;
           border-radius: 9999px;
           padding: 16px 28px;
-          font-size: 16px;
-          font-weight: 900;
-          font-family: inherit;
+          font-size: 15px;
+          font-weight: 500;
+          font-family: 'Inter', inherit;
+          letter-spacing: 0.06em;
           cursor: pointer;
-          box-shadow: 0 10px 25px rgba(225, 29, 72, 0.35);
+          box-shadow: 0 10px 25px rgba(11, 53, 80, 0.28);
           transition: all 0.25s;
         }
         .exp-btn-submit:hover {
           transform: translateY(-2px);
-          box-shadow: 0 14px 30px rgba(225, 29, 72, 0.45);
+          box-shadow: 0 14px 30px rgba(11, 53, 80, 0.38);
         }
         .exp-btn-submit:active {
           transform: translateY(1px);
@@ -808,17 +837,17 @@ export default function ExplorerForm() {
           padding: 12px 18px;
           border-radius: 12px;
           font-size: 13.5px;
-          font-weight: 700;
+          font-weight: 400;
           margin-bottom: 20px;
           text-align: center;
         }
         .exp-success {
           background: #ffffff;
-          border: 1px solid #fbcfe8;
-          border-radius: 28px;
+          border: 1px solid rgba(26, 110, 150, 0.25);
+          border-radius: 24px;
           padding: 40px 24px;
           text-align: center;
-          box-shadow: 0 20px 50px rgba(244, 63, 94, 0.15);
+          box-shadow: 0 20px 50px rgba(11, 53, 80, 0.12);
         }
       `}} />
 
@@ -829,11 +858,12 @@ export default function ExplorerForm() {
             <span className="exp-brand">✦ ONE-X-DESTINY</span>
             <span style={{
               fontSize: "11px",
-              fontWeight: 800,
-              color: "#e11d48",
-              background: "#ffe4e6",
+              fontWeight: 500,
+              color: "#0B3550",
+              background: "#E3F3FB",
               padding: "2px 8px",
-              borderRadius: "9999px"
+              borderRadius: "9999px",
+              letterSpacing: "-0.01em"
             }}>
               {progressPercent}% Complete
             </span>
@@ -863,20 +893,20 @@ export default function ExplorerForm() {
             <div style={{ fontSize: "54px", marginBottom: "14px" }}>🎉</div>
             <div style={{
               display: "inline-block",
-              background: "#ffe4e6",
-              color: "#e11d48",
+              background: "#E3F3FB",
+              color: "#0B3550",
               padding: "4px 16px",
               borderRadius: "9999px",
               fontSize: "11px",
-              fontWeight: 900,
-              letterSpacing: "1.5px",
+              fontWeight: 500,
+              letterSpacing: "0.18em",
               textTransform: "uppercase",
               marginBottom: "12px"
             }}>
               ✦ APPLICATION CONFIRMED ✦
             </div>
 
-            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "36px", color: "#4c0519", marginBottom: "8px" }}>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "36px", color: "#062238", marginBottom: "8px", letterSpacing: "-0.02em", fontWeight: 500 }}>
               Welcome to the Inner Circle, {fullName || "Explorer"}! ✨
             </h1>
 
@@ -884,19 +914,19 @@ export default function ExplorerForm() {
             <div style={{
               maxWidth: "480px",
               margin: "20px auto",
-              background: "#fff1f2",
-              border: "1px solid #fecdd3",
-              borderRadius: "18px",
+              background: "#F4FAFD",
+              border: "1px solid rgba(26, 110, 150, 0.25)",
+              borderRadius: "16px",
               padding: "16px",
               textAlign: "center"
             }}>
-              <div style={{ fontSize: "10px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "1.5px", color: "#f43f5e" }}>
+              <div style={{ fontSize: "10px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.18em", color: "#1A6E96" }}>
                 YOUR EXPLORER ARCHETYPE
               </div>
-              <div style={{ fontSize: "20px", fontWeight: 900, color: "#881337", marginTop: "4px" }}>
+              <div style={{ fontSize: "20px", fontWeight: 500, color: "#062238", marginTop: "4px", letterSpacing: "-0.02em" }}>
                 {archetype.title}
               </div>
-              <div style={{ fontSize: "13px", color: "#9d174d", marginTop: "4px" }}>
+              <div style={{ fontSize: "13px", color: "#4A6A80", marginTop: "4px", letterSpacing: "-0.01em", fontWeight: 400 }}>
                 {archetype.vibe}
               </div>
             </div>
@@ -1197,7 +1227,7 @@ export default function ExplorerForm() {
               >
                 {isSubmitting ? "Dispatching Profile to Founding Team..." : "REQUEST PRIVATE INVITATION & CLAIM ACCESS ✨"}
               </button>
-              <p style={{ marginTop: "12px", fontSize: "12px", color: "#9d174d", fontWeight: 500 }}>
+              <p style={{ marginTop: "12px", fontSize: "12px", color: "#4A6A80", fontWeight: 400, letterSpacing: "-0.01em" }}>
                 🔒 Your response is strictly confidential. Only curated invitations will be sent.
               </p>
             </div>

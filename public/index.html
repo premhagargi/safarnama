@@ -99,7 +99,6 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--ocean-600); outli
   /* below the photo: soft sky-blue gradient that runs behind the bands and melts into the next section */
   background:linear-gradient(180deg, var(--mist) 0, var(--sky-100) 45%, #D3ECF6 calc(100% - var(--rib) * .7), #E2F2F9 calc(100% - 70px), var(--mist) 100%); }
 .hero-bg{ position:absolute; left:0; top:var(--photo-lift, -80px); z-index:-2; width:100%; height:var(--photo-h, 70%); object-fit:cover; object-position:50% 60%;
-  filter:saturate(1.15) contrast(1.06);
   /* photo ends around "Join the priority list" on a soft, slightly tilted curve:
      an off-centre ellipse anchored at the top, so the edge dips lower on the left and lifts toward the right */
   -webkit-mask-image:radial-gradient(ellipse 150% 100% at 42% 0, #000 58%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.15) 92%, transparent 100%);
@@ -126,11 +125,10 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--ocean-600); outli
 .cs-capsule{
   display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px 14px;
   padding:12px 28px; min-height:54px;
-  background:rgba(255,255,255,.78);
+  background:rgba(255,255,255,.94);
   border:1.5px solid rgba(26,110,150,.4);
   border-radius:999px;
   box-shadow:0 10px 30px rgba(11,53,80,.10);
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
 }
 .cs-icon{ display:inline-flex; align-items:center; justify-content:center; font-size:15px; line-height:1; color:var(--aqua-400); }
 .cs-title{
@@ -158,43 +156,36 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .lede{ margin:26px auto 0; max-width:32ch; font-size:17px; color:var(--ink); font-weight:500; text-shadow:0 1px 12px rgba(255,255,255,.9); }
 @media (min-width:768px){ .lede{ font-size:19px; max-width:38ch; } }
 
-/* ---------- Ticket-shaped pass (outer shape only; contents unchanged) ---------- */
 .portal{
   position:relative; margin:42px auto 0; width:min(100%, 420px);
-  /* shadow sits on the wrapper so the ticket notches cut cleanly */
-  filter:drop-shadow(0 26px 34px rgba(6,34,56,.20)) drop-shadow(0 4px 10px rgba(6,34,56,.08));
+  background:url("ticket-card-bg.png") center / 100% 100% no-repeat;
+  filter:drop-shadow(0 20px 36px rgba(6,34,56,.14));
 }
 @media (min-width:768px){ .portal{ width:456px; margin-top:50px; } }
 .ticket-top, .portal .invite{
   position:relative;
-  /* frosted glass: the beach photo shows softly through */
-  background:linear-gradient(170deg, rgba(255,255,255,.80), rgba(244,250,253,.70));
-  backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2);
-  border:1px solid rgba(255,255,255,.75);
+  background:transparent;
+  border:none;
 }
-.ticket-top{ border-bottom:0; } .portal .invite{ border-top:0; }
-.ticket-plaque{ display:inline-block; margin-bottom:10px; padding:4px 14px; background:var(--navy-900); color:var(--white);
-  font:700 10.5px/1.2 var(--f-sans); letter-spacing:.24em; text-transform:uppercase; border-radius:2px; box-shadow:0 6px 14px rgba(6,34,56,.2); }
-/* half-circle notches where the two halves meet */
 .ticket-top{
-  padding:20px 22px 16px; border-radius:16px 16px 0 0; text-align:center;
-  -webkit-mask:radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
-          mask:radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
+  padding:28px 24px 14px;
+  text-align:center;
 }
 .portal .invite{
-  border-radius:0 0 16px 16px; padding:32px 22px 22px !important;
-  -webkit-mask:radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
-          mask:radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
+  padding:32px 24px 28px !important;
 }
-/* auspicious seal: a small upright swastik sitting on the tear line, like a stamp on a pass */
+.ticket-plaque{ display:inline-block; margin-bottom:10px; padding:4px 14px; background:var(--navy-900); color:var(--white);
+  font:700 10.5px/1.2 var(--f-sans); letter-spacing:.24em; text-transform:uppercase; border-radius:2px; box-shadow:0 6px 14px rgba(6,34,56,.2); }
+
+/* seal on the tear line */
 .seal-row{ position:relative; height:0; z-index:3; }
 .seal{ position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
   display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
   background:rgba(249,252,254,.96); border:1px solid rgba(196,164,106,.38);
-  color:var(--sand-deep); box-shadow:0 2px 6px rgba(6,34,56,.06); }
+  color:var(--sand-deep); box-shadow:0 2px 6px rgba(6,34,56,.06); z-index:5; }
 /* perforation */
-.portal .invite::after{ content:""; position:absolute; top:0; left:22px; right:22px; border-top:2px dashed rgba(26,110,150,.28); }
-@media (min-width:768px){ .ticket-top{ padding:22px 32px 18px; } .portal .invite{ padding:34px 32px 24px !important; } }
+.portal .invite::after{ content:""; position:absolute; top:0; left:26px; right:26px; border-top:2px dashed rgba(26,110,150,.28); }
+@media (min-width:768px){ .ticket-top{ padding:30px 32px 16px; } .portal .invite{ padding:34px 32px 30px !important; } }
 
 /* ---------- The invitation card ---------- */
 .invite{ position:relative; z-index:2; padding:6px 4px 10px; color:var(--ink); scroll-margin-top:60px; }
@@ -263,7 +254,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .ribbon .slide-track > span{ font-size:clamp(34px, 7vw, 60px); position:relative; z-index:2; }
 /* glossy specular streak along the upper curve */
 .ribbon::after{ content:""; position:absolute; left:0; right:0; top:18%; height:14%; z-index:1; pointer-events:none;
-  background:linear-gradient(180deg, transparent, var(--gloss) 50%, transparent); filter:blur(1px); }
+  background:linear-gradient(180deg, transparent, var(--gloss) 50%, transparent); }
 
 /* front band — deep ocean satin */
 .ribbon.a{ top:38px; z-index:2; transform:rotate(-3.5deg); color:var(--white); --stitch:rgba(255,255,255,.38); --gloss:rgba(255,255,255,.30);
@@ -329,7 +320,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 
 
 /* ---------- How to join ---------- */
-.steps{ background:var(--white); color:var(--ink); padding-block:80px 88px; position:relative; }
+.steps{
+  background:linear-gradient(180deg, var(--white) 0%, var(--white) calc(100% - 110px), rgba(227,243,251,0.55) calc(100% - 45px), #DDF1FA 100%);
+  color:var(--ink);
+  padding-block:80px 88px;
+  position:relative;
+}
 .steps::before{ content:""; position:absolute; inset:0; pointer-events:none;
   background-image:radial-gradient(rgba(26,110,150,.06) 1px, transparent 1.5px); background-size:14px 14px;
   -webkit-mask:linear-gradient(180deg, #000, transparent 60%); mask:linear-gradient(180deg, #000, transparent 60%); }
@@ -361,16 +357,26 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .foot{ position:relative; isolation:isolate; background:#FFFFFF; padding-block:220px 32px; overflow:hidden; color:var(--white); }
 .foot-bg{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 40%; }
 /* top edge: soft, slightly tilted curve rising out of the white section above (mirrors the hero curve) */
-.foot-bg, .foot::before{
+.foot-bg, .foot::before, .foot::after{
   -webkit-mask-image:radial-gradient(ellipse 155% 100% at 58% 100%, #000 72%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.25) 95%, transparent 100%);
           mask-image:radial-gradient(ellipse 155% 100% at 58% 100%, #000 72%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.25) 95%, transparent 100%); }
+/* deep-ocean overlay — darkens toward bottom so white text stays readable */
 .foot::before{ content:""; position:absolute; inset:0; z-index:-1;
   background:linear-gradient(180deg, rgba(6,34,56,.10) 0, rgba(6,34,56,.40) 200px, rgba(6,34,56,.80) 330px, rgba(6,34,56,.93) 100%); }
-.foot .slide{ padding-block:28px 8px; }
+/* sky-blue haze at the top of the footer — rich, natural sky that matches the oceanic coastline below */
+.foot::after{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(59,164,217,.68) 0%,
+    rgba(92,201,214,.48) 10%,
+    rgba(142,216,236,.30) 22%,
+    rgba(191,234,240,.15) 36%,
+    rgba(227,243,251,.05) 50%,
+    transparent 65%); }
+.foot .slide{ position:relative; z-index:1; padding-block:28px 8px; }
 .foot .slide-track{ animation-duration:60s; }
 .foot .slide-track > span{ font-size:clamp(80px, 18vw, 200px); color:rgba(255,255,255,.05); -webkit-text-stroke:1.5px rgba(227,243,251,.78); text-shadow:0 2px 18px rgba(6,34,56,.35); }
 .foot .slide-track i{ -webkit-text-stroke:0; color:var(--aqua-400); font-size:.3em; }
-.foot-row{ margin-top:24px; padding-top:22px; border-top:1px solid rgba(191,234,240,.22); display:flex; flex-direction:column; align-items:center; gap:8px; color:rgba(227,243,251,.8); }
+.foot-row{ position:relative; z-index:1; margin-top:24px; padding-top:22px; border-top:1px solid rgba(191,234,240,.22); display:flex; flex-direction:column; align-items:center; gap:8px; color:rgba(227,243,251,.8); }
 .foot-row .brand-line{ font-weight:700; letter-spacing:.42em; padding-left:.42em; font-size:13px; color:var(--white); }
 .foot-row .line{ font-family:var(--f-display); font-style:italic; font-size:22px; color:var(--sand); }
 .foot-row small{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; opacity:.8; }
@@ -381,11 +387,8 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .invite.glow .qr-wrap{ animation:glow 2.4s var(--ease); }
 @keyframes glow{ 0%,100%{ box-shadow:0 0 0 0 rgba(92,201,214,0); } 30%{ box-shadow:0 0 0 14px rgba(92,201,214,.45), 0 0 60px rgba(59,164,217,.5); } }
 
-/* ---------- 3D depth for the pass + QR ---------- */
-.portal{ transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); will-change:transform; }
-.invite{ transform-style:preserve-3d; transform:translateZ(26px); }
-.invite-head, .scan, .join, .form-link{ transform:translateZ(10px); }
-.qr-wrap{ transform:translateZ(32px);
+/* ---------- Depth for the pass + QR (flat — no 3D transforms, they caused scroll jank with backdrop-filter) ---------- */
+.qr-wrap{
   box-shadow:1px 1px 0 #D6ECF6, 2px 2px 0 #C6E3F1, 3px 3px 0 #B4D9EB, 4px 4px 0 #A2CEE4, 5px 5px 0 #8FC2DC,
              10px 18px 28px rgba(6,34,56,.20); }
 .qr-wrap::after{ content:""; position:absolute; inset:-14px; border:1px dashed rgba(59,164,217,.35); pointer-events:none; }
@@ -438,16 +441,15 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 <main>
   <section class="hero" aria-labelledby="headline">
     <picture>
-      <source media="(max-width:767px)" sizes="250vw"
-              srcset="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=600&h=1300&q=80 600w,
-                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1000&h=2200&q=80 1000w">
+      <source media="(max-width:767px)" sizes="100vw"
+              srcset="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=700&q=75 700w,
+                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1100&q=75 1100w">
       <img class="hero-bg" alt="" fetchpriority="high" decoding="async"
-           src="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=2400&q=80"
-           srcset="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1600&q=80 1600w,
-                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=2400&q=80 2400w,
-                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=3200&q=80 3200w,
-                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=4000&q=80 4000w"
-           sizes="(min-width:1600px) 140vw, 150vw">
+           src="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1800&q=75"
+           srcset="https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1200&q=75 1200w,
+                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=1800&q=75 1800w,
+                   https://images.unsplash.com/photo-1722079056195-6aaa228513e1?auto=format&fit=crop&w=2200&q=75 2200w"
+           sizes="100vw">
     </picture>
     <div class="wrap">
       <header class="top">
@@ -518,16 +520,15 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   <!-- ===== THE KIT: full-bleed destination photo + priority perks ===== -->
   <section class="kit" id="kit" aria-labelledby="kit-title">
     <picture>
-      <source media="(max-width:767px)" sizes="260vw"
-              srcset="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=700&h=1700&q=80 700w,
-                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1260&h=3000&q=80 1260w">
+      <source media="(max-width:767px)" sizes="100vw"
+              srcset="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=700&q=75 700w,
+                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1100&q=75 1100w">
       <img class="kit-bg" alt="" loading="lazy" decoding="async" draggable="false"
-           src="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=2400&q=80"
-           srcset="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1600&q=80 1600w,
-                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=2400&q=80 2400w,
-                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=3200&q=80 3200w,
-                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=4000&q=80 4000w"
-           sizes="102vw">
+           src="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1800&q=75"
+           srcset="https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1200&q=75 1200w,
+                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=1800&q=75 1800w,
+                   https://images.unsplash.com/photo-1549247796-a71b0b09af9e?auto=format&fit=crop&w=2200&q=75 2200w"
+           sizes="100vw">
     </picture>
     <div class="wrap">
       <p class="eyebrow label">Bags packed, almost</p>
@@ -600,6 +601,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 </button>
 
 <script>
+window.__onexScriptsRan = true;
 /* =================================================================
    LAUNCH CONFIG — edit these lines.
    qrImage  : path or URL to the square QR image (PNG or SVG).
@@ -610,7 +612,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 const LAUNCH = {
   qrImage: "adobe-express-qr-code.png",
   formUrl: "/explorer-profile/",
-  ambient: ""
+  ambient: "/audio/form-ambient.mp3"
 };
 
 (function setupInvite(){
@@ -691,30 +693,8 @@ const LAUNCH = {
   }));
 })();
 
-/* ---------------- Priority pass: gentle 3D tilt ---------------- */
-(function passTilt(){
-  const el = document.getElementById('portal');
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const fine = matchMedia('(pointer:fine)').matches;
-  let tx = 0, ty = 0, x = 0, y = 0, visible = true, raf;
-  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) loop(); }).observe(el);
-  if (fine) addEventListener('pointermove', e => {
-    const r = el.getBoundingClientRect();
-    tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
-    ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-  }, { passive: true });
-  function loop(){
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(function step(t){
-      if (!fine) { tx = Math.sin(t / 2600) * .5; ty = Math.cos(t / 3300) * .4; }
-      x += (tx - x) * .08; y += (ty - y) * .08;
-      el.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', (-y * 4).toFixed(2) + 'deg');
-      if (visible) raf = requestAnimationFrame(step);
-    });
-  }
-  loop();
-})();
+
+
 
 /* ---------------- Ambient sound ----------------
    Off by default. First tap creates the audio (browsers only allow sound after a gesture).
@@ -722,6 +702,9 @@ const LAUNCH = {
    Pauses automatically when the tab is hidden (saves battery on mobile). */
 (function ambient(){
   const btn = document.getElementById('soundBtn');
+  if (window.__onexAudioController && typeof window.__onexAudioController.cleanup === 'function') {
+    try { window.__onexAudioController.cleanup(); } catch(e){}
+  }
   let on = false, ctx = null, master = null, audioEl = null, chordTimer = null;
 
   function noiseBuffer(ac){
@@ -818,6 +801,7 @@ const LAUNCH = {
   }
 
   function fade(to, secs){
+    if (!ctx || !master) return;
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t);
     master.gain.setValueAtTime(master.gain.value, t);
@@ -826,34 +810,99 @@ const LAUNCH = {
 
   async function start(){
     if (LAUNCH.ambient && LAUNCH.ambient.trim()){
-      if (!audioEl){ audioEl = new Audio(LAUNCH.ambient); audioEl.loop = true; audioEl.volume = .5; audioEl.preload = 'auto'; }
-      try { await audioEl.play(); } catch(e){ return false; }
-      return true;
+      if (!audioEl){
+        audioEl = new Audio(LAUNCH.ambient);
+        audioEl.loop = true;
+        audioEl.volume = .25;
+        audioEl.preload = 'auto';
+        audioEl.addEventListener('play', () => set(true));
+        audioEl.addEventListener('pause', () => set(false));
+      }
+      try {
+        await audioEl.play();
+        return true;
+      } catch(e){
+        return false;
+      }
     }
     if (!ctx) buildSynth();
-    try { await ctx.resume(); } catch(e){ return false; }
+    if (!ctx) return false;
+    try {
+      await ctx.resume();
+      if (ctx.state !== 'running') return false;
+    } catch(e){
+      return false;
+    }
     fade(.6, 3);
     return true;
   }
   function stop(){
     if (audioEl) audioEl.pause();
-    if (ctx){ fade(0, .8); setTimeout(() => { if (!on && ctx) ctx.suspend(); }, 900); }
+    if (ctx && ctx.state === 'running'){
+      fade(0, .8);
+      setTimeout(() => { if (!on && ctx) ctx.suspend(); }, 900);
+    }
   }
   function set(state){
-    on = state;
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
+    on = Boolean(state);
+    if (btn){
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
+    }
   }
 
-  btn.addEventListener('click', async () => {
-    if (on){ set(false); stop(); }
-    else { set(true); const ok = await start(); if (!ok) set(false); }
-  });
+  if (btn){
+    btn.addEventListener('click', async () => {
+      if (on){ set(false); stop(); }
+      else { const ok = await start(); if (ok) set(true); }
+    });
+  }
   document.addEventListener('visibilitychange', () => {
     if (!on) return;
-    if (document.hidden){ if (audioEl) audioEl.pause(); if (ctx) ctx.suspend(); }
-    else { start(); }
+    if (document.hidden){
+      if (audioEl) audioEl.pause();
+      if (ctx && ctx.state === 'running') ctx.suspend();
+    } else {
+      start();
+    }
   });
+
+  // Autoplay on mount + immediate unlock on first gesture
+  const events = ["click", "touchstart", "touchend", "pointerdown", "mousedown", "scroll", "wheel", "keydown"];
+  let autoStarted = false;
+
+  async function tryAutoplay(){
+    if (on || autoStarted) return;
+    try {
+      const ok = await start();
+      if (ok) {
+        set(true);
+        autoStarted = true;
+        cleanupAuto();
+      }
+    } catch(e){}
+  }
+
+  function cleanupAuto(){
+    events.forEach(ev => window.removeEventListener(ev, tryAutoplay));
+  }
+
+  // 1. Attempt immediately on page load/mount
+  tryAutoplay();
+
+  // 2. Unlock immediately on any first gesture if browser blocked zero-gesture autoplay
+  events.forEach(ev => window.addEventListener(ev, tryAutoplay, { passive: true }));
+
+  // Expose controller for cleanup on navigation
+  window.__onexAudioController = {
+    start,
+    stop,
+    cleanup: () => {
+      cleanupAuto();
+      stop();
+      if (chordTimer) clearInterval(chordTimer);
+    }
+  };
 })();
 </script>
 </body>
