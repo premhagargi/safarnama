@@ -19,7 +19,6 @@
   Hotlinked from images.unsplash.com for now; for production, download and self-host (same filenames work in src/srcset).
   · Hero / footer : Adrian Sulyok        — unsplash.com/photos/17mqrq-1wsY
   · Island road   : Hussain Faruhaan     — unsplash.com/photos/UwR7SWIgF2o
-  AMBIENT SOUND — generated live in the browser (Web Audio). No third-party audio, no licence needed.
 -->
 <style>
 /* ================================================================
@@ -27,18 +26,18 @@
    Palette: deep ocean / ocean / sky / aqua / mist / white / sand
    ================================================================ */
 :root{
-  --navy-950:#062238;   /* deep ocean — text + footer anchor */
+  --navy-950:#062238;
   --navy-900:#0B3550;
   --ocean-700:#12577A;
-  --ocean-600:#1A6E96;  /* primary action */
+  --ocean-600:#1A6E96;
   --sky-500:#3BA4D9;
   --aqua-400:#5CC9D6;
   --aqua-200:#BFEAF0;
   --sky-100:#E3F3FB;
   --mist:#F4FAFD;
   --white:#FFFFFF;
-  --sand:#EADFCB;       /* complementary neutral */
-  --sand-deep:#C4A46A;  /* restrained warm accent (corners, separators) */
+  --sand:#EADFCB;
+  --sand-deep:#C4A46A;
   --ink:#0B2A3F;
   --ink-muted:#4A6A80;
   --f-display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -46,11 +45,10 @@
   --f-sans:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
   --pad:20px;
-  --qr:clamp(120px, 32vw, 136px);
+  --qr:clamp(128px, 36vw, 148px);
 }
 :root{ --rib:200px; --photo-lift:-50px; }
-@media (min-width:768px){ :root{ --pad:32px; --qr:140px; --rib:270px; --photo-lift:-90px; } }
-@media (min-width:1280px){ :root{ --qr:144px; } }
+@media (min-width:768px){ :root{ --pad:32px; --qr:152px; --rib:270px; --photo-lift:-90px; } }
 
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
 html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; overflow-x:hidden; }
@@ -82,7 +80,6 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--ocean-600); outli
 
 /* ---------- Header ---------- */
 .top{ padding-block:8px 0; display:flex; flex-direction:column; align-items:center; gap:8px; }
-/* wordmark — larger, subtly lifted: thin light rim on top, faint ocean edge and a soft shadow below */
 .brand{ text-decoration:none; font-family:var(--f-sans); font-weight:700; font-size:19px; letter-spacing:.38em; padding-left:.38em; color:var(--navy-900);
   text-shadow:
     0 -1px 0 rgba(255,255,255,.85),
@@ -90,20 +87,15 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--ocean-600); outli
     0 2px 0 rgba(26,110,150,.18),
     0 6px 14px rgba(6,34,56,.20); }
 @media (min-width:768px){ .brand{ font-size:24px; } }
-/* "Early access" — a quiet label under the wordmark (not a second pill) */
 .status{ display:inline-flex; align-items:center; justify-content:center; gap:12px; color:var(--ocean-700); font-size:10.5px; letter-spacing:.32em; padding-left:.32em; text-shadow:0 1px 10px rgba(255,255,255,.9); }
 .status::before,.status::after{ content:""; width:22px; height:1px; background:currentColor; opacity:.55; }
 
 /* ---------- Hero ---------- */
 .hero{ position:relative; isolation:isolate; padding:22px 0 calc(72px + var(--rib)); overflow:hidden;
-  /* below the photo: soft sky-blue gradient that runs behind the bands and melts into the next section */
   background:linear-gradient(180deg, var(--mist) 0, var(--sky-100) 45%, #D3ECF6 calc(100% - var(--rib) * .7), #E2F2F9 calc(100% - 70px), var(--mist) 100%); }
 .hero-bg{ position:absolute; left:0; top:var(--photo-lift, -80px); z-index:-2; width:100%; height:var(--photo-h, 70%); object-fit:cover; object-position:50% 60%;
-  /* photo ends around "Join the priority list" on a soft, slightly tilted curve:
-     an off-centre ellipse anchored at the top, so the edge dips lower on the left and lifts toward the right */
   -webkit-mask-image:radial-gradient(ellipse 150% 100% at 42% 0, #000 58%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.15) 92%, transparent 100%);
           mask-image:radial-gradient(ellipse 150% 100% at 42% 0, #000 58%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.15) 92%, transparent 100%); }
-/* light wash keeps navy text readable at the top and bottom, lets the water show through the middle */
 .hero::before{
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(180deg,
@@ -139,9 +131,8 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--ocean-600); outli
   transform:translateY(1px);
 }
 @media (max-width:520px){
-  .cs-capsule{ padding:10px 18px; gap:8px 10px; min-height:48px; }
+  .cs-capsule{ padding:10px 18px; gap:8px 10px; min-height:48px; flex-wrap:nowrap; }
   .cs-title{ font-size:16px; letter-spacing:.05em; white-space:nowrap; }
-  .cs-capsule{ flex-wrap:nowrap; }
 }
 
 h1{
@@ -156,53 +147,81 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .lede{ margin:26px auto 0; max-width:32ch; font-size:17px; color:var(--ink); font-weight:500; text-shadow:0 1px 12px rgba(255,255,255,.9); }
 @media (min-width:768px){ .lede{ font-size:19px; max-width:38ch; } }
 
+/* =================================================================
+   PRIORITY PASS — pure-CSS ticket (no image frame)
+   Two halves, each masked with half-circle notches at the tear line.
+   The dashed perforation runs exactly between the two notches.
+   ================================================================= */
 .portal{
-  position:relative; margin:36px auto 0; width:min(100%, 360px);
-  background:url("ticket-card-bg.png") center / 100% 100% no-repeat;
-  filter:drop-shadow(0 16px 30px rgba(6,34,56,.13));
+  --notch:15px;                         /* radius of the side cut-outs */
+  --ticket-bg:rgba(255,255,255,.66);    /* translucency of the pass */
+  --ticket-radius:20px;
+  position:relative; margin:40px auto 0; width:min(100%, 340px);
+  /* shadow follows the masked ticket shape (incl. notches) */
+  filter:drop-shadow(0 18px 28px rgba(6,34,56,.14)) drop-shadow(0 2px 4px rgba(6,34,56,.06));
 }
-@media (min-width:768px){ .portal{ width:380px; margin-top:44px; } }
-.ticket-top, .portal .invite{
+@media (min-width:768px){ .portal{ width:360px; margin-top:48px; } }
+
+.ticket-top, .ticket-stub{
   position:relative;
-  background:transparent;
-  border:none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 60%),
+    var(--ticket-bg);
 }
+
+/* upper half — notches cut into its bottom corners */
 .ticket-top{
-  padding:20px 20px 6px;
-  text-align:center;
+  padding:26px 24px 24px;
+  border-radius:var(--ticket-radius) var(--ticket-radius) 0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, #000) right / 51% 100% no-repeat;
 }
-.portal .invite{
-  padding:20px 22px 20px !important;
+
+/* lower half — notches cut into its top corners */
+.ticket-stub{
+  padding:30px 28px 28px;
+  border-radius:0 0 var(--ticket-radius) var(--ticket-radius);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
 }
-.ticket-plaque{ display:inline-block; margin-bottom:5px; padding:2.5px 10px; background:var(--navy-900); color:var(--white);
-  font:600 8.5px/1.2 var(--f-sans); letter-spacing:.2em; text-transform:uppercase; border-radius:2px; box-shadow:0 4px 10px rgba(6,34,56,.18); }
+/* the tear line — sits on the cut, starts and ends just inside each notch */
+.ticket-stub::before{
+  content:""; position:absolute; top:-1px; height:2px;
+  left:calc(var(--notch) + 6px); right:calc(var(--notch) + 6px);
+  background:repeating-linear-gradient(90deg, rgba(26,110,150,.42) 0 7px, transparent 7px 13px);
+  border-radius:2px;
+}
 
-/* seal on the tear line */
-.seal-row{ position:relative; height:0; z-index:3; }
-.seal{ position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
-  display:grid; place-items:center; width:22px; height:22px; border-radius:50%;
-  background:rgba(249,252,254,.96); border:1px solid rgba(196,164,106,.38);
-  color:var(--sand-deep); box-shadow:0 2px 5px rgba(6,34,56,.06); z-index:5; }
-/* perforation */
-.portal .invite::after{ content:""; position:absolute; top:0; left:22px; right:22px; border-top:1.5px dashed rgba(26,110,150,.24); }
-@media (min-width:768px){ .ticket-top{ padding:22px 24px 6px; } .portal .invite{ padding:22px 24px 22px !important; } }
+.ticket-plaque{ display:inline-block; margin-bottom:12px; padding:4px 12px; background:var(--navy-900); color:var(--white);
+  font:600 9px/1.2 var(--f-sans); letter-spacing:.22em; text-transform:uppercase; border-radius:3px; box-shadow:0 4px 10px rgba(6,34,56,.18); }
+.invite-head{ color:var(--ocean-600); font-size:11px; letter-spacing:.22em; font-weight:700; line-height:1.3; }
+.invite-head small{ display:block; margin-top:6px; font-size:9px; letter-spacing:.18em; color:var(--ink-muted); font-weight:500; }
 
-/* ---------- The invitation card ---------- */
-.invite{ position:relative; z-index:2; padding:6px 4px 10px; color:var(--ink); scroll-margin-top:60px; }
-.invite-head{ color:var(--ocean-600); font-size:9.5px; letter-spacing:.2em; font-weight:600; line-height:1.2; }
-.invite-head small{ display:block; margin-top:2px; font-size:8px; letter-spacing:.16em; color:var(--ink-muted); font-weight:500; }
-.qr-wrap{ margin:2px auto 0; width:var(--qr); position:relative; }
-.qr-wrap::before{ content:""; position:absolute; inset:-6px; border:1px solid rgba(26,110,150,.40); pointer-events:none; }
-.qr-slot{ width:100%; aspect-ratio:1/1; background:#FFFFFF; padding:6px; display:grid; place-items:center; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+/* ---------- The invitation (lower half) ---------- */
+.invite{ position:relative; z-index:2; color:var(--ink); scroll-margin-top:60px; }
+.qr-wrap{ margin:0 auto; width:var(--qr); position:relative;
+  box-shadow:0 10px 22px rgba(6,34,56,.14), 0 1px 3px rgba(6,34,56,.08); }
+.qr-wrap::before{ content:""; position:absolute; inset:-7px; border:1px solid rgba(26,110,150,.30); pointer-events:none; }
+.qr-slot{ width:100%; aspect-ratio:1/1; background:#FFFFFF; padding:8px; display:grid; place-items:center; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .qr-slot img{ display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
 .qr-slot a{ display:block; width:100%; height:100%; cursor:pointer; }
 .scan{
-  margin-top:8px; font-family:var(--f-bebas); font-size:17px; letter-spacing:.12em; line-height:1; color:var(--navy-950);
-  display:flex; align-items:center; justify-content:center; gap:8px; padding-left:.12em; white-space:nowrap;
+  margin-top:20px; font-family:var(--f-bebas); font-size:19px; letter-spacing:.14em; line-height:1; color:var(--navy-950);
+  display:flex; align-items:center; justify-content:center; gap:10px; padding-left:.14em; white-space:nowrap;
 }
-.scan::before,.scan::after{ content:""; width:16px; height:1.5px; background:var(--aqua-400); }
-.join{ margin-top:2px; font-family:var(--f-display); font-style:italic; font-weight:500; font-size:13.5px; line-height:1.2; color:var(--ocean-600); }
-/* ---------- Premium buttons (Open Explorer Profile / Claim your priority pass) ---------- */
+.scan::before,.scan::after{ content:""; width:18px; height:1.5px; background:var(--aqua-400); }
+.join{ margin-top:6px; font-family:var(--f-display); font-style:italic; font-weight:500; font-size:16px; line-height:1.3; color:var(--ocean-600); }
+
+/* ---------- Premium buttons ---------- */
 .form-link, .claim{
   position:relative; overflow:hidden; isolation:isolate;
   display:inline-flex; align-items:center; gap:16px;
@@ -215,7 +234,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   transition:box-shadow .4s var(--ease), translate .3s var(--ease), filter .3s var(--ease);
   -webkit-tap-highlight-color:transparent;
 }
-/* soft sheen that drifts across on hover */
 .form-link::before, .claim::before{
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%);
@@ -234,23 +252,22 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .claim:hover .arr{ transform:translateY(-3px); }
 .form-link:active, .claim:active{ translate:0 0; filter:brightness(.96); }
 .form-link{
-  margin-top:8px; width:100%; justify-content:space-between; min-height:38px;
-  padding:0 5px 0 16px; font-size:11px; letter-spacing:.11em;
+  margin-top:22px; width:100%; justify-content:space-between; min-height:46px;
+  padding:0 6px 0 20px; font-size:11.5px; letter-spacing:.12em;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 8px 18px -6px rgba(6,34,56,.45), 0 2px 4px rgba(6,34,56,.1);
 }
-.form-link .arr{
-  width:28px; height:28px; font-size:12px;
-}
+.form-link .arr{ width:34px; height:34px; font-size:13px; }
 .claim{ margin-top:40px; }
 @media (max-width:420px){
   .claim{ font-size:12.5px; letter-spacing:.12em; padding-left:22px; }
-  .form-link{ font-size:10.5px; letter-spacing:.09em; padding-left:14px; min-height:36px; }
-  .form-link .arr{ width:26px; height:26px; font-size:11px; }
+  .form-link{ font-size:10.5px; letter-spacing:.09em; padding-left:16px; min-height:44px; }
+  .form-link .arr{ width:32px; height:32px; font-size:12px; }
+  .ticket-stub{ padding:28px 22px 24px; }
 }
 .form-link[hidden]{ display:none; }
 
 /* ---------- Priority message ---------- */
-.priority{ margin:48px auto 0; max-width:30ch; }
+.priority{ margin:52px auto 0; max-width:30ch; }
 .priority .label{ color:var(--ocean-600); }
 .priority .statement{
   margin-top:12px; font-family:var(--f-display); font-style:italic; font-weight:500;
@@ -259,16 +276,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .priority .statement em{ color:var(--ocean-600); }
 
 /* ---------- Crossing campaign ribbons ---------- */
-/* ribbons sit on the bottom of the hero so its photo + wash show through behind them */
 .ribbons{ position:relative; z-index:2; height:var(--rib); margin-top:calc(-1 * var(--rib)); overflow:hidden; overflow-x:clip; overflow-y:visible; background:transparent; pointer-events:none; }
 .ribbon{ position:absolute; left:-10%; width:120%; padding-block:14px; }
 .ribbon .slide-track > span{ font-size:clamp(34px, 7vw, 60px); position:relative; z-index:2; }
-/* glossy specular streak along the upper curve */
 .ribbon::after{ content:""; position:absolute; left:0; right:0; top:18%; height:14%; z-index:1; pointer-events:none;
   background:linear-gradient(180deg, transparent, var(--gloss) 50%, transparent); }
-
-/* front band — deep ocean satin */
-.ribbon.a{ top:38px; z-index:2; transform:rotate(-3.5deg); color:var(--white); --stitch:rgba(255,255,255,.38); --gloss:rgba(255,255,255,.30);
+.ribbon.a{ top:38px; z-index:2; transform:rotate(-3.5deg); color:var(--white); --gloss:rgba(255,255,255,.30);
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #0C4565 0%, #2389BA 14%, #3FA6D6 26%, #1E7EAD 44%, #15668F 66%, #0E5274 84%, #093C57 100%);
@@ -276,9 +289,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
              0 2px 0 rgba(6,34,56,.25), 0 14px 18px -8px rgba(6,34,56,.45), 0 30px 36px -20px rgba(6,34,56,.35); }
 .ribbon.a .slide-track > span{ text-shadow:0 1px 0 rgba(3,22,36,.55), 0 -1px 0 rgba(255,255,255,.12); }
 .ribbon.a i{ color:var(--aqua-200); }
-
-/* back band — pearl satin */
-.ribbon.b{ top:100px; z-index:1; transform:rotate(2.5deg); color:var(--navy-900); --stitch:rgba(18,87,122,.28); --gloss:rgba(255,255,255,.95);
+.ribbon.b{ top:100px; z-index:1; transform:rotate(2.5deg); color:var(--navy-900); --gloss:rgba(255,255,255,.95);
   background:
     repeating-linear-gradient(90deg, rgba(18,87,122,.025) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #C9DEEA 0%, #F4F9FC 14%, #FFFFFF 26%, #EEF5F9 46%, #DDEAF2 68%, #CADDE8 86%, #B3CCDB 100%);
@@ -288,14 +299,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .ribbon.b i{ color:var(--sky-500); }
 @media (min-width:768px){ .ribbon.a{ top:60px; } .ribbon.b{ top:128px; } }
 
-/* ---------- The kit: destination photography + priority perks ---------- */
+/* ---------- The kit ---------- */
 .kit{ position:relative; isolation:isolate; overflow:hidden; padding-block:104px 140px; background:#FFFFFF; }
 .kit-bg{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 50%;
   user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none;
-  /* bottom edge: soft, slightly tilted curve into the white section below (no straight band) */
   -webkit-mask-image:radial-gradient(ellipse 155% 100% at 42% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%);
           mask-image:radial-gradient(ellipse 155% 100% at 42% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%); }
-/* straight fades only: melts in from the ribbons above, light wash behind the heading, clear water in the middle, melts into white below */
 .kit::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(180deg,
     rgba(244,250,253,1) 0,
@@ -306,16 +315,14 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
     rgba(244,250,253,.06) 100%);
   -webkit-mask-image:radial-gradient(ellipse 155% 100% at 42% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%);
           mask-image:radial-gradient(ellipse 155% 100% at 42% 0, #000 64%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.15) 93%, transparent 100%); }
-.kit .eyebrow{ color:var(--ocean-600); }
+.kit .eyebrow{ color:var(--ocean-600); text-shadow:0 1px 10px rgba(255,255,255,.95); }
 .kit h2{ text-shadow:0 2px 20px rgba(255,255,255,.8); margin:18px auto 0; font-family:var(--f-display); font-weight:500; font-size:clamp(2.6rem, 9vw, 4.6rem); line-height:1; letter-spacing:-.015em; color:var(--navy-950); }
 .kit h2 em{ font-style:italic; color:var(--ocean-600); }
 .kit .sub{ margin:16px auto 0; max-width:34ch; color:var(--ink); font-size:17px; font-weight:600; text-shadow:0 1px 12px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.8); }
-.kit .eyebrow{ text-shadow:0 1px 10px rgba(255,255,255,.95); }
 .kit-gap{ height:clamp(240px, 38vw, 480px); }
 @media (min-width:768px){ .kit-gap{ height:clamp(180px, 20vw, 290px); } }
 
-/* priority perks — "boarding pass" tickets */
-.perks{ list-style:none; margin:0 auto;  max-width:1000px; display:grid; gap:16px; }
+.perks{ list-style:none; margin:0 auto; max-width:1000px; display:grid; gap:16px; }
 @media (min-width:768px){ .perks{ grid-template-columns:repeat(3,1fr); gap:20px; } }
 .perk{
   position:relative; padding:26px 24px 24px; background:rgba(255,255,255,.94); color:var(--ink); text-align:left;
@@ -329,10 +336,9 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .perk h3{ margin-top:10px; font-family:var(--f-bebas); font-weight:400; font-size:30px; letter-spacing:.06em; line-height:1; color:var(--navy-900); }
 .perk p{ margin-top:8px; color:var(--ink-muted); font-size:15px; line-height:1.5; }
 
-
 /* ---------- How to join ---------- */
 .steps{
-  background:linear-gradient(180deg, var(--white) 0%, var(--white) calc(100% - 110px), rgba(227,243,251,0.55) calc(100% - 45px), #DDF1FA 100%);
+  background:var(--white);
   color:var(--ink);
   padding-block:80px 88px;
   position:relative;
@@ -364,25 +370,14 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   .steps li + li::before{ content:"✦"; position:absolute; left:-12px; top:20px; transform:translateX(-50%); color:var(--sand-deep); font-size:16px; }
 }
 
-/* ---------- Footer (deep-ocean anchor over the coastline photo) ---------- */
+/* ---------- Footer (blue haze removed — photo rises straight out of the white) ---------- */
 .foot{ position:relative; isolation:isolate; background:#FFFFFF; padding-block:220px 32px; overflow:hidden; color:var(--white); }
 .foot-bg{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 40%; }
-/* top edge: soft, slightly tilted curve rising out of the white section above (mirrors the hero curve) */
-.foot-bg, .foot::before, .foot::after{
+.foot-bg, .foot::before{
   -webkit-mask-image:radial-gradient(ellipse 155% 100% at 58% 100%, #000 72%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.25) 95%, transparent 100%);
           mask-image:radial-gradient(ellipse 155% 100% at 58% 100%, #000 72%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.25) 95%, transparent 100%); }
-/* deep-ocean overlay — darkens toward bottom so white text stays readable */
 .foot::before{ content:""; position:absolute; inset:0; z-index:-1;
   background:linear-gradient(180deg, rgba(6,34,56,.10) 0, rgba(6,34,56,.40) 200px, rgba(6,34,56,.80) 330px, rgba(6,34,56,.93) 100%); }
-/* sky-blue haze at the top of the footer — rich, natural sky that matches the oceanic coastline below */
-.foot::after{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:linear-gradient(180deg,
-    rgba(59,164,217,.68) 0%,
-    rgba(92,201,214,.48) 10%,
-    rgba(142,216,236,.30) 22%,
-    rgba(191,234,240,.15) 36%,
-    rgba(227,243,251,.05) 50%,
-    transparent 65%); }
 .foot .slide{ position:relative; z-index:1; padding-block:28px 8px; }
 .foot .slide-track{ animation-duration:60s; }
 .foot .slide-track > span{ font-size:clamp(80px, 18vw, 200px); color:rgba(255,255,255,.05); -webkit-text-stroke:1.5px rgba(227,243,251,.78); text-shadow:0 2px 18px rgba(6,34,56,.35); }
@@ -391,18 +386,10 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 .foot-row .brand-line{ font-weight:700; letter-spacing:.42em; padding-left:.42em; font-size:13px; color:var(--white); }
 .foot-row .line{ font-family:var(--f-display); font-style:italic; font-size:22px; color:var(--sand); }
 .foot-row small{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; opacity:.8; }
-.foot-row .credits{ font-size:10px; letter-spacing:.06em; text-transform:none; opacity:.55; max-width:60ch; line-height:1.5; }
-.foot-row .credits a{ text-decoration:underline; text-underline-offset:2px; }
 
 /* invitation highlight when jumped to */
 .invite.glow .qr-wrap{ animation:glow 2.4s var(--ease); }
-@keyframes glow{ 0%,100%{ box-shadow:0 0 0 0 rgba(92,201,214,0); } 30%{ box-shadow:0 0 0 14px rgba(92,201,214,.45), 0 0 60px rgba(59,164,217,.5); } }
-
-/* ---------- Depth for the pass + QR (flat — no 3D transforms, they caused scroll jank with backdrop-filter) ---------- */
-.qr-wrap{
-  box-shadow:1px 1px 0 #D6ECF6, 2px 2px 0 #C6E3F1, 3px 3px 0 #B4D9EB, 4px 4px 0 #A2CEE4, 5px 5px 0 #8FC2DC,
-             10px 18px 28px rgba(6,34,56,.20); }
-.qr-wrap::after{ content:""; position:absolute; inset:-14px; border:1px dashed rgba(59,164,217,.35); pointer-events:none; }
+@keyframes glow{ 0%,100%{ box-shadow:0 10px 22px rgba(6,34,56,.14), 0 0 0 0 rgba(92,201,214,0); } 30%{ box-shadow:0 0 0 14px rgba(92,201,214,.45), 0 0 60px rgba(59,164,217,.5); } }
 
 /* ---------- Ambient sound toggle ---------- */
 .sound{
@@ -412,20 +399,15 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   border:1px solid rgba(26,110,150,.3); border-radius:999px; cursor:pointer;
   box-shadow:0 10px 30px rgba(6,34,56,.16);
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  font:700 11px/1 var(--f-sans); letter-spacing:.18em; text-transform:uppercase;
   -webkit-tap-highlight-color:transparent;
 }
 .sound svg{ width:22px; height:22px; flex:none; }
-.sound .bars{ display:inline-flex; align-items:flex-end; gap:2px; height:14px; }
-.sound .bars i{ width:2px; height:4px; background:var(--aqua-400); border-radius:1px; }
-.sound[aria-pressed="true"] .bars i{ animation:eq 1.4s ease-in-out infinite; }
-.sound[aria-pressed="true"] .bars i:nth-child(2){ animation-delay:.2s; }
-.sound[aria-pressed="true"] .bars i:nth-child(3){ animation-delay:.45s; }
-@keyframes eq{ 0%,100%{ height:4px; } 50%{ height:14px; } }
 .sound .ico-on{ display:none; }
 .sound[aria-pressed="true"] .ico-on{ display:block; }
 .sound[aria-pressed="true"] .ico-off{ display:none; }
-
+/* gentle pulse while sound is waiting for the first tap */
+.sound.waiting{ animation:nudge 2.2s ease-in-out infinite; }
+@keyframes nudge{ 0%,100%{ box-shadow:0 10px 30px rgba(6,34,56,.16), 0 0 0 0 rgba(92,201,214,.0); } 50%{ box-shadow:0 10px 30px rgba(6,34,56,.16), 0 0 0 8px rgba(92,201,214,.28); } }
 
 /* ---------- Motion ---------- */
 .up{ opacity:0; transform:translateY(16px); animation:up 1s var(--ease) forwards; }
@@ -441,7 +423,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 </head>
 <body>
 
-<!-- sliding announcement bar -->
 <div class="topbar slide" id="top" aria-hidden="true">
   <div class="slide-track">
     <span>Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i> Exclusive early access <i>✦</i> Coming soon <i>✦</i> Join the priority list <i>✦</i> Be among the first <i>✦</i></span>
@@ -468,7 +449,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
         <p class="status label">Early access</p>
       </header>
 
-      <!-- Coming Soon Hero Herald -->
       <div class="coming-soon-banner up" style="animation-delay:.08s">
         <div class="cs-capsule">
           <span class="cs-icon" aria-hidden="true">✦</span>
@@ -480,8 +460,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 
       <p class="lede up" style="animation-delay:.35s">We are preparing our inaugural unveiling. Join the priority list today to secure your invitation before public access opens.</p>
 
-      <!-- ===== QR INVITATION inside the pass frame =====
-           The real QR goes in via the LAUNCH config at the bottom of this file. -->
+      <!-- ===== PRIORITY PASS — CSS ticket ===== -->
       <div class="portal up-fade" id="portal" style="animation-delay:.5s">
         <div class="ticket-top">
           <span class="ticket-plaque" aria-hidden="true">Priority pass</span>
@@ -491,14 +470,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
           </div>
         </div>
 
-        <div class="seal-row" aria-hidden="true"><span class="seal"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16M12 4h6M20 12v6M12 20H6M4 12V6"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="8" cy="16" r="1.4"/></g></svg></span></div>
-        <aside class="invite" id="join" aria-labelledby="invite-title">
-                    <div class="qr-wrap">
+        <aside class="invite ticket-stub" id="join" aria-labelledby="invite-title">
+          <div class="qr-wrap">
             <div class="qr-slot" id="qrSlot" data-state="live" oncontextmenu="return false;">
               <img src="adobe-express-qr-code.png" width="600" height="600" alt="QR code: scan to join the ONE-X-DESTINY priority list" draggable="false" oncontextmenu="return false;">
             </div>
           </div>
-
           <p class="scan">Scan to join</p>
           <p class="join">Join the priority list.</p>
           <a class="form-link" id="formLink" href="/explorer-profile/"><span>Open Explorer Profile</span><span class="arr" aria-hidden="true">→</span></a>
@@ -512,7 +489,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
     </div>
   </section>
 
-  <!-- crossing campaign ribbons -->
   <div class="ribbons" aria-hidden="true">
     <div class="ribbon a slide">
       <div class="slide-track">
@@ -528,7 +504,6 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
     </div>
   </div>
 
-  <!-- ===== THE KIT: full-bleed destination photo + priority perks ===== -->
   <section class="kit" id="kit" aria-labelledby="kit-title">
     <picture>
       <source media="(max-width:767px)" sizes="100vw"
@@ -605,13 +580,11 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   </div>
 </footer>
 
-<!-- Ambient sound: off by default, starts only on tap (respects autoplay rules) -->
 <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Play ambient ocean sound">
   <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
   <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
 </button>
 
-<!-- Background Ambient Audio (matching explorer-profile) -->
 <audio id="ambientAudio" autoplay loop preload="auto" playsinline>
   <source src="/audio/form-ambient.mp3" type="audio/mpeg">
 </audio>
@@ -619,11 +592,7 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
 <script>
 window.__onexScriptsRan = true;
 /* =================================================================
-   LAUNCH CONFIG — edit these lines.
-   qrImage  : path or URL to the square QR image (PNG or SVG).
-   formUrl  : the form link.
-   ambient  : "" = built-in generated ocean ambience (no licensing needed).
-              Or a path to your own licensed loop, e.g. "ambient.mp3".
+   LAUNCH CONFIG
    ================================================================= */
 const LAUNCH = {
   qrImage: "adobe-express-qr-code.png",
@@ -659,7 +628,7 @@ const LAUNCH = {
   }
 })();
 
-/* ---------------- Hero photo length: end the photo at the "Join the priority list" block ---------------- */
+/* Hero photo length: end the photo at the "Join the priority list" block */
 (function heroPhoto(){
   const hero = document.querySelector('.hero'), pri = document.querySelector('.priority');
   if (!hero || !pri) return;
@@ -673,7 +642,7 @@ const LAUNCH = {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
 })();
 
-/* ---------------- Protect images from copying / context menu ---------------- */
+/* Protect images from copying / context menu */
 (function protectImages(){
   ['contextmenu', 'dragstart'].forEach(ev => {
     document.addEventListener(ev, e => {
@@ -682,7 +651,7 @@ const LAUNCH = {
   });
 })();
 
-/* ---------------- Jump highlight on the invitation ---------------- */
+/* Jump highlight on the invitation */
 (function jump(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('a[href="#join"]').forEach(a => a.addEventListener('click', () => {
@@ -690,7 +659,7 @@ const LAUNCH = {
   }));
 })();
 
-/* ---------------- In-page links: smooth navigation ---------------- */
+/* In-page links: smooth navigation */
 (function anchors(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('a[href^="#"], a.brand').forEach(a => a.addEventListener('click', e => {
@@ -709,93 +678,93 @@ const LAUNCH = {
   }));
 })();
 
-
-
-
-/* ---------------- Ambient sound ----------------
-   Off by default. First tap creates the audio (browsers only allow sound after a gesture).
-   Built-in mode synthesises gentle surf, a bright drifting pad and soft chimes — no files to download.
-   Pauses automatically when the tab is hidden (saves battery on mobile). */
+/* =================================================================
+   AMBIENT SOUND — autoplay
+   1. Tries to play with sound the instant the page opens
+      (works wherever the browser allows it — returning visitors,
+       desktop Chrome with media engagement, many Android browsers).
+   2. If blocked, starts on the very FIRST tap / click / key press
+      anywhere on the page. Only these count as a "user gesture"
+      for browsers — scroll, mouse-move and hover never do, which is
+      why the old version silently failed.
+   3. The sound button pulses gently until audio is running.
+   4. User's choice to mute is remembered and respected.
+   ================================================================= */
 (function ambient(){
   const btn = document.getElementById('soundBtn');
-  const ambientAudio = document.getElementById('ambientAudio');
+  const audio = document.getElementById('ambientAudio');
+  if (!audio) return;
 
-  if (ambientAudio) {
-    ambientAudio.volume = 0.20;
+  const VOL = 0.20;
+  audio.volume = VOL;
+  let userMuted = false;
+  try { userMuted = localStorage.getItem('onexMuted') === '1'; } catch(e){}
 
-    function set(isPlaying) {
-      if (!btn) return;
-      btn.setAttribute('aria-pressed', String(isPlaying));
-      btn.setAttribute('aria-label', isPlaying ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
-    }
+  const setUI = playing => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? 'Mute ambient ocean sound' : 'Play ambient ocean sound');
+    btn.classList.toggle('waiting', !playing && !userMuted);
+  };
 
-    const entryEvents = [
-      'mousemove',
-      'pointermove',
-      'pointerdown',
-      'mousedown',
-      'touchstart',
-      'wheel',
-      'scroll',
-      'keydown',
-      'click',
-      'focus'
-    ];
+  /* gentle fade-in so the sound doesn't jump in abruptly */
+  const fadeIn = () => {
+    audio.volume = 0;
+    let v = 0;
+    const t = setInterval(() => {
+      v = Math.min(VOL, v + 0.02);
+      audio.volume = v;
+      if (v >= VOL) clearInterval(t);
+    }, 80);
+  };
 
-    function startAmbientAudio() {
-      if (!ambientAudio || !ambientAudio.paused) return;
-      ambientAudio.play().then(() => {
-        set(true);
-        cleanupAudioListeners();
-      }).catch(() => {
-        // Autoplay restricted until first interaction gesture
-      });
-    }
+  const tryPlay = () => {
+    if (userMuted || !audio.paused) return Promise.resolve(!audio.paused);
+    audio.muted = false;
+    return audio.play().then(() => { fadeIn(); setUI(true); removeGestures(); return true; })
+                       .catch(() => { setUI(false); return false; });
+  };
 
-    function cleanupAudioListeners() {
-      entryEvents.forEach(ev => window.removeEventListener(ev, startAmbientAudio));
-    }
+  /* events browsers accept as a real user activation */
+  const gestures = ['pointerdown', 'mousedown', 'touchend', 'keydown', 'click'];
+  const onGesture = e => {
+    if (btn && btn.contains(e.target)) return;   // button handles itself
+    tryPlay();
+  };
+  function addGestures(){ gestures.forEach(ev => document.addEventListener(ev, onGesture, { capture: true, passive: true })); }
+  function removeGestures(){ gestures.forEach(ev => document.removeEventListener(ev, onGesture, { capture: true })); }
 
-    // 1. Immediately attempt playback on page entry
-    startAmbientAudio();
-    window.addEventListener('load', startAmbientAudio);
-    window.addEventListener('pageshow', startAmbientAudio);
+  addGestures();
+  tryPlay();
+  audio.addEventListener('canplay', tryPlay, { once: true });
+  addEventListener('pageshow', tryPlay);
 
-    // 2. Unlock immediately on any movement, touch, or scroll on entry
-    entryEvents.forEach(ev => {
-      window.addEventListener(ev, startAmbientAudio, { passive: true });
-    });
-
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (ambientAudio.paused) {
-          ambientAudio.volume = 0.20;
-          ambientAudio.play().then(() => set(true)).catch(console.error);
-        } else {
-          ambientAudio.pause();
-          set(false);
-        }
-      });
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        ambientAudio.pause();
-        set(false);
+  if (btn) {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (audio.paused) {
+        userMuted = false;
+        try { localStorage.removeItem('onexMuted'); } catch(e){}
+        tryPlay();
       } else {
-        startAmbientAudio();
+        audio.pause();
+        userMuted = true;
+        try { localStorage.setItem('onexMuted', '1'); } catch(e){}
+        setUI(false);
       }
     });
-
-    window.__onexAudioController = {
-      start: startAmbientAudio,
-      stop: () => {
-        ambientAudio.pause();
-        set(false);
-      }
-    };
   }
+
+  /* pause when the tab is hidden, resume when it comes back */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { audio.pause(); }
+    else if (!userMuted) { audio.play().then(() => setUI(true)).catch(() => { setUI(false); addGestures(); }); }
+  });
+
+  window.__onexAudioController = {
+    start: tryPlay,
+    stop: () => { audio.pause(); setUI(false); }
+  };
 })();
 </script>
 </body>
