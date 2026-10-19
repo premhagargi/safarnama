@@ -182,6 +182,12 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
     radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, #000) right / 51% 100% no-repeat;
 }
 
+/* swastik — small auspicious seal sitting at the centre of the tear line */
+.tear-mark{ position:relative; z-index:3; height:0; }
+.tear-mark .swastik{ position:absolute; left:50%; top:0; width:16px; height:16px; transform:translate(-50%, -50%); opacity:.8;
+  fill:none; stroke:var(--sand-deep); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.tear-mark .swastik circle{ fill:var(--sand-deep); stroke:none; }
+
 /* lower half — notches cut into its top corners */
 .ticket-stub{
   padding:30px 28px 28px;
@@ -199,6 +205,9 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
   left:calc(var(--notch) + 6px); right:calc(var(--notch) + 6px);
   background:repeating-linear-gradient(90deg, rgba(26,110,150,.42) 0 7px, transparent 7px 13px);
   border-radius:2px;
+  /* leave a small gap in the middle for the swastik */
+  -webkit-mask:linear-gradient(90deg, #000 calc(50% - 16px), transparent calc(50% - 16px), transparent calc(50% + 16px), #000 calc(50% + 16px));
+          mask:linear-gradient(90deg, #000 calc(50% - 16px), transparent calc(50% - 16px), transparent calc(50% + 16px), #000 calc(50% + 16px));
 }
 
 .ticket-plaque{ display:inline-block; margin-bottom:12px; padding:4px 12px; background:var(--navy-900); color:var(--white);
@@ -468,6 +477,14 @@ h1 em{ font-style:italic; color:var(--ocean-600); }
             <span id="invite-title">Your early access</span>
             <small>An invitation</small>
           </div>
+        </div>
+
+        <div class="tear-mark" aria-hidden="true">
+          <svg class="swastik" viewBox="0 0 24 24">
+            <path d="M12 12V4h6M12 12h8v6M12 12v8H6M12 12H4V6"/>
+            <circle cx="16" cy="8" r="1.1"/><circle cx="16" cy="16" r="1.1"/>
+            <circle cx="8" cy="16" r="1.1"/><circle cx="8" cy="8" r="1.1"/>
+          </svg>
         </div>
 
         <aside class="invite ticket-stub" id="join" aria-labelledby="invite-title">
