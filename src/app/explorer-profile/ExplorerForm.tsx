@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
+import DestinationRevealPass from "@/components/card/DestinationRevealPass";
+import { getRandomDestination, RevealDestination } from "@/data/revealDestinations";
 
 const LIFE_CHAPTERS = [
   { id: "a", label: "Student", icon: "🎓" },
@@ -64,12 +66,23 @@ export default function ExplorerForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submissionId, setSubmissionId] = useState("");
+  const [revealedDestination, setRevealedDestination] = useState<RevealDestination | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [copied, setCopied] = useState(false);
 
+  // Instant Phone Duplicate Validation State
+  const [isCheckingPhone, setIsCheckingPhone] = useState(false);
+  const [phoneDuplicateError, setPhoneDuplicateError] = useState("");
+  const phoneCheckTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   // Background Ambient Audio (suppressed volume)
+  const [isHydrated, setIsHydrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   useEffect(() => {
     const audio = new Audio("/audio/form-ambient.mp3");
@@ -242,9 +255,42 @@ export default function ExplorerForm() {
 
   const handleWhatsappChange = (val: string) => {
     setWhatsapp(val);
+    setPhoneDuplicateError(""); // Immediately clears duplicate error when input changes
     if (touched.whatsapp) {
       const err = validateWhatsapp(val);
       setErrors((prev) => ({ ...prev, whatsapp: err || undefined }));
+    }
+
+    // Clear previous check timer
+    if (phoneCheckTimerRef.current) {
+      clearTimeout(phoneCheckTimerRef.current);
+    }
+
+    // Debounced Instagram-style availability check (fires when input is sufficiently complete)
+    const digits = val.replace(/\D/g, "");
+    if (digits.length >= 10) {
+      setIsCheckingPhone(true);
+      phoneCheckTimerRef.current = setTimeout(async () => {
+        try {
+          const res = await fetch("/api/explorer-profile/check-phone/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone: val }),
+          });
+          const data = await res.json();
+          if (res.ok && data.available === false) {
+            setPhoneDuplicateError(
+              data.error || "This phone number has already been used to join the Explorer list."
+            );
+          }
+        } catch {
+          // Gracefully ignore network errors during live validation
+        } finally {
+          setIsCheckingPhone(false);
+        }
+      }, 350);
+    } else {
+      setIsCheckingPhone(false);
     }
   };
 
@@ -268,9 +314,10 @@ export default function ExplorerForm() {
     setErrors((prev) => ({ ...prev, email: err || undefined }));
   };
 
-  const handleWhatsappBlur = () => {
+  const handleWhatsappBlur = (e?: React.FocusEvent<HTMLInputElement>) => {
     setTouched((prev) => ({ ...prev, whatsapp: true }));
-    const err = validateWhatsapp(whatsapp);
+    const val = e?.target ? e.target.value : whatsapp;
+    const err = validateWhatsapp(val);
     setErrors((prev) => ({ ...prev, whatsapp: err || undefined }));
   };
 
@@ -322,8 +369,11 @@ export default function ExplorerForm() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setErrorMessage("");
 
     const nameErr = validateFullName(fullName);
@@ -354,6 +404,12 @@ export default function ExplorerForm() {
     if (chapErr) newErrors.lifeChapterOther = chapErr;
     if (wishErr) newErrors.wishlistDestinations = wishErr;
     if (intErr) newErrors.interests = intErr;
+
+    if (phoneDuplicateError) {
+      document.getElementById("exp-whatsapp")?.focus();
+      document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -422,10 +478,20 @@ export default function ExplorerForm() {
       if (res.ok && json.success) {
         const passId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
         setSubmissionId(passId);
+        // Select one destination randomly across India — strictly random and independent of answers
+        const randomDest = getRandomDestination();
+        setRevealedDestination(randomDest);
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        setErrorMessage(json.error || "Unable to send your profile. Please check your network and retry.");
+        if (json.isDuplicatePhone || res.status === 409) {
+          const duplicateMsg = json.error || "This phone number has already been used to join the Explorer list.";
+          setPhoneDuplicateError(duplicateMsg);
+          document.getElementById("exp-whatsapp")?.focus();
+          document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          setErrorMessage(json.error || "Unable to send your profile. Please check your network and retry.");
+        }
       }
     } catch (err: any) {
       console.error("Submission error:", err);
@@ -436,7 +502,7 @@ export default function ExplorerForm() {
   };
 
   return (
-    <div className="exp-wrapper">
+    <div className="exp-wrapper" data-hydrated={isHydrated ? "true" : "false"}>
       <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap');
 
@@ -898,52 +964,47 @@ export default function ExplorerForm() {
 
       <main className="exp-main">
         {submitted ? (
-          /* ================= SUCCESS CELEBRATION VIEW ================= */
-          <div className="exp-success">
-            <div style={{ fontSize: "54px", marginBottom: "14px" }}>🎉</div>
-            <div style={{
-              display: "inline-block",
-              background: "#E3F3FB",
-              color: "#0B3550",
-              padding: "4px 16px",
-              borderRadius: "9999px",
-              fontSize: "11px",
-              fontWeight: 500,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              marginBottom: "12px"
-            }}>
-              ✦ APPLICATION CONFIRMED ✦
-            </div>
+          /* ================= SUCCESS CELEBRATION & DESTINATION REVEAL VIEW ================= */
+          <div className="exp-success" style={{
+            background: "linear-gradient(180deg, #FFFFFF 0%, #F4FAFD 60%, #E3F3FB 100%)",
+            border: "1px solid rgba(26, 110, 150, 0.28)",
+            borderRadius: "28px",
+            padding: "40px 16px 48px 16px",
+            boxShadow: "0 24px 60px rgba(11, 53, 80, 0.12)",
+          }}>
+            {/* The Animated Destination Reveal Pass */}
+            {revealedDestination && (
+              <DestinationRevealPass
+                destination={revealedDestination}
+                userName={fullName}
+              />
+            )}
 
-            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "36px", color: "#062238", marginBottom: "8px", letterSpacing: "-0.02em", fontWeight: 500 }}>
-              Welcome to the Inner Circle, {fullName || "Explorer"}! ✨
-            </h1>
-
-            {/* Archetype Reveal */}
+            {/* Archetype Reveal Section */}
             <div style={{
-              maxWidth: "480px",
-              margin: "20px auto",
-              background: "#F4FAFD",
-              border: "1px solid rgba(26, 110, 150, 0.25)",
+              maxWidth: "460px",
+              margin: "36px auto 0 auto",
+              background: "#FFFFFF",
+              border: "1px solid rgba(26, 110, 150, 0.22)",
               borderRadius: "16px",
-              padding: "16px",
-              textAlign: "center"
+              padding: "20px 24px",
+              textAlign: "center",
+              boxShadow: "0 8px 24px rgba(11, 53, 80, 0.05)"
             }}>
-              <div style={{ fontSize: "10px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.18em", color: "#1A6E96" }}>
-                YOUR EXPLORER ARCHETYPE
+              <div style={{ fontSize: "10.5px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.22em", color: "#1A6E96" }}>
+                ✦ FOUNDING EXPLORER ARCHETYPE
               </div>
-              <div style={{ fontSize: "20px", fontWeight: 500, color: "#062238", marginTop: "4px", letterSpacing: "-0.02em" }}>
+              <div style={{ fontSize: "20px", fontWeight: 600, color: "#062238", marginTop: "6px", letterSpacing: "-0.01em" }}>
                 {archetype.title}
               </div>
-              <div style={{ fontSize: "13px", color: "#4A6A80", marginTop: "4px", letterSpacing: "-0.01em", fontWeight: 400 }}>
+              <div style={{ fontSize: "13.5px", color: "#4A6A80", marginTop: "4px", letterSpacing: "-0.01em", fontWeight: 400, lineHeight: 1.5 }}>
                 {archetype.vibe}
               </div>
             </div>
 
             {/* Return to Home Action */}
-            <div style={{ marginTop: "28px" }}>
-              <Link href="/" className="exp-btn-submit" style={{ display: "inline-block", maxWidth: "320px", textDecoration: "none", boxSizing: "border-box" }}>
+            <div style={{ marginTop: "24px" }}>
+              <Link href="/" className="exp-btn-submit" style={{ display: "inline-block", maxWidth: "300px", textDecoration: "none", boxSizing: "border-box", fontSize: "14px", padding: "14px 28px" }}>
                 Return to Homepage →
               </Link>
             </div>
@@ -1045,7 +1106,14 @@ export default function ExplorerForm() {
                   )}
                 </div>
                 <div>
-                  <label className="exp-label">Contact / WhatsApp Number *</label>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "6px" }}>
+                    <label className="exp-label" style={{ marginBottom: 0 }}>Contact / WhatsApp Number *</label>
+                    {isCheckingPhone && (
+                      <span style={{ fontSize: "10.5px", color: "#1A6E96", fontWeight: 500, letterSpacing: "-0.01em" }}>
+                        Checking availability...
+                      </span>
+                    )}
+                  </div>
                   <input
                     id="exp-whatsapp"
                     type="tel"
@@ -1053,12 +1121,12 @@ export default function ExplorerForm() {
                     onChange={(e) => handleWhatsappChange(e.target.value)}
                     onBlur={handleWhatsappBlur}
                     placeholder="+91 98765 43210"
-                    className={`exp-input ${errors.whatsapp ? "exp-input-error" : ""}`}
+                    className={`exp-input ${(errors.whatsapp || phoneDuplicateError) ? "exp-input-error" : ""}`}
                   />
-                  {errors.whatsapp && (
+                  {(phoneDuplicateError || errors.whatsapp) && (
                     <div className="exp-field-error">
                       <span>⚠️</span>
-                      <span>{errors.whatsapp}</span>
+                      <span>{phoneDuplicateError || errors.whatsapp}</span>
                     </div>
                   )}
                 </div>
@@ -1231,7 +1299,9 @@ export default function ExplorerForm() {
             {/* SUBMIT BUTTON */}
             <div className="exp-submit-card">
               <button
+                id="exp-submit-btn"
                 type="submit"
+                onClick={handleSubmit}
                 disabled={isSubmitting}
                 className="exp-btn-submit"
               >

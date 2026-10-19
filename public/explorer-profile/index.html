@@ -677,27 +677,80 @@
   </audio>
 
   <div class="container">
-    <!-- Success Celebration View -->
-    <div class="success-card" id="successView">
-      <div style="font-size: 54px; margin-bottom: 14px;">🎉</div>
-      <span class="success-badge">✦ APPLICATION CONFIRMED ✦</span>
-      <h1 style="font-family: var(--font-serif); font-size: 34px; color: var(--rose-deep); margin-bottom: 8px;">
-        Welcome to the Inner Circle, <span id="confirmedName">Explorer</span>! ✨
-      </h1>
-
-      <!-- Dynamic Archetype Banner -->
-      <div style="max-width: 460px; margin: 18px auto; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 16px; padding: 14px; text-align: center;">
-        <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #f43f5e;">YOUR EXPLORER ARCHETYPE</div>
-        <div id="archetypeTitle" style="font-size: 18px; font-weight: 900; color: #881337; margin-top: 4px;">The Horizon Collector 🧭</div>
-        <div id="archetypeVibe" style="font-size: 12px; color: #9d174d; margin-top: 3px;">Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail.</div>
+    <!-- Success Celebration View & Destination Reveal -->
+    <div class="success-card" id="successView" style="display:none; text-align:center; padding: 36px 18px 48px 18px;">
+      <!-- Reveal Header -->
+      <div style="margin-bottom: 24px;">
+        <span class="success-badge" style="background: rgba(199, 168, 107, 0.12); border-color: rgba(199, 168, 107, 0.45); color: #8A6D33; font-weight: 700; letter-spacing: 2px;">
+          ✦ YOUR DESTINATION REVEAL ✦
+        </span>
+        <h1 style="font-family: var(--font-serif); font-size: clamp(26px, 5vw, 38px); color: #062238; margin: 10px 0 6px 0; letter-spacing: -0.02em;">
+          Your next extraordinary experience awaits.
+        </h1>
+        <p style="font-size: 14px; color: #4A6A80; max-width: 480px; margin: 0 auto; line-height: 1.5;">
+          A personalized digital collectible pass to one of India's most breathtaking sanctuaries.
+        </p>
       </div>
 
-      <p style="font-size: 14.5px; color: #701a75; max-width: 500px; margin: 0 auto; line-height: 1.6;">
-        Your Explorer Blueprint has been officially recorded. Our founding curators have received your submission and will be in touch with your private invitation.
-      </p>
+      <!-- The Collectible Destination Pass Stage -->
+      <div style="max-width: 420px; margin: 0 auto 28px auto; position: relative;">
+        <!-- Card element for image export -->
+        <div id="htmlDestinationCard" style="position: relative; width: 100%; aspect-ratio: 1 / 1.48; border-radius: 20px; overflow: hidden; background: #0B0A08; color: #E8E0D2; box-shadow: 0 24px 60px rgba(6, 34, 56, 0.4), 0 0 0 1px rgba(199, 168, 107, 0.35); display: flex; flex-direction: column; text-align: left;">
+          <!-- Foil shimmer overlay -->
+          <div style="position: absolute; inset: 0; pointer-events: none; z-index: 20; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.18) 48%, rgba(199,168,107,0.3) 52%, transparent 65%); opacity: 0.8;"></div>
+          <!-- Ornamental frame -->
+          <div style="position: absolute; inset: 12px; border: 1px solid rgba(199, 168, 107, 0.4); border-radius: 12px; pointer-events: none; z-index: 15;"></div>
+          <!-- Photo backdrop -->
+          <div style="position: absolute; inset: 0; z-index: 1; overflow: hidden;">
+            <img id="revealCardImg" src="" alt="Destination" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;" crossorigin="anonymous" />
+            <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 10, 8, 0.72) 0%, rgba(11, 10, 8, 0.25) 30%, rgba(11, 10, 8, 0.42) 55%, rgba(11, 10, 8, 0.94) 86%, #0B0A08 100%);"></div>
+          </div>
+          <!-- Card Content Body -->
+          <div style="position: relative; z-index: 10; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; box-sizing: border-box;">
+            <!-- Top bar -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(199, 168, 107, 0.25); padding-bottom: 8px;">
+              <span style="font-family: monospace; font-size: 10.5px; font-weight: 700; letter-spacing: 2px; color: #E8E0D2;">✦ ONE-X-DESTINY</span>
+              <span id="revealCardEdition" style="font-family: monospace; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #C7A86B;">OXD-PASS</span>
+            </div>
+            <!-- Destination Details -->
+            <div style="margin-top: auto; margin-bottom: 10px;">
+              <div id="revealCardRegion" style="font-family: monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 2px; color: #C7A86B; text-transform: uppercase; margin-bottom: 3px;">RAJASTHAN · INDIA</div>
+              <div id="revealCardName" style="font-family: var(--font-serif); font-size: 38px; font-weight: 600; color: #FFFFFF; line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.6); margin-bottom: 6px;">UDAIPUR</div>
+              <div id="revealCardTagline" style="font-family: var(--font-serif); font-style: italic; font-size: 14.5px; color: #E8E0D2; margin-bottom: 8px;">The City of Lakes & Floating Palaces</div>
+              <div id="revealCardDesc" style="font-size: 11.5px; color: #A39C8F; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">White marble palaces rising from shimmering Lake Pichola, quiet courtyards framed by Aravali ridges, and timeless royal heritage.</div>
+            </div>
+            <!-- Bottom bar -->
+            <div style="border-top: 1px solid rgba(199, 168, 107, 0.25); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-end;">
+              <div>
+                <div style="font-family: monospace; font-size: 8.5px; letter-spacing: 1.5px; color: #A39C8F; text-transform: uppercase;">PASS ISSUED TO</div>
+                <div id="revealCardUser" style="font-size: 13.5px; font-weight: 700; color: #FFFFFF;">Founding Explorer</div>
+                <div id="revealCardCoords" style="font-family: monospace; font-size: 8.5px; color: #C7A86B; letter-spacing: 1px; margin-top: 1px;">24.5854° N · 73.7125° E</div>
+              </div>
+              <div style="width: 48px; height: 48px; border-radius: 50%; border: 1px dashed rgba(199, 168, 107, 0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(199, 168, 107, 0.08);">
+                <span style="font-size: 7.5px; color: #C7A86B; font-family: monospace; font-weight: 700; line-height: 1.1;">✦<br>PASS<br>2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <div style="margin-top: 28px;">
-        <a href="/" class="btn-submit" style="display:inline-block; max-width: 300px; text-decoration:none;">Return to Homepage →</a>
+      <!-- Action Panel -->
+      <div style="max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <button id="downloadRevealBtn" type="button" class="btn-submit" style="width: 100%; max-width: 420px; background: linear-gradient(135deg, #C7A86B 0%, #B3904E 50%, #8A6D33 100%); color: #0B0A08; font-weight: 800; border: none; padding: 15px 24px; border-radius: 9999px; cursor: pointer; box-shadow: 0 10px 25px rgba(199, 168, 107, 0.35);">
+          ✦ Save Your Destination Card
+        </button>
+        <div id="downloadStatus" style="font-size: 12.5px; color: #059669; font-weight: 600; display: none;">✓ Card saved successfully!</div>
+      </div>
+
+      <!-- Dynamic Archetype Banner -->
+      <div style="max-width: 420px; margin: 28px auto 0 auto; background: #FFFFFF; border: 1px solid rgba(26, 110, 150, 0.22); border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 4px 16px rgba(11, 53, 80, 0.05);">
+        <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #1A6E96;">YOUR EXPLORER ARCHETYPE</div>
+        <div id="archetypeTitle" style="font-size: 18px; font-weight: 700; color: #062238; margin-top: 4px;">The Horizon Collector 🧭</div>
+        <div id="archetypeVibe" style="font-size: 12.5px; color: #4A6A80; margin-top: 3px;">Exploring hidden sanctuaries and rare cultural immersion far beyond the tourist trail.</div>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <a href="/" class="btn-submit" style="display:inline-block; max-width: 260px; text-decoration:none; font-size: 13.5px; padding: 10px 20px;">Return to Homepage →</a>
       </div>
     </div>
 
@@ -1118,10 +1171,41 @@
       if (!validateEmail() && cardReach) cardReach.classList.add('card-error');
     });
 
+    let phoneCheckTimer = null;
     whatsappInput.addEventListener('input', () => {
+      // Clear duplicate error immediately on input change
+      if (whatsappError && whatsappError.textContent.includes('already been used')) {
+        whatsappError.textContent = '';
+        whatsappError.classList.remove('visible');
+        whatsappInput.classList.remove('input-error');
+      }
+
       if (whatsappInput.classList.contains('input-error')) {
         validatePhone();
         if (validateEmail() && cardReach) cardReach.classList.remove('card-error');
+      }
+
+      // Live debounced check
+      clearTimeout(phoneCheckTimer);
+      const digits = whatsappInput.value.replace(/\D/g, '');
+      if (digits.length >= 10) {
+        phoneCheckTimer = setTimeout(async () => {
+          try {
+            const res = await fetch('/api/explorer-profile/check-phone/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ phone: whatsappInput.value })
+            });
+            const data = await res.json();
+            if (res.ok && data.available === false) {
+              whatsappInput.classList.add('input-error');
+              if (whatsappError) {
+                whatsappError.textContent = '⚠️ ' + (data.error || 'This phone number has already been used to join the Explorer list.');
+                whatsappError.classList.add('visible');
+              }
+            }
+          } catch (e) {}
+        }, 350);
       }
     });
     whatsappInput.addEventListener('blur', () => {
@@ -1271,12 +1355,95 @@
           const passId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
           const confEl = document.getElementById('confirmedName');
           if (confEl) confEl.textContent = name;
-          const tName = document.getElementById('ticketName');
-          if (tName) tName.textContent = name;
-          const tReach = document.getElementById('ticketReach');
-          if (tReach) tReach.textContent = email;
-          const tId = document.getElementById('ticketId');
-          if (tId) tId.textContent = passId;
+
+          // Select one famous destination in India randomly
+          const REVEAL_DESTINATIONS = [
+            { name: "UDAIPUR", region: "RAJASTHAN · INDIA", tagline: "The City of Lakes & Floating Palaces", desc: "White marble palaces rising from shimmering Lake Pichola, quiet courtyards framed by Aravali ridges, and timeless royal heritage.", coords: "24.5854° N · 73.7125° E", edition: "OXD-RJ-001", img: "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?auto=format&fit=crop&w=1200&q=80" },
+            { name: "JAIPUR", region: "RAJASTHAN · INDIA", tagline: "The Pink City & Terracotta Forts", desc: "Sunlit sandstone battlements of Amber Fort, geometric marvels of Jantar Mantar, and centuries of royal architectural mastery.", coords: "26.9124° N · 75.7873° E", edition: "OXD-RJ-002", img: "https://images.unsplash.com/photo-1603262110263-fb010d6e59d4?auto=format&fit=crop&w=1200&q=80" },
+            { name: "MUNNAR", region: "KERALA · INDIA", tagline: "Emerald Tea Valleys & Western Ghats Mist", desc: "A rolling emerald carpet of high-altitude tea plantations, cool mountain breeze, and mist-veiled crags where wild flora blooms.", coords: "10.0889° N · 77.0595° E", edition: "OXD-KL-003", img: "https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=1200&q=80" },
+            { name: "HAMPI", region: "KARNATAKA · INDIA", tagline: "A Kingdom of Boulders & Ancient Pavilions", desc: "Twenty-five square kilometres of monolithic granite boulders, ruined river pavilions of Vijayanagara, and golden sunsets over the Tungabhadra.", coords: "15.3350° N · 76.4600° E", edition: "OXD-KA-004", img: "https://images.unsplash.com/photo-1600100397608-f010f4439c79?auto=format&fit=crop&w=1200&q=80" },
+            { name: "COORG", region: "KARNATAKA · INDIA", tagline: "Coffee Estates & Cloud-Veiled Forests", desc: "Verdant rainforest canopies, aroma of wild arabica blossoms, and private heritage bungalows nestled in perpetual hill mists.", coords: "12.4244° N · 75.7382° E", edition: "OXD-KA-005", img: "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80" },
+            { name: "VARANASI", region: "UTTAR PRADESH · INDIA", tagline: "Eternal Ghats & Sacred Ganga Light", desc: "One of civilization's oldest living cities, where morning rowboats glide past ancient stone steps and evening aarti fires illuminate sacred waters.", coords: "25.3176° N · 82.9739° E", edition: "OXD-UP-006", img: "https://images.unsplash.com/photo-1561359313-0639aad49ca6?auto=format&fit=crop&w=1200&q=80" },
+            { name: "LADAKH", region: "LADAKH · INDIA", tagline: "High-Altitude Starlight & Azure Lakes", desc: "A crystalline endorheic lake shifting between turquoise and deep sapphire, flanked by rugged snow-dusted Karakoram peaks under infinity skies.", coords: "34.1526° N · 77.5771° E", edition: "OXD-LA-007", img: "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=1200&q=80" },
+            { name: "AGRA", region: "UTTAR PRADESH · INDIA", tagline: "The Monument to Eternal Elegance", desc: "Flawless ivory marble catching first dawn light over the Yamuna, intricate pietra dura inlay, and majestic Mughal symmetry.", coords: "27.1751° N · 78.0421° E", edition: "OXD-UP-008", img: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80" },
+            { name: "RISHIKESH", region: "UTTARAKHAND · INDIA", tagline: "Himalayan Foothills & River Sanctuary", desc: "Emerald waters carving through forested Himalayan gorges, suspension bridges echoing temple bells, and timeless spiritual stillness.", coords: "30.0869° N · 78.2676° E", edition: "OXD-UK-009", img: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80" },
+            { name: "SRINAGAR", region: "JAMMU & KASHMIR · INDIA", tagline: "Dal Lake Shikaras & Mughal Terraces", desc: "Hand-carved wooden houseboats gliding along still mirror waters, snow-capped Zabarwan peaks, and terraced Mughal pleasure gardens.", coords: "34.0837° N · 74.7973° E", edition: "OXD-JK-011", img: "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1200&q=80" },
+            { name: "ANDAMAN", region: "ANDAMAN & NICOBAR · INDIA", tagline: "Pristine Coral Lagoons & Radhanagar Sands", desc: "Powder-soft white beaches, luminous turquoise waters, vibrant coral reefs, and ancient tropical canopies fringed by the Bay of Bengal.", coords: "11.9761° N · 92.9876° E", edition: "OXD-AN-014", img: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&w=1200&q=80" }
+          ];
+
+          const randomDest = REVEAL_DESTINATIONS[Math.floor(Math.random() * REVEAL_DESTINATIONS.length)];
+          const rName = document.getElementById('revealCardName');
+          if (rName) rName.textContent = randomDest.name;
+          const rRegion = document.getElementById('revealCardRegion');
+          if (rRegion) rRegion.textContent = randomDest.region;
+          const rTag = document.getElementById('revealCardTagline');
+          if (rTag) rTag.textContent = randomDest.tagline;
+          const rDesc = document.getElementById('revealCardDesc');
+          if (rDesc) rDesc.textContent = randomDest.desc;
+          const rCoords = document.getElementById('revealCardCoords');
+          if (rCoords) rCoords.textContent = randomDest.coords;
+          const rEdition = document.getElementById('revealCardEdition');
+          if (rEdition) rEdition.textContent = randomDest.edition;
+          const rUser = document.getElementById('revealCardUser');
+          if (rUser) rUser.textContent = name || "Founding Explorer";
+          const rImg = document.getElementById('revealCardImg');
+          if (rImg) rImg.src = randomDest.img;
+
+          // Wire Download button
+          const dlBtn = document.getElementById('downloadRevealBtn');
+          if (dlBtn) {
+            dlBtn.onclick = function() {
+              dlBtn.disabled = true;
+              dlBtn.textContent = 'Preparing High-Res Image...';
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200;
+                canvas.height = 1776;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  ctx.fillStyle = '#0B0A08';
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  ctx.strokeStyle = '#C7A86B';
+                  ctx.lineWidth = 4;
+                  ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+                  ctx.fillStyle = '#E8E0D2';
+                  ctx.font = 'bold 28px monospace';
+                  ctx.fillText('✦ ONE-X-DESTINY', 70, 100);
+                  ctx.fillStyle = '#C7A86B';
+                  ctx.font = 'bold 26px monospace';
+                  ctx.fillText(randomDest.region, 70, 1100);
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.font = 'bold 96px serif';
+                  ctx.fillText(randomDest.name, 70, 1220);
+                  ctx.fillStyle = '#A39C8F';
+                  ctx.font = '22px monospace';
+                  ctx.fillText('PASS ISSUED TO:', 70, 1550);
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.font = 'bold 36px sans-serif';
+                  ctx.fillText(name || 'Founding Explorer', 70, 1600);
+                  ctx.fillStyle = '#C7A86B';
+                  ctx.font = 'italic 26px serif';
+                  ctx.fillText('“Your story starts somewhere extraordinary.”', 70, 1680);
+
+                  const a = document.createElement('a');
+                  a.download = `ONEX-DESTINY-${randomDest.name}-${(name || 'Explorer').replace(/\\s+/g, '_')}.png`;
+                  a.href = canvas.toDataURL('image/png');
+                  a.click();
+
+                  const dlStatus = document.getElementById('downloadStatus');
+                  if (dlStatus) {
+                    dlStatus.style.display = 'block';
+                    setTimeout(() => { dlStatus.style.display = 'none'; }, 4000);
+                  }
+                }
+              } catch(e) {
+                console.error(e);
+              } finally {
+                dlBtn.disabled = false;
+                dlBtn.textContent = '✦ Save Your Destination Card';
+              }
+            };
+          }
 
           // Compute Archetype
           let archTitle = "The Horizon Collector 🧭";
@@ -1303,7 +1470,15 @@
           document.getElementById('successView').style.display = 'block';
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          if (errorAlert) {
+          if (json.isDuplicatePhone || res.status === 409) {
+            whatsappInput.classList.add('input-error');
+            if (whatsappError) {
+              whatsappError.textContent = '⚠️ ' + (json.error || 'This phone number has already been used to join the Explorer list.');
+              whatsappError.classList.add('visible');
+            }
+            whatsappInput.focus();
+            if (cardReach) cardReach.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (errorAlert) {
             errorAlert.textContent = json.error || "Unable to send your profile. Please retry.";
             errorAlert.style.display = 'block';
           }

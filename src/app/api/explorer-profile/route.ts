@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { normalizePhoneNumber } from "@/lib/phone";
+import { getPrisma } from "@/lib/prisma";
+import crypto from "crypto";
 
 const SMTP_CONFIG = {
   host: "smtp.gmail.com",
@@ -9,6 +12,9 @@ const SMTP_CONFIG = {
     user: "premhagaragi@gmail.com",
     pass: "efwcuvkgmjmxqtyx",
   },
+  connectionTimeout: 3500,
+  greetingTimeout: 3500,
+  socketTimeout: 4000,
 };
 
 const RECIPIENT_EMAIL = "onexdestinybusiness@gmail.com";
@@ -43,18 +49,100 @@ export async function POST(req: NextRequest) {
       wishlistDestinations = [],
       interests = [],
       notes = "",
+      revealedDestination = "",
+      passSerial = "",
     } = data;
 
-    if (!fullName || !email) {
+    // 1. Server-side validation
+    if (!fullName.trim() || !email.trim()) {
       return NextResponse.json(
         { success: false, error: "Full name and email are required." },
-        {
-          status: 400,
-          headers: { "Access-Control-Allow-Origin": "*" },
-        }
+        { status: 400, headers: { "Access-Control-Allow-Origin": "*" } }
       );
     }
 
+    if (!whatsapp.trim()) {
+      return NextResponse.json(
+        { success: false, error: "Contact / WhatsApp number is required." },
+        { status: 400, headers: { "Access-Control-Allow-Origin": "*" } }
+      );
+    }
+
+    // 2. Phone normalization (E.164)
+    const phoneResult = normalizePhoneNumber(whatsapp);
+    if (!phoneResult.isValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Please provide a valid phone number with country/area code.",
+        },
+        { status: 400, headers: { "Access-Control-Allow-Origin": "*" } }
+      );
+    }
+
+    const normalizedPhone = phoneResult.normalized;
+
+    // 3. Client IP hashing for privacy/audit
+    const forwarded = req.headers.get("x-forwarded-for");
+    const ip = forwarded ? forwarded.split(",")[0].trim() : "127.0.0.1";
+    const ipHash = crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16);
+
+    let databaseRecordId: string | null = null;
+
+    // 4. Supabase Database Persistence & Duplicate Prevention via Prisma
+    const client = getPrisma();
+    if (client) {
+      try {
+        const submission = await client.explorerSubmission.create({
+          data: {
+            campaignId: "founding-explorer-2026",
+            fullName: fullName.trim(),
+            gender: gender || null,
+            email: email.trim().toLowerCase(),
+            rawPhone: whatsapp.trim(),
+            normalizedPhone,
+            dob: dob || null,
+            lifeChapter: lifeChapter || null,
+            lifeChapterOther: lifeChapterOther || null,
+            dreamDestination: dreamDestination || null,
+            dreamDestinationCustom: dreamDestinationCustom || null,
+            wishlistDestinations: Array.isArray(wishlistDestinations) ? wishlistDestinations : [],
+            interests: Array.isArray(interests) ? interests : [],
+            notes: notes ? notes.trim() : null,
+            revealedDestination: revealedDestination || null,
+            passSerial: passSerial || null,
+            ipHash,
+          },
+        });
+        databaseRecordId = submission.id;
+      } catch (dbErr: any) {
+        // Handle Prisma unique constraint violation (P2002)
+        if (dbErr.code === "P2002") {
+          return NextResponse.json(
+            {
+              success: false,
+              isDuplicatePhone: true,
+              error: "This phone number has already been used to join the Explorer list.",
+            },
+            { status: 409, headers: { "Access-Control-Allow-Origin": "*" } }
+          );
+        }
+
+        console.error("Database save failed:", dbErr);
+        // Ensure failed database save NEVER produces false success
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Unable to store your submission in our secure database. Please try again shortly.",
+          },
+          { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
+        );
+      }
+    } else {
+      console.warn("DATABASE_URL is not set. Database persistence skipped until Supabase credentials are configured.");
+    }
+
+    // 5. Prepare dispatch timestamp
     const timestamp = new Date().toLocaleString("en-IN", {
       timeZone: "Asia/Kolkata",
       dateStyle: "full",
@@ -95,78 +183,78 @@ export async function POST(req: NextRequest) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #fbcfe8;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(244,63,94,0.1);">
           <!-- Header -->
           <tr>
-            <td style="background:linear-gradient(135deg, #be185d 0%, #e11d48 50%, #fb7185 100%);padding:32px 28px;text-align:center;color:#ffffff;">
-              <p style="margin:0 0 6px 0;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;color:#ffe4e6;">✦ ONE-X-DESTINY · EXPEDITION DISPATCH ✦</p>
+            <td style="background:linear-gradient(135deg, #0b3550 0%, #1a6e96 50%, #3ba4d9 100%);padding:32px 28px;text-align:center;color:#ffffff;">
+              <p style="margin:0 0 6px 0;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;color:#e3f3fb;">✦ ONE-X-DESTINY · EXPEDITION DISPATCH ✦</p>
               <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.5px;">New Explorer Profile Unlocked ✨</h1>
-              <p style="margin:8px 0 0 0;font-size:14px;color:#ffe4e6;">A new explorer has submitted their blueprint for Batch Nº 001</p>
+              <p style="margin:8px 0 0 0;font-size:14px;color:#e3f3fb;">A new explorer has submitted their blueprint for Batch Nº 001</p>
             </td>
           </tr>
 
           <!-- Key Details Callout -->
           <tr>
             <td style="padding:28px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;margin-bottom:24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4fafd;border:1px solid #d0e7f5;border-radius:12px;margin-bottom:24px;">
                 <tr>
                   <td style="padding:16px 20px;">
                     <table role="presentation" width="100%" cellpadding="4" cellspacing="0">
                       <tr>
-                        <td width="35%" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">Explorer Name:</td>
-                        <td style="font-size:16px;font-weight:800;color:#881337;">${fullName}</td>
+                        <td width="35%" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Explorer Name:</td>
+                        <td style="font-size:16px;font-weight:800;color:#0b3550;">${fullName}</td>
                       </tr>
                       <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">Email Address:</td>
-                        <td style="font-size:15px;color:#1f2937;"><a href="mailto:${email}" style="color:#e11d48;text-decoration:none;font-weight:600;">${email}</a></td>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Email Address:</td>
+                        <td style="font-size:15px;color:#1f2937;"><a href="mailto:${email}" style="color:#1a6e96;text-decoration:none;font-weight:600;">${email}</a></td>
                       </tr>
                       <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">WhatsApp / Phone:</td>
-                        <td style="font-size:15px;color:#1f2937;"><a href="https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}" style="color:#059669;text-decoration:none;font-weight:700;">${whatsapp || "Not provided"}</a></td>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">WhatsApp / Phone:</td>
+                        <td style="font-size:15px;color:#1f2937;">
+                          <a href="https://wa.me/${normalizedPhone.replace(/[^0-9]/g, "")}" style="color:#059669;text-decoration:none;font-weight:700;">
+                            ${phoneResult.formattedDisplay} (${normalizedPhone})
+                          </a>
+                        </td>
                       </tr>
                       <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">Gender:</td>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Gender:</td>
                         <td style="font-size:14px;color:#374151;">${gender || "Not specified"}</td>
                       </tr>
                       <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">Date of Birth:</td>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Date of Birth:</td>
                         <td style="font-size:14px;color:#374151;">${dob || "Not specified"}</td>
                       </tr>
                       <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#9f1239;letter-spacing:1px;">Life Chapter:</td>
-                        <td style="font-size:14px;font-weight:600;color:#9f1239;">${chapterDisplay}</td>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Life Chapter:</td>
+                        <td style="font-size:14px;font-weight:600;color:#12577a;">${chapterDisplay}</td>
                       </tr>
+                      ${databaseRecordId ? `
+                      <tr>
+                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Database Record:</td>
+                        <td style="font-size:13px;font-family:monospace;color:#0b3550;">${databaseRecordId}</td>
+                      </tr>
+                      ` : ''}
                     </table>
                   </td>
                 </tr>
               </table>
 
               <!-- Detailed Answers Section -->
-              <h3 style="margin:24px 0 12px 0;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#9f1239;border-bottom:2px solid #fecdd3;padding-bottom:6px;">
+              <h3 style="margin:24px 0 12px 0;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#0b3550;border-bottom:2px solid #d0e7f5;padding-bottom:6px;">
                 Travel Preferences & Profile
               </h3>
 
               <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">1. Dream Disappearance Destination:</p>
-                <div style="padding:10px 14px;background:#fdf2f8;border-left:4px solid #f43f5e;border-radius:4px;font-size:14px;color:#4a044e;font-weight:600;">
+                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">1. Dream Destination:</p>
+                <div style="padding:10px 14px;background:#f4fafd;border-left:4px solid #1a6e96;border-radius:4px;font-size:14px;color:#0b3550;font-weight:600;">
                   ${destinationDisplay}
                 </div>
               </div>
 
               <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">2. Explorer Persona / Experience Collector Traits:</p>
-                <div>${formatList(collectorTraits)}</div>
-              </div>
-
-              <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">3. Preferred Kind of Escape:</p>
-                <div>${formatList(escapeKinds)}</div>
-              </div>
-
-              <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">4. Tourist Destination Wishlist:</p>
+                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">2. Tourist Destination Wishlist:</p>
                 <div>${formatList(wishlistDestinations)}</div>
               </div>
 
               <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">5. Travel Dopamine & Interests:</p>
+                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">3. Travel Interests & Vibe:</p>
                 <div>${formatList(interests)}</div>
               </div>
 
@@ -174,15 +262,15 @@ export async function POST(req: NextRequest) {
                 notes
                   ? `
                 <div style="margin-bottom:18px;">
-                  <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#881337;">Additional Notes / Secret Dreams:</p>
-                  <div style="padding:12px;background:#fdf2f8;border:1px dashed #f472b6;border-radius:8px;font-size:14px;color:#374151;white-space:pre-wrap;">${notes}</div>
+                  <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">Additional Notes / Secret Dreams:</p>
+                  <div style="padding:12px;background:#f4fafd;border:1px dashed #5cc9d6;border-radius:8px;font-size:14px;color:#374151;white-space:pre-wrap;">${notes}</div>
                 </div>
               `
                   : ""
               }
 
               <!-- Submission Metadata -->
-              <div style="margin-top:28px;padding-top:16px;border-top:1px solid #f3e8ff;font-size:12px;color:#9ca3af;text-align:center;">
+              <div style="margin-top:28px;padding-top:16px;border-top:1px solid #e3f3fb;font-size:12px;color:#9ca3af;text-align:center;">
                 <p style="margin:0 0 4px 0;">Submitted on: <strong style="color:#6b7280;">${timestamp}</strong></p>
                 <p style="margin:0;">Dispatched automatically by ONE-X-DESTINY Web Core</p>
               </div>
@@ -193,24 +281,34 @@ export async function POST(req: NextRequest) {
       </html>
     `;
 
-    const transporter = nodemailer.createTransport(SMTP_CONFIG);
+    // 6. Optional Email Notification Dispatch via SMTP (non-blocking if SMTP network fails)
+    try {
+      const transporter = nodemailer.createTransport(SMTP_CONFIG);
+      const emailPromise = transporter.sendMail({
+        from: `"ONE-X-DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,
+        to: RECIPIENT_EMAIL,
+        replyTo: email,
+        subject: `🌟 New Explorer Profile: ${fullName} (${normalizedPhone || email})`,
+        text: `New Explorer Profile:\n\nName: ${fullName}\nEmail: ${email}\nPhone: ${normalizedPhone}\nGender: ${gender}\nDOB: ${dob}\nChapter: ${chapterDisplay}\nDestination: ${destinationDisplay}\nWishlist: ${Array.isArray(wishlistDestinations) ? wishlistDestinations.join(", ") : wishlistDestinations}\nInterests: ${Array.isArray(interests) ? interests.join(", ") : interests}\nNotes: ${notes}\nTimestamp: ${timestamp}`,
+        html: htmlContent,
+      });
 
-    const info = await transporter.sendMail({
-      from: `"ONE-X-DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,
-      to: RECIPIENT_EMAIL,
-      replyTo: email,
-      subject: `🌟 New Explorer Profile: ${fullName} (${whatsapp || email})`,
-      text: `New Explorer Profile:\n\nName: ${fullName}\nEmail: ${email}\nWhatsApp: ${whatsapp}\nGender: ${gender}\nDOB: ${dob}\nChapter: ${chapterDisplay}\nDestination: ${destinationDisplay}\nCollector Traits: ${Array.isArray(collectorTraits) ? collectorTraits.join(", ") : collectorTraits}\nKind of Escape: ${Array.isArray(escapeKinds) ? escapeKinds.join(", ") : escapeKinds}\nWishlist: ${Array.isArray(wishlistDestinations) ? wishlistDestinations.join(", ") : wishlistDestinations}\nInterests: ${Array.isArray(interests) ? interests.join(", ") : interests}\nNotes: ${notes}\nTimestamp: ${timestamp}`,
-      html: htmlContent,
-    });
-
-    console.log("Explorer profile email sent successfully:", info.messageId);
+      // Bound SMTP execution to 3.5s max so slow handshakes never stall destination reveal
+      await Promise.race([
+        emailPromise,
+        new Promise((resolve) => setTimeout(resolve, 3500)),
+      ]);
+    } catch (emailErr) {
+      console.warn("SMTP email notification warning:", emailErr);
+      // We don't fail the submission if email fails but DB succeeded
+    }
 
     return NextResponse.json(
       {
         success: true,
         message: "Explorer profile submitted successfully! Welcome aboard.",
-        messageId: info.messageId,
+        submissionId: databaseRecordId || undefined,
+        normalizedPhone,
       },
       {
         status: 200,

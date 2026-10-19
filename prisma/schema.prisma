@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// Explorer form submission record
+/// Primary storage model for Founding Explorer applications
+model ExplorerSubmission {
+  id                     String    @id @default(cuid())
+  campaignId             String    @default("founding-explorer-2026")
+  fullName               String
+  gender                 String?
+  email                  String
+  rawPhone               String
+  normalizedPhone        String    // E.164 formatted: e.g. +919876543210
+  dob                    String?
+  lifeChapter            String?
+  lifeChapterOther       String?
+  dreamDestination       String?
+  dreamDestinationCustom String?
+  wishlistDestinations   String[]  // Array of selected wishlist items
+  interests              String[]  // Array of selected interest categories
+  notes                  String?
+  revealedDestination    String?   // Name or slug of the revealed collectible destination
+  passSerial             String?   // Unique serial number for the digital pass (e.g. OXD-RJ-749182)
+  ipHash                 String?   // SHA-256 hash of client IP for spam protection
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  // Future relationship to user account
+  userId                 String?
+  user                   User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Enforce unique phone per campaign at the database level to prevent duplicate submissions
+  @@unique([normalizedPhone, campaignId], name: "unique_phone_per_campaign")
+  @@index([normalizedPhone])
+  @@index([email])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+// ── ROADMAP MODELS: EXTENSIBLE ARCHITECTURE FOR FUTURE FUNCTIONALITY ── //
+
+/// User accounts (Members, Explorers, Staff)
+model User {
+  id            String               @id @default(cuid())
+  email         String               @unique
+  phone         String?              @unique
+  name          String?
+  role          UserRole             @default(MEMBER)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  submissions   ExplorerSubmission[]
+  bookings      Booking[]
+}
+
+enum UserRole {
+  MEMBER
+  CURATOR
+  ADMIN
+}
+
+/// Trips and packages curated by ONE-X-DESTINY
+model Trip {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  type        TripType    @default(TOUR)
+  destination String
+  priceFrom   Decimal?    @db.Decimal(10, 2)
+  provisional Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  bookings    Booking[]
+}
+
+enum TripType {
+  TOUR
+  VACATION
+}
+
+/// Member bookings and reservations
+model Booking {
+  id            String        @id @default(cuid())
+  bookingNumber String        @unique
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId        String
+  trip          Trip          @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  status        BookingStatus @default(PENDING)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  payments      Payment[]
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+/// Payment records & ledger
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount        Decimal       @db.Decimal(10, 2)
+  currency      String        @default("INR")
+  status        PaymentStatus @default(INITIATED)
+  paymentMethod String?
+  transactionId String?       @unique
+  createdAt     DateTime      @default(now())
+}
+
+enum PaymentStatus {
+  INITIATED
+  SUCCESS
+  FAILED
+  REFUNDED
+}
