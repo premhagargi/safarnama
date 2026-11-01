@@ -85,7 +85,7 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
         {trip.itinerary.map((d) => (
           <li key={d.day} className="grid gap-5">
             <div className="flex items-baseline gap-4 border-b border-paper-line pb-3">
-              <span className="font-[family-name:var(--font-display)] text-[3rem] font-medium leading-none text-brass">{String(d.day).padStart(2, "0")}</span>
+              <span className="font-[family-name:var(--font-display)] text-[3rem] font-light leading-none text-brass">{String(d.day).padStart(2, "0")}</span>
               <h3 className="t-heading-m">{d.title}</h3>
             </div>
             <ol className="relative grid gap-0">
@@ -100,7 +100,7 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
                     } left-[64px] sm:left-[84px]`}
                   />
                   <span className="grid gap-1 pl-3">
-                    <span className={r.kind === "experience" ? "font-[family-name:var(--font-display)] text-[1.375rem] font-semibold leading-tight" : "font-semibold"}>
+                    <span className={r.kind === "experience" ? "font-[family-name:var(--font-display)] text-[1.375rem] font-light leading-tight" : "font-semibold"}>
                       {r.title}
                     </span>
                     {r.line ? <span className="text-[0.9375rem] text-ink-muted">{r.line}</span> : null}

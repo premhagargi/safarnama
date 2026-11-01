@@ -18,6 +18,7 @@ import { getAuthFromRequest } from "@/lib/auth";
 import { ok, err, notFound, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import crypto from "crypto";
+import { signBookingToken } from "@/lib/booking-access";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,14 @@ export async function POST(req: NextRequest) {
       });
       if (existing) {
         return ok(
-          { bookingNumber: existing.bookingNumber, status: existing.status, duplicate: true },
+          {
+            bookingNumber: existing.bookingNumber,
+            status: existing.status,
+            duplicate: true,
+            // The idempotency key is a client-generated random value, so whoever
+            // presents it is the party that created the booking.
+            accessToken: signBookingToken(existing.bookingNumber),
+          },
           200
         );
       }
@@ -147,6 +155,8 @@ export async function POST(req: NextRequest) {
         expiresAt: booking.expiresAt?.toISOString(),
         packageName: pkg.name,
         travellers,
+        // Lets a guest pay for exactly this booking — see lib/booking-access.ts
+        accessToken: signBookingToken(booking.bookingNumber),
       },
       201
     );

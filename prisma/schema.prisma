@@ -174,6 +174,57 @@ model ReferralLink {
 }
 
 // ─────────────────────────────────────────────────────────
+// INQUIRIES (every public form that is not a booking)
+// ─────────────────────────────────────────────────────────
+
+/// One inbox for every form on the site: "save your details" unlocks,
+/// first-word sign-ups, trip enquiries, partner applications and Scout
+/// applications. `payload` holds the kind-specific fields so the form set
+/// can evolve without migrations.
+model Inquiry {
+  id              String        @id @default(cuid())
+  kind            InquiryKind
+  status          InquiryStatus @default(NEW)
+
+  name            String
+  email           String?
+  phone           String?
+  normalizedPhone String?       // E.164, for matching leads across devices
+
+  /// Trip slug, destination slug or business name, depending on `kind`.
+  subject         String?
+  payload         Json?
+
+  /// Scout who owned this lead (30-day attribution, plan §5A).
+  referralCode    String?
+  ipHash          String?
+  adminNotes      String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([kind, status])
+  @@index([createdAt])
+  @@index([normalizedPhone])
+  @@index([referralCode])
+}
+
+enum InquiryKind {
+  LEAD      // saved details to unlock a trip, or "get first word"
+  TRIP      // a specific enquiry about a trip
+  PARTNER   // hotel / spa / transport / activity applying to be a partner
+  SCOUT     // college student applying to be a Scout
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  APPROVED
+  DECLINED
+  ARCHIVED
+}
+
+// ─────────────────────────────────────────────────────────
 // PACKAGES (read-only; seeded from trips data, no CRUD UI)
 // ─────────────────────────────────────────────────────────
 

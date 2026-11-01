@@ -5,7 +5,7 @@ import { Scene } from "@/components/art/Scene";
 export default function NotFound() {
   return (
     <section className="surface-night relative isolate overflow-hidden">
-      <Scene destination={{ slug: "lost", accent: "#16233F", ground: "#0E1626", motif: "route", city: "Nowhere" }} decorative className="absolute inset-0 -z-10 opacity-70" />
+      <Scene destination={{ slug: "lost", accent: "#16233F", ground: "#0E1626", city: "Nowhere" }} decorative className="absolute inset-0 -z-10 opacity-70" />
       <div className="wrap grid min-h-[70svh] content-center gap-6 py-24">
         <Meridian lead end className="max-w-sm">
           404 · 00.0000° N 00.0000° E

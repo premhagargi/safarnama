@@ -8,7 +8,7 @@ import type { Destination } from "@/data/types";
  */
 
 export interface CardData {
-  destination: Pick<Destination, "slug" | "number" | "city" | "coordinates" | "accent" | "ground" | "motif">;
+  destination: Pick<Destination, "slug" | "number" | "city" | "coordinates" | "accent" | "ground">;
   tripName: string;
   year: string;
   /** Back-of-card fields. Sample values make it obvious this is a preview. */
@@ -23,7 +23,7 @@ export function CardFront({ data, idSuffix = "card" }: { data: CardData; idSuffi
   const d = data.destination;
   return (
     <div className="frame relative h-full w-full overflow-hidden bg-night-900 text-ivory [container-type:inline-size]">
-      <Scene destination={{ ...d }} idSuffix={idSuffix} scale={0.92} decorative className="absolute inset-0" />
+      <Scene destination={{ ...d }} orientation="portrait" sizes="(min-width: 1024px) 420px, 70vw" decorative className="absolute inset-0" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_10_8/0.65)_0%,transparent_22%,transparent_52%,rgb(11_10_8/0.92)_80%)]" />
       <div className="absolute inset-x-[7cqw] top-[7cqw] z-10 flex items-start justify-between">
         <span className="font-[family-name:var(--font-mono)] text-[3.6cqw] uppercase tracking-[0.18em] text-ivory/85">ONE-X-DESTINY</span>
@@ -34,7 +34,7 @@ export function CardFront({ data, idSuffix = "card" }: { data: CardData; idSuffi
         </span>
       </div>
       <div className="absolute inset-x-[7cqw] bottom-[7cqw] z-10 grid gap-[2.4cqw]">
-        <span className="font-[family-name:var(--font-display)] text-[12.5cqw] font-semibold uppercase leading-[0.9] tracking-[0.04em]">{d.city}</span>
+        <span className="font-[family-name:var(--font-display)] text-[12.5cqw] font-extralight uppercase leading-[0.9] tracking-[0.04em]">{d.city}</span>
         <span className="font-[family-name:var(--font-display)] text-[5.6cqw] italic leading-tight text-ivory/85">{data.tripName}</span>
         <div className="mt-[1.5cqw] flex items-center gap-[2.5cqw] text-champagne">
           <span className="h-px flex-1 bg-champagne/80" />
@@ -92,7 +92,7 @@ export function CardBack({ data }: { data: CardData }) {
           <span className="font-[family-name:var(--font-mono)] text-[3.4cqw] uppercase tracking-[0.18em]">ONE-X-DESTINY · Member</span>
           <span className="font-[family-name:var(--font-mono)] text-[3.4cqw] tracking-[0.1em] text-brass">{data.destination.number}</span>
         </div>
-        <div className="mt-[7cqw] font-[family-name:var(--font-display)] text-[9cqw] font-semibold leading-none">{data.traveller ?? "Your name"}</div>
+        <div className="mt-[7cqw] font-[family-name:var(--font-display)] text-[9cqw] font-extralight leading-none">{data.traveller ?? "Your name"}</div>
         <div className="mt-[1.5cqw] font-[family-name:var(--font-mono)] text-[3.8cqw] tracking-[0.12em] text-brass">{data.member ?? "OXD-000000"}</div>
         <div className="mt-[6cqw] grid gap-[2.2cqw]">
           {row("Dates", data.dates ?? "—")}

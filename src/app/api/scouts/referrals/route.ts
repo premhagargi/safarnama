@@ -43,11 +43,26 @@ export async function GET(req: NextRequest) {
       take: 100,
     });
 
+    // Leads saved through the site's forms (unlock / first word) that this
+    // Scout owns. First name only — Scouts never see anyone's full details.
+    const inquiryLeads = await prisma.inquiry.findMany({
+      where: { referralCode: referralLink.code, kind: "LEAD" },
+      select: { id: true, name: true, createdAt: true, payload: true },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+
     return ok({
       code: referralLink.code,
       clicks: referralLink.clicks,
       conversions,
       totalConversions: conversions.length,
+      leads: inquiryLeads.map((l) => ({
+        id: l.id,
+        firstName: l.name.trim().split(/\s+/)[0],
+        createdAt: l.createdAt,
+        city: (l.payload as { city?: string } | null)?.city ?? null,
+      })),
     });
   } catch (e) {
     console.error("[scouts/referrals GET]", e);

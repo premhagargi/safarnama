@@ -1,26 +1,20 @@
 import Link from "next/link";
 
-/** Wordmark: ONEX in display serif, DESTINY in mono, joined by a Meridian tick. */
+/** Wordmark: simple text in Argent display serif. */
 export function Logo({ tone = "night", asLink = true }: { tone?: "night" | "paper"; asLink?: boolean }) {
   const mark = (
-    <span className="inline-flex items-center gap-2.5 leading-none" aria-label="ONE-X-DESTINY">
-      <span
-        aria-hidden
-        className={`font-[family-name:var(--font-display)] text-[1.55rem] font-semibold tracking-[0.06em] ${
-          tone === "night" ? "text-ivory" : "text-ink"
-        }`}
-      >
-        ONE-X
-      </span>
-      <span aria-hidden className={`h-px w-5 ${tone === "night" ? "bg-champagne" : "bg-brass"}`} />
-      <span aria-hidden className={`t-meta !text-[0.625rem] !tracking-[0.28em] ${tone === "night" ? "text-ivory-muted" : "text-ink-muted"}`}>
-        DESTINY
-      </span>
+    <span
+      className={`font-[family-name:var(--font-display)] text-[1.35rem] sm:text-[1.55rem] font-extralight tracking-[0.05em] leading-none uppercase ${
+        tone === "night" ? "text-ivory" : "text-ink"
+      }`}
+      aria-label="ONEX DESTINY"
+    >
+      ONEX DESTINY
     </span>
   );
   if (!asLink) return mark;
   return (
-    <Link href="/" className="inline-flex min-h-11 items-center" aria-label="ONE-X-DESTINY — home">
+    <Link href="/" className="inline-flex min-h-11 items-center" aria-label="ONEX DESTINY — home">
       {mark}
     </Link>
   );

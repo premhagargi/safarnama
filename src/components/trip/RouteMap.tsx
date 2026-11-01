@@ -8,11 +8,11 @@ import { originName } from "@/data/origins";
  * with stops is built (plan §3, section 7).
  */
 const CITY_LL: Record<OriginCity, [number, number]> = {
+  delhi: [28.6139, 77.209],
+  mumbai: [19.076, 72.8777],
   bengaluru: [12.9716, 77.5946],
-  mysuru: [12.2958, 76.6394],
-  hubballi: [15.3647, 75.124],
-  belagavi: [15.8497, 74.4977],
-  mangaluru: [12.9141, 74.856],
+  hyderabad: [17.385, 78.4867],
+  kolkata: [22.5726, 88.3639],
 };
 
 function parseCoords(s: string): [number, number] {
@@ -25,7 +25,7 @@ export function RouteMap({ destination, origins, ownWay }: { destination: Destin
   const pts = [...origins.map((o) => CITY_LL[o]), dest];
   const lats = pts.map((p) => p[0]);
   const lons = pts.map((p) => p[1]);
-  const pad = 0.9;
+  const pad = 2.2;
   const minLat = Math.min(...lats) - pad;
   const maxLat = Math.max(...lats) + pad;
   const minLon = Math.min(...lons) - pad * 1.4;
@@ -65,7 +65,7 @@ export function RouteMap({ destination, origins, ownWay }: { destination: Destin
           : null}
         <circle cx={dx} cy={dy} r="16" fill="none" stroke="#C7A86B" strokeWidth=".8" opacity=".5" />
         <circle cx={dx} cy={dy} r="6" fill="#C7A86B" />
-        <text x={dx + 22} y={dy + 4} fill="#E8E0D2" fontSize="14" fontFamily="var(--font-display)" fontWeight="600">
+        <text x={dx + 22} y={dy + 4} fill="#E8E0D2" fontSize="14" fontFamily="var(--font-display)" fontWeight="200">
           {destination.city}
         </text>
       </svg>

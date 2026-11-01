@@ -1,0 +1,79 @@
+{
+  "/media/jaisalmer/hero-portrait.jpg": [
+    640,
+    1280
+  ],
+  "/media/jaisalmer/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/kutch/gallery-1.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/kutch/gallery-2.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/kutch/hero-portrait.jpg": [
+    640,
+    1280
+  ],
+  "/media/kutch/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/meghalaya/hero-portrait.jpg": [
+    640,
+    1280
+  ],
+  "/media/meghalaya/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/spiti/hero-portrait.jpg": [
+    640,
+    1280
+  ],
+  "/media/spiti/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/udaipur/gallery-1.jpg": [
+    640,
+    1280
+  ],
+  "/media/udaipur/gallery-2.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/udaipur/hero-portrait.jpg": [
+    640,
+    1280
+  ],
+  "/media/udaipur/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/varanasi/hero.jpg": [
+    640,
+    1280,
+    2000
+  ],
+  "/media/varanasi/portrait-1.jpg": [
+    640,
+    1280
+  ],
+  "/media/varanasi/portrait-2.jpg": [
+    640,
+    1280
+  ]
+}

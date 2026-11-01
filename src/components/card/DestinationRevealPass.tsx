@@ -137,7 +137,7 @@ export default function DestinationRevealPass({
         .reveal-title {
           font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
           font-size: clamp(28px, 5.5vw, 42px);
-          font-weight: 500;
+          font-weight: 200;
           color: #062238;
           letter-spacing: -0.02em;
           line-height: 1.15;
@@ -348,7 +348,7 @@ export default function DestinationRevealPass({
         .reveal-dest-name {
           font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
           font-size: clamp(34px, 8.5vw, 46px);
-          font-weight: 600;
+          font-weight: 200;
           color: #FFFFFF;
           line-height: 0.95;
           letter-spacing: -0.01em;

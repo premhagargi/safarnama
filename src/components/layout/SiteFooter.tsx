@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Meridian } from "@/components/ui/primitives";
+import { VelocityMarquee } from "@/components/scroll/primitives";
+import { DESTINATIONS } from "@/data/destinations";
 import { LEGAL_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
-import { ORIGINS } from "@/data/origins";
 import { SITE } from "@/lib/site";
 
 export function SiteFooter() {
@@ -10,32 +11,44 @@ export function SiteFooter() {
   const head = "t-meta mb-3 text-champagne";
   const link = "inline-flex min-h-10 items-center text-[0.9375rem] text-ivory-muted transition-colors hover:text-ivory";
   return (
-    <footer className="surface-night border-t border-night-line">
+    <footer className="surface-night overflow-hidden border-t border-night-line">
+      {/* The scroll made visible: this line runs at the speed you scroll, and reverses when you do. */}
+      <div className="border-b border-night-line py-6 lg:py-10">
+        <VelocityMarquee text="Spiti · Jaisalmer · Udaipur · Varanasi · Kutch · Meghalaya ·" />
+      </div>
+
       <div className="wrap pb-10 pt-16 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div className="grid content-start gap-6">
             <Logo />
-            <p className="font-[family-name:var(--font-display)] text-[2rem] leading-tight text-ivory">
-              {SITE.tagline}
-            </p>
+            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ivory">{SITE.tagline}</p>
             <p className="measure text-[0.9375rem] text-ivory-muted">
-              Tours and Vacations from Karnataka, on fixed dates, with a Host on the ground. Every trip ends with a numbered card.
+              Curated journeys across India, on fixed dates, in small groups, with a Host on the ground. Every trip ends with a numbered card.
             </p>
+            <Link href="/enquire/" className="btn btn-ghost-night justify-self-start">
+              Plan a trip with us
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
             <nav aria-label="Travel" className={col}>
               <h2 className={head}>Travel</h2>
-              {PRIMARY_NAV.slice(0, 3).map((i) => (
+              {PRIMARY_NAV.slice(1, 3).map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>
               ))}
+              <Link href="/destinations/" className={link}>
+                Destinations
+              </Link>
+              <Link href="/enquire/" className={link}>
+                Enquire
+              </Link>
             </nav>
-            <nav aria-label="Trips from your city" className={col}>
-              <h2 className={head}>Leaving from</h2>
-              {ORIGINS.map((o) => (
-                <Link key={o.slug} href={`/from/${o.slug}/`} className={link}>
-                  {o.name}
+            <nav aria-label="Destinations" className={col}>
+              <h2 className={head}>Where</h2>
+              {DESTINATIONS.map((d) => (
+                <Link key={d.slug} href={`/destinations/${d.slug}/`} className={link}>
+                  {d.city}
                 </Link>
               ))}
             </nav>
@@ -58,11 +71,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <Meridian className="mt-16">BENGALURU · {SITE.homeCoordinates}</Meridian>
+        <Meridian className="mt-16">
+          {SITE.base.toUpperCase()} · {SITE.homeCoordinates}
+        </Meridian>
 
         <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ivory-muted md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} ONE-X-DESTINY. All rights reserved.</p>
-          <p className="t-meta">Bengaluru · Karnataka · India</p>
+          <p className="t-meta">Photography via Unsplash contributors</p>
         </div>
       </div>
     </footer>

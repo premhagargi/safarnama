@@ -1,5 +1,5 @@
 import { PageHero } from "@/components/layout/PageHero";
-import { PlaceholderForm } from "@/components/forms/PlaceholderForm";
+import { PartnerApply } from "@/components/forms/PartnerApply";
 import { SectionHead, Meridian } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { ORIGINS } from "@/data/origins";
@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Partner with ONEX — stays, food and experiences",
   description:
-    "Run a hotel, homestay, spa, restaurant, transport service or activity in Karnataka or nearby? Tell us about it. Approved partners appear in ONEX itineraries.",
+    "Run a hotel, homestay, spa, restaurant, transport service or activity in or near Spiti, Rajasthan, Varanasi, Kutch or Meghalaya? Tell us about it. Approved partners appear in ONEX itineraries.",
   path: "/partners/",
 });
 
@@ -91,25 +91,9 @@ export default function PartnersPage() {
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <SectionHead label="Partner sign-up" title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
           <div className="border border-paper-line bg-paper-0 p-6 sm:p-10">
-            <PlaceholderForm
-              id="partner-apply"
-              submitLabel="Send for review"
-              note="Our team reviews every partner application and will be in touch with verified operators."
-              fields={[
-                { kind: "text", name: "business", label: "Business name", half: true },
-                { kind: "select", name: "category", label: "Category", options: CATEGORIES.map(([k]) => k), half: true },
-                {
-                  kind: "select",
-                  name: "city",
-                  label: "City or area",
-                  options: [...new Set([...ORIGINS.map((o) => o.name), ...DESTINATIONS.map((d) => d.city)])].concat("Other"),
-                },
-                { kind: "text", name: "contact", label: "Contact name", autoComplete: "name", half: true },
-                { kind: "tel", name: "phone", label: "Phone", autoComplete: "tel", half: true },
-                { kind: "email", name: "email", label: "Email", autoComplete: "email", half: true },
-                { kind: "url", name: "link", label: "Website or Instagram (optional)", half: true },
-                { kind: "textarea", name: "about", label: "In one or two lines, what makes your place good?" },
-              ]}
+            <PartnerApply
+              categories={CATEGORIES.map(([k]) => k)}
+              places={[...new Set([...ORIGINS.map((o) => o.name), ...DESTINATIONS.map((d) => d.city)])]}
             />
           </div>
         </div>

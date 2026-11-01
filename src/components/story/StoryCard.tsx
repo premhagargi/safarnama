@@ -6,11 +6,10 @@ import type { Story } from "@/data/types";
 export function StoryCard({ story, lead = false }: { story: Story; lead?: boolean }) {
   const dest = getDestination(story.destination);
   return (
-    <article className={`zoom-on-hover group relative grid gap-5 ${lead ? "md:col-span-2 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10" : ""}`}>
+    <article className={`photo-zoom group relative grid gap-5 ${lead ? "md:col-span-2 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10" : ""}`}>
       <Scene
         destination={dest}
-        idSuffix={`story-${story.slug}`}
-        scale={lead ? 1 : 1.15}
+        sizes="(min-width:768px) 33vw, 100vw"
         decorative
         className={`frame w-full ${lead ? "aspect-[4/3]" : "aspect-[3/2]"}`}
       />

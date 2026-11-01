@@ -10,6 +10,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getAuthFromRequest } from "@/lib/auth";
 import { ok, notFound, unauthorized, serverError } from "@/lib/api";
 
+import { hasBookingAccess } from "@/lib/booking-access";
 export const dynamic = "force-dynamic";
 
 export async function GET(
@@ -18,9 +19,6 @@ export async function GET(
 ) {
   try {
     const { bookingNumber } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
@@ -47,10 +45,7 @@ export async function GET(
 
     if (!booking) return notFound("Booking not found");
 
-    const isAdmin = auth.role === "ADMIN" || auth.role === "SUPER_ADMIN";
-    if (!isAdmin && auth.sub !== booking.userId) {
-      return unauthorized();
-    }
+    if (!hasBookingAccess(req, { bookingNumber, userId: booking.userId })) return unauthorized();
 
     const latestPayment = booking.payments[0] ?? null;
 

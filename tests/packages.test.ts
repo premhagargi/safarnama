@@ -27,16 +27,16 @@ describe("Packages & Seat Availability Engine", () => {
   });
 
   it("fetches single package detail by slug", async () => {
-    const req = createMockRequest("/api/packages/hyderabad-old-city");
+    const req = createMockRequest("/api/packages/spiti-high-desert-circuit--spi-2027-06-12--delhi");
     const res = await getPackageSlugRoute(req, {
-      params: Promise.resolve({ slug: "hyderabad-old-city" }),
+      params: Promise.resolve({ slug: "spiti-high-desert-circuit--spi-2027-06-12--delhi" }),
     });
     const json = await res.json();
 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
-    expect(json.data.slug).toBe("hyderabad-old-city");
-    expect(json.data.name).toBe("Hyderabad: The Old City");
+    expect(json.data.slug).toBe("spiti-high-desert-circuit--spi-2027-06-12--delhi");
+    expect(json.data.name).toContain("Spiti: The High Desert");
     expect(json.data.seatsLeft).toBe(json.data.seatsAvailable);
   });
 

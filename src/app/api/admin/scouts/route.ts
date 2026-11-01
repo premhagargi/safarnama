@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
           referralLink: { select: { code: true, clicks: true } },
           onboarding: { select: { submittedAt: true } },
           rewards: {
-            select: { status: true, data: true },
+            select: { id: true, status: true, data: true },
             orderBy: { createdAt: "desc" as const },
             take: 3,
           },

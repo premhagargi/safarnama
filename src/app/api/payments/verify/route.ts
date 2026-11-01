@@ -16,6 +16,7 @@ import { verifyPaymentSignature } from "@/lib/razorpay";
 import { getAuthFromRequest } from "@/lib/auth";
 import { ok, err, notFound, unauthorized, serverError } from "@/lib/api";
 
+import { hasBookingAccess } from "@/lib/booking-access";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
@@ -36,19 +37,15 @@ export async function POST(req: NextRequest) {
     if (!prisma) return serverError("Database not configured");
 
     // ── Auth ───────────────────────────────────────────────
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-
     // ── Booking lookup ─────────────────────────────────────
     const booking = await prisma.booking.findUnique({
       where: { bookingNumber },
     });
     if (!booking) return notFound("Booking not found");
 
-    // Verify ownership
-    const isAdmin = auth.role === "ADMIN" || auth.role === "SUPER_ADMIN";
-    if (!isAdmin && auth.sub !== booking.userId) {
-      return err("Forbidden", 403, "FORBIDDEN");
+    // Verify access: owner, admin, or the holder of this booking's own token
+    if (!hasBookingAccess(req, booking)) {
+      return getAuthFromRequest(req) ? err("Forbidden", 403, "FORBIDDEN") : unauthorized();
     }
 
     // ── Idempotency: already confirmed ────────────────────

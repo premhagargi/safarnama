@@ -3,7 +3,7 @@
  *
  * Rules (plan §11):
  *  - Search language lives in <title> and meta description ("Hyderabad
- *    weekend trip from Bengaluru"); page copy keeps the brand voice.
+ *    Spiti tour from Delhi"); page copy keeps the brand voice.
  *  - Structured data describes only what the public half of a page shows.
  *    Unlocked details (hotel names, every date) never go in JSON-LD.
  *  - Offers (price) are emitted only for non-provisional trips, so
@@ -70,7 +70,7 @@ export function organizationLd() {
     logo: `${SITE.url}/icon-512.png`,
     slogan: SITE.tagline,
     description: SITE.description,
-    areaServed: { "@type": "State", name: "Karnataka" },
+    areaServed: { "@type": "Country", name: "India" },
     address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
     ...(SITE.social.instagram ? { sameAs: [SITE.social.instagram] } : {}),
   };

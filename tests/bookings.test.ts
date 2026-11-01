@@ -9,7 +9,7 @@ describe("Bookings & Seat Allocation Engine", () => {
   it("rejects booking requests with missing required fields", async () => {
     const req = createMockRequest("/api/bookings", {
       method: "POST",
-      body: { packageSlug: "hyderabad-old-city" }, // missing lead name, email, phone
+      body: { packageSlug: "spiti-high-desert-circuit--spi-2027-06-12--delhi" }, // missing lead name, email, phone
     });
     const res = await createBookingRoute(req);
     const json = await res.json();
@@ -22,7 +22,7 @@ describe("Bookings & Seat Allocation Engine", () => {
     const req = createMockRequest("/api/bookings", {
       method: "POST",
       body: {
-        packageSlug: "hyderabad-old-city",
+        packageSlug: "spiti-high-desert-circuit--spi-2027-06-12--delhi",
         travellers: 9999, // impossible count
         leadName: "Overbook Tester",
         leadEmail: "overbook@test.com",
@@ -37,7 +37,7 @@ describe("Bookings & Seat Allocation Engine", () => {
   });
 
   it("atomically decrements seats on booking creation and restores on cancellation", async () => {
-    const slug = "gokarna-coast-and-karst";
+    const slug = "jaisalmer-desert-nights--jsm-2027-01-15--delhi";
 
     // 1. Check current seats
     const pkgReq = createMockRequest(`/api/packages/${slug}`);
@@ -99,7 +99,7 @@ describe("Bookings & Seat Allocation Engine", () => {
   });
 
   it("handles idempotency keys to prevent duplicate booking charges", async () => {
-    const slug = "pondicherry-french-quarter";
+    const slug = "varanasi-river-and-ritual--vns-2026-12-18--delhi";
     const iKey = `idempotency_test_${Date.now()}`;
 
     const body = {

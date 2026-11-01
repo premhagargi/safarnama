@@ -2,10 +2,10 @@
 export type NavItem = { label: string; href: string; note?: string };
 
 export const PRIMARY_NAV: NavItem[] = [
-  { label: "Tours", href: "/tours/", note: "Guided group trips" },
-  { label: "Vacations", href: "/vacations/", note: "Longer, stay-led holidays" },
-  { label: "Destinations", href: "/destinations/", note: "Where we go" },
-  { label: "Stories", href: "/stories/", note: "Reported, not sponsored" },
+  { label: "Destinations", href: "/destinations/", note: "Six places, numbered" },
+  { label: "Tours", href: "/tours/", note: "Guided group journeys" },
+  { label: "Vacations", href: "/vacations/", note: "Stay-led, at your pace" },
+  { label: "Stories", href: "/stories/", note: "Read before you go" },
   { label: "About", href: "/about/", note: "How ONEX works" },
 ];
 

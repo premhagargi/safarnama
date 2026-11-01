@@ -1,0 +1,156 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ApiError, api } from "@/lib/client-api";
+import { rupees } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
+
+interface Booking {
+  bookingNumber: string;
+  status: string;
+  travellers: number;
+  leadName: string;
+  leadEmail: string;
+  totalAmount: number;
+  expiresAt: string | null;
+  confirmedAt: string | null;
+  package: { slug: string; name: string; type: string; durationDays: number; durationNights: number };
+}
+
+const POLL_MS = 3000;
+const POLL_FOR = 60_000; // the webhook can lag the client by a few seconds
+
+/**
+ * Where you land after paying. It asks the server what actually happened
+ * (never the browser), and keeps asking for up to a minute while the payment
+ * gateway's own confirmation catches up — so a slow webhook shows "confirming",
+ * not a false failure.
+ */
+export function BookingStatus() {
+  const n = useSearchParams().get("n") ?? "";
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [err, setErr] = useState<ApiError | null>(null);
+  const [waited, setWaited] = useState(0);
+
+  useEffect(() => {
+    if (!n) return;
+    let token: string | null = null;
+    try {
+      token = sessionStorage.getItem(`onex.bk.${n}`);
+    } catch {
+      /* ignore */
+    }
+    const headers = token ? { "x-booking-token": token } : undefined;
+    let stop = false;
+    const started = Date.now();
+
+    async function load() {
+      try {
+        const b = await api<Booking>(`/api/bookings/${encodeURIComponent(n)}`, { headers });
+        if (stop) return;
+        setBooking(b);
+        setErr(null);
+        const settled = ["CONFIRMED", "CANCELLED", "EXPIRED", "REFUNDED", "COMPLETED"].includes(b.status);
+        const elapsed = Date.now() - started;
+        setWaited(elapsed);
+        if (!settled && elapsed < POLL_FOR) setTimeout(load, POLL_MS);
+      } catch (e) {
+        if (!stop) setErr(e instanceof ApiError ? e : new ApiError("Something went wrong.", 0));
+      }
+    }
+    load();
+    return () => {
+      stop = true;
+    };
+  }, [n]);
+
+  if (!n) {
+    return <Notice title="No booking selected" body="Open this page from your confirmation, or contact us with your booking number." />;
+  }
+  if (err && !booking) {
+    return err.status === 401 || err.status === 403 ? (
+      <Notice
+        title="We can only show this on the device you booked from"
+        body={`Booking ${n} is safe. For privacy, its details open on the device and browser you reserved it from. If you need anything, send us the booking number.`}
+        action={{ href: "/enquire/", label: "Contact us" }}
+      />
+    ) : (
+      <Notice title="We couldn't load this booking" body={err.message} />
+    );
+  }
+  if (!booking) return <p className="text-ink-muted" role="status">Checking your booking…</p>;
+
+  const confirmed = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
+  const pending = ["PENDING", "PAYMENT_INITIATED"].includes(booking.status);
+  const stillWaiting = pending && waited < POLL_FOR;
+
+  return (
+    <div className="grid gap-10">
+      <div className="grid gap-5">
+        {confirmed ? (
+          <>
+            <Icon name="check" size={28} className="text-ok-paper" />
+            <h1 className="t-display-m">You&rsquo;re <em className="font-normal italic">booked.</em></h1>
+            <p className="measure text-[1.0625rem] text-ink-muted">
+              Payment verified. A confirmation will follow on the email and phone you gave us, with pickup details closer to the date.
+            </p>
+          </>
+        ) : stillWaiting ? (
+          <>
+            <h1 className="t-display-m">Confirming <em className="font-normal italic">your payment…</em></h1>
+            <p className="measure text-ink-muted" role="status">This usually takes a few seconds. Please don&rsquo;t close this page.</p>
+          </>
+        ) : pending ? (
+          <>
+            <h1 className="t-display-m">Payment <em className="font-normal italic">not completed.</em></h1>
+            <p className="measure text-ink-muted">
+              If money left your account, it will be matched to this booking automatically and this page will update. Otherwise your seats stay held until the timer runs out;
+              you can go back and pay again.
+            </p>
+            <Link href={`/book/${booking.package.slug.split("--")[0]}/`} className="btn btn-primary-paper justify-self-start">Try payment again</Link>
+          </>
+        ) : (
+          <>
+            <h1 className="t-display-m">This booking is <em className="font-normal italic">{booking.status.toLowerCase().replace("_", " ")}.</em></h1>
+            <p className="measure text-ink-muted">If that surprises you, contact us with the booking number below.</p>
+          </>
+        )}
+      </div>
+
+      <dl className="grid gap-4 border border-paper-line bg-paper-0 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
+        <Row k="Booking number" v={<span className="tnum font-[family-name:var(--font-mono)] font-semibold">{booking.bookingNumber}</span>} />
+        <Row k="Trip" v={booking.package.name} />
+        <Row k="Lead traveller" v={booking.leadName} />
+        <Row k="Travellers" v={String(booking.travellers)} />
+        <Row k="Total" v={<span className="tnum font-semibold">{rupees(booking.totalAmount)}</span>} />
+        <Row k="Status" v={booking.status.replace("_", " ")} />
+      </dl>
+
+      <div className="flex flex-wrap gap-4">
+        <Link href="/destinations/" className="btn btn-ghost-paper">Keep exploring</Link>
+        <Link href="/enquire/" className="btn btn-ghost-paper">Ask a question</Link>
+      </div>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: React.ReactNode }) {
+  return (
+    <div className="grid gap-1">
+      <dt className="t-meta text-ink-muted">{k}</dt>
+      <dd>{v}</dd>
+    </div>
+  );
+}
+
+function Notice({ title, body, action }: { title: string; body: string; action?: { href: string; label: string } }) {
+  return (
+    <div className="grid max-w-2xl gap-5">
+      <h1 className="t-display-m">{title}</h1>
+      <p className="text-ink-muted">{body}</p>
+      {action ? <Link href={action.href} className="btn btn-primary-paper justify-self-start">{action.label}</Link> : null}
+    </div>
+  );
+}

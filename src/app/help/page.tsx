@@ -53,7 +53,7 @@ export default function HelpPage() {
                   ? "Message us and a person will reply."
                   : "Reach out via Get first word or message us, and our team will reply promptly."}
               </p>
-              <Link href="/#first-word" className="btn btn-primary-paper justify-self-start">
+              <Link href="/enquire/" className="btn btn-primary-paper justify-self-start">
                 Get first word
               </Link>
             </section>

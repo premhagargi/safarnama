@@ -67,7 +67,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
 
         {/* Title & Scan Instruction */}
         <div className="relative z-10 mb-4 text-center">
-          <h3 className="font-[family-name:var(--font-display)] text-[1.45rem] font-semibold tracking-wide text-ivory">
+          <h3 className="font-[family-name:var(--font-display)] text-[1.45rem] font-light tracking-wide text-ivory">
             SCAN TO JOIN
           </h3>
           <p className="t-meta mt-1 !text-[0.7rem] !tracking-[0.14em] text-champagne">

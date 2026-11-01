@@ -1,26 +1,45 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ORIGINS } from "@/data/origins";
+import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 
 /**
- * The details unlock (plan §4, "Saving details before the full page").
+ * The details unlock ("save your details before the full page").
  *
- * Production behaviour: the form creates a Lead, sets a signed cookie and
- * the server renders the unlocked half. That needs the backend, so in this
- * static build:
- *   - the form is shown exactly as designed, but its submit is disabled;
- *   - a separate, clearly-labelled "Preview the unlocked page" control lets
- *     reviewers see the unlocked layout. It collects nothing.
- * The server-rendered HTML contains only the public half — the same thing
- * Google and a first-time visitor will see in production.
+ * Submitting the form creates a LEAD in the inquiry inbox (credited to the
+ * Scout whose link brought the visitor, if any) and unlocks the full plan.
+ * It is remembered on this device, so a visitor is asked once, not on every
+ * trip. The server-rendered HTML still carries only the public half — the
+ * same thing a first-time visitor and a search engine see.
  */
+const KEY = "onex.unlocked";
+
 type Ctx = { unlocked: boolean; setUnlocked: (v: boolean) => void };
 const UnlockCtx = createContext<Ctx>({ unlocked: false, setUnlocked: () => {} });
 
 export function UnlockProvider({ children }: { children: ReactNode }) {
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlocked, setU] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(KEY) === "1") setU(true);
+    } catch {
+      /* storage unavailable: stay locked until they submit */
+    }
+  }, []);
+
+  const setUnlocked = (v: boolean) => {
+    setU(v);
+    try {
+      if (v) window.localStorage.setItem(KEY, "1");
+      else window.localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+  };
+
   return <UnlockCtx.Provider value={{ unlocked, setUnlocked }}>{children}</UnlockCtx.Provider>;
 }
 
@@ -43,8 +62,10 @@ export function LockedHint({ text }: { text: string }) {
   );
 }
 
-export function UnlockPanel({ tripName }: { tripName: string }) {
+export function UnlockPanel({ tripName, tripSlug }: { tripName: string; tripSlug?: string }) {
   const { unlocked, setUnlocked } = useUnlock();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (unlocked) {
     return (
@@ -52,7 +73,7 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
         <p className="flex items-center gap-3 text-[0.9375rem]">
           <Icon name="unlock" size={18} className="text-ok-paper" />
           <span>
-            <strong className="font-semibold">Full plan unlocked.</strong> Day-by-day timings, boutique stays, and departure pricing are visible below.
+            <strong className="font-semibold">Full plan unlocked.</strong> Day-by-day timings, stays, and every date and price are visible below.
           </span>
         </p>
         <button type="button" className="btn btn-ghost-paper" onClick={() => setUnlocked(false)}>
@@ -60,6 +81,35 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
         </button>
       </div>
     );
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    setBusy(true);
+    try {
+      await submitInquiry({
+        kind: "LEAD",
+        name: get("name"),
+        phone: get("phone"),
+        subject: tripSlug,
+        referralCode: getReferral() ?? undefined,
+        company_website: get("company_website"),
+        payload: {
+          city: get("city") || undefined,
+          tripSlug,
+          whatsapp: f.get("whatsapp") === "on",
+          source: "unlock",
+        },
+      });
+      setUnlocked(true);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -73,35 +123,30 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
           <h2 id="unlock-title" className="t-heading-l">
             See the full plan
           </h2>
-          <p className="text-ink-muted">Day-by-day timings, hotels, every date and exact prices for {tripName}.</p>
+          <p className="text-ink-muted">Day-by-day timings, stays, every date and exact prices for {tripName}.</p>
           <p className="text-[0.875rem] text-ink-muted">
-            We ask so we can send you the plan and answer questions about this trip. You’re asked once per device, never again once you’ve booked.
+            We ask so we can send you the plan and answer questions about this trip. You&rsquo;re asked once on this device, not on every trip.
           </p>
         </div>
         <div className="grid gap-5">
-          <form
-            className="grid gap-5"
-            aria-describedby="unlock-note"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setUnlocked(true);
-            }}
-          >
+          <form className="grid gap-5" aria-describedby="unlock-note" onSubmit={onSubmit}>
+            <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="u-hp">Company website</label>
+              <input id="u-hp" name="company_website" tabIndex={-1} autoComplete="off" />
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="field">
                 <label htmlFor="u-name">Your name</label>
-                <input id="u-name" name="name" autoComplete="name" />
+                <input id="u-name" name="name" autoComplete="name" required minLength={2} />
               </div>
               <div className="field">
-                <label htmlFor="u-phone">Phone number</label>
-                <input id="u-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" />
+                <label htmlFor="u-phone">Phone (with country code)</label>
+                <input id="u-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" required />
               </div>
               <div className="field sm:col-span-2">
                 <label htmlFor="u-city">Your city</label>
                 <select id="u-city" name="city" defaultValue="">
-                  <option value="" disabled>
-                    Choose
-                  </option>
+                  <option value="">Choose</option>
                   {ORIGINS.map((o) => (
                     <option key={o.slug}>{o.name}</option>
                   ))}
@@ -109,23 +154,24 @@ export function UnlockPanel({ tripName }: { tripName: string }) {
                 </select>
               </div>
             </div>
-            <label className="check" htmlFor="u-consent">
-              <input id="u-consent" type="checkbox" name="consent" defaultChecked />
-              <span>ONEX may contact me about this trip.</span>
-            </label>
             <label className="check" htmlFor="u-wa">
               <input id="u-wa" type="checkbox" name="whatsapp" />
               <span>
-                Send me trip updates on WhatsApp. <span className="text-ink-muted">(optional — not needed to unlock)</span>
+                Send me trip updates on WhatsApp. <span className="text-ink-muted">(optional, not needed to unlock)</span>
               </span>
             </label>
-            <button type="submit" className="btn btn-primary-paper justify-self-start">
-              Show the full plan
+            {error ? (
+              <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">
+                {error}
+              </p>
+            ) : null}
+            <button type="submit" disabled={busy} className="btn btn-primary-paper justify-self-start">
+              {busy ? "One moment…" : "Show the full plan"}
             </button>
           </form>
           <div id="unlock-note" className="flex items-center gap-2 border-t border-dashed border-paper-line pt-4 text-[0.8125rem] text-ink-muted">
             <Icon name="check" size={14} className="text-brass" />
-            <span>Instant access · We respect your privacy and never spam</span>
+            <span>Instant access · We use your details to follow up on this trip, and nothing else</span>
           </div>
         </div>
       </div>

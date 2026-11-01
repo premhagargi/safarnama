@@ -18,6 +18,7 @@ import { getAuthFromRequest } from "@/lib/auth";
 import { ok, err, notFound, unauthorized, serverError } from "@/lib/api";
 import crypto from "crypto";
 
+import { hasBookingAccess } from "@/lib/booking-access";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
@@ -41,13 +42,11 @@ export async function POST(req: NextRequest) {
 
     if (!booking) return notFound("Booking not found");
 
-    // Access: owner or admin
-    const auth = getAuthFromRequest(req);
-    const isAdmin = auth?.role === "ADMIN" || auth?.role === "SUPER_ADMIN";
-    const isOwner = auth?.sub === booking.userId;
-    if (!auth) return unauthorized();
-    if (!isAdmin && !isOwner) {
-      return err("You do not own this booking", 403, "FORBIDDEN");
+    // Access: owner, admin, or the holder of this booking's own token
+    if (!hasBookingAccess(req, booking)) {
+      return getAuthFromRequest(req)
+        ? err("You do not own this booking", 403, "FORBIDDEN")
+        : unauthorized();
     }
 
     // ── Guard: only PENDING bookings can initiate payment ──

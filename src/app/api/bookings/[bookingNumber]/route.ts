@@ -9,6 +9,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getAuthFromRequest } from "@/lib/auth";
 import { ok, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
 
+import { hasBookingAccess } from "@/lib/booking-access";
 export const dynamic = "force-dynamic";
 
 export async function GET(
@@ -52,13 +53,10 @@ export async function GET(
 
     if (!booking) return notFound("Booking not found");
 
-    // Access control: owner or admin
-    const auth = getAuthFromRequest(req);
-    const isAdmin = auth?.role === "ADMIN" || auth?.role === "SUPER_ADMIN";
-    const isOwner = auth?.sub === booking.userId;
-
-    if (!auth) return unauthorized();
-    if (!isAdmin && !isOwner) return forbidden();
+    // Access control: owner, admin, or the holder of this booking's own token
+    if (!hasBookingAccess(req, booking)) {
+      return getAuthFromRequest(req) ? forbidden() : unauthorized();
+    }
 
     return ok({
       bookingNumber: booking.bookingNumber,

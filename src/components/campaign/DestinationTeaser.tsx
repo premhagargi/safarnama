@@ -40,7 +40,7 @@ export function DestinationTeaser() {
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-night-900">
                 <Scene
                   destination={dest}
-                  scale={0.92}
+                 
                   decorative
                   className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
                 />
@@ -55,7 +55,7 @@ export function DestinationTeaser() {
               {/* Text Meta */}
               <div className="p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold tracking-wide text-ivory">
+                  <h3 className="font-[family-name:var(--font-display)] text-[1.4rem] font-light tracking-wide text-ivory">
                     {dest.city}
                   </h3>
                   <span className="t-meta !text-[0.625rem] text-ivory-muted/70">
@@ -83,7 +83,7 @@ export function DestinationTeaser() {
               <span className="t-meta !text-[0.6875rem] !tracking-[0.2em] text-champagne">
                 PRIVATE ACCESS
               </span>
-              <h3 className="font-[family-name:var(--font-display)] text-[1.35rem] font-medium text-ivory">
+              <h3 className="font-[family-name:var(--font-display)] text-[1.35rem] font-light text-ivory">
                 Be Among the First
               </h3>
               <p className="text-[0.8125rem] leading-relaxed text-ivory-muted">

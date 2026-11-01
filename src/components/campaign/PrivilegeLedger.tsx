@@ -79,7 +79,7 @@ export function PrivilegeLedger() {
                     {p.num}
                   </span>
                   <div>
-                    <h3 className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold tracking-wide text-ivory group-hover:text-champagne transition-colors">
+                    <h3 className="font-[family-name:var(--font-display)] text-[1.4rem] font-light tracking-wide text-ivory group-hover:text-champagne transition-colors">
                       {p.title}
                     </h3>
                     <p className="mt-2 text-[0.9375rem] leading-relaxed text-ivory-muted">

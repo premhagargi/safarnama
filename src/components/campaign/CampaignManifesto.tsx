@@ -23,14 +23,14 @@ export function CampaignManifesto() {
           </div>
 
           {/* Large Editorial Lead */}
-          <blockquote className="mt-10 font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.75rem)] font-normal leading-[1.2] text-ivory">
+          <blockquote className="mt-10 font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.75rem)] font-light leading-[1.2] text-ivory">
             “We believe travel is degraded when it is hurried, mass-produced, or reduced to a checklist of thirty crowded monuments. <em className="italic text-champagne">Places are worth keeping.</em>”
           </blockquote>
 
           {/* Two-Column Philosophy Columns */}
           <div className="mt-12 grid gap-10 sm:grid-cols-2 sm:gap-14 text-ivory-muted">
             <div className="space-y-4 text-[0.9375rem] leading-relaxed">
-              <h3 className="font-[family-name:var(--font-display)] text-[1.3rem] font-semibold text-ivory">
+              <h3 className="font-[family-name:var(--font-display)] text-[1.3rem] font-light text-ivory">
                 The Cohort Principle
               </h3>
               <p>
@@ -40,7 +40,7 @@ export function CampaignManifesto() {
             </div>
 
             <div className="space-y-4 text-[0.9375rem] leading-relaxed">
-              <h3 className="font-[family-name:var(--font-display)] text-[1.3rem] font-semibold text-ivory">
+              <h3 className="font-[family-name:var(--font-display)] text-[1.3rem] font-light text-ivory">
                 The Collectible Record
               </h3>
               <p>

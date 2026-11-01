@@ -6,9 +6,9 @@ import { tripPath, tripsByType } from "@/data/queries";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Vacations from Bengaluru — Coorg, Kabini, Kerala",
+  title: "Stay-led Vacations in Udaipur, Meghalaya and Rajasthan",
   description:
-    "Longer, stay-focused holidays on fixed dates: a coffee-estate bungalow in Coorg, a river lodge at Kabini, a canal house in Alappuzha. A few guided mornings, the rest is yours.",
+    "Longer, stay-focused holidays on fixed dates: a lake-facing haveli suite on Pichola, eight nights walking the Khasi hills, a fort and a lake in Rajasthan. You make your own way; the arranging is done.",
   path: "/vacations/",
 });
 
@@ -24,8 +24,8 @@ export default function VacationsPage() {
             Vacations. <em className="font-normal italic text-champagne">Built around the stay.</em>
           </>
         }
-        intro="Four to six nights somewhere remarkable, on fixed dates and a fixed price. A few guided mornings, long empty afternoons, and a card at the end."
-        art={getDestination("coorg")}
+        intro="Five to eight nights somewhere remarkable, on fixed dates. A few arranged mornings, long empty afternoons, and a card at the end. You make your own way; the arranging is done."
+        art={getDestination("udaipur")}
       />
       <section className="surface-paper section !pt-12">
         <div className="wrap">

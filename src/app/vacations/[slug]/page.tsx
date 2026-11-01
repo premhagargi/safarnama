@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       path: tripPath(trip),
       image: `/og/trip-${trip.slug}.png`,
     }),
-    keywords: [dest.city, `${dest.city} trip from Bengaluru`, "vacation", "Karnataka", "group travel"],
+    keywords: [dest.city, `${dest.city} vacation`, `${dest.region} holiday`, "India vacation", "stay-led"],
   };
 }
 

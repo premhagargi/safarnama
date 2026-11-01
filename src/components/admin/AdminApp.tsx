@@ -1,0 +1,478 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ApiError, api } from "@/lib/client-api";
+import { logout, useSession } from "@/lib/scout-session";
+import { rupees } from "@/lib/format";
+
+type Tab = "overview" | "bookings" | "inquiries" | "scouts" | "leads";
+const TABS: [Tab, string][] = [
+  ["overview", "Overview"],
+  ["bookings", "Bookings"],
+  ["inquiries", "Inquiries"],
+  ["scouts", "Scouts"],
+  ["leads", "Explorer leads"],
+];
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/**
+ * The team's console. Every panel is a thin view over an existing admin API;
+ * nothing here computes money or points, it only reads and issues the same
+ * commands the API already guards (role-checked server-side on every call).
+ */
+export function AdminApp() {
+  const { me, refresh } = useSession();
+  const [tab, setTab] = useState<Tab>("overview");
+
+  if (me === undefined) return <Pad><p className="text-ink-muted" role="status">Loading…</p></Pad>;
+  if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) return <AdminLogin signedInAs={me?.email} onDone={refresh} />;
+
+  return (
+    <div className="surface-paper min-h-[80svh]">
+      <div className="border-b border-paper-line">
+        <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
+          <p className="t-meta text-brass">Admin · {me.role === "SUPER_ADMIN" ? "Super admin" : "Admin"}</p>
+          <nav aria-label="Admin sections" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
+            {TABS.map(([id, label]) => (
+              <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined} className={`min-h-10 whitespace-nowrap px-3 text-[0.875rem] font-medium ${tab === id ? "border-b-2 border-ink text-ink" : "text-ink-muted hover:text-ink"}`}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <button type="button" className="link-arrow" onClick={async () => { await logout().catch(() => null); refresh(); }}>Sign out</button>
+        </div>
+      </div>
+      <div className="wrap py-10 lg:py-14">
+        {tab === "overview" && <Overview />}
+        {tab === "bookings" && <Bookings superAdmin={me.role === "SUPER_ADMIN"} />}
+        {tab === "inquiries" && <Inquiries />}
+        {tab === "scouts" && <Scouts />}
+        {tab === "leads" && <Leads />}
+      </div>
+    </div>
+  );
+}
+
+/* ── Sign in ───────────────────────────────────────────────── */
+function AdminLogin({ signedInAs, onDone }: { signedInAs?: string; onDone: () => void }) {
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    const f = new FormData(e.currentTarget);
+    try {
+      await api("/api/auth/login", { body: { email: String(f.get("email")), password: String(f.get("password")) } });
+      onDone();
+    } catch (er) {
+      setErr(er instanceof ApiError ? er.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Pad>
+      <div className="grid max-w-sm gap-6">
+        <h1 className="t-display-m">Admin <em className="font-normal italic">sign in.</em></h1>
+        {signedInAs ? <p className="text-ink-muted">{signedInAs} doesn&rsquo;t have admin access.</p> : null}
+        <form onSubmit={submit} className="grid gap-5">
+          <div className="field"><label htmlFor="a-e">Email</label><input id="a-e" name="email" type="email" autoComplete="email" required /></div>
+          <div className="field"><label htmlFor="a-p">Password</label><input id="a-p" name="password" type="password" autoComplete="current-password" required /></div>
+          {err ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{err}</p> : null}
+          <button type="submit" disabled={busy} className="btn btn-primary-paper justify-self-start">{busy ? "Checking…" : "Sign in"}</button>
+        </form>
+      </div>
+    </Pad>
+  );
+}
+
+/* ── Overview ──────────────────────────────────────────────── */
+interface Overview {
+  financials: { grossRevenueInr: number; bookings: { confirmed: number; pending: number; paymentInitiated: number; cancelled: number; total: number } };
+  leads: { total: number; joinedToday: number; joinedLast7Days: number };
+  capacity: { totalSeats: number; seatsOccupied: number; capacityFilledPercent: number; packagesBreakdown: { slug: string; name: string; seatsTotal: number; seatsSold: number; seatsOnHold: number; percentFilled: number }[] };
+  scoutsLeaderboard: { rank: number; name: string; referralCode: string | null; clicks: number; conversions: number }[];
+  adminActionItems: { pendingRewardsToDisburse: number };
+}
+
+function Overview() {
+  const [d, setD] = useState<Overview | null>(null);
+  const [inq, setInq] = useState<Record<string, number>>({});
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    api<Overview>("/api/admin/overview").then(setD).catch((e) => setErr(e.message));
+    api<{ newByKind: Record<string, number> }>("/api/admin/inquiries?limit=1").then((r) => setInq(r.newByKind)).catch(() => null);
+  }, []);
+  if (err) return <p role="alert">{err}</p>;
+  if (!d) return <p className="text-ink-muted" role="status">Loading overview…</p>;
+  const f = d.financials;
+  const newInq = Object.values(inq).reduce((a, b) => a + b, 0);
+  const packages = [...d.capacity.packagesBreakdown].sort((a, b) => b.percentFilled - a.percentFilled).slice(0, 8);
+  return (
+    <div className="grid gap-12">
+      <div className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2 lg:grid-cols-4">
+        <Tile k="Confirmed revenue" v={rupees(f.grossRevenueInr)} sub={`${f.bookings.confirmed} confirmed bookings`} />
+        <Tile k="Awaiting payment" v={String(f.bookings.pending + f.bookings.paymentInitiated)} sub={`${f.bookings.cancelled} cancelled · ${f.bookings.total} total`} />
+        <Tile k="Seats filled" v={`${d.capacity.capacityFilledPercent}%`} sub={`${d.capacity.seatsOccupied} of ${d.capacity.totalSeats}`} />
+        <Tile k="Explorer leads" v={String(d.leads.total)} sub={`${d.leads.joinedToday} today · ${d.leads.joinedLast7Days} this week`} />
+      </div>
+      <div className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-3">
+        <Tile k="New inquiries" v={String(newInq)} sub={Object.entries(inq).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(" · ") || "none waiting"} />
+        <Tile k="Rewards to pay" v={String(d.adminActionItems.pendingRewardsToDisburse)} sub="pending approval or payment" />
+        <Tile k="Scouts on the board" v={String(d.scoutsLeaderboard.length)} sub="top five shown below" />
+      </div>
+      <div className="grid gap-12 lg:grid-cols-2">
+        <section className="grid content-start gap-4">
+          <h2 className="t-heading-m">Fullest departures</h2>
+          <ul className="grid gap-4">
+            {packages.map((p) => (
+              <li key={p.slug} className="grid gap-1.5">
+                <span className="flex justify-between gap-4 text-[0.875rem]"><span className="truncate">{p.name}</span><span className="tnum">{p.seatsSold}/{p.seatsTotal}{p.seatsOnHold ? ` · ${p.seatsOnHold} held` : ""}</span></span>
+                <span className="block h-1.5 bg-paper-100"><span className="block h-1.5 bg-brass" style={{ width: `${p.percentFilled}%` }} /></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="grid content-start gap-4">
+          <h2 className="t-heading-m">Scout leaders</h2>
+          <Table head={["#", "Scout", "Code", "Clicks", "Leads"]} rows={d.scoutsLeaderboard.map((s) => [String(s.rank), s.name, s.referralCode ?? "", String(s.clicks), String(s.conversions)])} empty="No Scouts yet." />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ── Bookings ──────────────────────────────────────────────── */
+interface BookingRow { bookingNumber: string; status: string; travellers: number; leadName: string; leadEmail: string; leadPhone: string; totalAmount: number; referralCode: string | null; createdAt: string; package: { name: string } }
+const BSTATUS = ["", "PENDING", "PAYMENT_INITIATED", "CONFIRMED", "CANCELLED", "EXPIRED", "COMPLETED"];
+
+function Bookings({ superAdmin }: { superAdmin: boolean }) {
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [d, setD] = useState<{ pages: number; total: number; bookings: BookingRow[] } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    const p = new URLSearchParams({ page: String(page), limit: "25" });
+    if (q) p.set("q", q);
+    if (status) p.set("status", status);
+    api<{ pages: number; total: number; bookings: BookingRow[] }>(`/api/admin/bookings?${p}`).then(setD).catch((e) => setMsg(e.message));
+  }, [q, status, page]);
+  useEffect(load, [load]);
+
+  async function act(n: string, s: "CONFIRMED" | "CANCELLED" | "COMPLETED") {
+    if (!window.confirm(`${s === "CANCELLED" ? "Cancel" : s === "CONFIRMED" ? "Confirm" : "Mark complete"} booking ${n}? ${s === "CANCELLED" ? "Seats will be released." : ""}`)) return;
+    try {
+      await api(`/api/admin/bookings/${encodeURIComponent(n)}`, { method: "PATCH", body: { status: s } });
+      setMsg(`${n} → ${s.toLowerCase()}`);
+      load();
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed");
+    }
+  }
+
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="field w-64"><label htmlFor="bq">Search</label><input id="bq" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Name, email or number" /></div>
+        <div className="field w-52"><label htmlFor="bs">Status</label><select id="bs" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>{BSTATUS.map((s) => <option key={s} value={s}>{s ? s.replace("_", " ") : "All"}</option>)}</select></div>
+        <a className="btn btn-ghost-paper" href="/api/admin/bookings/export">Export CSV</a>
+      </div>
+      {msg ? <p role="status" className="text-[0.875rem] text-ink-muted">{msg}</p> : null}
+      {!d ? <p className="text-ink-muted">Loading…</p> : (
+        <>
+          <div className="overflow-x-auto border border-paper-line bg-paper-0">
+            <table className="w-full min-w-[860px] text-left text-[0.875rem]">
+              <thead className="border-b border-paper-line"><tr className="t-meta text-ink-muted">{["Booking", "Trip", "Traveller", "Seats", "Total", "Status", "Scout", ""].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {d.bookings.map((b) => (
+                  <tr key={b.bookingNumber} className="border-b border-paper-line last:border-b-0 align-top">
+                    <td className="px-4 py-3"><span className="tnum font-[family-name:var(--font-mono)]">{b.bookingNumber}</span><span className="block text-ink-muted">{when(b.createdAt)}</span></td>
+                    <td className="px-4 py-3">{b.package.name}</td>
+                    <td className="px-4 py-3">{b.leadName}<span className="block text-ink-muted">{b.leadEmail}</span><span className="block text-ink-muted">{b.leadPhone}</span></td>
+                    <td className="px-4 py-3 tnum">{b.travellers}</td>
+                    <td className="px-4 py-3 tnum">{rupees(b.totalAmount)}</td>
+                    <td className="px-4 py-3"><Badge s={b.status} /></td>
+                    <td className="px-4 py-3 text-ink-muted">{b.referralCode ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-2">
+                        {b.status !== "CONFIRMED" && b.status !== "COMPLETED" && b.status !== "CANCELLED" ? <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "CONFIRMED")}>Confirm</button> : null}
+                        {b.status === "CONFIRMED" ? <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "COMPLETED")}>Complete</button> : null}
+                        {b.status !== "CANCELLED" && b.status !== "COMPLETED" ? <button className="link-arrow !text-[0.6875rem] !text-[#a63a2c]" onClick={() => act(b.bookingNumber, "CANCELLED")}>Cancel</button> : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!d.bookings.length ? <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-muted">No bookings match.</td></tr> : null}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} pages={d.pages} total={d.total} onPage={setPage} />
+          {!superAdmin ? <p className="text-[0.8125rem] text-ink-muted">Payment details are visible to Super admins only.</p> : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ── Inquiries (partners, scouts, leads, trip questions) ───── */
+interface Inquiry { id: string; kind: "LEAD" | "TRIP" | "PARTNER" | "SCOUT"; status: string; name: string; email: string | null; phone: string | null; subject: string | null; payload: Record<string, unknown> | null; referralCode: string | null; adminNotes: string | null; createdAt: string }
+const KINDS: [string, string][] = [["", "All"], ["PARTNER", "Partners"], ["SCOUT", "Scout applications"], ["TRIP", "Trip enquiries"], ["LEAD", "Leads"]];
+const ISTATUS = ["NEW", "CONTACTED", "APPROVED", "DECLINED", "ARCHIVED"];
+
+function Inquiries() {
+  const [kind, setKind] = useState("");
+  const [status, setStatus] = useState("NEW");
+  const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  const [d, setD] = useState<{ pages: number; total: number; items: Inquiry[] } | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [made, setMade] = useState<{ name: string; email: string; referralCode: string; referralUrl: string; temporaryPassword: string } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    const p = new URLSearchParams({ page: String(page), limit: "25" });
+    if (kind) p.set("kind", kind);
+    if (status) p.set("status", status);
+    if (q) p.set("q", q);
+    api<{ pages: number; total: number; items: Inquiry[] }>(`/api/admin/inquiries?${p}`).then(setD).catch((e) => setMsg(e.message));
+  }, [kind, status, q, page]);
+  useEffect(load, [load]);
+
+  async function patch(id: string, body: { status?: string; adminNotes?: string }) {
+    try {
+      await api(`/api/admin/inquiries/${id}`, { method: "PATCH", body });
+      load();
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed");
+    }
+  }
+
+  async function makeScout(i: Inquiry) {
+    if (!i.email) return setMsg("This application has no email.");
+    try {
+      const r = await api<NonNullable<typeof made>>("/api/admin/scouts/create", { body: { name: i.name, email: i.email, phone: i.phone ?? undefined, cohort: "2026-cohort-1" } });
+      setMade(r);
+      await patch(i.id, { status: "APPROVED", adminNotes: `Scout account created (${r.referralCode}).` });
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed");
+    }
+  }
+
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Kind">{KINDS.map(([k, l]) => <button key={k} type="button" className="chip chip--paper" aria-pressed={kind === k} onClick={() => { setKind(k); setPage(1); }}>{l}</button>)}</div>
+        <div className="field w-44"><label htmlFor="is">Status</label><select id="is" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">All</option>{ISTATUS.map((s) => <option key={s}>{s}</option>)}</select></div>
+        <div className="field w-56"><label htmlFor="iq">Search</label><input id="iq" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
+      </div>
+      {msg ? <p role="status" className="text-[0.875rem] text-ink-muted">{msg}</p> : null}
+
+      {made ? (
+        <div role="status" className="grid gap-3 border border-ok-paper/50 bg-paper-0 p-5">
+          <p className="font-semibold">Scout account created for {made.name}.</p>
+          <p className="text-[0.875rem] text-ink-muted">Send them this now. The temporary password is shown only once.</p>
+          <dl className="grid gap-1 font-[family-name:var(--font-mono)] text-[0.875rem]">
+            <div>Email: {made.email}</div>
+            <div>Temporary password: <strong>{made.temporaryPassword}</strong></div>
+            <div>Link: {made.referralUrl || `/r/${made.referralCode}`}</div>
+          </dl>
+          <button className="link-arrow justify-self-start" onClick={() => setMade(null)}>Done</button>
+        </div>
+      ) : null}
+
+      {!d ? <p className="text-ink-muted">Loading…</p> : (
+        <>
+          <ul className="border-t border-paper-line">
+            {d.items.map((i) => (
+              <li key={i.id} className="border-b border-paper-line">
+                <button type="button" onClick={() => setOpen(open === i.id ? null : i.id)} aria-expanded={open === i.id} className="grid w-full grid-cols-[90px_1fr_auto] items-baseline gap-4 py-4 text-left">
+                  <span className="t-meta text-brass">{i.kind}</span>
+                  <span><strong className="font-semibold">{i.name}</strong>{i.subject ? <span className="text-ink-muted"> · {i.subject}</span> : null}<span className="block text-[0.8125rem] text-ink-muted">{i.email ?? ""} {i.phone ?? ""}</span></span>
+                  <span className="flex items-center gap-3"><Badge s={i.status} /><span className="t-meta hidden text-ink-muted sm:block">{when(i.createdAt)}</span></span>
+                </button>
+                {open === i.id ? (
+                  <div className="grid gap-5 bg-paper-0 p-5">
+                    {i.payload && Object.keys(i.payload).length ? (
+                      <dl className="grid gap-3 sm:grid-cols-2">{Object.entries(i.payload).map(([k, v]) => <div key={k}><dt className="t-meta text-ink-muted">{k}</dt><dd className="whitespace-pre-wrap text-[0.9375rem]">{String(v)}</dd></div>)}</dl>
+                    ) : null}
+                    {i.referralCode ? <p className="text-[0.875rem] text-ink-muted">Credited to Scout code <code>{i.referralCode}</code></p> : null}
+                    <div className="flex flex-wrap gap-2">
+                      {ISTATUS.filter((s) => s !== i.status).map((s) => <button key={s} className="chip chip--paper" onClick={() => patch(i.id, { status: s })}>{s.toLowerCase()}</button>)}
+                      {i.kind === "SCOUT" && i.status !== "APPROVED" ? <button className="btn btn-primary-paper !min-h-9 !px-4 !text-[0.75rem]" onClick={() => makeScout(i)}>Approve and create Scout account</button> : null}
+                    </div>
+                    <NoteBox initial={i.adminNotes ?? ""} onSave={(t) => patch(i.id, { adminNotes: t })} />
+                  </div>
+                ) : null}
+              </li>
+            ))}
+            {!d.items.length ? <li className="py-10 text-center text-ink-muted">Nothing here.</li> : null}
+          </ul>
+          <Pager page={page} pages={d.pages} total={d.total} onPage={setPage} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function NoteBox({ initial, onSave }: { initial: string; onSave: (t: string) => void }) {
+  const [t, setT] = useState(initial);
+  return (
+    <div className="grid gap-2 sm:max-w-xl">
+      <label className="t-meta text-ink-muted" htmlFor="nb">Internal note</label>
+      <textarea id="nb" value={t} onChange={(e) => setT(e.target.value)} rows={2} className="border border-paper-line bg-paper-50 p-3 text-[0.9375rem]" />
+      <button className="link-arrow justify-self-start" disabled={t === initial} onClick={() => onSave(t)}>Save note</button>
+    </div>
+  );
+}
+
+/* ── Scouts ────────────────────────────────────────────────── */
+interface ScoutRow { id: string; cohort: string | null; onboardedAt: string | null; totalReferrals: number; totalConverted: number; user: { name: string | null; email: string; phone: string | null }; referralLink: { code: string; clicks: number } | null; rewards: { id: string; status: string; data: { type?: string; title?: string } }[] }
+
+function Scouts() {
+  const [d, setD] = useState<{ scouts: ScoutRow[] } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [made, setMade] = useState<{ email: string; temporaryPassword: string; referralCode: string } | null>(null);
+  const [grant, setGrant] = useState<string | null>(null);
+
+  const load = useCallback(() => { api<{ scouts: ScoutRow[] }>("/api/admin/scouts?limit=100").then(setD).catch((e) => setMsg(e.message)); }, []);
+  useEffect(load, [load]);
+
+  async function create(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    try {
+      const r = await api<NonNullable<typeof made>>("/api/admin/scouts/create", { body: { name: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, cohort: f.get("cohort") || undefined } });
+      setMade(r);
+      (e.target as HTMLFormElement).reset();
+      load();
+    } catch (er) {
+      setMsg(er instanceof ApiError ? er.message : "Failed");
+    }
+  }
+  async function giveReward(e: FormEvent<HTMLFormElement>, id: string) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    try {
+      await api(`/api/admin/scouts/${id}/rewards`, { body: { data: { type: f.get("type"), title: f.get("title"), notes: f.get("notes") || undefined, amount: f.get("amount") ? Number(f.get("amount")) : undefined }, status: "PENDING" } });
+      setGrant(null);
+      load();
+    } catch (er) {
+      setMsg(er instanceof ApiError ? er.message : "Failed");
+    }
+  }
+  async function setReward(id: string, status: string) {
+    try { await api(`/api/admin/rewards/${id}`, { method: "PATCH", body: { status } }); load(); } catch (er) { setMsg(er instanceof ApiError ? er.message : "Failed"); }
+  }
+
+  return (
+    <div className="grid gap-10">
+      <section className="grid gap-4 border border-paper-line bg-paper-0 p-6">
+        <h2 className="t-heading-m">Add a Scout</h2>
+        <form onSubmit={create} className="grid gap-4 sm:grid-cols-4">
+          <div className="field"><label htmlFor="sn">Name</label><input id="sn" name="name" required /></div>
+          <div className="field"><label htmlFor="se">Email</label><input id="se" name="email" type="email" required /></div>
+          <div className="field"><label htmlFor="sp">Phone</label><input id="sp" name="phone" type="tel" /></div>
+          <div className="field"><label htmlFor="sc">Cohort</label><input id="sc" name="cohort" placeholder="2026-cohort-1" /></div>
+          <button className="btn btn-primary-paper sm:col-span-4 sm:justify-self-start">Create Scout</button>
+        </form>
+        {made ? <p role="status" className="font-[family-name:var(--font-mono)] text-[0.875rem]">{made.email} · temporary password <strong>{made.temporaryPassword}</strong> · code {made.referralCode} (shown once)</p> : null}
+      </section>
+      {msg ? <p role="status" className="text-[0.875rem] text-ink-muted">{msg}</p> : null}
+      {!d ? <p className="text-ink-muted">Loading…</p> : (
+        <ul className="border-t border-paper-line">
+          {d.scouts.map((s) => (
+            <li key={s.id} className="grid gap-3 border-b border-paper-line py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <span><strong className="font-semibold">{s.user.name ?? s.user.email}</strong><span className="text-ink-muted"> · {s.cohort ?? "no cohort"} · {s.onboardedAt ? "onboarded" : "not onboarded yet"}</span></span>
+                <span className="tnum t-meta text-ink-muted">{s.referralLink?.code} · {s.totalReferrals} clicks · {s.totalConverted} leads</span>
+              </div>
+              {s.rewards.length ? (
+                <ul className="flex flex-wrap gap-2">{s.rewards.map((r) => (
+                  <li key={r.id} className="flex items-center gap-2 border border-paper-line bg-paper-0 px-3 py-1.5 text-[0.8125rem]">
+                    <span>{r.data.title ?? r.data.type}</span><Badge s={r.status} />
+                    {r.status === "PENDING" ? <button className="link-arrow !text-[0.625rem]" onClick={() => setReward(r.id, "APPROVED")}>Approve</button> : null}
+                    {r.status === "APPROVED" ? <button className="link-arrow !text-[0.625rem]" onClick={() => setReward(r.id, "PAID")}>Mark paid</button> : null}
+                    {r.status !== "CANCELLED" && r.status !== "PAID" ? <button className="link-arrow !text-[0.625rem] !text-[#a63a2c]" onClick={() => setReward(r.id, "CANCELLED")}>Cancel</button> : null}
+                  </li>))}
+                </ul>
+              ) : null}
+              {grant === s.id ? (
+                <form onSubmit={(e) => giveReward(e, s.id)} className="grid gap-3 border border-paper-line bg-paper-0 p-4 sm:grid-cols-4">
+                  <div className="field"><label>Type</label><select name="type" defaultValue="TRIP_CREDIT">{["TRIP_CREDIT", "EXPERIENCE", "MERCH", "STIPEND", "CASH"].map((t) => <option key={t}>{t}</option>)}</select></div>
+                  <div className="field sm:col-span-2"><label>Title</label><input name="title" required placeholder="e.g. Scout Pass: Spiti" /></div>
+                  <div className="field"><label>Amount (optional)</label><input name="amount" type="number" min={0} /></div>
+                  <div className="field sm:col-span-3"><label>Notes</label><input name="notes" /></div>
+                  <div className="flex items-end gap-3"><button className="btn btn-primary-paper !min-h-10">Grant</button><button type="button" className="link-arrow" onClick={() => setGrant(null)}>Cancel</button></div>
+                </form>
+              ) : <button className="link-arrow justify-self-start" onClick={() => setGrant(s.id)}>Grant a reward</button>}
+            </li>
+          ))}
+          {!d.scouts.length ? <li className="py-10 text-center text-ink-muted">No Scouts yet.</li> : null}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ── Explorer leads (the founding-explorer campaign) ───────── */
+interface Lead { id: string; fullName: string; email: string; normalizedPhone: string; dreamDestination: string | null; revealedDestination: string | null; referralCode: string | null; createdAt: string }
+function Leads() {
+  const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  const [d, setD] = useState<{ pages: number; total: number; submissions: Lead[] } | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams({ page: String(page), limit: "25" });
+    if (q) p.set("q", q);
+    api<{ pages: number; total: number; submissions: Lead[] }>(`/api/admin/submissions?${p}`).then(setD).catch(() => null);
+  }, [q, page]);
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="field w-64"><label htmlFor="lq">Search</label><input id="lq" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Name, email or phone" /></div>
+        <a className="btn btn-ghost-paper" href="/api/admin/submissions/export">Export CSV</a>
+      </div>
+      {!d ? <p className="text-ink-muted">Loading…</p> : (
+        <>
+          <Table head={["Name", "Contact", "Dream destination", "Revealed", "Scout", "When"]} rows={d.submissions.map((s) => [s.fullName, `${s.email} ${s.normalizedPhone}`, s.dreamDestination ?? "", s.revealedDestination ?? "", s.referralCode ?? "", when(s.createdAt)])} empty="No submissions." />
+          <Pager page={page} pages={d.pages} total={d.total} onPage={setPage} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ── Small shared pieces ───────────────────────────────────── */
+function Pad({ children }: { children: ReactNode }) { return <div className="surface-paper section"><div className="wrap">{children}</div></div>; }
+function Tile({ k, v, sub }: { k: string; v: string; sub: string }) {
+  return <div className="grid gap-1.5 bg-paper-0 p-5 sm:p-6"><p className="t-meta text-ink-muted">{k}</p><p className="tnum t-stat">{v}</p><p className="text-[0.8125rem] text-ink-muted">{sub}</p></div>;
+}
+function Badge({ s }: { s: string }) {
+  const tone = ["CONFIRMED", "COMPLETED", "APPROVED", "PAID"].includes(s) ? "text-ok-paper" : ["CANCELLED", "EXPIRED", "DECLINED"].includes(s) ? "text-[#a63a2c]" : "text-warn-paper";
+  return <span className={`t-meta whitespace-nowrap ${tone}`}>{s.replace("_", " ")}</span>;
+}
+function Table({ head, rows, empty }: { head: string[]; rows: string[][]; empty: string }) {
+  return (
+    <div className="overflow-x-auto border border-paper-line bg-paper-0">
+      <table className="w-full min-w-[560px] text-left text-[0.875rem]">
+        <thead className="border-b border-paper-line"><tr className="t-meta text-ink-muted">{head.map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-paper-line last:border-b-0">{r.map((c, j) => <td key={j} className="px-4 py-3">{c}</td>)}</tr>)}{!rows.length ? <tr><td colSpan={head.length} className="px-4 py-8 text-center text-ink-muted">{empty}</td></tr> : null}</tbody>
+      </table>
+    </div>
+  );
+}
+function Pager({ page, pages, total, onPage }: { page: number; pages: number; total: number; onPage: (n: number) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4 text-[0.875rem] text-ink-muted">
+      <span className="tnum">{total} total</span>
+      <span className="flex items-center gap-4">
+        <button className="link-arrow" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+        <span className="tnum">{page} / {Math.max(1, pages)}</span>
+        <button className="link-arrow" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
+      </span>
+    </div>
+  );
+}

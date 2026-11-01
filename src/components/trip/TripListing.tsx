@@ -105,13 +105,13 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
       ) : (
         <div className="grid justify-items-start gap-4 border border-dashed border-paper-line bg-paper-0 p-8">
           <p className="t-heading-m">Nothing matches, yet.</p>
-          <p className="text-ink-muted">New dates open regularly. Try another month or city, or get first word.</p>
+          <p className="text-ink-muted">New dates open regularly. Try another month or city, or ask us.</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn btn-ghost-paper" onClick={reset}>
               Clear filters
             </button>
-            <a href="/#first-word" className="btn btn-primary-paper">
-              Get first word
+            <a href="/enquire/" className="btn btn-primary-paper">
+              Ask us
             </a>
           </div>
         </div>

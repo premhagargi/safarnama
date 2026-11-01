@@ -16,7 +16,7 @@ export function LaunchFooter() {
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
           <Logo asLink={false} />
 
-          <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-medium leading-snug text-ivory sm:text-[2.1rem]">
+          <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-snug text-ivory sm:text-[2.1rem]">
             {SITE.tagline}
           </p>
 

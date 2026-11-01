@@ -12,7 +12,11 @@ export const dynamic = "force-dynamic";
 
 function escapeCsv(val: unknown): string {
   if (val === null || val === undefined) return '""';
-  return `"${String(val).replace(/"/g, '""')}"`;
+  let str = String(val);
+  // CSV/formula injection: a cell starting with = + - @ (or tab/CR) is executed
+  // as a formula by Excel and Sheets. Prefix an apostrophe so it stays text.
+  if (/^[=+\-@\t\r]/.test(str) && !/^\+\d{6,15}$/.test(str)) str = "'" + str; // plain E.164 phone numbers are safe
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 export async function GET(req: NextRequest) {

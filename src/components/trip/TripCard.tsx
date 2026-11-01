@@ -19,9 +19,9 @@ export function TripCard({ trip, origin }: { trip: Trip; origin?: OriginCity }) 
   const ownWay = isOwnWay(trip);
 
   return (
-    <article className="zoom-on-hover group relative flex h-full flex-col bg-paper-0">
+    <article className="photo-zoom group relative flex h-full flex-col bg-paper-0">
       <div className="frame relative aspect-[4/5] overflow-hidden">
-        <Scene destination={dest} idSuffix={`card-${trip.slug}`} scale={0.95} decorative className="absolute inset-0" />
+        <Scene destination={dest} orientation="portrait" video sizes="(min-width:1280px) 28vw, (min-width:640px) 46vw, 92vw" decorative className="absolute inset-0" />
         <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-5 text-ivory">
           <span className="t-meta text-ivory/80">{trip.type === "tour" ? "Tour" : "Vacation"}</span>
           <span className="t-meta text-right text-champagne">

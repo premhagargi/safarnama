@@ -18,7 +18,7 @@ const CALLOUTS = [
  * and numbered callouts. Paper surface — this is a decision-grade object.
  */
 export function CardSpec({ withLink = true, idSuffix = "spec" }: { withLink?: boolean; idSuffix?: string }) {
-  const dest = getDestination("hampi");
+  const dest = getDestination("spiti");
   const data: CardData = {
     destination: dest,
     tripName: "The Boulder Kingdom",

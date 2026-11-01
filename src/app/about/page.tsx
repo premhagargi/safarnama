@@ -10,7 +10,7 @@ import { INDEXABLE } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "About ONE-X — how our trips and cards work",
   description:
-    "ONE-X-DESTINY runs premium Tours and Vacations from Karnataka. How a trip works, who the Host is, why every trip ends with a numbered card, and the honesty rules the site runs on.",
+    "ONE-X-DESTINY runs curated Tours and Vacations across India. How a trip works, who the Host is, why every trip ends with a numbered card, and the honesty rules the site runs on.",
   path: "/about/",
 });
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
             The trip is the product. <em className="font-normal italic text-champagne">The rest is service.</em>
           </>
         }
-        intro="ONE-X-DESTINY runs premium Tours and Vacations that leave from Bengaluru and across Karnataka. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
+        intro="ONE-X-DESTINY runs curated Tours and Vacations across India, from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
       />
 
       {/* How a trip works */}
@@ -60,7 +60,7 @@ export default function AboutPage() {
           <div className="grid content-start gap-6">
             <Meridian lead end>The Host</Meridian>
             <h2 id="host-h" className="t-display-m">
-              One named person, <em className="font-normal italic text-champagne">from pickup to the last dinner.</em>
+              One named person, <em className="font-extralight italic text-champagne">from pickup to the last dinner.</em>
             </h2>
           </div>
           <div className="grid content-start gap-5 text-ivory-muted">
@@ -94,7 +94,7 @@ export default function AboutPage() {
           <div className="grid content-start gap-6">
             <Meridian lead end>Later</Meridian>
             <h2 id="club-h" className="t-display-m">
-              The Club comes <em className="font-normal italic text-champagne">after the trips.</em>
+              The Club comes <em className="font-extralight italic text-champagne">after the trips.</em>
             </h2>
           </div>
           <div className="grid content-start gap-5 text-ivory-muted">

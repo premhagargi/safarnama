@@ -2,12 +2,10 @@
  * Site-wide configuration.
  *
  * ── LAUNCH SWITCHES ─────────────────────────────────────────────
- * `INDEXABLE`      false while trips/prices are placeholders. Keeps the
- *                  preview build out of search results (robots.txt
- *                  disallows all, every page gets noindex). Flip to true
- *                  only when real package data is in src/data/trips.ts.
- * `PREVIEW_NOTICE` shows the slim "preview build" strip at the top of
- *                  every page. Turn off together with INDEXABLE.
+ * `INDEXABLE`      true lets search engines in. Trip prices are still draft
+ *                  (src/data/trips.ts), so JSON-LD offers stay off until a
+ *                  trip is marked `provisional: false`.
+ * `PREVIEW_NOTICE` shows a slim "preview build" strip on every page.
  * ────────────────────────────────────────────────────────────────
  */
 export const INDEXABLE = true;
@@ -16,11 +14,11 @@ export const PREVIEW_NOTICE = false;
 export const SITE = {
   name: "ONE-X-DESTINY",
   shortName: "ONE-X",
-  url: "https://onexdestiny.com", // TODO(launch): confirm production domain
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com",
   locale: "en_IN",
   tagline: "Places worth keeping.",
   description:
-    "Premium Tours and Vacations from Bengaluru and Karnataka, on fixed dates with a Host on the ground. Every trip ends with a numbered Destination Card.",
+    "Curated journeys across India: Spiti, Jaisalmer, Udaipur, Varanasi, Kutch and Meghalaya. Fixed dates, small groups, a Host on the ground, and a numbered Destination Card to keep.",
   /** Contact channels are not confirmed yet — keep null until they are. */
   contact: {
     whatsapp: null as string | null,
@@ -29,7 +27,8 @@ export const SITE = {
   social: {
     instagram: null as string | null,
   },
-  /** Bengaluru — used on the footer Meridian. */
+  /** Base city, used on the footer Meridian. */
+  base: "Bengaluru",
   homeCoordinates: "12.9716° N 77.5946° E",
 };
 

@@ -98,7 +98,7 @@ export function destinationFor(t: Trip) {
   return getDestination(t.destination);
 }
 
-/** Feature trip for the homepage: the first Tour (plan: Hyderabad launches first). */
+/** Feature trip for the homepage: the flagship Tour. */
 export function featureTrip(): Trip {
-  return getTrip("hyderabad-old-city");
+  return getTrip("spiti-high-desert-circuit");
 }

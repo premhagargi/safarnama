@@ -73,10 +73,10 @@ export function LaunchHero() {
             {/* Primary Headline (Required Core Statement 1) */}
             <h1
               id="launch-hero-title"
-              className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,7.5vw,5.75rem)] font-medium leading-[0.94] tracking-[-0.02em] text-ivory"
+              className="font-[family-name:var(--font-display)] text-[clamp(2.4rem,5.5vw,4.5rem)] font-extralight leading-[1.02] tracking-[-0.02em] text-ivory"
             >
               An exclusive experience{" "}
-              <span className="block italic font-normal text-champagne">
+              <span className="block italic font-extralight text-champagne">
                 is on the way.
               </span>
             </h1>
@@ -112,7 +112,7 @@ export function LaunchHero() {
             {/* Campaign Credentials Ledger */}
             <div className="grid grid-cols-3 gap-4 border-t border-night-line pt-6 text-ivory-muted">
               <div>
-                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold leading-tight text-ivory sm:text-[1.75rem]">
+                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-light leading-tight text-ivory sm:text-[1.75rem]">
                   07
                 </span>
                 <span className="t-meta block mt-0.5 !text-[0.625rem] !tracking-wider text-champagne">
@@ -120,7 +120,7 @@ export function LaunchHero() {
                 </span>
               </div>
               <div>
-                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold leading-tight text-ivory sm:text-[1.75rem]">
+                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-light leading-tight text-ivory sm:text-[1.75rem]">
                   12
                 </span>
                 <span className="t-meta block mt-0.5 !text-[0.625rem] !tracking-wider text-champagne">
@@ -128,7 +128,7 @@ export function LaunchHero() {
                 </span>
               </div>
               <div>
-                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold leading-tight text-ivory sm:text-[1.75rem]">
+                <span className="font-[family-name:var(--font-display)] text-[1.4rem] font-light leading-tight text-ivory sm:text-[1.75rem]">
                   001
                 </span>
                 <span className="t-meta block mt-0.5 !text-[0.625rem] !tracking-wider text-champagne">

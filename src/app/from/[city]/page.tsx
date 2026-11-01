@@ -38,9 +38,9 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { withTransit } = data(c);
   const places = withTransit.map((t) => t.name.split(":")[0]).slice(0, 4).join(", ");
   return pageMetadata({
-    title: `Weekend trips from ${name} — guided Tours`,
+    title: `Trips from ${name} — guided Tours and Vacations`,
     description: withTransit.length
-      ? `Guided weekend trips leaving from ${name}: ${places}. Fixed dates, transit from ${name}, a Host on the ground and a numbered card from every trip.`
+      ? `Guided trips leaving from ${name}: ${places}. Fixed dates, transit from ${name}, a Host on the ground and a numbered card from every trip.`
       : `Guided trips leaving from ${name} are coming. See trips you can join from nearby cities, and get first word when one opens.`,
     path: `/from/${c}/`,
     image: `/og/from-${c}.png`,
@@ -103,7 +103,7 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
             intro={
               withTransit.length
                 ? undefined
-                : `The nearest city with departures is ${originName(origin.fallback)}. New origins open once a date is confirmed from Bengaluru.`
+                : `The nearest city with departures is ${originName(origin.fallback)}. New departure cities open once a date is confirmed.`
             }
           />
           {withTransit.length ? (

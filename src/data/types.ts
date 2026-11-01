@@ -10,7 +10,7 @@
  * facts (price, dates, seats) and JSON-LD offers are never emitted for them.
  */
 
-export type OriginCity = "bengaluru" | "mysuru" | "hubballi" | "belagavi" | "mangaluru";
+export type OriginCity = "delhi" | "mumbai" | "bengaluru" | "hyderabad" | "kolkata";
 
 export type TripType = "tour" | "vacation";
 
@@ -37,8 +37,6 @@ export interface Destination {
   ground: string;
   headline: string;
   overview: string[];
-  /** Key into src/art/motifs.ts */
-  motif: string;
   provisional: boolean;
 }
 

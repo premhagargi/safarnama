@@ -4,20 +4,33 @@ import { normalizePhoneNumber } from "@/lib/phone";
 import { getPrisma } from "@/lib/prisma";
 import crypto from "crypto";
 
+/**
+ * SMTP is configured from the environment (see .env.example). Credentials
+ * used to be hardcoded in this file; they must never live in source.
+ * If SMTP_USER / SMTP_PASS are unset, the submission is still saved to the
+ * database and only the notification email is skipped.
+ */
+const SMTP_USER = process.env.SMTP_USER || "";
 const SMTP_CONFIG = {
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: "premhagaragi@gmail.com",
-    pass: "efwcuvkgmjmxqtyx",
-  },
+  host: process.env.SMTP_HOST || "smtp.gmail.com",
+  port: Number(process.env.SMTP_PORT || 465),
+  secure: (process.env.SMTP_SECURE ?? "true") !== "false",
+  auth: { user: SMTP_USER, pass: process.env.SMTP_PASS || "" },
   connectionTimeout: 3500,
   greetingTimeout: 3500,
   socketTimeout: 4000,
 };
 
-const RECIPIENT_EMAIL = "onexdestinybusiness@gmail.com";
+const RECIPIENT_EMAIL = process.env.EXPLORER_NOTIFY_TO || "onexdestinybusiness@gmail.com";
+
+/** User-supplied text is untrusted: escape it before it goes into the HTML email. */
+const esc = (v: unknown): string =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -180,11 +193,11 @@ export async function POST(req: NextRequest) {
         return items
           .map(
             (item) =>
-              `<span style="display:inline-block;background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;border-radius:12px;padding:3px 10px;margin:2px 4px 2px 0;font-size:12px;font-weight:600;">${item}</span>`
+              `<span style="display:inline-block;background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;border-radius:12px;padding:3px 10px;margin:2px 4px 2px 0;font-size:12px;font-weight:600;">${esc(item)}</span>`
           )
           .join(" ");
       }
-      return items || "<em>None</em>";
+      return items ? esc(items) : "<em>None</em>";
     };
 
     const chapterDisplay =
@@ -224,36 +237,36 @@ export async function POST(req: NextRequest) {
                     <table role="presentation" width="100%" cellpadding="4" cellspacing="0">
                       <tr>
                         <td width="35%" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Explorer Name:</td>
-                        <td style="font-size:16px;font-weight:800;color:#0b3550;">${fullName}</td>
+                        <td style="font-size:16px;font-weight:800;color:#0b3550;">${esc(fullName)}</td>
                       </tr>
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Email Address:</td>
-                        <td style="font-size:15px;color:#1f2937;"><a href="mailto:${email}" style="color:#1a6e96;text-decoration:none;font-weight:600;">${email}</a></td>
+                        <td style="font-size:15px;color:#1f2937;"><a href="mailto:${esc(email)}" style="color:#1a6e96;text-decoration:none;font-weight:600;">${esc(email)}</a></td>
                       </tr>
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">WhatsApp / Phone:</td>
                         <td style="font-size:15px;color:#1f2937;">
                           <a href="https://wa.me/${normalizedPhone.replace(/[^0-9]/g, "")}" style="color:#059669;text-decoration:none;font-weight:700;">
-                            ${phoneResult.formattedDisplay} (${normalizedPhone})
+                            ${esc(phoneResult.formattedDisplay)} (${esc(normalizedPhone)})
                           </a>
                         </td>
                       </tr>
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Gender:</td>
-                        <td style="font-size:14px;color:#374151;">${gender || "Not specified"}</td>
+                        <td style="font-size:14px;color:#374151;">${esc(gender || "Not specified")}</td>
                       </tr>
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Date of Birth:</td>
-                        <td style="font-size:14px;color:#374151;">${dob || "Not specified"}</td>
+                        <td style="font-size:14px;color:#374151;">${esc(dob || "Not specified")}</td>
                       </tr>
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Life Chapter:</td>
-                        <td style="font-size:14px;font-weight:600;color:#12577a;">${chapterDisplay}</td>
+                        <td style="font-size:14px;font-weight:600;color:#12577a;">${esc(chapterDisplay)}</td>
                       </tr>
                       ${databaseRecordId ? `
                       <tr>
                         <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Database Record:</td>
-                        <td style="font-size:13px;font-family:monospace;color:#0b3550;">${databaseRecordId}</td>
+                        <td style="font-size:13px;font-family:monospace;color:#0b3550;">${esc(databaseRecordId)}</td>
                       </tr>
                       ` : ''}
                     </table>
@@ -269,7 +282,7 @@ export async function POST(req: NextRequest) {
               <div style="margin-bottom:18px;">
                 <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">1. Dream Destination:</p>
                 <div style="padding:10px 14px;background:#f4fafd;border-left:4px solid #1a6e96;border-radius:4px;font-size:14px;color:#0b3550;font-weight:600;">
-                  ${destinationDisplay}
+                  ${esc(destinationDisplay)}
                 </div>
               </div>
 
@@ -288,7 +301,7 @@ export async function POST(req: NextRequest) {
                   ? `
                 <div style="margin-bottom:18px;">
                   <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">Additional Notes / Secret Dreams:</p>
-                  <div style="padding:12px;background:#f4fafd;border:1px dashed #5cc9d6;border-radius:8px;font-size:14px;color:#374151;white-space:pre-wrap;">${notes}</div>
+                  <div style="padding:12px;background:#f4fafd;border:1px dashed #5cc9d6;border-radius:8px;font-size:14px;color:#374151;white-space:pre-wrap;">${esc(notes)}</div>
                 </div>
               `
                   : ""
@@ -296,7 +309,7 @@ export async function POST(req: NextRequest) {
 
               <!-- Submission Metadata -->
               <div style="margin-top:28px;padding-top:16px;border-top:1px solid #e3f3fb;font-size:12px;color:#9ca3af;text-align:center;">
-                <p style="margin:0 0 4px 0;">Submitted on: <strong style="color:#6b7280;">${timestamp}</strong></p>
+                <p style="margin:0 0 4px 0;">Submitted on: <strong style="color:#6b7280;">${esc(timestamp)}</strong></p>
                 <p style="margin:0;">Dispatched automatically by ONE-X-DESTINY Web Core</p>
               </div>
             </td>
@@ -308,6 +321,7 @@ export async function POST(req: NextRequest) {
 
     // 6. Optional Email Notification Dispatch via SMTP (non-blocking if SMTP network fails)
     try {
+      if (!SMTP_CONFIG.auth.user || !SMTP_CONFIG.auth.pass) throw new Error("SMTP not configured (set SMTP_USER / SMTP_PASS)");
       const transporter = nodemailer.createTransport(SMTP_CONFIG);
       const emailPromise = transporter.sendMail({
         from: `"ONE-X-DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,

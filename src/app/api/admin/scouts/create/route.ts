@@ -57,6 +57,11 @@ export async function POST(req: NextRequest) {
     if (existing?.scout) {
       return err("This email is already registered as a Scout", 409, "SCOUT_EXISTS");
     }
+    // This endpoint upserts by email and resets the password. Never let it
+    // demote or take over a team account (admin / curator / super admin).
+    if (existing && existing.role !== "MEMBER" && existing.role !== "SCOUT") {
+      return err("That email belongs to a team account and can't be made a Scout", 409, "TEAM_ACCOUNT");
+    }
 
     // Temporary password (they can log in or change it)
     const tempPassword = crypto.randomBytes(6).toString("base64url");

@@ -1,45 +1,45 @@
 import type { Origin, OriginCity } from "./types";
 
-/** Karnataka departure cities (plan §1). Order = display order. */
+/** Departure cities. Order = display order. */
 export const ORIGINS: Origin[] = [
+  {
+    slug: "delhi",
+    name: "Delhi",
+    intro:
+      "The gateway for the Himalaya and the Thar. Spiti, Jaisalmer and Varanasi departures all run from here, most of them overnight so you wake up on the route.",
+    fallback: "delhi",
+  },
+  {
+    slug: "mumbai",
+    name: "Mumbai",
+    intro:
+      "Closest to Kutch and Udaipur. Departures leave from the airport or by overnight train, and you meet everyone else at Assembly.",
+    fallback: "delhi",
+  },
   {
     slug: "bengaluru",
     name: "Bengaluru",
     intro:
-      "Most departures start here. Overnight transit leaves from central pickup points so you wake up at the destination.",
+      "Where ONEX is based. Every destination has a Bengaluru departure; the long-haul ones fly up the night before and start the next morning.",
+    fallback: "delhi",
+  },
+  {
+    slug: "hyderabad",
+    name: "Hyderabad",
+    intro:
+      "Hyderabad joins the western and northern departures with its own transit leg. Dates open here once a Delhi or Mumbai date is confirmed.",
     fallback: "bengaluru",
   },
   {
-    slug: "mysuru",
-    name: "Mysuru",
+    slug: "kolkata",
+    name: "Kolkata",
     intro:
-      "Mysuru joins departures heading south and west, where the road from here is shorter than the road from Bengaluru.",
-    fallback: "bengaluru",
-  },
-  {
-    slug: "hubballi",
-    name: "Hubballi",
-    intro:
-      "Hubballi is closer to Hampi, Gokarna and Hyderabad than Bengaluru is. Departures from here open once a date is confirmed from Bengaluru.",
-    fallback: "belagavi",
-  },
-  {
-    slug: "belagavi",
-    name: "Belagavi",
-    intro:
-      "Belagavi travellers join northern departures with their own transit leg and meet everyone else at Assembly.",
-    fallback: "hubballi",
-  },
-  {
-    slug: "mangaluru",
-    name: "Mangaluru",
-    intro:
-      "Mangaluru departures are planned for coastal and Western Ghats trips. Get first word when one opens.",
-    fallback: "bengaluru",
+      "The short way into the Northeast. Meghalaya departures run from here; Varanasi is an overnight train away. Get first word when a new date opens.",
+    fallback: "delhi",
   },
 ];
 
-export const DEFAULT_ORIGIN: OriginCity = "bengaluru";
+export const DEFAULT_ORIGIN: OriginCity = "delhi";
 
 export function getOrigin(slug: OriginCity): Origin {
   const o = ORIGINS.find((x) => x.slug === slug);

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
+import { Parallax } from "@/components/scroll/primitives";
+import { HeroEntrance } from "@/components/layout/HeroEntrance";
 import { CardBack, CardFront, type CardData } from "@/components/card/DestinationCard";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -9,7 +11,7 @@ import { Fact, Meridian, Placeholder } from "@/components/ui/primitives";
 import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
 import { RouteMap } from "./RouteMap";
-import { ActionBar, BookingPanel, CalendarButton, DatesAndPrices, NotYet } from "./TripInteractive";
+import { ActionBar, BookingPanel, CalendarButton, DatesAndPrices, InPageNav, NotYet } from "./TripInteractive";
 import { Lockable, LockedHint, UnlockPanel, UnlockProvider } from "./Unlock";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
@@ -18,6 +20,7 @@ import type { Trip } from "@/data/types";
 import { dateRange, rupees, two, year } from "@/lib/format";
 import { tripLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
+import { PlannerCta } from "@/components/planner/PlannerCta";
 
 const SECTIONS = [
   ["overview", "Overview"],
@@ -67,47 +70,56 @@ export function TripDetail({ trip }: { trip: Trip }) {
       <JsonLd data={tripLd(trip, dest)} />
 
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="surface-night relative isolate overflow-hidden">
-        <Scene destination={dest} idSuffix="hero" shift={230} scale={0.86} crop={[250, 560]} decorative className="absolute inset-0 -z-10 hidden md:block" />
-        <Scene destination={dest} idSuffix="hero-m" scale={1.1} decorative className="absolute inset-x-0 top-0 -z-10 h-[62%] md:hidden" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_25%,#0b0a08_62%)] md:bg-[linear-gradient(90deg,#0b0a08_0%,rgb(11_10_8/0.85)_38%,transparent_70%),linear-gradient(0deg,#0b0a08,transparent_30%)]" />
-        <div className="wrap grid min-h-[78svh] content-end gap-8 pb-12 pt-[38svh] md:min-h-[72vh] md:pt-28 lg:pt-32 lg:pb-16">
-          <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} />
-          <div className="grid max-w-3xl gap-6">
-            <Meridian lead end className="max-w-sm">
-              {trip.type === "tour" ? "Tour" : "Vacation"} · Destination {dest.number}
-            </Meridian>
-            <h1 className="t-display-l">{trip.name}</h1>
-            <p className="t-body-l text-ivory/85">{trip.subline}</p>
+      <HeroEntrance pageKey={`trip-${trip.slug}`}>
+        <section className="surface-night relative isolate overflow-hidden">
+          <div data-hero-bg className="absolute -inset-y-[8%] inset-x-0 -z-20">
+            <Parallax speed={0.3} className="absolute inset-0">
+              <Scene destination={dest} priority video artDirected sizes="100vw" decorative className="absolute inset-0" />
+            </Parallax>
           </div>
-          <dl className="grid max-w-3xl grid-cols-2 gap-6 border-t border-night-line pt-6 sm:grid-cols-4">
-            <Fact tone="night" label="Days" value={<span className="tnum">{two(trip.days)}</span>} />
-            <Fact tone="night" label="Nights" value={<span className="tnum">{two(trip.nights)}</span>} />
-            <Fact tone="night" label="Experiences" value={<span className="tnum">{two(trip.experiences.length)}</span>} />
-            <Fact
-              tone="night"
-              label="From"
-              value={
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="tnum">{rupees(priceFrom(trip))}</span>
-                  <Placeholder show={trip.provisional} />
+          <div aria-hidden className="scrim-hero absolute inset-0 -z-10" />
+          <div aria-hidden className="scrim-left absolute inset-0 -z-10 hidden opacity-80 md:block" />
+          <div className="wrap grid min-h-[92svh] content-end gap-8 pb-12 pt-[38svh] md:min-h-[88svh] md:pt-28 lg:pt-32 lg:pb-16">
+            <div data-hero-fade>
+              <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} />
+            </div>
+            <div className="grid max-w-3xl gap-6">
+              <div data-hero-fade>
+                <Meridian lead end className="max-w-sm">
+                  {trip.type === "tour" ? "Tour" : "Vacation"} · Destination {dest.number}
+                </Meridian>
+              </div>
+              <h1 className="t-display-l">
+                <span className="hero-line">
+                  <span data-hero-line>{trip.name}</span>
                 </span>
-              }
-            />
-          </dl>
-        </div>
-      </section>
+              </h1>
+              <p data-hero-fade className="t-body-l text-ivory/85">{trip.subline}</p>
+            </div>
+            <dl data-hero-fade className="grid max-w-3xl grid-cols-2 gap-6 border-t border-night-line pt-6 sm:grid-cols-4">
+              <Fact tone="night" label="Days" value={<span className="tnum">{two(trip.days)}</span>} />
+              <Fact tone="night" label="Nights" value={<span className="tnum">{two(trip.nights)}</span>} />
+              <Fact tone="night" label="Experiences" value={<span className="tnum">{two(trip.experiences.length)}</span>} />
+              <Fact
+                tone="night"
+                label="From"
+                value={
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="tnum">{rupees(priceFrom(trip))}</span>
+                    <Placeholder show={trip.provisional} />
+                  </span>
+                }
+              />
+            </dl>
+            <div data-hero-fade className="flex flex-wrap gap-3">
+              <PlannerCta destSlug={trip.destination} variant="btn-ghost-night" />
+            </div>
+          </div>
+        </section>
+      </HeroEntrance>
 
       {/* ── In-page navigation ──────────────────────────── */}
-      <nav aria-label="On this page" className="surface-paper sticky top-16 z-30 border-b border-paper-line bg-paper-50/95 backdrop-blur-md lg:top-[76px]">
-        <div className="wrap no-scrollbar flex gap-1 overflow-x-auto py-2">
-          {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-10 flex-none items-center px-3 text-[0.875rem] font-medium text-ink-muted hover:text-ink">
-              {label}
-            </a>
-          ))}
-        </div>
-      </nav>
+      <InPageNav sections={SECTIONS} />
 
       <div className="surface-paper pb-24 lg:pb-0">
         <div className="wrap grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:py-16 xl:gap-24">
@@ -150,7 +162,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                       <span className="t-meta text-brass">{two(i + 1)}</span>
                       <span className="t-meta text-ink-muted">{e.when}</span>
                     </span>
-                    <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-semibold leading-tight">{e.name}</span>
+                    <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-tight">{e.name}</span>
                     <span className="text-[0.9375rem] text-ink-muted">{e.line}</span>
                   </li>
                 ))}
@@ -158,7 +170,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
             </Block>
 
             {/* Unlock */}
-            <UnlockPanel tripName={trip.name} />
+            <UnlockPanel tripName={trip.name} tripSlug={trip.slug} />
 
             {/* Itinerary */}
             <Block id="itinerary" label="Day by day" title="Itinerary">
@@ -210,7 +222,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 </div>
               </div>
               <p className="text-[0.8125rem] text-ink-muted">
-                Stay and meal photography will be real, commissioned images of the actual property — never illustrations or AI images.
+                Photography of the actual stays and meals is added as each property is confirmed.
               </p>
             </Block>
 
@@ -313,8 +325,8 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 <a href="#dates" className="btn btn-primary-night text-center">
                   Reserve this trip
                 </a>
-                <Link href="/#first-word" className="btn btn-ghost-night">
-                  Get first word
+                <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-ghost-night">
+                  Ask a question
                 </Link>
               </div>
             </section>

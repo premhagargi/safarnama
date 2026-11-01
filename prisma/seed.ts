@@ -14,103 +14,49 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-// ── Static package data mirrored from src/data/trips.ts ──────────────────────
-// Update this list whenever trips change. No CRUD needed at runtime.
-const PACKAGES = [
-  // TOURS
-  {
-    slug: "hyderabad-old-city",
-    name: "Hyderabad: The Old City",
-    type: "TOUR" as const,
-    destination: "hyderabad",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 12500,
-    seatsTotal: 30,
-    seatsAvailable: 30,
-    shortDesc: "Four centuries of the Old City, in two nights.",
-    provisional: true,
-  },
-  {
-    slug: "hampi-boulder-kingdom",
-    name: "Hampi: The Boulder Kingdom",
-    type: "TOUR" as const,
-    destination: "hampi",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 11000,
-    seatsTotal: 24,
-    seatsAvailable: 24,
-    shortDesc: "Ruins, boulders and the Tungabhadra at golden hour.",
-    provisional: true,
-  },
-  {
-    slug: "gokarna-coast-and-karst",
-    name: "Gokarna: Coast & Karst",
-    type: "TOUR" as const,
-    destination: "gokarna",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 10500,
-    seatsTotal: 20,
-    seatsAvailable: 20,
-    shortDesc: "Three beaches, one temple town, zero crowds.",
-    provisional: true,
-  },
-  {
-    slug: "pondicherry-french-quarter",
-    name: "Pondicherry: The French Quarter",
-    type: "TOUR" as const,
-    destination: "pondicherry",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 13500,
-    seatsTotal: 20,
-    seatsAvailable: 20,
-    shortDesc: "Cafés, canals and colonial streets by the Bay of Bengal.",
-    provisional: true,
-  },
-  // VACATIONS
-  {
-    slug: "coorg-estate-week",
-    name: "Coorg: Estate Week",
-    type: "VACATION" as const,
-    destination: "coorg",
-    durationDays: 4,
-    durationNights: 3,
-    priceFrom: 18000,
-    seatsTotal: 12,
-    seatsAvailable: 12,
-    shortDesc: "A coffee estate, mist and complete stillness.",
-    provisional: true,
-  },
-  {
-    slug: "kabini-river-and-forest",
-    name: "Kabini: River & Forest",
-    type: "VACATION" as const,
-    destination: "kabini",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 22000,
-    seatsTotal: 10,
-    seatsAvailable: 10,
-    shortDesc: "Backwater stay, jeep safaris and the leopard belt.",
-    provisional: true,
-  },
-  {
-    slug: "alleppey-backwater-stay",
-    name: "Alleppey: Backwater Stay",
-    type: "VACATION" as const,
-    destination: "alleppey",
-    durationDays: 3,
-    durationNights: 2,
-    priceFrom: 19500,
-    seatsTotal: 14,
-    seatsAvailable: 14,
-    shortDesc: "Houseboat nights on Kerala's famous backwaters.",
-    provisional: true,
-  },
-];
+// ── Packages: generated from src/data/trips.ts ───────────────────────────────
+// One bookable Package per trip × departure × origin city. The booking API
+// takes a single package slug, so encoding the date and city into the slug
+// lets a customer's choice travel through the existing API unchanged, with
+// its own price and its own seat count.
+//
+//   slug = "<trip-slug>--<departure-id>--<origin>"
+//
+// Edit trips in src/data/trips.ts, then re-run `npm run db:seed`.
+import { TRIPS } from "../src/data/trips";
+
+const ORIGIN_NAMES: Record<string, string> = {
+  delhi: "Delhi",
+  mumbai: "Mumbai",
+  bengaluru: "Bengaluru",
+  hyderabad: "Hyderabad",
+  kolkata: "Kolkata",
+};
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmt = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+
+export const packageSlug = (trip: string, dep: string, origin: string) => `${trip}--${dep}--${origin}`;
+
+const PACKAGES = TRIPS.flatMap((trip) =>
+  trip.departures.flatMap((dep) =>
+    dep.origins.map((o) => ({
+      slug: packageSlug(trip.slug, dep.id, o.city),
+      name: `${trip.name} · ${fmt(dep.start)}${trip.transit === null ? "" : ` · from ${ORIGIN_NAMES[o.city] ?? o.city}`}`,
+      type: (trip.type === "tour" ? "TOUR" : "VACATION") as "TOUR" | "VACATION",
+      destination: trip.destination,
+      durationDays: trip.days,
+      durationNights: trip.nights,
+      priceFrom: o.pricePerPerson,
+      seatsTotal: o.seatsTotal,
+      seatsAvailable: o.seatsAvailable,
+      shortDesc: trip.subline,
+      provisional: trip.provisional,
+    }))
+  )
+);
 
 // ── Super Admin users ─────────────────────────────────────────────────────────
 const SUPER_ADMINS = [
@@ -122,6 +68,10 @@ const SUPER_ADMINS = [
 ];
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && !process.env.SEED_SUPERADMIN_PASSWORD) {
+    throw new Error("Refusing to seed a SUPER_ADMIN with the built-in default password in production. Set SEED_SUPERADMIN_PASSWORD.");
+  }
+
   console.log("🌱  Seeding ONE-X-DESTINY database...\n");
 
   // ── 1. Packages ────────────────────────────────────────────────────────────
@@ -149,6 +99,15 @@ async function main() {
     });
     console.log(`   ✓ ${pkg.slug}`);
   }
+
+  // Retire packages that are no longer in the catalogue. Never deleted:
+  // existing bookings reference them.
+  const live = PACKAGES.map((p) => p.slug);
+  const retired = await prisma.package.updateMany({
+    where: { slug: { notIn: live }, isActive: true },
+    data: { isActive: false },
+  });
+  if (retired.count) console.log(`   ↳ retired ${retired.count} package(s) no longer in the catalogue`);
 
   // ── 2. Super Admins ────────────────────────────────────────────────────────
   console.log("\n👑  Upserting super admins...");
