@@ -1,9 +1,171 @@
 "use client";
 
 /**
- * Google Maps embed rendered inside the PlannerPane.
- * Embedded via responsive Google Maps iframe — no external API key or Leaflet dependency.
+ * PlannerMap — Mapbox GL JS map rendered inside the PlannerPane.
+ *
+ * • Defaults to an India overview (centre 22.5°N 82°E, zoom 4.2)
+ * • Flies smoothly to the active destination as the chat proceeds
+ * • Drops a custom pin for every card returned by the AI
+ * • Clean — no overlapping badges, pills or UI chrome on the map itself
+ * • The "Open in Mapbox" / external link is removed; the map is purely visual
+ *
+ * Token: NEXT_PUBLIC_MAPBOX_TOKEN (set in .env.local)
+ *
+ * ─── Google Maps fallback (kept for easy revert) ──────────────────────────
+ * If you need to switch back to the Google Maps iframe, comment out the
+ * Mapbox block below and uncomment the /* GOOGLE MAPS FALLBACK * / section.
+ * ──────────────────────────────────────────────────────────────────────────
  */
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import MapGL, { Marker, NavigationControl, type MapRef } from "react-map-gl/mapbox";
+import "mapbox-gl/dist/mapbox-gl.css";
+import type { PlanCard } from "@/app/api/plan/route";
+
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
+
+/** Default view: India centred, zoom-out enough to see the whole country */
+const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2 } as const;
+
+/** Mapbox style — clean, muted, matches the ONEX paper/night palette */
+const MAP_STYLE = "mapbox://styles/mapbox/light-v11";
+
+interface Props {
+  cards: PlanCard[];
+  /** Lat/lng to fly to (overrides activeSlug lookup) */
+  center?: [number, number];
+  zoom?: number;
+  compact?: boolean;
+  activeSlug?: string;
+  onSelectCard?: (card: PlanCard) => void;
+}
+
+export default function PlannerMap({
+  cards,
+  center,
+  zoom,
+  compact = false,
+  activeSlug,
+  onSelectCard,
+}: Props) {
+  const mapRef = useRef<MapRef>(null);
+
+  const activeCard = useMemo(() => {
+    if (activeSlug) {
+      const found = cards.find((c) => c.slug === activeSlug);
+      if (found) return found;
+    }
+    return cards[0] ?? null;
+  }, [cards, activeSlug]);
+
+  // Derive the target viewport
+  const target = useMemo(() => {
+    if (center) return { longitude: center[1], latitude: center[0], zoom: zoom ?? 9 };
+    if (activeCard) return { longitude: activeCard.lng, latitude: activeCard.lat, zoom: zoom ?? 8 };
+    return null;
+  }, [center, zoom, activeCard]);
+
+  // Fly to target whenever it changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !target) return;
+    map.flyTo({
+      center: [target.longitude, target.latitude],
+      zoom: target.zoom,
+      duration: 1600,
+      essential: true,
+    });
+  }, [target]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <MapGL
+        ref={mapRef}
+        mapboxAccessToken={MAPBOX_TOKEN}
+        initialViewState={INDIA_VIEW}
+        style={{ width: "100%", height: "100%" }}
+        mapStyle={MAP_STYLE}
+        attributionControl={false}
+        logoPosition="bottom-left"
+        reuseMaps
+      >
+        {/* Navigation control — compass + zoom, compact position */}
+        <NavigationControl position={compact ? "bottom-right" : "top-right"} showCompass={false} />
+
+        {/* One marker per card */}
+        {cards.map((card) => (
+          <Marker
+            key={card.slug}
+            longitude={card.lng}
+            latitude={card.lat}
+            anchor="bottom"
+            onClick={(e) => {
+              e.originalEvent.stopPropagation();
+              onSelectCard?.(card);
+            }}
+          >
+            <PinMarker
+              label={card.title}
+              active={card.slug === activeSlug || card.slug === activeCard?.slug}
+              compact={compact}
+            />
+          </Marker>
+        ))}
+      </MapGL>
+    </div>
+  );
+}
+
+/** Branded map pin — ink dot with city label, glows when active */
+function PinMarker({
+  label,
+  active,
+  compact,
+}: {
+  label: string;
+  active: boolean;
+  compact: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-0.5 cursor-pointer select-none">
+      {/* Label above pin — hidden in compact mode */}
+      {!compact && (
+        <span
+          className={`
+            max-w-[120px] truncate rounded-full px-2 py-0.5
+            text-[0.65rem] font-semibold leading-tight shadow-sm
+            transition-all duration-200
+            ${active
+              ? "bg-[#16140f] text-[#c7a86b] ring-1 ring-[#c7a86b]/40"
+              : "bg-white/90 text-[#16140f]/70 backdrop-blur-sm"
+            }
+          `}
+        >
+          {label}
+        </span>
+      )}
+
+      {/* Pin dot */}
+      <span className="relative flex items-center justify-center">
+        {active && (
+          <span className="absolute inline-flex h-5 w-5 animate-ping rounded-full bg-[#c7a86b] opacity-50" />
+        )}
+        <span
+          className={`
+            relative inline-flex rounded-full border-2 border-white shadow-md
+            transition-all duration-200
+            ${active ? "h-4 w-4 bg-[#c7a86b]" : "h-3 w-3 bg-[#16140f]"}
+          `}
+        />
+      </span>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GOOGLE MAPS FALLBACK — uncomment to revert to the iframe embed
+   ═══════════════════════════════════════════════════════════════════════════
+
 import { useMemo, useState } from "react";
 import type { PlanCard } from "@/app/api/plan/route";
 
@@ -36,19 +198,15 @@ export default function PlannerMap({
 
   const query = useMemo(() => {
     if (center) return `${center[0]},${center[1]}`;
-    if (activeCard) {
-      return `${activeCard.title}, ${activeCard.subtitle || "India"}`;
-    }
+    if (activeCard) return `${activeCard.title}, ${activeCard.subtitle || "India"}`;
     return "India";
   }, [center, activeCard]);
 
   const mapZoom = zoom ?? (compact ? 9 : activeCard ? 8 : 5);
   const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=${mapZoom}&ie=UTF8&iwloc=&output=embed`;
-  const externalMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
   return (
     <div className="relative h-full w-full bg-paper-50 overflow-hidden">
-      {/* Google Maps iframe */}
       <iframe
         title={`Google Map - ${activeCard?.title ?? "India"}`}
         src={embedUrl}
@@ -57,64 +215,10 @@ export default function PlannerMap({
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
       />
-
-      {/* Overview badge when no destination card is active yet */}
-      {!compact && !activeCard && (
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-sm backdrop-blur-sm border border-paper-line">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brass opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-brass"></span>
-          </span>
-          <span className="text-[0.72rem] font-medium text-ink/75">
-            India Overview · Targets appear as you chat
-          </span>
-        </div>
-      )}
-
-      {/* Floating pin switcher if multiple cards are available and not compact */}
-      {!compact && cards.length > 1 && (
-        <div className="absolute top-3 left-3 right-3 z-10 flex items-center gap-1.5 overflow-x-auto rounded-lg bg-white/95 p-1.5 shadow-md backdrop-blur-sm scrollbar-none">
-          <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink/40 pl-2 pr-1 flex-none">
-            Map pin:
-          </span>
-          {cards.map((card, idx) => {
-            const isSelected = activeCard?.slug === card.slug;
-            return (
-              <button
-                key={card.slug}
-                type="button"
-                onClick={() => {
-                  setSelectedIdx(idx);
-                  onSelectCard?.(card);
-                }}
-                className={`flex-none rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors ${
-                  isSelected
-                    ? "bg-ink text-ivory shadow-xs"
-                    : "text-ink/75 hover:bg-paper-100 hover:text-ink"
-                }`}
-              >
-                {card.title}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* "Open in Google Maps" external link badge */}
-      <a
-        href={externalMapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open in Google Maps"
-        className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[0.72rem] font-medium text-ink shadow-sm backdrop-blur-sm transition-all hover:bg-white hover:shadow-md"
-      >
-        <span>Open in Google Maps</span>
-        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-          <polyline points="15 3 21 3 21 9" />
-          <line x1="10" y1="14" x2="21" y2="3" />
-        </svg>
-      </a>
     </div>
   );
 }
+
+   ═══════════════════════════════════════════════════════════════════════════
+   END GOOGLE MAPS FALLBACK
+   ═══════════════════════════════════════════════════════════════════════════ */

@@ -42,11 +42,19 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced()) return;
+    if (!el) return;
+    // If reduced motion, just remove the pending guard and show everything
+    if (reduced()) {
+      el.removeAttribute("data-reveal-pending");
+      return;
+    }
     const targets = el.querySelectorAll<HTMLElement>("[data-reveal-item]");
     const items = targets.length ? Array.from(targets) : [el];
 
     const ctx = gsap.context(() => {
+      // Remove the pending CSS guard immediately — GSAP now owns opacity/transform
+      el.removeAttribute("data-reveal-pending");
+
       gsap.fromTo(
         items,
         { y, opacity: 0 },
@@ -65,7 +73,7 @@ export function Reveal({
   }, [stagger, y, delay, start]);
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={ref} data-reveal-pending="" className={className}>
       {children}
     </Tag>
   );

@@ -64,6 +64,8 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
     // Reduced motion or already visited in this session -> skip animation entirely!
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || hasVisitedPage(pageKey)) {
+      // Remove the pending guard so CSS initial states are cleared immediately
+      root.removeAttribute("data-hero-entrance");
       return;
     }
 
@@ -75,30 +77,39 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
     const fades = root.querySelectorAll<HTMLElement>("[data-hero-fade]");
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        onStart: () => {
+          // GSAP has taken over, remove the CSS guard
+          root.removeAttribute("data-hero-entrance");
+        },
+      });
 
       if (bg) {
-        tl.fromTo(
+        // Set initial state immediately (before paint) so there's no visible
+        // "pop" when the image has already loaded at natural scale.
+        gsap.set(bg, { scale: 1.04, force3D: true });
+        tl.to(
           bg,
-          { scale: 1.04 },
           { scale: 1, duration: 1.4, ease: "power2.out", force3D: true },
           0
         );
       }
 
       if (lines.length) {
-        tl.fromTo(
+        // Clamp lines below their clip before paint
+        gsap.set(lines, { yPercent: 118 });
+        tl.to(
           lines,
-          { yPercent: 118 },
           { yPercent: 0, duration: 1.35, stagger: 0.09, ease: "expo.out" },
           0.15
         );
       }
 
       if (fades.length) {
-        tl.fromTo(
+        // Hide fades before paint so they don't flash visible then disappear
+        gsap.set(fades, { opacity: 0, y: 20 });
+        tl.to(
           fades,
-          { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: 1.15, stagger: 0.08, ease: "expo.out" },
           0.35
         );
@@ -109,7 +120,7 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
   }, [pageKey]);
 
   return (
-    <div ref={rootRef} className={`contents ${className}`}>
+    <div ref={rootRef} data-hero-entrance="pending" className={`contents ${className}`}>
       {children}
     </div>
   );

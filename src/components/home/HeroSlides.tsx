@@ -106,9 +106,16 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
 
   // First-time smooth fade-in for the initial background photograph
   useEffect(() => {
-    if (reduced.current || hasVisitedPage("home-hero")) return;
+    if (reduced.current || hasVisitedPage("home-hero")) {
+      // Already visited or reduced-motion: ensure first layer is fully visible
+      const firstLayer = layers.current[0];
+      if (firstLayer) gsap.set(firstLayer, { opacity: 1, scale: 1, visibility: "visible" });
+      return;
+    }
     const firstLayer = layers.current[0];
     if (firstLayer) {
+      // The first layer starts at opacity:0 via the data-hero-first-layer CSS rule
+      // so there's no flash before GSAP runs.
       gsap.fromTo(firstLayer, { opacity: 0, scale: 1.07 }, { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out" });
     }
   }, []);
@@ -154,7 +161,7 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
               layers.current[i] = n;
             }}
             className="absolute inset-0"
-            style={i === 0 ? { zIndex: 1 } : { visibility: "hidden", opacity: 0 }}
+            style={i === 0 ? { zIndex: 1, opacity: 0 } : { visibility: "hidden", opacity: 0 }}
           >
             <div className="absolute inset-0 will-change-transform">{s}</div>
           </div>
@@ -221,18 +228,30 @@ function HeroType() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (hasVisitedPage("home-hero")) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Reduced motion: just ensure everything is visible
+      if (ref.current) ref.current.removeAttribute("data-hero-type-pending");
+      return;
+    }
+    if (hasVisitedPage("home-hero")) {
+      // Already animated — just make sure items are visible
+      el.removeAttribute("data-hero-type-pending");
+      return;
+    }
     recordVisitedPage("home-hero");
 
     const lines = el.querySelectorAll(".hero-line > span");
     const sub = el.querySelectorAll("[data-sub]");
+
+    // Remove CSS guard — GSAP owns these from now on
+    el.removeAttribute("data-hero-type-pending");
+
     gsap.fromTo(lines, { yPercent: 118 }, { yPercent: 0, duration: 1.5, stagger: 0.12, ease: "expo.out", delay: 0.25 });
     gsap.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "expo.out", delay: 0.9 });
   }, []);
 
   return (
-    <div ref={ref} className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14">
+    <div ref={ref} data-hero-type-pending="" className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14">
       <h1 className="t-display-hero">
         <span className="hero-line"><span>Places worth</span></span>{" "}
         <span className="hero-line"><span><em>keeping.</em></span></span>

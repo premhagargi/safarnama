@@ -465,6 +465,65 @@
   display: block;
 }
 
+/* ── Scroll reveal: hide animatable items before JS hydrates ─────────────
+   [data-reveal-pending] is set on the Reveal wrapper before mount.
+   The Reveal component removes it once GSAP's ScrollTrigger is wired up
+   (or immediately if reduced-motion). This prevents the FOUC where content
+   is visible for a frame before the animation sets opacity→0.           */
+[data-reveal-pending] [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-pending] [data-reveal-item] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── Home hero type: hide before JS hydrates ─────────────────────────────
+   [data-hero-type-pending] is set on HeroType before mount.
+   Removed in useEffect once GSAP takes over.                            */
+[data-hero-type-pending] .hero-line > span {
+  transform: translateY(118%);
+  will-change: transform;
+}
+[data-hero-type-pending] [data-sub] {
+  opacity: 0;
+  transform: translateY(24px);
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-type-pending] .hero-line > span,
+  [data-hero-type-pending] [data-sub] {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── Hero entrance: hide animatable elements before JS hydrates ──────────
+   gsap.set() fires synchronously in useLayoutEffect, so these initial
+   states are overwritten before the first paint in most browsers.
+   The [data-hero-entrance] attribute is added by HeroEntrance while the
+   animation is pending, and removed once GSAP takes over or is skipped.
+   This prevents the "flash of visible content then animate" glitch.  */
+[data-hero-entrance="pending"] [data-hero-bg] {
+  transform: scale(1.04);
+  will-change: transform;
+}
+[data-hero-entrance="pending"] [data-hero-line],
+[data-hero-entrance="pending"] .hero-line > span {
+  transform: translateY(118%);
+  will-change: transform;
+}
+[data-hero-entrance="pending"] [data-hero-fade] {
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
