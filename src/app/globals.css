@@ -50,7 +50,7 @@
   --color-ok-paper: #3f6b4a;
   --color-warn-paper: #8f6418;
 
-  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", "Argent CF", Georgia, serif;
+  --font-display: "Argent CF", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
 

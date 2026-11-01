@@ -313,7 +313,7 @@ export function PlannerPane() {
   const [allCards, setAllCards] = useState<PlanCard[]>([]);
   const [detail, setDetail] = useState<PlanCard | null>(null);
   const messagesEnd = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll chat
@@ -556,38 +556,40 @@ export function PlannerPane() {
               )}
             </div>
 
-            {/* Input area — NO top border line above input box */}
-            <div className="flex-none p-3 pt-1">
+            {/* Input area — Pill rounded with vertical centered text & circular up-arrow button */}
+            <div className="flex-none p-3.5 pt-1">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   send();
                 }}
-                className="flex items-end gap-2 rounded-lg border border-ink/15 bg-paper-50 px-3 py-2 focus-within:border-ink/35"
+                className="flex items-center gap-2 rounded-full border border-ink/15 bg-paper-50 pl-4 pr-1.5 py-1 transition-all focus-within:border-ink/40 focus-within:bg-white focus-within:shadow-xs"
               >
-                <textarea
+                <input
                   ref={inputRef}
-                  rows={1}
+                  type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      send();
-                    }
-                  }}
                   placeholder="Where would you like to go…"
-                  className="flex-1 resize-none bg-transparent text-[0.875rem] text-ink outline-none placeholder:text-ink/40"
-                  style={{ maxHeight: "120px" }}
+                  className="flex-1 bg-transparent py-2 text-[0.875rem] text-ink outline-none placeholder:text-ink/40"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || loading}
-                  className="grid h-8 w-8 flex-none place-items-center rounded bg-ink text-ivory transition-colors disabled:opacity-30"
+                  aria-label="Send message"
+                  className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-ivory transition-transform hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100 disabled:cursor-not-allowed"
                 >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
-                    <line x1="22" y1="2" x2="11" y2="13" />
-                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="12" y1="19" x2="12" y2="5" />
+                    <polyline points="5 12 12 5 19 12" />
                   </svg>
                 </button>
               </form>
