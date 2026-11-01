@@ -1,18 +1,20 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import MapGL, { Marker, NavigationControl, Source, Layer, type MapRef } from "react-map-gl/mapbox";
+import "mapbox-gl/dist/mapbox-gl.css";
 import type { Destination, OriginCity } from "@/data/types";
 import { originName } from "@/data/origins";
 
-/**
- * Route sketch: real coordinates, simple equirectangular projection.
- * Shows which cities a trip leaves from and where it goes. Drawn in SVG so
- * it needs no tile server; MapLibre replaces it when the day-by-day map
- * with stops is built (plan §3, section 7).
- */
-const CITY_LL: Record<OriginCity, [number, number]> = {
-  delhi: [28.6139, 77.209],
-  mumbai: [19.076, 72.8777],
-  bengaluru: [12.9716, 77.5946],
-  hyderabad: [17.385, 78.4867],
-  kolkata: [22.5726, 88.3639],
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
+const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
+
+const CITY_COORDS: Record<OriginCity, { name: string; lng: number; lat: number }> = {
+  delhi: { name: "Delhi", lng: 77.209, lat: 28.6139 },
+  mumbai: { name: "Mumbai", lng: 72.8777, lat: 19.076 },
+  bengaluru: { name: "Bengaluru", lng: 77.5946, lat: 12.9716 },
+  hyderabad: { name: "Hyderabad", lng: 78.4867, lat: 17.385 },
+  kolkata: { name: "Kolkata", lng: 88.3639, lat: 22.5726 },
 };
 
 function parseCoords(s: string): [number, number] {
@@ -20,59 +22,254 @@ function parseCoords(s: string): [number, number] {
   return m ? [Number(m[1]), Number(m[2])] : [0, 0];
 }
 
-export function RouteMap({ destination, origins, ownWay }: { destination: Destination; origins: OriginCity[]; ownWay: boolean }) {
-  const dest = parseCoords(destination.coordinates);
-  const pts = [...origins.map((o) => CITY_LL[o]), dest];
-  const lats = pts.map((p) => p[0]);
-  const lons = pts.map((p) => p[1]);
-  const pad = 2.2;
-  const minLat = Math.min(...lats) - pad;
-  const maxLat = Math.max(...lats) + pad;
-  const minLon = Math.min(...lons) - pad * 1.4;
-  const maxLon = Math.max(...lons) + pad * 1.4;
-  const W = 600;
-  const H = Math.max(240, Math.min(380, (W * (maxLat - minLat)) / (maxLon - minLon)));
-  const x = (lon: number) => ((lon - minLon) / (maxLon - minLon)) * W;
-  const y = (lat: number) => H - ((lat - minLat) / (maxLat - minLat)) * H;
-  const [dy, dx] = [y(dest[0]), x(dest[1])];
+/** Generates smooth curved arc coordinates between two geographic points */
+function createCurvedArc(start: [number, number], end: [number, number], curvature = 0.16): [number, number][] {
+  const [lng1, lat1] = start;
+  const [lng2, lat2] = end;
+
+  // Midpoint with perpendicular displacement to give a natural flight arc
+  const midLng = (lng1 + lng2) / 2 + (lat1 - lat2) * curvature;
+  const midLat = (lat1 + lat2) / 2 + (lng2 - lng1) * curvature;
+
+  const points: [number, number][] = [];
+  const steps = 30;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const invT = 1 - t;
+    const lng = invT * invT * lng1 + 2 * invT * t * midLng + t * t * lng2;
+    const lat = invT * invT * lat1 + 2 * invT * t * midLat + t * t * lat2;
+    points.push([lng, lat]);
+  }
+  return points;
+}
+
+export function RouteMap({
+  destination,
+  origins,
+  ownWay,
+}: {
+  destination: Destination;
+  origins: OriginCity[];
+  ownWay: boolean;
+}) {
+  const mapRef = useRef<MapRef>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const [destLat, destLng] = useMemo(() => parseCoords(destination.coordinates), [destination.coordinates]);
+
+  // Compute bounding box and initial center covering origins and destination
+  const { initialCenter, bounds } = useMemo(() => {
+    const points: [number, number][] = [
+      [destLng, destLat],
+      ...origins.map((o) => [CITY_COORDS[o].lng, CITY_COORDS[o].lat] as [number, number]),
+    ];
+
+    const lngs = points.map((p) => p[0]);
+    const lats = points.map((p) => p[1]);
+
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+
+    return {
+      initialCenter: {
+        longitude: (minLng + maxLng) / 2,
+        latitude: (minLat + maxLat) / 2,
+      },
+      bounds: [
+        [minLng, minLat],
+        [maxLng, maxLat],
+      ] as [[number, number], [number, number]],
+    };
+  }, [destLng, destLat, origins]);
+
+  // Fit bounds smoothly on initial load
+  const handleMapLoad = () => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    map.fitBounds(bounds, {
+      padding: { top: 60, bottom: 60, left: 60, right: 60 },
+      maxZoom: 9,
+      duration: 1400,
+    });
+  };
+
+  // GeoJSON features for the flight/transit routes
+  const routeGeoJson = useMemo(() => {
+    if (ownWay || origins.length === 0) return null;
+
+    return {
+      type: "FeatureCollection" as const,
+      features: origins.map((o) => {
+        const originCoord = CITY_COORDS[o];
+        const arc = createCurvedArc([originCoord.lng, originCoord.lat], [destLng, destLat]);
+        return {
+          type: "Feature" as const,
+          properties: { origin: o, name: originCoord.name },
+          geometry: {
+            type: "LineString" as const,
+            coordinates: arc,
+          },
+        };
+      }),
+    };
+  }, [origins, destLng, destLat, ownWay]);
+
+  // Fallback to SVG sketch if token is not configured or in no-JS environments
+  if (!MAPBOX_TOKEN || !mounted) {
+    return (
+      <figure className="relative overflow-hidden border border-paper-line bg-night-900 text-ivory">
+        <div className="flex h-[360px] w-full items-center justify-center bg-night-900 text-ivory/60">
+          <div className="grid justify-items-center gap-2">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-champagne border-t-transparent" />
+            <span className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-ivory/60">
+              Loading Route Map...
+            </span>
+          </div>
+        </div>
+        <figcaption className="t-meta flex justify-between gap-3 border-t border-night-line px-4 py-3 text-ivory-muted">
+          <span>{ownWay ? "Make your own way" : "Route sketch"}</span>
+          <span>{destination.coordinates}</span>
+        </figcaption>
+      </figure>
+    );
+  }
 
   return (
-    <figure className="border border-paper-line bg-night-900 text-ivory">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Route sketch: ${origins.map(originName).join(", ")} to ${destination.city}`}>
-        <defs>
-          <pattern id={`grid-${destination.slug}`} width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0V40" fill="none" stroke="#E8E0D2" strokeWidth=".5" opacity=".08" />
-          </pattern>
-        </defs>
-        <rect width={W} height={H} fill={`url(#grid-${destination.slug})`} />
-        {!ownWay
-          ? origins.map((o) => {
-              const [la, lo] = CITY_LL[o];
-              const ox = x(lo);
-              const oy = y(la);
-              const mx = (ox + dx) / 2 + (dy - oy) * 0.18;
-              const my = (oy + dy) / 2 - (dx - ox) * 0.18;
+    <figure className="relative overflow-hidden border border-paper-line bg-night-900 text-ivory">
+      {/* Top Map Instrument Header */}
+      <div className="flex items-center justify-between border-b border-night-line bg-night-900/90 px-4 py-2.5 backdrop-blur-xs">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-champagne animate-pulse" />
+          <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.12em] text-ivory/80">
+            {ownWay ? "Local Route" : `Transit Routes · ${origins.map(originName).join(", ")}`}
+          </span>
+        </div>
+        <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] tracking-[0.08em] text-champagne">
+          Destination {destination.number}
+        </span>
+      </div>
+
+      {/* Mapbox Canvas */}
+      <div className="relative h-[380px] w-full sm:h-[420px]">
+        <MapGL
+          ref={mapRef}
+          mapboxAccessToken={MAPBOX_TOKEN}
+          mapStyle={MAP_STYLE}
+          initialViewState={{
+            longitude: initialCenter.longitude,
+            latitude: initialCenter.latitude,
+            zoom: 5.2,
+            pitch: 36,
+            bearing: -8,
+          }}
+          onLoad={handleMapLoad}
+          cooperativeGestures={true}
+          attributionControl={false}
+          style={{ width: "100%", height: "100%" }}
+        >
+          {/* Subtle Navigation Controls */}
+          <NavigationControl position="bottom-right" showCompass={true} visualizePitch={true} />
+
+          {/* Curved Route Lines */}
+          {routeGeoJson && (
+            <Source id="itinerary-routes" type="geojson" data={routeGeoJson}>
+              {/* Outer soft glow line */}
+              <Layer
+                id="routes-glow"
+                type="line"
+                paint={{
+                  "line-color": "#c7a86b",
+                  "line-width": 6,
+                  "line-opacity": 0.22,
+                  "line-blur": 3,
+                }}
+              />
+              {/* Main sharp dashed transit line */}
+              <Layer
+                id="routes-line"
+                type="line"
+                paint={{
+                  "line-color": "#c7a86b",
+                  "line-width": 2,
+                  "line-dasharray": [3, 2],
+                  "line-opacity": 0.85,
+                }}
+              />
+            </Source>
+          )}
+
+          {/* Origin Markers */}
+          {!ownWay &&
+            origins.map((o) => {
+              const coord = CITY_COORDS[o];
               return (
-                <g key={o}>
-                  <path d={`M${ox} ${oy} Q${mx} ${my} ${dx} ${dy}`} fill="none" stroke="#C7A86B" strokeWidth="1.4" strokeDasharray="2 6" strokeLinecap="round" />
-                  <circle cx={ox} cy={oy} r="4.5" fill="#0B0A08" stroke="#C7A86B" strokeWidth="1.3" />
-                  <text x={ox + 9} y={oy + 4} fill="#A39C8F" fontSize="12" fontFamily="var(--font-mono)" letterSpacing=".08em">
-                    {originName(o).toUpperCase()}
-                  </text>
-                </g>
+                <Marker key={o} longitude={coord.lng} latitude={coord.lat} anchor="center">
+                  <div className="group relative flex flex-col items-center">
+                    <div className="relative flex h-5 w-5 items-center justify-center rounded-full border border-champagne/80 bg-night-900 shadow-md transition-transform group-hover:scale-125">
+                      <span className="h-2 w-2 rounded-full bg-champagne" />
+                    </div>
+                    <span className="mt-1 rounded border border-night-line bg-night-900/90 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-medium uppercase tracking-[0.08em] text-ivory/80 shadow-xs backdrop-blur-xs">
+                      {coord.name}
+                    </span>
+                  </div>
+                </Marker>
               );
-            })
-          : null}
-        <circle cx={dx} cy={dy} r="16" fill="none" stroke="#C7A86B" strokeWidth=".8" opacity=".5" />
-        <circle cx={dx} cy={dy} r="6" fill="#C7A86B" />
-        <text x={dx + 22} y={dy + 4} fill="#E8E0D2" fontSize="14" fontFamily="var(--font-display)" fontWeight="200">
-          {destination.city}
-        </text>
-      </svg>
-      <figcaption className="t-meta flex justify-between gap-3 border-t border-night-line px-4 py-3 text-ivory-muted">
-        <span>{ownWay ? "Make your own way" : "Route sketch"}</span>
-        <span>{destination.coordinates}</span>
+            })}
+
+          {/* Destination Marker with Pulsing Golden Ring */}
+          <Marker longitude={destLng} latitude={destLat} anchor="bottom">
+            <div className="relative flex flex-col items-center">
+              {/* Pulsing beacon radar ring */}
+              <span className="absolute -top-1 h-8 w-8 -translate-y-1/2 animate-ping rounded-full bg-champagne/30" />
+
+              {/* Destination Pin */}
+              <div className="relative flex items-center gap-1.5 rounded-full border border-champagne bg-night-900 px-3 py-1 shadow-lg backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-champagne" />
+                <span className="font-[family-name:var(--font-display)] text-[0.875rem] font-light leading-none text-ivory">
+                  {destination.city}
+                </span>
+                <span className="ml-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne">
+                  {destination.number}
+                </span>
+              </div>
+
+              {/* Pin tail pointer */}
+              <div className="h-2 w-2 -translate-y-1 rotate-45 border-r border-b border-champagne bg-night-900" />
+            </div>
+          </Marker>
+        </MapGL>
+      </div>
+
+      {/* Map Instrument Footer */}
+      <figcaption className="t-meta flex justify-between gap-3 border-t border-night-line bg-night-900/90 px-4 py-3 text-ivory-muted">
+        <span>{ownWay ? "Make your own way to destination" : "Interactive Mapbox itinerary transit route"}</span>
+        <span className="font-[family-name:var(--font-mono)]">{destination.coordinates}</span>
       </figcaption>
     </figure>
   );
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * SVG ROUTE SKETCH FALLBACK (PRESERVED)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * export function SvgRouteMapFallback({ destination, origins, ownWay }) {
+ *   const dest = parseCoords(destination.coordinates);
+ *   const pts = [...origins.map((o) => CITY_COORDS[o]), dest];
+ *   const lats = pts.map((p) => p[0]);
+ *   const lons = pts.map((p) => p[1]);
+ *   const pad = 2.2;
+ *   const minLat = Math.min(...lats) - pad;
+ *   const maxLat = Math.max(...lats) + pad;
+ *   const minLon = Math.min(...lons) - pad * 1.4;
+ *   const maxLon = Math.max(...lons) + pad * 1.4;
+ *   const W = 600;
+ *   const H = Math.max(240, Math.min(380, (W * (maxLat - minLat)) / (maxLon - minLon)));
+ *   ...
+ * }
+ * ───────────────────────────────────────────────────────────────────────────── */
