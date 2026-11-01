@@ -596,21 +596,12 @@ export function PlannerPane() {
 
           {/* ── Right Column: Map & Detail Section (desktop) ───── */}
           <div className="relative hidden flex-1 overflow-hidden lg:block bg-paper-50">
-            {/* Google Map */}
-            {allCards.length > 0 ? (
-              <PlannerMap
-                cards={allCards}
-                activeSlug={detail?.slug}
-                onSelectCard={(c) => setDetail(c)}
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-4 bg-paper-50">
-                <svg viewBox="0 0 80 80" className="h-20 w-20 text-ink/10" fill="currentColor">
-                  <path d="M40 8C25.64 8 14 19.64 14 34c0 20 26 38 26 38s26-18 26-38C66 19.64 54.36 8 40 8zm0 38a12 12 0 1 1 0-24 12 12 0 0 1 0 24z" />
-                </svg>
-                <p className="text-[0.875rem] text-ink/40">Destinations appear here as you chat</p>
-              </div>
-            )}
+            {/* Google Map - defaults to whole India, updates to target location as chat proceeds */}
+            <PlannerMap
+              cards={allCards}
+              activeSlug={detail?.slug}
+              onSelectCard={(c) => setDetail(c)}
+            />
 
             {/* Detail panel: sits on TOP OF the map section ONLY, hiding the map */}
             {detail && (

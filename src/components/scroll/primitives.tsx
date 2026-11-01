@@ -120,31 +120,59 @@ export function Parallax({
   children,
   speed = 0.18,
   className = "",
+  start,
+  end,
 }: {
   children: ReactNode;
   speed?: number;
   className?: string;
+  start?: string;
+  end?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced()) return;
+
+    // Detect if inside an above-the-fold hero section
+    const isHero = el.closest("[data-hero-bg]") !== null;
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { yPercent: -speed * 50, force3D: true },
-        {
-          yPercent: speed * 50,
+      if (isHero) {
+        // Hero background: starts at natural 0 offset at top of page; moves down smoothly on scroll
+        gsap.to(el, {
+          yPercent: speed * 40,
           ease: "none",
-          immediateRender: false,
           force3D: true,
-          scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
-        }
-      );
+          scrollTrigger: {
+            trigger: el.parentElement ?? el,
+            start: start ?? "top top",
+            end: end ?? "bottom top",
+            scrub: true,
+          },
+        });
+      } else {
+        gsap.fromTo(
+          el,
+          { yPercent: -speed * 50, force3D: true },
+          {
+            yPercent: speed * 50,
+            ease: "none",
+            immediateRender: false,
+            force3D: true,
+            scrollTrigger: {
+              trigger: el.parentElement ?? el,
+              start: start ?? "top bottom",
+              end: end ?? "bottom top",
+              scrub: true,
+            },
+          }
+        );
+      }
     }, el);
     return () => ctx.revert();
-  }, [speed]);
+  }, [speed, start, end]);
 
   return (
     <div ref={ref} className={`will-change-transform ${className}`}>

@@ -80,8 +80,8 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
       if (bg) {
         tl.fromTo(
           bg,
-          { opacity: 0, scale: 1.07 },
-          { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out" },
+          { scale: 1.04 },
+          { scale: 1, duration: 1.4, ease: "power2.out", force3D: true },
           0
         );
       }

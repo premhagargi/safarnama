@@ -19,7 +19,7 @@ interface Props {
 export default function PlannerMap({
   cards,
   center,
-  zoom = 8,
+  zoom,
   compact = false,
   activeSlug,
   onSelectCard,
@@ -42,7 +42,7 @@ export default function PlannerMap({
     return "India";
   }, [center, activeCard]);
 
-  const mapZoom = zoom ?? (compact ? 9 : 8);
+  const mapZoom = zoom ?? (compact ? 9 : activeCard ? 8 : 5);
   const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=${mapZoom}&ie=UTF8&iwloc=&output=embed`;
   const externalMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
@@ -57,6 +57,19 @@ export default function PlannerMap({
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
       />
+
+      {/* Overview badge when no destination card is active yet */}
+      {!compact && !activeCard && (
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-sm backdrop-blur-sm border border-paper-line">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brass opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-brass"></span>
+          </span>
+          <span className="text-[0.72rem] font-medium text-ink/75">
+            India Overview · Targets appear as you chat
+          </span>
+        </div>
+      )}
 
       {/* Floating pin switcher if multiple cards are available and not compact */}
       {!compact && cards.length > 1 && (
