@@ -8,7 +8,13 @@
     "build": "next build && node scripts/copy-user-index.mjs",
     "start": "next start",
     "lint": "next lint",
-    "og": "node scripts/og.mts"
+    "og": "node scripts/og.mts",
+    "db:seed": "ts-node prisma/seed.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
@@ -17,11 +23,16 @@
     "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
     "@prisma/client": "^6.19.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "bcryptjs": "^3.0.3",
     "gsap": "^3.15.0",
     "html-to-image": "^1.11.13",
+    "jsonwebtoken": "^9.0.3",
     "libphonenumber-js": "^1.13.15",
     "next": "^16.4.0",
     "nodemailer": "^10.1.2",
+    "razorpay": "^2.9.8",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -35,6 +46,9 @@
     "postcss": "^8.5.30",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
   }
 }

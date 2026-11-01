@@ -1,0 +1,183 @@
+/**
+ * POST /api/bookings
+ * Creates a new booking and atomically decrements seat count.
+ *
+ * Flow:
+ *  1. Validate request body
+ *  2. Look up package, check seats
+ *  3. Create Booking row (PENDING) + decrement seatsAvailable atomically (transaction)
+ *  4. Return booking number → client initiates payment via /api/payments/create-order
+ *
+ * Auth: required (any logged-in user, or guest flow handled below).
+ * For now: allows unauthenticated booking (guest) — userId is optional until we add login gate.
+ */
+import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
+import { getPrisma } from "@/lib/prisma";
+import { getAuthFromRequest } from "@/lib/auth";
+import { ok, err, notFound, serverError } from "@/lib/api";
+import { normalizePhoneNumber } from "@/lib/phone";
+import crypto from "crypto";
+
+export const dynamic = "force-dynamic";
+
+// Booking hold expires in 15 minutes if payment not initiated
+const HOLD_MINUTES = 15;
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => null);
+    if (!body) return err("Invalid request body", 400);
+
+    const {
+      packageSlug,
+      travellers = 1,
+      leadName,
+      leadEmail,
+      leadPhone,
+      referralCode,
+      idempotencyKey,
+    } = body;
+
+    // ── Validation ────────────────────────────────────────
+    if (!packageSlug) return err("packageSlug is required");
+    if (!leadName?.trim()) return err("leadName is required");
+    if (!leadEmail?.trim()) return err("leadEmail is required");
+    if (!leadPhone?.trim()) return err("leadPhone is required");
+    if (typeof travellers !== "number" || travellers < 1 || travellers > 20) {
+      return err("travellers must be between 1 and 20");
+    }
+
+    const phoneResult = normalizePhoneNumber(leadPhone);
+    if (!phoneResult.isValid) {
+      return err("Please provide a valid phone number with country code");
+    }
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    // ── Idempotency guard ─────────────────────────────────
+    // If the client sends the same idempotencyKey twice, return the existing booking
+    if (idempotencyKey) {
+      const existing = await prisma.booking.findUnique({
+        where: { idempotencyKey },
+        select: {
+          bookingNumber: true,
+          status: true,
+          totalAmount: true,
+          packageId: true,
+        },
+      });
+      if (existing) {
+        return ok(
+          { bookingNumber: existing.bookingNumber, status: existing.status, duplicate: true },
+          200
+        );
+      }
+    }
+
+    // ── Package lookup & seat check ────────────────────────
+    const pkg = await prisma.package.findUnique({
+      where: { slug: packageSlug },
+    });
+
+    if (!pkg || !pkg.isActive) return notFound("Package not found");
+    if (pkg.seatsAvailable < travellers) {
+      return err(
+        `Only ${pkg.seatsAvailable} seat(s) available`,
+        409,
+        "SEATS_UNAVAILABLE"
+      );
+    }
+
+    // ── Auth — optional for now ────────────────────────────
+    const auth = getAuthFromRequest(req);
+
+    // ── Atomic transaction: create booking + decrement seats ──
+    const totalAmount = Number(pkg.priceFrom) * travellers;
+    const iKey = idempotencyKey || crypto.randomUUID();
+    const bookingSuffix = Math.floor(100000 + Math.random() * 900000).toString();
+    const bookingNumber = `OXD-BK-${new Date().getFullYear()}-${bookingSuffix}`;
+    const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
+
+    const booking = await prisma!.$transaction(async (tx) => {
+      // Re-check seats inside the transaction to prevent race conditions
+      const freshPkg = await tx.package.findUnique({
+        where: { id: pkg.id },
+        select: { seatsAvailable: true },
+      });
+      if (!freshPkg || freshPkg.seatsAvailable < travellers) {
+        throw new Error("SEATS_UNAVAILABLE");
+      }
+
+      // Decrement seats
+      await tx.package.update({
+        where: { id: pkg.id },
+        data: {
+          seatsAvailable: { decrement: travellers },
+          seatsOnHold: { increment: travellers },
+        },
+      });
+
+      // Create booking
+      return tx.booking.create({
+        data: {
+          bookingNumber,
+          userId: auth?.sub ?? (await ensureGuestUser(tx, leadEmail, leadName)),
+          packageId: pkg.id,
+          travellers,
+          leadName: leadName.trim(),
+          leadEmail: leadEmail.trim().toLowerCase(),
+          leadPhone: phoneResult.normalized,
+          status: "PENDING",
+          totalAmount,
+          referralCode: referralCode || null,
+          idempotencyKey: iKey,
+          expiresAt,
+        },
+      });
+    });
+
+    return ok(
+      {
+        bookingNumber: booking.bookingNumber,
+        status: booking.status,
+        totalAmount: Number(booking.totalAmount),
+        currency: "INR",
+        expiresAt: booking.expiresAt?.toISOString(),
+        packageName: pkg.name,
+        travellers,
+      },
+      201
+    );
+  } catch (e: unknown) {
+    if (e instanceof Error && e.message === "SEATS_UNAVAILABLE") {
+      return err("Seats no longer available. Please try again.", 409, "SEATS_UNAVAILABLE");
+    }
+    console.error("[bookings POST]", e);
+    return serverError();
+  }
+}
+
+/**
+ * Lazily create a guest User row for unauthenticated bookings.
+ * This lets us track the booking against a real user record without requiring login first.
+ */
+async function ensureGuestUser(
+  tx: Prisma.TransactionClient,
+  email: string,
+  name: string
+): Promise<string> {
+  const normalised = email.trim().toLowerCase();
+  const existing = await tx.user.findUnique({ where: { email: normalised } });
+  if (existing) return existing.id;
+
+  const user = await tx.user.create({
+    data: {
+      email: normalised,
+      name: name.trim(),
+      role: "MEMBER",
+    },
+  });
+  return user.id;
+}

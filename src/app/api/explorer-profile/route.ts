@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
       notes = "",
       revealedDestination = "",
       passSerial = "",
+      referralCode = "",
     } = data;
 
     // 1. Server-side validation
@@ -93,6 +94,20 @@ export async function POST(req: NextRequest) {
     const client = getPrisma();
     if (client) {
       try {
+        let validReferralCode: string | null = null;
+        let scoutIdToIncrement: string | null = null;
+
+        if (referralCode && typeof referralCode === "string") {
+          const ref = await client.referralLink.findUnique({
+            where: { code: referralCode.trim() },
+            select: { code: true, scoutId: true },
+          });
+          if (ref) {
+            validReferralCode = ref.code;
+            scoutIdToIncrement = ref.scoutId;
+          }
+        }
+
         const submission = await client.explorerSubmission.create({
           data: {
             campaignId: "founding-explorer-2026",
@@ -112,9 +127,19 @@ export async function POST(req: NextRequest) {
             revealedDestination: revealedDestination || null,
             passSerial: passSerial || null,
             ipHash,
+            referralCode: validReferralCode,
           },
         });
         databaseRecordId = submission.id;
+
+        if (scoutIdToIncrement) {
+          client.scout
+            .update({
+              where: { id: scoutIdToIncrement },
+              data: { totalConverted: { increment: 1 } },
+            })
+            .catch((err) => console.warn("Failed to increment scout conversion:", err));
+        }
       } catch (dbErr: any) {
         // Handle Prisma unique constraint violation (P2002)
         if (dbErr.code === "P2002") {

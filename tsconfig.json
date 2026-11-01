@@ -39,5 +39,10 @@
     "node_modules",
     "out",
     "scripts"
-  ]
+  ],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS"
+    }
+  }
 }

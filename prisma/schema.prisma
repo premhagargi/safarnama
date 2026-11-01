@@ -11,8 +11,12 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-/// Explorer form submission record
-/// Primary storage model for Founding Explorer applications
+// ─────────────────────────────────────────────────────────
+// PHASE 1: LIVE (Explorer sign-up campaign)
+// ─────────────────────────────────────────────────────────
+
+/// Explorer form submission record.
+/// Primary storage model for Founding Explorer applications.
 model ExplorerSubmission {
   id                     String    @id @default(cuid())
   campaignId             String    @default("founding-explorer-2026")
@@ -32,10 +36,15 @@ model ExplorerSubmission {
   revealedDestination    String?   // Name or slug of the revealed collectible destination
   passSerial             String?   // Unique serial number for the digital pass (e.g. OXD-RJ-749182)
   ipHash                 String?   // SHA-256 hash of client IP for spam protection
+
+  // Referral tracking — which Scout referred this person
+  referralCode           String?
+  referralLink           ReferralLink? @relation(fields: [referralCode], references: [code])
+
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  // Future relationship to user account
+  // Links to a full User account once they register
   userId                 String?
   user                   User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -45,86 +54,351 @@ model ExplorerSubmission {
   @@index([email])
   @@index([campaignId])
   @@index([createdAt])
+  @@index([referralCode])
 }
 
-// ── ROADMAP MODELS: EXTENSIBLE ARCHITECTURE FOR FUTURE FUNCTIONALITY ── //
+// ─────────────────────────────────────────────────────────
+// USERS, ROLES & AUTH
+// ─────────────────────────────────────────────────────────
 
-/// User accounts (Members, Explorers, Staff)
+/// User accounts — Members, Scouts (interns), Curators, Admins, Super Admins.
 model User {
   id            String               @id @default(cuid())
   email         String               @unique
   phone         String?              @unique
   name          String?
+  passwordHash  String?              // bcrypt; null if SSO/magic-link only
   role          UserRole             @default(MEMBER)
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
+
   submissions   ExplorerSubmission[]
   bookings      Booking[]
+  scout         Scout?               // One user may have one Scout profile
 }
 
 enum UserRole {
-  MEMBER
-  CURATOR
-  ADMIN
+  MEMBER       // General public / customer
+  SCOUT        // College intern — can refer, earns rewards
+  CURATOR      // Internal curator — can manage trip content
+  ADMIN        // Operational admin — can see bookings, submissions
+  SUPER_ADMIN  // Full access — seeded, no self-service creation
 }
 
-/// Trips and packages curated by ONE-X-DESTINY
-model Trip {
-  id          String      @id @default(cuid())
-  slug        String      @unique
-  name        String
-  type        TripType    @default(TOUR)
-  destination String
-  priceFrom   Decimal?    @db.Decimal(10, 2)
-  provisional Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  bookings    Booking[]
+// ─────────────────────────────────────────────────────────
+// SCOUT / INTERN SYSTEM
+// ─────────────────────────────────────────────────────────
+
+/// Scout profile for intern/college hire.
+/// A Scout is always backed by a User record with role=SCOUT.
+model Scout {
+  id              String           @id @default(cuid())
+  userId          String           @unique
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Onboarding
+  onboarding      ScoutOnboarding?
+  onboardedAt     DateTime?        // Set when questionnaire is completed
+
+  // Referral
+  referralLink    ReferralLink?
+
+  // Cohort / batch label for grouping interns
+  cohort          String?          // e.g. "2026-batch-1"
+
+  // Flexible reward bag — type and amounts decided later
+  rewards         ScoutReward[]
+
+  // Aggregate stats (denormalised for fast leaderboards)
+  totalReferrals  Int              @default(0)
+  totalConverted  Int              @default(0) // how many referrals actually submitted
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([cohort])
 }
 
-enum TripType {
+/// Questionnaire answers collected during Scout onboarding.
+model ScoutOnboarding {
+  id          String   @id @default(cuid())
+  scoutId     String   @unique
+  scout       Scout    @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+
+  // Flexible JSONB field — question set can evolve without migrations
+  answers     Json     // { questionKey: answer, ... }
+
+  submittedAt DateTime @default(now())
+}
+
+/// Flexible reward record for a Scout.
+/// Amount/type/conditions are all TBD — stored as JSONB.
+model ScoutReward {
+  id          String       @id @default(cuid())
+  scoutId     String
+  scout       Scout        @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+
+  // Flexible payload: { type: "cash"|"trip_credit"|"discount", amount: 500, notes: "...", ... }
+  data        Json
+
+  status      RewardStatus @default(PENDING)
+  awardedAt   DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([scoutId])
+}
+
+enum RewardStatus {
+  PENDING    // Earned but not yet processed
+  APPROVED   // Admin approved
+  PAID       // Disbursed / credited
+  CANCELLED
+}
+
+/// Unique referral link given to each Scout.
+model ReferralLink {
+  id           String               @id @default(cuid())
+  scoutId      String               @unique
+  scout        Scout                @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+
+  code         String               @unique // e.g. "SCOUT-ADITYA-7F2K"
+  clicks       Int                  @default(0)
+  
+  // What unlocking via this link gives the referred person (JSONB — flexible)
+  unlockPayload Json?               // e.g. { type: "discount", percent: 10, message: "..." }
+
+  submissions  ExplorerSubmission[]
+  createdAt    DateTime             @default(now())
+
+  @@index([code])
+}
+
+// ─────────────────────────────────────────────────────────
+// PACKAGES (read-only; seeded from trips data, no CRUD UI)
+// ─────────────────────────────────────────────────────────
+
+/// A curated travel package. Seeded from src/data/trips.ts.
+/// No CRUD — packages are hardcoded and managed via seed script.
+model Package {
+  id             String        @id @default(cuid())
+  slug           String        @unique  // matches Trip.slug in static data
+  name           String
+  type           PackageType   @default(TOUR)
+  destination    String        // e.g. "hyderabad"
+  durationDays   Int
+  durationNights Int
+  priceFrom      Decimal       @db.Decimal(10, 2)
+
+  // Seat management — updated atomically on booking/cancellation
+  seatsTotal     Int
+  seatsAvailable Int           // CRITICAL: decremented on CONFIRMED booking
+  seatsOnHold    Int           @default(0) // pending payment
+
+  isActive       Boolean       @default(true)
+  provisional    Boolean       @default(true) // mirrors static data flag
+
+  // Metadata for confirmation screens
+  shortDesc      String?
+  
+  bookings       Booking[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([slug])
+  @@index([isActive])
+}
+
+enum PackageType {
   TOUR
   VACATION
 }
 
-/// Member bookings and reservations
+// ─────────────────────────────────────────────────────────
+// BOOKINGS
+// ─────────────────────────────────────────────────────────
+
+/// Member booking/reservation for a Package.
 model Booking {
   id            String        @id @default(cuid())
-  bookingNumber String        @unique
+  bookingNumber String        @unique  // e.g. "OXD-BK-2026-00001"
+
   userId        String
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tripId        String
-  trip          Trip          @relation(fields: [tripId], references: [id], onDelete: Restrict)
+
+  packageId     String
+  package       Package       @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  // Traveller details
+  travellers    Int           @default(1)
+  leadName      String        // Primary traveller name
+  leadEmail     String
+  leadPhone     String        // E.164
+
   status        BookingStatus @default(PENDING)
   totalAmount   Decimal       @db.Decimal(10, 2)
+
+  // Referral attribution
+  referralCode  String?
+
+  // Idempotency — prevent duplicate booking submissions
+  idempotencyKey String?      @unique
+
+  expiresAt     DateTime?     // If pending payment, booking hold expires
+  confirmedAt   DateTime?
+  cancelledAt   DateTime?
+
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+
   payments      Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([packageId])
+  @@index([createdAt])
 }
 
 enum BookingStatus {
-  PENDING
-  CONFIRMED
-  CANCELLED
-  COMPLETED
+  PENDING          // Awaiting payment
+  PAYMENT_INITIATED // Order created at gateway
+  CONFIRMED        // Payment verified, seats locked
+  CANCELLED        // Cancelled (seats released)
+  EXPIRED          // Payment window lapsed (seats released)
+  COMPLETED        // Trip completed
+  REFUND_PENDING   // Refund requested
+  REFUNDED         // Refund processed
 }
 
-/// Payment records & ledger
+// ─────────────────────────────────────────────────────────
+// PAYMENTS (Razorpay)
+// ─────────────────────────────────────────────────────────
+
+/// Payment record per transaction attempt. One Booking may have multiple
+/// Payment rows (e.g. first attempt failed, retry succeeded).
 model Payment {
-  id            String        @id @default(cuid())
-  bookingId     String
-  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  amount        Decimal       @db.Decimal(10, 2)
-  currency      String        @default("INR")
-  status        PaymentStatus @default(INITIATED)
-  paymentMethod String?
-  transactionId String?       @unique
-  createdAt     DateTime      @default(now())
+  id               String        @id @default(cuid())
+
+  bookingId        String
+  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  amount           Decimal       @db.Decimal(10, 2)
+  currency         String        @default("INR")
+  status           PaymentStatus @default(INITIATED)
+
+  // Gateway references
+  gatewayOrderId   String?       @unique  // Razorpay order_id
+  gatewayPaymentId String?       @unique  // Razorpay payment_id (after capture)
+  gatewaySignature String?       // For verification audit trail
+
+  paymentMethod    String?       // "upi", "card", "netbanking", etc.
+
+  // Idempotency
+  idempotencyKey   String?       @unique
+
+  // Raw webhook / event log (JSONB) for full audit trail
+  // Appended on every gateway event (created, authorized, captured, failed, refunded)
+  eventLog         Json?         // Array of { event, timestamp, payload }
+
+  failureReason    String?
+  refundId         String?       // Gateway refund ID if REFUNDED
+  refundedAt       DateTime?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([bookingId])
+  @@index([gatewayOrderId])
+  @@index([status])
 }
 
 enum PaymentStatus {
-  INITIATED
-  SUCCESS
-  FAILED
-  REFUNDED
+  INITIATED    // Order created, user redirected
+  AUTHORIZED   // Authorized but not captured (rare for UPI)
+  CAPTURED     // Captured / SUCCESS
+  FAILED       // Gateway returned failure
+  REFUNDED     // Fully refunded
+  PARTIAL_REFUND // Partially refunded
+  DISPUTED     // Chargeback raised
 }
+
+// ─────────────────────────────────────────────────────────
+// COMMUNITY CHAT & ROOMS (Existing Supabase Tables)
+// ─────────────────────────────────────────────────────────
+
+model Room {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  messages     Message[]
+  chatSessions ChatSession[]
+
+  @@map("rooms")
+}
+
+model ChatSession {
+  id              String    @id @default(cuid())
+  token           String    @unique
+  nickname        String
+  nicknameKey     String    @map("nickname_key")
+  roomId          String?   @map("room_id")
+  room            Room?     @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  lastSeenAt      DateTime  @map("last_seen_at")
+  expiresAt       DateTime  @map("expires_at")
+  isSuspended     Boolean   @default(false) @map("is_suspended")
+  suspendedReason String?   @map("suspended_reason")
+
+  messages Message[]
+  reports  Report[]
+
+  @@index([roomId, nicknameKey])
+  @@map("chat_sessions")
+}
+
+model Message {
+  id            String       @id @default(cuid())
+  roomId        String       @map("room_id")
+  room          Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sessionId     String?      @map("session_id")
+  session       ChatSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  nickname      String
+  body          String
+  clientKey     String       @map("client_key")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  isDeleted     Boolean      @default(false) @map("is_deleted")
+  deletedReason String?      @map("deleted_reason")
+
+  reports Report[]
+
+  @@unique([roomId, clientKey])
+  @@index([roomId, createdAt])
+  @@index([roomId, sessionId, createdAt])
+  @@map("messages")
+}
+
+model Report {
+  id        String       @id @default(cuid())
+  messageId String?      @map("message_id")
+  message   Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  sessionId String?      @map("session_id")
+  session   ChatSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  reason    String
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+

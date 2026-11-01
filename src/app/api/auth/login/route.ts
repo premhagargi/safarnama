@@ -1,0 +1,65 @@
+/**
+ * POST /api/auth/login
+ *
+ * Body: { email: string; password: string }
+ * Issues a signed JWT httpOnly cookie (oxd_token) on success.
+ * Used by Admins, Super Admins, and Scouts.
+ */
+import { NextRequest } from "next/server";
+import bcrypt from "bcryptjs";
+import { getPrisma } from "@/lib/prisma";
+import { signToken, buildAuthCookie } from "@/lib/auth";
+import { ok, err, serverError } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => null);
+    if (!body?.email || !body?.password) {
+      return err("email and password are required", 400);
+    }
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    const user = await prisma.user.findUnique({
+      where: { email: body.email.trim().toLowerCase() },
+      include: { scout: { select: { id: true } } },
+    });
+
+    if (!user || !user.passwordHash) {
+      return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
+    }
+
+    // Members cannot log in via this endpoint (no admin portal access)
+    if (user.role === "MEMBER") {
+      return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
+    }
+
+    const passwordOk = await bcrypt.compare(body.password, user.passwordHash);
+    if (!passwordOk) {
+      return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
+    }
+
+    const token = signToken({
+      sub: user.id,
+      role: user.role,
+      ...(user.scout ? { scoutId: user.scout.id } : {}),
+    });
+
+    const response = ok({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      ...(user.scout ? { scoutId: user.scout.id } : {}),
+    });
+
+    response.headers.set("Set-Cookie", buildAuthCookie(token));
+    return response;
+  } catch (e) {
+    console.error("[auth/login]", e);
+    return serverError();
+  }
+}

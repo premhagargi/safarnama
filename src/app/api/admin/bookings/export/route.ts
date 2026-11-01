@@ -1,0 +1,99 @@
+/**
+ * GET /api/admin/bookings/export
+ *
+ * Streams a formatted CSV file of all bookings for finance & operations.
+ * Requires ADMIN or SUPER_ADMIN.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import { getPrisma } from "@/lib/prisma";
+import { getAuthFromRequest } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+function escapeCsv(val: unknown): string {
+  if (val === null || val === undefined) return '""';
+  return `"${String(val).replace(/"/g, '""')}"`;
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const auth = getAuthFromRequest(req);
+    if (!auth || (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const prisma = getPrisma();
+    if (!prisma) return new NextResponse("Database unavailable", { status: 503 });
+
+    const bookings = await prisma.booking.findMany({
+      include: {
+        package: { select: { slug: true, name: true, destination: true } },
+        payments: {
+          select: {
+            status: true,
+            gatewayPaymentId: true,
+            paymentMethod: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 10000,
+    });
+
+    const headers = [
+      "Booking Number",
+      "Status",
+      "Package Name",
+      "Destination",
+      "Travellers",
+      "Total Amount (INR)",
+      "Lead Name",
+      "Lead Email",
+      "Lead Phone",
+      "Referral Code",
+      "Payment Status",
+      "Payment ID",
+      "Payment Method",
+      "Confirmed At",
+      "Created At",
+    ];
+
+    const rows = bookings.map((b) => {
+      const p = b.payments[0];
+      return [
+        escapeCsv(b.bookingNumber),
+        escapeCsv(b.status),
+        escapeCsv(b.package.name),
+        escapeCsv(b.package.destination),
+        escapeCsv(b.travellers),
+        escapeCsv(Number(b.totalAmount)),
+        escapeCsv(b.leadName),
+        escapeCsv(b.leadEmail),
+        escapeCsv(b.leadPhone),
+        escapeCsv(b.referralCode || "NONE"),
+        escapeCsv(p?.status || "NO_PAYMENT"),
+        escapeCsv(p?.gatewayPaymentId || ""),
+        escapeCsv(p?.paymentMethod || ""),
+        escapeCsv(b.confirmedAt?.toISOString() || ""),
+        escapeCsv(b.createdAt.toISOString()),
+      ];
+    });
+
+    const csvContent = [headers.map(escapeCsv).join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const dateStr = new Date().toISOString().split("T")[0];
+
+    return new NextResponse(csvContent, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="onex-bookings-${dateStr}.csv"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch (e) {
+    console.error("[admin/bookings/export]", e);
+    return new NextResponse("Server Error", { status: 500 });
+  }
+}
