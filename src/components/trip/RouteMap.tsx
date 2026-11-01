@@ -7,20 +7,7 @@ import type { Destination, OriginCity } from "@/data/types";
 import { originName } from "@/data/origins";
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-
-/** Mapbox Standard style with dusk lighting preset */
-const MAP_STYLE = {
-  version: 8,
-  imports: [
-    {
-      id: "basemap",
-      url: "mapbox://styles/mapbox/standard",
-      config: {
-        lightPreset: "dusk",
-      },
-    },
-  ],
-};
+const MAP_STYLE = "mapbox://styles/mapbox/standard";
 
 const CITY_COORDS: Record<OriginCity, { name: string; lng: number; lat: number }> = {
   delhi: { name: "Delhi", lng: 77.209, lat: 28.6139 },
@@ -256,7 +243,12 @@ export function RouteMap({
         <MapGL
           ref={mapRef}
           mapboxAccessToken={MAPBOX_TOKEN}
-          mapStyle={MAP_STYLE as any}
+          mapStyle={MAP_STYLE}
+          config={{
+            basemap: {
+              lightPreset: "dusk",
+            },
+          }}
           initialViewState={{
             longitude: destLng,
             latitude: destLat,
