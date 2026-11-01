@@ -155,18 +155,49 @@ export function TripDetail({ trip }: { trip: Trip }) {
 
             {/* Experiences */}
             <Block id="experiences" label="Highlights" title="The Experiences">
-              <ol className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2">
-                {trip.experiences.map((e, i) => (
-                  <li key={e.name} className="grid content-start gap-2 bg-paper-0 p-5">
-                    <span className="flex items-center justify-between">
-                      <span className="t-meta text-brass">{two(i + 1)}</span>
-                      <span className="t-meta text-ink-muted">{e.when}</span>
-                    </span>
-                    <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-tight">{e.name}</span>
-                    <span className="text-[0.9375rem] text-ink-muted">{e.line}</span>
-                  </li>
-                ))}
-              </ol>
+              <Lockable
+                locked={
+                  <ol className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2">
+                    {trip.experiences.slice(0, 2).map((e, i) => (
+                      <li key={e.name} className="grid content-start gap-2 bg-paper-0 p-5">
+                        <span className="flex items-center justify-between">
+                          <span className="t-meta text-brass">{two(i + 1)}</span>
+                          <span className="t-meta text-ink-muted">{e.when}</span>
+                        </span>
+                        <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-tight">{e.name}</span>
+                        <span className="text-[0.9375rem] text-ink-muted">{e.line}</span>
+                      </li>
+                    ))}
+                    <li className="grid content-center gap-2 border border-dashed border-paper-line bg-paper-50 p-6 text-center sm:col-span-2">
+                      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-paper-100 text-brass">
+                        <Icon name="lock" size={18} />
+                      </div>
+                      <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-light text-ink">
+                        + {trip.experiences.length - 2} more curated experiences
+                      </p>
+                      <p className="mx-auto max-w-md text-[0.875rem] text-ink-muted">
+                        Private monastery rites, local Host encounters, and hidden high-altitude stops unlock with the full plan.
+                      </p>
+                      <a href="#unlock" className="t-meta mt-1 font-semibold text-brass hover:underline">
+                        Unlock full dossier ↓
+                      </a>
+                    </li>
+                  </ol>
+                }
+              >
+                <ol className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2">
+                  {trip.experiences.map((e, i) => (
+                    <li key={e.name} className="grid content-start gap-2 bg-paper-0 p-5">
+                      <span className="flex items-center justify-between">
+                        <span className="t-meta text-brass">{two(i + 1)}</span>
+                        <span className="t-meta text-ink-muted">{e.when}</span>
+                      </span>
+                      <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-tight">{e.name}</span>
+                      <span className="text-[0.9375rem] text-ink-muted">{e.line}</span>
+                    </li>
+                  ))}
+                </ol>
+              </Lockable>
             </Block>
 
             {/* Unlock */}
@@ -178,14 +209,27 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 locked={
                   <div>
                     <ol className="grid border-t border-paper-line">
-                      {trip.itinerary.map((d) => (
+                      {trip.itinerary.slice(0, 2).map((d) => (
                         <li key={d.day} className="flex items-baseline gap-4 border-b border-paper-line py-4">
                           <span className="font-[family-name:var(--font-display)] text-[2rem] leading-none text-brass">{two(d.day)}</span>
                           <span className="font-semibold">{d.title}</span>
                         </li>
                       ))}
+                      <li className="relative flex flex-col items-center justify-center gap-2 border-b border-paper-line bg-paper-50/80 px-4 py-8 text-center">
+                        <div className="flex items-center gap-2 text-brass">
+                          <Icon name="lock" size={16} />
+                          <span className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider">
+                            Days 03 – {two(trip.days)} Private Route Dossier
+                          </span>
+                        </div>
+                        <p className="max-w-md text-[0.875rem] text-ink-muted">
+                          Exact timings, transit schedules from your city, accommodation check-ins, and daily rhythm open with the full plan.
+                        </p>
+                        <a href="#unlock" className="btn btn-ghost-paper !mt-2 !text-[0.8125rem]">
+                          Unlock full day-by-day plan ↓
+                        </a>
+                      </li>
                     </ol>
-                    <LockedHint text="Timings, transit from your city and every stop open with the full plan." />
                   </div>
                 }
               >

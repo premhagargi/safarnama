@@ -24,8 +24,8 @@ import type { PlanCard } from "@/app/api/plan/route";
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 
-/** Default view: India centred, zoom-out enough to see the whole country */
-const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2 } as const;
+/** Default view: India centred, tilted dramatic side angle */
+const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2, pitch: 48, bearing: -12 } as const;
 
 /** Mapbox style — clean, muted, matches the ONEX paper/night palette */
 const MAP_STYLE = "mapbox://styles/mapbox/standard";
@@ -61,21 +61,43 @@ export default function PlannerMap({
   // Derive the target viewport
   const target = useMemo(() => {
     if (center) return { longitude: center[1], latitude: center[0], zoom: zoom ?? 9 };
-    if (activeCard) return { longitude: activeCard.lng, latitude: activeCard.lat, zoom: zoom ?? 8 };
+    if (activeCard) return { longitude: activeCard.lng, latitude: activeCard.lat, zoom: zoom ?? 8.5 };
     return null;
   }, [center, zoom, activeCard]);
 
-  // Fly to target whenever it changes
+  // Fly to target whenever it changes, keeping dramatic 3D side tilt (pitch) and bearing
   useEffect(() => {
-    const map = mapRef.current;
+    const map = mapRef.current?.getMap();
     if (!map || !target) return;
     map.flyTo({
       center: [target.longitude, target.latitude],
       zoom: target.zoom,
-      duration: 1600,
+      pitch: 62,
+      bearing: -16,
+      duration: 1800,
       essential: true,
     });
   }, [target]);
+
+  const handleMapLoad = () => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    map.setPitch(58);
+    map.setBearing(-14);
+    try {
+      if (!map.getSource("mapbox-dem")) {
+        map.addSource("mapbox-dem", {
+          type: "raster-dem",
+          url: "mapbox://mapbox.mapbox-terrain-dem-v1",
+          tileSize: 512,
+          maxzoom: 14,
+        });
+        map.setTerrain({ source: "mapbox-dem", exaggeration: 1.4 });
+      }
+    } catch {
+      // terrain already loaded or style not ready
+    }
+  };
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -87,10 +109,15 @@ export default function PlannerMap({
         mapStyle={MAP_STYLE}
         attributionControl={false}
         logoPosition="bottom-left"
+        maxPitch={85}
+        dragRotate={true}
+        pitchWithRotate={true}
+        touchPitch={true}
+        onLoad={handleMapLoad}
         reuseMaps
       >
         {/* Navigation control — compass + zoom, compact position */}
-        <NavigationControl position={compact ? "bottom-right" : "top-right"} showCompass={false} />
+        <NavigationControl position={compact ? "bottom-right" : "top-right"} showCompass={true} visualizePitch={true} />
 
         {/* One marker per card */}
         {cards.map((card) => (

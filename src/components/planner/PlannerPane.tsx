@@ -499,59 +499,50 @@ export function PlannerPane() {
                           {m.text}
                         </div>
                       ) : (
-                        <div className="flex max-w-[92%] flex-col items-start gap-2.5">
+                        <div className="flex w-full flex-col items-start gap-2.5">
                           <div className="planner-msg-ai">
                             {m.text}
                           </div>
                           {m.cards && m.cards.length > 0 && (
-                            <div className="flex w-full flex-col gap-2 pt-1.5">
+                            <div className="flex w-full flex-col gap-2.5 pt-1.5">
                               {m.cards.map((card) => (
                                 <button
                                   key={card.slug}
                                   type="button"
                                   onClick={() => setDetail(card)}
-                                  className="group relative flex w-full items-start justify-between gap-3 rounded-xl border border-paper-line bg-white p-3 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
+                                  className="group relative flex w-full items-start justify-between gap-4 rounded-xl border border-paper-line bg-white p-3.5 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
                                 >
                                   {/* Left: Description, title, tags */}
-                                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="h-1.5 w-1.5 flex-none rounded-full bg-brass" />
+                                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                                    {card.subtitle ? (
                                       <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.08em] text-brass">
-                                        {card.subtitle || (card.type === "trip" ? "Tour" : "Destination")}
+                                        {card.subtitle}
                                       </span>
-                                      {card.days ? (
-                                        <span className="text-[0.6875rem] text-ink-muted">· {card.days}d</span>
-                                      ) : null}
-                                    </div>
+                                    ) : null}
 
-                                    <h4 className="font-[family-name:var(--font-display)] text-[1rem] font-semibold leading-tight text-ink transition-colors group-hover:text-brass">
+                                    <h4 className="font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold leading-tight text-ink transition-colors group-hover:text-brass">
                                       {card.title}
                                     </h4>
 
                                     {card.desc ? (
-                                      <p className="line-clamp-2 text-[0.78125rem] leading-relaxed text-ink-muted">
+                                      <p className="text-[0.8125rem] leading-relaxed text-ink/80">
                                         {card.desc}
                                       </p>
                                     ) : null}
 
-                                    <div className="mt-1 flex items-center gap-2 pt-0.5">
-                                      {card.price ? (
-                                        <span className="font-[family-name:var(--font-mono)] text-[0.75rem] font-semibold text-ink">
+                                    {card.price ? (
+                                      <div className="pt-1">
+                                        <span className="font-[family-name:var(--font-mono)] text-[0.78125rem] font-semibold text-ink">
                                           From {card.price}
+                                          {card.days ? <span className="font-normal text-ink-muted"> · {card.days} days</span> : null}
                                         </span>
-                                      ) : null}
-                                      <span className="inline-flex items-center gap-1 text-[0.71875rem] font-medium text-brass transition-transform group-hover:translate-x-0.5">
-                                        <span>Explore on map</span>
-                                        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2}>
-                                          <polyline points="9 18 15 12 9 6" />
-                                        </svg>
-                                      </span>
-                                    </div>
+                                      </div>
+                                    ) : null}
                                   </div>
 
-                                  {/* Right: Square image */}
+                                  {/* Right: Big square image */}
                                   {card.imageUrl ? (
-                                    <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-paper-100 sm:h-22 sm:w-22">
+                                    <div className="relative h-24 w-24 flex-none overflow-hidden rounded-xl bg-paper-100 sm:h-28 sm:w-28">
                                       {/* eslint-disable-next-line @next/next/no-img-element */}
                                       <img
                                         src={card.imageUrl}

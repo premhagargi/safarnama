@@ -7,7 +7,7 @@ import type { Destination, OriginCity } from "@/data/types";
 import { originName } from "@/data/origins";
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
+const MAP_STYLE = "mapbox://styles/mapbox/standard";
 
 const CITY_COORDS: Record<OriginCity, { name: string; lng: number; lat: number }> = {
   delhi: { name: "Delhi", lng: 77.209, lat: 28.6139 },
@@ -88,15 +88,45 @@ export function RouteMap({
     };
   }, [destLng, destLat, origins]);
 
-  // Fit bounds smoothly on initial load
+  // Frame camera smoothly on initial load while strictly calculating frustum with 3D side tilt (pitch) and bearing
   const handleMapLoad = () => {
     const map = mapRef.current?.getMap();
     if (!map) return;
-    map.fitBounds(bounds, {
-      padding: { top: 60, bottom: 60, left: 60, right: 60 },
-      maxZoom: 9,
-      duration: 1400,
+
+    // Use cameraForBounds to calculate 3D perspective camera (fitBounds flattens pitch to 0)
+    const camera = map.cameraForBounds(bounds, {
+      padding: { top: 70, bottom: 60, left: 60, right: 60 },
+      pitch: 62,
+      bearing: -16,
+      maxZoom: 8.5,
     });
+
+    if (camera) {
+      map.easeTo({
+        ...camera,
+        pitch: 62,
+        bearing: -16,
+        duration: 1400,
+        essential: true,
+      });
+    } else {
+      map.setPitch(62);
+      map.setBearing(-16);
+    }
+
+    try {
+      if (!map.getSource("mapbox-dem")) {
+        map.addSource("mapbox-dem", {
+          type: "raster-dem",
+          url: "mapbox://mapbox.mapbox-terrain-dem-v1",
+          tileSize: 512,
+          maxzoom: 14,
+        });
+        map.setTerrain({ source: "mapbox-dem", exaggeration: 1.5 });
+      }
+    } catch {
+      // terrain already loaded or style not ready
+    }
   };
 
   // GeoJSON features for the flight/transit routes
@@ -165,9 +195,13 @@ export function RouteMap({
             longitude: initialCenter.longitude,
             latitude: initialCenter.latitude,
             zoom: 5.2,
-            pitch: 36,
-            bearing: -8,
+            pitch: 62,
+            bearing: -16,
           }}
+          maxPitch={85}
+          dragRotate={true}
+          pitchWithRotate={true}
+          touchPitch={true}
           onLoad={handleMapLoad}
           cooperativeGestures={true}
           attributionControl={false}
