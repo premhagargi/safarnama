@@ -7,7 +7,20 @@ import type { Destination, OriginCity } from "@/data/types";
 import { originName } from "@/data/origins";
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-const MAP_STYLE = "mapbox://styles/mapbox/standard";
+
+/** Mapbox Standard style with dusk lighting preset */
+const MAP_STYLE = {
+  version: 8,
+  imports: [
+    {
+      id: "basemap",
+      url: "mapbox://styles/mapbox/standard",
+      config: {
+        lightPreset: "dusk",
+      },
+    },
+  ],
+};
 
 const CITY_COORDS: Record<OriginCity, { name: string; lng: number; lat: number }> = {
   delhi: { name: "Delhi", lng: 77.209, lat: 28.6139 },
@@ -134,6 +147,12 @@ export function RouteMap({
     map.setBearing(-20);
 
     try {
+      map.setConfigProperty("basemap", "lightPreset", "dusk");
+    } catch {
+      // style already configured
+    }
+
+    try {
       if (!map.getSource("mapbox-dem")) {
         map.addSource("mapbox-dem", {
           type: "raster-dem",
@@ -143,13 +162,6 @@ export function RouteMap({
         });
         map.setTerrain({ source: "mapbox-dem", exaggeration: 1.8 });
       }
-      map.setFog({
-        color: "rgb(20, 24, 34)",
-        "high-color": "rgb(10, 12, 18)",
-        "horizon-blend": 0.08,
-        "space-color": "rgb(8, 9, 12)",
-        "star-intensity": 0.5,
-      });
     } catch {
       // terrain already loaded or style not ready
     }
@@ -244,7 +256,7 @@ export function RouteMap({
         <MapGL
           ref={mapRef}
           mapboxAccessToken={MAPBOX_TOKEN}
-          mapStyle={MAP_STYLE}
+          mapStyle={MAP_STYLE as any}
           initialViewState={{
             longitude: destLng,
             latitude: destLat,
@@ -271,6 +283,7 @@ export function RouteMap({
               <Layer
                 id="routes-glow"
                 type="line"
+                slot="middle"
                 paint={{
                   "line-color": "#c7a86b",
                   "line-width": 6,
@@ -282,6 +295,7 @@ export function RouteMap({
               <Layer
                 id="routes-line"
                 type="line"
+                slot="middle"
                 paint={{
                   "line-color": "#c7a86b",
                   "line-width": 2,

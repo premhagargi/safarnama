@@ -27,8 +27,19 @@ const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 /** Default view: India centred, tilted dramatic side angle */
 const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2, pitch: 58, bearing: -14 } as const;
 
-/** Mapbox style — clean, muted, matches the ONEX paper/night palette */
-const MAP_STYLE = "mapbox://styles/mapbox/standard";
+/** Mapbox Standard style with dusk lighting preset */
+const MAP_STYLE = {
+  version: 8,
+  imports: [
+    {
+      id: "basemap",
+      url: "mapbox://styles/mapbox/standard",
+      config: {
+        lightPreset: "dusk",
+      },
+    },
+  ],
+};
 
 interface Props {
   cards: PlanCard[];
@@ -85,6 +96,11 @@ export default function PlannerMap({
     map.setPitch(58);
     map.setBearing(-14);
     try {
+      map.setConfigProperty("basemap", "lightPreset", "dusk");
+    } catch {
+      // style already configured
+    }
+    try {
       if (!map.getSource("mapbox-dem")) {
         map.addSource("mapbox-dem", {
           type: "raster-dem",
@@ -106,7 +122,7 @@ export default function PlannerMap({
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={INDIA_VIEW}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={MAP_STYLE}
+        mapStyle={MAP_STYLE as any}
         attributionControl={false}
         logoPosition="bottom-left"
         maxPitch={85}
