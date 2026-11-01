@@ -34,7 +34,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       <HeroEntrance pageKey={`story-${s.slug}`}>
         <header className="surface-night relative isolate overflow-hidden">
           <div data-hero-bg className="absolute inset-0 -z-10">
-            <Scene destination={dest} decorative className="absolute inset-0" />
+            <Scene destination={dest} priority decorative className="absolute inset-0" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_10_8/0.35),rgb(11_10_8/0.2)_30%,#0b0a08_85%)]" />
           </div>
           <div className="wrap grid min-h-[70svh] content-end gap-6 pb-14 pt-24 lg:pb-20">

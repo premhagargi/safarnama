@@ -104,10 +104,9 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go, slides.length]);
 
-  // First-time smooth fade-in for the initial background photograph
+  // Smooth, quick fade-in for the initial background photograph
   useEffect(() => {
-    if (reduced.current || hasVisitedPage("home-hero")) {
-      // Already visited or reduced-motion: ensure first layer is fully visible
+    if (reduced.current) {
       const firstLayer = layers.current[0];
       if (firstLayer) gsap.set(firstLayer, { opacity: 1, scale: 1, visibility: "visible" });
       return;
@@ -115,7 +114,7 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     const firstLayer = layers.current[0];
     if (firstLayer) {
       // Smooth, quick fade-in with subtle settle
-      gsap.fromTo(firstLayer, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" });
+      gsap.fromTo(firstLayer, { opacity: 0, scale: 1.025 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power2.out" });
     }
   }, []);
 
@@ -124,7 +123,7 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     const el = capRef.current;
     if (!el || reduced.current) return;
     const items = el.querySelectorAll("[data-cap]");
-    gsap.fromTo(items, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.07, ease: "expo.out", delay: 0.45 });
+    gsap.fromTo(items, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.05, ease: "power2.out", delay: index === 0 ? 0.25 : 0.15 });
   }, [index]);
 
   // Scroll-linked exit: the picture drifts and scales against the scroll; the type lifts and fades.
@@ -232,12 +231,6 @@ function HeroType() {
       if (ref.current) ref.current.removeAttribute("data-hero-type-pending");
       return;
     }
-    if (hasVisitedPage("home-hero")) {
-      // Already animated — just make sure items are visible
-      el.removeAttribute("data-hero-type-pending");
-      return;
-    }
-    recordVisitedPage("home-hero");
 
     const lines = el.querySelectorAll(".hero-line > span");
     const sub = el.querySelectorAll("[data-sub]");
@@ -245,8 +238,8 @@ function HeroType() {
     // Remove CSS guard — GSAP owns these from now on
     el.removeAttribute("data-hero-type-pending");
 
-    gsap.fromTo(lines, { yPercent: 118, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out", delay: 0.1 });
-    gsap.fromTo(sub, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: "power2.out", delay: 0.35 });
+    gsap.fromTo(lines, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.75, stagger: 0.08, ease: "power3.out", delay: 0.06 });
+    gsap.fromTo(sub, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.05, ease: "power2.out", delay: 0.2 });
   }, []);
 
   return (
