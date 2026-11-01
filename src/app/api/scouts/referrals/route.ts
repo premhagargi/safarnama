@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
       clicks: referralLink.clicks,
       conversions,
       totalConversions: conversions.length,
-      leads: inquiryLeads.map((l) => ({
+      leads: inquiryLeads.map((l: { id: string; name: string; createdAt: Date; payload: unknown }) => ({
         id: l.id,
         firstName: l.name.trim().split(/\s+/)[0],
         createdAt: l.createdAt,
