@@ -166,25 +166,12 @@ function DetailPanel({
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-          <div className="absolute bottom-4 left-4 right-14">
+          <div className="absolute bottom-4 left-4 right-4">
             <p className="font-[family-name:var(--font-display)] text-[1.4rem] font-light leading-tight text-white sm:text-[1.6rem]">
               {card.title}
             </p>
             <p className="mt-0.5 text-[0.8125rem] text-white/80">{card.subtitle}</p>
           </div>
-
-          {/* Floating corner 'X' button over image */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close details"
-            className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/80 hover:scale-105"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2}>
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
         </div>
 
         {/* Actions bar */}
@@ -517,25 +504,68 @@ export function PlannerPane() {
                             {m.text}
                           </div>
                           {m.cards && m.cards.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            <div className="flex w-full flex-col gap-2 pt-1.5">
                               {m.cards.map((card) => (
                                 <button
                                   key={card.slug}
                                   type="button"
                                   onClick={() => setDetail(card)}
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1 text-[0.78rem] font-medium text-ink shadow-2xs transition-all hover:border-ink hover:bg-paper-50 active:scale-95"
+                                  className="group relative flex w-full items-start justify-between gap-3 rounded-xl border border-paper-line bg-white p-3 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
                                 >
-                                  <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-                                  <span>{card.title}</span>
-                                  <svg
-                                    viewBox="0 0 24 24"
-                                    className="h-3 w-3 text-ink/40"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth={2}
-                                  >
-                                    <polyline points="9 18 15 12 9 6" />
-                                  </svg>
+                                  {/* Left: Description, title, tags */}
+                                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="h-1.5 w-1.5 flex-none rounded-full bg-brass" />
+                                      <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.08em] text-brass">
+                                        {card.subtitle || (card.type === "trip" ? "Tour" : "Destination")}
+                                      </span>
+                                      {card.days ? (
+                                        <span className="text-[0.6875rem] text-ink-muted">· {card.days}d</span>
+                                      ) : null}
+                                    </div>
+
+                                    <h4 className="font-[family-name:var(--font-display)] text-[1rem] font-semibold leading-tight text-ink transition-colors group-hover:text-brass">
+                                      {card.title}
+                                    </h4>
+
+                                    {card.desc ? (
+                                      <p className="line-clamp-2 text-[0.78125rem] leading-relaxed text-ink-muted">
+                                        {card.desc}
+                                      </p>
+                                    ) : null}
+
+                                    <div className="mt-1 flex items-center gap-2 pt-0.5">
+                                      {card.price ? (
+                                        <span className="font-[family-name:var(--font-mono)] text-[0.75rem] font-semibold text-ink">
+                                          From {card.price}
+                                        </span>
+                                      ) : null}
+                                      <span className="inline-flex items-center gap-1 text-[0.71875rem] font-medium text-brass transition-transform group-hover:translate-x-0.5">
+                                        <span>Explore on map</span>
+                                        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2}>
+                                          <polyline points="9 18 15 12 9 6" />
+                                        </svg>
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Right: Square image */}
+                                  {card.imageUrl ? (
+                                    <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-paper-100 sm:h-22 sm:w-22">
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={card.imageUrl}
+                                        alt={card.title}
+                                        loading="lazy"
+                                        crossOrigin="anonymous"
+                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        onError={(e) => {
+                                          const destSlug = card.slug.split("-")[0];
+                                          (e.currentTarget as HTMLImageElement).src = `/media/${destSlug}/hero-portrait-640.webp`;
+                                        }}
+                                      />
+                                    </div>
+                                  ) : null}
                                 </button>
                               ))}
                             </div>

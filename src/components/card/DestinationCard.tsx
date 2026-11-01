@@ -23,7 +23,7 @@ export function CardFront({ data, idSuffix = "card" }: { data: CardData; idSuffi
   const d = data.destination;
   return (
     <div className="frame relative h-full w-full overflow-hidden bg-night-900 text-ivory [container-type:inline-size]">
-      <Scene destination={{ ...d }} orientation="portrait" sizes="(min-width: 1024px) 420px, 70vw" decorative className="absolute inset-0" />
+      <Scene destination={{ ...d }} orientation="portrait" priority sizes="(min-width: 1024px) 420px, 70vw" decorative className="absolute inset-0" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_10_8/0.65)_0%,transparent_22%,transparent_52%,rgb(11_10_8/0.92)_80%)]" />
       <div className="absolute inset-x-[7cqw] top-[7cqw] z-10 flex items-start justify-between">
         <span className="font-[family-name:var(--font-mono)] text-[3.6cqw] uppercase tracking-[0.18em] text-ivory/85">ONE-X-DESTINY</span>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { Icon } from "@/components/ui/Icon";
 import { usePlanner } from "@/components/planner/PlannerContext";
-import { hasVisitedPage, recordVisitedPage } from "@/components/layout/HeroEntrance";
 
 export interface HeroCaption {
   slug: string;
@@ -104,26 +103,12 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go, slides.length]);
 
-  // Smooth, quick fade-in for the initial background photograph
-  useEffect(() => {
-    if (reduced.current) {
-      const firstLayer = layers.current[0];
-      if (firstLayer) gsap.set(firstLayer, { opacity: 1, scale: 1, visibility: "visible" });
-      return;
-    }
-    const firstLayer = layers.current[0];
-    if (firstLayer) {
-      // Smooth, quick fade-in with subtle settle
-      gsap.fromTo(firstLayer, { opacity: 0, scale: 1.025 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power2.out" });
-    }
-  }, []);
-
-  // Caption rises in on each cut.
+  // Caption rises in on subsequent destination cuts.
   useEffect(() => {
     const el = capRef.current;
-    if (!el || reduced.current) return;
+    if (!el || reduced.current || index === 0) return;
     const items = el.querySelectorAll("[data-cap]");
-    gsap.fromTo(items, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.05, ease: "power2.out", delay: index === 0 ? 0.25 : 0.15 });
+    gsap.fromTo(items, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.05, ease: "power2.out" });
   }, [index]);
 
   // Scroll-linked exit: the picture drifts and scales against the scroll; the type lifts and fades.
@@ -159,7 +144,7 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
               layers.current[i] = n;
             }}
             className="absolute inset-0"
-            style={i === 0 ? { zIndex: 1, opacity: 0 } : { visibility: "hidden", opacity: 0 }}
+            style={i === 0 ? { zIndex: 1 } : { visibility: "hidden", opacity: 0 }}
           >
             <div className="absolute inset-0 will-change-transform">{s}</div>
           </div>
@@ -171,7 +156,7 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
         <HeroType />
 
         <div className="mt-6 flex flex-col gap-5 border-t border-ivory/20 pt-4 sm:mt-8 sm:pt-5 lg:flex-row lg:items-end lg:justify-between">
-          <div ref={capRef} className="grid gap-1.5" aria-live="polite">
+          <div ref={capRef} data-hero-fade className="grid gap-1.5" aria-live="polite">
             <p className="overflow-hidden py-0.5">
               <span data-cap className="t-meta block text-champagne">
                 Destination {cap.number} · {cap.coordinates}
@@ -219,40 +204,21 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
   );
 }
 
-/** The fixed brand statement that sits over every cut. */
+/** The fixed brand statement that sits over every cut. Motion is hardware-accelerated via globals.css. */
 function HeroType() {
-  const ref = useRef<HTMLDivElement>(null);
   const { open: openPlanner } = usePlanner();
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Reduced motion: just ensure everything is visible
-      if (ref.current) ref.current.removeAttribute("data-hero-type-pending");
-      return;
-    }
-
-    const lines = el.querySelectorAll(".hero-line > span");
-    const sub = el.querySelectorAll("[data-sub]");
-
-    // Remove CSS guard — GSAP owns these from now on
-    el.removeAttribute("data-hero-type-pending");
-
-    gsap.fromTo(lines, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.75, stagger: 0.08, ease: "power3.out", delay: 0.06 });
-    gsap.fromTo(sub, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.05, ease: "power2.out", delay: 0.2 });
-  }, []);
-
   return (
-    <div ref={ref} data-hero-type-pending="" className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14">
+    <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14">
       <h1 className="t-display-hero">
-        <span className="hero-line"><span>Places worth</span></span>{" "}
-        <span className="hero-line"><span><em>keeping.</em></span></span>
+        <span className="hero-line"><span data-hero-line>Places worth</span></span>{" "}
+        <span className="hero-line"><span data-hero-line><em>keeping.</em></span></span>
       </h1>
       <div className="grid max-w-md gap-5 pb-1.5">
-        <p data-sub className="text-[1.0625rem] leading-relaxed text-ivory/85">
+        <p data-hero-fade className="text-[1.0625rem] leading-relaxed text-ivory/85">
           Six places across India, taken slowly. Fixed dates, small groups, a Host on the ground, and a numbered card to keep.
         </p>
-        <div data-sub className="flex flex-col gap-3 sm:flex-row">
+        <div data-hero-fade className="flex flex-col gap-3 sm:flex-row">
           <Link href="/destinations/" className="btn btn-primary-night">Explore the collection</Link>
           <button
             type="button"

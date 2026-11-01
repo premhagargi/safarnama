@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { TripCard } from "./TripCard";
 import { ORIGINS, originName } from "@/data/origins";
@@ -20,6 +20,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   const [useOriginFilter, setUseOriginFilter] = useState(true);
   const [month, setMonth] = useState<string>("all");
   const [length, setLength] = useState<Length>("all");
+  const [, startTransition] = useTransition();
 
   const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
   const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
@@ -31,9 +32,11 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
     .sort((a, b) => (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(nextDeparture(b, activeOrigin)?.departure.start ?? "9"));
 
   const reset = () => {
-    setUseOriginFilter(false);
-    setMonth("all");
-    setLength("all");
+    startTransition(() => {
+      setUseOriginFilter(false);
+      setMonth("all");
+      setLength("all");
+    });
   };
 
   return (
@@ -41,7 +44,12 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
       <div className="grid gap-5 border-y border-paper-line py-5" role="group" aria-label="Filter trips">
         <div className="flex flex-wrap items-center gap-2">
           <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Leaving from</span>
-          <button type="button" className="chip chip--paper" aria-pressed={!useOriginFilter} onClick={() => setUseOriginFilter(false)}>
+          <button
+            type="button"
+            className="chip chip--paper"
+            aria-pressed={!useOriginFilter}
+            onClick={() => startTransition(() => setUseOriginFilter(false))}
+          >
             Any city
           </button>
           {ORIGINS.map((o) => (
@@ -52,7 +60,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
               aria-pressed={useOriginFilter && ready && origin === o.slug}
               onClick={() => {
                 setOrigin(o.slug);
-                setUseOriginFilter(true);
+                startTransition(() => setUseOriginFilter(true));
               }}
             >
               {o.name}
@@ -61,11 +69,22 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Month</span>
-          <button type="button" className="chip chip--paper" aria-pressed={month === "all"} onClick={() => setMonth("all")}>
+          <button
+            type="button"
+            className="chip chip--paper"
+            aria-pressed={month === "all"}
+            onClick={() => startTransition(() => setMonth("all"))}
+          >
             Any month
           </button>
           {months.map((m) => (
-            <button key={m} type="button" className="chip chip--paper tnum" aria-pressed={month === m} onClick={() => setMonth(m)}>
+            <button
+              key={m}
+              type="button"
+              className="chip chip--paper tnum"
+              aria-pressed={month === m}
+              onClick={() => startTransition(() => setMonth(m))}
+            >
               {monthShort(m)}
             </button>
           ))}
@@ -80,7 +99,13 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
                 ["long", "5 days or more"],
               ] as const
             ).map(([v, l]) => (
-              <button key={v} type="button" className="chip chip--paper" aria-pressed={length === v} onClick={() => setLength(v)}>
+              <button
+                key={v}
+                type="button"
+                className="chip chip--paper"
+                aria-pressed={length === v}
+                onClick={() => startTransition(() => setLength(v))}
+              >
                 {l}
               </button>
             ))}
@@ -96,9 +121,9 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
 
       {list.length ? (
         <ul className="gsap-stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
-          {list.map((t) => (
+          {list.map((t, idx) => (
             <li key={t.slug}>
-              <TripCard trip={t} origin={activeOrigin} />
+              <TripCard trip={t} origin={activeOrigin} priority={idx < 3} />
             </li>
           ))}
         </ul>

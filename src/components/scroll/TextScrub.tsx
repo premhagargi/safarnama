@@ -51,7 +51,7 @@ export function TextScrub({
       {words.map((w, i) => {
         const clean = w.replace(/[.,;:!?"'—–-]/g, "").toLowerCase();
         return (
-          <span key={i} data-w className={em.has(clean) ? "italic text-champagne" : undefined}>
+          <span key={i} data-w className={`opacity-[0.16] ${em.has(clean) ? "italic text-champagne" : ""}`}>
             {w}
             {i < words.length - 1 ? " " : ""}
           </span>

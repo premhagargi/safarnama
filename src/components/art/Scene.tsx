@@ -1,5 +1,5 @@
 import { DESTINATIONS } from "@/data/destinations";
-import { mediaFor, stillFor, variants } from "@/data/media";
+import { mediaFor, stillFor, thumb, variants } from "@/data/media";
 import type { Destination } from "@/data/types";
 import { HeroVideo } from "@/components/media/HeroVideo";
 
@@ -59,6 +59,8 @@ export function Scene({
   const portraitSrc = artDirected && orientation === "landscape" ? stillFor(destination.slug, "portrait") : null;
   const pv = portraitSrc && portraitSrc !== src ? variants(portraitSrc) : null;
   const number = destination.number ?? DESTINATIONS.find((d) => d.slug === destination.slug)?.number;
+  const baseThumb = thumb(destination.slug, orientation, 640);
+  const portraitThumb = artDirected && orientation === "landscape" ? thumb(destination.slug, "portrait", 640) : null;
 
   return (
     <div
@@ -67,24 +69,47 @@ export function Scene({
       {...(decorative ? { "aria-hidden": true } : {})}
     >
       {src && v ? (
-        <picture>
-          {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/avif" srcSet={pv.avif} sizes={sizes} /> : null}
-          {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/webp" srcSet={pv.webp} sizes={sizes} /> : null}
-          {v.hasVariants ? <source type="image/avif" srcSet={v.avif} sizes={sizes} /> : null}
-          {v.hasVariants ? <source type="image/webp" srcSet={v.webp} sizes={sizes} /> : null}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={v.jpg}
-            alt={alt}
-            sizes={sizes}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-            decoding="async"
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out"
-            style={focal ? { objectPosition: focal } : undefined}
-          />
-        </picture>
+        <>
+          {/* Base Layer: Instant lightweight 640w WebP thumbnail (7KB-30KB).
+              Decodes immediately on Frame 1, ensuring the card or hero is NEVER blank. */}
+          {baseThumb ? (
+            <picture className="pointer-events-none select-none">
+              {portraitThumb ? <source media="(max-width: 767px)" type="image/webp" srcSet={portraitThumb} /> : null}
+              <img
+                src={baseThumb}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding={priority ? "sync" : "auto"}
+                fetchPriority={priority ? "high" : "auto"}
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-cover"
+                style={focal ? { objectPosition: focal } : undefined}
+              />
+            </picture>
+          ) : null}
+
+          {/* High-Resolution Layer: Full responsive picture with WebP/AVIF variants.
+              Smoothly superimposed with zero shift, pop, or layout jitter. */}
+          <picture>
+            {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/avif" srcSet={pv.avif} sizes={sizes} /> : null}
+            {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/webp" srcSet={pv.webp} sizes={sizes} /> : null}
+            {v.hasVariants ? <source type="image/avif" srcSet={v.avif} sizes={sizes} /> : null}
+            {v.hasVariants ? <source type="image/webp" srcSet={v.webp} sizes={sizes} /> : null}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={baseThumb ?? v.jpg}
+              alt={alt}
+              sizes={sizes}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding={priority ? "sync" : "auto"}
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={focal ? { objectPosition: focal } : undefined}
+            />
+          </picture>
+        </>
       ) : (
         <div className="atmosphere absolute inset-0" style={{ ["--a" as string]: destination.accent, ["--g" as string]: destination.ground }}>
           <span className="atmosphere__glow" />

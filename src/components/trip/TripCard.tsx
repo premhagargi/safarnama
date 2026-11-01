@@ -12,7 +12,7 @@ import { dateRange, rupees, two } from "@/lib/format";
  * destination number, type, name, length, next date for the chosen origin,
  * seats available, price from.
  */
-export function TripCard({ trip, origin }: { trip: Trip; origin?: OriginCity }) {
+export function TripCard({ trip, origin, priority = false }: { trip: Trip; origin?: OriginCity; priority?: boolean }) {
   const dest = getDestination(trip.destination);
   const next = nextDeparture(trip, origin);
   const price = priceFrom(trip, origin);
@@ -21,7 +21,7 @@ export function TripCard({ trip, origin }: { trip: Trip; origin?: OriginCity }) 
   return (
     <article className="photo-zoom group relative flex h-full flex-col bg-paper-0">
       <div className="frame relative aspect-[4/5] overflow-hidden">
-        <Scene destination={dest} orientation="portrait" video sizes="(min-width:1280px) 28vw, (min-width:640px) 46vw, 92vw" decorative className="absolute inset-0" />
+        <Scene destination={dest} orientation="portrait" video priority={priority} sizes="(min-width:1280px) 28vw, (min-width:640px) 46vw, 92vw" decorative className="absolute inset-0" />
         <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-5 text-ivory">
           <span className="t-meta text-ivory/80">{trip.type === "tour" ? "Tour" : "Vacation"}</span>
           <span className="t-meta text-right text-champagne">
@@ -40,7 +40,7 @@ export function TripCard({ trip, origin }: { trip: Trip; origin?: OriginCity }) 
       <div className="flex flex-1 flex-col gap-4 border border-t-0 border-paper-line p-5">
         <div className="grid gap-1.5">
           <h3 className="t-heading-m">
-            <Link href={tripPath(trip)} className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none" prefetch={false}>
+            <Link href={tripPath(trip)} className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none">
               {trip.name}
             </Link>
           </h3>

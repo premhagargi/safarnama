@@ -303,12 +303,20 @@ export async function POST(req: NextRequest) {
         days: c.days ?? undefined,
       }));
 
-    // Patch missing coords/images from local map (AI sometimes hallucinates)
+    // Patch missing coords/images from local map, while preserving LLM-generated desc and image URLs
     parsed.cards = parsed.cards.map((c) => {
       const destSlug = TRIPS.find((t) => t.slug === c.slug)?.destination ?? c.slug;
       const [lat, lng] = DEST_COORDS[destSlug] ?? [20, 77];
-      const img = DEST_IMAGES[destSlug] ?? c.imageUrl;
-      return { ...c, lat: c.lat || lat, lng: c.lng || lng, imageUrl: c.imageUrl || img };
+      const validUrl = typeof c.imageUrl === "string" && (c.imageUrl.startsWith("http://") || c.imageUrl.startsWith("https://") || c.imageUrl.startsWith("/"));
+      const img = validUrl ? c.imageUrl : (DEST_IMAGES[destSlug] ?? c.imageUrl);
+      const fallbackDesc = DESTINATIONS.find((d) => d.slug === destSlug)?.overview[0] ?? "";
+      return {
+        ...c,
+        lat: c.lat || lat,
+        lng: c.lng || lng,
+        imageUrl: img,
+        desc: c.desc || fallbackDesc,
+      };
     });
 
     return NextResponse.json(parsed);
