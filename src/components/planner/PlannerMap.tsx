@@ -28,7 +28,7 @@ const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2 } as const;
 
 /** Mapbox style — clean, muted, matches the ONEX paper/night palette */
-const MAP_STYLE = "mapbox://styles/mapbox/light-v11";
+const MAP_STYLE = "mapbox://styles/mapbox/standard";
 
 interface Props {
   cards: PlanCard[];
