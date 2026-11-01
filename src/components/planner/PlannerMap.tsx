@@ -49,14 +49,23 @@ export default function PlannerMap({
   onSelectCard,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
+  const lastActiveSlugRef = useRef<string | undefined>(activeSlug);
+
+  useEffect(() => {
+    if (activeSlug) {
+      lastActiveSlugRef.current = activeSlug;
+    }
+  }, [activeSlug]);
+
+  const effectiveSlug = activeSlug || lastActiveSlugRef.current;
 
   const activeCard = useMemo(() => {
-    if (activeSlug) {
-      const found = cards.find((c) => c.slug === activeSlug);
+    if (effectiveSlug) {
+      const found = cards.find((c) => c.slug === effectiveSlug);
       if (found) return found;
     }
     return cards[0] ?? null;
-  }, [cards, activeSlug]);
+  }, [cards, effectiveSlug]);
 
   // Derive the target viewport
   const target = useMemo(() => {

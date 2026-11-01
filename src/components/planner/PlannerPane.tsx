@@ -298,6 +298,7 @@ export function PlannerPane() {
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState<PlanCard[]>([]);
   const [allCards, setAllCards] = useState<PlanCard[]>([]);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlanCard | null>(null);
   const messagesEnd = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -307,6 +308,16 @@ export function PlannerPane() {
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  // Refresh map viewport when detail overlay is closed
+  useEffect(() => {
+    if (!detail) {
+      const timer = setTimeout(() => {
+        window.dispatchEvent(new Event("resize"));
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [detail]);
 
   // Prefill text + destination hint from the page that opened the planner
   useEffect(() => {
@@ -354,6 +365,9 @@ export function PlannerPane() {
           const newItems = data.cards.filter((c) => !slugs.has(c.slug));
           return [...prev, ...newItems];
         });
+        if (data.cards && data.cards.length > 0) {
+          setSelectedSlug(data.cards[0].slug);
+        }
       } catch {
         setMessages((m) => [
           ...m,
@@ -509,40 +523,36 @@ export function PlannerPane() {
                                 <button
                                   key={card.slug}
                                   type="button"
-                                  onClick={() => setDetail(card)}
-                                  className="group relative flex w-full items-start justify-between gap-4 rounded-xl border border-paper-line bg-white p-3.5 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
+                                  onClick={() => {
+                                    setSelectedSlug(card.slug);
+                                    setDetail(card);
+                                  }}
+                                  className="group relative flex w-full items-start justify-between gap-3.5 rounded-xl border border-paper-line bg-white p-3 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
                                 >
-                                  {/* Left: Description, title, tags */}
-                                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                    {card.subtitle ? (
-                                      <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.08em] text-brass">
-                                        {card.subtitle}
-                                      </span>
-                                    ) : null}
-
+                                  {/* Left: Title, description, price */}
+                                  <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     <h4 className="font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold leading-tight text-ink transition-colors group-hover:text-brass">
                                       {card.title}
                                     </h4>
 
                                     {card.desc ? (
-                                      <p className="text-[0.8125rem] leading-relaxed text-ink/80">
+                                      <p className="line-clamp-3 text-[0.8125rem] leading-relaxed text-ink/80">
                                         {card.desc}
                                       </p>
                                     ) : null}
 
                                     {card.price ? (
-                                      <div className="pt-1">
+                                      <div className="pt-0.5">
                                         <span className="font-[family-name:var(--font-mono)] text-[0.78125rem] font-semibold text-ink">
                                           From {card.price}
-                                          {card.days ? <span className="font-normal text-ink-muted"> · {card.days} days</span> : null}
                                         </span>
                                       </div>
                                     ) : null}
                                   </div>
 
-                                  {/* Right: Big square image */}
+                                  {/* Right: Square image */}
                                   {card.imageUrl ? (
-                                    <div className="relative h-24 w-24 flex-none overflow-hidden rounded-xl bg-paper-100 sm:h-28 sm:w-28">
+                                    <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-paper-100 sm:h-22 sm:w-22">
                                       {/* eslint-disable-next-line @next/next/no-img-element */}
                                       <img
                                         src={card.imageUrl}
@@ -622,8 +632,11 @@ export function PlannerPane() {
             {/* Google Map - defaults to whole India, updates to target location as chat proceeds */}
             <PlannerMap
               cards={allCards}
-              activeSlug={detail?.slug}
-              onSelectCard={(c) => setDetail(c)}
+              activeSlug={selectedSlug ?? detail?.slug ?? undefined}
+              onSelectCard={(c) => {
+                setSelectedSlug(c.slug);
+                setDetail(c);
+              }}
             />
 
             {/* Detail panel: sits on TOP OF the map section ONLY, hiding the map */}
