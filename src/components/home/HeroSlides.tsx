@@ -114,9 +114,8 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     }
     const firstLayer = layers.current[0];
     if (firstLayer) {
-      // The first layer starts at opacity:0 via the data-hero-first-layer CSS rule
-      // so there's no flash before GSAP runs.
-      gsap.fromTo(firstLayer, { opacity: 0, scale: 1.07 }, { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out" });
+      // Smooth, quick fade-in with subtle settle
+      gsap.fromTo(firstLayer, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" });
     }
   }, []);
 
@@ -246,8 +245,8 @@ function HeroType() {
     // Remove CSS guard — GSAP owns these from now on
     el.removeAttribute("data-hero-type-pending");
 
-    gsap.fromTo(lines, { yPercent: 118 }, { yPercent: 0, duration: 1.5, stagger: 0.12, ease: "expo.out", delay: 0.25 });
-    gsap.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "expo.out", delay: 0.9 });
+    gsap.fromTo(lines, { yPercent: 118, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out", delay: 0.1 });
+    gsap.fromTo(sub, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: "power2.out", delay: 0.35 });
   }, []);
 
   return (

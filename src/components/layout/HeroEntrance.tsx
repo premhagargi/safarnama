@@ -48,11 +48,8 @@ interface HeroEntranceProps {
 }
 
 /**
- * HeroEntrance wraps hero sections to provide smooth, cinematic entrance animations
+ * HeroEntrance wraps hero sections to provide smooth, quick, cinematic entrance animations
  * (background image smooth fade & subtle push, typography line-rise, metadata fade-in).
- *
- * Runs ONCE per page per session. If the user navigates back to this page,
- * the animation is skipped so the view renders immediately and stably.
  */
 export function HeroEntrance({ pageKey, children, className = "" }: HeroEntranceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,16 +58,12 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
     const root = rootRef.current;
     if (!root) return;
 
-    // Reduced motion or already visited in this session -> skip animation entirely!
+    // Reduced motion -> skip animation entirely
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || hasVisitedPage(pageKey)) {
-      // Remove the pending guard so CSS initial states are cleared immediately
+    if (reduced) {
       root.removeAttribute("data-hero-entrance");
       return;
     }
-
-    // Mark as visited so going back or revisiting does not re-trigger
-    recordVisitedPage(pageKey);
 
     const bg = root.querySelector<HTMLElement>("[data-hero-bg]");
     const lines = root.querySelectorAll<HTMLElement>("[data-hero-line], .hero-line > span");
@@ -85,33 +78,32 @@ export function HeroEntrance({ pageKey, children, className = "" }: HeroEntrance
       });
 
       if (bg) {
-        // Set initial state immediately (before paint) so there's no visible
-        // "pop" when the image has already loaded at natural scale.
-        gsap.set(bg, { scale: 1.04, force3D: true });
+        // Smooth, quick fade-in with subtle push-in settle
+        gsap.set(bg, { opacity: 0, scale: 1.025, force3D: true });
         tl.to(
           bg,
-          { scale: 1, duration: 1.4, ease: "power2.out", force3D: true },
+          { opacity: 1, scale: 1, duration: 0.7, ease: "power2.out", force3D: true },
           0
         );
       }
 
       if (lines.length) {
-        // Clamp lines below their clip before paint
-        gsap.set(lines, { yPercent: 118 });
+        // Smooth rise & opacity fade
+        gsap.set(lines, { opacity: 0, y: 24 });
         tl.to(
           lines,
-          { yPercent: 0, duration: 1.35, stagger: 0.09, ease: "expo.out" },
-          0.15
+          { opacity: 1, y: 0, duration: 0.65, stagger: 0.05, ease: "power3.out" },
+          0.06
         );
       }
 
       if (fades.length) {
-        // Hide fades before paint so they don't flash visible then disappear
-        gsap.set(fades, { opacity: 0, y: 20 });
+        // Quick, silky metadata fade-in
+        gsap.set(fades, { opacity: 0, y: 16 });
         tl.to(
           fades,
-          { opacity: 1, y: 0, duration: 1.15, stagger: 0.08, ease: "expo.out" },
-          0.35
+          { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, ease: "power2.out" },
+          0.12
         );
       }
     }, root);
