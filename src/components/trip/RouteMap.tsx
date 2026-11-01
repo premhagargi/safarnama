@@ -54,6 +54,7 @@ export function RouteMap({
 }) {
   const mapRef = useRef<MapRef>(null);
   const [mounted, setMounted] = useState(false);
+  const [viewMode, setViewMode] = useState<"3d" | "route">("3d");
 
   useEffect(() => {
     setMounted(true);
@@ -88,31 +89,49 @@ export function RouteMap({
     };
   }, [destLng, destLat, origins]);
 
-  // Frame camera smoothly on initial load while strictly calculating frustum with 3D side tilt (pitch) and bearing
+  // View switchers
+  const switchTo3D = () => {
+    setViewMode("3d");
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    map.flyTo({
+      center: [destLng, destLat],
+      zoom: 8.6,
+      pitch: 68,
+      bearing: -20,
+      duration: 1800,
+      essential: true,
+    });
+  };
+
+  const switchToRoute = () => {
+    setViewMode("route");
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const camera = map.cameraForBounds(bounds, {
+      padding: { top: 80, bottom: 60, left: 60, right: 60 },
+      pitch: 56,
+      bearing: -14,
+      maxZoom: 7,
+    });
+    if (camera) {
+      map.easeTo({
+        ...camera,
+        pitch: 56,
+        bearing: -14,
+        duration: 1600,
+        essential: true,
+      });
+    }
+  };
+
+  // Frame camera in 3D on initial load with dramatic side tilt and terrain
   const handleMapLoad = () => {
     const map = mapRef.current?.getMap();
     if (!map) return;
 
-    // Use cameraForBounds to calculate 3D perspective camera (fitBounds flattens pitch to 0)
-    const camera = map.cameraForBounds(bounds, {
-      padding: { top: 70, bottom: 60, left: 60, right: 60 },
-      pitch: 62,
-      bearing: -16,
-      maxZoom: 8.5,
-    });
-
-    if (camera) {
-      map.easeTo({
-        ...camera,
-        pitch: 62,
-        bearing: -16,
-        duration: 1400,
-        essential: true,
-      });
-    } else {
-      map.setPitch(62);
-      map.setBearing(-16);
-    }
+    map.setPitch(68);
+    map.setBearing(-20);
 
     try {
       if (!map.getSource("mapbox-dem")) {
@@ -122,8 +141,15 @@ export function RouteMap({
           tileSize: 512,
           maxzoom: 14,
         });
-        map.setTerrain({ source: "mapbox-dem", exaggeration: 1.5 });
+        map.setTerrain({ source: "mapbox-dem", exaggeration: 1.8 });
       }
+      map.setFog({
+        color: "rgb(20, 24, 34)",
+        "high-color": "rgb(10, 12, 18)",
+        "horizon-blend": 0.08,
+        "space-color": "rgb(8, 9, 12)",
+        "star-intensity": 0.5,
+      });
     } catch {
       // terrain already loaded or style not ready
     }
@@ -180,9 +206,37 @@ export function RouteMap({
             {ownWay ? "Local Route" : `Transit Routes · ${origins.map(originName).join(", ")}`}
           </span>
         </div>
-        <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] tracking-[0.08em] text-champagne">
-          Destination {destination.number}
-        </span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center rounded-full border border-night-line bg-night-800/80 p-0.5">
+            <button
+              type="button"
+              onClick={switchTo3D}
+              className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all ${
+                viewMode === "3d"
+                  ? "bg-champagne text-night-900 font-semibold shadow-xs"
+                  : "text-ivory/60 hover:text-ivory"
+              }`}
+            >
+              3D Terrain
+            </button>
+            {!ownWay && origins.length > 0 && (
+              <button
+                type="button"
+                onClick={switchToRoute}
+                className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all ${
+                  viewMode === "route"
+                    ? "bg-champagne text-night-900 font-semibold shadow-xs"
+                    : "text-ivory/60 hover:text-ivory"
+                }`}
+              >
+                Full Route
+              </button>
+            )}
+          </div>
+          <span className="hidden font-[family-name:var(--font-mono)] text-[0.6875rem] tracking-[0.08em] text-champagne sm:inline">
+            Destination {destination.number}
+          </span>
+        </div>
       </div>
 
       {/* Mapbox Canvas */}
@@ -192,11 +246,11 @@ export function RouteMap({
           mapboxAccessToken={MAPBOX_TOKEN}
           mapStyle={MAP_STYLE}
           initialViewState={{
-            longitude: initialCenter.longitude,
-            latitude: initialCenter.latitude,
-            zoom: 5.2,
-            pitch: 62,
-            bearing: -16,
+            longitude: destLng,
+            latitude: destLat,
+            zoom: 8.6,
+            pitch: 68,
+            bearing: -20,
           }}
           maxPitch={85}
           dragRotate={true}

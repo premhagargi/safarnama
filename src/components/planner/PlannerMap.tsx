@@ -25,7 +25,7 @@ import type { PlanCard } from "@/app/api/plan/route";
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 
 /** Default view: India centred, tilted dramatic side angle */
-const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2, pitch: 48, bearing: -12 } as const;
+const INDIA_VIEW = { longitude: 82, latitude: 22.5, zoom: 4.2, pitch: 58, bearing: -14 } as const;
 
 /** Mapbox style — clean, muted, matches the ONEX paper/night palette */
 const MAP_STYLE = "mapbox://styles/mapbox/standard";
