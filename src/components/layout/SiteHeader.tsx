@@ -16,7 +16,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed photograph: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/(tours|vacations)\/[^/]+\/?$/;
+const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/(tours|vacations)\/[^/]+\/?$|^\/club\/?$/;
 
 export function SiteHeader() {
   const pathname = usePathname() || "/";
@@ -104,18 +104,18 @@ export function SiteHeader() {
           : "border-b border-paper-line bg-white/95 text-ink backdrop-blur-md shadow-[0_1px_0_0_rgb(22_20_15/0.06)]"
       }`}
     >
-      <div className="wrap flex h-16 items-center gap-6 lg:h-[72px]">
+      <div className="wrap flex h-16 items-center justify-between gap-2 lg:gap-4 xl:gap-6 lg:h-[72px] flex-nowrap">
         {/* Left: nav */}
-        <nav aria-label="Primary" className="hidden flex-1 lg:flex">
-          <ul className="flex items-center gap-0.5">
+        <nav aria-label="Primary" className="hidden flex-none lg:flex">
+          <ul className="flex items-center gap-0.5 whitespace-nowrap">
             {PRIMARY_NAV.slice(0, 3).map((item) => {
               const active = isActive(pathname, item.href);
               return (
-                <li key={item.href}>
+                <li key={item.href} className="shrink-0">
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative inline-flex min-h-11 items-center px-3 text-[0.825rem] font-semibold tracking-[0.04em] uppercase transition-colors ${
+                    className={`relative inline-flex min-h-11 items-center px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.03em] uppercase transition-colors whitespace-nowrap ${
                       isTransparent
                         ? active ? "text-ivory" : "text-ivory/75 hover:text-ivory"
                         : active ? "text-ink" : "text-ink-muted hover:text-ink"
@@ -124,7 +124,7 @@ export function SiteHeader() {
                     {item.label}
                     <span
                       aria-hidden
-                      className={`absolute inset-x-3 bottom-2 h-px transition-transform duration-300 ${
+                      className={`absolute inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
                         isTransparent ? "bg-ivory/60" : "bg-ink"
                       } ${active ? "scale-x-100" : "scale-x-0"}`}
                     />
@@ -136,23 +136,23 @@ export function SiteHeader() {
         </nav>
 
         {/* Center: wordmark */}
-        <div className="flex flex-1 justify-start lg:justify-center">
+        <div className="flex flex-none items-center justify-start lg:justify-center px-1 lg:px-2">
           <Logo tone={isTransparent ? "night" : "paper"} />
         </div>
 
         {/* Right: actions */}
-        <div className="flex flex-1 items-center justify-end gap-2">
+        <div className="flex flex-1 items-center justify-end gap-1.5 lg:gap-2 xl:gap-3 min-w-0 flex-nowrap">
           {/* Remaining nav on desktop */}
-          <nav aria-label="Secondary nav" className="hidden lg:flex">
-            <ul className="flex items-center gap-0.5">
+          <nav aria-label="Secondary nav" className="hidden lg:flex flex-none">
+            <ul className="flex items-center gap-0.5 whitespace-nowrap">
               {PRIMARY_NAV.slice(3).map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="shrink-0">
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative inline-flex min-h-11 items-center px-3 text-[0.825rem] font-semibold tracking-[0.04em] uppercase transition-colors ${
+                      className={`relative inline-flex min-h-11 items-center px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.03em] uppercase transition-colors whitespace-nowrap ${
                         isTransparent
                           ? active ? "text-ivory" : "text-ivory/75 hover:text-ivory"
                           : active ? "text-ink" : "text-ink-muted hover:text-ink"
@@ -161,7 +161,7 @@ export function SiteHeader() {
                       {item.label}
                       <span
                         aria-hidden
-                        className={`absolute inset-x-3 bottom-2 h-px transition-transform duration-300 ${
+                        className={`absolute inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
                           isTransparent ? "bg-ivory/60" : "bg-ink"
                         } ${active ? "scale-x-100" : "scale-x-0"}`}
                       />
@@ -172,7 +172,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="hidden md:block">
+          <div className="hidden xl:block shrink-0">
             <OriginPicker compact />
           </div>
 
@@ -180,7 +180,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => openPlanner()}
-            className={`hidden items-center gap-2 rounded-full border px-4 py-2 text-[0.8125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex ${
+            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.78125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[0.8125rem] whitespace-nowrap ${
               isTransparent
                 ? "border-ivory/35 text-ivory hover:border-ivory/65 hover:bg-white/10"
                 : "border-ink/20 text-ink hover:border-ink/50 hover:bg-paper-50"
@@ -193,7 +193,7 @@ export function SiteHeader() {
           <button
             ref={toggle}
             type="button"
-            className={`inline-flex h-11 w-11 items-center justify-center lg:hidden ${
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center lg:hidden ${
               isTransparent ? "text-ivory" : "text-ink"
             }`}
             aria-expanded={menuOpen}

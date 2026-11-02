@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
       });
 
       // Create booking
-      return tx.booking.create({
+      const newBooking = await tx.booking.create({
         data: {
           bookingNumber,
           userId: auth?.sub ?? (await ensureGuestUser(tx, leadEmail, leadName)),
@@ -144,6 +144,33 @@ export async function POST(req: NextRequest) {
           expiresAt,
         },
       });
+
+      // Also record the full expedition compliance manifest in Inquiry for admin audit & operations
+      await tx.inquiry.create({
+        data: {
+          kind: "TRIP",
+          status: "NEW",
+          name: leadName.trim(),
+          email: leadEmail.trim().toLowerCase(),
+          phone: phoneResult.normalized,
+          subject: bookingNumber,
+          payload: {
+            packageSlug,
+            packageName: pkg.name,
+            travellers,
+            manifest: (body.manifest as unknown) ?? [],
+            emergencyContact: (body.emergencyContact as unknown) ?? null,
+            dietary: (body.dietary as string) ?? "Standard",
+            roomPreference: (body.roomPreference as string) ?? "twin",
+            gstin: (body.gstin as string) ?? null,
+            companyName: (body.companyName as string) ?? null,
+            paymentChoice: (body.paymentChoice as string) ?? "full",
+            payableAmount: (body.payableAmount as number) ?? totalAmount,
+          },
+        },
+      });
+
+      return newBooking;
     });
 
     return ok(

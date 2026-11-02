@@ -13,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "An intimate membership for deliberate travellers. Earned on the road after your first completed journey: small cohorts of 8–12, unlisted seasonal departures, boutique room upgrades, ₹5,000 journey credits, and a solid milled brass tag.",
   path: "/club/",
+  image: "/media/club-hero-bg.webp",
 });
 
 const jsonLd = {

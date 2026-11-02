@@ -32,18 +32,34 @@ export function ClubHero() {
   };
 
   return (
-    <section className="surface-night relative isolate overflow-hidden border-b border-night-line">
+    <section className="surface-night relative isolate overflow-hidden border-b border-night-line pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-38 lg:pb-28">
+      {/* Background Hero Image with atmospheric vignette & natural bottom fade */}
+      <div className="absolute inset-0 -z-20 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/media/club-hero-bg.webp"
+          alt="The ONEX Club"
+          className="h-full w-full object-cover object-center opacity-45 mix-blend-luminosity brightness-80 contrast-125"
+        />
+        {/* Directional & radial ambient shading */}
+        <div className="absolute inset-0 bg-gradient-to-r from-night-900 via-night-900/80 to-night-900/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-night-900 via-night-900/10 to-night-900/85" />
+
+        {/* Natural bottom harmonic fade */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent via-night-900/70 to-night-900" />
+      </div>
+
       {/* Ambient background atmosphere */}
       <div
         aria-hidden
-        className="atmosphere absolute inset-0 -z-10 opacity-75"
+        className="atmosphere absolute inset-0 -z-10 opacity-70"
         style={{
           ["--a" as string]: "#c7a86b",
           ["--g" as string]: "#0b0a08",
         }}
       />
 
-      <div className="wrap grid gap-14 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
+      <div className="wrap grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         {/* Left Column: Editorial Headline & Manifesto Kicker */}
         <Reveal className="grid gap-7">
           <div data-reveal-item className="flex items-center gap-2.5">

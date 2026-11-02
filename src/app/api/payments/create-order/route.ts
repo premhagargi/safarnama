@@ -58,6 +58,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // ── Calculate payable amount (support holding deposit or full payment) ──
+    const payable = body.amount && Number(body.amount) > 0 ? Number(body.amount) : Number(booking.totalAmount);
+    const amountPaise = rupeesToPaise(payable);
+
     // ── Idempotency: reuse existing Razorpay order if already created ──
     const existingPayment = await prisma.payment.findFirst({
       where: { bookingId: booking.id, status: "INITIATED" },
@@ -68,7 +72,7 @@ export async function POST(req: NextRequest) {
       // Return existing order to let client retry checkout
       return ok({
         orderId: existingPayment.gatewayOrderId,
-        amount: rupeesToPaise(Number(booking.totalAmount)),
+        amount: rupeesToPaise(Number(existingPayment.amount)),
         currency: "INR",
         bookingNumber: booking.bookingNumber,
         keyId: process.env.RAZORPAY_KEY_ID,
@@ -85,7 +89,6 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Create Razorpay order ──────────────────────────────
-    const amountPaise = rupeesToPaise(Number(booking.totalAmount));
     const idempotencyKey = crypto.randomUUID();
 
     const order = await rz.orders.create({
@@ -96,6 +99,7 @@ export async function POST(req: NextRequest) {
         bookingNumber: booking.bookingNumber,
         packageName: booking.package.name,
         leadEmail: booking.leadEmail,
+        paymentType: payable < Number(booking.totalAmount) ? "DEPOSIT_25" : "FULL_PAYMENT",
       },
     });
 
@@ -104,7 +108,7 @@ export async function POST(req: NextRequest) {
       prisma.payment.create({
         data: {
           bookingId: booking.id,
-          amount: booking.totalAmount,
+          amount: payable,
           currency: "INR",
           status: "INITIATED",
           gatewayOrderId: order.id,
