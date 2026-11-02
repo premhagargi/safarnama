@@ -21,6 +21,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlanner } from "./PlannerContext";
 import type { PlanCard, PlanResponse } from "@/app/api/plan/route";
 import { DESTINATIONS } from "@/data/destinations";
+import { BrandIcon } from "@/components/brand/Logo";
 
 // Google Maps component
 const PlannerMap = dynamic(() => import("./PlannerMap"), { ssr: false });
@@ -406,9 +407,12 @@ export function PlannerPane() {
         <div className="flex flex-none border-b border-paper-line bg-white">
           <div className="flex min-h-14 w-full flex-wrap items-center justify-between gap-3 px-5 py-2">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-[family-name:var(--font-display)] text-[1.125rem] font-extralight tracking-tight text-ink whitespace-nowrap">
-                ONE X AI
-              </span>
+              <div className="flex items-center gap-2">
+                <BrandIcon tone="paper" size={22} className="shrink-0" />
+                <span className="font-[family-name:var(--font-display)] text-[1.125rem] font-light tracking-wide text-ink whitespace-nowrap">
+                  ONE X AI
+                </span>
+              </div>
               <div className="hidden h-4 w-[1px] bg-ink/15 sm:block" />
               {/* Context chips */}
               <div className="flex flex-wrap items-center gap-1.5">
@@ -480,7 +484,10 @@ export function PlannerPane() {
             <div className="flex-1 overflow-y-auto" data-lenis-prevent>
               {messages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-6 px-6 py-12">
-                  <div className="text-center">
+                  <div className="flex flex-col items-center text-center">
+                    <div className="mb-3.5 grid h-12 w-12 place-items-center rounded-2xl border border-paper-line bg-paper-50 p-2 shadow-2xs">
+                      <BrandIcon tone="paper" size={26} />
+                    </div>
                     <p className="font-[family-name:var(--font-display)] text-[1.4rem] font-light text-ink">
                       Where would you like to go?
                     </p>
@@ -513,7 +520,11 @@ export function PlannerPane() {
                           {m.text}
                         </div>
                       ) : (
-                        <div className="flex w-full flex-col items-start gap-2.5">
+                        <div className="flex w-full flex-col items-start gap-1.5">
+                          <div className="flex items-center gap-1.5 pl-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
+                            <BrandIcon tone="paper" size={13} />
+                            <span>ONE X AI</span>
+                          </div>
                           <div className="planner-msg-ai">
                             {m.text}
                           </div>

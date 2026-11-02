@@ -33,31 +33,20 @@ export function ClubHero() {
 
   return (
     <section className="surface-night relative isolate overflow-hidden pt-32 pb-24 sm:pt-36 sm:pb-28 lg:pt-44 lg:pb-36">
-      {/* Background Hero Image with atmospheric vignette & natural bottom fade */}
+      {/* Background Hero Image — high clarity with clean natural bottom bleed */}
       <div className="absolute inset-0 -z-20 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/media/club-hero-bg.webp"
           alt="The ONEX Club"
-          className="h-full w-full object-cover object-center opacity-85 sm:opacity-90 contrast-105"
+          className="h-full w-full object-cover object-center opacity-100"
         />
-        {/* Directional darkening on the left to keep editorial text legible */}
-        <div className="absolute inset-0 bg-gradient-to-r from-night-900/95 via-night-900/60 to-transparent lg:w-3/4" />
-        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-transparent to-night-900/40" />
+        {/* Soft directional tint on the left text area for editorial legibility without washing out the photo */}
+        <div className="absolute inset-y-0 left-0 w-full lg:w-1/2 bg-gradient-to-r from-night-900/75 via-night-900/30 to-transparent" />
 
-        {/* Natural bottom harmonic bleed — deep multi-stop fade into surface-night */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 bg-gradient-to-b from-transparent via-night-900/40 via-night-900/80 to-night-900" />
+        {/* Natural bottom harmonic bleed into surface-night */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-60 lg:h-72 bg-gradient-to-b from-transparent via-night-900/60 to-night-900" />
       </div>
-
-      {/* Ambient background atmosphere */}
-      <div
-        aria-hidden
-        className="atmosphere absolute inset-0 -z-10 opacity-60"
-        style={{
-          ["--a" as string]: "#c7a86b",
-          ["--g" as string]: "#0b0a08",
-        }}
-      />
 
       <div className="wrap grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         {/* Left Column: Editorial Headline & Manifesto Kicker */}

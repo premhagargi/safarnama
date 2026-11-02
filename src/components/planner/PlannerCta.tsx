@@ -9,11 +9,12 @@
  */
 
 import { usePlanner } from "./PlannerContext";
+import { BrandIcon } from "@/components/brand/Logo";
 
 interface Props {
   /** Destination slug — resolves to city name inside PlannerPane */
   destSlug?: string;
-  /** Button label; defaults to "Plan a trip ✦" */
+  /** Button label; defaults to "Plan a trip" */
   label?: string;
   /** Visual variant */
   variant?: "pill" | "btn-ghost" | "btn-ghost-night";
@@ -28,14 +29,15 @@ export function PlannerCta({
 }: Props) {
   const { open } = usePlanner();
 
-  const text = label ?? (destSlug ? `Plan a trip ✦` : "Plan a trip ✦");
+  const isNight = variant === "btn-ghost-night";
+  const defaultLabel = destSlug ? "Plan a trip" : "Plan a trip";
 
   const baseClass =
     variant === "pill"
-      ? "planner-pill"
+      ? "planner-pill inline-flex items-center gap-1.5"
       : variant === "btn-ghost-night"
-      ? "btn btn-ghost-night"
-      : "btn btn-ghost";
+      ? "btn btn-ghost-night inline-flex items-center gap-1.5"
+      : "btn btn-ghost inline-flex items-center gap-1.5";
 
   return (
     <button
@@ -43,7 +45,8 @@ export function PlannerCta({
       onClick={() => open("", destSlug)}
       className={`${baseClass} ${className}`.trim()}
     >
-      {text}
+      <BrandIcon tone={isNight ? "night" : "paper"} size={13} className="shrink-0" />
+      <span>{label ?? defaultLabel}</span>
     </button>
   );
 }

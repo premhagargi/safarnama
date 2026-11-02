@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Logo } from "@/components/brand/Logo";
+import { Logo, BrandIcon } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { OriginPicker } from "@/components/origin/OriginPicker";
 import { getLenis } from "@/components/scroll/SmoothScroll";
@@ -185,13 +185,13 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => openPlanner()}
-            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[0.78125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[0.8125rem] whitespace-nowrap ${
+            className={`hidden shrink-0 items-center gap-2 rounded-full border px-2.5 py-1.5 text-[0.78125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[0.8125rem] whitespace-nowrap ${
               isNightHeader
                 ? "border-champagne/40 text-ivory bg-champagne/10 hover:border-champagne hover:bg-champagne/20"
                 : "border-ink/20 text-ink hover:border-ink/50 hover:bg-paper-50"
             }`}
           >
-            <span aria-hidden className="text-[0.9em]">✦</span>
+            <BrandIcon tone={isNightHeader ? "night" : "paper"} size={13} className="shrink-0" />
             <span>Plan a trip</span>
           </button>
 
@@ -260,10 +260,10 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => { setMenuOpen(false); openPlanner(); }}
-              className="btn btn-primary-paper w-full"
+              className="btn btn-primary-paper w-full flex items-center justify-center gap-2"
             >
-              <span aria-hidden className="text-[0.9em]">✦</span>
-              Plan a trip with AI
+              <BrandIcon tone="night" size={16} className="shrink-0" />
+              <span>Plan a trip with AI</span>
             </button>
             <Link href="/enquire/" onClick={() => setMenuOpen(false)} className="btn btn-ghost-paper w-full text-center">
               Send an enquiry
