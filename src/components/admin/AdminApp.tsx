@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState, type FormEvent, type ReactN
 import { ApiError, api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { rupees } from "@/lib/format";
+import { Logo } from "@/components/brand/Logo";
 
 type Tab = "overview" | "bookings" | "tickets" | "inquiries" | "scouts" | "leads";
 const TABS: [Tab, string][] = [
@@ -32,8 +33,12 @@ export function AdminApp() {
   return (
     <div className="surface-paper min-h-[80svh]">
       <div className="border-b border-paper-line">
-        <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
-          <p className="t-meta text-brass">Admin · {me.role === "SUPER_ADMIN" ? "Super admin" : "Admin"}</p>
+        <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+          <div className="flex items-center gap-3">
+            <Logo tone="paper" size="sm" />
+            <span className="h-4 w-px bg-paper-line" />
+            <p className="t-meta text-brass">Admin · {me.role === "SUPER_ADMIN" ? "Super admin" : "Admin"}</p>
+          </div>
           <nav aria-label="Admin sections" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
             {TABS.map(([id, label]) => (
               <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined} className={`min-h-10 whitespace-nowrap px-3 text-[0.875rem] font-medium ${tab === id ? "border-b-2 border-ink text-ink" : "text-ink-muted hover:text-ink"}`}>

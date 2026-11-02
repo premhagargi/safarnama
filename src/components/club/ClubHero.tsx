@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/scroll/primitives";
-import { Logo } from "@/components/brand/Logo";
+import { Logo, BrandIcon } from "@/components/brand/Logo";
 
 export function ClubHero() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -152,14 +152,12 @@ export function ClubHero() {
                   <p className="font-[family-name:var(--font-mono)] text-[0.625rem] tracking-[0.24em] text-champagne uppercase">
                     The Fellowship Pass
                   </p>
-                  <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-light tracking-wide text-ivory">
-                    ONE-X-DESTINY
-                  </p>
+                  <div className="mt-1.5">
+                    <Logo tone="night" size="sm" asLink={false} />
+                  </div>
                 </div>
-                <div className="grid h-10 w-10 place-items-center rounded-full border border-champagne/40 bg-champagne/10">
-                  <span className="font-[family-name:var(--font-display)] text-[0.875rem] font-bold text-champagne">
-                    01
-                  </span>
+                <div className="grid h-10 w-10 place-items-center rounded-full border border-champagne/40 bg-champagne/10 p-1.5">
+                  <BrandIcon tone="night" size={24} />
                 </div>
               </div>
 

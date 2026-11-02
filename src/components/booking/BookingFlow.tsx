@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, api, getReferral } from "@/lib/client-api";
 import { dateRange, rupees, year } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/brand/Logo";
 
 export interface BookableOrigin {
   city: string;
@@ -460,7 +461,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   if (!user) {
     return (
       <div className="mx-auto grid max-w-lg gap-8 border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-sm">
-        <div className="grid gap-2 text-center">
+        <div className="grid gap-3 text-center justify-items-center">
+          <Logo tone="paper" size="sm" asLink={false} />
           <p className="t-meta text-brass">Account Verification</p>
           <h2 className="t-display-m">
             Sign in to reserve <em className="font-normal italic">your seat.</em>

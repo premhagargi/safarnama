@@ -356,7 +356,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
         {/* Selected date readout (clickable to open calendar like ORN) */}
         <div
           onClick={() => setEditingDate((v) => !v)}
-          className="mt-2.5 ml-7 flex cursor-pointer flex-col gap-0.5 border-l-2 border-brass pl-2.5 py-1 hover:bg-paper-50/80 transition-colors rounded-r"
+          className="mt-2.5 ml-7 flex cursor-pointer flex-col gap-0.5 border-l-2 border-brass pl-2.5 py-1 hover:bg-ink/[0.03] transition-colors rounded-r"
         >
           <div className="flex items-center justify-between">
             <p className="tnum text-[0.8125rem] font-semibold text-ink">
@@ -377,25 +377,25 @@ export function BookingPanel({ trip }: { trip: Trip }) {
           )}
         </div>
 
-        {/* Interactive Month Datepicker — Closed by default, opens on click */}
+        {/* Interactive Month Datepicker — Open transparent ORN style without cream background */}
         {editingDate && (
-          <div className="mt-2.5 ml-7 rounded-md border border-paper-line bg-paper-50 p-2.5 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-1.5 border-b border-paper-line/60">
+          <div className="mt-3 ml-7 border-t border-paper-line/60 bg-transparent pt-3 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between pb-2">
               <button
                 type="button"
                 onClick={prevMonth}
-                className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-ink/5 transition-colors"
                 aria-label="Previous month"
               >
                 ‹
               </button>
-              <span className="text-[0.8125rem] font-semibold text-ink">
+              <span className="font-semibold text-[0.875rem] tracking-tight text-ink">
                 {monthName}
               </span>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-ink/5 transition-colors"
                 aria-label="Next month"
               >
                 ›
@@ -403,7 +403,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
             </div>
 
             {/* Weekday headers */}
-            <div className="grid grid-cols-7 pt-1.5 text-center text-[0.6875rem] font-medium text-ink-muted">
+            <div className="grid grid-cols-7 pb-1 text-center text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
               <span>Su</span>
               <span>Mo</span>
               <span>Tu</span>
@@ -414,7 +414,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
             </div>
 
             {/* Days Grid */}
-            <div className="grid grid-cols-7 gap-y-0.5 pt-1 text-center text-[0.75rem]">
+            <div className="grid grid-cols-7 gap-y-1 text-center text-[0.78125rem]">
               {Array.from({ length: firstDayWeekday }).map((_, i) => (
                 <span key={`blank-${i}`} />
               ))}
@@ -440,7 +440,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
                         ? "bg-[#16140f] text-[#fbf8f3] font-semibold shadow-xs"
                         : hasDeparture
                         ? "font-semibold text-ink hover:bg-brass/20"
-                        : "text-ink-muted/80 hover:bg-paper-100"
+                        : "text-ink-muted/80 hover:bg-ink/5"
                     }`}
                     title={hasDeparture ? `Available departure: ${matchingDep?.id}` : `Select ${dayIso}`}
                   >
@@ -453,11 +453,15 @@ export function BookingPanel({ trip }: { trip: Trip }) {
               })}
             </div>
 
-            <div className="mt-2 pt-1.5 border-t border-paper-line/60 text-right">
+            <div className="mt-3 flex items-center justify-between border-t border-paper-line/50 pt-2 text-[0.75rem]">
+              <span className="text-ink-muted flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-brass inline-block" />
+                <span>Available departures</span>
+              </span>
               <button
                 type="button"
                 onClick={() => setEditingDate(false)}
-                className="text-[0.75rem] font-medium text-brass hover:underline"
+                className="font-medium text-brass hover:underline"
               >
                 Close calendar ✓
               </button>

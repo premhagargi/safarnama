@@ -1,33 +1,97 @@
 import Link from "next/link";
 
-/** Wordmark: simple text in Argent display serif. */
-export function Logo({ tone = "night", asLink = true }: { tone?: "night" | "paper"; asLink?: boolean }) {
+interface LogoProps {
+  tone?: "night" | "paper";
+  asLink?: boolean;
+  size?: "sm" | "md" | "lg" | "xl";
+  className?: string;
+  priority?: boolean;
+}
+
+/** Official brand logo: ONE-X-DESTINY wordmark */
+export function Logo({
+  tone = "night",
+  asLink = true,
+  size = "md",
+  className = "",
+  priority = false,
+}: LogoProps) {
+  const isNight = tone === "night";
+  const logoSrc = isNight ? "/brand/logo-light.png" : "/brand/logo-dark.png";
+
+  const sizeClasses = {
+    sm: "h-6 sm:h-7 w-auto",
+    md: "h-7 sm:h-8 lg:h-9 w-auto",
+    lg: "h-9 sm:h-10 lg:h-11 w-auto",
+    xl: "h-12 sm:h-14 lg:h-16 w-auto",
+  }[size];
+
   const mark = (
-    <span
-      className={`font-[family-name:var(--font-display)] text-[1.35rem] sm:text-[1.55rem] font-extralight tracking-[0.05em] leading-none uppercase ${
-        tone === "night" ? "text-ivory" : "text-ink"
-      }`}
-      aria-label="ONEX DESTINY"
-    >
-      ONEX DESTINY
+    <span className={`inline-flex items-center shrink-0 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={logoSrc}
+        alt="ONEX DESTINY"
+        width={1930}
+        height={539}
+        loading={priority ? "eager" : "lazy"}
+        className={`${sizeClasses} object-contain transition-opacity duration-200 select-none`}
+        style={{ aspectRatio: "1930 / 539" }}
+      />
     </span>
   );
+
   if (!asLink) return mark;
   return (
-    <Link href="/" className="inline-flex min-h-11 items-center" aria-label="ONEX DESTINY — home">
+    <Link
+      href="/"
+      className="inline-flex min-h-11 items-center shrink-0 transition-opacity hover:opacity-85"
+      aria-label="ONEX DESTINY — home"
+    >
       {mark}
     </Link>
   );
 }
 
-/** OX monogram inside a square frame — used as the favicon source and on the card. */
-export function Monogram({ size = 28 }: { size?: number }) {
+/** Official brand icon: stylized X emblem */
+export function BrandIcon({
+  tone = "night",
+  size = 28,
+  className = "",
+}: {
+  tone?: "night" | "paper";
+  size?: number;
+  className?: string;
+}) {
+  const isNight = tone === "night";
+  const iconSrc = isNight ? "/brand/icon-light.png" : "/brand/icon-dark.png";
+
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect x="1" y="1" width="30" height="30" fill="none" stroke="#C7A86B" strokeWidth="1" />
-      <text x="16" y="21" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13" fill="#E8E0D2" letterSpacing="0.5">
-        OX
-      </text>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={iconSrc}
+      alt="ONEX icon"
+      width={1088}
+      height={672}
+      style={{
+        width: size,
+        height: "auto",
+        aspectRatio: "1088 / 672",
+      }}
+      className={`object-contain inline-block select-none ${className}`}
+    />
   );
 }
+
+/** OX monogram / icon badge — used as subtle seal and secondary mark. */
+export function Monogram({
+  size = 32,
+  tone = "night",
+}: {
+  size?: number;
+  tone?: "night" | "paper";
+}) {
+  return <BrandIcon size={size} tone={tone} />;
+}
+
+

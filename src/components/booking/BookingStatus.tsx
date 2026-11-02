@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ApiError, api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/brand/Logo";
 
 interface Booking {
   bookingNumber: string;
@@ -120,6 +121,10 @@ export function BookingStatus() {
       </div>
 
       <dl className="grid gap-4 border border-paper-line bg-paper-0 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
+        <div className="sm:col-span-2 pb-3 mb-1 border-b border-paper-line flex items-center justify-between">
+          <Logo tone="paper" size="sm" asLink={false} />
+          <span className="t-meta text-brass">Verified Booking</span>
+        </div>
         <Row k="Booking number" v={<span className="tnum font-[family-name:var(--font-mono)] font-semibold">{booking.bookingNumber}</span>} />
         <Row k="Trip" v={booking.package.name} />
         <Row k="Lead traveller" v={booking.leadName} />

@@ -142,7 +142,7 @@ export function SiteHeader() {
 
         {/* Center: wordmark */}
         <div className="flex flex-none items-center justify-start lg:justify-center px-1 lg:px-2 shrink-0">
-          <Logo tone={isNightHeader ? "night" : "paper"} />
+          <Logo tone={isNightHeader ? "night" : "paper"} priority />
         </div>
 
         {/* Right: actions */}

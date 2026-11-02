@@ -20,7 +20,7 @@ export function SiteFooter() {
       <div className="wrap pb-10 pt-16 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div className="grid content-start gap-6">
-            <Logo />
+            <Logo size="lg" />
             <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ivory">{SITE.tagline}</p>
             <p className="measure text-[0.9375rem] text-ivory-muted">
               Curated journeys across India, on fixed dates, in small groups, with a Host on the ground. Every trip ends with a numbered card.
