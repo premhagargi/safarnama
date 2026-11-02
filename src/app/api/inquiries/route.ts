@@ -25,7 +25,7 @@ type Kind = "LEAD" | "TRIP" | "PARTNER" | "SCOUT";
 
 /** Payload keys accepted per kind. Everything else is dropped. */
 const ALLOWED: Record<Kind, string[]> = {
-  LEAD: ["city", "tripSlug", "whatsapp", "source"],
+  LEAD: ["city", "tripSlug", "whatsapp", "source", "destinationWishlist", "travelStyle"],
   TRIP: ["tripSlug", "travellers", "departureId", "city", "message"],
   PARTNER: ["category", "businessName", "contactRole", "city", "website", "instagram", "message", "capacity"],
   SCOUT: ["college", "year", "city", "instagram", "why"],

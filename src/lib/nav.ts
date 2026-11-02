@@ -6,6 +6,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Tours", href: "/tours/", note: "Guided group journeys" },
   { label: "Vacations", href: "/vacations/", note: "Stay-led, at your pace" },
   { label: "Stories", href: "/stories/", note: "Read before you go" },
+  { label: "The Club", href: "/club/", note: "Private member privileges" },
   { label: "About", href: "/about/", note: "How ONEX works" },
 ];
 

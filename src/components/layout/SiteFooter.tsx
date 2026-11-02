@@ -54,7 +54,7 @@ export function SiteFooter() {
             </nav>
             <nav aria-label="ONEX" className={col}>
               <h2 className={head}>ONEX</h2>
-              {[PRIMARY_NAV[3], PRIMARY_NAV[4], ...SECONDARY_NAV.slice(2)].map((i) => (
+              {[...PRIMARY_NAV.slice(3), ...SECONDARY_NAV.slice(2)].map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>
