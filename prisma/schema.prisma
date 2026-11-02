@@ -75,6 +75,7 @@ model User {
   submissions   ExplorerSubmission[]
   bookings      Booking[]
   scout         Scout?               // One user may have one Scout profile
+  tickets       Ticket[]
 }
 
 enum UserRole {
@@ -302,6 +303,7 @@ model Booking {
   updatedAt     DateTime      @updatedAt
 
   payments      Payment[]
+  tickets       Ticket[]
 
   @@index([userId])
   @@index([status])
@@ -452,4 +454,97 @@ enum ReportStatus {
   DISMISSED
   ACTIONED
 }
+
+// ─────────────────────────────────────────────────────────
+// EXPEDITION CONCIERGE & SUPPORT TICKETS
+// ─────────────────────────────────────────────────────────
+
+/// A support ticket raised by a traveller or member.
+/// Linked directly to bookings and user accounts when available.
+model Ticket {
+  id              String         @id @default(cuid())
+  ticketNumber    String         @unique // e.g. "OXD-TK-2026-10482"
+
+  userId          String?
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  bookingId       String?
+  booking         Booking?       @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  bookingNumber   String?        // Denormalized for fast indexed queries
+
+  customerName    String
+  customerEmail   String
+  customerPhone   String?
+
+  subject         String
+  category        TicketCategory @default(GENERAL_CONCIERGE)
+  priority        TicketPriority @default(MEDIUM)
+  status          TicketStatus   @default(OPEN)
+
+  assignedTo      String?        // Concierge / Admin name or ID
+  resolutionNotes String?
+  closedAt        DateTime?
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  messages        TicketMessage[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([category])
+  @@index([customerEmail])
+  @@index([bookingNumber])
+  @@index([createdAt])
+}
+
+/// A threaded message inside a ticket.
+/// Supports both public traveller-visible messages and private internal staff notes.
+model TicketMessage {
+  id             String     @id @default(cuid())
+  ticketId       String
+  ticket         Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  senderRole     SenderRole @default(CUSTOMER) // CUSTOMER, CONCIERGE, SYSTEM
+  senderName     String
+  senderEmail    String?
+  message        String     @db.Text
+  isInternalNote Boolean    @default(false)
+
+  createdAt      DateTime   @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+enum TicketCategory {
+  BOOKING_MODIFICATION
+  TRANSIT_AND_PICKUP
+  STAY_AND_HOTEL
+  PAYMENT_AND_INVOICE
+  CANCELLATION_REFUND
+  ON_TRIP_EMERGENCY
+  GENERAL_CONCIERGE
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum SenderRole {
+  CUSTOMER
+  CONCIERGE
+  SYSTEM
+}
+
 

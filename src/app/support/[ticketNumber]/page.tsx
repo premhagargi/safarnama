@@ -1,0 +1,386 @@
+"use client";
+
+import { use, useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { api, ApiError } from "@/lib/client-api";
+import { Icon } from "@/components/ui/Icon";
+import { rupees } from "@/lib/format";
+
+interface MessageItem {
+  id: string;
+  senderRole: "CUSTOMER" | "CONCIERGE" | "SYSTEM";
+  senderName: string;
+  message: string;
+  createdAt: string;
+}
+
+interface TicketDetail {
+  ticketNumber: string;
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string | null;
+  subject: string;
+  category: string;
+  priority: string;
+  status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+  assignedTo: string | null;
+  resolutionNotes: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  booking: {
+    bookingNumber: string;
+    status?: string;
+    travellers?: number;
+    totalAmount?: number;
+    packageName?: string;
+    destination?: string;
+    duration?: string;
+  } | null;
+  messages: MessageItem[];
+}
+
+export default function TicketChatPage({
+  params,
+}: {
+  params: Promise<{ ticketNumber: string }>;
+}) {
+  const { ticketNumber } = use(params);
+
+  const [ticket, setTicket] = useState<TicketDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Message reply state
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
+
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  // Fetch ticket details
+  const fetchTicket = async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await api<TicketDetail>(`/api/support/tickets/${encodeURIComponent(ticketNumber)}`);
+      setTicket(res);
+      setError(null);
+    } catch (err) {
+      if (!silent) {
+        setError(err instanceof ApiError ? err.message : "Ticket not found or network error.");
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTicket();
+    // Poll for new messages every 15 seconds
+    const interval = setInterval(() => {
+      fetchTicket(true);
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [ticketNumber]);
+
+  // Scroll to bottom on messages update
+  useEffect(() => {
+    if (chatBottomRef.current) {
+      chatBottomRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [ticket?.messages.length]);
+
+  // Submit new customer reply
+  async function handleSendReply(e: FormEvent) {
+    e.preventDefault();
+    if (!replyText.trim() || sending) return;
+
+    setSending(true);
+    try {
+      const newMsg = await api<MessageItem>(
+        `/api/support/tickets/${encodeURIComponent(ticketNumber)}/messages`,
+        {
+          body: {
+            message: replyText.trim(),
+            senderName: ticket?.customerName,
+          },
+        }
+      );
+
+      setTicket((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: prev.status === "WAITING_ON_CUSTOMER" || prev.status === "RESOLVED" ? "IN_PROGRESS" : prev.status,
+              messages: [...prev.messages, newMsg],
+            }
+          : null
+      );
+      setReplyText("");
+    } catch (err) {
+      setActionMsg(err instanceof ApiError ? err.message : "Failed to deliver message.");
+      setTimeout(() => setActionMsg(null), 4000);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  // Close ticket
+  async function handleCloseTicket() {
+    if (!window.confirm("Are you sure you want to mark this ticket as resolved and closed?")) return;
+    setClosing(true);
+    try {
+      await api(`/api/support/tickets/${encodeURIComponent(ticketNumber)}/close`, {
+        body: { resolutionNotes: "Closed by customer via chat interface" },
+      });
+      fetchTicket();
+    } catch (err) {
+      setActionMsg(err instanceof ApiError ? err.message : "Failed to close ticket.");
+    } finally {
+      setClosing(false);
+    }
+  }
+
+  const formatTime = (iso: string) => {
+    return new Date(iso).toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="surface-paper min-h-[80svh] py-16 text-center">
+        <p className="text-ink-muted">Loading Concierge Conversation…</p>
+      </div>
+    );
+  }
+
+  if (error || !ticket) {
+    return (
+      <div className="surface-paper min-h-[80svh] py-16">
+        <div className="wrap max-w-lg text-center grid gap-4">
+          <p className="t-meta text-terracotta">Ticket Not Found</p>
+          <h1 className="t-display-m">Unable to load ticket.</h1>
+          <p className="text-ink-muted">{error || "Please verify your ticket reference number."}</p>
+          <Link href="/support" className="btn btn-primary-paper justify-self-center mt-2">
+            ← Back to Support Hub
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isClosed = ticket.status === "CLOSED";
+
+  return (
+    <div className="surface-paper min-h-[90svh] py-8 lg:py-14">
+      <div className="wrap max-w-4xl grid gap-6">
+        {/* Navigation Breadcrumb */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
+          <Link href="/support" className="link-arrow text-ink-muted hover:text-ink">
+            ← Back to Support Hub
+          </Link>
+          <div className="flex items-center gap-2 text-ink-muted">
+            <span>Ticket Reference:</span>
+            <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">
+              {ticket.ticketNumber}
+            </span>
+          </div>
+        </div>
+
+        {/* Ticket Header Card */}
+        <div className="border border-paper-line bg-paper-0 p-5 sm:p-7 shadow-xs grid gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="grid gap-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="t-meta text-brass">
+                  {ticket.category.replace(/_/g, " ")}
+                </span>
+                <span className="text-paper-line">·</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider ${
+                  ticket.priority === "URGENT"
+                    ? "bg-terracotta/10 text-terracotta border border-terracotta/30"
+                    : ticket.priority === "HIGH"
+                    ? "bg-brass/10 text-brass border border-brass/30"
+                    : "bg-paper-100 text-ink-muted"
+                }`}>
+                  {ticket.priority} Priority
+                </span>
+              </div>
+              <h1 className="t-heading-m text-ink leading-snug">{ticket.subject}</h1>
+              <p className="text-[0.8125rem] text-ink-muted">
+                Opened by <strong>{ticket.customerName}</strong> on {formatTime(ticket.createdAt)}
+                {ticket.assignedTo ? ` · Concierge Lead: ${ticket.assignedTo}` : " · Assigned to Expedition Concierge Desk"}
+              </p>
+            </div>
+
+            {/* Status Pill & Action */}
+            <div className="flex flex-col items-end gap-2">
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.75rem] font-semibold uppercase tracking-wider ${
+                ticket.status === "OPEN"
+                  ? "bg-warn-paper/15 text-warn-paper border border-warn-paper/30"
+                  : ticket.status === "RESOLVED" || ticket.status === "CLOSED"
+                  ? "bg-ok-paper/15 text-ok-paper border border-ok-paper/30"
+                  : "bg-brass/15 text-brass border border-brass/30"
+              }`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {ticket.status.replace(/_/g, " ")}
+              </span>
+
+              {!isClosed && (
+                <button
+                  type="button"
+                  disabled={closing}
+                  onClick={handleCloseTicket}
+                  className="text-[0.75rem] text-ink-muted hover:text-ink underline"
+                >
+                  {closing ? "Closing…" : "Mark as Resolved"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Linked Booking Mini Banner */}
+          {ticket.booking && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-3 text-[0.8125rem] bg-paper-50/60 p-3 rounded-md">
+              <div className="flex items-center gap-3">
+                <span className="font-semibold text-ink">Linked Expedition:</span>
+                <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
+                  {ticket.booking.bookingNumber}
+                </span>
+                {ticket.booking.packageName && (
+                  <span className="text-ink-muted">· {ticket.booking.packageName}</span>
+                )}
+                {ticket.booking.duration && (
+                  <span className="text-ink-muted">({ticket.booking.duration})</span>
+                )}
+              </div>
+              {ticket.booking.totalAmount && (
+                <span className="tnum font-medium text-ink">
+                  Value: {rupees(ticket.booking.totalAmount)}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ── Conversation Message Stream (Chat View) ────────────────── */}
+        <div className="border border-paper-line bg-paper-0 shadow-xs flex flex-col min-h-[420px]">
+          {/* Messages Area */}
+          <div className="flex-1 p-5 sm:p-7 space-y-4 overflow-y-auto max-h-[580px]">
+            {ticket.messages.map((m) => {
+              if (m.senderRole === "SYSTEM") {
+                return (
+                  <div key={m.id} className="flex justify-center my-3">
+                    <span className="rounded-full bg-paper-100 border border-paper-line px-3.5 py-1 text-[0.6875rem] font-medium text-ink-muted uppercase tracking-wider">
+                      {m.message} · {formatTime(m.createdAt)}
+                    </span>
+                  </div>
+                );
+              }
+
+              const isCustomer = m.senderRole === "CUSTOMER";
+
+              return (
+                <div
+                  key={m.id}
+                  className={`flex flex-col ${isCustomer ? "items-end" : "items-start"}`}
+                >
+                  <div className="flex items-center gap-2 mb-1 text-[0.75rem] text-ink-muted">
+                    <span className="font-medium text-ink">
+                      {isCustomer ? `${m.senderName} (You)` : m.senderName}
+                    </span>
+                    {!isCustomer && (
+                      <span className="rounded bg-brass/10 border border-brass/20 px-1.5 py-0.2 text-[0.625rem] font-semibold text-brass uppercase">
+                        Concierge
+                      </span>
+                    )}
+                    <span>·</span>
+                    <span>{formatTime(m.createdAt)}</span>
+                  </div>
+
+                  <div
+                    className={`max-w-xl rounded-lg p-4 text-[0.9375rem] leading-relaxed shadow-2xs whitespace-pre-wrap ${
+                      isCustomer
+                        ? "bg-white border border-paper-line text-ink rounded-tr-none"
+                        : "bg-night-900 border border-night-line text-ivory rounded-tl-none"
+                    }`}
+                  >
+                    {m.message}
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={chatBottomRef} />
+          </div>
+
+          {/* Action Notification */}
+          {actionMsg && (
+            <div className="border-t border-paper-line bg-paper-50 px-5 py-2 text-[0.8125rem] text-terracotta">
+              {actionMsg}
+            </div>
+          )}
+
+          {/* Input Box or Closed Notice */}
+          <div className="border-t border-paper-line p-4 sm:p-5 bg-paper-50/50">
+            {isClosed ? (
+              <div className="rounded border border-paper-line bg-paper-100 p-4 text-center text-[0.875rem] text-ink-muted">
+                This ticket was closed on {ticket.closedAt ? formatTime(ticket.closedAt) : "record"}.
+                {ticket.resolutionNotes && (
+                  <p className="mt-1 font-medium text-ink">
+                    Resolution: {ticket.resolutionNotes}
+                  </p>
+                )}
+                <p className="mt-2 text-[0.8125rem]">
+                  Need further help?{" "}
+                  <Link href="/support" className="text-brass hover:underline">
+                    Raise a new ticket
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSendReply} className="grid gap-3">
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Type your reply to the concierge specialist…"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  className="w-full resize-none rounded-md border border-paper-line bg-white p-3 text-[0.9375rem] leading-relaxed text-ink focus:border-ink focus:outline-none"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendReply(e);
+                    }
+                  }}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[0.75rem] text-ink-muted">
+                    Press <kbd className="font-mono bg-paper-200 px-1 rounded">Enter</kbd> to send, <kbd className="font-mono bg-paper-200 px-1 rounded">Shift+Enter</kbd> for new line.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={sending || !replyText.trim()}
+                    className="btn btn-primary-paper !min-h-10 !px-5"
+                  >
+                    {sending ? "Sending…" : "Send Reply →"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+
+        {/* Hotline Note */}
+        <p className="text-center text-[0.75rem] text-ink-muted">
+          Need immediate urgent phone contact? Call <strong>+91 98765 43210</strong> quoting Reference <strong>{ticket.ticketNumber}</strong>.
+        </p>
+      </div>
+    </div>
+  );
+}

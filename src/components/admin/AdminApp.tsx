@@ -5,10 +5,11 @@ import { ApiError, api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { rupees } from "@/lib/format";
 
-type Tab = "overview" | "bookings" | "inquiries" | "scouts" | "leads";
+type Tab = "overview" | "bookings" | "tickets" | "inquiries" | "scouts" | "leads";
 const TABS: [Tab, string][] = [
   ["overview", "Overview"],
   ["bookings", "Bookings"],
+  ["tickets", "Support Tickets"],
   ["inquiries", "Inquiries"],
   ["scouts", "Scouts"],
   ["leads", "Explorer leads"],
@@ -46,6 +47,7 @@ export function AdminApp() {
       <div className="wrap py-10 lg:py-14">
         {tab === "overview" && <Overview />}
         {tab === "bookings" && <Bookings superAdmin={me.role === "SUPER_ADMIN"} />}
+        {tab === "tickets" && <SupportTickets />}
         {tab === "inquiries" && <Inquiries />}
         {tab === "scouts" && <Scouts />}
         {tab === "leads" && <Leads />}
@@ -682,6 +684,683 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
   );
 }
 
+/* ── Support Tickets & Live Concierge CRM ──────────────────── */
+interface AdminTicketRow {
+  id: string;
+  ticketNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string | null;
+  subject: string;
+  category: string;
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+  bookingNumber: string | null;
+  bookingTripName: string | null;
+  assignedTo: string | null;
+  messageCount: number;
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string | null;
+  lastMessage: {
+    senderRole: string;
+    senderName: string;
+    message: string;
+    createdAt: string;
+    isInternalNote: boolean;
+  } | null;
+}
+
+interface AdminTicketDetail {
+  id: string;
+  ticketNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string | null;
+  subject: string;
+  category: string;
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+  bookingNumber?: string | null;
+  assignedTo: string | null;
+  resolutionNotes: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  booking: {
+    id?: string;
+    bookingNumber: string;
+    status?: string;
+    travellers?: number;
+    leadName?: string;
+    leadEmail?: string;
+    leadPhone?: string;
+    totalAmount?: number;
+    packageName?: string;
+    destination?: string;
+    duration?: string;
+    createdAt?: string;
+    manifest?: unknown;
+    emergencyContact?: unknown;
+    dietary?: string | null;
+    roomPreference?: string | null;
+  } | null;
+  messages: {
+    id: string;
+    senderRole: "CUSTOMER" | "CONCIERGE" | "SYSTEM";
+    senderName: string;
+    senderEmail?: string | null;
+    message: string;
+    isInternalNote: boolean;
+    createdAt: string;
+  }[];
+}
+
+const TICKET_CATEGORIES = [
+  { value: "", label: "All Categories" },
+  { value: "GENERAL_CONCIERGE", label: "General Concierge" },
+  { value: "BOOKING_MODIFICATION", label: "Booking Modification" },
+  { value: "TRANSIT_AND_PICKUP", label: "Transit & Pickup" },
+  { value: "STAY_AND_HOTEL", label: "Stay & Hotel" },
+  { value: "PAYMENT_AND_INVOICE", label: "Payment & Tax Invoice" },
+  { value: "CANCELLATION_REFUND", label: "Cancellation & Refund" },
+  { value: "ON_TRIP_EMERGENCY", label: "On-Trip Emergency" },
+];
+
+const TICKET_STATUSES = ["", "OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"];
+const TICKET_PRIORITIES = ["", "URGENT", "HIGH", "MEDIUM", "LOW"];
+
+function SupportTickets() {
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [priority, setPriority] = useState("");
+  const [category, setCategory] = useState("");
+  const [page, setPage] = useState(1);
+
+  const [d, setD] = useState<{
+    total: number;
+    pages: number;
+    stats: { open: number; urgent: number; inProgress: number; resolvedToday: number };
+    tickets: AdminTicketRow[];
+  } | null>(null);
+
+  const [selectedTicket, setSelectedTicket] = useState<string | null>(null);
+  const [detail, setDetail] = useState<AdminTicketDetail | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  // Reply state
+  const [replyText, setReplyText] = useState("");
+  const [isInternalNote, setIsInternalNote] = useState(false);
+  const [replyStatusTransition, setReplyStatusTransition] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+
+  // Status/priority update state
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    const p = new URLSearchParams({ page: String(page), limit: "25" });
+    if (q) p.set("q", q);
+    if (status) p.set("status", status);
+    if (priority) p.set("priority", priority);
+    if (category) p.set("category", category);
+
+    api<{
+      total: number;
+      pages: number;
+      stats: { open: number; urgent: number; inProgress: number; resolvedToday: number };
+      tickets: AdminTicketRow[];
+    }>(`/api/admin/tickets?${p}`)
+      .then(setD)
+      .catch((e) => setMsg(e.message));
+  }, [q, status, priority, category, page]);
+
+  useEffect(load, [load]);
+
+  // Load ticket details & chat history
+  async function selectTicket(tn: string) {
+    if (selectedTicket === tn) {
+      setSelectedTicket(null);
+      setDetail(null);
+      return;
+    }
+
+    setSelectedTicket(tn);
+    setLoadingDetail(true);
+    try {
+      const res = await api<{ ticket: AdminTicketDetail }>(`/api/admin/tickets/${encodeURIComponent(tn)}`);
+      setDetail(res.ticket);
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed to load ticket details");
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
+  // Update status or priority
+  async function patchTicket(tn: string, updates: { status?: string; priority?: string; resolutionNotes?: string; assignedTo?: string }) {
+    setUpdatingStatus(true);
+    try {
+      const res = await api<{ ticketNumber: string; status: string; priority: string; closedAt?: string }>(
+        `/api/admin/tickets/${encodeURIComponent(tn)}`,
+        { method: "PATCH", body: updates }
+      );
+      setMsg(`Ticket ${tn} updated.`);
+      load();
+      if (detail && detail.ticketNumber === tn) {
+        setDetail({
+          ...detail,
+          status: (res.status as AdminTicketDetail["status"]) || detail.status,
+          priority: (res.priority as AdminTicketDetail["priority"]) || detail.priority,
+          closedAt: res.closedAt || detail.closedAt,
+        });
+      }
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed to update ticket.");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  }
+
+  // Send reply or internal note
+  async function sendReply(e: FormEvent) {
+    e.preventDefault();
+    if (!detail || !replyText.trim() || sendingReply) return;
+
+    setSendingReply(true);
+    try {
+      const newMsg = await api<{
+        id: string;
+        senderRole: "CUSTOMER" | "CONCIERGE" | "SYSTEM";
+        senderName: string;
+        message: string;
+        isInternalNote: boolean;
+        createdAt: string;
+        ticketStatus: AdminTicketDetail["status"];
+      }>(`/api/admin/tickets/${encodeURIComponent(detail.ticketNumber)}/messages`, {
+        body: {
+          message: replyText.trim(),
+          isInternalNote,
+          newStatus: replyStatusTransition || undefined,
+        },
+      });
+
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: newMsg.ticketStatus || prev.status,
+              messages: [...prev.messages, newMsg],
+            }
+          : null
+      );
+      setReplyText("");
+      setMsg(isInternalNote ? "Saved internal staff note." : "Dispatched response to traveller.");
+      load();
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed to deliver message.");
+    } finally {
+      setSendingReply(false);
+    }
+  }
+
+  // Close ticket
+  async function closeTicket(tn: string) {
+    const reason = window.prompt("Enter resolution summary / closing notes:", "Inquiry addressed and verified with traveller.");
+    if (reason === null) return;
+    await patchTicket(tn, { status: "CLOSED", resolutionNotes: reason });
+  }
+
+  return (
+    <div className="grid gap-6">
+      {/* 4 Metric Tiles */}
+      {d?.stats && (
+        <div className="grid grid-cols-2 gap-px border border-paper-line bg-paper-line sm:grid-cols-4">
+          <Tile k="Open Tickets" v={String(d.stats.open)} sub="Awaiting initial response" />
+          <Tile k="Urgent / High" v={String(d.stats.urgent)} sub="Active travel disruptions" />
+          <Tile k="In Progress" v={String(d.stats.inProgress)} sub="Ongoing concierge threads" />
+          <Tile k="Resolved Today" v={String(d.stats.resolvedToday)} sub="Successfully addressed" />
+        </div>
+      )}
+
+      {/* Filter & Search Toolbar */}
+      <div className="flex flex-wrap items-end gap-3.5">
+        <div className="field w-64">
+          <label htmlFor="tq">Search Tickets</label>
+          <input
+            id="tq"
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setPage(1); }}
+            placeholder="Name, email, ticket or booking #"
+          />
+        </div>
+        <div className="field w-44">
+          <label htmlFor="ts">Status</label>
+          <select id="ts" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            {TICKET_STATUSES.map((s) => (
+              <option key={s} value={s}>{s ? s.replace(/_/g, " ") : "All Statuses"}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field w-40">
+          <label htmlFor="tp">Priority</label>
+          <select id="tp" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}>
+            {TICKET_PRIORITIES.map((p) => (
+              <option key={p} value={p}>{p ? `${p} Priority` : "All Priorities"}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field w-56">
+          <label htmlFor="tc">Category</label>
+          <select id="tc" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
+            {TICKET_CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+        {(q || status || priority || category) && (
+          <button
+            type="button"
+            onClick={() => { setQ(""); setStatus(""); setPriority(""); setCategory(""); setPage(1); }}
+            className="chip chip--paper self-end h-10 px-3 text-[0.8125rem]"
+          >
+            Clear Filters
+          </button>
+        )}
+      </div>
+
+      {msg && <p role="status" className="text-[0.875rem] text-ink-muted">{msg}</p>}
+
+      {!d ? (
+        <p className="text-ink-muted">Loading tickets…</p>
+      ) : (
+        <>
+          <div className="overflow-x-auto border border-paper-line bg-paper-0">
+            <table className="w-full min-w-[960px] text-left text-[0.875rem]">
+              <thead className="border-b border-paper-line">
+                <tr className="t-meta text-ink-muted">
+                  {["Ticket #", "Customer", "Linked Booking", "Category & Priority", "Status", "Latest Message", "Created", "Action"].map((h) => (
+                    <th key={h} className="px-4 py-3 font-medium">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {d.tickets.map((t) => {
+                  const isSelected = selectedTicket === t.ticketNumber;
+                  return (
+                    <Fragment key={t.ticketNumber}>
+                      <tr
+                        onClick={() => selectTicket(t.ticketNumber)}
+                        className={`cursor-pointer border-b border-paper-line last:border-b-0 transition-colors ${
+                          isSelected ? "bg-paper-100 font-medium" : "hover:bg-paper-50"
+                        }`}
+                      >
+                        <td className="px-4 py-3 font-[family-name:var(--font-mono)] font-semibold text-ink">
+                          {t.ticketNumber}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="font-semibold block text-ink">{t.customerName}</span>
+                          <span className="text-[0.75rem] text-ink-muted block">{t.customerEmail}</span>
+                        </td>
+                        <td className="px-4 py-3 font-[family-name:var(--font-mono)] text-[0.8125rem]">
+                          {t.bookingNumber ? (
+                            <span className="text-brass font-medium">
+                              {t.bookingNumber}
+                              {t.bookingTripName ? <span className="block text-[0.6875rem] text-ink-muted font-sans truncate max-w-[150px]">{t.bookingTripName}</span> : null}
+                            </span>
+                          ) : (
+                            <span className="text-ink-muted italic">General Inquiry</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-[0.8125rem] text-ink block">{t.category.replace(/_/g, " ")}</span>
+                          <span className={`text-[0.6875rem] font-semibold uppercase ${
+                            t.priority === "URGENT" ? "text-terracotta" : t.priority === "HIGH" ? "text-brass" : "text-ink-muted"
+                          }`}>
+                            {t.priority}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge s={t.status} />
+                        </td>
+                        <td className="px-4 py-3 text-[0.8125rem] text-ink-muted max-w-[240px] truncate">
+                          {t.lastMessage ? (
+                            <span>
+                              <strong>{t.lastMessage.senderRole === "CUSTOMER" ? "Customer" : "Concierge"}: </strong>
+                              {t.lastMessage.message}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-[0.75rem] text-ink-muted whitespace-nowrap">
+                          {when(t.createdAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); selectTicket(t.ticketNumber); }}
+                            className="btn btn-ghost-paper !min-h-8 !px-3 !text-[0.75rem]"
+                          >
+                            {isSelected ? "Close Drawer" : "Open Chat"}
+                          </button>
+                        </td>
+                      </tr>
+
+                      {/* Expandable Concierge Drawer & Live Chat View */}
+                      {isSelected && (
+                        <tr className="bg-paper-50 border-b border-paper-line">
+                          <td colSpan={8} className="p-4 sm:p-6">
+                            {loadingDetail ? (
+                              <p className="text-ink-muted py-6 text-center">Loading ticket conversation & booking data…</p>
+                            ) : detail ? (
+                              <div className="grid gap-6 lg:grid-cols-[340px_1fr] bg-white border border-paper-line p-5 sm:p-7 shadow-xs">
+                                {/* Left Column: Customer Profile & Expedition Context */}
+                                <div className="grid content-start gap-4 border-r border-paper-line/80 pr-5">
+                                  <div>
+                                    <span className="t-meta text-brass">Customer Profile</span>
+                                    <h3 className="font-semibold text-[1.125rem] text-ink mt-0.5">{detail.customerName}</h3>
+                                    <p className="text-[0.8125rem] text-ink-muted">{detail.customerEmail}</p>
+                                    {detail.customerPhone && (
+                                      <p className="font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink mt-0.5">{detail.customerPhone}</p>
+                                    )}
+                                  </div>
+
+                                  {/* Direct Contact Actions: WhatsApp & Phone */}
+                                  <div className="flex flex-wrap gap-2 pt-1 border-t border-paper-line/60">
+                                    {detail.customerPhone ? (
+                                      <>
+                                        <a
+                                          href={`https://wa.me/${detail.customerPhone.replace(/\D/g, "")}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="btn btn-ghost-paper !min-h-8 !px-2.5 !text-[0.75rem] !text-ok-paper border-ok-paper/40"
+                                        >
+                                          WhatsApp Chat →
+                                        </a>
+                                        <a
+                                          href={`tel:${detail.customerPhone}`}
+                                          className="btn btn-ghost-paper !min-h-8 !px-2.5 !text-[0.75rem]"
+                                        >
+                                          Call Customer
+                                        </a>
+                                      </>
+                                    ) : null}
+                                    <a
+                                      href={`mailto:${detail.customerEmail}?subject=Re:%20[${detail.ticketNumber}]%20${encodeURIComponent(detail.subject)}`}
+                                      className="btn btn-ghost-paper !min-h-8 !px-2.5 !text-[0.75rem]"
+                                    >
+                                      Email Direct
+                                    </a>
+                                  </div>
+
+                                  {/* Linked Expedition Context */}
+                                  <div className="border-t border-paper-line/60 pt-3 text-[0.8125rem] grid gap-1.5">
+                                    <span className="t-meta text-ink-muted">Expedition Booking</span>
+                                    {detail.booking ? (
+                                      <div className="rounded border border-paper-line bg-paper-50 p-3 grid gap-1">
+                                        <div className="flex items-center justify-between">
+                                          <span className="font-[family-name:var(--font-mono)] font-semibold text-brass">
+                                            {detail.booking.bookingNumber}
+                                          </span>
+                                          <Badge s={detail.booking.status || "CONFIRMED"} />
+                                        </div>
+                                        <p className="font-medium text-ink">{detail.booking.packageName}</p>
+                                        <p className="text-[0.75rem] text-ink-muted">
+                                          Party: {detail.booking.travellers} Travellers · {detail.booking.totalAmount ? rupees(detail.booking.totalAmount) : ""}
+                                        </p>
+                                        {detail.booking.dietary && (
+                                          <p className="text-[0.75rem] text-ink">Diet: {detail.booking.dietary}</p>
+                                        )}
+                                      </div>
+                                    ) : detail.bookingNumber ? (
+                                      <p className="font-[family-name:var(--font-mono)] text-brass font-medium">{detail.bookingNumber}</p>
+                                    ) : (
+                                      <p className="text-ink-muted italic">No booking tied to this ticket</p>
+                                    )}
+                                  </div>
+
+                                  {/* Ticket Management Controls */}
+                                  <div className="border-t border-paper-line/60 pt-3 grid gap-3 text-[0.8125rem]">
+                                    <span className="t-meta text-ink-muted">Concierge Status Actions</span>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {detail.status !== "IN_PROGRESS" && (
+                                        <button
+                                          type="button"
+                                          disabled={updatingStatus}
+                                          onClick={() => patchTicket(detail.ticketNumber, { status: "IN_PROGRESS" })}
+                                          className="chip chip--paper !text-[0.75rem]"
+                                        >
+                                          Mark In Progress
+                                        </button>
+                                      )}
+                                      {detail.status !== "WAITING_ON_CUSTOMER" && (
+                                        <button
+                                          type="button"
+                                          disabled={updatingStatus}
+                                          onClick={() => patchTicket(detail.ticketNumber, { status: "WAITING_ON_CUSTOMER" })}
+                                          className="chip chip--paper !text-[0.75rem]"
+                                        >
+                                          Waiting on Customer
+                                        </button>
+                                      )}
+                                      {detail.status !== "RESOLVED" && (
+                                        <button
+                                          type="button"
+                                          disabled={updatingStatus}
+                                          onClick={() => patchTicket(detail.ticketNumber, { status: "RESOLVED" })}
+                                          className="chip chip--paper !text-[0.75rem] text-ok-paper"
+                                        >
+                                          Mark Resolved
+                                        </button>
+                                      )}
+                                      {detail.status !== "CLOSED" && (
+                                        <button
+                                          type="button"
+                                          disabled={updatingStatus}
+                                          onClick={() => closeTicket(detail.ticketNumber)}
+                                          className="chip chip--paper !text-[0.75rem] text-terracotta"
+                                        >
+                                          Close Ticket
+                                        </button>
+                                      )}
+                                    </div>
+
+                                    {/* Priority selector */}
+                                    <div className="field mt-1">
+                                      <label>Priority</label>
+                                      <select
+                                        value={detail.priority}
+                                        onChange={(e) => patchTicket(detail.ticketNumber, { priority: e.target.value })}
+                                        className="!py-1.5 text-[0.8125rem]"
+                                      >
+                                        <option value="LOW">Low</option>
+                                        <option value="MEDIUM">Medium</option>
+                                        <option value="HIGH">High</option>
+                                        <option value="URGENT">Urgent (SOS)</option>
+                                      </select>
+                                    </div>
+
+                                    {/* Public Tracker Link */}
+                                    <div className="pt-2">
+                                      <a
+                                        href={`/support/${encodeURIComponent(detail.ticketNumber)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="link-arrow !text-[0.75rem]"
+                                      >
+                                        Open Customer Live Chat View ↗
+                                      </a>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Right Column: Threaded Messages & Staff Reply Box */}
+                                <div className="flex flex-col min-h-[480px]">
+                                  {/* Subject Bar */}
+                                  <div className="border-b border-paper-line/80 pb-3 mb-4">
+                                    <h4 className="font-semibold text-ink text-[1rem]">{detail.subject}</h4>
+                                    <p className="text-[0.75rem] text-ink-muted">
+                                      Category: {detail.category.replace(/_/g, " ")} · Status: <strong>{detail.status.replace(/_/g, " ")}</strong>
+                                    </p>
+                                  </div>
+
+                                  {/* Message Thread */}
+                                  <div className="flex-1 space-y-3.5 overflow-y-auto max-h-[420px] pr-2">
+                                    {detail.messages.map((m) => {
+                                      if (m.senderRole === "SYSTEM") {
+                                        return (
+                                          <div key={m.id} className="flex justify-center my-2">
+                                            <span className="rounded-full bg-paper-100 px-3 py-0.5 text-[0.6875rem] text-ink-muted uppercase">
+                                              {m.message} · {when(m.createdAt)}
+                                            </span>
+                                          </div>
+                                        );
+                                      }
+
+                                      if (m.isInternalNote) {
+                                        return (
+                                          <div key={m.id} className="rounded-md border border-warn-paper/40 bg-warn-paper/10 p-3.5 text-[0.875rem]">
+                                            <div className="flex items-center justify-between text-[0.75rem] font-semibold text-warn-paper mb-1">
+                                              <span>🔒 Internal Staff Note ({m.senderName})</span>
+                                              <span>{when(m.createdAt)}</span>
+                                            </div>
+                                            <p className="text-ink whitespace-pre-wrap">{m.message}</p>
+                                          </div>
+                                        );
+                                      }
+
+                                      const isCustomer = m.senderRole === "CUSTOMER";
+
+                                      return (
+                                        <div
+                                          key={m.id}
+                                          className={`flex flex-col ${isCustomer ? "items-start" : "items-end"}`}
+                                        >
+                                          <div className="flex items-center gap-2 mb-1 text-[0.75rem] text-ink-muted">
+                                            <span className="font-semibold text-ink">
+                                              {isCustomer ? `${m.senderName} (Traveller)` : `${m.senderName} (Concierge)`}
+                                            </span>
+                                            <span>·</span>
+                                            <span>{when(m.createdAt)}</span>
+                                          </div>
+
+                                          <div
+                                            className={`max-w-xl rounded-lg p-3.5 text-[0.875rem] leading-relaxed whitespace-pre-wrap ${
+                                              isCustomer
+                                                ? "bg-paper-50 border border-paper-line text-ink rounded-tl-none"
+                                                : "bg-night-900 border border-night-line text-ivory rounded-tr-none"
+                                            }`}
+                                          >
+                                            {m.message}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+
+                                  {/* Reply & Internal Note Form */}
+                                  <form onSubmit={sendReply} className="mt-4 border-t border-paper-line pt-4 grid gap-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
+                                      {/* Toggle Reply vs Staff Note */}
+                                      <div className="flex items-center gap-4">
+                                        <label className="flex items-center gap-1.5 cursor-pointer font-medium text-ink">
+                                          <input
+                                            type="radio"
+                                            name="noteMode"
+                                            checked={!isInternalNote}
+                                            onChange={() => setIsInternalNote(false)}
+                                            className="accent-brass"
+                                          />
+                                          <span>Reply to Traveller (Sends Email)</span>
+                                        </label>
+                                        <label className="flex items-center gap-1.5 cursor-pointer font-medium text-warn-paper">
+                                          <input
+                                            type="radio"
+                                            name="noteMode"
+                                            checked={isInternalNote}
+                                            onChange={() => setIsInternalNote(true)}
+                                            className="accent-warn-paper"
+                                          />
+                                          <span>🔒 Staff Note (Private)</span>
+                                        </label>
+                                      </div>
+
+                                      {/* Status transition on send */}
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-ink-muted text-[0.75rem]">On send:</span>
+                                        <select
+                                          value={replyStatusTransition}
+                                          onChange={(e) => setReplyStatusTransition(e.target.value)}
+                                          className="text-[0.75rem] !py-1"
+                                        >
+                                          <option value="">Keep status</option>
+                                          <option value="WAITING_ON_CUSTOMER">Set to Waiting on Customer</option>
+                                          <option value="IN_PROGRESS">Set to In Progress</option>
+                                          <option value="RESOLVED">Set to Resolved</option>
+                                        </select>
+                                      </div>
+                                    </div>
+
+                                    <textarea
+                                      rows={3}
+                                      required
+                                      placeholder={
+                                        isInternalNote
+                                          ? "Add internal notes, airport contact log, hotel coordination notes…"
+                                          : "Type message to send directly to traveller (triggers instant email alert)…"
+                                      }
+                                      value={replyText}
+                                      onChange={(e) => setReplyText(e.target.value)}
+                                      className={`w-full rounded-md border p-3 text-[0.875rem] leading-relaxed focus:outline-none ${
+                                        isInternalNote
+                                          ? "border-warn-paper/50 bg-warn-paper/5 text-ink"
+                                          : "border-paper-line bg-paper-0 text-ink focus:border-ink"
+                                      }`}
+                                    />
+
+                                    <div className="flex justify-end gap-2">
+                                      <button
+                                        type="submit"
+                                        disabled={sendingReply || !replyText.trim()}
+                                        className={`btn !min-h-9 !px-5 !text-[0.8125rem] ${
+                                          isInternalNote ? "btn-ghost-paper border-warn-paper text-warn-paper" : "btn-primary-paper"
+                                        }`}
+                                      >
+                                        {sendingReply
+                                          ? "Sending…"
+                                          : isInternalNote
+                                          ? "Save Internal Note"
+                                          : "Send Response to Traveller →"}
+                                      </button>
+                                    </div>
+                                  </form>
+                                </div>
+                              </div>
+                            ) : null}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+                {!d.tickets.length && (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-8 text-center text-ink-muted">
+                      No support tickets match the selected filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} pages={d.pages} total={d.total} onPage={setPage} />
+        </>
+      )}
+    </div>
+  );
+}
+
 /* ── Inquiries (partners, scouts, leads, trip questions) ───── */
 interface Inquiry { id: string; kind: "LEAD" | "TRIP" | "PARTNER" | "SCOUT"; status: string; name: string; email: string | null; phone: string | null; subject: string | null; payload: Record<string, unknown> | null; referralCode: string | null; adminNotes: string | null; createdAt: string }
 const KINDS: [string, string][] = [["", "All"], ["PARTNER", "Partners"], ["SCOUT", "Scout applications"], ["TRIP", "Trip enquiries"], ["LEAD", "Leads"]];
@@ -797,12 +1476,17 @@ function NoteBox({ initial, onSave }: { initial: string; onSave: (t: string) => 
 interface ScoutRow { id: string; cohort: string | null; onboardedAt: string | null; totalReferrals: number; totalConverted: number; user: { name: string | null; email: string; phone: string | null }; referralLink: { code: string; clicks: number } | null; rewards: { id: string; status: string; data: { type?: string; title?: string } }[] }
 
 function Scouts() {
-  const [d, setD] = useState<{ scouts: ScoutRow[] } | null>(null);
+  const [d, setD] = useState<{ total: number; pages: number; scouts: ScoutRow[] } | null>(null);
+  const [page, setPage] = useState(1);
   const [msg, setMsg] = useState<string | null>(null);
   const [made, setMade] = useState<{ email: string; temporaryPassword: string; referralCode: string } | null>(null);
   const [grant, setGrant] = useState<string | null>(null);
 
-  const load = useCallback(() => { api<{ scouts: ScoutRow[] }>("/api/admin/scouts?limit=100").then(setD).catch((e) => setMsg(e.message)); }, []);
+  const load = useCallback(() => {
+    api<{ total: number; pages: number; scouts: ScoutRow[] }>(`/api/admin/scouts?page=${page}&limit=25`)
+      .then(setD)
+      .catch((e) => setMsg(e.message));
+  }, [page]);
   useEffect(load, [load]);
 
   async function create(e: FormEvent<HTMLFormElement>) {
@@ -847,7 +1531,8 @@ function Scouts() {
       </section>
       {msg ? <p role="status" className="text-[0.875rem] text-ink-muted">{msg}</p> : null}
       {!d ? <p className="text-ink-muted">Loading…</p> : (
-        <ul className="border-t border-paper-line">
+        <>
+          <ul className="border-t border-paper-line">
           {d.scouts.map((s) => (
             <li key={s.id} className="grid gap-3 border-b border-paper-line py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -877,6 +1562,8 @@ function Scouts() {
           ))}
           {!d.scouts.length ? <li className="py-10 text-center text-ink-muted">No Scouts yet.</li> : null}
         </ul>
+        <Pager page={page} pages={d.pages} total={d.total} onPage={setPage} />
+        </>
       )}
     </div>
   );

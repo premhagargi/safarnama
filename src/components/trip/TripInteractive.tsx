@@ -125,6 +125,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
   // 2. Selected departure & start date
   const [selectedDepId, setSelectedDepId] = useState<string>(next?.departure.id ?? trip.departures[0]?.id ?? "");
   const [selectedDateStr, setSelectedDateStr] = useState<string>(next?.departure.start ?? trip.departures[0]?.start ?? "");
+  const [editingDate, setEditingDate] = useState(false);
 
   // Calendar month view
   const [viewDate, setViewDate] = useState<Date>(() => {
@@ -331,7 +332,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
         </div>
       </div>
 
-      {/* ── 3. Choose your start date (Calendar) ───────────────── */}
+      {/* ── 3. Choose your start date ─────────────────────────────── */}
       <div className="border-t border-paper-line pt-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -340,92 +341,33 @@ export function BookingPanel({ trip }: { trip: Trip }) {
             </span>
             <span className="font-semibold text-[0.875rem] text-ink">Choose your start date</span>
           </div>
+          <button
+            type="button"
+            onClick={() => setEditingDate((v) => !v)}
+            className="text-[0.8125rem] font-medium text-brass hover:underline"
+          >
+            {editingDate ? "Done" : "Edit"}
+          </button>
         </div>
         <p className="mt-1 pl-7 text-[0.75rem] text-ink-muted leading-snug">
           Private departures run daily — pick any available day and we tailor the trip around it.
         </p>
 
-        {/* Month Selector */}
-        <div className="mt-2.5 ml-7 rounded-md border border-paper-line bg-paper-50 p-2.5">
-          <div className="flex items-center justify-between pb-1.5 border-b border-paper-line/60">
-            <button
-              type="button"
-              onClick={prevMonth}
-              className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
-              aria-label="Previous month"
-            >
-              ‹
-            </button>
-            <span className="text-[0.8125rem] font-semibold text-ink">
-              {monthName}
-            </span>
-            <button
-              type="button"
-              onClick={nextMonth}
-              className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
-              aria-label="Next month"
-            >
-              ›
-            </button>
+        {/* Selected date readout (clickable to open calendar like ORN) */}
+        <div
+          onClick={() => setEditingDate((v) => !v)}
+          className="mt-2.5 ml-7 flex cursor-pointer flex-col gap-0.5 border-l-2 border-brass pl-2.5 py-1 hover:bg-paper-50/80 transition-colors rounded-r"
+        >
+          <div className="flex items-center justify-between">
+            <p className="tnum text-[0.8125rem] font-semibold text-ink">
+              Start date · {formattedSelectedDate}
+            </p>
+            {!editingDate && (
+              <span className="text-[0.75rem] text-brass font-medium hover:underline pr-1">
+                Change date
+              </span>
+            )}
           </div>
-
-          {/* Weekday headers */}
-          <div className="grid grid-cols-7 pt-1.5 text-center text-[0.6875rem] font-medium text-ink-muted">
-            <span>Su</span>
-            <span>Mo</span>
-            <span>Tu</span>
-            <span>We</span>
-            <span>Th</span>
-            <span>Fr</span>
-            <span>Sa</span>
-          </div>
-
-          {/* Days Grid */}
-          <div className="grid grid-cols-7 gap-y-0.5 pt-1 text-center text-[0.75rem]">
-            {Array.from({ length: firstDayWeekday }).map((_, i) => (
-              <span key={`blank-${i}`} />
-            ))}
-            {Array.from({ length: totalDays }, (_, i) => {
-              const day = i + 1;
-              const dayIso = `${yearNum}-${String(monthNum + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-              const matchingDep = trip.departures.find((d) => d.start === dayIso);
-              const isSelected = selectedDateStr === dayIso;
-              const hasDeparture = Boolean(matchingDep);
-
-              return (
-                <button
-                  key={`day-${day}`}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDateStr(dayIso);
-                    if (matchingDep) {
-                      setSelectedDepId(matchingDep.id);
-                    }
-                  }}
-                  className={`relative flex h-7 w-7 mx-auto items-center justify-center rounded-full transition-all ${
-                    isSelected
-                      ? "bg-[#16140f] text-[#fbf8f3] font-semibold shadow-xs"
-                      : hasDeparture
-                      ? "font-semibold text-ink hover:bg-brass/20"
-                      : "text-ink-muted/80 hover:bg-paper-100"
-                  }`}
-                  title={hasDeparture ? `Available departure: ${matchingDep?.id}` : `Select ${dayIso}`}
-                >
-                  <span>{day}</span>
-                  {hasDeparture && !isSelected && (
-                    <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-brass" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Selected date readout */}
-        <div className="mt-2.5 ml-7 flex flex-col gap-0.5 border-l-2 border-brass pl-2.5">
-          <p className="tnum text-[0.8125rem] font-semibold text-ink">
-            Start date · {formattedSelectedDate}
-          </p>
           {selectedOriginObj ? (
             <p className="tnum text-[0.75rem] text-ink-muted">
               {selectedOriginObj.seatsAvailable} seats available · <StatusText o={selectedOriginObj} />
@@ -434,6 +376,94 @@ export function BookingPanel({ trip }: { trip: Trip }) {
             <p className="text-[0.75rem] text-ink-muted">Custom private departure date selected</p>
           )}
         </div>
+
+        {/* Interactive Month Datepicker — Closed by default, opens on click */}
+        {editingDate && (
+          <div className="mt-2.5 ml-7 rounded-md border border-paper-line bg-paper-50 p-2.5 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between pb-1.5 border-b border-paper-line/60">
+              <button
+                type="button"
+                onClick={prevMonth}
+                className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+                aria-label="Previous month"
+              >
+                ‹
+              </button>
+              <span className="text-[0.8125rem] font-semibold text-ink">
+                {monthName}
+              </span>
+              <button
+                type="button"
+                onClick={nextMonth}
+                className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+                aria-label="Next month"
+              >
+                ›
+              </button>
+            </div>
+
+            {/* Weekday headers */}
+            <div className="grid grid-cols-7 pt-1.5 text-center text-[0.6875rem] font-medium text-ink-muted">
+              <span>Su</span>
+              <span>Mo</span>
+              <span>Tu</span>
+              <span>We</span>
+              <span>Th</span>
+              <span>Fr</span>
+              <span>Sa</span>
+            </div>
+
+            {/* Days Grid */}
+            <div className="grid grid-cols-7 gap-y-0.5 pt-1 text-center text-[0.75rem]">
+              {Array.from({ length: firstDayWeekday }).map((_, i) => (
+                <span key={`blank-${i}`} />
+              ))}
+              {Array.from({ length: totalDays }, (_, i) => {
+                const day = i + 1;
+                const dayIso = `${yearNum}-${String(monthNum + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const matchingDep = trip.departures.find((d) => d.start === dayIso);
+                const isSelected = selectedDateStr === dayIso;
+                const hasDeparture = Boolean(matchingDep);
+
+                return (
+                  <button
+                    key={`day-${day}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDateStr(dayIso);
+                      if (matchingDep) {
+                        setSelectedDepId(matchingDep.id);
+                      }
+                    }}
+                    className={`relative flex h-7 w-7 mx-auto items-center justify-center rounded-full transition-all ${
+                      isSelected
+                        ? "bg-[#16140f] text-[#fbf8f3] font-semibold shadow-xs"
+                        : hasDeparture
+                        ? "font-semibold text-ink hover:bg-brass/20"
+                        : "text-ink-muted/80 hover:bg-paper-100"
+                    }`}
+                    title={hasDeparture ? `Available departure: ${matchingDep?.id}` : `Select ${dayIso}`}
+                  >
+                    <span>{day}</span>
+                    {hasDeparture && !isSelected && (
+                      <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-brass" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2 pt-1.5 border-t border-paper-line/60 text-right">
+              <button
+                type="button"
+                onClick={() => setEditingDate(false)}
+                className="text-[0.75rem] font-medium text-brass hover:underline"
+              >
+                Close calendar ✓
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ── CTA Button ─────────────────────────────────────────── */}

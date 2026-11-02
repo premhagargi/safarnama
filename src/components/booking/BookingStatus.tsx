@@ -129,6 +129,9 @@ export function BookingStatus() {
       </dl>
 
       <div className="flex flex-wrap gap-4">
+        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-primary-paper">
+          Concierge Support & Chat →
+        </Link>
         <Link href="/destinations/" className="btn btn-ghost-paper">Keep exploring</Link>
         <Link href="/enquire/" className="btn btn-ghost-paper">Ask a question</Link>
       </div>

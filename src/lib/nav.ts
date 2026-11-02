@@ -11,6 +11,7 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
+  { label: "Concierge & Support", href: "/support/" },
   { label: "The Destination Card", href: "/about/#the-card" },
   { label: "Help & FAQ", href: "/help/" },
   { label: "Become a Scout", href: "/scouts/" },

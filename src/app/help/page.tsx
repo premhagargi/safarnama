@@ -49,13 +49,16 @@ export default function HelpPage() {
               <p className="t-meta text-brass">Contact</p>
               <h2 className="t-heading-l">Still stuck?</h2>
               <p className="measure text-ink-muted">
-                {SITE.contact.whatsapp || SITE.contact.email
-                  ? "Message us and a person will reply."
-                  : "Reach out via Get first word or message us, and our team will reply promptly."}
+                Our Expedition Concierge team is here to assist with booking changes, dietary requests, transit delays, or custom queries.
               </p>
-              <Link href="/enquire/" className="btn btn-primary-paper justify-self-start">
-                Get first word
-              </Link>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link href="/support/" className="btn btn-primary-paper">
+                  Raise a Concierge Ticket →
+                </Link>
+                <Link href="/enquire/" className="btn btn-ghost-paper">
+                  General Enquiry
+                </Link>
+              </div>
             </section>
           </div>
         </div>
