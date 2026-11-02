@@ -87,27 +87,32 @@ export function SiteHeader() {
     };
   }, [menuOpen]);
 
-  // On overlay pages: transparent when at top, white when scrolled/menu open
-  // On non-overlay pages: always white/paper
+  // Check whether we are on a dark theme editorial page like The Club
+  const isClubPage = pathname === "/club" || pathname.startsWith("/club");
+
+  // On overlay pages: transparent when at top
+  // On club page: transparent at top, and dark luxury glass (never a white block) when scrolled
   const isTransparent = overlay && !scrolled && !menuOpen;
-  const textDark = !isTransparent;
+  const isNightHeader = isClubPage || isTransparent;
 
   return (
     <header
       ref={bar}
       data-hidden={hidden && !menuOpen}
-      className={`z-50 transition-[transform,background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`z-50 overflow-x-clip transition-[transform,background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         overlay ? "fixed inset-x-0 top-0" : "sticky top-0"
       } ${hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"} ${
         isTransparent
           ? "border-b border-transparent bg-transparent text-ivory"
+          : isClubPage
+          ? "border-b border-night-line bg-night-900/90 text-ivory backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
           : "border-b border-paper-line bg-white/95 text-ink backdrop-blur-md shadow-[0_1px_0_0_rgb(22_20_15/0.06)]"
       }`}
     >
-      <div className="wrap flex h-16 items-center justify-between gap-2 lg:gap-4 xl:gap-6 lg:h-[72px] flex-nowrap">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex h-16 lg:h-[72px] items-center justify-between gap-1.5 lg:gap-3 xl:gap-5 flex-nowrap min-w-0">
         {/* Left: nav */}
-        <nav aria-label="Primary" className="hidden flex-none lg:flex">
-          <ul className="flex items-center gap-0.5 whitespace-nowrap">
+        <nav aria-label="Primary" className="hidden lg:flex flex-none items-center shrink-0">
+          <ul className="flex items-center gap-0.5 xl:gap-1 whitespace-nowrap flex-nowrap shrink-0">
             {PRIMARY_NAV.slice(0, 3).map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -115,8 +120,8 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative inline-flex min-h-11 items-center px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.03em] uppercase transition-colors whitespace-nowrap ${
-                      isTransparent
+                    className={`relative inline-flex min-h-11 items-center px-1.5 lg:px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.02em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                      isNightHeader
                         ? active ? "text-ivory" : "text-ivory/75 hover:text-ivory"
                         : active ? "text-ink" : "text-ink-muted hover:text-ink"
                     }`}
@@ -124,8 +129,8 @@ export function SiteHeader() {
                     {item.label}
                     <span
                       aria-hidden
-                      className={`absolute inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
-                        isTransparent ? "bg-ivory/60" : "bg-ink"
+                      className={`absolute inset-x-1.5 lg:inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
+                        isNightHeader ? "bg-ivory/60" : "bg-ink"
                       } ${active ? "scale-x-100" : "scale-x-0"}`}
                     />
                   </Link>
@@ -136,15 +141,15 @@ export function SiteHeader() {
         </nav>
 
         {/* Center: wordmark */}
-        <div className="flex flex-none items-center justify-start lg:justify-center px-1 lg:px-2">
-          <Logo tone={isTransparent ? "night" : "paper"} />
+        <div className="flex flex-none items-center justify-start lg:justify-center px-1 lg:px-2 shrink-0">
+          <Logo tone={isNightHeader ? "night" : "paper"} />
         </div>
 
         {/* Right: actions */}
-        <div className="flex flex-1 items-center justify-end gap-1.5 lg:gap-2 xl:gap-3 min-w-0 flex-nowrap">
+        <div className="flex flex-1 items-center justify-end gap-1.5 lg:gap-2 xl:gap-3 min-w-0 flex-nowrap shrink-0">
           {/* Remaining nav on desktop */}
-          <nav aria-label="Secondary nav" className="hidden lg:flex flex-none">
-            <ul className="flex items-center gap-0.5 whitespace-nowrap">
+          <nav aria-label="Secondary nav" className="hidden lg:flex flex-none items-center shrink-0">
+            <ul className="flex items-center gap-0.5 xl:gap-1 whitespace-nowrap flex-nowrap shrink-0">
               {PRIMARY_NAV.slice(3).map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -152,8 +157,8 @@ export function SiteHeader() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative inline-flex min-h-11 items-center px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.03em] uppercase transition-colors whitespace-nowrap ${
-                        isTransparent
+                      className={`relative inline-flex min-h-11 items-center px-1.5 lg:px-2 xl:px-2.5 text-[0.8125rem] font-semibold tracking-[0.02em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                        isNightHeader
                           ? active ? "text-ivory" : "text-ivory/75 hover:text-ivory"
                           : active ? "text-ink" : "text-ink-muted hover:text-ink"
                       }`}
@@ -161,8 +166,8 @@ export function SiteHeader() {
                       {item.label}
                       <span
                         aria-hidden
-                        className={`absolute inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
-                          isTransparent ? "bg-ivory/60" : "bg-ink"
+                        className={`absolute inset-x-1.5 lg:inset-x-2 xl:inset-x-2.5 bottom-2 h-px transition-transform duration-300 ${
+                          isNightHeader ? "bg-ivory/60" : "bg-ink"
                         } ${active ? "scale-x-100" : "scale-x-0"}`}
                       />
                     </Link>
@@ -172,29 +177,29 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="hidden xl:block shrink-0">
-            <OriginPicker compact />
+          <div className="hidden min-[1140px]:block shrink-0 whitespace-nowrap">
+            <OriginPicker compact tone={isNightHeader ? "night" : "paper"} />
           </div>
 
           {/* Plan a trip — opens the AI planner */}
           <button
             type="button"
             onClick={() => openPlanner()}
-            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.78125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[0.8125rem] whitespace-nowrap ${
-              isTransparent
-                ? "border-ivory/35 text-ivory hover:border-ivory/65 hover:bg-white/10"
+            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[0.78125rem] font-semibold tracking-[0.02em] transition-all duration-200 sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[0.8125rem] whitespace-nowrap ${
+              isNightHeader
+                ? "border-champagne/40 text-ivory bg-champagne/10 hover:border-champagne hover:bg-champagne/20"
                 : "border-ink/20 text-ink hover:border-ink/50 hover:bg-paper-50"
             }`}
           >
             <span aria-hidden className="text-[0.9em]">✦</span>
-            Plan a trip
+            <span>Plan a trip</span>
           </button>
 
           <button
             ref={toggle}
             type="button"
             className={`inline-flex h-11 w-11 shrink-0 items-center justify-center lg:hidden ${
-              isTransparent ? "text-ivory" : "text-ink"
+              isNightHeader ? "text-ivory" : "text-ink"
             }`}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"

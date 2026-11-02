@@ -23,6 +23,99 @@ import type { BookingStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ bookingNumber: string }> }
+) {
+  try {
+    const { bookingNumber } = await params;
+    const auth = getAuthFromRequest(req);
+    if (!auth) return unauthorized();
+    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    const booking = await prisma.booking.findUnique({
+      where: { bookingNumber },
+      include: {
+        package: true,
+        payments: {
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
+
+    if (!booking) return notFound("Booking not found");
+
+    // Look up linked compliance manifest inquiry
+    const inquiry = await prisma.inquiry.findFirst({
+      where: {
+        OR: [
+          { subject: bookingNumber },
+          { phone: booking.leadPhone, kind: "TRIP" },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const payload = (inquiry?.payload as Record<string, unknown>) || {};
+
+    return ok({
+      booking: {
+        id: booking.id,
+        bookingNumber: booking.bookingNumber,
+        status: booking.status,
+        travellers: booking.travellers,
+        leadName: booking.leadName,
+        leadEmail: booking.leadEmail,
+        leadPhone: booking.leadPhone,
+        totalAmount: Number(booking.totalAmount),
+        referralCode: booking.referralCode,
+        createdAt: booking.createdAt.toISOString(),
+        confirmedAt: booking.confirmedAt?.toISOString() ?? null,
+        cancelledAt: booking.cancelledAt?.toISOString() ?? null,
+        expiresAt: booking.expiresAt?.toISOString() ?? null,
+        package: {
+          id: booking.package.id,
+          slug: booking.package.slug,
+          name: booking.package.name,
+          destination: booking.package.destination,
+          durationDays: booking.package.durationDays,
+          durationNights: booking.package.durationNights,
+          priceFrom: Number(booking.package.priceFrom),
+          seatsAvailable: booking.package.seatsAvailable,
+          seatsTotal: booking.package.seatsTotal,
+        },
+        payments: booking.payments.map((p) => ({
+          id: p.id,
+          amount: Number(p.amount),
+          currency: p.currency,
+          status: p.status,
+          gatewayPaymentId: p.gatewayPaymentId,
+          gatewayOrderId: p.gatewayOrderId,
+          paymentMethod: p.paymentMethod,
+          failureReason: p.failureReason,
+          createdAt: p.createdAt.toISOString(),
+        })),
+        manifest: (payload.manifest as unknown[]) || [],
+        emergencyContact: (payload.emergencyContact as Record<string, unknown>) || null,
+        dietary: (payload.dietary as string) || null,
+        roomPreference: (payload.roomPreference as string) || "twin",
+        gstin: (payload.gstin as string) || null,
+        companyName: (payload.companyName as string) || null,
+        paymentChoice: (payload.paymentChoice as string) || "full",
+        payableAmount: (payload.payableAmount as number) || Number(booking.totalAmount),
+        adminNotes: inquiry?.adminNotes || null,
+        inquiryId: inquiry?.id || null,
+      },
+    });
+  } catch (e) {
+    console.error("[admin/bookings/[bookingNumber] GET]", e);
+    return serverError();
+  }
+}
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ bookingNumber: string }> }
@@ -85,6 +178,36 @@ export async function PATCH(
           await tx.package.update({
             where: { id: booking.packageId },
             data: { seatsOnHold: { decrement: booking.travellers } },
+          });
+        }
+      }
+
+      // 3. Update staff notes if provided
+      if (typeof body.adminNotes === "string") {
+        const linkedInquiry = await tx.inquiry.findFirst({
+          where: {
+            OR: [
+              { subject: bookingNumber },
+              { phone: booking.leadPhone, kind: "TRIP" },
+            ],
+          },
+        });
+        if (linkedInquiry) {
+          await tx.inquiry.update({
+            where: { id: linkedInquiry.id },
+            data: { adminNotes: body.adminNotes.slice(0, 2000) },
+          });
+        } else {
+          await tx.inquiry.create({
+            data: {
+              kind: "TRIP",
+              name: booking.leadName,
+              email: booking.leadEmail,
+              phone: booking.leadPhone,
+              subject: bookingNumber,
+              status: "CONTACTED",
+              adminNotes: body.adminNotes.slice(0, 2000),
+            },
           });
         }
       }

@@ -23,17 +23,19 @@ export async function POST(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    const user = await prisma.user.findUnique({
-      where: { email: body.email.trim().toLowerCase() },
+    const identifier = body.email.trim().toLowerCase();
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: identifier },
+          { phone: identifier },
+        ],
+      },
       include: { scout: { select: { id: true } } },
     });
 
     if (!user || !user.passwordHash) {
-      return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
-    }
-
-    // Members cannot log in via this endpoint (no admin portal access)
-    if (user.role === "MEMBER") {
       return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
     }
 

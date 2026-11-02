@@ -32,27 +32,27 @@ export function ClubHero() {
   };
 
   return (
-    <section className="surface-night relative isolate overflow-hidden border-b border-night-line pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-38 lg:pb-28">
+    <section className="surface-night relative isolate overflow-hidden pt-32 pb-24 sm:pt-36 sm:pb-28 lg:pt-44 lg:pb-36">
       {/* Background Hero Image with atmospheric vignette & natural bottom fade */}
       <div className="absolute inset-0 -z-20 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/media/club-hero-bg.webp"
           alt="The ONEX Club"
-          className="h-full w-full object-cover object-center opacity-45 mix-blend-luminosity brightness-80 contrast-125"
+          className="h-full w-full object-cover object-center opacity-85 sm:opacity-90 contrast-105"
         />
-        {/* Directional & radial ambient shading */}
-        <div className="absolute inset-0 bg-gradient-to-r from-night-900 via-night-900/80 to-night-900/35" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night-900 via-night-900/10 to-night-900/85" />
+        {/* Directional darkening on the left to keep editorial text legible */}
+        <div className="absolute inset-0 bg-gradient-to-r from-night-900/95 via-night-900/60 to-transparent lg:w-3/4" />
+        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-transparent to-night-900/40" />
 
-        {/* Natural bottom harmonic fade */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent via-night-900/70 to-night-900" />
+        {/* Natural bottom harmonic bleed — deep multi-stop fade into surface-night */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 bg-gradient-to-b from-transparent via-night-900/40 via-night-900/80 to-night-900" />
       </div>
 
       {/* Ambient background atmosphere */}
       <div
         aria-hidden
-        className="atmosphere absolute inset-0 -z-10 opacity-70"
+        className="atmosphere absolute inset-0 -z-10 opacity-60"
         style={{
           ["--a" as string]: "#c7a86b",
           ["--g" as string]: "#0b0a08",

@@ -12,7 +12,6 @@ import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
 import { RouteMap } from "./RouteMap";
 import { ActionBar, BookingPanel, CalendarButton, DatesAndPrices, InPageNav, NotYet } from "./TripInteractive";
-import { Lockable, UnlockPanel, UnlockProvider } from "./Unlock";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { allTrips, isOwnWay, nextDeparture, originsForTrip, priceFrom, tripPath } from "@/data/queries";
@@ -66,7 +65,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
   };
 
   return (
-    <UnlockProvider>
+    <>
       <JsonLd data={tripLd(trip, dest)} />
 
       {/* ── Hero ─────────────────────────────────────────── */}
@@ -169,25 +168,9 @@ export function TripDetail({ trip }: { trip: Trip }) {
               </ol>
             </Block>
 
-            {/* Unlock */}
-            <UnlockPanel tripName={trip.name} tripSlug={trip.slug} />
-
             {/* Itinerary */}
             <Block id="itinerary" label="Day by day" title="Itinerary">
-              <Lockable
-                locked={
-                  <ol className="grid border-t border-paper-line">
-                    {trip.itinerary.map((d) => (
-                      <li key={d.day} className="flex items-baseline gap-4 border-b border-paper-line py-4">
-                        <span className="font-[family-name:var(--font-display)] text-[2rem] leading-none text-brass">{two(d.day)}</span>
-                        <span className="font-semibold">{d.title}</span>
-                      </li>
-                    ))}
-                  </ol>
-                }
-              >
-                <ItineraryFull trip={trip} />
-              </Lockable>
+              <ItineraryFull trip={trip} />
               <RouteMap destination={dest} origins={origins} ownWay={own} />
             </Block>
 
@@ -197,25 +180,21 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 <div className="grid content-start gap-3 border border-paper-line bg-paper-0 p-6">
                   <p className="t-meta text-ink-muted">Stay · {two(trip.stay.nights)} nights</p>
                   <p className="t-heading-m">{trip.stay.type}</p>
-                  <Lockable locked={null}>
-                    <dl className="grid gap-3 border-t border-paper-line pt-4">
-                      <Fact label="Property" value={trip.stay.name} />
-                      <Fact label="Room" value={trip.stay.room} />
-                      <Fact label="Check-in" value={trip.stay.checkIn} />
-                      <Fact label="Check-out" value={trip.stay.checkOut} />
-                    </dl>
-                  </Lockable>
+                  <dl className="grid gap-3 border-t border-paper-line pt-4">
+                    <Fact label="Property" value={trip.stay.name} />
+                    <Fact label="Room" value={trip.stay.room} />
+                    <Fact label="Check-in" value={trip.stay.checkIn} />
+                    <Fact label="Check-out" value={trip.stay.checkOut} />
+                  </dl>
                 </div>
                 <div className="grid content-start gap-3 border border-paper-line bg-paper-0 p-6">
                   <p className="t-meta text-ink-muted">Food</p>
                   <p className="t-heading-m">{trip.food.summary}</p>
-                  <Lockable locked={null}>
-                    <ul className="grid gap-2 border-t border-paper-line pt-4 text-[0.9375rem]">
-                      {trip.food.detail.map((f) => (
-                        <li key={f}>{f}</li>
-                      ))}
-                    </ul>
-                  </Lockable>
+                  <ul className="grid gap-2 border-t border-paper-line pt-4 text-[0.9375rem]">
+                    {trip.food.detail.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
               <p className="text-[0.8125rem] text-ink-muted">
@@ -355,6 +334,6 @@ export function TripDetail({ trip }: { trip: Trip }) {
       </div>
 
       <ActionBar trip={trip} />
-    </UnlockProvider>
+    </>
   );
 }

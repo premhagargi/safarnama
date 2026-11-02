@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, serverError } from "@/lib/api";
+import { allTrips } from "@/data/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +39,64 @@ export async function GET() {
       orderBy: { createdAt: "asc" },
     });
 
-    const response = ok(
-      packages.map((p) => ({
+    const knownSlugs = new Set(packages.map((p) => p.slug));
+    const fallbacks: Array<{
+      id: string;
+      slug: string;
+      name: string;
+      type: "TOUR" | "VACATION";
+      destination: string;
+      durationDays: number;
+      durationNights: number;
+      priceFrom: number;
+      seatsTotal: number;
+      seatsAvailable: number;
+      seatsOnHold: number;
+      provisional: boolean;
+      shortDesc: string | null;
+      seatsLeft: number;
+      soldOut: boolean;
+      almostGone: boolean;
+    }> = [];
+
+    for (const t of allTrips()) {
+      for (const dep of t.departures) {
+        for (const o of dep.origins) {
+          const s = `${t.slug}--${dep.id}--${o.city}`;
+          if (!knownSlugs.has(s)) {
+            fallbacks.push({
+              id: s,
+              slug: s,
+              name: `${t.name} · ${dep.start}`,
+              type: t.type === "tour" ? "TOUR" : "VACATION",
+              destination: t.destination,
+              durationDays: t.days,
+              durationNights: t.nights,
+              priceFrom: o.pricePerPerson,
+              seatsTotal: o.seatsTotal,
+              seatsAvailable: o.seatsAvailable,
+              seatsOnHold: 0,
+              provisional: t.provisional,
+              shortDesc: t.subline,
+              seatsLeft: o.seatsAvailable,
+              soldOut: o.seatsAvailable <= 0,
+              almostGone: o.seatsAvailable > 0 && o.seatsAvailable <= 3,
+            });
+          }
+        }
+      }
+    }
+
+    const response = ok([
+      ...packages.map((p) => ({
         ...p,
         priceFrom: Number(p.priceFrom),
         seatsLeft: p.seatsAvailable,
         soldOut: p.seatsAvailable <= 0,
         almostGone: p.seatsAvailable > 0 && p.seatsAvailable <= 3,
-      }))
-    );
+      })),
+      ...fallbacks,
+    ]);
 
     // 30-second shared cache — seat counts change on every booking
     response.headers.set(

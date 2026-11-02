@@ -63,3 +63,26 @@ export function buildAuthCookie(token: string): string {
 export function buildLogoutCookie(): string {
   return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`;
 }
+
+export type OtpChallengePayload = {
+  email: string;
+  otpHash: string;
+  name?: string;
+  phone?: string;
+  whatsappConsent?: boolean;
+  exp: number;
+};
+
+export function signOtpChallenge(data: Omit<OtpChallengePayload, "exp">, expiresInSeconds = 600): string {
+  const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
+  return jwt.sign({ ...data, exp }, JWT_SECRET);
+}
+
+export function verifyOtpChallenge(token: string): OtpChallengePayload | null {
+  try {
+    return jwt.verify(token, JWT_SECRET) as OtpChallengePayload;
+  } catch {
+    return null;
+  }
+}
+

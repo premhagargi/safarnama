@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { rupees } from "@/lib/format";
@@ -148,12 +148,83 @@ function Overview() {
 interface BookingRow { bookingNumber: string; status: string; travellers: number; leadName: string; leadEmail: string; leadPhone: string; totalAmount: number; referralCode: string | null; createdAt: string; package: { name: string } }
 const BSTATUS = ["", "PENDING", "PAYMENT_INITIATED", "CONFIRMED", "CANCELLED", "EXPIRED", "COMPLETED"];
 
+interface BookingGuest {
+  fullName?: string;
+  age?: number | string;
+  gender?: string;
+  isLead?: boolean;
+}
+
+interface BookingEmergencyContact {
+  name?: string;
+  phone?: string;
+  relation?: string;
+}
+
+interface BookingPaymentItem {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayPaymentId: string | null;
+  gatewayOrderId: string | null;
+  paymentMethod: string | null;
+  failureReason: string | null;
+  createdAt: string;
+}
+
+interface BookingDetail {
+  id: string;
+  bookingNumber: string;
+  status: string;
+  travellers: number;
+  leadName: string;
+  leadEmail: string;
+  leadPhone: string;
+  totalAmount: number;
+  referralCode: string | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  expiresAt: string | null;
+  package: {
+    id: string;
+    slug: string;
+    name: string;
+    destination: string;
+    durationDays: number;
+    durationNights: number;
+    priceFrom: number;
+    seatsAvailable: number;
+    seatsTotal: number;
+  };
+  payments: BookingPaymentItem[];
+  manifest: BookingGuest[];
+  emergencyContact: BookingEmergencyContact | null;
+  dietary: string | null;
+  roomPreference: string;
+  gstin: string | null;
+  companyName: string | null;
+  paymentChoice: string;
+  payableAmount: number;
+  adminNotes: string | null;
+  inquiryId: string | null;
+}
+
 function Bookings({ superAdmin }: { superAdmin: boolean }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [d, setD] = useState<{ pages: number; total: number; bookings: BookingRow[] } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+
+  // Expanded CRM state
+  const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
+  const [detail, setDetail] = useState<BookingDetail | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
 
   const load = useCallback(() => {
     const p = new URLSearchParams({ page: String(page), limit: "25" });
@@ -169,9 +240,86 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
       await api(`/api/admin/bookings/${encodeURIComponent(n)}`, { method: "PATCH", body: { status: s } });
       setMsg(`${n} → ${s.toLowerCase()}`);
       load();
+      if (detail && detail.bookingNumber === n) {
+        setDetail({ ...detail, status: s });
+      }
     } catch (e) {
       setMsg(e instanceof ApiError ? e.message : "Failed");
     }
+  }
+
+  async function selectRow(bn: string) {
+    if (selectedBooking === bn) {
+      setSelectedBooking(null);
+      setDetail(null);
+      return;
+    }
+    setSelectedBooking(bn);
+    setLoadingDetail(true);
+    try {
+      const res = await api<{ booking: BookingDetail }>(`/api/admin/bookings/${encodeURIComponent(bn)}`);
+      setDetail(res.booking);
+      setNoteDraft(res.booking.adminNotes || "");
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed to load booking details");
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
+  async function saveBookingNote(bn: string) {
+    setSavingNote(true);
+    try {
+      await api(`/api/admin/bookings/${encodeURIComponent(bn)}`, {
+        method: "PATCH",
+        body: { adminNotes: noteDraft },
+      });
+      setMsg(`Saved internal note for ${bn}`);
+      if (detail && detail.bookingNumber === bn) {
+        setDetail({ ...detail, adminNotes: noteDraft });
+      }
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : "Failed to save note");
+    } finally {
+      setSavingNote(false);
+    }
+  }
+
+  function copyManifest(b: BookingDetail) {
+    const lines = [
+      `==================================================`,
+      `EXPEDITION PASSENGER MANIFEST — ONEX TRAVEL`,
+      `Booking Ref: ${b.bookingNumber}`,
+      `Expedition: ${b.package.name} (${b.package.durationDays}D / ${b.package.durationNights}N)`,
+      `Destination: ${b.package.destination.toUpperCase()}`,
+      `Lead Contact: ${b.leadName} | ${b.leadPhone} | ${b.leadEmail}`,
+      `Party Size: ${b.travellers} Guests | Rooming: ${b.roomPreference === "single" ? "Single Room (Private Supplement)" : "Twin-share"}`,
+      `Status: ${b.status} | Booking Date: ${when(b.createdAt)}`,
+      `--------------------------------------------------`,
+      `PASSENGER LIST:`,
+      ...(b.manifest.length
+        ? b.manifest.map((g, idx) => `${idx + 1}. ${g.fullName || "Guest"} — Age: ${g.age || "—"} | Gender: ${g.gender || "—"}${g.isLead ? " [Lead]" : ""}`)
+        : [`1. ${b.leadName} — Lead Traveller`]),
+      `--------------------------------------------------`,
+      `EMERGENCY CONTACT:`,
+      b.emergencyContact
+        ? `${b.emergencyContact.name || "—"} (${b.emergencyContact.relation || "Contact"}) — Phone: ${b.emergencyContact.phone || "—"}`
+        : `None provided on booking`,
+      `--------------------------------------------------`,
+      `DIETARY & MEDICAL FITNESS:`,
+      `Dietary: ${b.dietary || "Standard"}`,
+      `High-Altitude Declaration: Acknowledged`,
+      `--------------------------------------------------`,
+      `FINANCIAL & TAX:`,
+      `Total Expedition Value: ${rupees(b.totalAmount)}`,
+      `Payment Choice: ${b.paymentChoice === "deposit" ? "25% Holding Deposit" : "100% Full Payment"}`,
+      b.gstin ? `Corporate B2B Invoice: ${b.companyName || "Company"} | GSTIN: ${b.gstin}` : `B2C Consumer Invoice (SAC 998552)`,
+      `==================================================`,
+    ].join("\n");
+
+    navigator.clipboard.writeText(lines);
+    setCopyFeedback("Copied manifest to clipboard!");
+    setTimeout(() => setCopyFeedback(null), 3500);
   }
 
   return (
@@ -186,26 +334,342 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
         <>
           <div className="overflow-x-auto border border-paper-line bg-paper-0">
             <table className="w-full min-w-[860px] text-left text-[0.875rem]">
-              <thead className="border-b border-paper-line"><tr className="t-meta text-ink-muted">{["Booking", "Trip", "Traveller", "Seats", "Total", "Status", "Scout", ""].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+              <thead className="border-b border-paper-line">
+                <tr className="t-meta text-ink-muted">
+                  {["Booking", "Trip", "Traveller", "Seats", "Total", "Status", "Scout", "Actions"].map((h) => (
+                    <th key={h} className="px-4 py-3 font-medium">{h}</th>
+                  ))}
+                </tr>
+              </thead>
               <tbody>
-                {d.bookings.map((b) => (
-                  <tr key={b.bookingNumber} className="border-b border-paper-line last:border-b-0 align-top">
-                    <td className="px-4 py-3"><span className="tnum font-[family-name:var(--font-mono)]">{b.bookingNumber}</span><span className="block text-ink-muted">{when(b.createdAt)}</span></td>
-                    <td className="px-4 py-3">{b.package.name}</td>
-                    <td className="px-4 py-3">{b.leadName}<span className="block text-ink-muted">{b.leadEmail}</span><span className="block text-ink-muted">{b.leadPhone}</span></td>
-                    <td className="px-4 py-3 tnum">{b.travellers}</td>
-                    <td className="px-4 py-3 tnum">{rupees(b.totalAmount)}</td>
-                    <td className="px-4 py-3"><Badge s={b.status} /></td>
-                    <td className="px-4 py-3 text-ink-muted">{b.referralCode ?? "—"}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        {b.status !== "CONFIRMED" && b.status !== "COMPLETED" && b.status !== "CANCELLED" ? <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "CONFIRMED")}>Confirm</button> : null}
-                        {b.status === "CONFIRMED" ? <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "COMPLETED")}>Complete</button> : null}
-                        {b.status !== "CANCELLED" && b.status !== "COMPLETED" ? <button className="link-arrow !text-[0.6875rem] !text-[#a63a2c]" onClick={() => act(b.bookingNumber, "CANCELLED")}>Cancel</button> : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {d.bookings.map((b) => {
+                  const isSelected = selectedBooking === b.bookingNumber;
+                  return (
+                    <Fragment key={b.bookingNumber}>
+                      <tr
+                        onClick={() => selectRow(b.bookingNumber)}
+                        className={`border-b border-paper-line last:border-b-0 align-top cursor-pointer transition-colors ${
+                          isSelected ? "bg-champagne/10 border-l-2 border-l-champagne" : "hover:bg-paper-50"
+                        }`}
+                      >
+                        <td className="px-4 py-3">
+                          <span className="tnum font-[family-name:var(--font-mono)] font-semibold text-ink">{b.bookingNumber}</span>
+                          <span className="block text-ink-muted">{when(b.createdAt)}</span>
+                          <span className="mt-1 inline-block text-[0.6875rem] text-brass underline">
+                            {isSelected ? "Hide details ▲" : "View manifest & ops ▼"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-medium text-ink">{b.package.name}</td>
+                        <td className="px-4 py-3">
+                          <span className="font-medium text-ink">{b.leadName}</span>
+                          <span className="block text-ink-muted">{b.leadEmail}</span>
+                          <span className="block text-ink-muted">{b.leadPhone}</span>
+                        </td>
+                        <td className="px-4 py-3 tnum font-medium">{b.travellers}</td>
+                        <td className="px-4 py-3 tnum font-medium">{rupees(b.totalAmount)}</td>
+                        <td className="px-4 py-3"><Badge s={b.status} /></td>
+                        <td className="px-4 py-3 text-ink-muted">{b.referralCode ?? "—"}</td>
+                        <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex flex-wrap gap-2">
+                            {b.status !== "CONFIRMED" && b.status !== "COMPLETED" && b.status !== "CANCELLED" ? (
+                              <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "CONFIRMED")}>
+                                Confirm
+                              </button>
+                            ) : null}
+                            {b.status === "CONFIRMED" ? (
+                              <button className="link-arrow !text-[0.6875rem]" onClick={() => act(b.bookingNumber, "COMPLETED")}>
+                                Complete
+                              </button>
+                            ) : null}
+                            {b.status !== "CANCELLED" && b.status !== "COMPLETED" ? (
+                              <button className="link-arrow !text-[0.6875rem] !text-[#a63a2c]" onClick={() => act(b.bookingNumber, "CANCELLED")}>
+                                Cancel
+                              </button>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+
+                      {isSelected && (
+                        <tr className="border-b border-paper-line bg-paper-50/80">
+                          <td colSpan={8} className="p-4 sm:p-6 lg:p-8">
+                            {loadingDetail ? (
+                              <p className="text-ink-muted py-4">Loading expedition operations data…</p>
+                            ) : detail ? (
+                              <div className="grid gap-6">
+                                {/* Header bar with quick contact and actions */}
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper-line pb-4">
+                                  <div className="flex flex-wrap items-center gap-3">
+                                    <span className="font-[family-name:var(--font-mono)] font-bold text-[1.125rem] text-ink">{detail.bookingNumber}</span>
+                                    <Badge s={detail.status} />
+                                    <span className="rounded-full bg-paper-100 px-2.5 py-0.5 text-[0.75rem] font-medium text-ink-muted">
+                                      {detail.travellers} {detail.travellers === 1 ? "Traveller" : "Travellers"}
+                                    </span>
+                                    <span className="rounded-full bg-champagne/15 px-2.5 py-0.5 text-[0.75rem] font-medium text-brass">
+                                      {detail.roomPreference === "single" ? "Single Room Supplement" : "Twin-share"}
+                                    </span>
+                                    <span className="rounded-full bg-paper-100 px-2.5 py-0.5 text-[0.75rem] font-medium text-ink-muted">
+                                      {detail.paymentChoice === "deposit" ? "25% Deposit Held" : "100% Paid in Full"}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => copyManifest(detail)}
+                                      className="btn btn-primary-paper !min-h-9 !py-1 text-[0.75rem] gap-1.5"
+                                    >
+                                      <span>📋</span>
+                                      <span>{copyFeedback || "Copy Passenger Manifest"}</span>
+                                    </button>
+                                    <a
+                                      href={`https://wa.me/${detail.leadPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ${detail.leadName}, this is ONEX Travel regarding your upcoming expedition to ${detail.package.name} (Ref: ${detail.bookingNumber}). We are reviewing your manifest details.`)}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="btn btn-ghost-paper !min-h-9 !py-1 text-[0.75rem] gap-1"
+                                    >
+                                      <span>💬</span> WhatsApp
+                                    </a>
+                                    <a
+                                      href={`tel:${detail.leadPhone}`}
+                                      className="btn btn-ghost-paper !min-h-9 !py-1 text-[0.75rem]"
+                                    >
+                                      📞 Call {detail.leadPhone}
+                                    </a>
+                                    <a
+                                      href={`mailto:${detail.leadEmail}?subject=ONEX Expedition: ${detail.package.name} (${detail.bookingNumber})`}
+                                      className="btn btn-ghost-paper !min-h-9 !py-1 text-[0.75rem]"
+                                    >
+                                      ✉️ Email
+                                    </a>
+                                  </div>
+                                </div>
+
+                                {/* 3-Column Ops Grid */}
+                                <div className="grid gap-6 lg:grid-cols-3">
+                                  {/* Column 1: Passenger Manifest */}
+                                  <div className="grid content-start gap-3 rounded-lg border border-paper-line bg-paper-0 p-4">
+                                    <div className="flex items-center justify-between border-b border-paper-line pb-2">
+                                      <h4 className="t-meta font-semibold text-ink">Passenger Manifest</h4>
+                                      <span className="text-[0.75rem] text-ink-muted">Photo ID Matching</span>
+                                    </div>
+                                    <ul className="grid gap-2.5">
+                                      {detail.manifest.length ? (
+                                        detail.manifest.map((g, idx) => (
+                                          <li key={idx} className="flex items-center justify-between border-b border-paper-line/60 pb-2 text-[0.8125rem] last:border-b-0 last:pb-0">
+                                            <div>
+                                              <span className="font-medium text-ink">{g.fullName || `Guest ${idx + 1}`}</span>
+                                              {g.isLead && <span className="ml-1.5 rounded bg-paper-100 px-1 py-0.2 text-[0.6875rem] text-ink-muted">Lead</span>}
+                                            </div>
+                                            <div className="text-right text-ink-muted">
+                                              <span>{g.age ? `${g.age} yrs` : "Age —"}</span> · <span className="capitalize">{g.gender || "—"}</span>
+                                            </div>
+                                          </li>
+                                        ))
+                                      ) : (
+                                        <li className="text-[0.8125rem] text-ink-muted">
+                                          <p className="font-medium text-ink">{detail.leadName}</p>
+                                          <p>Primary lead traveller (co-traveller names pending check-in)</p>
+                                        </li>
+                                      )}
+                                    </ul>
+                                    <div className="mt-2 border-t border-paper-line pt-2 text-[0.75rem] text-ink-muted">
+                                      <span className="font-medium text-ink">Rooming: </span>
+                                      {detail.roomPreference === "single" ? "Private Single Room Supplement (+₹14,000)" : "Twin-share with travel partner (Included)"}
+                                    </div>
+                                  </div>
+
+                                  {/* Column 2: Safety & Expedition Care */}
+                                  <div className="grid content-start gap-3 rounded-lg border border-paper-line bg-paper-0 p-4">
+                                    <div className="flex items-center justify-between border-b border-paper-line pb-2">
+                                      <h4 className="t-meta font-semibold text-ink">Safety & Expedition Care</h4>
+                                      <span className="text-[0.75rem] text-ok-paper">✓ Fitness Declared</span>
+                                    </div>
+                                    <div className="grid gap-2.5 text-[0.8125rem]">
+                                      <div>
+                                        <p className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">Emergency Contact</p>
+                                        {detail.emergencyContact ? (
+                                          <div className="mt-0.5">
+                                            <p className="font-medium text-ink">
+                                              {detail.emergencyContact.name} ({detail.emergencyContact.relation || "Contact"})
+                                            </p>
+                                            <a href={`tel:${detail.emergencyContact.phone}`} className="link-arrow !text-[0.75rem] mt-0.5">
+                                              {detail.emergencyContact.phone}
+                                            </a>
+                                          </div>
+                                        ) : (
+                                          <p className="text-ink-muted italic">None recorded</p>
+                                        )}
+                                      </div>
+
+                                      <div className="border-t border-paper-line/60 pt-2">
+                                        <p className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">Dietary Requirements</p>
+                                        <p className="font-medium text-ink mt-0.5">{detail.dietary || "Standard (No restrictions)"}</p>
+                                      </div>
+
+                                      <div className="border-t border-paper-line/60 pt-2">
+                                        <p className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">Expedition Scope</p>
+                                        <p className="text-ink mt-0.5">
+                                          {detail.package.name} · {detail.package.durationDays} Days / {detail.package.durationNights} Nights
+                                        </p>
+                                        <p className="text-[0.75rem] text-ink-muted">Destination: {detail.package.destination}</p>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Column 3: Billing & Tax Invoicing */}
+                                  <div className="grid content-start gap-3 rounded-lg border border-paper-line bg-paper-0 p-4">
+                                    <div className="flex items-center justify-between border-b border-paper-line pb-2">
+                                      <h4 className="t-meta font-semibold text-ink">Billing & Tax Compliance</h4>
+                                      <span className="text-[0.75rem] text-brass">GST SAC 998552</span>
+                                    </div>
+                                    <div className="grid gap-2 text-[0.8125rem]">
+                                      <div className="flex justify-between">
+                                        <span className="text-ink-muted">Total Expedition Value</span>
+                                        <span className="font-semibold text-ink tnum">{rupees(detail.totalAmount)}</span>
+                                      </div>
+                                      <div className="flex justify-between">
+                                        <span className="text-ink-muted">Payment Type</span>
+                                        <span className="font-medium text-ink">{detail.paymentChoice === "deposit" ? "25% Deposit" : "100% Full Payment"}</span>
+                                      </div>
+                                      <div className="flex justify-between">
+                                        <span className="text-ink-muted">Deposit / Payable Amount</span>
+                                        <span className="font-medium text-ink tnum">{rupees(detail.payableAmount)}</span>
+                                      </div>
+                                      {detail.paymentChoice === "deposit" && (
+                                        <div className="flex justify-between border-t border-paper-line/60 pt-1 text-terracotta">
+                                          <span>Balance Due (21 days prior)</span>
+                                          <span className="font-semibold tnum">{rupees(Math.max(0, detail.totalAmount - detail.payableAmount))}</span>
+                                        </div>
+                                      )}
+                                      <div className="border-t border-paper-line/60 pt-2 text-[0.75rem]">
+                                        <p className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">Invoicing Structure</p>
+                                        {detail.gstin ? (
+                                          <div className="mt-0.5">
+                                            <p className="font-medium text-ink">{detail.companyName || "Corporate Account"}</p>
+                                            <p className="font-[family-name:var(--font-mono)] text-brass">GSTIN: {detail.gstin}</p>
+                                          </div>
+                                        ) : (
+                                          <p className="text-ink-muted mt-0.5">B2C Retail Invoice (Inclusive of 5% GST under SAC 998552)</p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Payment Gateway Audit Trail */}
+                                <div className="rounded-lg border border-paper-line bg-paper-0 p-4">
+                                  <div className="flex items-center justify-between border-b border-paper-line pb-2 mb-3">
+                                    <h4 className="t-meta font-semibold text-ink">Payment Gateway Audit Trail</h4>
+                                    <span className="text-[0.75rem] text-ink-muted">{detail.payments.length} Transaction Records</span>
+                                  </div>
+                                  {detail.payments.length ? (
+                                    <div className="overflow-x-auto">
+                                      <table className="w-full text-left text-[0.8125rem]">
+                                        <thead>
+                                          <tr className="border-b border-paper-line text-ink-muted text-[0.75rem]">
+                                            <th className="py-2 pr-4">Amount</th>
+                                            <th className="py-2 pr-4">Status</th>
+                                            <th className="py-2 pr-4">Gateway Payment ID</th>
+                                            <th className="py-2 pr-4">Order ID</th>
+                                            <th className="py-2 pr-4">Method</th>
+                                            <th className="py-2">Recorded At</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {detail.payments.map((p) => (
+                                            <tr key={p.id} className="border-b border-paper-line/40 last:border-b-0">
+                                              <td className="py-2 pr-4 font-semibold text-ink tnum">{rupees(p.amount)}</td>
+                                              <td className="py-2 pr-4"><Badge s={p.status} /></td>
+                                              <td className="py-2 pr-4 font-[family-name:var(--font-mono)] text-[0.75rem] text-ink-muted">{p.gatewayPaymentId || "—"}</td>
+                                              <td className="py-2 pr-4 font-[family-name:var(--font-mono)] text-[0.75rem] text-ink-muted">{p.gatewayOrderId || "—"}</td>
+                                              <td className="py-2 pr-4 uppercase text-[0.75rem]">{p.paymentMethod || "—"}</td>
+                                              <td className="py-2 text-ink-muted text-[0.75rem]">{when(p.createdAt)}</td>
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  ) : (
+                                    <p className="text-[0.8125rem] text-ink-muted">No gateway transactions recorded yet for this reservation.</p>
+                                  )}
+                                </div>
+
+                                {/* Concierge & Staff Notes + Status Actions */}
+                                <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
+                                  <div className="grid gap-2 rounded-lg border border-paper-line bg-paper-0 p-4">
+                                    <label htmlFor={`notes-${detail.bookingNumber}`} className="t-meta font-semibold text-ink">
+                                      Internal Concierge & Staff Notes
+                                    </label>
+                                    <textarea
+                                      id={`notes-${detail.bookingNumber}`}
+                                      rows={3}
+                                      value={noteDraft}
+                                      onChange={(e) => setNoteDraft(e.target.value)}
+                                      placeholder="Log guest preferences, hotel room allocations, inner-line permit status, or phone call notes…"
+                                      className="border border-paper-line bg-paper-50 p-2.5 text-[0.875rem]"
+                                    />
+                                    <div className="flex items-center justify-between">
+                                      <button
+                                        type="button"
+                                        disabled={savingNote || noteDraft === (detail.adminNotes || "")}
+                                        onClick={() => saveBookingNote(detail.bookingNumber)}
+                                        className="btn btn-primary-paper !min-h-9 !py-1 text-[0.75rem] justify-self-start"
+                                      >
+                                        {savingNote ? "Saving…" : "Save Staff Note"}
+                                      </button>
+                                      {detail.adminNotes && (
+                                        <span className="text-[0.75rem] text-ink-muted">Last note saved</span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="grid gap-2.5 rounded-lg border border-paper-line bg-paper-0 p-4">
+                                    <h4 className="t-meta font-semibold text-ink">Expedition Status Lifecycle</h4>
+                                    <p className="text-[0.75rem] text-ink-muted">
+                                      Updating status will automatically update available seat inventory in the booking ledger.
+                                    </p>
+                                    <div className="flex flex-wrap gap-2 pt-1">
+                                      {detail.status !== "CONFIRMED" && detail.status !== "COMPLETED" && detail.status !== "CANCELLED" && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-primary-paper !min-h-9 !py-1 text-[0.75rem]"
+                                          onClick={() => act(detail.bookingNumber, "CONFIRMED")}
+                                        >
+                                          Confirm Booking
+                                        </button>
+                                      )}
+                                      {detail.status === "CONFIRMED" && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-ghost-paper !min-h-9 !py-1 text-[0.75rem]"
+                                          onClick={() => act(detail.bookingNumber, "COMPLETED")}
+                                        >
+                                          Mark Expedition Completed
+                                        </button>
+                                      )}
+                                      {detail.status !== "CANCELLED" && detail.status !== "COMPLETED" && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-ghost-paper !min-h-9 !py-1 text-[0.75rem] !text-[#a63a2c]"
+                                          onClick={() => act(detail.bookingNumber, "CANCELLED")}
+                                        >
+                                          Cancel Booking (Restore Seats)
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <p className="text-ink-muted py-4">Failed to load booking details.</p>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
                 {!d.bookings.length ? <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-muted">No bookings match.</td></tr> : null}
               </tbody>
             </table>

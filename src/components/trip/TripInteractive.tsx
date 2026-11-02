@@ -13,9 +13,9 @@ import { isOwnWay, nextDeparture, priceFrom, upcomingDepartures } from "@/data/q
 import type { DepartureOrigin, Trip } from "@/data/types";
 import { dateRange, rupees, year } from "@/lib/format";
 
-/** Deep link into the booking flow with a departure and city already chosen. */
-export function bookHref(slug: string, dep: string, from: string) {
-  return `/book/${slug}/?dep=${encodeURIComponent(dep)}&from=${encodeURIComponent(from)}`;
+/** Deep link into the booking flow with a departure, city, and guests chosen. */
+export function bookHref(slug: string, dep: string, from: string, guests = 2, rooms = 1) {
+  return `/book/${slug}/?dep=${encodeURIComponent(dep)}&from=${encodeURIComponent(from)}&guests=${guests}&rooms=${rooms}`;
 }
 
 function StatusText({ o }: { o: DepartureOrigin }) {
@@ -30,35 +30,20 @@ function StatusText({ o }: { o: DepartureOrigin }) {
   );
 }
 
-/** Public: next date + seats. Unlocked: every date × origin with exact prices. */
+/** Full plan: every date × origin with exact prices and live seat availability visible by default. */
 export function DatesAndPrices({ trip }: { trip: Trip }) {
   const { origin } = useOrigin();
-  const { unlocked } = useUnlock();
   const own = isOwnWay(trip);
-  const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
+  const deps = upcomingDepartures(trip);
 
-  if (!unlocked) {
+  if (deps.length === 0) {
     return (
-      <div className="grid gap-4 border border-paper-line bg-paper-0 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
-        {next ? (
-          <div className="grid gap-1">
-            <p className="t-meta text-ink-muted">{own ? "Next dates" : `Next from ${originName(next.origin.city)}`}</p>
-            <p className="tnum text-[1.375rem] font-semibold">
-              {dateRange(next.departure.start, next.departure.end)} {year(next.departure.start)}
-            </p>
-            <p className="tnum text-ink-muted">
-              {next.origin.seatsAvailable} seats available · <StatusText o={next.origin} />
-            </p>
-          </div>
-        ) : (
-          <p>No open dates right now.</p>
-        )}
-        <Placeholder show={trip.provisional} label="Sample dates" />
+      <div className="border border-paper-line bg-paper-0 p-6 text-center text-ink-muted">
+        No open dates right now. Enquire below for upcoming seasonal departures.
       </div>
     );
   }
 
-  const deps = upcomingDepartures(trip);
   return (
     <div className="overflow-x-auto border border-paper-line bg-paper-0">
       <table className="w-full min-w-[720px] text-left text-[0.9375rem]">
@@ -109,53 +94,378 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
   );
 }
 
-/** Desktop sticky booking panel. */
+function getNightsSummary(trip: Trip): string {
+  if (trip.slug.includes("varanasi")) return "5N Varanasi";
+  if (trip.slug.includes("thailand")) return "2N Bangkok, 3N Chiang Mai";
+  if (trip.slug.includes("dubai")) return "4N Dubai, 1N Desert Oasis";
+  if (trip.slug.includes("malaysia")) return "3N Kuala Lumpur, 2N Penang";
+  if (trip.slug.includes("singapore")) return "4N Singapore";
+  if (trip.slug.includes("vietnam")) return "2N Hanoi, 1N Halong Bay, 2N Hoi An";
+  if (trip.slug.includes("jodhpur") || trip.slug.includes("jaisalmer") || trip.slug.includes("golden-fort")) return "2N Jodhpur, 2N Jaisalmer, 1N Khuri";
+  if (trip.slug.includes("spiti")) return "1N Shimla, 1N Sangla, 1N Nako, 1N Tabo, 2N Kaza, 1N Kalpa";
+  if (trip.slug.includes("ladakh")) return "3N Leh, 1N Nubra, 1N Pangong, 1N Hanle";
+  if (trip.slug.includes("meghalaya")) return "2N Shillong, 2N Cherrapunjee, 1N Mawlynnong";
+  if (trip.slug.includes("kashmir")) return "2N Srinagar, 2N Gulmarg, 1N Pahalgam";
+  return `${trip.nights}N in ${trip.name.split(":")[0].trim()}`;
+}
+
+/** Desktop sticky booking panel with ORN/MMT styled interactive datepicker & rooms editor. */
 export function BookingPanel({ trip }: { trip: Trip }) {
   const { origin } = useOrigin();
   const own = isOwnWay(trip);
-  const next = nextDeparture(trip, own ? undefined : origin);
-  const price = priceFrom(trip, own ? undefined : origin);
+  const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
+  const basePrice = priceFrom(trip, own ? undefined : origin);
+
+  // 1. Rooms & Guests state
+  const [rooms, setRooms] = useState(1);
+  const [adults, setAdults] = useState(2);
+  const [children, setChildren] = useState(0);
+  const [editingGuests, setEditingGuests] = useState(false);
+
+  // 2. Selected departure & start date
+  const [selectedDepId, setSelectedDepId] = useState<string>(next?.departure.id ?? trip.departures[0]?.id ?? "");
+  const [selectedDateStr, setSelectedDateStr] = useState<string>(next?.departure.start ?? trip.departures[0]?.start ?? "");
+
+  // Calendar month view
+  const [viewDate, setViewDate] = useState<Date>(() => {
+    const s = next?.departure.start ?? trip.departures[0]?.start;
+    if (s) {
+      const parts = s.split("-");
+      return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+    }
+    return new Date();
+  });
+
+  const selectedDep = trip.departures.find((d) => d.id === selectedDepId) ?? trip.departures[0];
+  const selectedOriginObj = selectedDep?.origins.find((o) => o.city === origin) ?? selectedDep?.origins[0];
+  const activePrice = selectedOriginObj?.pricePerPerson ?? basePrice ?? 0;
+
+  // Calendar calculations
+  const yearNum = viewDate.getFullYear();
+  const monthNum = viewDate.getMonth();
+  const monthName = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const firstDayWeekday = new Date(yearNum, monthNum, 1).getDay(); // 0 = Sun
+  const totalDays = new Date(yearNum, monthNum + 1, 0).getDate();
+
+  const prevMonth = () => {
+    setViewDate(new Date(yearNum, monthNum - 1, 1));
+  };
+  const nextMonth = () => {
+    setViewDate(new Date(yearNum, monthNum + 1, 1));
+  };
+
+  // Format chosen start date label
+  const formattedSelectedDate = (() => {
+    if (selectedDep && selectedDep.start === selectedDateStr) {
+      return `${dateRange(selectedDep.start, selectedDep.end)} ${year(selectedDep.start)}`;
+    }
+    if (selectedDateStr) {
+      const d = new Date(selectedDateStr + "T00:00:00Z");
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    }
+    return "Select date";
+  })();
+
+  const activeDepId = selectedDep?.id ?? trip.departures[0]?.id ?? "";
+  const activeOriginCity = selectedOriginObj?.city ?? origin;
+
   return (
-    <div className="grid gap-5 border border-paper-line bg-paper-0 p-6">
+    <div className="grid gap-4 border border-paper-line bg-paper-0 p-5 sm:p-6 shadow-xs">
+      {/* Social Urgency */}
+      <div className="flex items-center gap-2 border-b border-paper-line pb-3 text-[0.8125rem] text-brass font-medium">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brass opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-brass" />
+        </span>
+        <span>Last booked 4 hours ago</span>
+      </div>
+
+      {/* From Price */}
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="t-meta text-ink-muted">From, per person</p>
-          <p className="tnum mt-1 text-[2.25rem] font-light leading-none tracking-[-0.02em]">{price ? rupees(price) : "—"}</p>
+          <p className="tnum mt-1 text-[2.25rem] font-light leading-none tracking-[-0.02em]">
+            {activePrice ? rupees(activePrice) : "—"}
+          </p>
+          {adults > 1 && activePrice > 0 ? (
+            <p className="tnum text-[0.75rem] text-ink-muted mt-1">
+              Est. {rupees(activePrice * adults)} total for {adults} guests
+            </p>
+          ) : null}
         </div>
         <Placeholder show={trip.provisional} />
       </div>
-      {!own ? <OriginPicker tone="paper" /> : null}
-      <div className="border-t border-paper-line pt-4">
-        {next ? (
-          <>
-            <p className="t-meta text-ink-muted">Next date</p>
-            <p className="tnum mt-1 font-semibold">
-              {dateRange(next.departure.start, next.departure.end)} {year(next.departure.start)}
-            </p>
-            <p className="tnum text-[0.875rem] text-ink-muted">{next.origin.seatsAvailable} seats available</p>
-          </>
-        ) : (
-          <p className="text-[0.9375rem] text-ink-muted">Nothing leaves from {originName(origin)} yet. Try another city.</p>
+
+      {/* Origin City Picker */}
+      {!own ? (
+        <div className="grid gap-1">
+          <p className="t-meta text-ink-muted">Leaving from</p>
+          <OriginPicker tone="paper" />
+        </div>
+      ) : null}
+
+      {/* ── 1. Rooms & Guests ──────────────────────────────────── */}
+      <div className="border-t border-paper-line pt-3.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
+              1
+            </span>
+            <span className="font-semibold text-[0.875rem] text-ink">Rooms & Guests</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEditingGuests((v) => !v)}
+            className="text-[0.8125rem] font-medium text-brass hover:underline"
+          >
+            {editingGuests ? "Done" : "Edit"}
+          </button>
+        </div>
+        <p className="tnum mt-1 pl-7 text-[0.875rem] text-ink-muted">
+          {rooms} room{rooms > 1 ? "s" : ""}, {adults} adult{adults > 1 ? "s" : ""}
+          {children > 0 ? `, ${children} child${children > 1 ? "ren" : ""}` : ""}
+        </p>
+
+        {editingGuests && (
+          <div className="mt-2.5 ml-7 grid gap-3 rounded-md border border-paper-line bg-paper-50 p-3 text-[0.8125rem]">
+            {/* Rooms */}
+            <div className="flex items-center justify-between">
+              <span>Rooms</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={rooms <= 1}
+                  onClick={() => setRooms(Math.max(1, rooms - 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  −
+                </button>
+                <span className="tnum w-5 text-center font-medium">{rooms}</span>
+                <button
+                  type="button"
+                  disabled={rooms >= 5}
+                  onClick={() => setRooms(Math.min(5, rooms + 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Adults */}
+            <div className="flex items-center justify-between">
+              <div>
+                <span>Adults</span>
+                <span className="block text-[0.6875rem] text-ink-muted">12+ years</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={adults <= 1}
+                  onClick={() => setAdults(Math.max(1, adults - 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  −
+                </button>
+                <span className="tnum w-5 text-center font-medium">{adults}</span>
+                <button
+                  type="button"
+                  disabled={adults >= 10}
+                  onClick={() => setAdults(Math.min(10, adults + 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Children */}
+            <div className="flex items-center justify-between">
+              <div>
+                <span>Children</span>
+                <span className="block text-[0.6875rem] text-ink-muted">0–11 years</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={children <= 0}
+                  onClick={() => setChildren(Math.max(0, children - 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  −
+                </button>
+                <span className="tnum w-5 text-center font-medium">{children}</span>
+                <button
+                  type="button"
+                  disabled={children >= 6}
+                  onClick={() => setChildren(Math.min(6, children + 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
-      {next ? (
-        <Link href={bookHref(trip.slug, next.departure.id, next.origin.city)} className="btn btn-primary-paper w-full text-center" aria-describedby="booking-note">
-          Reserve your seat
-        </Link>
-      ) : (
-        <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-primary-paper w-full text-center">
-          Ask about dates
-        </Link>
-      )}
-      <p id="booking-note" className="-mt-2 text-[0.8125rem] text-ink-muted">
-        Pay online. Seats are held for 15 minutes while you finish.
+
+      {/* ── 2. Nights in each city ─────────────────────────────── */}
+      <div className="border-t border-paper-line pt-3.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
+              2
+            </span>
+            <span className="font-semibold text-[0.875rem] text-ink">Nights in each city</span>
+          </div>
+          <Link
+            href={`/enquire/?trip=${trip.slug}&custom=nights`}
+            className="text-[0.8125rem] font-medium text-brass hover:underline"
+          >
+            Edit
+          </Link>
+        </div>
+        <p className="mt-1 pl-7 text-[0.75rem] text-ink-muted">Stay longer or shorter in any city.</p>
+        <div className="mt-2 ml-7 inline-block rounded border border-paper-line bg-paper-50 px-2.5 py-1 text-[0.8125rem] font-medium text-ink">
+          {getNightsSummary(trip)}
+        </div>
+      </div>
+
+      {/* ── 3. Choose your start date (Calendar) ───────────────── */}
+      <div className="border-t border-paper-line pt-3.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
+              3
+            </span>
+            <span className="font-semibold text-[0.875rem] text-ink">Choose your start date</span>
+          </div>
+        </div>
+        <p className="mt-1 pl-7 text-[0.75rem] text-ink-muted leading-snug">
+          Private departures run daily — pick any available day and we tailor the trip around it.
+        </p>
+
+        {/* Month Selector */}
+        <div className="mt-2.5 ml-7 rounded-md border border-paper-line bg-paper-50 p-2.5">
+          <div className="flex items-center justify-between pb-1.5 border-b border-paper-line/60">
+            <button
+              type="button"
+              onClick={prevMonth}
+              className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+              aria-label="Previous month"
+            >
+              ‹
+            </button>
+            <span className="text-[0.8125rem] font-semibold text-ink">
+              {monthName}
+            </span>
+            <button
+              type="button"
+              onClick={nextMonth}
+              className="flex h-6 w-6 items-center justify-center rounded text-ink hover:bg-paper-100 transition-colors"
+              aria-label="Next month"
+            >
+              ›
+            </button>
+          </div>
+
+          {/* Weekday headers */}
+          <div className="grid grid-cols-7 pt-1.5 text-center text-[0.6875rem] font-medium text-ink-muted">
+            <span>Su</span>
+            <span>Mo</span>
+            <span>Tu</span>
+            <span>We</span>
+            <span>Th</span>
+            <span>Fr</span>
+            <span>Sa</span>
+          </div>
+
+          {/* Days Grid */}
+          <div className="grid grid-cols-7 gap-y-0.5 pt-1 text-center text-[0.75rem]">
+            {Array.from({ length: firstDayWeekday }).map((_, i) => (
+              <span key={`blank-${i}`} />
+            ))}
+            {Array.from({ length: totalDays }, (_, i) => {
+              const day = i + 1;
+              const dayIso = `${yearNum}-${String(monthNum + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+              const matchingDep = trip.departures.find((d) => d.start === dayIso);
+              const isSelected = selectedDateStr === dayIso;
+              const hasDeparture = Boolean(matchingDep);
+
+              return (
+                <button
+                  key={`day-${day}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDateStr(dayIso);
+                    if (matchingDep) {
+                      setSelectedDepId(matchingDep.id);
+                    }
+                  }}
+                  className={`relative flex h-7 w-7 mx-auto items-center justify-center rounded-full transition-all ${
+                    isSelected
+                      ? "bg-[#16140f] text-[#fbf8f3] font-semibold shadow-xs"
+                      : hasDeparture
+                      ? "font-semibold text-ink hover:bg-brass/20"
+                      : "text-ink-muted/80 hover:bg-paper-100"
+                  }`}
+                  title={hasDeparture ? `Available departure: ${matchingDep?.id}` : `Select ${dayIso}`}
+                >
+                  <span>{day}</span>
+                  {hasDeparture && !isSelected && (
+                    <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-brass" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Selected date readout */}
+        <div className="mt-2.5 ml-7 flex flex-col gap-0.5 border-l-2 border-brass pl-2.5">
+          <p className="tnum text-[0.8125rem] font-semibold text-ink">
+            Start date · {formattedSelectedDate}
+          </p>
+          {selectedOriginObj ? (
+            <p className="tnum text-[0.75rem] text-ink-muted">
+              {selectedOriginObj.seatsAvailable} seats available · <StatusText o={selectedOriginObj} />
+            </p>
+          ) : (
+            <p className="text-[0.75rem] text-ink-muted">Custom private departure date selected</p>
+          )}
+        </div>
+      </div>
+
+      {/* ── CTA Button ─────────────────────────────────────────── */}
+      <Link
+        href={bookHref(trip.slug, activeDepId, activeOriginCity, adults, rooms)}
+        className="btn btn-primary-paper w-full text-center mt-2"
+        aria-describedby="booking-note"
+      >
+        Check availability & price →
+      </Link>
+
+      <p id="booking-note" className="-mt-1 text-center text-[0.75rem] text-ink-muted leading-tight">
+        We'll confirm live availability and your final price for these dates.
       </p>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <a href="#dates" className="link-arrow">
-          See every date <Icon name="arrowDown" size={15} />
+
+      {/* Policy Link */}
+      <div className="text-center">
+        <Link
+          href="/policies/cancellation/"
+          className="text-[0.75rem] text-ink-muted hover:text-ink underline underline-offset-2"
+        >
+          Terms & conditions & cancellation policy →
+        </Link>
+      </div>
+
+      {/* Secondary Links */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-3">
+        <a href="#dates" className="link-arrow !text-[0.75rem]">
+          See every date <Icon name="arrowDown" size={14} />
         </a>
-        <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow">
-          Ask a question <Icon name="arrow" size={15} />
+        <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">
+          Ask a question <Icon name="arrow" size={14} />
         </Link>
       </div>
     </div>

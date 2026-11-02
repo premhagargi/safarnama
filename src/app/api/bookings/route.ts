@@ -19,6 +19,7 @@ import { ok, err, notFound, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import crypto from "crypto";
 import { signBookingToken } from "@/lib/booking-access";
+import { allTrips } from "@/data/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -85,9 +86,40 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Package lookup & seat check ────────────────────────
-    const pkg = await prisma.package.findUnique({
+    let pkg = await prisma.package.findUnique({
       where: { slug: packageSlug },
     });
+
+    if (!pkg) {
+      // Look up trip and dynamically seed package row if needed
+      for (const t of allTrips()) {
+        for (const dep of t.departures) {
+          for (const o of dep.origins) {
+            if (`${t.slug}--${dep.id}--${o.city}` === packageSlug) {
+              pkg = await prisma.package.create({
+                data: {
+                  slug: packageSlug,
+                  name: `${t.name} · ${dep.start}`,
+                  type: t.type === "tour" ? "TOUR" : "VACATION",
+                  destination: t.destination,
+                  durationDays: t.days,
+                  durationNights: t.nights,
+                  priceFrom: o.pricePerPerson,
+                  seatsTotal: o.seatsTotal,
+                  seatsAvailable: o.seatsAvailable,
+                  shortDesc: t.subline,
+                  provisional: t.provisional,
+                  isActive: true,
+                },
+              });
+              break;
+            }
+          }
+          if (pkg) break;
+        }
+        if (pkg) break;
+      }
+    }
 
     if (!pkg || !pkg.isActive) return notFound("Package not found");
     if (pkg.seatsAvailable < travellers) {

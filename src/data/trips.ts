@@ -1261,4 +1261,540 @@ export const TRIPS: Trip[] = [
     },
     provisional: true,
   },
+  {
+    slug: "thailand-islands-and-krabi",
+    type: "tour",
+    destination: "thailand",
+    name: "Thailand: Andaman Islands & Bangkok",
+    subline: "Five nights across Bangkok's hidden quarters and Krabi's limestone bays.",
+    days: 6,
+    nights: 5,
+    pace: "Moderate",
+    groupSize: "8–12 travellers",
+    bestFor: "Island lovers, food explorers, photographers",
+    why: [
+      "Most Thailand group packages shuffle 40 travellers between crowded tour buses and buffet halls. This journey is designed around dawn longtail crossings, quiet coastal villas, and historic night street food in Bangkok.",
+      "We spend two nights in the heritage riverside quarters of Bangkok before flying south to the emerald waters and sea caves of Krabi and Phang Nga.",
+    ],
+    curatorNote: "The 06:00 sunrise longtail into Phang Nga Bay before the speedboats arrive is pure magic.",
+    experiences: [
+      { name: "Chao Phraya Dawn Crossing", line: "Private wooden riverboat past Wat Arun before crowds awaken.", when: "Day 02 · 06:30" },
+      { name: "Midnight Street Food Trail", line: "Curated tuck-tuck food discovery through Chinatown & Talat Noi.", when: "Day 02 · 20:00" },
+      { name: "Phang Nga Hidden Lagoons", line: "Sea canoeing through hollow limestone sea caves at low tide.", when: "Day 04 · 07:30" },
+      { name: "Railay Sunset Cliffs", line: "Sunset drinks overlooking Phra Nang beach limestone headlands.", when: "Day 05 · 17:30" },
+    ],
+    transit: {
+      delhi: [{ depart: "Day 0 · 23:30", from: "IGI T3", arrive: "Day 1 · 05:20", to: "Bangkok Suvarnabhumi", mode: "Direct flight" }],
+      mumbai: [{ depart: "Day 0 · 23:55", from: "CSMIA T2", arrive: "Day 1 · 05:40", to: "Bangkok Suvarnabhumi", mode: "Direct flight" }],
+      bengaluru: [{ depart: "Day 0 · 23:15", from: "BLR T2", arrive: "Day 1 · 04:55", to: "Bangkok Suvarnabhumi", mode: "Direct flight" }],
+    },
+    assembly: "Day 1 · 10:00 · Riverside Heritage Hotel, Bangkok",
+    itinerary: [
+      {
+        day: 1,
+        title: "Bangkok Arrival",
+        rows: [
+          { time: "10:00", title: "Met at Suvarnabhumi & transfer", kind: "logistics" },
+          { time: "14:00", title: "Riverside Check-in", kind: "free" },
+          { time: "19:00", title: "Welcome dinner by the river", kind: "meal" },
+        ],
+      },
+      {
+        day: 2,
+        title: "The Old Quarters",
+        rows: [
+          { time: "06:30", title: "Chao Phraya Dawn Crossing", kind: "experience", duration: "2h" },
+          { time: "13:00", title: "Lunch at old shophouse", kind: "meal" },
+          { time: "20:00", title: "Midnight Street Food Trail", kind: "experience", duration: "3h" },
+        ],
+      },
+      {
+        day: 3,
+        title: "South to Krabi",
+        rows: [
+          { time: "09:00", title: "Domestic flight to Krabi", kind: "logistics", duration: "1.5h" },
+          { time: "13:00", title: "Boutique cliffside resort check-in", kind: "logistics" },
+          { time: "18:00", title: "Sunset swim & beachfront dinner", kind: "meal" },
+        ],
+      },
+      {
+        day: 4,
+        title: "Phang Nga Caves",
+        rows: [
+          { time: "07:30", title: "Phang Nga Hidden Lagoons", kind: "experience", duration: "5h" },
+          { time: "14:00", title: "Fresh catch seafood lunch on Koh Panyee", kind: "meal" },
+        ],
+      },
+      {
+        day: 5,
+        title: "Railay & Andaman Waters",
+        rows: [
+          { time: "09:00", title: "Private longtail to island lagoons", kind: "experience", duration: "4h" },
+          { time: "17:30", title: "Railay Sunset Cliffs dinner", kind: "meal" },
+        ],
+      },
+      {
+        day: 6,
+        title: "Departure",
+        rows: [
+          { time: "10:00", title: "Breakfast & transfer to Krabi International Airport", kind: "logistics" },
+        ],
+      },
+    ],
+    stay: {
+      type: "Riverside boutique hotel and cliffside Andaman resort",
+      name: "Bangkok Riverside Heritage (2) · Krabi Coastal Haven (3)",
+      room: "Deluxe Twin or King Room",
+      checkIn: "Day 1 · 14:00",
+      checkOut: "Day 6 · 11:00",
+      nights: 5,
+    },
+    food: { summary: "Breakfast daily, plus 3 curated regional meals", detail: ["Breakfast at properties", "Chinatown street food trail", "Beachfront seafood dinner"] },
+    included: ["5 nights boutique stays", "Daily breakfast & 3 meals", "Domestic Bangkok-Krabi flight", "Private boats in Phang Nga & Krabi", "Airport transfers"],
+    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    departures: [
+      {
+        id: "tha-2026-11-20",
+        start: "2026-11-20",
+        end: "2026-11-25",
+        origins: [
+          { city: "delhi", pricePerPerson: 48500, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 48500, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 5, minSeats: 2, status: "open", pickup: "Mumbai T2" },
+          { city: "bengaluru", pricePerPerson: 48500, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 4, minSeats: 2, status: "open", pickup: "BLR T2" },
+        ],
+      },
+      {
+        id: "tha-2026-12-15",
+        start: "2026-12-15",
+        end: "2026-12-20",
+        origins: [
+          { city: "delhi", pricePerPerson: 51900, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 8, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 51900, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 7, minSeats: 2, status: "open", pickup: "Mumbai T2" },
+          { city: "bengaluru", pricePerPerson: 51900, singleSupplement: 12000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "BLR T2" },
+        ],
+      },
+    ],
+    faqs: [{ q: "Is visa on arrival available for Indian passport holders?", a: "Yes, Indian travellers currently enjoy visa-free entry or straightforward visa on arrival." }],
+    seo: { title: "Thailand: Islands of the Andaman & Bangkok 6 Days", description: "Boutique 6-day Thailand journey: Bangkok shophouses, dawn river crossings, and Krabi limestone bays." },
+    provisional: false,
+  },
+  {
+    slug: "dubai-skylines-and-desert-dunes",
+    type: "tour",
+    destination: "dubai",
+    name: "Dubai: Skylines & Desert Oasis",
+    subline: "Four nights from Old Creek spice souks to private desert dunes.",
+    days: 5,
+    nights: 4,
+    pace: "Moderate",
+    groupSize: "8–12 travellers",
+    bestFor: "Architecture enthusiasts, couples, luxury weekenders",
+    why: [
+      "A sophisticated encounter with the Emirates: avoid crowded tour buses to experience private desert astronomy camps, heritage dhow crossings on Dubai Creek, and architectural walks.",
+    ],
+    curatorNote: "The twilight drive deep into the red dunes of Al Marmoom with Bedouin coffee is unforgettable.",
+    experiences: [
+      { name: "Al Fahidi Heritage Walk", line: "Old wind-tower architecture and coffee museum with a cultural host.", when: "Day 02 · 09:00" },
+      { name: "Private Red Dune Camp", line: "Sunset desert drive, falconry, and stargazing under the Arabian sky.", when: "Day 03 · 16:00" },
+      { name: "Dubai Marina Yacht Cruise", line: "Sunset yacht cruise past Ain Dubai and the coastline.", when: "Day 04 · 17:00" },
+    ],
+    transit: {
+      delhi: [{ depart: "Day 1 · 08:30", from: "IGI T3", arrive: "Day 1 · 11:15", to: "Dubai DXB", mode: "Direct flight" }],
+      mumbai: [{ depart: "Day 1 · 09:00", from: "CSMIA T2", arrive: "Day 1 · 11:00", to: "Dubai DXB", mode: "Direct flight" }],
+      bengaluru: [{ depart: "Day 1 · 08:15", from: "BLR T2", arrive: "Day 1 · 10:55", to: "Dubai DXB", mode: "Direct flight" }],
+    },
+    assembly: "Day 1 · 13:00 · Downtown Hotel, Dubai",
+    itinerary: [
+      {
+        day: 1,
+        title: "Arrival in the Emirates",
+        rows: [
+          { time: "11:30", title: "Private airport transfer", kind: "logistics" },
+          { time: "15:00", title: "Downtown hotel check-in", kind: "free" },
+          { time: "19:30", title: "Welcome dinner overlooking the skyline", kind: "meal" },
+        ],
+      },
+      {
+        day: 2,
+        title: "Creek & Spice Souks",
+        rows: [
+          { time: "09:00", title: "Al Fahidi Heritage Walk", kind: "experience", duration: "3h" },
+          { time: "12:30", title: "Traditional Emirati lunch", kind: "meal" },
+          { time: "16:00", title: "Abra boat crossing across the Creek", kind: "experience" },
+        ],
+      },
+      {
+        day: 3,
+        title: "The Silent Dunes",
+        rows: [
+          { time: "10:00", title: "Morning leisure", kind: "free" },
+          { time: "16:00", title: "Private Red Dune Camp & dinner under stars", kind: "experience", duration: "6h" },
+        ],
+      },
+      {
+        day: 4,
+        title: "Coastline & Architecture",
+        rows: [
+          { time: "10:00", title: "Museum of the Future private entry", kind: "experience", duration: "2.5h" },
+          { time: "17:00", title: "Dubai Marina Yacht Cruise", kind: "experience", duration: "2h" },
+        ],
+      },
+      {
+        day: 5,
+        title: "Departure",
+        rows: [
+          { time: "11:00", title: "Check-out & transfer to DXB", kind: "logistics" },
+        ],
+      },
+    ],
+    stay: {
+      type: "5-star downtown hotel and boutique desert sanctuary",
+      name: "Downtown Dubai Suite (4 nights)",
+      room: "Executive King Room with Skyline Views",
+      checkIn: "Day 1 · 15:00",
+      checkOut: "Day 5 · 12:00",
+      nights: 4,
+    },
+    food: { summary: "Breakfast daily plus 2 signature dinners", detail: ["Breakfast at hotel", "Private desert dune dinner", "Marina dinner cruise"] },
+    included: ["4 nights luxury stay", "Daily breakfast & 2 dinners", "Private airport transfers", "Desert camp experience", "Yacht cruise"],
+    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    departures: [
+      {
+        id: "dxb-2026-11-18",
+        start: "2026-11-18",
+        end: "2026-11-22",
+        origins: [
+          { city: "delhi", pricePerPerson: 56900, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 5, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 56900, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 4, minSeats: 2, status: "open", pickup: "Mumbai CSMIA" },
+          { city: "bengaluru", pricePerPerson: 56900, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "BLR Airport" },
+        ],
+      },
+      {
+        id: "dxb-2026-12-10",
+        start: "2026-12-10",
+        end: "2026-12-14",
+        origins: [
+          { city: "delhi", pricePerPerson: 59500, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 8, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 59500, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 7, minSeats: 2, status: "open", pickup: "Mumbai CSMIA" },
+          { city: "bengaluru", pricePerPerson: 59500, singleSupplement: 14000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "BLR Airport" },
+        ],
+      },
+    ],
+    faqs: [{ q: "Is visa assistance provided?", a: "Yes, UAE 30-day tourist visa processing is seamlessly coordinated with all documents." }],
+    seo: { title: "Dubai: Skylines & Desert Oasis 5 Days", description: "Curated 5-day Dubai trip: old creek dhows, private red dunes, and skyline yacht cruise." },
+    provisional: false,
+  },
+  {
+    slug: "malaysia-towers-and-rainforest",
+    type: "tour",
+    destination: "malaysia",
+    name: "Malaysia: Rainforests & Twin Towers",
+    subline: "Five nights across Kuala Lumpur street heritage and Langkawi's ancient canopy.",
+    days: 6,
+    nights: 5,
+    pace: "Moderate",
+    groupSize: "8–12 travellers",
+    bestFor: "Families, rainforest lovers, culinary explorers",
+    why: [
+      "A seamless blend of high-energy capital city living and tranquil island biodiversity. Discover colonial Chinatown and the Petronas heights before flying to the pristine geo-forests of Langkawi.",
+    ],
+    curatorNote: "The sunset boat through Kilim Geoforest Park watching sea eagles circle above the mangroves is unforgettable.",
+    experiences: [
+      { name: "Petronas & KL Heritage Trail", line: "Petronas heights followed by Chinatown shophouse cafes.", when: "Day 02 · 09:30" },
+      { name: "Jalan Alor Hawker Walk", line: "Guided evening tasting of claypot rice, satay, and durian.", when: "Day 02 · 19:30" },
+      { name: "Kilim Geoforest Mangroves", line: "Private electric boat through limestone karsts and eagle feeding.", when: "Day 04 · 08:30" },
+      { name: "Langkawi SkyBridge Sunset", line: "Cable car ride over the mountain ridges overlooking the Andaman.", when: "Day 05 · 17:00" },
+    ],
+    transit: {
+      delhi: [{ depart: "Day 0 · 23:15", from: "IGI T3", arrive: "Day 1 · 07:10", to: "Kuala Lumpur KLIA", mode: "Direct flight" }],
+      mumbai: [{ depart: "Day 0 · 23:25", from: "CSMIA T2", arrive: "Day 1 · 07:15", to: "Kuala Lumpur KLIA", mode: "Direct flight" }],
+      bengaluru: [{ depart: "Day 0 · 23:10", from: "BLR T2", arrive: "Day 1 · 06:40", to: "Kuala Lumpur KLIA", mode: "Direct flight" }],
+    },
+    assembly: "Day 1 · 11:00 · City Center Hotel, Kuala Lumpur",
+    itinerary: [
+      {
+        day: 1,
+        title: "Kuala Lumpur Arrival",
+        rows: [
+          { time: "11:00", title: "Met at KLIA & private transfer", kind: "logistics" },
+          { time: "14:00", title: "Check-in at central boutique hotel", kind: "free" },
+          { time: "19:00", title: "Welcome dinner with view of Petronas Towers", kind: "meal" },
+        ],
+      },
+      {
+        day: 2,
+        title: "Towers & Street Food",
+        rows: [
+          { time: "09:30", title: "Petronas & KL Heritage Trail", kind: "experience", duration: "3h" },
+          { time: "19:30", title: "Jalan Alor Hawker Walk", kind: "experience", duration: "2.5h" },
+        ],
+      },
+      {
+        day: 3,
+        title: "Flight to Langkawi",
+        rows: [
+          { time: "10:00", title: "Short flight to Langkawi island", kind: "logistics", duration: "1h" },
+          { time: "13:00", title: "Beachfront rainforest resort check-in", kind: "free" },
+        ],
+      },
+      {
+        day: 4,
+        title: "Ancient Mangroves",
+        rows: [
+          { time: "08:30", title: "Kilim Geoforest Mangroves exploration", kind: "experience", duration: "4h" },
+          { time: "13:00", title: "Floating fish farm lunch", kind: "meal" },
+        ],
+      },
+      {
+        day: 5,
+        title: "Canopy & Coast",
+        rows: [
+          { time: "10:00", title: "Rainforest nature walk with naturalist", kind: "experience", duration: "2h" },
+          { time: "17:00", title: "Langkawi SkyBridge Sunset", kind: "experience", duration: "2.5h" },
+        ],
+      },
+      {
+        day: 6,
+        title: "Departure",
+        rows: [
+          { time: "11:00", title: "Check-out & transfer to Langkawi Airport", kind: "logistics" },
+        ],
+      },
+    ],
+    stay: {
+      type: "Modern luxury hotel and coastal rainforest resort",
+      name: "Kuala Lumpur Downtown (2) · Langkawi Coastal Sanctuary (3)",
+      room: "Deluxe Twin or King Room",
+      checkIn: "Day 1 · 14:00",
+      checkOut: "Day 6 · 12:00",
+      nights: 5,
+    },
+    food: { summary: "Daily breakfast and 2 curated meals", detail: ["Breakfast daily", "Jalan Alor street food walk", "Beachfront dinner in Langkawi"] },
+    included: ["5 nights accommodation", "Daily breakfast & 2 dinners", "KL-Langkawi domestic flight", "All transfers and entrance passes"],
+    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    departures: [
+      {
+        id: "mys-2026-11-25",
+        start: "2026-11-25",
+        end: "2026-11-30",
+        origins: [
+          { city: "delhi", pricePerPerson: 49900, singleSupplement: 11000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 49900, singleSupplement: 11000, seatsTotal: 10, seatsAvailable: 5, minSeats: 2, status: "open", pickup: "Mumbai CSMIA" },
+          { city: "bengaluru", pricePerPerson: 49900, singleSupplement: 11000, seatsTotal: 10, seatsAvailable: 7, minSeats: 2, status: "open", pickup: "BLR Airport" },
+        ],
+      },
+    ],
+    faqs: [{ q: "Do Indians need a visa for Malaysia?", a: "Indian passport holders currently receive 30 days visa-free entry with digital arrival card." }],
+    seo: { title: "Malaysia: Rainforests & Twin Towers 6 Days", description: "6-day boutique Malaysia journey: Petronas towers, night hawker lanes, and Langkawi geoforest." },
+    provisional: false,
+  },
+  {
+    slug: "singapore-futuristic-garden-city",
+    type: "tour",
+    destination: "singapore",
+    name: "Singapore: The Garden City & Marina Bay",
+    subline: "Four nights through rainforest canopies, Michelin street food, and Marina Bay.",
+    days: 5,
+    nights: 4,
+    pace: "Moderate",
+    groupSize: "8–12 travellers",
+    bestFor: "Architecture lovers, foodies, urban walkers",
+    why: [
+      "A hyper-curated Singapore journey exploring the contrast between Victorian colonial heritage, Michelin hawker culture, and futuristic bio-domes.",
+    ],
+    curatorNote: "The evening light and sound show at the Supertree Grove viewed from our reserved lawn area is mesmerizing.",
+    experiences: [
+      { name: "Gardens by the Bay & Cloud Forest", line: "Private walk through misty indoor waterfalls and mountain dome.", when: "Day 02 · 10:00" },
+      { name: "Michelin Hawker Tasting Trail", line: "Liao Fan Soya Sauce Chicken and Katong Laksa with a food author.", when: "Day 02 · 18:30" },
+      { name: "Southern Ridges Canopy Walk", line: "Dawn tree-top bridge walk above the rainforest canopy.", when: "Day 03 · 07:30" },
+      { name: "Marina Bay Sunset Cocktails", line: "Rooftop lounge overlooking the illuminated city skyline.", when: "Day 04 · 18:30" },
+    ],
+    transit: {
+      delhi: [{ depart: "Day 0 · 23:05", from: "IGI T3", arrive: "Day 1 · 07:25", to: "Singapore Changi T3", mode: "Direct flight" }],
+      mumbai: [{ depart: "Day 0 · 23:45", from: "CSMIA T2", arrive: "Day 1 · 07:45", to: "Singapore Changi T3", mode: "Direct flight" }],
+      bengaluru: [{ depart: "Day 0 · 23:10", from: "BLR T2", arrive: "Day 1 · 06:20", to: "Singapore Changi T3", mode: "Direct flight" }],
+    },
+    assembly: "Day 1 · 11:30 · Changi Airport / Marina Bay Hotel",
+    itinerary: [
+      {
+        day: 1,
+        title: "Changi & Marina Bay",
+        rows: [
+          { time: "11:30", title: "Met at Changi & Jewel tour", kind: "logistics" },
+          { time: "14:00", title: "Marina Bay area hotel check-in", kind: "free" },
+          { time: "19:00", title: "Welcome dinner in historic Clarke Quay", kind: "meal" },
+        ],
+      },
+      {
+        day: 2,
+        title: "Bio-Domes & Hawker Trail",
+        rows: [
+          { time: "10:00", title: "Gardens by the Bay & Cloud Forest", kind: "experience", duration: "3h" },
+          { time: "18:30", title: "Michelin Hawker Tasting Trail", kind: "experience", duration: "2.5h" },
+        ],
+      },
+      {
+        day: 3,
+        title: "Canopy & Heritage",
+        rows: [
+          { time: "07:30", title: "Southern Ridges Canopy Walk", kind: "experience", duration: "2.5h" },
+          { time: "14:00", title: "Peranakan heritage shophouses in Joo Chiat", kind: "experience", duration: "2h" },
+        ],
+      },
+      {
+        day: 4,
+        title: "ArtScience & Skyline",
+        rows: [
+          { time: "10:30", title: "ArtScience Museum futuristic exhibits", kind: "experience", duration: "2h" },
+          { time: "18:30", title: "Marina Bay Sunset Cocktails & Light Show", kind: "meal" },
+        ],
+      },
+      {
+        day: 5,
+        title: "Departure",
+        rows: [
+          { time: "11:00", title: "Check-out & private transfer to Changi", kind: "logistics" },
+        ],
+      },
+    ],
+    stay: {
+      type: "Luxury city hotel overlooking Marina Bay",
+      name: "Marina Bay Boutique Hotel (4 nights)",
+      room: "Deluxe City / Bay View King Room",
+      checkIn: "Day 1 · 14:00",
+      checkOut: "Day 5 · 12:00",
+      nights: 4,
+    },
+    food: { summary: "Daily breakfast and 2 curated gourmet dining experiences", detail: ["Breakfast daily", "Hawker food discovery trail", "Marina Bay rooftop dinner"] },
+    included: ["4 nights luxury accommodation", "Daily breakfast & 2 dinners", "All transfers and museum admissions", "Hawker food tasting"],
+    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    departures: [
+      {
+        id: "sin-2026-11-22",
+        start: "2026-11-22",
+        end: "2026-11-26",
+        origins: [
+          { city: "delhi", pricePerPerson: 64500, singleSupplement: 16000, seatsTotal: 10, seatsAvailable: 5, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 64500, singleSupplement: 16000, seatsTotal: 10, seatsAvailable: 4, minSeats: 2, status: "open", pickup: "Mumbai CSMIA" },
+          { city: "bengaluru", pricePerPerson: 64500, singleSupplement: 16000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "BLR Airport" },
+        ],
+      },
+    ],
+    faqs: [{ q: "How easy is Singapore for Indian travellers?", a: "Extremely easy — English is primary, food options are abundant, and transit is world-class." }],
+    seo: { title: "Singapore: The Garden City & Marina Bay 5 Days", description: "Boutique 5-day Singapore tour: Supertrees, Michelin hawkers, canopy walks, and Marina Bay." },
+    provisional: false,
+  },
+  {
+    slug: "vietnam-ha-long-bay-and-hanoi",
+    type: "tour",
+    destination: "vietnam",
+    name: "Vietnam: Ha Long Bay & Ancient Hanoi",
+    subline: "Six nights between the French quarter of Hanoi and emerald limestone bays.",
+    days: 7,
+    nights: 6,
+    pace: "Moderate",
+    groupSize: "8–12 travellers",
+    bestFor: "Culture lovers, landscape photographers, foodies",
+    why: [
+      "A sensory exploration of northern and central Vietnam: French colonial villas, world-renowned egg coffee, an overnight heritage wooden junk boat in Ha Long Bay, and lantern-lit ancient streets in Hoi An.",
+    ],
+    curatorNote: "Waking up on a traditional wooden boat anchored in a quiet corner of Lan Ha Bay at 06:00 is serene perfection.",
+    experiences: [
+      { name: "Hanoi Old Quarter Food Walk", line: "Pho, bun cha, and hidden egg coffee cafes down narrow alleys.", when: "Day 02 · 18:00" },
+      { name: "Ha Long Overnight Cruise", line: "Sailing through karst bluffs with sunset tai chi on deck.", when: "Day 03 · 12:30" },
+      { name: "Hoi An Riverside Lantern Walk", line: "Centuries-old wooden merchant houses and silk lanterns by the river.", when: "Day 05 · 19:00" },
+    ],
+    transit: {
+      delhi: [{ depart: "Day 0 · 23:50", from: "IGI T3", arrive: "Day 1 · 05:40", to: "Hanoi Noi Bai", mode: "Direct flight" }],
+      mumbai: [{ depart: "Day 0 · 23:30", from: "CSMIA T2", arrive: "Day 1 · 05:50", to: "Hanoi Noi Bai", mode: "Direct flight" }],
+      bengaluru: [{ depart: "Day 0 · 23:15", from: "BLR T2", arrive: "Day 1 · 05:30", to: "Hanoi Noi Bai", mode: "Direct flight" }],
+    },
+    assembly: "Day 1 · 10:00 · French Quarter Hotel, Hanoi",
+    itinerary: [
+      {
+        day: 1,
+        title: "Hanoi Arrival",
+        rows: [
+          { time: "10:00", title: "Met at Noi Bai airport & private transfer", kind: "logistics" },
+          { time: "14:00", title: "French Quarter boutique hotel check-in", kind: "free" },
+          { time: "19:00", title: "Welcome dinner in an old French villa", kind: "meal" },
+        ],
+      },
+      {
+        day: 2,
+        title: "Ancient Hanoi",
+        rows: [
+          { time: "09:00", title: "Temple of Literature & Hoan Kiem Lake", kind: "experience", duration: "3h" },
+          { time: "18:00", title: "Hanoi Old Quarter Food Walk", kind: "experience", duration: "3h" },
+        ],
+      },
+      {
+        day: 3,
+        title: "Boarding Ha Long Bay",
+        rows: [
+          { time: "08:30", title: "Limousine transfer to coastal marina", kind: "logistics", duration: "2.5h" },
+          { time: "12:30", title: "Boarding luxury wooden junk boat & lunch", kind: "experience" },
+          { time: "16:00", title: "Kayaking through limestone arches", kind: "experience" },
+        ],
+      },
+      {
+        day: 4,
+        title: "Dawn on the Bay to Danang",
+        rows: [
+          { time: "06:30", title: "Sunrise Tai Chi on deck & cave visit", kind: "experience" },
+          { time: "11:30", title: "Disembarkation & transfer to airport", kind: "logistics" },
+          { time: "16:00", title: "Flight to Danang / Hoi An resort check-in", kind: "logistics" },
+        ],
+      },
+      {
+        day: 5,
+        title: "Lantern-lit Hoi An",
+        rows: [
+          { time: "09:00", title: "Bicycle ride through organic herb gardens", kind: "experience", duration: "2.5h" },
+          { time: "19:00", title: "Hoi An Riverside Lantern Walk & dinner", kind: "meal" },
+        ],
+      },
+      {
+        day: 6,
+        title: "Quiet Coastal Day",
+        rows: [
+          { time: "10:00", title: "Leisure morning by the beach or pool", kind: "free" },
+          { time: "19:00", title: "Farewell dinner along the Thu Bon river", kind: "meal" },
+        ],
+      },
+      {
+        day: 7,
+        title: "Departure",
+        rows: [
+          { time: "10:00", title: "Transfer to Danang International Airport", kind: "logistics" },
+        ],
+      },
+    ],
+    stay: {
+      type: "Heritage boutique hotel, luxury bay cruise, and beachfront villa",
+      name: "Hanoi French Quarter (2) · Ha Long Cruise (1) · Hoi An Riverside (3)",
+      room: "Deluxe Twin or King Suite",
+      checkIn: "Day 1 · 14:00",
+      checkOut: "Day 7 · 11:00",
+      nights: 6,
+    },
+    food: { summary: "Daily breakfast, all meals on cruise, plus 2 curated dinners", detail: ["Breakfast daily", "Full board on Ha Long cruise", "Hanoi street food trail", "Hoi An riverside dinner"] },
+    included: ["6 nights accommodation", "All meals during cruise & daily breakfast", "Domestic flight Hanoi-Danang", "All private transfers and permits"],
+    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    departures: [
+      {
+        id: "vnm-2026-11-20",
+        start: "2026-11-20",
+        end: "2026-11-26",
+        origins: [
+          { city: "delhi", pricePerPerson: 52000, singleSupplement: 13000, seatsTotal: 10, seatsAvailable: 6, minSeats: 2, status: "open", pickup: "Delhi IGI Airport" },
+          { city: "mumbai", pricePerPerson: 52000, singleSupplement: 13000, seatsTotal: 10, seatsAvailable: 5, minSeats: 2, status: "open", pickup: "Mumbai CSMIA" },
+          { city: "bengaluru", pricePerPerson: 52000, singleSupplement: 13000, seatsTotal: 10, seatsAvailable: 7, minSeats: 2, status: "open", pickup: "BLR Airport" },
+        ],
+      },
+    ],
+    faqs: [{ q: "How does the Vietnam E-Visa work?", a: "Vietnam offers an online e-visa for Indian travellers processed within 3 working days." }],
+    seo: { title: "Vietnam: Ha Long Bay & Ancient Hanoi 7 Days", description: "Boutique 7-day Vietnam tour: Hanoi street food, overnight Ha Long Bay cruise, and Hoi An lanterns." },
+    provisional: false,
+  },
 ];

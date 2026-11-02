@@ -138,6 +138,76 @@ export const MEDIA: Record<string, DestinationMedia> = {
     },
     credit: UNSPLASH,
   },
+  thailand: {
+    hero: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1920&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: null,
+    tone: "#0e7072",
+    alt: {
+      hero: "Limestone karsts and turquoise waters of Phang Nga Bay, Thailand",
+      portrait: "The golden spires of Wat Arun at twilight along Bangkok's Chao Phraya river",
+    },
+    credit: UNSPLASH,
+  },
+  dubai: {
+    hero: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1920&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: null,
+    tone: "#c79d4c",
+    alt: {
+      hero: "Burj Khalifa and the illuminated Dubai Marina skyline at dusk",
+      portrait: "The glowing Burj Al Arab on the Jumeirah coast under sunset light",
+    },
+    credit: UNSPLASH,
+  },
+  malaysia: {
+    hero: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: null,
+    tone: "#2a6a4e",
+    alt: {
+      hero: "Petronas Twin Towers illuminated against the Kuala Lumpur twilight sky",
+      portrait: "Colourful steps and towering golden Murugan statue at Batu Caves",
+    },
+    credit: UNSPLASH,
+  },
+  singapore: {
+    hero: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1920&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1508964942454-1a56651d54ac?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: null,
+    tone: "#3d6b5a",
+    alt: {
+      hero: "Marina Bay Sands and Singapore skyline illuminated across the bay",
+      portrait: "Glowing Supertree Grove at Gardens by the Bay in Singapore",
+    },
+    credit: UNSPLASH,
+  },
+  vietnam: {
+    hero: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1920&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: null,
+    tone: "#356859",
+    alt: {
+      hero: "Misty emerald waters and towering limestone karsts of Ha Long Bay, Vietnam",
+      portrait: "Lantern-lit wooden sampan boats along the Thu Bon river in Hoi An",
+    },
+    credit: UNSPLASH,
+  },
 };
 
 const EMPTY: DestinationMedia = {
