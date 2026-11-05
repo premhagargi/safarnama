@@ -5,6 +5,7 @@ import { useSession, logout } from "@/lib/scout-session";
 import { CrmSidebar } from "@/components/admin/crm/CrmSidebar";
 import { CrmHeader } from "@/components/admin/crm/CrmHeader";
 import { CrmLogin } from "@/components/admin/crm/CrmLogin";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Spinner } from "@/components/ui/Spinner";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -59,7 +60,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-7xl space-y-6">{children}</div>
+          <div className="mx-auto max-w-7xl space-y-6">
+            <QueryProvider>{children}</QueryProvider>
+          </div>
         </main>
       </div>
     </div>

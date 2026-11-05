@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys, invalidateTicketDomain } from "@/lib/admin-query";
 import { api, ApiError } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
@@ -139,8 +141,9 @@ interface LookupResult {
 }
 
 export default function AdminTicketsPage() {
-  const [tickets, setTickets] = useState<TicketSummaryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -166,21 +169,37 @@ export default function AdminTicketsPage() {
   const [inspectorResults, setInspectorResults] = useState<LookupResult | null>(null);
   const [inspectorError, setInspectorError] = useState<string | null>(null);
 
-  const fetchTickets = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api<{ tickets: TicketSummaryItem[] }>("/api/admin/tickets");
-      setTickets(res.tickets || []);
-    } catch {
-      setTickets([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: ticketsResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.tickets({
+      page,
+      limit: pageSize,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      priority: priorityFilter !== "all" ? priorityFilter : undefined,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (statusFilter !== "all") sp.set("status", statusFilter);
+      if (priorityFilter !== "all") sp.set("priority", priorityFilter);
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await api<{
+        total?: number;
+        pages?: number;
+        page?: number;
+        limit?: number;
+        tickets?: TicketSummaryItem[];
+        items?: TicketSummaryItem[];
+      }>(`/api/admin/tickets?${sp.toString()}`);
+      return res;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    fetchTickets();
-  }, [fetchTickets]);
+  const tickets: TicketSummaryItem[] = ticketsResponse?.tickets || ticketsResponse?.items || [];
+  const totalRecords = ticketsResponse?.total ?? tickets.length;
+  const totalPages = ticketsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   // Deep ticket fetcher
   const fetchDeepTicket = useCallback(async (ticketNumber: string) => {
@@ -256,11 +275,7 @@ export default function AdminTicketsPage() {
         body: { resolutionNotes: "Closed by operations team" },
       });
       setDeepTicket((prev) => (prev ? { ...prev, status: "CLOSED" } : null));
-      setTickets((prev) =>
-        prev.map((t) =>
-          t.ticketNumber === deepTicket.ticketNumber ? { ...t, status: "CLOSED" } : t
-        )
-      );
+      await invalidateTicketDomain(queryClient);
     } catch (err) {
       setDrawerError(err instanceof ApiError ? err.message : "Failed to close ticket.");
     } finally {
@@ -280,17 +295,7 @@ export default function AdminTicketsPage() {
         body: fields,
       });
       setDeepTicket((prev) => (prev ? { ...prev, ...fields } : null));
-      setTickets((prev) =>
-        prev.map((t) =>
-          t.ticketNumber === deepTicket.ticketNumber
-            ? {
-                ...t,
-                ...(fields.status ? { status: fields.status as TicketSummaryItem["status"] } : {}),
-                ...(fields.priority ? { priority: fields.priority } : {}),
-              }
-            : t
-        )
-      );
+      await invalidateTicketDomain(queryClient);
     } catch (err) {
       setDrawerError(err instanceof ApiError ? err.message : "Failed to update ticket.");
     }
@@ -341,30 +346,15 @@ export default function AdminTicketsPage() {
     }
   };
 
-  const filteredData = useMemo(() => {
-    return tickets.filter((t) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          t.ticketNumber?.toLowerCase().includes(q) ||
-          t.subject?.toLowerCase().includes(q) ||
-          t.customerEmail?.toLowerCase().includes(q) ||
-          t.customerName?.toLowerCase().includes(q) ||
-          t.bookingNumber?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      if (statusFilter !== "all" && t.status !== statusFilter) return false;
-      if (priorityFilter !== "all" && t.priority !== priorityFilter) return false;
-      return true;
-    });
-  }, [tickets, searchQuery, statusFilter, priorityFilter]);
-
   const filterOptions: FilterOption[] = [
     {
       key: "status",
       label: "Status",
       value: statusFilter,
-      onChange: setStatusFilter,
+      onChange: (val) => {
+        setStatusFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "Open", value: "OPEN" },
         { label: "Resolved", value: "RESOLVED" },
@@ -375,7 +365,10 @@ export default function AdminTicketsPage() {
       key: "priority",
       label: "Priority",
       value: priorityFilter,
-      onChange: setPriorityFilter,
+      onChange: (val) => {
+        setPriorityFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "Urgent", value: "URGENT" },
         { label: "High", value: "HIGH" },
@@ -514,33 +507,49 @@ export default function AdminTicketsPage() {
 
           <button
             type="button"
-            onClick={fetchTickets}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs cursor-pointer"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs cursor-pointer disabled:opacity-60"
           >
-            Refresh
+            {isFetching ? "Refreshing…" : "Refresh"}
           </button>
         </div>
       </div>
 
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Filter tickets by number, subject, user email, booking reference…"
         filters={filterOptions}
         onResetFilters={() => {
           setSearchQuery("");
           setStatusFilter("all");
           setPriorityFilter("all");
+          setPage(1);
         }}
       />
 
       <CrmDataTable
         columns={columns}
-        data={filteredData}
+        data={tickets}
         keyField="id"
-        isLoading={loading}
+        isLoading={isLoading}
         emptyMessage="No support tickets found matching the selected filters."
         onRowClick={(row) => handleOpenTicketDrawer(row)}
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       {/* ── Slide-over Ticket Thread Drawer ────────────────────── */}

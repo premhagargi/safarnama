@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys, invalidateInquiryDomain } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
@@ -21,8 +23,9 @@ interface InquiryItem {
 }
 
 export default function AdminInquiriesPage() {
-  const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [kindFilter, setKindFilter] = useState("all");
@@ -31,21 +34,37 @@ export default function AdminInquiriesPage() {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  const fetchInquiries = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api<{ items: InquiryItem[] }>("/api/admin/inquiries");
-      setInquiries(res.items || []);
-    } catch {
-      setInquiries([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: inquiriesResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.inquiries({
+      page,
+      limit: pageSize,
+      kind: kindFilter !== "all" ? kindFilter : undefined,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (kindFilter && kindFilter !== "all") sp.set("kind", kindFilter);
+      if (statusFilter && statusFilter !== "all") sp.set("status", statusFilter);
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await api<{
+        total?: number;
+        pages?: number;
+        page?: number;
+        limit?: number;
+        inquiries?: InquiryItem[];
+        items?: InquiryItem[];
+      }>(`/api/admin/inquiries?${sp.toString()}`);
+      return res;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    fetchInquiries();
-  }, [fetchInquiries]);
+  const inquiries = inquiriesResponse?.inquiries || inquiriesResponse?.items || [];
+  const totalRecords = inquiriesResponse?.total ?? inquiries.length;
+  const totalPages = inquiriesResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   // Update Status API call
   const handleUpdateStatus = async (id: string, newStatus: string) => {
@@ -55,48 +74,24 @@ export default function AdminInquiriesPage() {
         method: "PATCH",
         body: { status: newStatus },
       });
-      setInquiries((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, status: newStatus as any } : item))
-      );
+      await invalidateInquiryDomain(queryClient);
       if (activeItem && activeItem.id === id) {
-        setActiveItem((prev) => prev ? { ...prev, status: newStatus as any } : null);
+        setActiveItem((prev) => (prev ? { ...prev, status: newStatus as any } : null));
       }
     } finally {
       setIsUpdatingStatus(false);
     }
   };
 
-  // Filtered dataset
-  const filteredData = useMemo(() => {
-    return inquiries.filter((item) => {
-      // Search
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          item.name?.toLowerCase().includes(q) ||
-          item.phone?.toLowerCase().includes(q) ||
-          item.email?.toLowerCase().includes(q) ||
-          JSON.stringify(item.payload || {}).toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      // Status
-      if (statusFilter !== "all" && item.status !== statusFilter) {
-        return false;
-      }
-      // Kind
-      if (kindFilter !== "all" && item.kind !== kindFilter) {
-        return false;
-      }
-      return true;
-    });
-  }, [inquiries, searchQuery, statusFilter, kindFilter]);
-
   const filterOptions: FilterOption[] = [
     {
       key: "status",
       label: "Status",
       value: statusFilter,
-      onChange: setStatusFilter,
+      onChange: (val) => {
+        setStatusFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "New", value: "NEW" },
         { label: "Contacted", value: "CONTACTED" },
@@ -109,7 +104,10 @@ export default function AdminInquiriesPage() {
       key: "kind",
       label: "Type",
       value: kindFilter,
-      onChange: setKindFilter,
+      onChange: (val) => {
+        setKindFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "Lead", value: "LEAD" },
         { label: "Trip Inquiry", value: "TRIP" },
@@ -123,7 +121,7 @@ export default function AdminInquiriesPage() {
     setIsExporting(true);
     try {
       const headers = ["ID", "Name", "Phone", "Email", "Kind", "Status", "Wishlist", "City", "Date"];
-      const rows = filteredData.map((inq) => [
+      const rows = inquiries.map((inq) => [
         inq.id,
         inq.name,
         inq.phone,
@@ -262,10 +260,11 @@ export default function AdminInquiriesPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={fetchInquiries}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
           >
-            Refresh
+            {isFetching ? "Refreshing…" : "Refresh"}
           </button>
         </div>
       </div>
@@ -273,13 +272,17 @@ export default function AdminInquiriesPage() {
       {/* Filter Toolbar */}
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Filter by name, phone, wishlist, notes…"
         filters={filterOptions}
         onResetFilters={() => {
           setSearchQuery("");
           setStatusFilter("all");
           setKindFilter("all");
+          setPage(1);
         }}
         onExportCsv={handleExportCsv}
         isExporting={isExporting}
@@ -288,14 +291,25 @@ export default function AdminInquiriesPage() {
       {/* Data Table */}
       <CrmDataTable
         columns={columns}
-        data={filteredData}
+        data={inquiries}
         keyField="id"
-        isLoading={loading}
+        isLoading={isLoading}
         emptyMessage="No inquiries found matching your filters."
         onRowClick={(row) => setActiveItem(row)}
         selectable={true}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       {/* Slide-Over Record Inspector Drawer */}

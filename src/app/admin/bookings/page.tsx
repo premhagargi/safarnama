@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys, invalidateBookingDomain } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { useSession } from "@/lib/scout-session";
@@ -29,8 +31,9 @@ interface BookingItem {
 
 export default function AdminBookingsPage() {
   const { me } = useSession();
-  const [bookings, setBookings] = useState<BookingItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -56,6 +59,56 @@ export default function AdminBookingsPage() {
   const [seatsToRestore, setSeatsToRestore] = useState<number>(1);
   const [restoreSeatsChecked, setRestoreSeatsChecked] = useState<boolean>(true);
   const [refundNotes, setRefundNotes] = useState<string>("");
+
+  const { data: bookingsResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.bookings({
+      page,
+      limit: pageSize,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (statusFilter && statusFilter !== "all") sp.set("status", statusFilter);
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await api<{
+        total?: number;
+        pages?: number;
+        page?: number;
+        limit?: number;
+        bookings?: any[];
+        items?: any[];
+      }>(`/api/admin/bookings?${sp.toString()}`);
+      return res;
+    },
+    enabled: !!me && (me.role === "ADMIN" || me.role === "SUPER_ADMIN"),
+    placeholderData: keepPreviousData,
+  });
+
+  const rawList = bookingsResponse?.bookings || bookingsResponse?.items || [];
+  const bookings: BookingItem[] = useMemo(() => {
+    return rawList.map((b: any) => ({
+      id: b.id || b.bookingNumber,
+      bookingNumber: b.bookingNumber,
+      guestName: b.guestName || b.leadName || "—",
+      guestEmail: b.guestEmail || b.leadEmail || "—",
+      guestPhone: b.guestPhone || b.leadPhone || "—",
+      circuitSlug: b.circuitSlug || b.package?.slug || "—",
+      pax: b.pax ?? b.travellers ?? 1,
+      totalAmountInr: b.totalAmountInr ?? b.totalAmount ?? 0,
+      discountInr: b.discountInr ?? 0,
+      status: b.status || "PENDING",
+      paymentId: b.paymentId || b.payments?.[0]?.gatewayPaymentId || null,
+      orderId: b.orderId || b.payments?.[0]?.gatewayOrderId || null,
+      createdAt: b.createdAt || new Date().toISOString(),
+      scout: b.scout || null,
+    }));
+  }, [rawList]);
+
+  const totalRecords = bookingsResponse?.total ?? bookings.length;
+  const totalPages = bookingsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   const handleOpenRefundModal = async (booking: BookingItem) => {
     setRefundBooking(booking);
@@ -131,7 +184,7 @@ export default function AdminBookingsPage() {
       }
 
       setRefundSuccess(data);
-      fetchBookings();
+      await invalidateBookingDomain(queryClient);
       if (activeItem && activeItem.bookingNumber === refundBooking.bookingNumber) {
         setActiveItem((prev) =>
           prev
@@ -149,45 +202,6 @@ export default function AdminBookingsPage() {
     }
   };
 
-  const fetchBookings = useCallback(async () => {
-    if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await api<{ bookings?: any[]; items?: any[] }>("/api/admin/bookings?limit=100");
-      const list = res?.bookings || res?.items || (Array.isArray(res) ? res : []);
-      const normalized: BookingItem[] = list.map((b: any) => ({
-        id: b.id || b.bookingNumber,
-        bookingNumber: b.bookingNumber,
-        guestName: b.guestName || b.leadName || "—",
-        guestEmail: b.guestEmail || b.leadEmail || "—",
-        guestPhone: b.guestPhone || b.leadPhone || "—",
-        circuitSlug: b.circuitSlug || b.package?.slug || "—",
-        pax: b.pax ?? b.travellers ?? 1,
-        totalAmountInr: b.totalAmountInr ?? b.totalAmount ?? 0,
-        discountInr: b.discountInr ?? 0,
-        status: b.status || "PENDING",
-        paymentId: b.paymentId || b.payments?.[0]?.gatewayPaymentId || null,
-        orderId: b.orderId || b.payments?.[0]?.gatewayOrderId || null,
-        createdAt: b.createdAt || new Date().toISOString(),
-        scout: b.scout || null,
-      }));
-      setBookings(normalized);
-    } catch (e) {
-      console.error("Failed to load bookings:", e);
-      setBookings([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [me]);
-
-  useEffect(() => {
-    if (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN") {
-      fetchBookings();
-    }
-  }, [me, fetchBookings]);
-
   const handleCancelBooking = async (bookingNumber: string) => {
     if (!confirm(`Are you sure you want to cancel booking ${bookingNumber}? Held seats will be restored to inventory.`)) {
       return;
@@ -197,9 +211,7 @@ export default function AdminBookingsPage() {
       await api(`/api/admin/bookings/${bookingNumber}`, {
         method: "DELETE",
       });
-      setBookings((prev) =>
-        prev.map((b) => (b.bookingNumber === bookingNumber ? { ...b, status: "CANCELLED" } : b))
-      );
+      await invalidateBookingDomain(queryClient);
       if (activeItem && activeItem.bookingNumber === bookingNumber) {
         setActiveItem((prev) => (prev ? { ...prev, status: "CANCELLED" } : null));
       }
@@ -208,31 +220,15 @@ export default function AdminBookingsPage() {
     }
   };
 
-  const filteredData = useMemo(() => {
-    return bookings.filter((item) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          item.bookingNumber?.toLowerCase().includes(q) ||
-          item.guestName?.toLowerCase().includes(q) ||
-          item.guestPhone?.toLowerCase().includes(q) ||
-          item.guestEmail?.toLowerCase().includes(q) ||
-          item.circuitSlug?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      if (statusFilter !== "all" && item.status !== statusFilter) {
-        return false;
-      }
-      return true;
-    });
-  }, [bookings, searchQuery, statusFilter]);
-
   const filterOptions: FilterOption[] = [
     {
       key: "status",
       label: "Payment Status",
       value: statusFilter,
-      onChange: setStatusFilter,
+      onChange: (val) => {
+        setStatusFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "Confirmed", value: "CONFIRMED" },
         { label: "Payment Initiated", value: "PAYMENT_INITIATED" },
@@ -259,7 +255,7 @@ export default function AdminBookingsPage() {
         "Razorpay Order ID",
         "Created At",
       ];
-      const rows = filteredData.map((b) => [
+      const rows = bookings.map((b) => [
         b.bookingNumber,
         b.guestName,
         b.guestPhone,
@@ -389,22 +385,27 @@ export default function AdminBookingsPage() {
         </div>
         <button
           type="button"
-          onClick={fetchBookings}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
         >
-          Refresh
+          {isFetching ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
       {/* Filter Toolbar */}
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search by booking #, guest name, circuit, phone…"
         filters={filterOptions}
         onResetFilters={() => {
           setSearchQuery("");
           setStatusFilter("all");
+          setPage(1);
         }}
         onExportCsv={handleExportCsv}
         isExporting={isExporting}
@@ -413,14 +414,25 @@ export default function AdminBookingsPage() {
       {/* Data Table */}
       <CrmDataTable
         columns={columns}
-        data={filteredData}
+        data={bookings}
         keyField="id"
-        isLoading={loading}
+        isLoading={isLoading}
         emptyMessage="No bookings found matching criteria."
         onRowClick={(row) => setActiveItem(row)}
         selectable={true}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       {/* Slide-Over Drawer */}

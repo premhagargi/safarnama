@@ -15,11 +15,24 @@ import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
+let cachedOverview: { data: any; expiresAt: number } | null = null;
+
+export function invalidateServerOverviewCache() {
+  cachedOverview = null;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const auth = getAuthFromRequest(req);
     if (!auth) return unauthorized();
     if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+
+    const sp = req.nextUrl.searchParams;
+    const forceFresh = sp.has("fresh") || sp.get("refresh") === "1";
+
+    if (!forceFresh && cachedOverview && Date.now() < cachedOverview.expiresAt) {
+      return ok(cachedOverview.data);
+    }
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
@@ -33,15 +46,12 @@ export async function GET(req: NextRequest) {
       todaySubmissions,
       weekSubmissions,
       bookingsByStatus,
-      confirmedRevenueAgg,
       packages,
       topScouts,
-      pendingRewardsCount,
+      rewardsByStatus,
       refundsAgg,
       inquiriesByKind,
-      totalInquiriesCount,
       totalScoutsCount,
-      totalPaidRewardsCount,
       recentBookings,
       recentInquiries,
     ] = await Promise.all([
@@ -50,15 +60,10 @@ export async function GET(req: NextRequest) {
       prisma.explorerSubmission.count({ where: { createdAt: { gte: startOfToday } } }),
       prisma.explorerSubmission.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
 
-      // Bookings breakdown
+      // Combined bookings breakdown & revenue
       prisma.booking.groupBy({
         by: ["status"],
         _count: { id: true },
-      }),
-
-      // Total confirmed revenue
-      prisma.booking.aggregate({
-        where: { status: "CONFIRMED" },
         _sum: { totalAmount: true },
       }),
 
@@ -89,8 +94,11 @@ export async function GET(req: NextRequest) {
         take: 5,
       }),
 
-      // Pending rewards that need admin attention
-      prisma.scoutReward.count({ where: { status: "PENDING" } }),
+      // Rewards by status (both PENDING and PAID)
+      prisma.scoutReward.groupBy({
+        by: ["status"],
+        _count: { id: true },
+      }),
 
       // Disbursed refunds aggregation
       prisma.refund.aggregate({
@@ -105,16 +113,8 @@ export async function GET(req: NextRequest) {
         _count: { id: true },
       }),
 
-      // Total inquiries count
-      prisma.inquiry.count(),
-
       // Total scouts count
       prisma.scout.count(),
-
-      // Disbursed rewards count
-      prisma.scoutReward.count({
-        where: { status: "PAID" },
-      }),
 
       // Recent 5 bookings
       prisma.booking.findMany({
@@ -160,21 +160,34 @@ export async function GET(req: NextRequest) {
       totalInventorySeats > 0 ? Math.round((seatsSold / totalInventorySeats) * 100) : 0;
 
     const bookingStatusMap: Record<string, number> = {};
+    let confirmedRevenue = 0;
     for (const item of bookingsByStatus) {
       bookingStatusMap[item.status] = item._count.id;
+      if (item.status === "CONFIRMED") {
+        confirmedRevenue = Number(item._sum.totalAmount ?? 0);
+      }
     }
 
     const inquiryKindMap: Record<string, number> = {};
+    let totalInquiriesCount = 0;
     for (const item of inquiriesByKind) {
       inquiryKindMap[item.kind] = item._count.id;
+      totalInquiriesCount += item._count.id;
+    }
+
+    let pendingRewardsCount = 0;
+    let totalPaidRewardsCount = 0;
+    for (const r of rewardsByStatus) {
+      if (r.status === "PENDING") pendingRewardsCount = r._count.id;
+      if (r.status === "PAID") totalPaidRewardsCount = r._count.id;
     }
 
     const activeReferralsSum = topScouts.reduce((acc, s) => acc + (s.totalReferrals || 0), 0);
 
-    return ok({
+    const payload = {
       overviewGeneratedAt: now.toISOString(),
       financials: {
-        grossRevenueInr: Number(confirmedRevenueAgg._sum.totalAmount ?? 0),
+        grossRevenueInr: confirmedRevenue,
         currency: "INR",
         bookings: {
           confirmed: bookingStatusMap["CONFIRMED"] ?? 0,
@@ -261,7 +274,15 @@ export async function GET(req: NextRequest) {
           createdAt: inq.createdAt.toISOString(),
         })),
       },
-    });
+    };
+
+    // Cache for 20 seconds
+    cachedOverview = {
+      data: payload,
+      expiresAt: Date.now() + 20_000,
+    };
+
+    return ok(payload);
   } catch (e) {
     console.error("[admin/overview]", e);
     return serverError();

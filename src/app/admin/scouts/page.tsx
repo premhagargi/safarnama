@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys, invalidateScoutDomain } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar } from "@/components/admin/crm/CrmFilterBar";
@@ -20,8 +22,9 @@ interface ScoutItem {
 }
 
 export default function AdminScoutsPage() {
-  const [scouts, setScouts] = useState<ScoutItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [pointsModalScout, setPointsModalScout] = useState<ScoutItem | null>(null);
@@ -48,21 +51,33 @@ export default function AdminScoutsPage() {
     }
   };
 
-  const fetchScouts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api<{ scouts: ScoutItem[] }>("/api/admin/scouts");
-      setScouts(res.scouts || []);
-    } catch {
-      setScouts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: scoutsResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.scouts({
+      page,
+      limit: pageSize,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await api<{
+        total?: number;
+        pages?: number;
+        page?: number;
+        limit?: number;
+        scouts?: ScoutItem[];
+        items?: ScoutItem[];
+      }>(`/api/admin/scouts?${sp.toString()}`);
+      return res;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    fetchScouts();
-  }, [fetchScouts]);
+  const scouts: ScoutItem[] = scoutsResponse?.scouts || scoutsResponse?.items || [];
+  const totalRecords = scoutsResponse?.total ?? scouts.length;
+  const totalPages = scoutsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   const handleCreateScout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +96,7 @@ export default function AdminScoutsPage() {
       setScoutName("");
       setScoutEmail("");
       setScoutPhone("");
-      fetchScouts();
+      await invalidateScoutDomain(queryClient);
     } catch (err: unknown) {
       setCreateError(err instanceof Error ? err.message : "Failed to create scout.");
     } finally {
@@ -101,26 +116,11 @@ export default function AdminScoutsPage() {
         },
       });
       setPointsModalScout(null);
-      fetchScouts();
+      await invalidateScoutDomain(queryClient);
     } finally {
       setAwarding(false);
     }
   };
-
-  const filteredData = useMemo(() => {
-    return scouts.filter((s) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        return (
-          s.name?.toLowerCase().includes(q) ||
-          s.email?.toLowerCase().includes(q) ||
-          s.referralCode?.toLowerCase().includes(q) ||
-          s.cohort?.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [scouts, searchQuery]);
 
   const columns: Column<ScoutItem>[] = [
     {
@@ -214,28 +214,55 @@ export default function AdminScoutsPage() {
             Field ambassadors, intern referral attribution, and commission reward management.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setCreateModalOpen(true)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs"
-        >
-          <span>+ Add New Scout</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
+          >
+            {isFetching ? "Refreshing…" : "Refresh"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreateModalOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs"
+          >
+            <span>+ Add New Scout</span>
+          </button>
+        </div>
       </div>
 
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Filter scouts by name, email, code, cohort…"
-        onResetFilters={() => setSearchQuery("")}
+        onResetFilters={() => {
+          setSearchQuery("");
+          setPage(1);
+        }}
       />
 
       <CrmDataTable
         columns={columns}
-        data={filteredData}
+        data={scouts}
         keyField="id"
-        isLoading={loading}
+        isLoading={isLoading}
         emptyMessage="No scouts registered in system."
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       {/* Modal: Add New Scout */}

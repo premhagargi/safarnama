@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useTransition, useMemo } from "react";
+import React, { useState, useTransition, useMemo } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys, invalidateRefundDomain } from "@/lib/admin-query";
 import { CrmMetricCard } from "@/components/admin/crm/CrmMetricCard";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
@@ -36,44 +38,51 @@ interface RefundRecord {
 }
 
 export default function AdminRefundsPage() {
-  const [refunds, setRefunds] = useState<RefundRecord[]>([]);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [reasonFilter, setReasonFilter] = useState("all");
   const [speedFilter, setSpeedFilter] = useState("all");
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedRefund, setSelectedRefund] = useState<RefundRecord | null>(null);
-  const [summary, setSummary] = useState({
-    totalRefundedAmount: 0,
-    totalDeductionsRetained: 0,
-    totalRefundsCount: 0,
-  });
 
   const [isSyncing, startSyncTransition] = useTransition();
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
 
-  const fetchRefunds = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/admin/refunds/?limit=100");
+  const { data: refundsResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.refunds({
+      page,
+      limit: pageSize,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      reason: reasonFilter !== "all" ? reasonFilter : undefined,
+      speed: speedFilter !== "all" ? speedFilter : undefined,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (statusFilter !== "all") sp.set("status", statusFilter);
+      if (reasonFilter !== "all") sp.set("reason", reasonFilter);
+      if (speedFilter !== "all") sp.set("speed", speedFilter);
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await fetch(`/api/admin/refunds/?${sp.toString()}`);
       if (!res.ok) throw new Error("Failed to load refunds");
       const json = await res.json();
-      const data = json.data || json;
+      return json.data || json;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-      setRefunds(data.refunds || []);
-      if (data.summary) {
-        setSummary(data.summary);
-      }
-    } catch (e) {
-      console.error("Failed to fetch refunds:", e);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchRefunds();
-  }, [fetchRefunds]);
+  const refunds: RefundRecord[] = refundsResponse?.refunds || refundsResponse?.items || [];
+  const totalRecords = refundsResponse?.total ?? refunds.length;
+  const totalPages = refundsResponse?.totalPages ?? refundsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
+  const summary = refundsResponse?.summary || {
+    totalRefundedAmount: 0,
+    totalDeductionsRetained: 0,
+    totalRefundsCount: 0,
+  };
 
   const handleSyncGateway = (refundId: string) => {
     setSyncFeedback(null);
@@ -86,7 +95,7 @@ export default function AdminRefundsPage() {
         const data = json.data || json;
         if (res.ok) {
           setSyncFeedback(`Reconciled: Status is ${data.status}, ARN: ${data.arn || "Pending bank issuance"}`);
-          fetchRefunds();
+          await invalidateRefundDomain(queryClient);
           if (selectedRefund && selectedRefund.id === refundId) {
             setSelectedRefund((prev) =>
               prev ? { ...prev, status: data.status, arn: data.arn } : null
@@ -100,32 +109,6 @@ export default function AdminRefundsPage() {
       }
     });
   };
-
-  const filteredRefunds = useMemo(() => {
-    return refunds.filter((r) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          r.refundNumber?.toLowerCase().includes(q) ||
-          r.gatewayRefundId?.toLowerCase().includes(q) ||
-          r.arn?.toLowerCase().includes(q) ||
-          r.bookingNumber?.toLowerCase().includes(q) ||
-          r.leadName?.toLowerCase().includes(q) ||
-          r.leadEmail?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      if (statusFilter !== "all" && r.status !== statusFilter) {
-        return false;
-      }
-      if (reasonFilter !== "all" && r.reason !== reasonFilter) {
-        return false;
-      }
-      if (speedFilter !== "all" && r.speed !== speedFilter) {
-        return false;
-      }
-      return true;
-    });
-  }, [refunds, searchQuery, statusFilter, reasonFilter, speedFilter]);
 
   const columns: Column<RefundRecord>[] = [
     {
@@ -263,7 +246,10 @@ export default function AdminRefundsPage() {
       key: "status",
       label: "Status",
       value: statusFilter,
-      onChange: setStatusFilter,
+      onChange: (val) => {
+        setStatusFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "All Statuses", value: "all" },
         { label: "Processed", value: "PROCESSED" },
@@ -275,7 +261,10 @@ export default function AdminRefundsPage() {
       key: "reason",
       label: "Reason",
       value: reasonFilter,
-      onChange: setReasonFilter,
+      onChange: (val) => {
+        setReasonFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "All Reasons", value: "all" },
         { label: "Guest Cancellation", value: "GUEST_CANCELLATION" },
@@ -291,7 +280,10 @@ export default function AdminRefundsPage() {
       key: "speed",
       label: "Speed",
       value: speedFilter,
-      onChange: setSpeedFilter,
+      onChange: (val) => {
+        setSpeedFilter(val);
+        setPage(1);
+      },
       options: [
         { label: "All Speeds", value: "all" },
         { label: "Instant (Optimum)", value: "optimum" },
@@ -312,11 +304,12 @@ export default function AdminRefundsPage() {
         </div>
         <button
           type="button"
-          onClick={fetchRefunds}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
         >
-          {isLoading ? <Spinner size={13} className="text-slate-500" /> : null}
-          Refresh
+          {isFetching ? <Spinner size={13} className="text-slate-500" /> : null}
+          {isFetching ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
@@ -372,7 +365,10 @@ export default function AdminRefundsPage() {
       {/* Filter Toolbar */}
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search by refund #, booking #, guest name, ARN…"
         filters={filterOptions}
         onResetFilters={() => {
@@ -380,17 +376,29 @@ export default function AdminRefundsPage() {
           setStatusFilter("all");
           setReasonFilter("all");
           setSpeedFilter("all");
+          setPage(1);
         }}
       />
 
       {/* Refunds Data Table */}
       <CrmDataTable
-        data={filteredRefunds}
+        data={refunds}
         columns={columns}
         keyField="id"
         isLoading={isLoading}
         emptyMessage="No refunds on record matching the selected filters."
         onRowClick={(r) => setSelectedRefund(r)}
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       {/* Slide-over Refund Inspector */}

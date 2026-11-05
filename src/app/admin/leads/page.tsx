@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { adminQueryKeys } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar } from "@/components/admin/crm/CrmFilterBar";
@@ -21,43 +23,39 @@ interface ExplorerLead {
 }
 
 export default function AdminExplorerLeadsPage() {
-  const [leads, setLeads] = useState<ExplorerLead[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<ExplorerLead | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  const fetchLeads = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api<{ items?: ExplorerLead[]; submissions?: ExplorerLead[] }>("/api/admin/submissions");
-      setLeads(res.items || res.submissions || []);
-    } catch {
-      setLeads([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: leadsResponse, isLoading, isFetching, refetch } = useQuery({
+    queryKey: adminQueryKeys.submissions({
+      page,
+      limit: pageSize,
+      q: searchQuery.trim() || undefined,
+    }),
+    queryFn: async () => {
+      const sp = new URLSearchParams();
+      sp.set("page", String(page));
+      sp.set("limit", String(pageSize));
+      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
+      const res = await api<{
+        total?: number;
+        pages?: number;
+        page?: number;
+        limit?: number;
+        items?: ExplorerLead[];
+        submissions?: ExplorerLead[];
+      }>(`/api/admin/submissions?${sp.toString()}`);
+      return res;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    fetchLeads();
-  }, [fetchLeads]);
-
-  const filteredData = useMemo(() => {
-    return leads.filter((item) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          item.name?.toLowerCase().includes(q) ||
-          item.phone?.toLowerCase().includes(q) ||
-          item.email?.toLowerCase().includes(q) ||
-          item.city?.toLowerCase().includes(q) ||
-          item.wishlist?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      return true;
-    });
-  }, [leads, searchQuery]);
+  const leads = leadsResponse?.items || leadsResponse?.submissions || [];
+  const totalRecords = leadsResponse?.total ?? leads.length;
+  const totalPages = leadsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   const handleExportCsv = () => {
     window.location.href = "/api/admin/submissions/export";
@@ -136,29 +134,47 @@ export default function AdminExplorerLeadsPage() {
         </div>
         <button
           type="button"
-          onClick={fetchLeads}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
         >
-          Refresh
+          {isFetching ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
       <CrmFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         searchPlaceholder="Filter explorer profiles by name, phone, city, circuit…"
-        onResetFilters={() => setSearchQuery("")}
+        onResetFilters={() => {
+          setSearchQuery("");
+          setPage(1);
+        }}
         onExportCsv={handleExportCsv}
         isExporting={isExporting}
       />
 
       <CrmDataTable
         columns={columns}
-        data={filteredData}
+        data={leads}
         keyField="id"
-        isLoading={loading}
+        isLoading={isLoading}
         emptyMessage="No explorer profiles found."
         onRowClick={(row) => setActiveItem(row)}
+        serverPagination={{
+          page,
+          pageSize,
+          total: totalRecords,
+          totalPages,
+          onPageChange: (p) => setPage(p),
+          onPageSizeChange: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+        }}
       />
 
       <CrmSlideOver

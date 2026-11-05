@@ -11,6 +11,15 @@ export interface Column<T> {
   render?: (row: T) => React.ReactNode;
 }
 
+export interface ServerPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  onPageChange: (newPage: number) => void;
+  onPageSizeChange?: (newPageSize: number) => void;
+}
+
 interface CrmDataTableProps<T> {
   columns: Column<T>[];
   data: T[];
@@ -23,6 +32,7 @@ interface CrmDataTableProps<T> {
   onSelectionChange?: (ids: Set<string>) => void;
   actions?: React.ReactNode;
   initialPageSize?: number;
+  serverPagination?: ServerPagination;
 }
 
 export function CrmDataTable<T extends Record<string, any>>({
@@ -37,6 +47,7 @@ export function CrmDataTable<T extends Record<string, any>>({
   onSelectionChange,
   actions,
   initialPageSize = 25,
+  serverPagination,
 }: CrmDataTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -78,10 +89,23 @@ export function CrmDataTable<T extends Record<string, any>>({
     });
   }, [data, sortKey, sortOrder]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedData.length / pageSize));
-  const pageStart = (currentPage - 1) * pageSize;
-  const pageEnd = Math.min(pageStart + pageSize, sortedData.length);
-  const paginatedData = sortedData.slice(pageStart, pageEnd);
+  const isServer = !!serverPagination;
+  const activePage = isServer ? serverPagination.page : currentPage;
+  const activePageSize = isServer ? serverPagination.pageSize : pageSize;
+  const totalCount = isServer ? serverPagination.total : sortedData.length;
+  const totalPages = isServer
+    ? Math.max(1, serverPagination.totalPages)
+    : Math.max(1, Math.ceil(totalCount / activePageSize));
+
+  const pageStart = (activePage - 1) * activePageSize;
+  const pageEnd = isServer
+    ? Math.min(pageStart + data.length, totalCount)
+    : Math.min(pageStart + activePageSize, totalCount);
+  const displayStart = totalCount === 0 ? 0 : pageStart + 1;
+
+  const paginatedData = isServer
+    ? sortedData
+    : sortedData.slice(pageStart, pageEnd);
 
   const isAllPageSelected =
     paginatedData.length > 0 &&
@@ -106,6 +130,24 @@ export function CrmDataTable<T extends Record<string, any>>({
     if (next.has(id)) next.delete(id);
     else next.add(id);
     onSelectionChange(next);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, newPage));
+    if (isServer) {
+      serverPagination.onPageChange(clamped);
+    } else {
+      setCurrentPage(clamped);
+    }
+  };
+
+  const handlePageSizeChange = (newSize: number) => {
+    if (isServer) {
+      serverPagination.onPageSizeChange?.(newSize);
+    } else {
+      setPageSize(newSize);
+      setCurrentPage(1);
+    }
   };
 
   return (
@@ -224,23 +266,20 @@ export function CrmDataTable<T extends Record<string, any>>({
       </div>
 
       {/* Pagination Footer */}
-      {!isLoading && sortedData.length > 0 && (
+      {!isLoading && totalCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
           <div className="flex items-center gap-3">
             <span>
-              Showing <strong className="text-slate-900">{pageStart + 1}</strong> to{" "}
+              Showing <strong className="text-slate-900">{displayStart}</strong> to{" "}
               <strong className="text-slate-900">{pageEnd}</strong> of{" "}
-              <strong className="text-slate-900">{sortedData.length}</strong> records
+              <strong className="text-slate-900">{totalCount}</strong> records
             </span>
             <div className="h-4 w-px bg-slate-200" />
             <div className="flex items-center gap-1.5">
               <span>Per page:</span>
               <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
+                value={activePageSize}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                 className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500"
               >
                 {[10, 25, 50, 100].map((size) => (
@@ -255,8 +294,8 @@ export function CrmDataTable<T extends Record<string, any>>({
           <div className="flex items-center gap-1">
             <button
               type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(1)}
+              disabled={activePage <= 1}
+              onClick={() => handlePageChange(1)}
               className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
               aria-label="First page"
             >
@@ -264,27 +303,27 @@ export function CrmDataTable<T extends Record<string, any>>({
             </button>
             <button
               type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={activePage <= 1}
+              onClick={() => handlePageChange(activePage - 1)}
               className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
             >
               Prev
             </button>
             <span className="px-2 font-medium text-slate-800">
-              {currentPage} / {totalPages}
+              {activePage} / {totalPages}
             </span>
             <button
               type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={activePage >= totalPages}
+              onClick={() => handlePageChange(activePage + 1)}
               className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
             >
               Next
             </button>
             <button
               type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(totalPages)}
+              disabled={activePage >= totalPages}
+              onClick={() => handlePageChange(totalPages)}
               className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
               aria-label="Last page"
             >

@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
+import { getPrisma } from "@/lib/prisma";
 import { POST as createBookingRoute } from "@/app/api/bookings/route";
 import { GET as getBookingRoute } from "@/app/api/bookings/[bookingNumber]/route";
 import { PATCH as patchBookingRoute } from "@/app/api/admin/bookings/[bookingNumber]/route";
@@ -6,6 +7,23 @@ import { GET as getPackageSlugRoute } from "@/app/api/packages/[slug]/route";
 import { createMockRequest } from "./helpers";
 
 describe("Bookings & Seat Allocation Engine", () => {
+  beforeAll(async () => {
+    const prisma = getPrisma();
+    if (prisma) {
+      await prisma.package.updateMany({
+        where: {
+          slug: {
+            in: [
+              "spiti-high-desert-circuit--spi-2027-06-12--delhi",
+              "jaisalmer-desert-nights--jsm-2027-01-15--delhi",
+              "varanasi-river-and-ritual--vns-2026-12-18--delhi",
+            ],
+          },
+        },
+        data: { seatsTotal: 12, seatsAvailable: 12, seatsOnHold: 0 },
+      });
+    }
+  });
   it("rejects booking requests with missing required fields", async () => {
     const req = createMockRequest("/api/bookings", {
       method: "POST",

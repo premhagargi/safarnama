@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { adminQueryKeys } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { useSession } from "@/lib/scout-session";
@@ -71,34 +73,22 @@ interface OverviewData {
 
 export default function AdminDashboardPage() {
   const { me } = useSession();
-  const [data, setData] = useState<OverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
-    // Only query if session is an authenticated administrator
-    if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api<OverviewData>("/api/admin/overview");
-      setData(res);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load dashboard metrics.");
-    } finally {
-      setLoading(false);
-    }
-  }, [me]);
+  const {
+    data,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery<OverviewData>({
+    queryKey: adminQueryKeys.overview(),
+    queryFn: async () => {
+      return await api<OverviewData>("/api/admin/overview");
+    },
+    enabled: !!me && (me.role === "ADMIN" || me.role === "SUPER_ADMIN"),
+  });
 
-  useEffect(() => {
-    if (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN") {
-      loadData();
-    }
-  }, [me, loadData]);
-
-  if (me === undefined || (loading && (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN"))) {
+  if (me === undefined || (isLoading && (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN"))) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
         <Spinner size={26} className="text-indigo-600" />
@@ -108,12 +98,13 @@ export default function AdminDashboardPage() {
   }
 
   if (error || !data) {
+    const errorMsg = error instanceof Error ? error.message : "No overview data available.";
     return (
       <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-800">
-        <p>{error || "No overview data available."}</p>
+        <p>{errorMsg}</p>
         <button
           type="button"
-          onClick={loadData}
+          onClick={() => refetch()}
           className="mt-3 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-rose-700 border border-rose-300 shadow-2xs"
         >
           Retry
@@ -171,6 +162,14 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
+          >
+            {isFetching ? "Refreshing…" : "Refresh"}
+          </button>
           <Link
             href="/admin/inquiries"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
