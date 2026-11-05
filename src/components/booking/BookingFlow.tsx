@@ -7,6 +7,7 @@ import { ApiError, api, getReferral } from "@/lib/client-api";
 import { dateRange, rupees, year } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
+import { AuthModal, type AuthUser } from "@/components/auth/AuthModal";
 
 export interface BookableOrigin {
   city: string;
@@ -61,13 +62,6 @@ interface GuestTraveller {
   gender: string;
 }
 
-interface AuthUser {
-  id: string;
-  name: string | null;
-  email: string;
-  phone: string | null;
-}
-
 /* Razorpay's checkout.js attaches itself to window. */
 interface RazorpayCtor {
   new (o: Record<string, unknown>): {
@@ -102,20 +96,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   // ── Authentication Gate State ──────────────────────────────────────────────
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [authMode, setAuthMode] = useState<"otp" | "password">("otp");
-  const [otpStep, setOtpStep] = useState<"send" | "verify">("send");
-  const [otpEmail, setOtpEmail] = useState("");
-  const [otpName, setOtpName] = useState("");
-  const [otpPhone, setOtpPhone] = useState("");
-  const [whatsappConsent, setWhatsappConsent] = useState(true);
-  const [otpCode, setOtpCode] = useState("");
-  const [challengeToken, setChallengeToken] = useState("");
-
-  // Password fallback state
-  const [authEmailOrPhone, setAuthEmailOrPhone] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authBusy, setAuthBusy] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   // ── 15-Minute Seat Hold Countdown Timer ─────────────────────────────────────
   const [secondsLeft, setSecondsLeft] = useState(15 * 60);
@@ -200,7 +181,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         if (u.email) setT1Email(u.email);
         if (u.phone) setT1Phone(u.phone);
       })
-      .catch(() => setUser(null))
+      .catch(() => {
+        setUser(null);
+        // Prompt auth modal if unauthenticated so user can sign in or dismiss to browse
+        setAuthModalOpen(true);
+      })
       .finally(() => setCheckingAuth(false));
   }, []);
 
@@ -238,89 +223,15 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const payableAmount = paymentChoice === "deposit" ? depositAmount : total;
   const balanceAmount = total - payableAmount;
 
-  // ── Authentication Handlers (OTP & Password) ───────────────────────────────
-  async function handleSendOtp(e: FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-    if (!otpEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otpEmail.trim())) {
-      setAuthError("Please enter a valid email address.");
-      return;
-    }
-    setAuthBusy(true);
-    try {
-      const res = await api<{ challengeToken: string }>("/api/auth/otp/send", {
-        body: {
-          email: otpEmail.trim(),
-          name: otpName.trim() || undefined,
-          phone: otpPhone.trim() || undefined,
-          whatsappConsent,
-        },
-      });
-      setChallengeToken(res.challengeToken);
-      setOtpStep("verify");
-    } catch (err) {
-      setAuthError(err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
-
-  async function handleVerifyOtp(e: FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-    if (!otpCode.trim() || otpCode.trim().length < 6) {
-      setAuthError("Please enter the 6-digit code received on your email.");
-      return;
-    }
-    setAuthBusy(true);
-    try {
-      const res = await api<AuthUser>("/api/auth/otp/verify", {
-        body: {
-          email: otpEmail.trim(),
-          otp: otpCode.trim(),
-          challengeToken,
-          name: otpName.trim() || undefined,
-          phone: otpPhone.trim() || undefined,
-        },
-      });
-      setUser(res);
-      if (res.name || otpName.trim()) setT1Name(res.name || otpName.trim());
-      if (res.email || otpEmail.trim()) setT1Email(res.email || otpEmail.trim());
-      if (res.phone || otpPhone.trim()) setT1Phone(res.phone || otpPhone.trim());
-    } catch (err) {
-      setAuthError(err instanceof ApiError ? err.message : "Invalid or expired code. Please try again.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
-
-  async function handlePasswordLogin(e: FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-    if (!authEmailOrPhone.trim() || !authPassword.trim()) {
-      setAuthError("Please enter your email or phone number and password.");
-      return;
-    }
-    setAuthBusy(true);
-    try {
-      const res = await api<AuthUser>("/api/auth/login", {
-        body: { email: authEmailOrPhone.trim(), password: authPassword.trim() },
-      });
-      setUser(res);
-      if (res.name) setT1Name(res.name);
-      if (res.email) setT1Email(res.email);
-      if (res.phone) setT1Phone(res.phone);
-    } catch (err) {
-      setAuthError(err instanceof ApiError ? err.message : "Authentication failed. Please check your details.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
-
   // ── Booking Submit Handler ─────────────────────────────────────────────────
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!chosen || notBookable || busy) return;
+
+    if (!user) {
+      setAuthModalOpen(true);
+      return;
+    }
 
     if (!t1Name.trim() || !t1Phone.trim() || !t1Email.trim()) {
       setError("Please fill out Traveller 1 name, phone, and email.");
@@ -448,216 +359,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
   const busy = phase !== "idle";
 
-  // ── Show Loading Skeleton while checking Auth ──────────────────────────────
-  if (checkingAuth) {
-    return (
-      <div className="grid gap-6 border border-paper-line bg-paper-0 p-8 text-center">
-        <p className="text-ink-muted">Checking reservation status…</p>
-      </div>
-    );
-  }
-
-  // ── Authentication Gate (If not signed in) ─────────────────────────────────
-  if (!user) {
-    return (
-      <div className="mx-auto grid max-w-lg gap-8 border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-sm">
-        <div className="grid gap-3 text-center justify-items-center">
-          <Logo tone="paper" size="sm" asLink={false} />
-          <p className="t-meta text-brass">Account Verification</p>
-          <h2 className="t-display-m">
-            Sign in to reserve <em className="font-normal italic">your seat.</em>
-          </h2>
-          <p className="text-[0.9375rem] text-ink-muted">
-            {authMode === "otp"
-              ? otpStep === "send"
-                ? `Fast verification to secure your place on ${trip.name}.`
-                : `We just sent a 6-digit verification code to ${otpEmail}.`
-              : "Sign in with your email or phone and account password."}
-          </p>
-        </div>
-
-        {authError && (
-          <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.875rem] text-terracotta">
-            {authError}
-          </p>
-        )}
-
-        {authMode === "otp" ? (
-          otpStep === "send" ? (
-            <form onSubmit={handleSendOtp} className="grid gap-5">
-              <div className="field">
-                <label htmlFor="otp-email">Your Email Address *</label>
-                <input
-                  id="otp-email"
-                  type="email"
-                  required
-                  autoFocus
-                  value={otpEmail}
-                  onChange={(e) => setOtpEmail(e.target.value)}
-                  placeholder="e.g. yourname@example.com"
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="otp-name">Your Full Name (Traveller 1)</label>
-                <input
-                  id="otp-name"
-                  value={otpName}
-                  onChange={(e) => setOtpName(e.target.value)}
-                  placeholder="e.g. Vikramaditya Sharma"
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="otp-phone">Mobile Phone (with country code)</label>
-                <input
-                  id="otp-phone"
-                  type="tel"
-                  value={otpPhone}
-                  onChange={(e) => setOtpPhone(e.target.value)}
-                  placeholder="e.g. +91 98765 43210"
-                />
-              </div>
-
-              {/* Exact WhatsApp updates consent copy requested by user */}
-              <label className="flex items-start gap-2.5 cursor-pointer text-[0.8125rem] text-ink select-none">
-                <input
-                  type="checkbox"
-                  checked={whatsappConsent}
-                  onChange={(e) => setWhatsappConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded accent-brass"
-                />
-                <span>
-                  Send me trip updates on WhatsApp.{" "}
-                  <span className="text-ink-muted">(optional, not needed to unlock)</span>
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="btn btn-primary-paper w-full text-center"
-              >
-                {authBusy ? "Sending code…" : "Send verification code →"}
-              </button>
-
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("password");
-                    setAuthError(null);
-                  }}
-                  className="text-[0.8125rem] text-ink-muted hover:text-ink underline"
-                >
-                  Or sign in with password
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="grid gap-5">
-              <div className="rounded-md border border-brass/40 bg-brass/5 p-3 text-[0.875rem] text-ink">
-                <p>
-                  A 6-digit code has been sent to <strong>{otpEmail}</strong>.
-                </p>
-              </div>
-
-              <div className="field">
-                <label htmlFor="otp-code">Enter 6-Digit Code *</label>
-                <input
-                  id="otp-code"
-                  type="text"
-                  required
-                  autoFocus
-                  maxLength={6}
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="123456"
-                  className="font-[family-name:var(--font-mono)] text-center text-[1.5rem] tracking-[0.4em]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="btn btn-primary-paper w-full text-center"
-              >
-                {authBusy ? "Verifying…" : "Verify & Proceed to Reservation →"}
-              </button>
-
-              <div className="flex items-center justify-between text-[0.8125rem] pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOtpStep("send");
-                    setAuthError(null);
-                  }}
-                  className="text-ink-muted hover:text-ink underline"
-                >
-                  ← Edit email / details
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSendOtp}
-                  disabled={authBusy}
-                  className="text-brass font-medium hover:underline"
-                >
-                  Resend code
-                </button>
-              </div>
-            </form>
-          )
-        ) : (
-          <form onSubmit={handlePasswordLogin} className="grid gap-5">
-            <div className="field">
-              <label htmlFor="pwd-ident">Email or Phone Number *</label>
-              <input
-                id="pwd-ident"
-                required
-                value={authEmailOrPhone}
-                onChange={(e) => setAuthEmailOrPhone(e.target.value)}
-                placeholder="e.g. vikram@example.com or +91 98765 43210"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="pwd-val">Password *</label>
-              <input
-                id="pwd-val"
-                type="password"
-                required
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={authBusy}
-              className="btn btn-primary-paper w-full text-center"
-            >
-              {authBusy ? "Signing in…" : "Sign In & Continue →"}
-            </button>
-
-            <div className="text-center pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("otp");
-                  setAuthError(null);
-                }}
-                className="text-[0.8125rem] text-ink-muted hover:text-ink underline"
-              >
-                ← Back to fast Email OTP sign in
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    );
-  }
-
-  // ── Authenticated Booking Flow (Clean Single-Page, No Stepper Tabs) ─────────
+  // ── Single-Page Booking Flow ───────────────────────────────────────────────
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
       <form onSubmit={onSubmit} className="grid gap-10">
@@ -669,18 +371,35 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               Reservation Hold: <strong className="text-brass">{formatTimer(secondsLeft)}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-3 text-ink-muted">
-            <span>Signed in as <strong>{user.name || user.email}</strong></span>
-            <button
-              type="button"
-              onClick={async () => {
-                await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => null);
-                setUser(null);
-              }}
-              className="underline text-[0.75rem] text-ink hover:text-brass"
-            >
-              Sign out
-            </button>
+          <div className="flex items-center gap-3">
+            {user ? (
+              <>
+                <span className="text-ink-muted">
+                  Signed in as <strong className="text-ink">{user.name || user.email}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => null);
+                    setUser(null);
+                  }}
+                  className="underline text-[0.75rem] text-ink hover:text-brass"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="text-ink-muted">Not signed in</span>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="font-medium text-xs text-brass underline hover:text-ink"
+                >
+                  Sign in to link reservation
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -768,7 +487,18 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           <div className="rounded-lg border border-paper-line bg-paper-50/70 p-5 grid gap-4">
             <div className="flex items-center justify-between border-b border-paper-line pb-2">
               <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller 1 (You)</h4>
-              <span className="rounded bg-paper-100 px-2 py-0.5 text-[0.6875rem] text-ink-muted uppercase">Primary</span>
+              <div className="flex items-center gap-2">
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="text-xs text-brass font-medium hover:underline"
+                  >
+                    Sign in to auto-fill
+                  </button>
+                )}
+                <span className="rounded bg-paper-100 px-2 py-0.5 text-[0.6875rem] text-ink-muted uppercase">Primary</span>
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="field sm:col-span-2">
@@ -1042,6 +772,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 ? "Opening Razorpay Gateway…"
                 : phase === "waiting"
                 ? "Confirming Reservation…"
+                : !user
+                ? `Sign in to Reserve · ${rupees(payableAmount)}`
                 : `Pay ${rupees(payableAmount)} ${paymentChoice === "deposit" ? "(25% Deposit)" : "(Full Amount)"}`}
             </button>
           )}
@@ -1140,6 +872,23 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           </div>
         </div>
       </aside>
+
+      {/* Sign in / Verification Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        tripName={trip.name}
+        defaultEmail={t1Email}
+        defaultName={t1Name}
+        defaultPhone={t1Phone}
+        onSuccess={(authenticatedUser) => {
+          setUser(authenticatedUser);
+          if (authenticatedUser.name) setT1Name(authenticatedUser.name);
+          if (authenticatedUser.email) setT1Email(authenticatedUser.email);
+          if (authenticatedUser.phone) setT1Phone(authenticatedUser.phone);
+          setAuthModalOpen(false);
+        }}
+      />
     </div>
   );
 }

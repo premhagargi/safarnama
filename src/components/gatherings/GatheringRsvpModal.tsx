@@ -35,7 +35,7 @@ export function GatheringRsvpModal({
   const [email, setEmail] = useState("");
   const [city, setCity] = useState<OriginCity>("delhi");
   const [party, setParty] = useState("1");
-  const [dietary, setDietary] = useState("");
+  const [notes, setNotes] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -54,7 +54,6 @@ export function GatheringRsvpModal({
     }
   }, [initialGatheringSlug, options, gathering]);
 
-  // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen && !isSubmitting) {
@@ -67,8 +66,6 @@ export function GatheringRsvpModal({
 
   if (!isOpen) return null;
 
-  const selectedOption = options.find((o) => o.slug === gathering) || options[0];
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -77,12 +74,12 @@ export function GatheringRsvpModal({
     const trimmedPhone = phone.trim();
 
     if (trimmedName.length < 2) {
-      setErrorMessage("Please enter your full name (at least 2 characters).");
+      setErrorMessage("Please enter your full name.");
       return;
     }
 
     if (!trimmedPhone || trimmedPhone.length < 8) {
-      setErrorMessage("Please provide a valid phone or WhatsApp number with country code (e.g. +91 98765 43210).");
+      setErrorMessage("Please enter a valid phone number with country code (e.g. +91 98765 43210).");
       return;
     }
 
@@ -99,12 +96,12 @@ export function GatheringRsvpModal({
         subject: `RSVP · ${chosen.title}`,
         referralCode: getReferral() ?? undefined,
         payload: {
-          source: "gathering_rsvp_modal",
+          source: "event_rsvp_modal",
           city,
           whatsapp: trimmedPhone,
           destinationWishlist: chosen.title,
           travelStyle: `Party of ${party}`,
-          dietary: dietary.trim() || undefined,
+          notes: notes.trim() || undefined,
           rsvpReference: referenceCode,
         },
       });
@@ -113,13 +110,13 @@ export function GatheringRsvpModal({
         reference: referenceCode,
         gatheringTitle: chosen.title,
         name: trimmedName,
-        party: party === "1" ? "Just yourself (1 seat)" : "You + 1 guest (2 seats)",
+        party: party === "1" ? "1 seat" : "2 seats",
       });
     } catch (err) {
       setErrorMessage(
         err instanceof ApiError
           ? err.message
-          : "We encountered a temporary network glitch while recording your request. Please try again or reach out directly on WhatsApp."
+          : "Unable to submit your request. Please check your connection and try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -132,7 +129,7 @@ export function GatheringRsvpModal({
     setName("");
     setPhone("");
     setEmail("");
-    setDietary("");
+    setNotes("");
     onClose();
   };
 
@@ -143,122 +140,105 @@ export function GatheringRsvpModal({
       aria-labelledby="rsvp-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
-      {/* Backdrop */}
+      {/* Light, clean backdrop */}
       <div
-        className="fixed inset-0 bg-night-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (!isSubmitting) handleResetAndClose();
         }}
       />
 
-      {/* Modal Dialog Content */}
-      <div className="relative w-full max-w-lg rounded-2xl border border-night-line bg-night-900 text-ivory shadow-2xl overflow-hidden transition-all animate-in zoom-in-95 duration-200">
-        {/* Header bar */}
-        <div className="flex items-center justify-between border-b border-night-line/80 px-6 py-4 bg-night-900/90">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-champagne animate-pulse" />
-            <p className="text-[0.6875rem] font-bold uppercase tracking-widest text-champagne">
-              ONEX Gatherings · Guest List
+      {/* Clean White Modal Card */}
+      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
+          <div>
+            <h3 id="rsvp-modal-title" className="text-base font-bold text-slate-900">
+              Request a Seat
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Select an event format and provide your contact details.
             </p>
           </div>
           <button
             type="button"
             onClick={handleResetAndClose}
             disabled={isSubmitting}
-            className="rounded-lg p-1.5 text-ivory-muted hover:bg-white/10 hover:text-ivory transition-colors disabled:opacity-50"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50"
             aria-label="Close dialog"
           >
             <Icon name="close" size={18} />
           </button>
         </div>
 
-        {/* Body content */}
-        <div className="p-6 sm:p-7 max-h-[85vh] overflow-y-auto">
+        {/* Content */}
+        <div className="p-6 max-h-[82vh] overflow-y-auto">
           {successData ? (
-            /* ── SUCCESS FEEDBACK VIEW (Never leave user hanging!) ── */
-            <div className="space-y-6 text-center py-2">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <Icon name="check" size={28} />
+            /* Clean Success View */
+            <div className="space-y-5 py-2 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600">
+                <Icon name="check" size={24} />
               </div>
 
-              <div className="space-y-2">
-                <h3 id="rsvp-modal-title" className="text-2xl font-light tracking-tight text-ivory">
-                  Seat request confirmed.
-                </h3>
-                <p className="text-xs text-ivory-muted max-w-md mx-auto">
-                  Your seat request for <strong className="text-ivory">{successData.gatheringTitle}</strong> is safely registered with our event team.
+              <div className="space-y-1">
+                <h4 className="text-lg font-bold text-slate-900">
+                  Request Received
+                </h4>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                  Thank you, <strong>{successData.name}</strong>. We have received your request for <strong>{successData.gatheringTitle}</strong>.
                 </p>
               </div>
 
-              {/* Dossier Ticket Slip */}
-              <div className="rounded-xl border border-night-line bg-night-800/80 p-4 text-left space-y-3 font-mono text-xs">
-                <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-ivory-muted uppercase tracking-wider text-[0.6875rem]">Request ID</span>
-                  <span className="font-bold text-champagne">{successData.reference}</span>
+              {/* Summary Box */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left space-y-2 text-xs">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                  <span className="text-slate-500">Reference Number</span>
+                  <span className="font-mono font-bold text-slate-900">{successData.reference}</span>
                 </div>
-                <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-ivory-muted uppercase tracking-wider text-[0.6875rem]">Guest</span>
-                  <span className="text-ivory truncate max-w-[200px]">{successData.name}</span>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                  <span className="text-slate-500">Seats</span>
+                  <span className="font-semibold text-slate-900">{successData.party}</span>
                 </div>
-                <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-ivory-muted uppercase tracking-wider text-[0.6875rem]">Allocation</span>
-                  <span className="text-ivory">{successData.party}</span>
-                </div>
-                <div className="flex justify-between items-center pt-0.5">
-                  <span className="text-ivory-muted uppercase tracking-wider text-[0.6875rem]">Confirmation Method</span>
-                  <span className="text-emerald-400 font-sans font-medium text-[0.6875rem]">Direct WhatsApp Concierge</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500">Confirmation Method</span>
+                  <span className="font-semibold text-slate-900">WhatsApp message within 24 hours</span>
                 </div>
               </div>
 
-              {/* What happens next explanation */}
-              <div className="rounded-xl border border-champagne/20 bg-champagne/5 p-4 text-left text-xs space-y-1.5 text-ivory/80">
-                <p className="font-semibold text-champagne text-[0.75rem] uppercase tracking-wider flex items-center gap-1.5">
-                  <Icon name="arrow" size={12} className="rotate-45" /> What happens next
-                </p>
-                <p className="leading-relaxed">
-                  We curate intimate tables of 12–16 guests per city. Our host team reads every submission and will message you on WhatsApp within 24 hours to confirm table placement and send venue location details.
-                </p>
-              </div>
+              <p className="text-xs text-slate-500 leading-relaxed text-left">
+                We seat small groups per evening. Our team will verify table availability and message you on WhatsApp to confirm your reservation and share the venue address.
+              </p>
 
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="w-full rounded-xl bg-champagne py-3 text-xs font-semibold uppercase tracking-wider text-night-950 hover:bg-champagne/90 transition-all shadow-md"
+                className="w-full rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-xs"
               >
-                Done · Return to Gatherings
+                Close
               </button>
             </div>
           ) : (
-            /* ── INTERACTIVE RSVP FORM ── */
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-              <div>
-                <h3 id="rsvp-modal-title" className="text-xl font-light tracking-tight text-ivory">
-                  Pull up <em className="italic text-champagne">a chair.</em>
-                </h3>
-                <p className="text-xs text-ivory-muted mt-1 leading-relaxed">
-                  Tell us your city and party. We host small, intentional rooms — members and invited travellers come together before embarking on expeditions.
-                </p>
-              </div>
-
+            /* Standard Request Form */
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {errorMessage && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                   {errorMessage}
                 </div>
               )}
 
               {/* Event selection */}
-              <div className="space-y-1.5">
-                <label htmlFor={`${id}-gathering`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                  The Gathering
+              <div className="space-y-1">
+                <label htmlFor={`${id}-event`} className="block text-xs font-semibold text-slate-700">
+                  Event
                 </label>
                 <select
-                  id={`${id}-gathering`}
+                  id={`${id}-event`}
                   value={gathering}
                   onChange={(e) => setGathering(e.target.value)}
-                  className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-champagne transition-colors"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
                 >
                   {options.map((opt) => (
-                    <option key={opt.slug} value={opt.slug} className="bg-night-900 text-ivory">
+                    <option key={opt.slug} value={opt.slug}>
                       {opt.title}
                     </option>
                   ))}
@@ -266,25 +246,25 @@ export function GatheringRsvpModal({
               </div>
 
               {/* Name & Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-name`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                    Full Name <span className="text-champagne">*</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-name`} className="block text-xs font-semibold text-slate-700">
+                    Full Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     id={`${id}-name`}
                     type="text"
                     required
-                    placeholder="e.g. Vikramaditya Sharma"
+                    placeholder="Your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory-muted/40 outline-none focus:border-champagne transition-colors"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-phone`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                    WhatsApp / Mobile <span className="text-champagne">*</span>
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-phone`} className="block text-xs font-semibold text-slate-700">
+                    Phone / WhatsApp <span className="text-rose-500">*</span>
                   </label>
                   <input
                     id={`${id}-phone`}
@@ -293,39 +273,39 @@ export function GatheringRsvpModal({
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory font-mono placeholder:text-ivory-muted/40 outline-none focus:border-champagne transition-colors"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Email & City */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-email`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                    Email Address <span className="text-[0.625rem] text-ivory-muted/60 lowercase">(optional)</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-email`} className="block text-xs font-semibold text-slate-700">
+                    Email Address <span className="text-slate-400 font-normal">(optional)</span>
                   </label>
                   <input
                     id={`${id}-email`}
                     type="email"
-                    placeholder="vikram@example.com"
+                    placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory-muted/40 outline-none focus:border-champagne transition-colors"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-city`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                    Your City
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-city`} className="block text-xs font-semibold text-slate-700">
+                    City
                   </label>
                   <select
                     id={`${id}-city`}
                     value={city}
                     onChange={(e) => setCity(e.target.value as OriginCity)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-champagne transition-colors"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
                   >
                     {ORIGINS.map((o) => (
-                      <option key={o.slug} value={o.slug} className="bg-night-900 text-ivory">
+                      <option key={o.slug} value={o.slug}>
                         {o.name}
                       </option>
                     ))}
@@ -333,56 +313,55 @@ export function GatheringRsvpModal({
                 </div>
               </div>
 
-              {/* Party size & Dietary */}
-              <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-4">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-party`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
+              {/* Seats & Dietary */}
+              <div className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-3.5">
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-party`} className="block text-xs font-semibold text-slate-700">
                     Seats
                   </label>
                   <select
                     id={`${id}-party`}
                     value={party}
                     onChange={(e) => setParty(e.target.value)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-champagne transition-colors"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
                   >
-                    <option value="1" className="bg-night-900 text-ivory">Just me (1)</option>
-                    <option value="2" className="bg-night-900 text-ivory">Me + 1 (2)</option>
+                    <option value="1">1 Seat</option>
+                    <option value="2">2 Seats</option>
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-dietary`} className="block text-[0.6875rem] font-bold uppercase tracking-wider text-ivory-muted">
-                    Dietary or Seating Note <span className="text-[0.625rem] text-ivory-muted/60 lowercase">(optional)</span>
+                <div className="space-y-1">
+                  <label htmlFor={`${id}-notes`} className="block text-xs font-semibold text-slate-700">
+                    Dietary or Seating Notes <span className="text-slate-400 font-normal">(optional)</span>
                   </label>
                   <input
-                    id={`${id}-dietary`}
+                    id={`${id}-notes`}
                     type="text"
-                    placeholder="e.g. Vegetarian, interested in Spiti circuit"
-                    value={dietary}
-                    onChange={(e) => setDietary(e.target.value)}
-                    className="w-full rounded-xl border border-night-line bg-night-800 px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory-muted/40 outline-none focus:border-champagne transition-colors"
+                    placeholder="e.g. Vegetarian, interested in upcoming tours"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
                   />
                 </div>
               </div>
 
-              {/* Submit CTA */}
               <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-champagne py-3 text-xs font-semibold uppercase tracking-wider text-night-950 hover:bg-champagne/90 transition-all shadow-md disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
-                      <Spinner size={14} className="text-night-950" />
-                      <span>Securing Seat Request…</span>
+                      <Spinner size={14} className="text-white" />
+                      <span>Submitting Request…</span>
                     </>
                   ) : (
-                    <span>Request Evening Seat →</span>
+                    <span>Submit Request</span>
                   )}
                 </button>
-                <p className="text-[0.6875rem] text-ivory-muted/70 text-center mt-2.5">
-                  Seats are complimentary for members and reviewed personally. No automated robocalls.
+                <p className="text-[0.6875rem] text-slate-500 text-center mt-2">
+                  No payment required to submit a request. Seats are confirmed personally.
                 </p>
               </div>
             </form>

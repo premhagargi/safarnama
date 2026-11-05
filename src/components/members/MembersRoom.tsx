@@ -52,7 +52,7 @@ export function MembersRoom() {
       <div className="flex flex-col items-center justify-center py-16 gap-3">
         <Spinner size={24} className="text-champagne" />
         <p className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-[0.14em] text-ivory-muted">
-          Opening the door…
+          Verifying session…
         </p>
       </div>
     );

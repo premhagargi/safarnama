@@ -67,6 +67,17 @@ const SUPER_ADMINS = [
   },
 ];
 
+// ── Test Member users ─────────────────────────────────────────────────────────
+const TEST_MEMBERS = [
+  {
+    email: "vikram@onexdestiny.com",
+    name: "Vikramaditya Sharma",
+    phone: "+919876543210",
+    role: "MEMBER" as const,
+    password: "password123",
+  },
+];
+
 async function main() {
   if (process.env.NODE_ENV === "production" && !process.env.SEED_SUPERADMIN_PASSWORD) {
     throw new Error("Refusing to seed a SUPER_ADMIN with the built-in default password in production. Set SEED_SUPERADMIN_PASSWORD.");
@@ -115,7 +126,7 @@ async function main() {
     const hash = await bcrypt.hash(sa.password, 12);
     await prisma.user.upsert({
       where: { email: sa.email },
-      update: { role: "SUPER_ADMIN", name: sa.name },
+      update: { role: "SUPER_ADMIN", name: sa.name, passwordHash: hash },
       create: {
         email: sa.email,
         name: sa.name,
@@ -124,6 +135,38 @@ async function main() {
       },
     });
     console.log(`   ✓ ${sa.email} (SUPER_ADMIN)`);
+  }
+
+  // ── 3. Test Members ─────────────────────────────────────────────────────────
+  console.log("\n👤  Upserting test members...");
+  for (const tm of TEST_MEMBERS) {
+    const hash = await bcrypt.hash(tm.password, 12);
+    const existing = await prisma.user.findFirst({
+      where: { OR: [{ email: tm.email }, { phone: tm.phone }] },
+    });
+    if (existing) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          email: tm.email,
+          name: tm.name,
+          phone: tm.phone,
+          role: tm.role,
+          passwordHash: hash,
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: tm.email,
+          name: tm.name,
+          phone: tm.phone,
+          role: tm.role,
+          passwordHash: hash,
+        },
+      });
+    }
+    console.log(`   ✓ ${tm.email} (${tm.role}) [password: ${tm.password}]`);
   }
 
   console.log("\n✅  Seed complete.");

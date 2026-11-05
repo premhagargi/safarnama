@@ -78,7 +78,6 @@ export function ClubDeskModal() {
     };
     window.addEventListener("open-club-desk", handleCustomOpen);
 
-    // Global click listener to intercept clicks on <a href="#join"> or <a href="#status">
     const handleAnchorClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement)?.closest("a");
       if (!target) return;
@@ -109,7 +108,6 @@ export function ClubDeskModal() {
       if (e.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", onKey);
-    // Lock body scroll
     const orig = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -194,20 +192,20 @@ export function ClubDeskModal() {
       aria-labelledby="club-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
-      {/* Dimmed backdrop with blur */}
+      {/* Light Backdrop */}
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
         onClick={closeModal}
         aria-hidden="true"
       />
 
-      {/* Modal Card */}
-      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-night-900/95 p-6 text-ivory shadow-2xl backdrop-blur-2xl sm:p-8 animate-in fade-in zoom-in-95 duration-200">
+      {/* Clean White Modal Card */}
+      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8 animate-in fade-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button
           type="button"
           onClick={closeModal}
-          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/10 text-ivory-muted transition-colors hover:border-champagne/40 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
           aria-label="Close dialog"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -218,26 +216,31 @@ export function ClubDeskModal() {
 
         {/* Modal Header */}
         <div className="mb-6 pr-8">
-          <p className="t-meta text-champagne text-[0.6875rem] uppercase tracking-[0.16em]">
-            The ONEX Club Desk
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-slate-500">
+            Membership Access
           </p>
           <h2
             id="club-modal-title"
-            className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-light text-ivory mt-1"
+            className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1"
           >
-            {tab === "join" ? "Request an Invitation" : "Check Member Standing"}
+            {tab === "join" ? "Request Membership" : "Check Membership Status"}
           </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            {tab === "join"
+              ? "Submit your details to request an invitation to the private members club."
+              : "Look up your existing membership records, credits, and journey status."}
+          </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="mb-6 flex rounded-xl border border-white/10 bg-night-950/60 p-1">
+        <div className="mb-6 flex rounded-xl border border-slate-200 bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setTab("join")}
-            className={`flex-1 rounded-lg py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+            className={`flex-1 rounded-lg py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-all duration-150 ${
               tab === "join"
-                ? "bg-night-800 text-ivory shadow-xs border border-white/10"
-                : "text-ivory-muted hover:text-ivory"
+                ? "bg-white text-slate-900 shadow-xs border border-slate-200/80"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Request Invitation
@@ -245,13 +248,13 @@ export function ClubDeskModal() {
           <button
             type="button"
             onClick={() => setTab("status")}
-            className={`flex-1 rounded-lg py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+            className={`flex-1 rounded-lg py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-all duration-150 ${
               tab === "status"
-                ? "bg-night-800 text-ivory shadow-xs border border-white/10"
-                : "text-ivory-muted hover:text-ivory"
+                ? "bg-white text-slate-900 shadow-xs border border-slate-200/80"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Check Standing
+            Check Status
           </button>
         </div>
 
@@ -259,32 +262,31 @@ export function ClubDeskModal() {
         {tab === "join" && (
           <div>
             {joinSuccess ? (
-              <div className="grid gap-5 py-4 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-champagne/40 bg-champagne/10 text-champagne">
+              <div className="grid gap-5 py-2 text-center">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">
                   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
 
-                <div className="grid gap-1.5">
-                  <h3 className="font-[family-name:var(--font-display)] text-xl font-light text-ivory">
+                <div className="grid gap-1">
+                  <h3 className="text-lg font-bold text-slate-900">
                     Request Received
                   </h3>
-                  <p className="text-xs sm:text-sm text-ivory-muted leading-relaxed max-w-sm mx-auto">
-                    Thank you, <strong className="text-ivory">{name}</strong>. Our team will review your application for
-                    Batch Nº 001 and message your WhatsApp regarding cohort allocation.
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+                    Thank you, <strong className="text-slate-900">{name}</strong>. We have received your inquiry. Our membership team will contact you on WhatsApp with next steps.
                   </p>
                 </div>
 
-                <div className="mx-auto rounded-xl border border-white/10 bg-night-950/80 p-4 text-left max-w-sm w-full">
-                  <p className="font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-wider text-ivory-muted">
+                <div className="mx-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-left max-w-sm w-full">
+                  <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
                     Reference
                   </p>
-                  <p className="font-[family-name:var(--font-mono)] text-base font-semibold text-champagne">
+                  <p className="font-mono text-base font-bold text-slate-900 mt-0.5">
                     OXD-REQ-{Math.floor(1000 + Math.random() * 9000)}
                   </p>
-                  <p className="mt-1 text-xs text-ivory-muted">
-                    City: {city.toUpperCase()} · Wishlist: {wishlist}
+                  <p className="mt-1 text-xs text-slate-600">
+                    City: {city.toUpperCase()} · Destination: {wishlist}
                   </p>
                 </div>
 
@@ -292,9 +294,9 @@ export function ClubDeskModal() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="btn btn-primary-night w-full text-xs font-semibold"
+                    className="h-11 w-full rounded-xl bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 transition-colors"
                   >
-                    Done
+                    Close
                   </button>
                   <button
                     type="button"
@@ -303,7 +305,7 @@ export function ClubDeskModal() {
                       setName("");
                       setPhone("");
                     }}
-                    className="text-xs text-champagne underline underline-offset-4 hover:text-ivory"
+                    className="text-xs text-slate-600 underline underline-offset-4 hover:text-slate-900"
                   >
                     Submit another request
                   </button>
@@ -312,23 +314,23 @@ export function ClubDeskModal() {
             ) : (
               <form onSubmit={handleJoinSubmit} className="grid gap-4">
                 <div className="grid gap-1.5">
-                  <label htmlFor="j-name" className="t-meta text-[0.6875rem] text-ivory-muted">
-                    Full name
+                  <label htmlFor="j-name" className="text-xs font-semibold text-slate-700">
+                    Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="j-name"
                     type="text"
                     required
-                    placeholder="Your name"
+                    placeholder="e.g. Vikramaditya Sharma"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/10 bg-night-950/70 px-3.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                   />
                 </div>
 
                 <div className="grid gap-1.5">
-                  <label htmlFor="j-phone" className="t-meta text-[0.6875rem] text-ivory-muted">
-                    WhatsApp number (with country code)
+                  <label htmlFor="j-phone" className="text-xs font-semibold text-slate-700">
+                    WhatsApp Number (with country code) <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="j-phone"
@@ -337,91 +339,75 @@ export function ClubDeskModal() {
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/10 bg-night-950/70 px-3.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="grid gap-1.5">
-                    <label htmlFor="j-city" className="t-meta text-[0.6875rem] text-ivory-muted">
-                      Departure city
+                    <label htmlFor="j-city" className="text-xs font-semibold text-slate-700">
+                      Departure City
                     </label>
                     <select
                       id="j-city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-white/10 bg-night-950/70 px-3 text-[14px] text-ivory outline-none focus:border-champagne/60 focus:bg-night-900"
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                     >
                       {ORIGINS.map((o) => (
-                        <option key={o.slug} value={o.slug} className="bg-night-900 text-ivory">
+                        <option key={o.slug} value={o.slug}>
                           {o.name}
                         </option>
                       ))}
-                      <option value="other" className="bg-night-900 text-ivory">
-                        Other Indian City
-                      </option>
-                      <option value="international" className="bg-night-900 text-ivory">
-                        International
-                      </option>
+                      <option value="other">Other Indian City</option>
+                      <option value="international">International</option>
                     </select>
                   </div>
 
                   <div className="grid gap-1.5">
-                    <label htmlFor="j-wishlist" className="t-meta text-[0.6875rem] text-ivory-muted">
-                      Dream circuit
+                    <label htmlFor="j-wishlist" className="text-xs font-semibold text-slate-700">
+                      Destination of Interest
                     </label>
                     <select
                       id="j-wishlist"
                       value={wishlist}
                       onChange={(e) => setWishlist(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-white/10 bg-night-950/70 px-3 text-[14px] text-ivory outline-none focus:border-champagne/60 focus:bg-night-900"
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                     >
-                      <option value="Spiti & High Passes" className="bg-night-900 text-ivory">
-                        Spiti: High Desert
-                      </option>
-                      <option value="Jaisalmer Desert Nights" className="bg-night-900 text-ivory">
-                        Jaisalmer: Desert Nights
-                      </option>
-                      <option value="Varanasi River & Ritual" className="bg-night-900 text-ivory">
-                        Varanasi: River & Ritual
-                      </option>
-                      <option value="Meghalaya Cloud Forest" className="bg-night-900 text-ivory">
-                        Meghalaya: Cloud Forest
-                      </option>
-                      <option value="Rann Salt & Starlight" className="bg-night-900 text-ivory">
-                        Kutch: White Rann
-                      </option>
-                      <option value="Udaipur Lake House" className="bg-night-900 text-ivory">
-                        Udaipur: Lake House
-                      </option>
+                      <option value="Spiti & High Passes">Spiti: High Desert</option>
+                      <option value="Jaisalmer Desert Nights">Jaisalmer: Desert Nights</option>
+                      <option value="Varanasi River & Ritual">Varanasi: River & Ritual</option>
+                      <option value="Meghalaya Cloud Forest">Meghalaya: Cloud Forest</option>
+                      <option value="Rann Salt & Starlight">Kutch: White Rann</option>
+                      <option value="Udaipur Lake House">Udaipur: Lake House</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid gap-1.5">
-                  <label htmlFor="j-style" className="t-meta text-[0.6875rem] text-ivory-muted">
-                    Travel style
+                  <label htmlFor="j-style" className="text-xs font-semibold text-slate-700">
+                    Travel Preference
                   </label>
                   <select
                     id="j-style"
                     value={style}
                     onChange={(e) => setStyle(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/10 bg-night-950/70 px-3 text-[14px] text-ivory outline-none focus:border-champagne/60 focus:bg-night-900"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                   >
-                    <option value="Slow & Deliberate" className="bg-night-900 text-ivory">
-                      Slow & Deliberate (Quiet stays, photography)
+                    <option value="Slow & Deliberate">
+                      Slow & Leisure (Boutique stays, photography)
                     </option>
-                    <option value="Active & High Elevation" className="bg-night-900 text-ivory">
-                      Active (Hiking, elevation, remote passes)
+                    <option value="Active & High Elevation">
+                      Active & Adventure (Hiking, passes, remote trails)
                     </option>
-                    <option value="Heritage & Stays" className="bg-night-900 text-ivory">
+                    <option value="Heritage & Stays">
                       Heritage & Culture (Old quarters, regional food)
                     </option>
                   </select>
                 </div>
 
                 {joinError && (
-                  <p className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
+                  <p className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
                     {joinError}
                   </p>
                 )}
@@ -429,11 +415,11 @@ export function ClubDeskModal() {
                 <button
                   type="submit"
                   disabled={joinSubmitting}
-                  className="btn btn-primary-night mt-2 w-full h-12 flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+                  className="mt-2 h-11 w-full rounded-xl bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                 >
                   {joinSubmitting ? (
                     <>
-                      <Spinner className="h-4 w-4 text-night-900" />
+                      <Spinner size={16} className="text-white" />
                       <span>Submitting…</span>
                     </>
                   ) : (
@@ -441,8 +427,8 @@ export function ClubDeskModal() {
                   )}
                 </button>
 
-                <p className="text-center font-[family-name:var(--font-mono)] text-[0.625rem] text-ivory-muted">
-                  Batch Nº 001 invitations are complimentary · No payment required
+                <p className="text-center text-[0.6875rem] text-slate-500">
+                  Membership inquiries are complimentary · No application fee required
                 </p>
               </form>
             )}
@@ -454,8 +440,8 @@ export function ClubDeskModal() {
           <div>
             <form onSubmit={handleStatusLookup} className="grid gap-4">
               <div className="grid gap-1.5">
-                <label htmlFor="s-phone" className="t-meta text-[0.6875rem] text-ivory-muted">
-                  Phone number used during booking
+                <label htmlFor="s-phone" className="text-xs font-semibold text-slate-700">
+                  Phone Number
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -465,18 +451,18 @@ export function ClubDeskModal() {
                     placeholder="+91 98765 43210"
                     value={lookupPhone}
                     onChange={(e) => setLookupPhone(e.target.value)}
-                    className="h-11 flex-1 rounded-xl border border-white/10 bg-night-950/70 px-3.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+                    className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                   />
                   <button
                     type="submit"
                     disabled={lookupLoading}
-                    className="btn btn-primary-night h-11 px-5 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center gap-2 disabled:opacity-60"
+                    className="h-11 px-5 rounded-xl bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2"
                   >
-                    {lookupLoading ? <Spinner className="h-4 w-4 text-night-900" /> : "Verify"}
+                    {lookupLoading ? <Spinner size={14} className="text-white" /> : "Verify"}
                   </button>
                 </div>
-                <p className="text-[0.6875rem] text-ivory-muted">
-                  Works for all completed tours, vacations, or founding profiles.
+                <p className="text-[0.6875rem] text-slate-500">
+                  Enter the phone number used when booking your tour or membership.
                 </p>
               </div>
             </form>
@@ -485,35 +471,35 @@ export function ClubDeskModal() {
             {lookupResult && (
               <div className="mt-6">
                 {lookupResult.found ? (
-                  <div className="overflow-hidden rounded-xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-5 shadow-lg">
-                    <div className="flex items-start justify-between border-b border-champagne/20 pb-3">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-xs">
+                    <div className="flex items-start justify-between border-b border-slate-200 pb-3">
                       <div>
-                        <p className="font-[family-name:var(--font-mono)] text-[0.625rem] tracking-[0.2em] text-champagne uppercase">
-                          Membership Verified
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
+                          Membership Record
                         </p>
-                        <h4 className="mt-0.5 font-[family-name:var(--font-display)] text-lg font-light text-ivory">
-                          Welcome back, {lookupResult.firstName}
+                        <h4 className="mt-0.5 text-base font-bold text-slate-900">
+                          {lookupResult.firstName}
                         </h4>
                       </div>
-                      <span className="rounded-full border border-champagne/40 bg-champagne/10 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne font-semibold uppercase">
+                      <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white uppercase">
                         {lookupResult.statusLabel}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 py-4 border-b border-champagne/15">
+                    <div className="grid grid-cols-2 gap-4 py-4 border-b border-slate-200">
                       <div>
-                        <p className="font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-wider text-ivory-muted">
-                          Member Number
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
+                          Member ID
                         </p>
-                        <p className="font-[family-name:var(--font-mono)] text-base font-semibold text-champagne">
+                        <p className="font-mono text-base font-bold text-slate-900 mt-0.5">
                           {lookupResult.memberNumber}
                         </p>
                       </div>
                       <div>
-                        <p className="font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-wider text-ivory-muted">
-                          Active Credit
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
+                          Active Credits
                         </p>
-                        <p className="font-[family-name:var(--font-mono)] text-base font-semibold text-ivory">
+                        <p className="font-mono text-base font-bold text-slate-900 mt-0.5">
                           {lookupResult.credits}
                         </p>
                       </div>
@@ -521,13 +507,13 @@ export function ClubDeskModal() {
 
                     {lookupResult.perks && lookupResult.perks.length > 0 && (
                       <div className="pt-3">
-                        <p className="font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-wider text-ivory-muted mb-2">
-                          Active Privileges
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                          Active Benefits
                         </p>
-                        <ul className="grid gap-1.5 text-xs text-ivory/80">
+                        <ul className="grid gap-1.5 text-xs text-slate-700">
                           {lookupResult.perks.map((p, i) => (
                             <li key={i} className="flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-champagne" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-slate-900" />
                               {p}
                             </li>
                           ))}
@@ -536,8 +522,8 @@ export function ClubDeskModal() {
                     )}
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-white/10 bg-night-950/60 p-5 text-center">
-                    <p className="text-xs sm:text-sm text-ivory-muted">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center">
+                    <p className="text-xs sm:text-sm text-slate-600">
                       {lookupResult.message || "No membership record found for this number."}
                     </p>
                     <button
@@ -546,9 +532,9 @@ export function ClubDeskModal() {
                         setTab("join");
                         setPhone(lookupPhone);
                       }}
-                      className="mt-3 inline-block font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-champagne font-semibold hover:underline"
+                      className="mt-3 inline-block text-xs uppercase tracking-wider font-semibold text-slate-900 hover:underline"
                     >
-                      Request an Invitation for Batch Nº 001 →
+                      Request an Invitation →
                     </button>
                   </div>
                 )}

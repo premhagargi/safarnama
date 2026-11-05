@@ -21,7 +21,7 @@ describe("Fixes made while wiring the admin", () => {
     const made = await createBooking(
       createMockRequest("/api/bookings", {
         method: "POST",
-        body: { packageSlug: "jaisalmer-desert-nights--jsm-2027-01-15--delhi", travellers: 1, leadName: evil, leadEmail: `csv_${Date.now()}@test.com`, leadPhone: phone() },
+        body: { packageSlug: "spiti-high-desert-circuit--spi-2027-09-04--hyderabad", travellers: 1, leadName: evil, leadEmail: `csv_${Date.now()}@test.com`, leadPhone: phone() },
       })
     );
     expect(made.status).toBe(201);

@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import jwt from "jsonwebtoken";
+import { getPrisma } from "@/lib/prisma";
 import { POST as createBooking } from "@/app/api/bookings/route";
 import { GET as getBooking } from "@/app/api/bookings/[bookingNumber]/route";
 import { GET as getStatus } from "@/app/api/payments/[bookingNumber]/status/route";
@@ -28,6 +29,16 @@ const withToken = (path: string, token?: string, extra: Record<string, unknown> 
 const ctx = (bookingNumber: string) => ({ params: Promise.resolve({ bookingNumber }) });
 
 describe("Guest booking access (the per-booking token)", () => {
+  beforeAll(async () => {
+    const prisma = getPrisma();
+    if (prisma) {
+      await prisma.package.update({
+        where: { slug: SLUG },
+        data: { seatsAvailable: 12, seatsOnHold: 0 },
+      });
+    }
+  });
+
   it("hands a guest a token that is valid for exactly their booking", async () => {
     const b = await guestBooking();
     expect(verifyBookingToken(b.accessToken, b.bookingNumber)).toBe(true);
