@@ -6,15 +6,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
 
-import { SmoothScroll } from "@/components/scroll/SmoothScroll";
-import { OriginProvider } from "@/components/origin/OriginContext";
-import { PlannerProvider } from "@/components/planner/PlannerContext";
-import { PlannerPane } from "@/components/planner/PlannerPane";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { PageTransition } from "@/components/layout/PageTransition";
-import { GsapObserver } from "@/components/layout/GsapObserver";
-import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -61,18 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <OriginProvider>
-          <PlannerProvider>
-            <SmoothScroll />
-            <ScrollToTop />
-            <GsapObserver />
-            <SiteHeader />
-            <main id="main">{children}</main>
-            <SiteFooter />
-            <PageTransition />
-            <PlannerPane />
-          </PlannerProvider>
-        </OriginProvider>
+        <PublicSiteShell>{children}</PublicSiteShell>
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />
       </body>

@@ -3,16 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, api } from "@/lib/client-api";
-
-/**
- * The Members' Room. Wires the existing auth API to a traveller-facing UI:
- *
- *   GET  /api/auth/me        who is signed in
- *   POST /api/auth/login     sign in (email or phone + password)
- *   POST /api/auth/register  create a member account (had no UI before)
- *   POST /api/auth/logout    sign out
- *   POST /api/club/status    standing, tier and credits for the member's phone
- */
+import { Spinner } from "@/components/ui/Spinner";
+import { openClubDesk } from "@/components/club/ClubDeskModal";
 
 type Me = {
   id: string;
@@ -57,8 +49,11 @@ export function MembersRoom() {
 
   if (!checked) {
     return (
-      <div className="grid min-h-[320px] place-items-center">
-        <p className="t-meta text-ivory-muted">Opening the door…</p>
+      <div className="flex flex-col items-center justify-center py-16 gap-3">
+        <Spinner size={24} className="text-champagne" />
+        <p className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-[0.14em] text-ivory-muted">
+          Opening the door…
+        </p>
       </div>
     );
   }
@@ -66,35 +61,46 @@ export function MembersRoom() {
   return me ? <SignedIn me={me} onSignedOut={() => setMe(null)} /> : <Door onSignedIn={load} />;
 }
 
-/* ── Signed out: sign in / create account ──────────────────────────── */
+/* ── Signed out: Simple & Subtle Login / Register ─────────────────── */
 
 function Door({ onSignedIn }: { onSignedIn: () => void }) {
   const id = useId();
   const [tab, setTab] = useState<"in" | "join">("in");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (window.location.hash === "#join") setTab("join");
+    if (typeof window !== "undefined" && window.location.hash === "#join") {
+      setTab("join");
+    }
   }, []);
 
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const identifier = String(f.get("identifier") || "").trim();
+    const password = String(f.get("password") || "");
+
+    if (!identifier || !password) {
+      setError("Please enter your email or phone and password.");
+      return;
+    }
+
     setBusy(true);
     setError(null);
     try {
       await api("/api/auth/login", {
-        body: { email: String(f.get("identifier") || "").trim(), password: String(f.get("password") || "") },
+        body: { email: identifier, password },
       });
       onSignedIn();
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
-          ? "That email or phone and password don't match our records."
+          ? "Invalid email, phone, or password."
           : err instanceof ApiError
           ? err.message
-          : "Something went wrong."
+          : "Could not connect to the Members' Room."
       );
     } finally {
       setBusy(false);
@@ -105,121 +111,289 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const password = String(f.get("password") || "");
-    if (password.length < 6) return setError("Choose a password of at least 6 characters.");
+    const name = String(f.get("name") || "").trim();
+    const email = String(f.get("email") || "").trim();
+    const phone = String(f.get("phone") || "").trim();
+
+    if (!name || !email) {
+      return setError("Please provide your name and email.");
+    }
+    if (password.length < 6) {
+      return setError("Password must be at least 6 characters.");
+    }
+
     setBusy(true);
     setError(null);
     try {
       await api("/api/auth/register", {
-        body: {
-          name: String(f.get("name") || "").trim(),
-          email: String(f.get("email") || "").trim(),
-          phone: String(f.get("phone") || "").trim(),
-          password,
-        },
+        body: { name, email, phone, password },
       });
       onSignedIn();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setTab("in");
-        setError("You already have an account with us — sign in below.");
-      } else setError(err instanceof ApiError ? err.message : "Something went wrong.");
+        setError("You already have an account. Please sign in.");
+      } else {
+        setError(err instanceof ApiError ? err.message : "Something went wrong.");
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const tabBtn = (key: "in" | "join", label: string) => (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={tab === key}
-      onClick={() => {
-        setTab(key);
-        setError(null);
-      }}
-      className={`relative pb-3 text-[0.8125rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
-        tab === key ? "text-ivory" : "text-ivory-muted hover:text-ivory"
-      }`}
-    >
-      {label}
-      <span className={`absolute inset-x-0 -bottom-px h-px bg-champagne transition-transform duration-500 ${tab === key ? "scale-x-100" : "scale-x-0"}`} />
-    </button>
-  );
-
   return (
-    <div className="grid gap-8">
-      <div role="tablist" aria-label="Members" className="flex gap-8 border-b border-night-line">
-        {tabBtn("in", "Sign in")}
-        {tabBtn("join", "Create an account")}
+    <div className="w-full">
+      {/* Segmented Switcher */}
+      <div className="mb-6 flex rounded-xl border border-white/10 bg-night-950/70 p-1">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "in"}
+          onClick={() => {
+            setTab("in");
+            setError(null);
+          }}
+          className={`flex-1 rounded-lg py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+            tab === "in"
+              ? "bg-night-800 text-ivory shadow-xs border border-white/10"
+              : "text-ivory-muted hover:text-ivory"
+          }`}
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "join"}
+          onClick={() => {
+            setTab("join");
+            setError(null);
+          }}
+          className={`flex-1 rounded-lg py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+            tab === "join"
+              ? "bg-night-800 text-ivory shadow-xs border border-white/10"
+              : "text-ivory-muted hover:text-ivory"
+          }`}
+        >
+          Create Account
+        </button>
       </div>
 
       {tab === "in" ? (
-        <form onSubmit={signIn} className="grid gap-5" noValidate>
-          <div className="field">
-            <label htmlFor={`${id}-i`}>Email or phone</label>
-            <input id={`${id}-i`} name="identifier" autoComplete="username" required />
+        <form onSubmit={signIn} className="grid gap-4.5" noValidate>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-i`} className="t-meta text-[0.6875rem] text-ivory-muted">
+              Email or phone
+            </label>
+            <input
+              id={`${id}-i`}
+              name="identifier"
+              type="text"
+              autoComplete="username"
+              placeholder="e.g. name@domain.com or +91..."
+              required
+              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+            />
           </div>
-          <div className="field">
-            <label htmlFor={`${id}-pw`}>Password</label>
-            <input id={`${id}-pw`} name="password" type="password" autoComplete="current-password" required />
+
+          <div className="grid gap-1.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor={`${id}-pw`} className="t-meta text-[0.6875rem] text-ivory-muted">
+                Password
+              </label>
+              <Link
+                href="/support/"
+                className="text-xs text-ivory-muted hover:text-champagne transition-colors"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <input
+                id={`${id}-pw`}
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 pl-4 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ivory-muted hover:text-ivory p-1 focus:outline-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
-          {error && <p role="alert" className="text-[0.9375rem] text-terracotta">{error}</p>}
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="submit" disabled={busy} className="btn btn-primary-night">
-              {busy ? "Signing in…" : "Enter the Members' Room"}
-            </button>
-            <Link href="/support/" className="text-[0.875rem] text-ivory-muted underline-offset-4 hover:text-ivory hover:underline">
-              Forgotten your password?
-            </Link>
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+          >
+            {busy ? (
+              <>
+                <Spinner size={16} className="text-night-900" />
+                <span>Entering…</span>
+              </>
+            ) : (
+              <span>Enter the Members&rsquo; Room</span>
+            )}
+          </button>
+
+          <div className="mt-3 flex flex-col items-center justify-center gap-1.5 text-center text-xs text-ivory-muted">
+            <p>
+              Not a member yet?{" "}
+              <button
+                type="button"
+                onClick={() => openClubDesk("join")}
+                className="text-champagne font-medium hover:underline"
+              >
+                Request an invitation
+              </button>
+            </p>
           </div>
         </form>
       ) : (
-        <form onSubmit={join} className="grid gap-5" noValidate>
-          <div className="field">
-            <label htmlFor={`${id}-n`}>Full name</label>
-            <input id={`${id}-n`} name="name" autoComplete="name" required />
+        <form onSubmit={join} className="grid gap-4" noValidate>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-n`} className="t-meta text-[0.6875rem] text-ivory-muted">
+              Full name
+            </label>
+            <input
+              id={`${id}-n`}
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your full name"
+              required
+              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+            />
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="field">
-              <label htmlFor={`${id}-e`}>Email</label>
-              <input id={`${id}-e`} name="email" type="email" autoComplete="email" required />
+
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-e`} className="t-meta text-[0.6875rem] text-ivory-muted">
+              Email address
+            </label>
+            <input
+              id={`${id}-e`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@domain.com"
+              required
+              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+            />
+          </div>
+
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-p`} className="t-meta text-[0.6875rem] text-ivory-muted">
+              Phone / WhatsApp
+            </label>
+            <input
+              id={`${id}-p`}
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+91 98765 43210"
+              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+            />
+            <p className="text-[0.6875rem] text-ivory-muted">
+              Use the phone you travel with so your journeys and credits link automatically.
+            </p>
+          </div>
+
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-np`} className="t-meta text-[0.6875rem] text-ivory-muted">
+              Password (min. 6 characters)
+            </label>
+            <div className="relative">
+              <input
+                id={`${id}-np`}
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={6}
+                required
+                className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 pl-4 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ivory-muted hover:text-ivory p-1 focus:outline-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
             </div>
-            <div className="field">
-              <label htmlFor={`${id}-p`}>Phone / WhatsApp</label>
-              <input id={`${id}-p`} name="phone" type="tel" autoComplete="tel" placeholder="+91" />
-            </div>
           </div>
-          <div className="field">
-            <label htmlFor={`${id}-np`}>Choose a password</label>
-            <input id={`${id}-np`} name="password" type="password" autoComplete="new-password" minLength={6} required />
-          </div>
-          <p className="text-[0.8125rem] leading-relaxed text-ivory-muted">
-            Use the phone number you booked with: your journeys, credits and Club standing are kept against it.
-          </p>
-          {error && <p role="alert" className="text-[0.9375rem] text-terracotta">{error}</p>}
-          <div>
-            <button type="submit" disabled={busy} className="btn btn-primary-night">
-              {busy ? "Creating…" : "Create my account"}
-            </button>
-          </div>
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+          >
+            {busy ? (
+              <>
+                <Spinner size={16} className="text-night-900" />
+                <span>Creating…</span>
+              </>
+            ) : (
+              <span>Create Account</span>
+            )}
+          </button>
         </form>
       )}
     </div>
   );
 }
 
-/* ── Signed in ─────────────────────────────────────────────────────── */
+/* ── Signed in: Member Status & Privileges Dashboard ───────────────── */
 
 function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
   const [standing, setStanding] = useState<Standing | null>(null);
   const [loadingStanding, setLoadingStanding] = useState(!!me.phone);
+  const [signingOut, setSigningOut] = useState(false);
   const first = (me.name || me.email).split(" ")[0];
   const isAdmin = me.role === "ADMIN" || me.role === "SUPER_ADMIN";
 
   useEffect(() => {
     if (!me.phone) return;
     let alive = true;
-    // /api/club/status answers plain JSON (not the {success,data} envelope).
     fetch("/api/club/status/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -235,97 +409,137 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
   }, [me.phone]);
 
   async function signOut() {
+    setSigningOut(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
     } finally {
       onSignedOut();
+      setSigningOut(false);
     }
   }
 
   return (
-    <div className="grid gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-night-line pb-6">
-        <div className="grid gap-2">
-          <p className="t-meta text-champagne">Signed in</p>
-          <p className="font-[family-name:var(--font-display)] text-[2.25rem] font-extralight leading-none">
+    <div className="grid gap-7 w-full">
+      {/* Header Profile Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div className="grid gap-1">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-champagne animate-pulse" />
+            <p className="t-meta text-champagne text-[0.6875rem] uppercase tracking-[0.16em]">Member Access</p>
+          </div>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-light text-ivory">
             Welcome back, {first}.
+          </h2>
+          <p className="text-xs text-ivory-muted">
+            {me.email}
+            {me.phone ? ` · ${me.phone}` : ""}
           </p>
-          <p className="text-[0.875rem] text-ivory-muted">{me.email}{me.phone ? ` · ${me.phone}` : ""}</p>
         </div>
-        <button type="button" onClick={signOut} className="text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-ivory-muted hover:text-ivory">
-          Sign out
+        <button
+          type="button"
+          onClick={signOut}
+          disabled={signingOut}
+          className="flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-ivory-muted transition-colors hover:border-champagne/40 hover:text-ivory disabled:opacity-50"
+        >
+          {signingOut && <Spinner size={14} className="text-ivory" />}
+          <span>Sign out</span>
         </button>
       </div>
 
-      {/* Standing */}
+      {/* Standing Card */}
       {loadingStanding ? (
-        <p className="t-meta text-ivory-muted">Reading the ledger…</p>
+        <div className="flex items-center justify-center gap-3 rounded-xl border border-white/10 bg-night-950/40 p-8">
+          <Spinner size={18} className="text-champagne" />
+          <span className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-ivory-muted">
+            Consulting the membership ledger…
+          </span>
+        </div>
       ) : standing?.found ? (
-        <div className="relative overflow-hidden border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="overflow-hidden rounded-xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-6 shadow-xl">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-champagne/20 pb-4">
             <div>
-              <p className="t-meta text-champagne">{standing.statusLabel}</p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-[1.9rem] font-extralight leading-none">{standing.tier}</p>
+              <p className="font-[family-name:var(--font-mono)] text-[0.625rem] tracking-[0.2em] text-champagne uppercase">
+                {standing.statusLabel || "Active Standing"}
+              </p>
+              <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-light text-ivory">
+                {standing.tier}
+              </h3>
             </div>
-            <p className="font-[family-name:var(--font-mono)] text-[1.05rem] tracking-[0.16em] text-champagne">{standing.memberNumber}</p>
+            <p className="font-[family-name:var(--font-mono)] text-sm tracking-[0.16em] text-champagne font-semibold">
+              {standing.memberNumber}
+            </p>
           </div>
-          <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-champagne/20 pt-5">
+
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-b border-champagne/15 pb-4">
             <div>
-              <dt className="t-meta text-ivory-muted">Journey credit</dt>
-              <dd className="mt-1 text-[1.25rem] text-ivory">{standing.credits}</dd>
+              <dt className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ivory-muted">
+                Journey credit
+              </dt>
+              <dd className="mt-0.5 text-lg font-semibold text-ivory">{standing.credits}</dd>
             </div>
             <div>
-              <dt className="t-meta text-ivory-muted">Journeys completed</dt>
-              <dd className="mt-1 text-[1.25rem] text-ivory">{standing.completedTrips}</dd>
+              <dt className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ivory-muted">
+                Journeys completed
+              </dt>
+              <dd className="mt-0.5 text-lg font-semibold text-ivory">{standing.completedTrips}</dd>
             </div>
           </dl>
+
           {!!standing.perks?.length && (
-            <ul className="mt-6 grid gap-2 text-[0.9375rem] text-ivory/85">
+            <ul className="mt-4 grid gap-2 text-xs text-ivory/85">
               {standing.perks.map((p) => (
-                <li key={p} className="flex gap-3">
-                  <span className="mt-2 h-1 w-1 flex-none rounded-full bg-champagne" />
-                  {p}
+                <li key={p} className="flex items-center gap-2.5">
+                  <span className="h-1 w-1 flex-none rounded-full bg-champagne" />
+                  <span>{p}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
       ) : (
-        <div className="grid gap-3 border border-night-line p-6 sm:p-8">
-          <p className="t-meta text-champagne">Your standing</p>
-          <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-snug">
-            {me.phone ? "Membership begins with your first completed journey." : "Add the phone number you travel with to see your standing."}
+        <div className="grid gap-2 rounded-xl border border-white/10 bg-night-950/50 p-6 text-center sm:text-left">
+          <p className="t-meta text-champagne text-[0.6875rem] uppercase tracking-wider">Your standing</p>
+          <p className="font-[family-name:var(--font-display)] text-lg font-light text-ivory">
+            {me.phone
+              ? "Membership activates after your first completed journey."
+              : "Add your phone number to link your journeys."}
           </p>
-          <p className="text-[0.9375rem] text-ivory-muted">
+          <p className="text-xs text-ivory-muted leading-relaxed">
             {standing?.error ??
-              "Finish one tour or vacation and the club opens automatically — credit, early dates and your members\u2019 card."}
+              "Complete one tour or vacation to unlock priority booking, journey credits, and your physical member pass."}
           </p>
         </div>
       )}
 
-      {/* Shortcuts */}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      {/* Member Navigation Shortcuts */}
+      <div className="grid gap-3 sm:grid-cols-2">
         {[
-          { href: "/events/", t: "Events", d: "Request a seat at the next dinner or talk." },
-          { href: "/tours/", t: "Tours & vacations", d: "Dates open to members first, every season." },
-          { href: "/support/", t: "Concierge & Support", d: "Raise a request or follow an open ticket." },
+          { href: "/events/", title: "Events & Dinners", desc: "Reserve seats for upcoming city gatherings." },
+          { href: "/tours/", title: "Tours & Vacations", desc: "Private departures and early season booking." },
+          { href: "/support/", title: "Concierge & Support", desc: "Direct route assistance and booking queries." },
           isAdmin
-            ? { href: "/admin/", t: "Admin dashboard", d: "Bookings, inquiries and Scouts." }
+            ? { href: "/admin/", title: "Admin Portal", desc: "Bookings, inquiries and Scout network." }
             : me.scout
-            ? { href: "/scouts/", t: "Scout trail", d: "Your referrals and rewards." }
-            : { href: "/club/", t: "The Club", d: "Tiers, privileges and the brass tag." },
-        ].map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="group flex h-full items-start justify-between gap-4 border border-night-line p-5 transition-colors hover:border-champagne/50">
-              <span className="grid gap-1">
-                <span className="font-[family-name:var(--font-display)] text-[1.3rem] font-extralight text-ivory">{l.t}</span>
-                <span className="text-[0.875rem] text-ivory-muted">{l.d}</span>
-              </span>
-              <span aria-hidden className="text-champagne transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </Link>
-          </li>
+            ? { href: "/scouts/", title: "Scout Network", desc: "Your referrals, invites, and rewards." }
+            : { href: "/club/", title: "Club Privileges", desc: "Overview of privileges and member guidelines." },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="group flex flex-col justify-between rounded-xl border border-white/10 bg-night-950/40 p-4 transition-all hover:border-champagne/40 hover:bg-night-900"
+          >
+            <div>
+              <p className="font-[family-name:var(--font-display)] text-base font-light text-ivory group-hover:text-champagne transition-colors">
+                {item.title}
+              </p>
+              <p className="mt-1 text-xs text-ivory-muted leading-normal">{item.desc}</p>
+            </div>
+            <span className="mt-3 text-xs text-champagne font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              Open <span>→</span>
+            </span>
+          </Link>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

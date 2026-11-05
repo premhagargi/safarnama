@@ -37,6 +37,17 @@ interface TicketDetail {
     packageName?: string;
     destination?: string;
     duration?: string;
+    refund?: {
+      refundNumber: string;
+      gatewayRefundId: string | null;
+      status: string;
+      amount: number;
+      deductionAmount: number;
+      speed: string;
+      arn: string | null;
+      policyApplied: string | null;
+      createdAt: string;
+    } | null;
   } | null;
   messages: MessageItem[];
 }
@@ -247,23 +258,61 @@ export default function TicketChatPage({
 
           {/* Linked Booking Mini Banner */}
           {ticket.booking && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-3 text-[0.8125rem] bg-paper-50/60 p-3 rounded-md">
-              <div className="flex items-center gap-3">
-                <span className="font-semibold text-ink">Linked trip:</span>
-                <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
-                  {ticket.booking.bookingNumber}
-                </span>
-                {ticket.booking.packageName && (
-                  <span className="text-ink-muted">· {ticket.booking.packageName}</span>
-                )}
-                {ticket.booking.duration && (
-                  <span className="text-ink-muted">({ticket.booking.duration})</span>
+            <div className="space-y-2 border-t border-paper-line pt-3 text-[0.8125rem]">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-paper-50/60 p-3 rounded-md">
+                <div className="flex items-center gap-3">
+                  <span className="font-semibold text-ink">Linked trip:</span>
+                  <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
+                    {ticket.booking.bookingNumber}
+                  </span>
+                  {ticket.booking.packageName && (
+                    <span className="text-ink-muted">· {ticket.booking.packageName}</span>
+                  )}
+                  {ticket.booking.duration && (
+                    <span className="text-ink-muted">({ticket.booking.duration})</span>
+                  )}
+                </div>
+                {ticket.booking.totalAmount && (
+                  <span className="tnum font-medium text-ink">
+                    Value: {rupees(ticket.booking.totalAmount)}
+                  </span>
                 )}
               </div>
-              {ticket.booking.totalAmount && (
-                <span className="tnum font-medium text-ink">
-                  Value: {rupees(ticket.booking.totalAmount)}
-                </span>
+
+              {/* Refund Info Banner if Present */}
+              {ticket.booking.refund && (
+                <div className="rounded-md border border-purple-200 bg-purple-50/70 p-3 text-xs flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-purple-900 uppercase tracking-wider text-[0.6875rem]">
+                        Refund {ticket.booking.refund.refundNumber}
+                      </span>
+                      <span className="rounded bg-purple-200 px-1.5 py-0.2 text-[0.625rem] font-bold text-purple-900 uppercase">
+                        {ticket.booking.refund.status}
+                      </span>
+                      <span className="text-purple-700 font-medium">
+                        · Disbursed: ₹{ticket.booking.refund.amount.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <p className="text-purple-950/75 text-[0.75rem]">
+                      Speed: {ticket.booking.refund.speed === "optimum" ? "⚡ Instant Payout" : "Standard Banking"} ·
+                      Bank ARN: <strong className="font-mono text-ink">{ticket.booking.refund.arn || "Awaiting Gateway ARN"}</strong>
+                    </p>
+                  </div>
+                  {ticket.booking.refund.arn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(ticket.booking?.refund?.arn || "");
+                        setActionMsg("Bank ARN copied to clipboard!");
+                        setTimeout(() => setActionMsg(null), 3000);
+                      }}
+                      className="rounded border border-purple-300 bg-white px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-900 hover:bg-purple-100/50 cursor-pointer"
+                    >
+                      Copy Bank ARN
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           )}

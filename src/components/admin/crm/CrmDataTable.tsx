@@ -1,0 +1,298 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { Spinner } from "@/components/ui/Spinner";
+
+export interface Column<T> {
+  key: string;
+  header: string;
+  sortable?: boolean;
+  className?: string;
+  render?: (row: T) => React.ReactNode;
+}
+
+interface CrmDataTableProps<T> {
+  columns: Column<T>[];
+  data: T[];
+  keyField: keyof T | ((row: T) => string);
+  isLoading?: boolean;
+  emptyMessage?: string;
+  onRowClick?: (row: T) => void;
+  selectable?: boolean;
+  selectedIds?: Set<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
+  actions?: React.ReactNode;
+  initialPageSize?: number;
+}
+
+export function CrmDataTable<T extends Record<string, any>>({
+  columns,
+  data,
+  keyField,
+  isLoading = false,
+  emptyMessage = "No records found matching criteria.",
+  onRowClick,
+  selectable = false,
+  selectedIds,
+  onSelectionChange,
+  actions,
+  initialPageSize = 25,
+}: CrmDataTableProps<T>) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(initialPageSize);
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  const getKey = (row: T): string => {
+    if (typeof keyField === "function") return keyField(row);
+    return String(row[keyField]);
+  };
+
+  const handleSort = (key: string) => {
+    if (sortKey === key) {
+      if (sortOrder === "asc") setSortOrder("desc");
+      else {
+        setSortKey(null);
+        setSortOrder("asc");
+      }
+    } else {
+      setSortKey(key);
+      setSortOrder("asc");
+    }
+  };
+
+  const sortedData = useMemo(() => {
+    if (!sortKey) return data;
+    return [...data].sort((a, b) => {
+      const valA = a[sortKey];
+      const valB = b[sortKey];
+      if (valA === valB) return 0;
+      if (valA == null) return 1;
+      if (valB == null) return -1;
+      if (typeof valA === "number" && typeof valB === "number") {
+        return sortOrder === "asc" ? valA - valB : valB - valA;
+      }
+      return sortOrder === "asc"
+        ? String(valA).localeCompare(String(valB))
+        : String(valB).localeCompare(String(valA));
+    });
+  }, [data, sortKey, sortOrder]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedData.length / pageSize));
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageEnd = Math.min(pageStart + pageSize, sortedData.length);
+  const paginatedData = sortedData.slice(pageStart, pageEnd);
+
+  const isAllPageSelected =
+    paginatedData.length > 0 &&
+    selectedIds &&
+    paginatedData.every((row) => selectedIds.has(getKey(row)));
+
+  const toggleSelectAll = () => {
+    if (!onSelectionChange || !selectedIds) return;
+    const next = new Set(selectedIds);
+    if (isAllPageSelected) {
+      paginatedData.forEach((row) => next.delete(getKey(row)));
+    } else {
+      paginatedData.forEach((row) => next.add(getKey(row)));
+    }
+    onSelectionChange(next);
+  };
+
+  const toggleSelectRow = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!onSelectionChange || !selectedIds) return;
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelectionChange(next);
+  };
+
+  return (
+    <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs">
+      {/* Optional Top Bulk Actions Bar */}
+      {selectable && selectedIds && selectedIds.size > 0 && (
+        <div className="flex items-center justify-between border-b border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-900 transition-all">
+          <span className="font-semibold">
+            {selectedIds.size} record{selectedIds.size > 1 ? "s" : ""} selected
+          </span>
+          <div className="flex items-center gap-2">{actions}</div>
+        </div>
+      )}
+
+      {/* Table Container with Responsive Horizontal Scroll */}
+      <div className="no-scrollbar overflow-x-auto">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500">
+              {selectable && (
+                <th className="w-10 px-4 py-3 text-center">
+                  <input
+                    type="checkbox"
+                    checked={isAllPageSelected}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all on this page"
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                </th>
+              )}
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  onClick={() => col.sortable && handleSort(col.key)}
+                  className={`px-4 py-3 font-semibold ${
+                    col.sortable ? "cursor-pointer select-none hover:text-slate-900" : ""
+                  } ${col.className || ""}`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span>{col.header}</span>
+                    {col.sortable && (
+                      <span className="text-[0.625rem]">
+                        {sortKey === col.key
+                          ? sortOrder === "asc"
+                            ? "▲"
+                            : "▼"
+                          : "⇅"}
+                      </span>
+                    )}
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {isLoading ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (selectable ? 1 : 0)}
+                  className="py-16 text-center text-slate-500"
+                >
+                  <div className="flex flex-col items-center justify-center gap-2.5">
+                    <Spinner size={22} className="text-indigo-600" />
+                    <p className="text-xs text-slate-500 font-medium">Loading CRM data…</p>
+                  </div>
+                </td>
+              </tr>
+            ) : paginatedData.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (selectable ? 1 : 0)}
+                  className="py-16 text-center text-slate-500"
+                >
+                  <p className="text-sm font-medium text-slate-600">{emptyMessage}</p>
+                </td>
+              </tr>
+            ) : (
+              paginatedData.map((row) => {
+                const id = getKey(row);
+                const isSelected = selectedIds?.has(id);
+                return (
+                  <tr
+                    key={id}
+                    onClick={() => onRowClick?.(row)}
+                    className={`transition-colors ${
+                      onRowClick ? "cursor-pointer" : ""
+                    } ${
+                      isSelected
+                        ? "bg-indigo-50/40 hover:bg-indigo-50/60"
+                        : "hover:bg-slate-50/80"
+                    }`}
+                  >
+                    {selectable && (
+                      <td className="w-10 px-4 py-3.5 text-center">
+                        <input
+                          type="checkbox"
+                          checked={isSelected || false}
+                          onClick={(e) => toggleSelectRow(id, e)}
+                          onChange={() => {}}
+                          aria-label={`Select row ${id}`}
+                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                      </td>
+                    )}
+                    {columns.map((col) => (
+                      <td key={col.key} className={`px-4 py-3.5 text-slate-700 ${col.className || ""}`}>
+                        {col.render ? col.render(row) : String(row[col.key] ?? "—")}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Footer */}
+      {!isLoading && sortedData.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+          <div className="flex items-center gap-3">
+            <span>
+              Showing <strong className="text-slate-900">{pageStart + 1}</strong> to{" "}
+              <strong className="text-slate-900">{pageEnd}</strong> of{" "}
+              <strong className="text-slate-900">{sortedData.length}</strong> records
+            </span>
+            <div className="h-4 w-px bg-slate-200" />
+            <div className="flex items-center gap-1.5">
+              <span>Per page:</span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500"
+              >
+                {[10, 25, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(1)}
+              className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              aria-label="First page"
+            >
+              «
+            </button>
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+            >
+              Prev
+            </button>
+            <span className="px-2 font-medium text-slate-800">
+              {currentPage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+            >
+              Next
+            </button>
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(totalPages)}
+              className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              aria-label="Last page"
+            >
+              »
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

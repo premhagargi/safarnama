@@ -303,6 +303,7 @@ model Booking {
   updatedAt     DateTime      @updatedAt
 
   payments      Payment[]
+  refunds       Refund[]
   tickets       Ticket[]
 
   @@index([userId])
@@ -359,6 +360,8 @@ model Payment {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
+  refunds          Refund[]
+
   @@index([bookingId])
   @@index([gatewayOrderId])
   @@index([status])
@@ -372,6 +375,70 @@ enum PaymentStatus {
   REFUNDED     // Fully refunded
   PARTIAL_REFUND // Partially refunded
   DISPUTED     // Chargeback raised
+}
+
+// ─────────────────────────────────────────────────────────
+// REFUNDS (Razorpay & Internal Admin Lifecycle)
+// ─────────────────────────────────────────────────────────
+
+model Refund {
+  id              String        @id @default(cuid())
+  refundNumber    String        @unique // e.g. "OXD-RF-2026-00001"
+  gatewayRefundId String?       @unique // "rfnd_..." from Razorpay
+
+  paymentId       String
+  payment         Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  bookingId       String
+  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("INR")
+  status          RefundStatus  @default(PENDING) // PENDING, PROCESSED, FAILED
+
+  speed           String        @default("normal") // "normal" or "optimum"
+  speedProcessed  String?       // "normal" or "instant"
+
+  arn             String?       // Acquirer Reference Number / UTR
+  reason          RefundReason  @default(GUEST_CANCELLATION)
+  customReason    String?
+  policyApplied   String?       // e.g. "Tier 1: 100% refund (30+ days notice)"
+
+  deductionAmount Decimal       @default(0) @db.Decimal(10, 2)
+  seatsRestored   Int           @default(0)
+
+  initiatedBy     String?       // Admin user ID or "ADMIN" / "WEBHOOK"
+  adminNotes      String?
+
+  rawResponse     Json?         // Full gateway payload
+  failureReason   String?
+
+  createdAt       DateTime      @default(now())
+  processedAt     DateTime?
+  updatedAt       DateTime      @updatedAt
+
+  @@index([paymentId])
+  @@index([bookingId])
+  @@index([gatewayRefundId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum RefundReason {
+  GUEST_CANCELLATION
+  EXPEDITION_RESCHEDULED
+  FORCE_MAJEURE
+  MEDICAL_EMERGENCY
+  SEAT_ADJUSTMENT
+  OPERATOR_GOODWILL
+  DUPLICATE_PAYMENT
+  OTHER
 }
 
 // ─────────────────────────────────────────────────────────

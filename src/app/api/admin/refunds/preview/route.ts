@@ -1,0 +1,121 @@
+/**
+ * POST /api/admin/refunds/preview
+ *
+ * Pre-flight calculation & policy validation before executing a refund.
+ * Calculates cancellation fee, refund percentage, departure timeline,
+ * and remaining refundable balance.
+ */
+
+import { NextRequest } from "next/server";
+import { getPrisma } from "@/lib/prisma";
+import { getAuthFromRequest } from "@/lib/auth";
+import { ok, err, unauthorized, forbidden, serverError } from "@/lib/api";
+import { calculateRefundQuote } from "@/lib/refund-policy";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest) {
+  try {
+    const auth = getAuthFromRequest(req);
+    if (!auth) return unauthorized();
+    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+
+    const body = await req.json().catch(() => null);
+    if (!body) return err("Request body required");
+
+    const {
+      bookingNumber,
+      paymentId,
+      reason = "GUEST_CANCELLATION",
+      isCustomOverride = false,
+      customAmount,
+      customDeduction = 0,
+      seatsToCancel = 1,
+    } = body;
+
+    if (!bookingNumber && !paymentId) {
+      return err("Either bookingNumber or paymentId is required");
+    }
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    // Fetch booking and payment details
+    const booking = await prisma.booking.findFirst({
+      where: bookingNumber
+        ? { bookingNumber }
+        : { payments: { some: { id: paymentId } } },
+      include: {
+        package: true,
+        payments: {
+          where: { status: { in: ["CAPTURED", "PARTIAL_REFUND"] } },
+          include: {
+            refunds: {
+              where: { status: { in: ["PROCESSED", "PENDING"] } },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
+
+    if (!booking) {
+      return err("Booking not found or has no captured payments", 404);
+    }
+
+    const payment = paymentId
+      ? booking.payments.find((p) => p.id === paymentId)
+      : booking.payments[0];
+
+    if (!payment) {
+      return err("No captured payment eligible for refund", 400);
+    }
+
+    // Calculate sum of existing refunds on this payment
+    const totalPreviouslyRefunded = payment.refunds.reduce(
+      (sum, r) => sum + Number(r.amount),
+      0
+    );
+
+    const paymentTotal = Number(payment.amount);
+    const remainingRefundable = Math.max(0, paymentTotal - totalPreviouslyRefunded);
+
+    // Calculate policy quote
+    const quote = calculateRefundQuote({
+      totalPaidAmount: paymentTotal,
+      remainingRefundable,
+      departureDate: null, // Expeditions run on rolling bespoke schedules or package departure
+      reason,
+      isCustomOverride: Boolean(isCustomOverride),
+      customAmount: typeof customAmount === "number" ? customAmount : undefined,
+      customDeduction: Number(customDeduction) || 0,
+      totalSeats: booking.travellers,
+      seatsToCancel: Number(seatsToCancel) || 1,
+    });
+
+    return ok({
+      booking: {
+        id: booking.id,
+        bookingNumber: booking.bookingNumber,
+        leadName: booking.leadName,
+        leadEmail: booking.leadEmail,
+        status: booking.status,
+        totalAmount: Number(booking.totalAmount),
+        travellers: booking.travellers,
+        packageName: booking.package.name,
+      },
+      payment: {
+        id: payment.id,
+        gatewayPaymentId: payment.gatewayPaymentId,
+        amount: paymentTotal,
+        previouslyRefunded: totalPreviouslyRefunded,
+        remainingRefundable,
+        status: payment.status,
+      },
+      quote,
+    });
+  } catch (e: any) {
+    console.error("[admin/refunds/preview]", e);
+    return serverError(e.message || "Failed to calculate refund preview");
+  }
+}

@@ -15,6 +15,16 @@ import type { BookingStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
+const VALID_BOOKING_STATUSES: BookingStatus[] = [
+  "PENDING",
+  "PAYMENT_INITIATED",
+  "CONFIRMED",
+  "COMPLETED",
+  "CANCELLED",
+  "REFUNDED",
+  "EXPIRED",
+];
+
 export async function GET(req: NextRequest) {
   try {
     const auth = getAuthFromRequest(req);
@@ -29,7 +39,8 @@ export async function GET(req: NextRequest) {
     const sp = req.nextUrl.searchParams;
     const page = Math.max(1, parseInt(sp.get("page") ?? "1"));
     const limit = Math.min(100, Math.max(1, parseInt(sp.get("limit") ?? "50")));
-    const status = sp.get("status") as BookingStatus | null;
+    const rawStatus = (sp.get("status") || "").replace(/\/+$/, "").trim().toUpperCase() as BookingStatus;
+    const status = VALID_BOOKING_STATUSES.includes(rawStatus) ? rawStatus : null;
     const packageSlug = sp.get("packageSlug") ?? undefined;
     const q = sp.get("q")?.trim();
 

@@ -41,6 +41,21 @@ export async function GET(
                 durationNights: true,
               },
             },
+            refunds: {
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: {
+                refundNumber: true,
+                gatewayRefundId: true,
+                status: true,
+                amount: true,
+                speed: true,
+                arn: true,
+                deductionAmount: true,
+                policyApplied: true,
+                createdAt: true,
+              },
+            },
           },
         },
         messages: {
@@ -84,6 +99,19 @@ export async function GET(
             packageName: ticket.booking.package.name,
             destination: ticket.booking.package.destination,
             duration: `${ticket.booking.package.durationDays}D / ${ticket.booking.package.durationNights}N`,
+            refund: ticket.booking.refunds[0]
+              ? {
+                  refundNumber: ticket.booking.refunds[0].refundNumber,
+                  gatewayRefundId: ticket.booking.refunds[0].gatewayRefundId,
+                  status: ticket.booking.refunds[0].status,
+                  amount: Number(ticket.booking.refunds[0].amount),
+                  deductionAmount: Number(ticket.booking.refunds[0].deductionAmount),
+                  speed: ticket.booking.refunds[0].speed,
+                  arn: ticket.booking.refunds[0].arn,
+                  policyApplied: ticket.booking.refunds[0].policyApplied,
+                  createdAt: ticket.booking.refunds[0].createdAt.toISOString(),
+                }
+              : null,
           }
         : ticket.bookingNumber
         ? {

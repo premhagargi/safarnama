@@ -223,6 +223,9 @@ export async function PATCH(
           ...(normalizedPhone ? { leadPhone: normalizedPhone } : {}),
         },
       });
+    }, {
+      maxWait: 10000,
+      timeout: 25000,
     });
 
     return ok({

@@ -4,7 +4,7 @@ import { CardBack, CardFront, type CardData } from "@/components/card/Destinatio
 import { Card3D } from "@/components/card/Card3D";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { HomeHero } from "@/components/home/HomeHero";
-import { LiveDepartures, type DepartureRow } from "@/components/home/LiveDepartures";
+import { UpcomingTripsRail, type UpcomingTripCardData } from "@/components/home/UpcomingTripsRail";
 import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
 import { StoryScroll, type Moment } from "@/components/home/StoryScroll";
 import { Photo } from "@/components/media/Photo";
@@ -16,7 +16,7 @@ import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
 import { Meridian } from "@/components/ui/primitives";
-import { DESTINATIONS, getDestination } from "@/data/destinations";
+import { getDestination } from "@/data/destinations";
 import { GATHERINGS } from "@/data/gatherings";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { originName } from "@/data/origins";
@@ -109,9 +109,9 @@ const HOME_FAQ: FaqItem[] = [
 ];
 
 /** Next departure per trip, soonest first — the static base for the live ledger. */
-function seasonRows(limit = 6): DepartureRow[] {
+function seasonRows(limit = 8): UpcomingTripCardData[] {
   const today = new Date().toISOString().slice(0, 10);
-  const rows: (DepartureRow & { sort: string })[] = [];
+  const rows: (UpcomingTripCardData & { sort: string })[] = [];
   for (const t of allTrips()) {
     const dep = [...t.departures]
       .sort((a, b) => a.start.localeCompare(b.start))
@@ -127,6 +127,7 @@ function seasonRows(limit = 6): DepartureRow[] {
       kind: t.type === "tour" ? "Tour" : "Vacation",
       destNumber: d.number,
       destCity: d.city,
+      destination: d,
       dates: `${dateRange(dep.start, dep.end)} ${year(dep.start)}`,
       cities: isOwnWay(t) ? "Make your own way" : `From ${open.map((o) => originName(o.city)).join(", ")}`,
       price: rupees(Math.min(...open.map((o) => o.pricePerPerson))),
@@ -142,7 +143,6 @@ function seasonRows(limit = 6): DepartureRow[] {
 }
 
 export default function HomePage() {
-  const dests = DESTINATIONS;
   const season = seasonRows();
 
   const sample = getTrip("spiti-high-desert-circuit");
@@ -201,79 +201,9 @@ export default function HomePage() {
         <VelocityMarquee text="Tours · Vacations · Events · The Club · Batch Nº 001 ·" baseSpeed={0.5} />
       </div>
 
-      {/* 05 ─ Destinations: vertical scroll becomes horizontal travel ── */}
-      <section className="surface-night" aria-labelledby="collection-h">
-        <PinnedRail total={dests.length} className="relative flex min-h-[100svh] flex-col justify-center gap-6 overflow-hidden py-16 sm:py-20 lg:h-[100svh] lg:gap-8 lg:py-12">
-          <div className="wrap flex flex-wrap items-end justify-between gap-6 pt-2">
-            <div className="grid gap-3">
-              <p className="t-meta text-champagne">Destinations</p>
-              <h2 id="collection-h" className="t-display-l max-w-3xl leading-[1.06]">
-                {two(dests.length)} places. <em className="font-extralight italic text-champagne">Each one numbered.</em>
-              </h2>
-            </div>
-            <div className="hidden w-64 gap-3 lg:grid">
-              <p className="t-meta flex justify-between text-ivory-muted">
-                <span>
-                  <span data-rail-count className="text-ivory">01</span> / {two(dests.length)}
-                </span>
-                <span>Scroll</span>
-              </p>
-              <span className="block h-px w-full bg-night-line">
-                <span data-rail-bar className="block h-px origin-left bg-champagne" style={{ transform: "scaleX(0)" }} />
-              </span>
-            </div>
-          </div>
-
-          <div className="no-scrollbar max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto">
-            <ul data-rail-track className="flex gap-5 px-5 will-change-transform md:px-8 lg:gap-8 lg:px-14">
-              {dests.map((d) => (
-                <li key={d.slug} data-rail-panel className="rail-panel max-lg:snap-start">
-                  <Link href={`/destinations/${d.slug}/`} className="group block">
-                    <div className="photo-zoom frame relative aspect-[3/4] overflow-hidden">
-                      <div data-rail-parallax data-speed="0.1" className="absolute inset-y-0 -inset-x-[18%]">
-                        <Scene destination={d} orientation="portrait" sizes="(min-width:1024px) 30vw, 78vw" decorative className="absolute inset-0" />
-                      </div>
-                      <div className="scrim-bottom absolute inset-0" />
-                      <span className="t-meta absolute left-5 top-5 z-10 text-ivory">
-                        Nº <span className="text-[1.25rem] tracking-normal text-champagne">{d.number}</span>
-                      </span>
-                      <span className="absolute inset-x-5 bottom-5 z-10 flex items-end justify-between gap-4">
-                        <span className="font-[family-name:var(--font-display)] text-[clamp(1.8rem,2.5vw,2.4rem)] font-extralight leading-none text-ivory">{d.city}</span>
-                        <span className="grid h-11 w-11 flex-none place-items-center border border-ivory/40 text-ivory transition-colors duration-500 group-hover:border-champagne group-hover:bg-champagne group-hover:text-ink">
-                          <Icon name="arrow" size={18} />
-                        </span>
-                      </span>
-                    </div>
-                    <p className="t-meta mt-4 text-ivory-muted">{d.region}</p>
-                    <p className="mt-1.5 max-w-[34ch] text-[0.9375rem] leading-snug text-ivory/85">{d.headline}</p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </PinnedRail>
-      </section>
-
-      {/* 06 ─ This season: live departures ──────────────────────────── */}
+      {/* 05 ─ Upcoming trips, and seats left (Image cards rail) ─────── */}
       {season.length > 0 && (
-        <section className="surface-night section border-t border-night-line" aria-labelledby="season-h">
-          <div className="wrap grid gap-12 lg:grid-cols-[0.75fr_1.6fr] lg:gap-20">
-            <Reveal className="grid content-start gap-5 lg:sticky lg:top-28 lg:self-start">
-              <p data-reveal-item className="t-meta text-champagne">This season</p>
-              <h2 data-reveal-item id="season-h" className="t-display-m">
-                Upcoming trips, <em className="italic text-champagne">and seats left.</em>
-              </h2>
-              <p data-reveal-item className="text-[0.975rem] leading-relaxed text-ivory-muted">
-                Fixed dates, small groups. Seat counts are live from the booking system.
-              </p>
-              <div data-reveal-item className="flex flex-wrap gap-3 pt-2">
-                <Link href="/tours/" className="btn btn-ghost-night">All tours</Link>
-                <Link href="/vacations/" className="btn btn-ghost-night">All vacations</Link>
-              </div>
-            </Reveal>
-            <LiveDepartures rows={season} />
-          </div>
-        </section>
+        <UpcomingTripsRail trips={season} />
       )}
 
       {/* 07 ─ Six moments on the road ───────────────────────────────── */}

@@ -1,53 +1,44 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MembersRoom } from "@/components/members/MembersRoom";
 import { Photo } from "@/components/media/Photo";
-import { Reveal } from "@/components/scroll/primitives";
+import { ClubDeskModal } from "@/components/club/ClubDeskModal";
 
 export const metadata: Metadata = {
-  title: "The Members' Room",
-  description: "Sign in to ONEX DESTINY to see your Club standing, journey credit and the evenings open to you.",
+  title: "The Members' Room — ONEX DESTINY",
+  description: "Sign in to access your Club standing, journey credits, and private member departures.",
   robots: { index: false, follow: true },
 };
 
 export default function MembersPage() {
   return (
-    <section className="surface-night relative isolate min-h-[100svh] overflow-hidden">
+    <section className="surface-night relative isolate min-h-[100svh] flex flex-col justify-center items-center overflow-hidden px-4 sm:px-6 py-24 sm:py-28">
+      {/* Background with luxury atmospheric dark vignette */}
       <div className="absolute inset-0 -z-20">
         <Photo src="/media/home/the-pour" priority position="70% center" />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-night-900 via-night-900/90 to-night-900/40" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-night-900 via-transparent to-night-900/40" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night-900/85 via-night-900/75 to-night-900/95" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(11,10,8,0.7)_100%)]" />
 
-      <div className="wrap grid items-start gap-12 pb-20 pt-32 lg:grid-cols-[1fr_minmax(0,540px)] lg:gap-24 lg:pb-28 lg:pt-44">
-        <Reveal className="grid content-start gap-6 lg:sticky lg:top-40">
-          <p data-reveal-item className="t-meta flex items-center gap-2.5 text-champagne">
-            <span className="h-1.5 w-1.5 rounded-full bg-champagne" />
+      <div className="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center">
+        {/* Subtle, clutter-free header */}
+        <div className="mb-7 text-center">
+          <p className="t-meta inline-flex items-center gap-2 text-champagne text-[0.6875rem] uppercase tracking-[0.2em] mb-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-champagne animate-pulse" />
             The Members&rsquo; Room
           </p>
-          <h1 data-reveal-item className="t-display-l">
-            The door is <em className="italic text-champagne">already open.</em>
+          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl md:text-[2.65rem] font-extralight text-ivory tracking-tight">
+            Private Access
           </h1>
-          <p data-reveal-item className="measure t-body-l text-ivory/80">
-            Your standing, your journey credit and the evenings set aside for members — kept against the phone number
-            you travel with.
-          </p>
-          <p data-reveal-item className="text-[0.9375rem] text-ivory-muted">
-            Not a member yet?{" "}
-            <Link href="/club/#join" className="text-ivory underline underline-offset-4">
-              Request an invitation
-            </Link>{" "}
-            or{" "}
-            <Link href="/events/" className="text-ivory underline underline-offset-4">
-              come to an event
-            </Link>
-            .
-          </p>
-        </Reveal>
-        <div className="border border-night-line bg-night-900/85 p-6 backdrop-blur-md sm:p-9">
+        </div>
+
+        {/* The Card */}
+        <div className="w-full rounded-2xl border border-white/10 bg-night-900/80 p-6 sm:p-8 backdrop-blur-xl shadow-2xl shadow-black/80 ring-1 ring-white/5 transition-all">
           <MembersRoom />
         </div>
       </div>
+
+      {/* Global modal listener for invitation requests and status lookups */}
+      <ClubDeskModal />
     </section>
   );
 }

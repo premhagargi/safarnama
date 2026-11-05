@@ -59,17 +59,16 @@ export function ClubHero() {
           </div>
 
           <h1 data-reveal-item className="t-display-l leading-[1.08]">
-            For those who travel slowly, <br />
-            <em className="font-normal italic text-champagne">notice details, and return often.</em>
+            The ONEX Club. <br />
+            <em className="font-normal italic text-champagne">Membership earned on the road.</em>
           </h1>
 
           <p
             data-reveal-item
             className="measure text-[1.0625rem] leading-relaxed text-ivory/85"
           >
-            Membership is never bought. It is earned on the road with your first completed journey,
-            or extended by personal invitation to our founding cohort. Real privileges, small cohorts
-            of 8–12, unlisted seasonal departures, and a physical brass tag that stays on your bag.
+            Private access for deliberate travellers. Priority booking on hosted group departures,
+            ₹5,000 credit per journey, and intimate cohorts strictly capped at 8–12.
           </p>
 
           <div data-reveal-item className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:items-center">

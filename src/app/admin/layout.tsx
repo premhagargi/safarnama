@@ -1,0 +1,67 @@
+"use client";
+
+import React, { useState } from "react";
+import { useSession, logout } from "@/lib/scout-session";
+import { CrmSidebar } from "@/components/admin/crm/CrmSidebar";
+import { CrmHeader } from "@/components/admin/crm/CrmHeader";
+import { CrmLogin } from "@/components/admin/crm/CrmLogin";
+import { Spinner } from "@/components/ui/Spinner";
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { me, refresh } = useSession();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  // Still verifying authentication session
+  if (me === undefined) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
+        <Spinner size={26} className="text-indigo-600" />
+        <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-slate-500">
+          Authenticating CRM session…
+        </p>
+      </div>
+    );
+  }
+
+  // Not logged in or lacking ADMIN permissions
+  if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
+    return <CrmLogin signedInEmail={me?.email} onLoginSuccess={refresh} />;
+  }
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+    } finally {
+      refresh();
+      setSigningOut(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
+      {/* Collapsible / Responsive Desktop & Mobile Sidebar */}
+      <CrmSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        adminEmail={me.email}
+        adminRole={me.role}
+        onSignOut={handleSignOut}
+        isSigningOut={signingOut}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+        <CrmHeader
+          onOpenSidebar={() => setSidebarOpen(true)}
+          onRefresh={refresh}
+        />
+
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-7xl space-y-6">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

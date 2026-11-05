@@ -24,6 +24,9 @@ type RazorpayEvent =
   | "payment.captured"
   | "payment.failed"
   | "refund.created"
+  | "refund.processed"
+  | "refund.failed"
+  | "refund.speed_changed"
   | "payment.authorized";
 
 export async function POST(req: NextRequest) {
@@ -68,8 +71,11 @@ export async function POST(req: NextRequest) {
         await handlePaymentFailed(prisma, entity, payload);
         break;
       }
-      case "refund.created": {
-        await handleRefund(prisma, payload);
+      case "refund.created":
+      case "refund.processed":
+      case "refund.failed":
+      case "refund.speed_changed": {
+        await handleRefund(prisma, payload, event);
         break;
       }
       default: {
@@ -200,7 +206,8 @@ async function handlePaymentFailed(
 
 async function handleRefund(
   prisma: ReturnType<typeof getPrisma>,
-  rawPayload: Record<string, unknown>
+  rawPayload: Record<string, unknown>,
+  event: string
 ) {
   if (!prisma) return;
 
@@ -213,43 +220,108 @@ async function handleRefund(
 
   const paymentId = refundEntity.payment_id as string;
   const refundId = refundEntity.id as string;
+  const refundAmountPaise = Number(refundEntity.amount || 0);
+  const refundAmountRupees = Math.round(refundAmountPaise) / 100;
+  const speed = (refundEntity.speed_processed as string) || (refundEntity.speed_requested as string) || "normal";
+  const acquirerData = refundEntity.acquirer_data as Record<string, string> | undefined;
+  const arn = acquirerData?.arn || null;
+  const statusStr = String(refundEntity.status || "").toLowerCase();
 
-  const payment = await prisma!.payment.findUnique({
+  const payment = await prisma.payment.findUnique({
     where: { gatewayPaymentId: paymentId },
-    include: { booking: true },
+    include: { booking: true, refunds: true },
   });
 
   if (!payment) return;
 
   const now = new Date();
-  await prisma!.$transaction([
-    prisma!.payment.update({
-      where: { id: payment.id },
-      data: {
-        status: "REFUNDED",
-        refundId,
-        refundedAt: now,
-        eventLog: [
-          ...((payment.eventLog as object[]) ?? []),
-          {
-            event: "refund.created",
-            timestamp: now.toISOString(),
-            source: "webhook",
-            payload: rawPayload,
+  const existingRefund = await prisma.refund.findUnique({
+    where: { gatewayRefundId: refundId },
+  });
+
+  const isFailed = event === "refund.failed" || statusStr === "failed";
+  const isProcessed = event === "refund.processed" || statusStr === "processed";
+
+  await prisma.$transaction(async (tx) => {
+    // 1. Sync or Create Refund record
+    if (existingRefund) {
+      await tx.refund.update({
+        where: { id: existingRefund.id },
+        data: {
+          status: isFailed ? "FAILED" : isProcessed ? "PROCESSED" : existingRefund.status,
+          arn: arn || existingRefund.arn,
+          speedProcessed: speed,
+          processedAt: isProcessed && !existingRefund.processedAt ? now : existingRefund.processedAt,
+          rawResponse: refundEntity as any,
+          ...(isFailed ? { failureReason: (refundEntity.error_description as string) || "Refund failed" } : {}),
+        },
+      });
+    } else {
+      const year = now.getFullYear();
+      const rand = Math.floor(10000 + Math.random() * 90000);
+      await tx.refund.create({
+        data: {
+          refundNumber: `OXD-RF-${year}-${rand}`,
+          gatewayRefundId: refundId,
+          paymentId: payment.id,
+          bookingId: payment.bookingId,
+          amount: refundAmountRupees,
+          currency: "INR",
+          status: isFailed ? "FAILED" : isProcessed ? "PROCESSED" : "PENDING",
+          speed,
+          speedProcessed: speed,
+          arn,
+          reason: "GUEST_CANCELLATION",
+          policyApplied: "Synced from Razorpay Webhook",
+          initiatedBy: "WEBHOOK",
+          rawResponse: refundEntity as any,
+          processedAt: isProcessed ? now : null,
+          ...(isFailed ? { failureReason: (refundEntity.error_description as string) || "Refund failed" } : {}),
+        },
+      });
+    }
+
+    // 2. If refund succeeded, update Payment and Booking
+    if (!isFailed) {
+      const priorRefundsTotal = payment.refunds
+        .filter((r) => r.gatewayRefundId !== refundId)
+        .reduce((sum, r) => sum + Number(r.amount), 0);
+      const newTotalRefunded = priorRefundsTotal + refundAmountRupees;
+      const isFullRefund = newTotalRefunded >= Number(payment.amount);
+
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: isFullRefund ? "REFUNDED" : "PARTIAL_REFUND",
+          refundId,
+          refundedAt: isFullRefund ? now : payment.refundedAt,
+          eventLog: [
+            ...((payment.eventLog as object[]) ?? []),
+            {
+              event,
+              refundId,
+              amount: refundAmountRupees,
+              timestamp: now.toISOString(),
+              source: "webhook",
+            },
+          ],
+        },
+      });
+
+      if (isFullRefund) {
+        await tx.booking.update({
+          where: { id: payment.bookingId },
+          data: { status: "REFUNDED", cancelledAt: now },
+        });
+
+        // Restore seats if full cancellation
+        await tx.package.update({
+          where: { id: payment.booking.packageId },
+          data: {
+            seatsAvailable: { increment: payment.booking.travellers },
           },
-        ],
-      },
-    }),
-    // Restore seats on refund
-    prisma!.package.update({
-      where: { id: payment.booking.packageId },
-      data: {
-        seatsAvailable: { increment: payment.booking.travellers },
-      },
-    }),
-    prisma!.booking.update({
-      where: { id: payment.bookingId },
-      data: { status: "REFUNDED" },
-    }),
-  ]);
+        });
+      }
+    }
+  });
 }

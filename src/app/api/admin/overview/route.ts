@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
       packages,
       topScouts,
       pendingRewardsCount,
+      refundsAgg,
     ] = await Promise.all([
       // Total leads
       prisma.explorerSubmission.count(),
@@ -84,6 +85,13 @@ export async function GET(req: NextRequest) {
 
       // Pending rewards that need admin attention
       prisma.scoutReward.count({ where: { status: "PENDING" } }),
+
+      // Disbursed refunds aggregation
+      prisma.refund.aggregate({
+        where: { status: "PROCESSED" },
+        _sum: { amount: true },
+        _count: { id: true },
+      }),
     ]);
 
     // Calculate inventory metrics
@@ -109,6 +117,10 @@ export async function GET(req: NextRequest) {
           paymentInitiated: bookingStatusMap["PAYMENT_INITIATED"] ?? 0,
           cancelled: bookingStatusMap["CANCELLED"] ?? 0,
           total: Object.values(bookingStatusMap).reduce((a, b) => a + b, 0),
+        },
+        refunds: {
+          totalRefundedInr: Number(refundsAgg._sum.amount ?? 0),
+          count: refundsAgg._count.id,
         },
       },
       leads: {

@@ -112,6 +112,9 @@ export async function POST(req: NextRequest) {
       });
 
       return { user, scout, link };
+    }, {
+      maxWait: 10000,
+      timeout: 25000,
     });
 
     return ok(

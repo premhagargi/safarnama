@@ -5,17 +5,16 @@ import { CLUB_PERKS } from "@/data/club";
 export function ClubPerks() {
   return (
     <section className="surface-paper section border-b border-paper-line" aria-labelledby="perks-h">
-      <div className="wrap grid gap-14">
-        <Reveal className="grid gap-4">
+      <div className="wrap grid gap-12">
+        <Reveal className="grid gap-3">
           <p data-reveal-item className="t-meta text-brass">
             Privileges & Benefits
           </p>
           <h2 id="perks-h" data-reveal-item className="t-display-m">
-            Six privileges that actually change <br />
-            <em className="font-normal italic">how you travel.</em>
+            Member Privileges
           </h2>
           <p data-reveal-item className="measure text-[1.0625rem] text-ink-muted">
-            Grounded hospitality, tangible flexibility, and insider access across India’s most compelling landscapes.
+            Grounded benefits that apply automatically across our hosted tours and stays.
           </p>
         </Reveal>
 
@@ -24,33 +23,29 @@ export function ClubPerks() {
           {CLUB_PERKS.map((perk, idx) => (
             <article
               key={perk.id}
-              className="group relative flex flex-col justify-between bg-paper-0 p-8 transition-colors duration-300 hover:bg-white"
+              className="group relative flex flex-col justify-between bg-paper-0 p-7 sm:p-8 transition-colors duration-200 hover:bg-white"
             >
-              <div className="grid gap-5">
+              <div className="grid gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.14em] text-brass">
+                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.14em] text-brass font-medium">
                     {perk.tag}
                   </span>
-                  <span className="font-[family-name:var(--font-mono)] text-[1rem] font-light text-ink-muted/50">
+                  <span className="font-[family-name:var(--font-mono)] text-[0.875rem] font-light text-ink-muted/50">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
 
-                <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-medium leading-tight text-ink transition-colors group-hover:text-brass">
+                <h3 className="font-[family-name:var(--font-display)] text-[1.25rem] sm:text-[1.35rem] font-medium leading-snug text-ink transition-colors group-hover:text-brass">
                   {perk.title}
                 </h3>
 
-                <p className="text-[0.9375rem] font-medium text-ink/90">
+                <p className="text-[0.9375rem] leading-relaxed text-ink-muted">
                   {perk.summary}
-                </p>
-
-                <p className="text-[0.875rem] leading-relaxed text-ink-muted">
-                  {perk.detail}
                 </p>
               </div>
 
-              <div className="mt-8 border-t border-paper-line/60 pt-4">
-                <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink/60">
+              <div className="mt-6 border-t border-paper-line/60 pt-4">
+                <span className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink/70">
                   <span className="h-1 w-1 rounded-full bg-brass" />
                   Guaranteed Member Benefit
                 </span>
