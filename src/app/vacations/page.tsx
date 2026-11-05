@@ -17,11 +17,11 @@ export default function VacationsPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ name: "Vacations", href: "/vacations/" }]}
-        label={`${String(trips.length).padStart(2, "0")} Vacations · Stay-led`}
+        crumbs={[{ name: "Escapes", href: "/vacations/" }]}
+        label={`The Collection · ${String(trips.length).padStart(2, "0")} Escapes · Stay-led`}
         title={
           <>
-            Vacations. <em className="font-normal italic text-champagne">Built around the stay.</em>
+            Escapes. <em className="font-normal italic text-champagne">Built around the stay.</em>
           </>
         }
         intro="Five to eight nights somewhere remarkable, on fixed dates. A few arranged mornings, long empty afternoons, and a card at the end. You make your own way; the arranging is done."
@@ -32,7 +32,7 @@ export default function VacationsPage() {
           <TripListing trips={trips} showLength={false} />
         </div>
       </section>
-      <JsonLd data={itemListLd("ONEX Vacations", trips.map((t) => ({ name: t.name, url: tripPath(t) })))} />
+      <JsonLd data={itemListLd("ONEX Escapes — stay-led vacations", trips.map((t) => ({ name: t.name, url: tripPath(t) })))} />
     </>
   );
 }

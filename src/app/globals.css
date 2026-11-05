@@ -709,6 +709,29 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .lock-scroll { overflow: hidden; }
 
+/* ── Home opener: slow drift, chapter progress, staged copy ─ */
+.hero-drift { animation: hero-drift 9s linear both; transform-origin: 60% 50%; }
+@keyframes hero-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.hero-progress { width: 0; animation: hero-progress var(--hold, 6500ms) linear forwards; }
+@keyframes hero-progress { to { width: 100%; } }
+.hero-copy > * { animation: hero-rise 1300ms var(--ease-emphasis) both; animation-delay: calc(250ms + var(--d, 0ms)); }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-drift, .hero-copy > * { animation: none; }
+}
+
+/* ── Mobile menu: panel fades in, items rise in sequence ─── */
+.mobile-menu { animation: mm-panel 420ms var(--ease-emphasis) both; }
+.mm-in { animation: mm-rise 700ms var(--ease-emphasis) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
+@keyframes mm-panel { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu, .mm-in { animation: none; }
+}
+
 } /* end @layer components */
 
 /* ═════════════════════════════════════════════════════════════
