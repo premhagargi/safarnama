@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
+import { useSession } from "@/lib/scout-session";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
@@ -27,6 +28,7 @@ interface BookingItem {
 }
 
 export default function AdminBookingsPage() {
+  const { me } = useSession();
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -148,20 +150,43 @@ export default function AdminBookingsPage() {
   };
 
   const fetchBookings = useCallback(async () => {
+    if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
+      return;
+    }
     setLoading(true);
     try {
-      const res = await api<{ items: BookingItem[] }>("/api/admin/bookings");
-      setBookings(res.items || []);
-    } catch {
+      const res = await api<{ bookings?: any[]; items?: any[] }>("/api/admin/bookings?limit=100");
+      const list = res?.bookings || res?.items || (Array.isArray(res) ? res : []);
+      const normalized: BookingItem[] = list.map((b: any) => ({
+        id: b.id || b.bookingNumber,
+        bookingNumber: b.bookingNumber,
+        guestName: b.guestName || b.leadName || "—",
+        guestEmail: b.guestEmail || b.leadEmail || "—",
+        guestPhone: b.guestPhone || b.leadPhone || "—",
+        circuitSlug: b.circuitSlug || b.package?.slug || "—",
+        pax: b.pax ?? b.travellers ?? 1,
+        totalAmountInr: b.totalAmountInr ?? b.totalAmount ?? 0,
+        discountInr: b.discountInr ?? 0,
+        status: b.status || "PENDING",
+        paymentId: b.paymentId || b.payments?.[0]?.gatewayPaymentId || null,
+        orderId: b.orderId || b.payments?.[0]?.gatewayOrderId || null,
+        createdAt: b.createdAt || new Date().toISOString(),
+        scout: b.scout || null,
+      }));
+      setBookings(normalized);
+    } catch (e) {
+      console.error("Failed to load bookings:", e);
       setBookings([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [me]);
 
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    if (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN") {
+      fetchBookings();
+    }
+  }, [me, fetchBookings]);
 
   const handleCancelBooking = async (bookingNumber: string) => {
     if (!confirm(`Are you sure you want to cancel booking ${bookingNumber}? Held seats will be restored to inventory.`)) {
@@ -213,6 +238,7 @@ export default function AdminBookingsPage() {
         { label: "Payment Initiated", value: "PAYMENT_INITIATED" },
         { label: "Pending", value: "PENDING" },
         { label: "Cancelled", value: "CANCELLED" },
+        { label: "Refunded", value: "REFUNDED" },
       ],
     },
   ];

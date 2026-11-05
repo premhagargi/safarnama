@@ -68,12 +68,25 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
+    const mapped = submissions.map((s) => ({
+      ...s,
+      name: s.fullName,
+      phone: s.normalizedPhone,
+      city: s.revealedDestination || "—",
+      wishlist: s.dreamDestination,
+      travelStyle: s.campaignId,
+      budget: "—",
+      groupSize: "1",
+      payload: {},
+    }));
+
     return ok({
       total,
       page,
       limit,
       pages: Math.ceil(total / limit),
-      submissions,
+      submissions: mapped,
+      items: mapped,
     });
   } catch (e) {
     console.error("[admin/submissions]", e);

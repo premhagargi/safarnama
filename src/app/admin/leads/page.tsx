@@ -30,8 +30,8 @@ export default function AdminExplorerLeadsPage() {
   const fetchLeads = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api<{ items: ExplorerLead[] }>("/api/admin/submissions");
-      setLeads(res.items || []);
+      const res = await api<{ items?: ExplorerLead[]; submissions?: ExplorerLead[] }>("/api/admin/submissions");
+      setLeads(res.items || res.submissions || []);
     } catch {
       setLeads([]);
     } finally {

@@ -63,6 +63,7 @@ export async function GET(req: NextRequest) {
       prisma.booking.findMany({
         where,
         select: {
+          id: true,
           bookingNumber: true,
           status: true,
           travellers: true,
@@ -83,6 +84,7 @@ export async function GET(req: NextRequest) {
                     amount: true,
                     paymentMethod: true,
                     gatewayPaymentId: true,
+                    gatewayOrderId: true,
                   },
                   take: 1,
                   orderBy: { createdAt: "desc" as const },
@@ -96,15 +98,43 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
+    const mappedBookings = bookings.map((b) => {
+      const primaryPayment = (b as any).payments?.[0];
+      return {
+        id: b.id || b.bookingNumber,
+        bookingNumber: b.bookingNumber,
+        guestName: b.leadName,
+        guestEmail: b.leadEmail,
+        guestPhone: b.leadPhone,
+        leadName: b.leadName,
+        leadEmail: b.leadEmail,
+        leadPhone: b.leadPhone,
+        circuitSlug: b.package?.slug ?? "—",
+        packageName: b.package?.name ?? b.package?.slug ?? "—",
+        pax: b.travellers,
+        travellers: b.travellers,
+        totalAmountInr: Number(b.totalAmount),
+        totalAmount: Number(b.totalAmount),
+        discountInr: 0,
+        status: b.status,
+        paymentId: primaryPayment?.gatewayPaymentId ?? null,
+        orderId: primaryPayment?.gatewayOrderId ?? null,
+        paymentMethod: primaryPayment?.paymentMethod ?? null,
+        createdAt: b.createdAt instanceof Date ? b.createdAt.toISOString() : String(b.createdAt),
+        confirmedAt: b.confirmedAt instanceof Date ? b.confirmedAt.toISOString() : b.confirmedAt ? String(b.confirmedAt) : null,
+        referralCode: b.referralCode ?? null,
+        package: b.package,
+        payments: (b as any).payments ?? [],
+      };
+    });
+
     return ok({
       total,
       page,
       limit,
       pages: Math.ceil(total / limit),
-      bookings: bookings.map((b) => ({
-        ...b,
-        totalAmount: Number(b.totalAmount),
-      })),
+      bookings: mappedBookings,
+      items: mappedBookings,
     });
   } catch (e) {
     console.error("[admin/bookings]", e);
