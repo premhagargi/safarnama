@@ -4,41 +4,50 @@ import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
+import { useSession } from "@/lib/scout-session";
 import { CrmMetricCard } from "@/components/admin/crm/CrmMetricCard";
 import { Spinner } from "@/components/ui/Spinner";
 
 interface OverviewData {
-  financials: {
-    grossRevenueInr: number;
-    bookings: {
-      confirmed: number;
-      pending: number;
-      paymentInitiated: number;
-      cancelled: number;
-      total: number;
+  financials?: {
+    grossRevenueInr?: number;
+    bookings?: {
+      confirmed?: number;
+      pending?: number;
+      paymentInitiated?: number;
+      cancelled?: number;
+      total?: number;
     };
   };
-  capacity: {
-    totalSeats: number;
-    seatsHeld: number;
-    seatsAvailable: number;
-    loadFactorPct: number;
+  capacity?: {
+    totalSeats?: number;
+    seatsHeld?: number;
+    seatsOccupied?: number;
+    seatsAvailable?: number;
+    loadFactorPct?: number;
+    capacityFilledPercent?: number;
   };
-  inquiries: {
-    lead: number;
-    trip: number;
-    support: number;
-    partner: number;
-    other: number;
-    total: number;
+  leads?: {
+    total?: number;
+    joinedToday?: number;
+    joinedLast7Days?: number;
   };
-  scouts: {
-    total: number;
-    activeReferrals: number;
-    pointsIssued: number;
+  inquiries?: {
+    lead?: number;
+    trip?: number;
+    support?: number;
+    partner?: number;
+    other?: number;
+    total?: number;
   };
-  recent: {
-    bookings: Array<{
+  scouts?: {
+    total?: number;
+    activeReferrals?: number;
+    pointsIssued?: number;
+  };
+  scoutsLeaderboard?: any[];
+  recent?: {
+    bookings?: Array<{
       id: string;
       bookingNumber: string;
       guestName: string;
@@ -48,7 +57,7 @@ interface OverviewData {
       status: string;
       createdAt: string;
     }>;
-    inquiries: Array<{
+    inquiries?: Array<{
       id: string;
       kind: string;
       name: string;
@@ -61,11 +70,16 @@ interface OverviewData {
 }
 
 export default function AdminDashboardPage() {
+  const { me } = useSession();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
+    // Only query if session is an authenticated administrator
+    if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -76,13 +90,15 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [me]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN") {
+      loadData();
+    }
+  }, [me, loadData]);
 
-  if (loading) {
+  if (me === undefined || (loading && (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN"))) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
         <Spinner size={26} className="text-indigo-600" />
@@ -106,7 +122,43 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const { financials, capacity, inquiries, scouts, recent } = data;
+  const financials = {
+    grossRevenueInr: data.financials?.grossRevenueInr ?? 0,
+    bookings: {
+      confirmed: data.financials?.bookings?.confirmed ?? 0,
+      pending: data.financials?.bookings?.pending ?? 0,
+      paymentInitiated: data.financials?.bookings?.paymentInitiated ?? 0,
+      cancelled: data.financials?.bookings?.cancelled ?? 0,
+      total: data.financials?.bookings?.total ?? 0,
+    },
+  };
+
+  const capacity = {
+    totalSeats: data.capacity?.totalSeats ?? 0,
+    seatsHeld: data.capacity?.seatsHeld ?? data.capacity?.seatsOccupied ?? 0,
+    seatsAvailable: data.capacity?.seatsAvailable ?? 0,
+    loadFactorPct: data.capacity?.loadFactorPct ?? data.capacity?.capacityFilledPercent ?? 0,
+  };
+
+  const inquiries = {
+    lead: data.inquiries?.lead ?? 0,
+    trip: data.inquiries?.trip ?? 0,
+    support: data.inquiries?.support ?? 0,
+    partner: data.inquiries?.partner ?? 0,
+    other: data.inquiries?.other ?? 0,
+    total: data.inquiries?.total ?? data.leads?.total ?? 0,
+  };
+
+  const scouts = {
+    total: data.scouts?.total ?? data.scoutsLeaderboard?.length ?? 0,
+    activeReferrals: data.scouts?.activeReferrals ?? 0,
+    pointsIssued: data.scouts?.pointsIssued ?? 0,
+  };
+
+  const recent = {
+    bookings: data.recent?.bookings ?? [],
+    inquiries: data.recent?.inquiries ?? [],
+  };
 
   return (
     <div className="space-y-6">

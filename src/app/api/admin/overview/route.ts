@@ -38,6 +38,12 @@ export async function GET(req: NextRequest) {
       topScouts,
       pendingRewardsCount,
       refundsAgg,
+      inquiriesByKind,
+      totalInquiriesCount,
+      totalScoutsCount,
+      totalPaidRewardsCount,
+      recentBookings,
+      recentInquiries,
     ] = await Promise.all([
       // Total leads
       prisma.explorerSubmission.count(),
@@ -92,6 +98,58 @@ export async function GET(req: NextRequest) {
         _sum: { amount: true },
         _count: { id: true },
       }),
+
+      // Inquiries breakdown by kind
+      prisma.inquiry.groupBy({
+        by: ["kind"],
+        _count: { id: true },
+      }),
+
+      // Total inquiries count
+      prisma.inquiry.count(),
+
+      // Total scouts count
+      prisma.scout.count(),
+
+      // Disbursed rewards count
+      prisma.scoutReward.count({
+        where: { status: "PAID" },
+      }),
+
+      // Recent 5 bookings
+      prisma.booking.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          bookingNumber: true,
+          leadName: true,
+          travellers: true,
+          totalAmount: true,
+          status: true,
+          createdAt: true,
+          package: {
+            select: {
+              slug: true,
+            },
+          },
+        },
+      }),
+
+      // Recent 5 inquiries
+      prisma.inquiry.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          kind: true,
+          name: true,
+          phone: true,
+          email: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
     ]);
 
     // Calculate inventory metrics
@@ -105,6 +163,13 @@ export async function GET(req: NextRequest) {
     for (const item of bookingsByStatus) {
       bookingStatusMap[item.status] = item._count.id;
     }
+
+    const inquiryKindMap: Record<string, number> = {};
+    for (const item of inquiriesByKind) {
+      inquiryKindMap[item.kind] = item._count.id;
+    }
+
+    const activeReferralsSum = topScouts.reduce((acc, s) => acc + (s.totalReferrals || 0), 0);
 
     return ok({
       overviewGeneratedAt: now.toISOString(),
@@ -128,11 +193,22 @@ export async function GET(req: NextRequest) {
         joinedToday: todaySubmissions,
         joinedLast7Days: weekSubmissions,
       },
+      inquiries: {
+        lead: inquiryKindMap["LEAD"] ?? 0,
+        trip: inquiryKindMap["TRIP"] ?? 0,
+        support: 0,
+        partner: inquiryKindMap["PARTNER"] ?? 0,
+        scout: inquiryKindMap["SCOUT"] ?? 0,
+        other: 0,
+        total: totalInquiriesCount,
+      },
       capacity: {
         totalSeats: totalInventorySeats,
         seatsAvailable: availableInventorySeats,
         seatsOccupied: seatsSold,
+        seatsHeld: seatsSold,
         capacityFilledPercent,
+        loadFactorPct: capacityFilledPercent,
         packagesBreakdown: packages.map((p) => ({
           slug: p.slug,
           name: p.name,
@@ -146,6 +222,11 @@ export async function GET(req: NextRequest) {
               : 0,
         })),
       },
+      scouts: {
+        total: totalScoutsCount,
+        activeReferrals: activeReferralsSum,
+        pointsIssued: totalPaidRewardsCount,
+      },
       scoutsLeaderboard: topScouts.map((s, idx) => ({
         rank: idx + 1,
         scoutId: s.id,
@@ -158,6 +239,27 @@ export async function GET(req: NextRequest) {
       })),
       adminActionItems: {
         pendingRewardsToDisburse: pendingRewardsCount,
+      },
+      recent: {
+        bookings: recentBookings.map((b) => ({
+          id: b.id,
+          bookingNumber: b.bookingNumber,
+          guestName: b.leadName,
+          circuitSlug: b.package?.slug ?? "—",
+          pax: b.travellers,
+          totalAmountInr: Number(b.totalAmount),
+          status: b.status,
+          createdAt: b.createdAt.toISOString(),
+        })),
+        inquiries: recentInquiries.map((inq) => ({
+          id: inq.id,
+          kind: inq.kind,
+          name: inq.name,
+          phone: inq.phone ?? "—",
+          email: inq.email,
+          status: inq.status,
+          createdAt: inq.createdAt.toISOString(),
+        })),
       },
     });
   } catch (e) {
