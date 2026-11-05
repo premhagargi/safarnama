@@ -38,8 +38,8 @@ export default function MembersPage() {
               Request an invitation
             </Link>{" "}
             or{" "}
-            <Link href="/gatherings/" className="text-ivory underline underline-offset-4">
-              come to a Gathering
+            <Link href="/events/" className="text-ivory underline underline-offset-4">
+              come to an event
             </Link>
             .
           </p>

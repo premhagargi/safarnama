@@ -9,7 +9,7 @@ export type DepartureRow = {
   key: string;
   tripName: string;
   href: string;
-  kind: "Expedition" | "Escape";
+  kind: "Tour" | "Vacation";
   destNumber: string;
   destCity: string;
   dates: string;

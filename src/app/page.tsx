@@ -28,50 +28,50 @@ import { faqLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: `${SITE.name} — A private travel society`,
+  title: `${SITE.name} — A members' travel club`,
   description:
-    "ONE-X-DESTINY is a private travel society: hosted Expeditions and stay-led Escapes across India and beyond, members' Gatherings in your own city, and a Club membership earned on the road. Small groups, fixed dates, a Host on the ground.",
+    "ONE-X-DESTINY is a members' travel club: hosted small-group tours and stay-led vacations across India, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
   path: "/",
   absoluteTitle: true,
 });
 
-/* ── The four doors: products, presented as one house ─────────────── */
+/* ── What we do: the four things, in plain words ──────────────────── */
 const DOORS: Door[] = [
   {
     number: "01",
-    title: "Expeditions",
+    title: "Tours",
     href: "/tours/",
-    line: "Hosted journeys on fixed dates. Ten to twenty of us, one Host from the first morning to the last dinner, the route already walked.",
-    meta: "Fixed dates · 10–20 · Hosted",
+    line: "Hosted group trips on fixed dates. Small groups, one host the whole way.",
+    meta: "Fixed dates · 10–20 people",
     image: "/media/home/peaks-above-cloud",
-    cta: "See Expeditions",
+    cta: "See tours",
   },
   {
     number: "02",
-    title: "Escapes",
+    title: "Vacations",
     href: "/vacations/",
-    line: "Stay-led retreats for your own party. One remarkable base, a few arranged mornings, long empty afternoons.",
-    meta: "Your party · 5–8 nights · Stay-led",
+    line: "Stay in one great place at your own pace, with just your group.",
+    meta: "Your group · 5–8 nights",
     image: "/media/home/terrace-daybeds",
-    cta: "See Escapes",
+    cta: "See vacations",
   },
   {
     number: "03",
-    title: "Gatherings",
-    href: "/gatherings/",
-    line: "Suppers, salons and pre-departure evenings in your own city. Where the society meets when it isn't travelling.",
-    meta: "Delhi · Mumbai · Bengaluru · Hyderabad",
+    title: "Events",
+    href: "/events/",
+    line: "Dinners and meetups in your city, between trips.",
+    meta: "Delhi · Mumbai · Bengaluru",
     image: "/media/home/the-toast",
-    cta: "See Gatherings",
+    cta: "See events",
   },
   {
     number: "04",
     title: "The Club",
     href: "/club/",
-    line: "Membership that can't be bought. It opens with your first completed journey: credit, early dates, a brass tag, a direct line.",
-    meta: "Earned on the road",
+    line: "Perks that start with your first trip — credit, early dates, a members' card.",
+    meta: "From your first trip",
     image: "/media/home/the-pour",
-    cta: "About the Club",
+    cta: "About the club",
   },
 ];
 
@@ -79,48 +79,33 @@ const DOORS: Door[] = [
 const MOMENTS: Moment[] = [
   { number: "011", slug: "spiti", place: "Spiti Valley", when: "Day 08 · 17:30", title: "Key, at evening prayer", line: "The valley's largest monastery during the day's last session, watched from the back of the hall as the light leaves the ridge." },
   { number: "014", slug: "jaisalmer", place: "Jaisalmer", when: "Day 02 · 20:00", title: "Inside the fort, after dark", line: "Three nights in a haveli inside the walls means the fort, once the day-trippers have gone, is simply a town again. Walk it at ten at night." },
-  { number: "016", slug: "udaipur", place: "Udaipur", when: "Any morning · 06:30", title: "The early boat", line: "Pichola before the city is up: glass water, swept ghats, the palace in its first light. A private rowboat, whenever you want it. Most people book it twice." },
+  { number: "016", slug: "udaipur", place: "Udaipur", when: "Any morning · 06:30", title: "The early boat", line: "Pichola before the city is up: glass water, swept ghats, the palace in its first light. A private rowboat, whenever you want it." },
   { number: "021", slug: "varanasi", place: "Varanasi", when: "Day 05 · 18:15", title: "The aarti, from the river", line: "The evening ceremony watched from a boat tied up in a row, so you see it properly and nobody pushes." },
-  { number: "024", slug: "kutch", place: "Rann of Kutch", when: "Day 02 · 17:30", title: "The salt at last light", line: "Out onto the white crust on foot as the sun goes. Nothing on it, no landmark, no sound. Bring sunglasses; the glare is extreme." },
-  { number: "029", slug: "meghalaya", place: "Meghalaya", when: "Days 03–05", title: "Falls, gorges, a bridge grown from roots", line: "Tiered falls into turquoise pools, then 3,500 steps down to the double-decker root bridge, and a night in the gorge." },
+  { number: "024", slug: "kutch", place: "Rann of Kutch", when: "Day 02 · 17:30", title: "The salt at last light", line: "Out onto the white crust on foot as the sun goes. Nothing on it, no landmark, no sound." },
+  { number: "029", slug: "meghalaya", place: "Meghalaya", when: "Days 03–05", title: "Falls, gorges, a root bridge", line: "Tiered falls into turquoise pools, then the steps down to the double-decker root bridge, and a night in the gorge." },
 ];
 
-/* The way in — mirrors the tiers on /club and the logic of /api/club/status. */
+/* How joining works — plain, three steps. */
 const WAY_IN = [
-  {
-    step: "I",
-    title: "Be introduced",
-    tier: "Founding Explorer",
-    line: "Request an invitation, or come to a Gathering as someone's guest. Batch Nº 001 opens with a ₹5,000 welcome credit.",
-  },
-  {
-    step: "II",
-    title: "Travel once",
-    tier: "Member",
-    line: "Complete one Expedition or Escape and you are in — automatically. Seven-day early dates, ₹5,000 credit per journey, a brass tag.",
-  },
-  {
-    step: "III",
-    title: "Return",
-    tier: "Founding Patron",
-    line: "Three journeys in, the society is partly yours: first call on new routes, a named designer, a seat at The Return.",
-  },
+  { step: "I", title: "Start", line: "Request an invite, or come to an event. You begin with a ₹5,000 travel credit." },
+  { step: "II", title: "Travel once", line: "Finish one trip and you're a member — early dates, ₹5,000 credit per trip, a members' card." },
+  { step: "III", title: "Come back", line: "After three trips: first pick of new dates and a direct line to your trip planner." },
 ];
 
 const PROMISES = [
-  ["Fixed dates", "Every departure has a date, a group size and a minimum. You see all three before you ask."],
-  ["A Host, throughout", "One person from Assembly to the last dinner, on the ground and answerable to you."],
-  ["Small rooms", "Expeditions run with 10 to 20 travellers, Escapes with your own party, Gatherings at a single table."],
-  ["Honest pricing", "The price on the page is the price. No countdowns, no “only 2 left” unless it is true."],
+  ["Fixed dates", "Every trip has a date, a group size and a minimum — all shown up front."],
+  ["A host throughout", "One person with you from the first day to the last."],
+  ["Small groups", "Tours run with 10 to 20 people. Vacations are just your group."],
+  ["Honest pricing", "The price on the page is the price. No fake countdowns."],
 ];
 
 const HOME_FAQ: FaqItem[] = [
-  { q: "Is ONEX a club or a travel company?", a: "Both, in that order. We design and host every journey ourselves, but the point is the society around them: members who travel together, meet at Gatherings in their own cities, and return. You don't need to be a member to travel — membership comes from travelling." },
-  { q: "What is the difference between an Expedition and an Escape?", a: "An Expedition is a hosted group journey on a fixed itinerary, with transit from your city and a Host throughout. An Escape is stay-led: you make your own way to a single base, the itinerary starts at check-in, and the pace is yours." },
-  { q: "How do I become a member?", a: "Complete any one Expedition or Escape and your membership opens automatically, recorded against the phone number you booked with. Before that, you can request an invitation to the founding batch or come to a Gathering." },
-  { q: "What happens at a Gathering?", a: "A supper for twenty-four, a Salon with two short talks and a long conversation, or an evening with your cohort before an Expedition leaves. Seats are requested on the Gatherings page and confirmed personally." },
-  { q: "Can I travel solo?", a: "Yes, and many people do. On Expeditions you can choose “Pair me” to share a twin room with another solo traveller of the same gender, or pay the single supplement for a room of your own." },
-  { q: "How fit do I need to be?", a: "Each journey states its pace and the longest day on foot. Udaipur and Jaisalmer are easy. Varanasi is moderate. Spiti and Meghalaya are active, with real walking at altitude or on steps." },
+  { q: "Do you still do normal tours and vacations?", a: "Yes. Tours are hosted group trips on fixed dates. Vacations are stays you make your own way to, at your own pace. The club is simply the perks you get for travelling with us — you don't have to be a member to book." },
+  { q: "What's the difference between a tour and a vacation?", a: "A tour is a hosted group trip on a set route, with travel from your city and a host throughout. A vacation is stay-led: you reach one base yourself and set your own pace." },
+  { q: "How do I become a member?", a: "Finish any one tour or vacation and you're a member automatically, tied to the phone number you booked with. Before that, you can request an invite or come to an event." },
+  { q: "What are events?", a: "Dinners and meetups we host in cities between trips. Anyone can ask for a seat on the Events page, and we confirm personally." },
+  { q: "Can I travel solo?", a: "Yes, and many people do. On tours you can share a twin room with another solo traveller of the same gender, or pay a single supplement for a room of your own." },
+  { q: "How fit do I need to be?", a: "Each trip lists its pace and the longest day on foot. Udaipur and Jaisalmer are easy. Varanasi is moderate. Spiti and Meghalaya involve real walking at altitude or on steps." },
 ];
 
 /** Next departure per trip, soonest first — the static base for the live ledger. */
@@ -139,7 +124,7 @@ function seasonRows(limit = 6): DepartureRow[] {
       sort: dep.start,
       tripName: t.name,
       href: tripPath(t),
-      kind: t.type === "tour" ? "Expedition" : "Escape",
+      kind: t.type === "tour" ? "Tour" : "Vacation",
       destNumber: d.number,
       destCity: d.city,
       dates: `${dateRange(dep.start, dep.end)} ${year(dep.start)}`,
@@ -176,35 +161,35 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 01 ─ The invitation ─────────────────────────────────────────── */}
+      {/* 01 ─ Hero ───────────────────────────────────────────────────── */}
       <HomeHero />
 
-      {/* 02 ─ Manifesto, read by scrolling ───────────────────────────── */}
+      {/* 02 ─ One short line about who we are ────────────────────────── */}
       <section className="surface-night border-b border-night-line">
         <div className="wrap section grid gap-10 lg:grid-cols-[0.34fr_1fr] lg:gap-20">
           <Meridian lead end className="h-fit max-w-[16rem] lg:mt-3">
-            The society
+            Who we are
           </Meridian>
           <TextScrub
             className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,3.25rem)] font-extralight leading-[1.15] tracking-[-0.015em]"
-            text="We are not a travel company that added a club. We are a society of people who travel slowly, notice details and return often — and we happen to design every journey ourselves. Small rooms, real access, and a name that means something at the door."
-            emphasis={["society", "slowly", "notice", "return", "ourselves", "access", "door"]}
+            text="A travel club for people who travel slowly and come back. We plan every trip ourselves, keep the groups small, and give you a card at the end."
+            emphasis={["club", "slowly", "small", "card"]}
           />
         </div>
       </section>
 
-      {/* 03 ─ Four doors into the society ───────────────────────────── */}
+      {/* 03 ─ What we do ─────────────────────────────────────────────── */}
       <section id="society" className="surface-night section scroll-mt-16" aria-labelledby="society-h">
         <div className="wrap grid gap-12 lg:gap-16">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid max-w-3xl gap-5">
-              <p data-reveal-item className="t-meta text-champagne">The house</p>
+              <p data-reveal-item className="t-meta text-champagne">What we do</p>
               <h2 data-reveal-item id="society-h" className="t-display-l">
-                Four doors in. <em className="italic text-champagne">One society behind them.</em>
+                Four ways to <em className="italic text-champagne">travel with us.</em>
               </h2>
             </Reveal>
-            <p className="measure max-w-[34ch] text-[0.975rem] text-ivory-muted">
-              Travel with us, meet us in your own city, and the Club follows. Choose where to begin.
+            <p className="measure max-w-[32ch] text-[0.975rem] text-ivory-muted">
+              Join a tour, book a vacation, or come to an event. The club follows.
             </p>
           </div>
           <SocietyIndex doors={DOORS} />
@@ -213,15 +198,15 @@ export default function HomePage() {
 
       {/* 04 ─ A line that runs at the speed you scroll ───────────────── */}
       <div className="surface-night overflow-hidden border-y border-night-line py-6 lg:py-9">
-        <VelocityMarquee text="Expeditions · Escapes · Gatherings · The Club · Batch Nº 001 ·" baseSpeed={0.5} />
+        <VelocityMarquee text="Tours · Vacations · Events · The Club · Batch Nº 001 ·" baseSpeed={0.5} />
       </div>
 
-      {/* 05 ─ The Atlas: vertical scroll becomes horizontal travel ───── */}
+      {/* 05 ─ Destinations: vertical scroll becomes horizontal travel ── */}
       <section className="surface-night" aria-labelledby="collection-h">
         <PinnedRail total={dests.length} className="relative flex min-h-[100svh] flex-col justify-center gap-6 overflow-hidden py-16 sm:py-20 lg:h-[100svh] lg:gap-8 lg:py-12">
           <div className="wrap flex flex-wrap items-end justify-between gap-6 pt-2">
             <div className="grid gap-3">
-              <p className="t-meta text-champagne">The Atlas</p>
+              <p className="t-meta text-champagne">Destinations</p>
               <h2 id="collection-h" className="t-display-l max-w-3xl leading-[1.06]">
                 {two(dests.length)} places. <em className="font-extralight italic text-champagne">Each one numbered.</em>
               </h2>
@@ -276,14 +261,14 @@ export default function HomePage() {
             <Reveal className="grid content-start gap-5 lg:sticky lg:top-28 lg:self-start">
               <p data-reveal-item className="t-meta text-champagne">This season</p>
               <h2 data-reveal-item id="season-h" className="t-display-m">
-                The next dates, <em className="italic text-champagne">and the seats left on them.</em>
+                Upcoming trips, <em className="italic text-champagne">and seats left.</em>
               </h2>
               <p data-reveal-item className="text-[0.975rem] leading-relaxed text-ivory-muted">
-                Every departure is fixed, small and hosted. Seat counts come straight from the booking ledger.
+                Fixed dates, small groups. Seat counts are live from the booking system.
               </p>
               <div data-reveal-item className="flex flex-wrap gap-3 pt-2">
-                <Link href="/tours/" className="btn btn-ghost-night">All Expeditions</Link>
-                <Link href="/vacations/" className="btn btn-ghost-night">All Escapes</Link>
+                <Link href="/tours/" className="btn btn-ghost-night">All tours</Link>
+                <Link href="/vacations/" className="btn btn-ghost-night">All vacations</Link>
               </div>
             </Reveal>
             <LiveDepartures rows={season} />
@@ -291,38 +276,37 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 07 ─ Six hours that matter ─────────────────────────────────── */}
+      {/* 07 ─ Six moments on the road ───────────────────────────────── */}
       <StoryScroll moments={MOMENTS}>
         {MOMENTS.map((m) => (
           <Scene key={m.slug} destination={getDestination(m.slug)} orientation="portrait" sizes="(min-width:1024px) 460px, 100vw" decorative className="absolute inset-0" />
         ))}
       </StoryScroll>
 
-      {/* 08 ─ Gatherings ────────────────────────────────────────────── */}
+      {/* 08 ─ Events ────────────────────────────────────────────────── */}
       <section className="surface-night relative isolate overflow-hidden" aria-labelledby="gather-h">
-        <div className="grid lg:min-h-[92svh] lg:grid-cols-2">
-          <div className="relative min-h-[60svh] lg:min-h-0">
+        <div className="grid lg:min-h-[88svh] lg:grid-cols-2">
+          <div className="relative min-h-[58svh] lg:min-h-0">
             <MaskReveal className="absolute inset-0 overflow-hidden">
               <Photo src="/media/home/campfire-circle" sizes="(min-width:1024px) 50vw, 100vw" position="55% 60%" />
             </MaskReveal>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-night-900/30" />
-            <p className="t-meta absolute bottom-6 left-5 text-ivory/80 md:left-8">Fireside · Spiti · One night on every Expedition</p>
+            <p className="t-meta absolute bottom-6 left-5 text-ivory/80 md:left-8">A fire on every tour</p>
           </div>
           <div className="wrap grid content-center gap-10 py-16 lg:px-16 lg:py-24 xl:px-20">
             <Reveal className="grid gap-5">
-              <p data-reveal-item className="t-meta text-champagne">Gatherings</p>
+              <p data-reveal-item className="t-meta text-champagne">Events</p>
               <h2 data-reveal-item id="gather-h" className="t-display-l">
-                Between journeys, <em className="italic text-champagne">we keep a table.</em>
+                Between trips, <em className="italic text-champagne">we keep a table.</em>
               </h2>
               <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/80">
-                The society meets in its own cities: suppers built around a place in the collection, salons with people
-                worth meeting, and an evening with your cohort before you leave.
+                Dinners and meetups in your own city — a good way to meet us before you travel.
               </p>
             </Reveal>
             <Reveal as="ul" stagger={0.1} className="grid border-t border-night-line">
               {GATHERINGS.slice(0, 3).map((g) => (
                 <li key={g.slug} data-reveal-item className="border-b border-night-line">
-                  <Link href={`/gatherings/#rsvp-${g.slug}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
+                  <Link href={`/events/#rsvp-${g.slug}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
                     <span className="t-meta text-champagne">{g.number}</span>
                     <span className="grid gap-1">
                       <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ivory">{g.title}</span>
@@ -334,13 +318,13 @@ export default function HomePage() {
               ))}
             </Reveal>
             <div>
-              <Link href="/gatherings/" className="btn btn-primary-night">Request a seat</Link>
+              <Link href="/events/" className="btn btn-primary-night">Request a seat</Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 09 ─ The way in ────────────────────────────────────────────── */}
+      {/* 09 ─ How joining works ─────────────────────────────────────── */}
       <section className="surface-night section relative isolate overflow-hidden border-t border-night-line" aria-labelledby="way-h">
         <div aria-hidden className="absolute inset-0 -z-10">
           <Photo src="/media/home/the-pour" className="opacity-[0.12]" position="70% center" />
@@ -348,31 +332,28 @@ export default function HomePage() {
         </div>
         <div className="wrap grid gap-14">
           <Reveal className="grid max-w-3xl gap-5">
-            <p data-reveal-item className="t-meta text-champagne">The way in</p>
+            <p data-reveal-item className="t-meta text-champagne">Joining</p>
             <h2 data-reveal-item id="way-h" className="t-display-l">
-              Membership is never bought. <em className="italic text-champagne">It is earned on the road.</em>
+              The club is <em className="italic text-champagne">earned, not bought.</em>
             </h2>
           </Reveal>
           <Reveal as="ol" stagger={0.12} className="grid gap-px bg-night-line md:grid-cols-3">
             {WAY_IN.map((w) => (
               <li key={w.step} data-reveal-item className="grid content-start gap-5 bg-night-900 p-7 lg:p-10">
                 <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-champagne/80">{w.step}</span>
-                <span className="grid gap-2">
-                  <span className="t-heading-l text-ivory">{w.title}</span>
-                  <span className="t-meta text-champagne">{w.tier}</span>
-                </span>
+                <span className="t-heading-l text-ivory">{w.title}</span>
                 <p className="text-[0.975rem] leading-relaxed text-ivory-muted">{w.line}</p>
               </li>
             ))}
           </Reveal>
           <div className="flex flex-wrap gap-3">
-            <Link href="/club/#join" className="btn btn-primary-night">Request an invitation</Link>
+            <Link href="/club/#join" className="btn btn-primary-night">Join the club</Link>
             <Link href="/members/" className="btn btn-ghost-night">Already travelled? Sign in</Link>
           </div>
         </div>
       </section>
 
-      {/* 10 ─ The card — kept for late, as it is on the road ──────────── */}
+      {/* 10 ─ The card ──────────────────────────────────────────────── */}
       <section className="surface-night section relative isolate overflow-hidden border-t border-night-line" aria-labelledby="card-h">
         <div aria-hidden className="absolute inset-0 -z-10">
           <Photo src="/media/home/the-table" className="opacity-[0.18]" />
@@ -380,13 +361,13 @@ export default function HomePage() {
         </div>
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,380px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">The last dinner</p>
+            <p data-reveal-item className="t-meta text-champagne">At the end</p>
             <h2 data-reveal-item id="card-h" className="t-display-l">
-              And at the end, <em className="italic text-champagne">a card with your name on it.</em>
+              A card with <em className="italic text-champagne">your name on it.</em>
             </h2>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/80">
-              Every place in the Atlas has a number. On the final evening your Host hands you a card printed with it,
-              your name and your dates. It is not merchandise. It is how the society knows you were there.
+              Every destination has a number. On the last night, your host gives you a card with that number, your name
+              and your dates — yours to keep.
             </p>
             <div data-reveal-item>
               <Link href="/about/#the-card" className="link-arrow text-champagne">
@@ -404,13 +385,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 11 ─ Promises ──────────────────────────────────────────────── */}
+      {/* 11 ─ What you can count on ──────────────────────────────────── */}
       <section className="surface-paper section" aria-labelledby="why-h">
         <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-brass">The house rules</p>
+            <p data-reveal-item className="t-meta text-brass">What you get</p>
             <h2 data-reveal-item id="why-h" className="t-display-m">
-              Four promises, <em className="font-normal italic">kept plainly.</em>
+              What you can <em className="font-normal italic">count on.</em>
             </h2>
           </Reveal>
           <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
@@ -425,18 +406,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 12 ─ Journal ───────────────────────────────────────────────── */}
+      {/* 12 ─ Stories ───────────────────────────────────────────────── */}
       <section className="surface-paper section border-t border-paper-line" aria-labelledby="stories-h">
         <div className="wrap grid gap-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid gap-5">
-              <p data-reveal-item className="t-meta text-brass">The Journal</p>
+              <p data-reveal-item className="t-meta text-brass">Stories</p>
               <h2 data-reveal-item id="stories-h" className="t-display-m">
                 Read before <em className="font-normal italic">you go.</em>
               </h2>
             </Reveal>
             <Link href="/stories/" className="link-arrow">
-              The whole Journal <Icon name="arrow" size={16} />
+              All stories <Icon name="arrow" size={16} />
             </Link>
           </div>
           <div className="grid gap-12 md:grid-cols-3">
@@ -453,7 +434,7 @@ export default function HomePage() {
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-brass">Before you ask</p>
             <h2 data-reveal-item id="faq-h" className="t-display-m">
-              The practical <em className="font-normal italic">questions.</em>
+              Common <em className="font-normal italic">questions.</em>
             </h2>
             <p data-reveal-item className="text-ink-muted">
               More on <Link href="/help/" className="text-ink underline underline-offset-4">Help</Link> and the{" "}
@@ -464,7 +445,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 14 ─ The Concierge ─────────────────────────────────────────── */}
+      {/* 14 ─ Ask us ────────────────────────────────────────────────── */}
       <section id="enquire" className="surface-night relative isolate overflow-hidden" aria-labelledby="enquire-h">
         <div aria-hidden className="absolute inset-0 -z-10">
           <Photo src="/media/home/first-light-friends" position="center 60%" />
@@ -472,13 +453,12 @@ export default function HomePage() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-night-900/90 via-night-900/65 to-night-900/40" />
         <div className="wrap section grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">The Concierge</p>
+            <p data-reveal-item className="t-meta text-champagne">Ask us</p>
             <h2 data-reveal-item id="enquire-h" className="t-display-l">
-              Tell us where you would <em className="italic text-champagne">like to be.</em>
+              Not sure <em className="italic text-champagne">where to go?</em>
             </h2>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/85">
-              Not sure which door is yours? Say what you like and when you are free. A person, not a form, will write
-              back — usually within a day.
+              Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
             </p>
           </Reveal>
           <div className="border border-night-line bg-night-900/85 p-6 backdrop-blur-sm sm:p-8">

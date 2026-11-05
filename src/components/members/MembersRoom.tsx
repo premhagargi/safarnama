@@ -298,7 +298,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
           </p>
           <p className="text-[0.9375rem] text-ivory-muted">
             {standing?.error ??
-              "Complete one Expedition or Escape and the Club opens automatically — credits, priority dates and your brass tag."}
+              "Finish one tour or vacation and the club opens automatically — credit, early dates and your members\u2019 card."}
           </p>
         </div>
       )}
@@ -306,8 +306,8 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
       {/* Shortcuts */}
       <ul className="grid gap-3 sm:grid-cols-2">
         {[
-          { href: "/gatherings/", t: "Gatherings", d: "Request a seat at the next supper or Salon." },
-          { href: "/tours/", t: "The Collection", d: "Dates open to members first, every season." },
+          { href: "/events/", t: "Events", d: "Request a seat at the next dinner or talk." },
+          { href: "/tours/", t: "Tours & vacations", d: "Dates open to members first, every season." },
           { href: "/support/", t: "Concierge & Support", d: "Raise a request or follow an open ticket." },
           isAdmin
             ? { href: "/admin/", t: "Admin dashboard", d: "Bookings, inquiries and Scouts." }

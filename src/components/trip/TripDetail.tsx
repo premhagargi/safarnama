@@ -51,7 +51,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
   const own = isOwnWay(trip);
   const origins = originsForTrip(trip);
   const next = nextDeparture(trip);
-  const section = trip.type === "tour" ? { name: "Expeditions", href: "/tours/" } : { name: "Escapes", href: "/vacations/" };
+  const section = trip.type === "tour" ? { name: "Tours", href: "/tours/" } : { name: "Vacations", href: "/vacations/" };
   const related = allTrips().filter((t) => t.slug !== trip.slug).slice(0, 4);
   const card: CardData = {
     destination: dest,
@@ -85,7 +85,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
             <div className="grid max-w-3xl gap-6">
               <div data-hero-fade>
                 <Meridian lead end className="max-w-sm">
-                  {trip.type === "tour" ? "Expedition" : "Escape"} · Destination {dest.number}
+                  {trip.type === "tour" ? "Tour" : "Vacation"} · Destination {dest.number}
                 </Meridian>
               </div>
               <h1 className="t-display-l">

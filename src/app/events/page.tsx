@@ -8,23 +8,23 @@ import { originName } from "@/data/origins";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Gatherings — suppers, salons and travel meetups",
+  title: "Events — dinners and meetups in your city",
   description:
-    "ONEX Gatherings: members' suppers, salons with founders and photographers, pre-departure evenings with your cohort, and a season's-end homecoming. Small rooms in Delhi, Mumbai, Bengaluru and Hyderabad.",
-  path: "/gatherings/",
+    "ONEX events: members' dinners, talks with founders and photographers, pre-trip meetups with your group, and a season's-end get-together. Small rooms in Delhi, Mumbai, Bengaluru and Hyderabad.",
+  path: "/events/",
 });
 
 const HOUSE_RULES = [
-  ["Seats are confirmed by a person", "Every request is read and answered on WhatsApp. If an evening is full, you are first for the next."],
-  ["Members first, then applicants", "Members and their guests are seated first. Applicants to the Club fill the remaining chairs."],
-  ["Small rooms, on purpose", "Twenty-four at a table, forty at a Salon. Large enough to meet someone new, small enough to remember them."],
+  ["We confirm every seat personally", "Each request is read and answered on WhatsApp. If a night is full, you're first for the next one."],
+  ["Members first, then everyone else", "Members and their guests are seated first. Other guests fill the remaining chairs."],
+  ["Small rooms, on purpose", "Twenty-four at a dinner, forty at a talk. Big enough to meet someone new, small enough to remember them."],
 ];
 
-export default function GatheringsPage() {
+export default function EventsPage() {
   return (
     <>
       {/* ── Opener ───────────────────────────────────────────── */}
-      <section className="surface-night relative isolate flex min-h-[92svh] items-end overflow-hidden">
+      <section className="surface-night relative isolate flex min-h-[82svh] items-end overflow-hidden">
         <div className="absolute inset-0 -z-20">
           <Parallax speed={0.25} className="absolute -inset-y-[8%] inset-x-0">
             <Photo src="/media/home/the-bar" priority position="center 40%" />
@@ -37,22 +37,18 @@ export default function GatheringsPage() {
           <Reveal className="grid max-w-3xl gap-6">
             <p data-reveal-item className="t-meta flex items-center gap-2.5 text-champagne">
               <span className="h-1.5 w-1.5 rounded-full bg-champagne" />
-              Gatherings · Suppers, salons &amp; city evenings
+              Events · Dinners &amp; meetups in your city
             </p>
-            <h1 data-reveal-item className="t-display-xl text-ivory">
-              The society, <em className="italic text-champagne">off the road.</em>
+            <h1 data-reveal-item className="text-[clamp(2.6rem,6vw,4.75rem)] font-extralight leading-[1.04] tracking-[-0.02em] text-ivory" style={{ fontFamily: "var(--font-display)" }}>
+              Dinners and meetups, <em className="italic text-champagne">in your city.</em>
             </h1>
             <p data-reveal-item className="measure t-body-l text-ivory/80">
-              Travel is half of it. The other half happens at a table in your own city: suppers built around a place,
-              salons with people worth meeting, and an evening with your cohort before you leave.
+              A good way to meet us before you travel — a dinner built around a place, a talk with people worth meeting,
+              or a meetup with your group before a trip.
             </p>
             <div data-reveal-item className="flex flex-wrap gap-3 pt-2">
-              <a href="#rsvp" className="btn btn-primary-night">
-                Request a seat
-              </a>
-              <a href="#formats" className="btn btn-ghost-night">
-                See the evenings
-              </a>
+              <a href="#rsvp" className="btn btn-primary-night">Request a seat</a>
+              <a href="#formats" className="btn btn-ghost-night">See the events</a>
             </div>
           </Reveal>
         </div>
@@ -62,9 +58,9 @@ export default function GatheringsPage() {
       <section id="formats" className="surface-night section border-t border-night-line" aria-labelledby="formats-h">
         <div className="wrap grid gap-16 lg:gap-28">
           <Reveal className="grid max-w-3xl gap-5">
-            <p data-reveal-item className="t-meta text-champagne">Five evenings</p>
+            <p data-reveal-item className="t-meta text-champagne">Five kinds of evening</p>
             <h2 data-reveal-item id="formats-h" className="t-display-l">
-              Each one with a reason <em className="italic text-champagne">to be in the room.</em>
+              Each one with a reason <em className="italic text-champagne">to show up.</em>
             </h2>
           </Reveal>
 
@@ -82,18 +78,12 @@ export default function GatheringsPage() {
                     </MaskReveal>
                   </div>
                   <Reveal className={`grid content-center gap-5 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-                    <p data-reveal-item className="t-meta text-champagne">
-                      {g.kicker}
-                    </p>
-                    <h3 data-reveal-item className="t-display-m">
-                      {g.title}
-                    </h3>
+                    <p data-reveal-item className="t-meta text-champagne">{g.kicker}</p>
+                    <h3 data-reveal-item className="t-display-m">{g.title}</h3>
                     <p data-reveal-item className="font-[family-name:var(--font-display)] text-[1.35rem] font-extralight leading-snug text-ivory/90">
                       {g.line}
                     </p>
-                    <p data-reveal-item className="text-[1rem] leading-relaxed text-ivory-muted">
-                      {g.detail}
-                    </p>
+                    <p data-reveal-item className="text-[1rem] leading-relaxed text-ivory-muted">{g.detail}</p>
                     <dl data-reveal-item className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-night-line pt-5 text-[0.9375rem]">
                       <div>
                         <dt className="t-meta text-ivory-muted">How often</dt>
@@ -110,7 +100,7 @@ export default function GatheringsPage() {
                         </dd>
                       </div>
                       <div className="col-span-2">
-                        <dt className="t-meta text-ivory-muted">Next evening</dt>
+                        <dt className="t-meta text-ivory-muted">Next one</dt>
                         <dd className="mt-1 text-ivory">
                           {g.next ? `${g.next.date} · ${originName(g.next.city)}` : "Announced to members first"}
                         </dd>
@@ -123,7 +113,7 @@ export default function GatheringsPage() {
                         </a>
                       ) : (
                         <Link href="/tours/" className="link-arrow text-champagne">
-                          Comes with every Expedition <Icon name="arrow" size={16} />
+                          Comes with every tour <Icon name="arrow" size={16} />
                         </Link>
                       )}
                     </div>
@@ -135,18 +125,18 @@ export default function GatheringsPage() {
         </div>
       </section>
 
-      {/* ── House rules ──────────────────────────────────────── */}
+      {/* ── How it works ─────────────────────────────────────── */}
       <section className="surface-paper section" aria-labelledby="rules-h">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-brass">House rules</p>
+            <p data-reveal-item className="t-meta text-brass">How it works</p>
             <h2 data-reveal-item id="rules-h" className="t-display-m">
               How a seat <em className="font-normal italic">is kept.</em>
             </h2>
           </Reveal>
           <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
             {HOUSE_RULES.map(([k, v], i) => (
-              <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[56px_240px_1fr] sm:items-baseline sm:gap-6">
+              <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[56px_260px_1fr] sm:items-baseline sm:gap-6">
                 <span className="t-meta text-brass">0{i + 1}</span>
                 <span className="t-heading-m">{k}</span>
                 <span className="text-ink-muted">{v}</span>
@@ -172,15 +162,15 @@ export default function GatheringsPage() {
               Pull up <em className="italic text-champagne">a chair.</em>
             </h2>
             <p data-reveal-item className="measure t-body-l text-ivory/80">
-              Tell us which evening and your city. Not a member yet? Request anyway — Gatherings are how most people meet
-              the society before they travel with it.
+              Tell us which event and your city. Not a member yet? Ask anyway — most people meet us at an event before
+              they travel with us.
             </p>
             <p data-reveal-item className="text-[0.9375rem] text-ivory-muted">
               Already travelled with us?{" "}
               <Link href="/members/" className="text-ivory underline underline-offset-4">
-                Sign in to the Members&rsquo; Room
+                Sign in
               </Link>{" "}
-              to see your standing.
+              to see your member status.
             </p>
           </Reveal>
           <div className="border border-night-line bg-night-900/80 p-6 backdrop-blur-sm sm:p-8">

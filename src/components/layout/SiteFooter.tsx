@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Meridian } from "@/components/ui/primitives";
 import { VelocityMarquee } from "@/components/scroll/primitives";
 import { DESTINATIONS } from "@/data/destinations";
-import { COLLECTION_NAV, LEGAL_NAV, MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
+import { LEGAL_NAV, MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 
 export function SiteFooter() {
@@ -23,38 +23,32 @@ export function SiteFooter() {
             <Logo size="lg" />
             <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ivory">{SITE.tagline}</p>
             <p className="measure text-[0.9375rem] text-ivory-muted">
-              A private travel society. Hosted expeditions, stay-led escapes and members&rsquo; gatherings — small groups, a Host on the ground, and a numbered card at the end of every journey.
+              A members&rsquo; travel club. Small-group tours, stay-led vacations and events in your own city — with a host on the ground and a card at the end of every trip.
             </p>
             <Link href="/club/#join" className="btn btn-ghost-night justify-self-start">
-              Request an invitation
+              Join the club
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
-            <nav aria-label="The Collection" className={col}>
-              <h2 className={head}>The Collection</h2>
-              {COLLECTION_NAV.map((i) => (
+            <nav aria-label="Travel" className={col}>
+              <h2 className={head}>Travel</h2>
+              {PRIMARY_NAV.map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>
               ))}
-              <Link href="/gatherings/" className={link}>
-                Gatherings
-              </Link>
-              <Link href="/enquire/" className={link}>
-                Ask the Concierge
-              </Link>
             </nav>
             <nav aria-label="Destinations" className={col}>
-              <h2 className={head}>The Atlas</h2>
+              <h2 className={head}>Destinations</h2>
               {DESTINATIONS.map((d) => (
                 <Link key={d.slug} href={`/destinations/${d.slug}/`} className={link}>
                   {d.city}
                 </Link>
               ))}
             </nav>
-            <nav aria-label="ONEX" className={col}>
+            <nav aria-label="Company" className={col}>
               <h2 className={head}>ONEX</h2>
-              {[...PRIMARY_NAV.slice(1), MEMBERS_NAV, SECONDARY_NAV[0], ...SECONDARY_NAV.slice(4)].map((i) => (
+              {[MEMBERS_NAV, ...SECONDARY_NAV.slice(0, 2), SECONDARY_NAV[4], SECONDARY_NAV[5]].map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>
@@ -62,7 +56,7 @@ export function SiteFooter() {
             </nav>
             <nav aria-label="Help and policies" className={col}>
               <h2 className={head}>Help</h2>
-              {[SECONDARY_NAV[1], SECONDARY_NAV[2], SECONDARY_NAV[3], ...LEGAL_NAV].map((i) => (
+              {[SECONDARY_NAV[2], SECONDARY_NAV[3], ...LEGAL_NAV].map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>

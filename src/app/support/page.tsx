@@ -144,7 +144,7 @@ function SupportContent() {
         <div className="grid gap-3 border-b border-paper-line pb-8">
           <p className="t-meta text-brass">ONE-X Concierge · Help & Resolution</p>
           <h1 className="t-display-l">
-            Expedition Support & <em className="font-normal italic">Live Concierge.</em>
+            Support & <em className="font-normal italic">live help.</em>
           </h1>
           <p className="max-w-2xl text-[1.0625rem] text-ink-muted">
             Have a question about an upcoming departure, need to modify your booking, or require immediate on-trip transit assistance? Raise a ticket below to chat directly with our concierge team.

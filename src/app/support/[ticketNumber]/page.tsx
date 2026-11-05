@@ -215,7 +215,7 @@ export default function TicketChatPage({
               <h1 className="t-heading-m text-ink leading-snug">{ticket.subject}</h1>
               <p className="text-[0.8125rem] text-ink-muted">
                 Opened by <strong>{ticket.customerName}</strong> on {formatTime(ticket.createdAt)}
-                {ticket.assignedTo ? ` · Concierge Lead: ${ticket.assignedTo}` : " · Assigned to Expedition Concierge Desk"}
+                {ticket.assignedTo ? ` · Concierge Lead: ${ticket.assignedTo}` : " · Assigned to the support desk"}
               </p>
             </div>
 
@@ -249,7 +249,7 @@ export default function TicketChatPage({
           {ticket.booking && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-3 text-[0.8125rem] bg-paper-50/60 p-3 rounded-md">
               <div className="flex items-center gap-3">
-                <span className="font-semibold text-ink">Linked Expedition:</span>
+                <span className="font-semibold text-ink">Linked trip:</span>
                 <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
                   {ticket.booking.bookingNumber}
                 </span>

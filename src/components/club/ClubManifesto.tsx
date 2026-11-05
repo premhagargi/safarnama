@@ -34,7 +34,7 @@ export function ClubManifesto() {
               the town wakes up, with a host who knows which stone carver signed the doorway.&rdquo;
             </p>
             <p className="not-italic font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-champagne">
-              — ONEX Expedition Principles
+              — The ONEX way
             </p>
           </div>
         </Reveal>

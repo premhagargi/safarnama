@@ -13,8 +13,8 @@ export default function StoriesPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ name: "Journal", href: "/stories/" }]}
-        label="The Journal"
+        crumbs={[{ name: "Stories", href: "/stories/" }]}
+        label="Stories"
         title={
           <>
             Reported, <em className="font-normal italic text-champagne">not sponsored.</em>

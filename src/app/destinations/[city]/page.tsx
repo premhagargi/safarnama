@@ -69,7 +69,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
             <div data-hero-fade>
               <Breadcrumbs
                 items={[
-                  { name: "The Atlas", href: "/destinations/" },
+                  { name: "Destinations", href: "/destinations/" },
                   { name: d.city, href: `/destinations/${d.slug}/` },
                 ]}
               />

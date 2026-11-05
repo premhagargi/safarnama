@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/destinations/", 0.7),
     ...destinationsWithTrips().map((d) => page(`/destinations/${d.slug}/`, 0.7)),
     ...ORIGINS.map((o) => page(`/from/${o.slug}/`, 0.8, "daily")),
-    page("/gatherings/", 0.8, "weekly"),
+    page("/events/", 0.8, "weekly"),
     page("/club/", 0.8, "weekly"),
     page("/stories/", 0.6),
     ...STORIES.map((s) => page(`/stories/${s.slug}/`, 0.6, "monthly")),

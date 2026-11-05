@@ -17,11 +17,11 @@ export default function ToursPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ name: "Expeditions", href: "/tours/" }]}
-        label={`The Collection · ${String(trips.length).padStart(2, "0")} Expeditions · Hosted, fixed dates`}
+        crumbs={[{ name: "Tours", href: "/tours/" }]}
+        label={`${String(trips.length).padStart(2, "0")} Tours · Hosted, fixed dates`}
         title={
           <>
-            Expeditions. <em className="font-normal italic text-champagne">Hosted, small, unhurried.</em>
+            Tours. <em className="font-normal italic text-champagne">Hosted, small, unhurried.</em>
           </>
         }
         intro="Hosted group journeys on a fixed itinerary. Ten to twenty members, transit from your city, one Host from Assembly to the last dinner — and a numbered card to keep."
@@ -32,7 +32,7 @@ export default function ToursPage() {
           <TripListing trips={trips} showLength={false} />
         </div>
       </section>
-      <JsonLd data={itemListLd("ONEX Expeditions — guided group tours", trips.map((t) => ({ name: t.name, url: tripPath(t) })))} />
+      <JsonLd data={itemListLd("ONEX Tours — hosted group trips", trips.map((t) => ({ name: t.name, url: tripPath(t) })))} />
     </>
   );
 }

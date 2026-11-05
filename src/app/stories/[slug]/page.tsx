@@ -41,7 +41,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             <div data-hero-fade>
               <Breadcrumbs
                 items={[
-                  { name: "Journal", href: "/stories/" },
+                  { name: "Stories", href: "/stories/" },
                   { name: s.title, href: `/stories/${s.slug}/` },
                 ]}
               />

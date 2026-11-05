@@ -20,8 +20,8 @@ export default function DestinationsPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ name: "The Atlas", href: "/destinations/" }]}
-        label="The Collection · The Atlas"
+        crumbs={[{ name: "Destinations", href: "/destinations/" }]}
+        label="Destinations"
         title={
           <>
             Every place, <em className="font-normal italic text-champagne">numbered.</em>

@@ -49,7 +49,7 @@ export default function HelpPage() {
               <p className="t-meta text-brass">Contact</p>
               <h2 className="t-heading-l">Still stuck?</h2>
               <p className="measure text-ink-muted">
-                Our Expedition Concierge team is here to assist with booking changes, dietary requests, transit delays, or custom queries.
+                Our support team is here to help with booking changes, dietary requests, transit delays, or custom queries.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link href="/support/" className="btn btn-primary-paper">
