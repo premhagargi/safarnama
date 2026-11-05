@@ -169,7 +169,7 @@ export function CrmDataTable<T extends Record<string, any>>({
                 >
                   <div className="flex flex-col items-center justify-center gap-2.5">
                     <Spinner size={22} className="text-indigo-600" />
-                    <p className="text-xs text-slate-500 font-medium">Loading CRM data…</p>
+                    <p className="text-xs text-slate-500 font-medium">Loading data…</p>
                   </div>
                 </td>
               </tr>

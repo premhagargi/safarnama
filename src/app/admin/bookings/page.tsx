@@ -664,11 +664,11 @@ export default function AdminBookingsPage() {
                           onClick={() => setRefundSpeed("optimum")}
                           className={`p-2 rounded-lg border text-xs font-medium transition ${
                             refundSpeed === "optimum"
-                              ? "border-amber-500 bg-amber-50/50 text-amber-900 ring-1 ring-amber-500"
+                              ? "border-slate-900 bg-slate-50 text-slate-900 ring-1 ring-slate-900"
                               : "border-slate-200 text-slate-700 hover:bg-slate-50"
                           }`}
                         >
-                          ⚡ Instant (UPI/IMPS)
+                          Instant (UPI/IMPS)
                         </button>
                         <button
                           type="button"
@@ -740,7 +740,7 @@ export default function AdminBookingsPage() {
                         rows={2}
                         value={refundNotes}
                         onChange={(e) => setRefundNotes(e.target.value)}
-                        placeholder="Internal notes for ledger audit trail…"
+                        placeholder="Internal notes (optional)…"
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900"
                       />
                     </div>
@@ -758,10 +758,10 @@ export default function AdminBookingsPage() {
                         type="button"
                         disabled={isSubmittingRefund}
                         onClick={handleExecuteRefund}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition shadow-xs disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition shadow-xs disabled:opacity-50"
                       >
                         {isSubmittingRefund ? <Spinner size={13} className="text-white" /> : null}
-                        Authorize & Disburse Payout
+                        Issue Refund
                       </button>
                     </div>
                   </>

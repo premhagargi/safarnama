@@ -253,7 +253,7 @@ export default function AdminTicketsPage() {
 
     try {
       await api(`/api/admin/tickets/${deepTicket.ticketNumber}/close`, {
-        body: { resolutionNotes: "Closed by operations team via Support CRM" },
+        body: { resolutionNotes: "Closed by operations team" },
       });
       setDeepTicket((prev) => (prev ? { ...prev, status: "CLOSED" } : null));
       setTickets((prev) =>

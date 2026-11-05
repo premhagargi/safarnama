@@ -171,215 +171,217 @@ export function BookingPanel({ trip }: { trip: Trip }) {
   const activeOriginCity = selectedOriginObj?.city ?? origin;
 
   return (
-    <div className="grid gap-4 border border-paper-line bg-paper-0 p-5 sm:p-6 shadow-xs">
-      {/* Social Urgency */}
-      <div className="flex items-center gap-2 border-b border-paper-line pb-3 text-[0.8125rem] text-brass font-medium">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brass opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-brass" />
-        </span>
-        <span>Last booked 4 hours ago</span>
-      </div>
-
-      {/* From Price */}
-      <div className="flex items-start justify-between gap-3">
+    <div className="grid gap-3.5 border border-paper-line bg-paper-0 p-4 sm:p-5 shadow-xs">
+      {/* ── Header: Price & Urgency ──────────────────────────────── */}
+      <div className="flex items-start justify-between gap-3 border-b border-paper-line pb-3">
         <div>
           <p className="t-meta text-ink-muted">From, per person</p>
-          <p className="tnum mt-1 text-[2.25rem] font-light leading-none tracking-[-0.02em]">
-            {activePrice ? rupees(activePrice) : "—"}
-          </p>
-          {adults > 1 && activePrice > 0 ? (
-            <p className="tnum text-[0.75rem] text-ink-muted mt-1">
-              Est. {rupees(activePrice * adults)} total for {adults} guests
-            </p>
-          ) : null}
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="tnum text-[1.875rem] font-light leading-none tracking-[-0.02em] text-ink">
+              {activePrice ? rupees(activePrice) : "—"}
+            </span>
+            {adults > 1 && activePrice > 0 ? (
+              <span className="tnum text-[0.75rem] text-ink-muted">
+                (Est. {rupees(activePrice * adults)} for {adults})
+              </span>
+            ) : null}
+          </div>
         </div>
-        <Placeholder show={trip.provisional} />
+        <div className="flex flex-col items-end gap-1.5 text-right">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brass/10 px-2 py-0.5 text-[0.6875rem] font-medium text-brass">
+            <span className="h-1.5 w-1.5 rounded-full bg-brass animate-pulse" />
+            Last booked 4h ago
+          </span>
+          <Placeholder show={trip.provisional} />
+        </div>
       </div>
 
-      {/* Origin City Picker */}
-      {!own ? (
-        <div className="grid gap-1">
-          <p className="t-meta text-ink-muted">Leaving from</p>
-          <OriginPicker tone="paper" />
-        </div>
-      ) : null}
-
-      {/* ── 1. Rooms & Guests ──────────────────────────────────── */}
-      <div className="border-t border-paper-line pt-3.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
-              1
+      {/* ── 2-Column: Origin & Guests ────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-2.5">
+        {!own ? (
+          <div className="grid gap-1">
+            <label className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
+              Leaving from
+            </label>
+            <OriginPicker tone="paper" />
+          </div>
+        ) : (
+          <div className="grid gap-1">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
+              Arrival
             </span>
-            <span className="font-semibold text-[0.875rem] text-ink">Rooms & Guests</span>
+            <div className="truncate rounded border border-paper-line bg-paper-50 px-2 py-1.5 text-[0.8125rem] font-medium text-ink">
+              Own Way
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
+              Guests
+            </span>
+            <button
+              type="button"
+              onClick={() => setEditingGuests((v) => !v)}
+              className="text-[0.6875rem] font-medium text-brass hover:underline"
+            >
+              {editingGuests ? "Done" : "Edit"}
+            </button>
           </div>
           <button
             type="button"
             onClick={() => setEditingGuests((v) => !v)}
-            className="text-[0.8125rem] font-medium text-brass hover:underline"
+            className="flex items-center justify-between rounded border border-paper-line bg-paper-50 px-2.5 py-1.5 text-left text-[0.8125rem] text-ink hover:border-ink/40 transition-colors"
           >
-            {editingGuests ? "Done" : "Edit"}
+            <span className="truncate">
+              {rooms}R · {adults}A{children > 0 ? ` · ${children}C` : ""}
+            </span>
+            <Icon name="arrowDown" size={12} className="text-ink-muted shrink-0 ml-1" />
           </button>
         </div>
-        <p className="tnum mt-1 pl-7 text-[0.875rem] text-ink-muted">
-          {rooms} room{rooms > 1 ? "s" : ""}, {adults} adult{adults > 1 ? "s" : ""}
-          {children > 0 ? `, ${children} child${children > 1 ? "ren" : ""}` : ""}
-        </p>
-
-        {editingGuests && (
-          <div className="mt-2.5 ml-7 grid gap-3 rounded-md border border-paper-line bg-paper-50 p-3 text-[0.8125rem]">
-            {/* Rooms */}
-            <div className="flex items-center justify-between">
-              <span>Rooms</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={rooms <= 1}
-                  onClick={() => setRooms(Math.max(1, rooms - 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  −
-                </button>
-                <span className="tnum w-5 text-center font-medium">{rooms}</span>
-                <button
-                  type="button"
-                  disabled={rooms >= 5}
-                  onClick={() => setRooms(Math.min(5, rooms + 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            {/* Adults */}
-            <div className="flex items-center justify-between">
-              <div>
-                <span>Adults</span>
-                <span className="block text-[0.6875rem] text-ink-muted">12+ years</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={adults <= 1}
-                  onClick={() => setAdults(Math.max(1, adults - 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  −
-                </button>
-                <span className="tnum w-5 text-center font-medium">{adults}</span>
-                <button
-                  type="button"
-                  disabled={adults >= 10}
-                  onClick={() => setAdults(Math.min(10, adults + 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            {/* Children */}
-            <div className="flex items-center justify-between">
-              <div>
-                <span>Children</span>
-                <span className="block text-[0.6875rem] text-ink-muted">0–11 years</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={children <= 0}
-                  onClick={() => setChildren(Math.max(0, children - 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  −
-                </button>
-                <span className="tnum w-5 text-center font-medium">{children}</span>
-                <button
-                  type="button"
-                  disabled={children >= 6}
-                  onClick={() => setChildren(Math.min(6, children + 1))}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* ── 2. Nights in each city ─────────────────────────────── */}
-      <div className="border-t border-paper-line pt-3.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
-              2
-            </span>
-            <span className="font-semibold text-[0.875rem] text-ink">Nights in each city</span>
+      {/* Guests Drawer */}
+      {editingGuests && (
+        <div className="grid gap-2.5 rounded-md border border-paper-line bg-paper-50 p-3 text-[0.8125rem] animate-in fade-in duration-100">
+          <div className="flex items-center justify-between">
+            <span>Rooms</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={rooms <= 1}
+                onClick={() => setRooms(Math.max(1, rooms - 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                −
+              </button>
+              <span className="tnum w-5 text-center font-medium">{rooms}</span>
+              <button
+                type="button"
+                disabled={rooms >= 5}
+                onClick={() => setRooms(Math.min(5, rooms + 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                +
+              </button>
+            </div>
           </div>
-          <Link
-            href={`/enquire/?trip=${trip.slug}&custom=nights`}
-            className="text-[0.8125rem] font-medium text-brass hover:underline"
-          >
-            Edit
-          </Link>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <span>Adults</span>
+              <span className="block text-[0.6875rem] text-ink-muted">12+ years</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={adults <= 1}
+                onClick={() => setAdults(Math.max(1, adults - 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                −
+              </button>
+              <span className="tnum w-5 text-center font-medium">{adults}</span>
+              <button
+                type="button"
+                disabled={adults >= 10}
+                onClick={() => setAdults(Math.min(10, adults + 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <span>Children</span>
+              <span className="block text-[0.6875rem] text-ink-muted">0–11 years</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={children <= 0}
+                onClick={() => setChildren(Math.max(0, children - 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                −
+              </button>
+              <span className="tnum w-5 text-center font-medium">{children}</span>
+              <button
+                type="button"
+                disabled={children >= 6}
+                onClick={() => setChildren(Math.min(6, children + 1))}
+                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div className="text-right pt-1 border-t border-paper-line">
+            <button
+              type="button"
+              onClick={() => setEditingGuests(false)}
+              className="text-[0.75rem] font-semibold text-brass hover:underline"
+            >
+              Done ✓
+            </button>
+          </div>
         </div>
-        <p className="mt-1 pl-7 text-[0.75rem] text-ink-muted">Stay longer or shorter in any city.</p>
-        <div className="mt-2 ml-7 inline-block rounded border border-paper-line bg-paper-50 px-2.5 py-1 text-[0.8125rem] font-medium text-ink">
-          {getNightsSummary(trip)}
+      )}
+
+      {/* ── Route / Nights Summary ───────────────────────────────── */}
+      <div className="flex items-center justify-between rounded border border-paper-line bg-paper-50/70 px-2.5 py-1.5 text-[0.8125rem]">
+        <div className="truncate text-ink mr-2">
+          <span className="font-semibold text-ink-muted mr-1.5 text-[0.75rem] uppercase">Route</span>
+          <span className="font-medium text-[0.8125rem]">{getNightsSummary(trip)}</span>
         </div>
+        <Link
+          href={`/enquire/?trip=${trip.slug}&custom=nights`}
+          className="text-[0.75rem] font-medium text-brass hover:underline shrink-0"
+        >
+          Customise
+        </Link>
       </div>
 
-      {/* ── 3. Choose your start date ─────────────────────────────── */}
-      <div className="border-t border-paper-line pt-3.5">
+      {/* ── Start Date & Live Availability ───────────────────────── */}
+      <div className="rounded border border-paper-line bg-paper-50/70 p-2.5 transition-colors">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper-100 text-[0.75rem] font-semibold text-ink">
-              3
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted shrink-0">
+              Start Date
             </span>
-            <span className="font-semibold text-[0.875rem] text-ink">Choose your start date</span>
+            <span className="truncate text-[0.8125rem] font-semibold text-ink">
+              {formattedSelectedDate}
+            </span>
           </div>
           <button
             type="button"
             onClick={() => setEditingDate((v) => !v)}
-            className="text-[0.8125rem] font-medium text-brass hover:underline"
+            className="text-[0.75rem] font-medium text-brass hover:underline shrink-0 ml-2"
           >
-            {editingDate ? "Done" : "Edit"}
+            {editingDate ? "Done" : "Change"}
           </button>
         </div>
-        <p className="mt-1 pl-7 text-[0.75rem] text-ink-muted leading-snug">
-          Private departures run daily — pick any available day and we tailor the trip around it.
-        </p>
 
-        {/* Selected date readout (clickable to open calendar like ORN) */}
-        <div
-          onClick={() => setEditingDate((v) => !v)}
-          className="mt-2.5 ml-7 flex cursor-pointer flex-col gap-0.5 border-l-2 border-brass pl-2.5 py-1 hover:bg-ink/[0.03] transition-colors rounded-r"
-        >
-          <div className="flex items-center justify-between">
-            <p className="tnum text-[0.8125rem] font-semibold text-ink">
-              Start date · {formattedSelectedDate}
-            </p>
-            {!editingDate && (
-              <span className="text-[0.75rem] text-brass font-medium hover:underline pr-1">
-                Change date
-              </span>
-            )}
-          </div>
+        <div className="mt-1 flex items-center justify-between text-[0.75rem] text-ink-muted">
           {selectedOriginObj ? (
-            <p className="tnum text-[0.75rem] text-ink-muted">
-              {selectedOriginObj.seatsAvailable} seats available · <StatusText o={selectedOriginObj} />
-            </p>
+            <>
+              <span className="tnum font-medium text-ink">
+                {selectedOriginObj.seatsAvailable} seats left
+              </span>
+              <StatusText o={selectedOriginObj} />
+            </>
           ) : (
-            <p className="text-[0.75rem] text-ink-muted">Custom private departure date selected</p>
+            <span>Private departure</span>
           )}
         </div>
 
-        {/* Interactive Month Datepicker — Open transparent ORN style without cream background */}
+        {/* Inline Month Datepicker */}
         {editingDate && (
-          <div className="mt-3 ml-7 border-t border-paper-line/60 bg-transparent pt-3 animate-in fade-in duration-150">
+          <div className="mt-3 border-t border-paper-line/60 bg-transparent pt-3 animate-in fade-in duration-150">
             <div className="flex items-center justify-between pb-2">
               <button
                 type="button"
@@ -389,7 +391,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
               >
                 ‹
               </button>
-              <span className="font-semibold text-[0.875rem] tracking-tight text-ink">
+              <span className="font-semibold text-[0.8125rem] tracking-tight text-ink">
                 {monthName}
               </span>
               <button
@@ -434,6 +436,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
                       if (matchingDep) {
                         setSelectedDepId(matchingDep.id);
                       }
+                      setEditingDate(false);
                     }}
                     className={`relative flex h-7 w-7 mx-auto items-center justify-center rounded-full transition-all ${
                       isSelected
@@ -453,7 +456,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
               })}
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-paper-line/50 pt-2 text-[0.75rem]">
+            <div className="mt-2.5 flex items-center justify-between border-t border-paper-line/50 pt-2 text-[0.75rem]">
               <span className="text-ink-muted flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass inline-block" />
                 <span>Available departures</span>
@@ -463,43 +466,38 @@ export function BookingPanel({ trip }: { trip: Trip }) {
                 onClick={() => setEditingDate(false)}
                 className="font-medium text-brass hover:underline"
               >
-                Close calendar ✓
+                Close ✓
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* ── CTA Button ─────────────────────────────────────────── */}
+      {/* ── Primary CTA Button ───────────────────────────────────── */}
       <Link
         href={bookHref(trip.slug, activeDepId, activeOriginCity, adults, rooms)}
-        className="btn btn-primary-paper w-full text-center mt-2"
-        aria-describedby="booking-note"
+        className="btn btn-primary-paper w-full py-2.5 text-center font-medium text-[0.875rem] shadow-xs"
       >
         Check availability & price →
       </Link>
 
-      <p id="booking-note" className="-mt-1 text-center text-[0.75rem] text-ink-muted leading-tight">
-        We'll confirm live availability and your final price for these dates.
+      <p className="-mt-1 text-center text-[0.6875rem] text-ink-muted leading-tight">
+        Live availability · Free cancellation up to 30 days before departure
       </p>
 
-      {/* Policy Link */}
-      <div className="text-center">
+      {/* ── Footer Links ─────────────────────────────────────────── */}
+      <div className="flex items-center justify-between border-t border-paper-line pt-2 text-[0.75rem]">
+        <a href="#dates" className="link-arrow !text-[0.75rem]">
+          All dates <Icon name="arrowDown" size={12} />
+        </a>
         <Link
           href="/policies/cancellation/"
-          className="text-[0.75rem] text-ink-muted hover:text-ink underline underline-offset-2"
+          className="text-ink-muted hover:text-ink underline underline-offset-2"
         >
-          Terms & conditions & cancellation policy →
+          Cancellation policy
         </Link>
-      </div>
-
-      {/* Secondary Links */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-3">
-        <a href="#dates" className="link-arrow !text-[0.75rem]">
-          See every date <Icon name="arrowDown" size={14} />
-        </a>
         <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">
-          Ask a question <Icon name="arrow" size={14} />
+          Ask question <Icon name="arrow" size={12} />
         </Link>
       </div>
     </div>

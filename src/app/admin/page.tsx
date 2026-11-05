@@ -86,7 +86,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
         <Spinner size={26} className="text-indigo-600" />
-        <p className="text-xs font-medium text-slate-500">Aggregating CRM financial metrics…</p>
+        <p className="text-xs font-medium text-slate-500">Loading financial metrics…</p>
       </div>
     );
   }

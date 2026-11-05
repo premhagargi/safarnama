@@ -165,8 +165,8 @@ export function CrmSidebar({
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
           <div className="flex items-center gap-2.5">
             <Logo tone="paper" size="sm" asLink={false} />
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold uppercase tracking-wider text-indigo-700 border border-indigo-200/60">
-              CRM
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-semibold uppercase tracking-wider text-slate-600 border border-slate-200">
+              Operations
             </span>
           </div>
           <button
@@ -253,7 +253,7 @@ export function CrmSidebar({
               type="button"
               onClick={onSignOut}
               disabled={isSigningOut}
-              title="Sign out of CRM"
+              title="Sign Out"
               className="grid h-8 w-8 flex-none place-items-center rounded-lg border border-slate-200 text-slate-400 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-700 disabled:opacity-50"
             >
               {isSigningOut ? (

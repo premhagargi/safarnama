@@ -121,7 +121,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
       <InPageNav sections={SECTIONS} />
 
       <div className="surface-paper pb-24 lg:pb-0">
-        <div className="wrap grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:py-16 xl:gap-24">
+        <div className="wrap grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-12 lg:py-14 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-16">
           <div className="grid min-w-0 gap-14">
             {/* Overview */}
             <section id="overview" aria-labelledby="overview-h" className="grid scroll-mt-32 gap-10">
@@ -305,7 +305,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
           </div>
 
           <aside className="hidden lg:block" aria-label="Booking">
-            <div className="sticky top-[150px]">
+            <div className="sticky top-20 xl:top-24">
               <BookingPanel trip={trip} />
             </div>
           </aside>

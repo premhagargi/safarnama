@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
         <Spinner size={26} className="text-indigo-600" />
         <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-slate-500">
-          Authenticating CRM session…
+          Authenticating session…
         </p>
       </div>
     );

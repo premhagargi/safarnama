@@ -54,7 +54,7 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
             <Logo tone="paper" size="md" asLink={false} />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            CRM Console
+            Admin Panel
           </h1>
           <p className="mt-1 text-xs text-slate-500">
             Enter administrator credentials to access operations.
@@ -136,7 +136,7 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
                 <span>Verifying…</span>
               </>
             ) : (
-              <span>Sign In to CRM</span>
+              <span>Sign In</span>
             )}
           </button>
         </form>

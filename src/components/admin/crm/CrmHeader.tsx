@@ -39,7 +39,7 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
 
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
           <Link href="/admin" className="font-semibold text-slate-500 hover:text-slate-800">
-            CRM
+            Operations
           </Link>
           <span className="text-slate-300">/</span>
           <span className="font-semibold text-slate-900">{currentTitle}</span>

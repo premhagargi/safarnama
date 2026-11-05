@@ -254,7 +254,7 @@ export default function AdminInquiriesPage() {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Leads & Inquiries CRM</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Leads & Inquiries</h1>
           <p className="text-xs text-slate-500">
             Intake from Club invitation requests, tour booking questions, and traveller inquiries.
           </p>

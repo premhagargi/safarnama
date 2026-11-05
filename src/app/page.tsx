@@ -6,7 +6,6 @@ import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { HomeHero } from "@/components/home/HomeHero";
 import { UpcomingTripsRail, type UpcomingTripCardData } from "@/components/home/UpcomingTripsRail";
 import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
-import { StoryScroll, type Moment } from "@/components/home/StoryScroll";
 import { Photo } from "@/components/media/Photo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MaskReveal, Reveal, VelocityMarquee } from "@/components/scroll/primitives";
@@ -73,16 +72,6 @@ const DOORS: Door[] = [
     image: "/media/home/the-pour",
     cta: "About the club",
   },
-];
-
-/* Six moments, one per destination, each tied to a real item in that trip's itinerary. */
-const MOMENTS: Moment[] = [
-  { number: "011", slug: "spiti", place: "Spiti Valley", when: "Day 08 · 17:30", title: "Key, at evening prayer", line: "The valley's largest monastery during the day's last session, watched from the back of the hall as the light leaves the ridge." },
-  { number: "014", slug: "jaisalmer", place: "Jaisalmer", when: "Day 02 · 20:00", title: "Inside the fort, after dark", line: "Three nights in a haveli inside the walls means the fort, once the day-trippers have gone, is simply a town again. Walk it at ten at night." },
-  { number: "016", slug: "udaipur", place: "Udaipur", when: "Any morning · 06:30", title: "The early boat", line: "Pichola before the city is up: glass water, swept ghats, the palace in its first light. A private rowboat, whenever you want it." },
-  { number: "021", slug: "varanasi", place: "Varanasi", when: "Day 05 · 18:15", title: "The aarti, from the river", line: "The evening ceremony watched from a boat tied up in a row, so you see it properly and nobody pushes." },
-  { number: "024", slug: "kutch", place: "Rann of Kutch", when: "Day 02 · 17:30", title: "The salt at last light", line: "Out onto the white crust on foot as the sun goes. Nothing on it, no landmark, no sound." },
-  { number: "029", slug: "meghalaya", place: "Meghalaya", when: "Days 03–05", title: "Falls, gorges, a root bridge", line: "Tiered falls into turquoise pools, then the steps down to the double-decker root bridge, and a night in the gorge." },
 ];
 
 /* How joining works — plain, three steps. */
@@ -205,13 +194,6 @@ export default function HomePage() {
       {season.length > 0 && (
         <UpcomingTripsRail trips={season} />
       )}
-
-      {/* 07 ─ Six moments on the road ───────────────────────────────── */}
-      <StoryScroll moments={MOMENTS}>
-        {MOMENTS.map((m) => (
-          <Scene key={m.slug} destination={getDestination(m.slug)} orientation="portrait" sizes="(min-width:1024px) 460px, 100vw" decorative className="absolute inset-0" />
-        ))}
-      </StoryScroll>
 
       {/* 08 ─ Events ────────────────────────────────────────────────── */}
       <section className="surface-night relative isolate overflow-hidden" aria-labelledby="gather-h">
