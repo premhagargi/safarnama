@@ -139,6 +139,47 @@ export async function POST(req: NextRequest) {
             ],
           });
         }
+
+        // 3. Check for approved Club invitation
+        const approvedInquiry = await client.inquiry.findFirst({
+          where: {
+            OR: [
+              { normalizedPhone: normalized },
+              { phone: normalized },
+              { phone: rawPhone },
+            ],
+            status: "APPROVED",
+          },
+          select: {
+            id: true,
+            name: true,
+            payload: true,
+            createdAt: true,
+          },
+        });
+
+        if (approvedInquiry) {
+          const leadName = approvedInquiry.name || "Member";
+          const firstName = leadName.split(" ")[0];
+          const payload = (approvedInquiry.payload as Record<string, unknown>) || {};
+          const passNum = (payload.passSerial as string) || `OXD-FC-${Math.abs(hashCode(normalized)) % 900 + 100}`;
+
+          return NextResponse.json({
+            found: true,
+            firstName,
+            tier: "Founding Member",
+            memberNumber: passNum,
+            credits: "₹5,000",
+            completedTrips: 0,
+            statusLabel: "Founding Cohort Batch Nº 001 (Approved)",
+            perks: [
+              "Early priority booking on all seasonal departures",
+              "₹5,000 welcome credit for your first journey",
+              "Dedicated expedition briefing line",
+              "Private member room and preview access",
+            ],
+          });
+        }
       } catch (dbErr) {
         console.warn("[club/status] Database query notice:", dbErr);
       }

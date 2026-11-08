@@ -95,8 +95,8 @@ export default function AdminInquiriesPage() {
       options: [
         { label: "New", value: "NEW" },
         { label: "Contacted", value: "CONTACTED" },
-        { label: "Qualified", value: "QUALIFIED" },
-        { label: "Converted", value: "CONVERTED" },
+        { label: "Approved", value: "APPROVED" },
+        { label: "Declined", value: "DECLINED" },
         { label: "Archived", value: "ARCHIVED" },
       ],
     },
@@ -215,6 +215,8 @@ export default function AdminInquiriesPage() {
         const statusColors: Record<string, string> = {
           NEW: "bg-blue-50 text-blue-700 border-blue-200",
           CONTACTED: "bg-amber-50 text-amber-700 border-amber-200",
+          APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          DECLINED: "bg-rose-50 text-rose-700 border-rose-200",
           QUALIFIED: "bg-purple-50 text-purple-700 border-purple-200",
           CONVERTED: "bg-emerald-50 text-emerald-700 border-emerald-200",
           ARCHIVED: "bg-slate-100 text-slate-600 border-slate-200",
@@ -334,7 +336,7 @@ export default function AdminInquiriesPage() {
                 Pipeline Lifecycle Stage
               </label>
               <div className="flex flex-wrap gap-1.5">
-                {(["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "ARCHIVED"] as const).map((st) => (
+                {(["NEW", "CONTACTED", "APPROVED", "DECLINED", "ARCHIVED"] as const).map((st) => (
                   <button
                     key={st}
                     type="button"

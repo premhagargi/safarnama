@@ -30,6 +30,7 @@ export function ClubDeskModal() {
   // Form: Invitation
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [city, setCity] = useState("delhi");
   const [wishlist, setWishlist] = useState("Spiti & High Passes");
   const [style, setStyle] = useState("Slow & Deliberate");
@@ -134,12 +135,14 @@ export function ClubDeskModal() {
           kind: "LEAD",
           name: name.trim(),
           phone: phone.trim(),
+          email: email.trim() || undefined,
           payload: {
             source: "club_invitation",
             city,
             destinationWishlist: wishlist,
             travelStyle: style,
             whatsapp: phone.trim(),
+            email: email.trim() || undefined,
           },
         }),
       });
@@ -339,6 +342,20 @@ export function ClubDeskModal() {
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
+                  />
+                </div>
+
+                <div className="grid gap-1.5">
+                  <label htmlFor="j-email" className="text-xs font-semibold text-slate-700">
+                    Email Address <span className="text-slate-400 font-normal">(for pass & confirmation)</span>
+                  </label>
+                  <input
+                    id="j-email"
+                    type="email"
+                    placeholder="e.g. vikram@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-800 focus:ring-1 focus:ring-slate-800"
                   />
                 </div>

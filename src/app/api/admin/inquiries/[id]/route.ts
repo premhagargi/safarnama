@@ -23,8 +23,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const body = await req.json().catch(() => null);
     if (!body) return err("Request body required");
-    const status = body.status as InquiryStatus | undefined;
-    if (status && !STATUSES.includes(status)) return err(`status must be one of: ${STATUSES.join(", ")}`);
+
+    let status = body.status as string | undefined;
+    if (status) {
+      if (status === "QUALIFIED" || status === "CONVERTED") {
+        status = "APPROVED";
+      }
+      if (!STATUSES.includes(status as InquiryStatus)) {
+        return err(`status must be one of: ${STATUSES.join(", ")}`);
+      }
+    }
     const adminNotes = typeof body.adminNotes === "string" ? body.adminNotes.slice(0, 2000) : undefined;
     if (!status && adminNotes === undefined) return err("Nothing to update");
 

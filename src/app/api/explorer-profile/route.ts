@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       fullName = "",
       gender = "",
       email = "",
-      whatsapp = "",
+      whatsapp = data.whatsapp || data.phone || "",
       dob = "",
       lifeChapter = "",
       lifeChapterOther = "",

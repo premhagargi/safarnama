@@ -244,3 +244,78 @@ export async function PATCH(
     return serverError();
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ bookingNumber: string }> }
+) {
+  try {
+    const { bookingNumber } = await params;
+    const auth = getAuthFromRequest(req);
+    if (!auth) return unauthorized();
+    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    const booking = await prisma.booking.findUnique({
+      where: { bookingNumber },
+      include: { package: true },
+    });
+
+    if (!booking) return notFound("Booking not found");
+
+    const now = new Date();
+    const currentStatus = booking.status;
+
+    if (currentStatus === "CANCELLED") {
+      return ok({
+        success: true,
+        bookingNumber: booking.bookingNumber,
+        status: "CANCELLED",
+        cancelledAt: booking.cancelledAt?.toISOString() ?? now.toISOString(),
+      });
+    }
+
+    const updated = await prisma.$transaction(
+      async (tx) => {
+        if (currentStatus === "CONFIRMED") {
+          await tx.package.update({
+            where: { id: booking.packageId },
+            data: { seatsAvailable: { increment: booking.travellers } },
+          });
+        } else if (currentStatus === "PENDING" || currentStatus === "PAYMENT_INITIATED") {
+          await tx.package.update({
+            where: { id: booking.packageId },
+            data: {
+              seatsAvailable: { increment: booking.travellers },
+              seatsOnHold: { decrement: booking.travellers },
+            },
+          });
+        }
+
+        return tx.booking.update({
+          where: { bookingNumber },
+          data: {
+            status: "CANCELLED",
+            cancelledAt: now,
+          },
+        });
+      },
+      {
+        maxWait: 10000,
+        timeout: 25000,
+      }
+    );
+
+    return ok({
+      success: true,
+      bookingNumber: updated.bookingNumber,
+      status: updated.status,
+      cancelledAt: updated.cancelledAt?.toISOString() ?? now.toISOString(),
+    });
+  } catch (e) {
+    console.error("[admin/bookings/[bookingNumber] DELETE]", e);
+    return serverError();
+  }
+}

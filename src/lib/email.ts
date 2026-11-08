@@ -244,3 +244,95 @@ export async function sendTicketClosedEmail({
     console.warn("[Email] Failed to send ticket closed email:", err);
   }
 }
+
+/** Sends sharp, branded confirmation email when an admin approves a Club Membership Invitation. */
+export async function sendClubInvitationApprovedEmail({
+  to,
+  name,
+  passNumber,
+  city,
+  wishlist,
+}: {
+  to: string;
+  name: string;
+  passNumber: string;
+  city?: string | null;
+  wishlist?: string | null;
+}) {
+  const portalUrl = `${SITE_URL}/members`;
+  const logoUrl = `${SITE_URL}/brand/logo.png`;
+  const transporter = getTransporter();
+
+  console.log(`[Email] Club Invitation Approval dispatch -> ${to} (Pass: ${passNumber})`);
+
+  if (!transporter) {
+    console.log(`[Email] SMTP not configured; portal URL: ${portalUrl}`);
+    return;
+  }
+
+  const html = `
+    <div style="margin: 0 auto; max-width: 440px; background: #0C0E12; border: 1px solid #232731; border-radius: 12px; padding: 24px 22px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #E5E7EB;">
+      <div style="text-align: center; margin-bottom: 12px;">
+        <img src="${logoUrl}" alt="ONE-X-DESTINY" width="130" style="display: block; margin: 0 auto 12px auto; max-width: 130px; height: auto;" />
+        <div style="font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: #C9A86A; font-weight: 700;">
+          FOUNDING COHORT · BATCH Nº 001
+        </div>
+      </div>
+
+      <h1 style="font-size: 20px; font-weight: 500; color: #FFFFFF; text-align: center; margin: 0 0 10px 0; letter-spacing: -0.01em;">
+        Invitation Accepted
+      </h1>
+
+      <p style="font-size: 13px; line-height: 1.5; color: #9CA3AF; text-align: center; margin: 0 0 18px 0;">
+        Welcome, <strong style="color: #F3F4F6;">${name}</strong>. Your membership to the private club is confirmed. Early booking privileges and your founding expedition ledger are active.
+      </p>
+
+      <div style="background: #141720; border: 1px solid #262B37; border-radius: 8px; padding: 12px 16px; margin: 0 0 18px 0;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <tr>
+            <td style="color: #6B7280; padding: 5px 0;">Member Pass</td>
+            <td style="color: #FFFFFF; font-weight: 700; font-family: monospace; text-align: right;">${passNumber}</td>
+          </tr>
+          <tr>
+            <td style="color: #6B7280; padding: 5px 0;">Standing</td>
+            <td style="color: #C9A86A; font-weight: 600; text-align: right;">Founding Member</td>
+          </tr>
+          <tr>
+            <td style="color: #6B7280; padding: 5px 0;">Ledger Welcome Credit</td>
+            <td style="color: #10B981; font-weight: 700; text-align: right;">₹5,000</td>
+          </tr>
+          ${
+            wishlist
+              ? `<tr>
+                  <td style="color: #6B7280; padding: 5px 0;">Priority Circuit</td>
+                  <td style="color: #D1D5DB; text-align: right; font-weight: 500;">${wishlist}</td>
+                </tr>`
+              : ""
+          }
+        </table>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 18px;">
+        <a href="${portalUrl}" style="display: inline-block; background: #C9A86A; color: #0C0E12; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; padding: 11px 22px; border-radius: 6px;">
+          Access Member Room →
+        </a>
+      </div>
+
+      <p style="font-size: 10px; color: #6B7280; text-align: center; line-height: 1.4; margin: 0;">
+        ONE-X-DESTINY · Private Expeditions & Sanctuary Gatherings<br />
+        Concierge WhatsApp: +91 98765 43210 · Strict Confidentiality
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"ONE-X Private Club" <${SMTP_USER}>`,
+      to,
+      subject: `[Accepted] Your ONE-X Private Club Invitation (Pass: ${passNumber})`,
+      html,
+    });
+  } catch (err) {
+    console.warn("[Email] Failed to send club invitation approval email:", err);
+  }
+}

@@ -113,6 +113,13 @@ export default function AdminScoutsPage() {
         body: {
           points: Number(pointsAmount),
           reason: pointsReason,
+          data: {
+            type: "POINTS",
+            amount: Number(pointsAmount),
+            title: pointsReason || "Points Awarded",
+            notes: pointsReason,
+          },
+          status: "APPROVED",
         },
       });
       setPointsModalScout(null);

@@ -33,8 +33,32 @@ export async function POST(
     if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
 
     const body = await req.json().catch(() => null);
-    if (!body?.data || typeof body.data !== "object") {
-      return err("data object is required");
+    if (!body || typeof body !== "object") {
+      return err("Request body required");
+    }
+
+    let rewardData: Record<string, unknown> | null = null;
+    if (body.data && typeof body.data === "object") {
+      rewardData = body.data;
+    } else if (body.points !== undefined || body.reason !== undefined) {
+      rewardData = {
+        type: "POINTS",
+        amount: typeof body.points === "number" ? body.points : Number(body.points) || 0,
+        title: typeof body.reason === "string" && body.reason.trim() ? body.reason.trim() : "Bonus Points",
+        notes: typeof body.reason === "string" ? body.reason : undefined,
+      };
+    } else if (body.type || body.title) {
+      rewardData = {
+        type: body.type || "CASH",
+        title: body.title || "Reward",
+        amount: body.amount !== undefined ? Number(body.amount) : undefined,
+        notes: body.notes,
+        milestone: body.milestone,
+      };
+    }
+
+    if (!rewardData) {
+      return err("data object or points/reason is required");
     }
 
     const prisma = getPrisma();
@@ -49,12 +73,12 @@ export async function POST(
 
     const status: RewardStatus = body.status && ["PENDING", "APPROVED", "PAID"].includes(body.status)
       ? body.status
-      : "PENDING";
+      : (body.points !== undefined ? "APPROVED" : "PENDING");
 
     const reward = await prisma.scoutReward.create({
       data: {
         scoutId: scout.id,
-        data: body.data,
+        data: rewardData as any,
         status,
         awardedAt: status === "PAID" || status === "APPROVED" ? new Date() : null,
       },
