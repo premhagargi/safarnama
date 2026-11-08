@@ -29,20 +29,17 @@ export async function POST(req: NextRequest) {
 
     if (!link) return ok({ valid: false });
 
-    // Increment click counter (fire-and-forget — we don't block the response on this)
-    prisma.referralLink
-      .update({
+    // Increment click counter atomically in transaction
+    await prisma.$transaction([
+      prisma.referralLink.update({
         where: { id: link.id },
         data: { clicks: { increment: 1 } },
-      })
-      .then(() => {
-        // Also increment scout aggregate counter
-        return prisma.scout.update({
-          where: { id: link.scoutId },
-          data: { totalReferrals: { increment: 1 } },
-        });
-      })
-      .catch((e: unknown) => console.warn("[referrals/track] Counter update failed:", e));
+      }),
+      prisma.scout.update({
+        where: { id: link.scoutId },
+        data: { totalReferrals: { increment: 1 } },
+      }),
+    ]);
 
     return ok({
       valid: true,
