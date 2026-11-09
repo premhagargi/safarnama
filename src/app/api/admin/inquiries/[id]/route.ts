@@ -44,7 +44,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const updated = await prisma.inquiry.update({
       where: { id },
-      data: { ...(status ? { status } : {}), ...(adminNotes !== undefined ? { adminNotes } : {}) },
+      data: {
+        ...(status ? { status: status as InquiryStatus } : {}),
+        ...(adminNotes !== undefined ? { adminNotes } : {}),
+      },
       select: { id: true, status: true, adminNotes: true },
     });
     return ok(updated);
