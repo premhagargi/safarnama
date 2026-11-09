@@ -10,6 +10,7 @@ import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 interface BookingItem {
   id: string;
@@ -195,8 +196,14 @@ export default function AdminBookingsPage() {
             : null
         );
       }
+      toast.success("Refund / Reversal Disbursed", {
+        description: `₹${(data.refund?.amount || amount).toLocaleString("en-IN")} refunded · Ref #${data.refund?.refundNumber || refundBooking.bookingNumber}`,
+      });
     } catch (e: any) {
       setRefundError(e.message || "Refund failed");
+      toast.error("Refund Processing Failed", {
+        description: e.message || "Unable to issue refund through gateway.",
+      });
     } finally {
       setIsSubmittingRefund(false);
     }
@@ -215,6 +222,13 @@ export default function AdminBookingsPage() {
       if (activeItem && activeItem.bookingNumber === bookingNumber) {
         setActiveItem((prev) => (prev ? { ...prev, status: "CANCELLED" } : null));
       }
+      toast.success("Booking Cancelled & Seats Restored", {
+        description: `Booking ${bookingNumber} was cancelled and held seats were restored to inventory.`,
+      });
+    } catch (e: any) {
+      toast.error("Cancellation Failed", {
+        description: e.message || "Could not cancel booking.",
+      });
     } finally {
       setCancelling(false);
     }
@@ -280,6 +294,13 @@ export default function AdminBookingsPage() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      toast.success("Manifest Exported", {
+        description: `Exported ${rows.length} booking records to CSV.`,
+      });
+    } catch (e: any) {
+      toast.error("Export Failed", {
+        description: e.message || "Failed to generate CSV export.",
+      });
     } finally {
       setIsExporting(false);
     }

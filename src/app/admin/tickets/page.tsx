@@ -10,6 +10,7 @@ import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
 import { Icon } from "@/components/ui/Icon";
 import { rupees } from "@/lib/format";
+import { toast } from "sonner";
 
 interface TicketMessage {
   id: string;
@@ -257,8 +258,13 @@ export default function AdminTicketsPage() {
       );
       setReplyBody("");
       setIsInternalNote(false);
+      toast.success(isInternalNote ? "Internal Concierge Note Added" : "Response Dispatched to Traveler", {
+        description: `Logged in Ticket #${deepTicket.ticketNumber} thread.`,
+      });
     } catch (err) {
-      setDrawerError(err instanceof ApiError ? err.message : "Failed to post message.");
+      const msg = err instanceof ApiError ? err.message : "Failed to post message.";
+      setDrawerError(msg);
+      toast.error("Message Send Failed", { description: msg });
     } finally {
       setSendingReply(false);
     }
@@ -276,8 +282,13 @@ export default function AdminTicketsPage() {
       });
       setDeepTicket((prev) => (prev ? { ...prev, status: "CLOSED" } : null));
       await invalidateTicketDomain(queryClient);
+      toast.success("Ticket Resolved & Closed", {
+        description: `Ticket #${deepTicket.ticketNumber} has been resolved.`,
+      });
     } catch (err) {
-      setDrawerError(err instanceof ApiError ? err.message : "Failed to close ticket.");
+      const msg = err instanceof ApiError ? err.message : "Failed to close ticket.";
+      setDrawerError(msg);
+      toast.error("Ticket Close Failed", { description: msg });
     } finally {
       setClosing(false);
     }
@@ -296,8 +307,13 @@ export default function AdminTicketsPage() {
       });
       setDeepTicket((prev) => (prev ? { ...prev, ...fields } : null));
       await invalidateTicketDomain(queryClient);
+      toast.success("Ticket Details Updated", {
+        description: Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join(" · "),
+      });
     } catch (err) {
-      setDrawerError(err instanceof ApiError ? err.message : "Failed to update ticket.");
+      const msg = err instanceof ApiError ? err.message : "Failed to update ticket.";
+      setDrawerError(msg);
+      toast.error("Ticket Update Failed", { description: msg });
     }
   };
 
@@ -310,8 +326,13 @@ export default function AdminTicketsPage() {
       if (deepTicket) {
         await fetchDeepTicket(deepTicket.ticketNumber);
       }
+      toast.success("Gateway Reconciled", {
+        description: "Latest ARN and refund status acquired.",
+      });
     } catch (err) {
-      setDrawerError(err instanceof ApiError ? err.message : "Failed to sync gateway status.");
+      const msg = err instanceof ApiError ? err.message : "Failed to sync gateway status.";
+      setDrawerError(msg);
+      toast.error("Gateway Sync Failed", { description: msg });
     } finally {
       setSyncingRefundId(null);
     }

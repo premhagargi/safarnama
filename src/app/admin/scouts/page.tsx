@@ -7,6 +7,7 @@ import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar } from "@/components/admin/crm/CrmFilterBar";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 interface ScoutItem {
   id: string;
@@ -92,13 +93,21 @@ export default function AdminScoutsPage() {
           cohort: scoutCohort.trim(),
         },
       });
+      const createdName = scoutName.trim();
       setCreateModalOpen(false);
       setScoutName("");
       setScoutEmail("");
       setScoutPhone("");
       await invalidateScoutDomain(queryClient);
+      toast.success("Scout Ambassador Created", {
+        description: `${createdName} onboarded with an active referral link.`,
+      });
     } catch (err: unknown) {
-      setCreateError(err instanceof Error ? err.message : "Failed to create scout.");
+      const msg = err instanceof Error ? err.message : "Failed to create scout.";
+      setCreateError(msg);
+      toast.error("Scout Creation Failed", {
+        description: msg,
+      });
     } finally {
       setCreating(false);
     }
@@ -122,8 +131,18 @@ export default function AdminScoutsPage() {
           status: "APPROVED",
         },
       });
+      const recipient = pointsModalScout.name;
+      const pts = pointsAmount;
       setPointsModalScout(null);
       await invalidateScoutDomain(queryClient);
+      toast.success("Reward Points Awarded", {
+        description: `${pts} points granted to ${recipient}.`,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to award points.";
+      toast.error("Points Award Failed", {
+        description: msg,
+      });
     } finally {
       setAwarding(false);
     }

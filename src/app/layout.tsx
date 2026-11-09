@@ -4,12 +4,14 @@ import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -56,6 +58,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PublicSiteShell>{children}</PublicSiteShell>
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          expand={false}
+          toastOptions={{
+            style: {
+              fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            },
+            className: "onex-inter-toast",
+          }}
+        />
       </body>
     </html>
   );

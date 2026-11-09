@@ -8,6 +8,7 @@ import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar"
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 interface RefundRecord {
   id: string;
@@ -101,11 +102,20 @@ export default function AdminRefundsPage() {
               prev ? { ...prev, status: data.status, arn: data.arn } : null
             );
           }
+          toast.success("Gateway Status Reconciled", {
+            description: `Status: ${data.status} · Bank ARN: ${data.arn || "Pending bank issuance"}`,
+          });
         } else {
           setSyncFeedback(`Sync notice: ${data.error || "Unable to sync"}`);
+          toast.error("Gateway Sync Error", {
+            description: data.error || "Unable to sync with payment gateway.",
+          });
         }
       } catch (err: any) {
         setSyncFeedback(`Error: ${err.message}`);
+        toast.error("Sync Failed", {
+          description: err.message,
+        });
       }
     });
   };

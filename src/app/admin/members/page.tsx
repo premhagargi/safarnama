@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { api } from "@/lib/client-api";
+import { toast } from "sonner";
 
 interface MemberRecord {
   found: boolean;
@@ -103,12 +104,18 @@ export default function AdminMembersPage() {
         type: "success",
         message: `Invitation approved! Pass: ${res.passSerial}${res.emailSent ? ` · Confirmation email dispatched with logo to ${targetEmail}` : ""}`,
       });
+      toast.success("Club Invitation Approved", {
+        description: `Pass: ${res.passSerial}${res.emailSent ? ` · Official confirmation email sent to ${targetEmail}` : ""}`,
+      });
       setAcceptingInv(null);
       await loadInvitations();
     } catch (err: any) {
       setActionFeedback({
         type: "error",
         message: err.message || "Failed to accept invitation.",
+      });
+      toast.error("Invitation Approval Failed", {
+        description: err.message || "Failed to accept invitation.",
       });
     } finally {
       setIsSubmittingAccept(false);
@@ -124,11 +131,17 @@ export default function AdminMembersPage() {
         type: "success",
         message: `Invitation request from ${name} was marked as declined.`,
       });
+      toast.success("Invitation Request Declined", {
+        description: `Candidate ${name} was marked as declined in the ledger.`,
+      });
       await loadInvitations();
     } catch (err: any) {
       setActionFeedback({
         type: "error",
         message: err.message || "Failed to decline invitation.",
+      });
+      toast.error("Action Failed", {
+        description: err.message || "Failed to decline invitation.",
       });
     }
   };

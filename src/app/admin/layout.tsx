@@ -7,6 +7,7 @@ import { CrmHeader } from "@/components/admin/crm/CrmHeader";
 import { CrmLogin } from "@/components/admin/crm/CrmLogin";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Spinner } from "@/components/ui/Spinner";
+import { Toaster } from "sonner";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { me, refresh } = useSession();
@@ -65,6 +66,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </main>
       </div>
+
+      <Toaster
+        position="top-right"
+        richColors
+        closeButton
+        expand={false}
+        theme="light"
+        toastOptions={{
+          style: {
+            fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            borderRadius: "0.75rem",
+            fontSize: "0.84rem",
+            fontWeight: 500,
+            boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08)",
+          },
+          className: "onex-inter-toast",
+        }}
+      />
     </div>
   );
 }

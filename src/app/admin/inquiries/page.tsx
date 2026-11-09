@@ -8,6 +8,7 @@ import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 interface InquiryItem {
   id: string;
@@ -78,6 +79,13 @@ export default function AdminInquiriesPage() {
       if (activeItem && activeItem.id === id) {
         setActiveItem((prev) => (prev ? { ...prev, status: newStatus as any } : null));
       }
+      toast.success("Inquiry Status Updated", {
+        description: `Lead status changed to ${newStatus}.`,
+      });
+    } catch (e: any) {
+      toast.error("Status Update Failed", {
+        description: e.message || "Failed to update inquiry status.",
+      });
     } finally {
       setIsUpdatingStatus(false);
     }
