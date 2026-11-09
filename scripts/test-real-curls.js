@@ -231,7 +231,7 @@ async function main() {
     razorpay_payment_id: `pay_live_test_${Date.now()}`,
     razorpay_signature: `sig_live_test_${Date.now()}`
   }, bookingAuthHeaders);
-  recordStep('Payments', 'POST', '/api/payments/verify/', res.code, 200, `Payment verified, booking status: ${res.json?.data?.booking?.status || res.json?.data?.confirmed}`);
+  recordStep('Payments', 'POST', '/api/payments/verify/', res.code, 200, `Payment verified, booking status: ${res.json?.data?.status}`);
 
   // A21. Payment Status
   res = curlRequest('GET', `/api/payments/${realBookingNumber}/status/`, null, bookingAuthHeaders);
@@ -485,7 +485,7 @@ async function main() {
     priority: 'URGENT',
     adminNotes: 'Assigned to Lead Expedition Concierge'
   }, adminHeaders);
-  recordStep('Admin Tickets', 'PATCH', `/api/admin/tickets/[ticketNumber]/`, res.code, 200, `Priority updated: ${res.json?.data?.ticket?.priority}`);
+  recordStep('Admin Tickets', 'PATCH', `/api/admin/tickets/[ticketNumber]/`, res.code, 200, `Priority updated: ${res.json?.data?.priority}`);
 
   // B57. Admin Concierge Response to Ticket
   res = curlRequest('POST', `/api/admin/tickets/${realTicketNumber}/messages/`, {
