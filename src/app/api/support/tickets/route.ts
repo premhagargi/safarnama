@@ -13,6 +13,18 @@ import type { TicketCategory, TicketPriority } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
+const VALID_CATEGORIES: TicketCategory[] = [
+  "BOOKING_MODIFICATION",
+  "TRANSIT_AND_PICKUP",
+  "STAY_AND_HOTEL",
+  "PAYMENT_AND_INVOICE",
+  "CANCELLATION_REFUND",
+  "ON_TRIP_EMERGENCY",
+  "GENERAL_CONCIERGE",
+];
+
+const VALID_PRIORITIES: TicketPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
@@ -26,8 +38,12 @@ export async function POST(req: NextRequest) {
     const subject = String(body.subject).trim();
     const message = String(body.message).trim();
     const rawBooking = body.bookingNumber ? String(body.bookingNumber).trim() : null;
-    const category = (body.category as TicketCategory) || "GENERAL_CONCIERGE";
-    const priority = (body.priority as TicketPriority) || "MEDIUM";
+    const category: TicketCategory = VALID_CATEGORIES.includes(body.category)
+      ? body.category
+      : "GENERAL_CONCIERGE";
+    const priority: TicketPriority = VALID_PRIORITIES.includes(body.priority)
+      ? body.priority
+      : "MEDIUM";
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return err("Please provide a valid email address", 400);
