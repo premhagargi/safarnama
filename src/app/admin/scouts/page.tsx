@@ -45,10 +45,14 @@ export default function AdminScoutsPage() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const handleCopyLink = (code: string) => {
+    const url = `https://onexdestiny.com/r/${code}`;
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText(`https://onexdestiny.com/r/${code}`);
+      navigator.clipboard.writeText(url);
       setCopiedCode(code);
+      toast.success("Referral Link Copied", { description: url });
       setTimeout(() => setCopiedCode(null), 2500);
+    } else {
+      toast.error("Clipboard Unavailable", { description: url });
     }
   };
 

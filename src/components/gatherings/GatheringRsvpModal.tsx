@@ -6,6 +6,7 @@ import type { OriginCity } from "@/data/types";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 export interface GatheringOption {
   slug: string;
@@ -74,12 +75,16 @@ export function GatheringRsvpModal({
     const trimmedPhone = phone.trim();
 
     if (trimmedName.length < 2) {
-      setErrorMessage("Please enter your full name.");
+      const msg = "Please enter your full name.";
+      setErrorMessage(msg);
+      toast.error("Invalid Name", { description: msg });
       return;
     }
 
     if (!trimmedPhone || trimmedPhone.length < 8) {
-      setErrorMessage("Please enter a valid phone number with country code (e.g. +91 98765 43210).");
+      const msg = "Please enter a valid phone number with country code (e.g. +91 98765 43210).";
+      setErrorMessage(msg);
+      toast.error("Invalid Phone", { description: msg });
       return;
     }
 
@@ -112,12 +117,14 @@ export function GatheringRsvpModal({
         name: trimmedName,
         party: party === "1" ? "1 seat" : "2 seats",
       });
+      toast.success("RSVP Confirmed", { description: `Seat request received for ${chosen.title}` });
     } catch (err) {
-      setErrorMessage(
+      const msg =
         err instanceof ApiError
           ? err.message
-          : "Unable to submit your request. Please check your connection and try again."
-      );
+          : "Unable to submit your request. Please check your connection and try again.";
+      setErrorMessage(msg);
+      toast.error("RSVP Submission Failed", { description: msg });
     } finally {
       setIsSubmitting(false);
     }

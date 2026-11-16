@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
 import { ApiError, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
+import { toast } from "sonner";
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate", "Recently graduated"];
 
@@ -29,9 +30,12 @@ export function ScoutApply() {
         payload: { college: g("college"), year: g("year"), city: g("city"), instagram: g("instagram") || undefined, why: g("why") || undefined },
       });
       setState("sent");
+      toast.success("Application Submitted", { description: "We review every application and will send your access code." });
     } catch (err) {
       setState("idle");
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("Application Failed", { description: msg });
     }
   }
 

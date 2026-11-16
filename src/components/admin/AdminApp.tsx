@@ -5,6 +5,7 @@ import { ApiError, api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { rupees } from "@/lib/format";
 import { Logo } from "@/components/brand/Logo";
+import { toast } from "sonner";
 
 type Tab = "overview" | "bookings" | "tickets" | "inquiries" | "scouts" | "leads";
 const TABS: [Tab, string][] = [
@@ -245,13 +246,17 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
     if (!window.confirm(`${s === "CANCELLED" ? "Cancel" : s === "CONFIRMED" ? "Confirm" : "Mark complete"} booking ${n}? ${s === "CANCELLED" ? "Seats will be released." : ""}`)) return;
     try {
       await api(`/api/admin/bookings/${encodeURIComponent(n)}`, { method: "PATCH", body: { status: s } });
-      setMsg(`${n} → ${s.toLowerCase()}`);
+      const statusText = `${n} → ${s.toLowerCase()}`;
+      setMsg(statusText);
+      toast.success(s === "CANCELLED" ? "Booking Cancelled" : s === "CONFIRMED" ? "Booking Confirmed" : "Booking Completed", { description: statusText });
       load();
       if (detail && detail.bookingNumber === n) {
         setDetail({ ...detail, status: s });
       }
     } catch (e) {
-      setMsg(e instanceof ApiError ? e.message : "Failed");
+      const msg = e instanceof ApiError ? e.message : "Failed";
+      setMsg(msg);
+      toast.error("Action Failed", { description: msg });
     }
   }
 
@@ -282,11 +287,14 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
         body: { adminNotes: noteDraft },
       });
       setMsg(`Saved internal note for ${bn}`);
+      toast.success("Internal Note Saved", { description: `Updated for ${bn}` });
       if (detail && detail.bookingNumber === bn) {
         setDetail({ ...detail, adminNotes: noteDraft });
       }
     } catch (e) {
-      setMsg(e instanceof ApiError ? e.message : "Failed to save note");
+      const msg = e instanceof ApiError ? e.message : "Failed to save note";
+      setMsg(msg);
+      toast.error("Save Failed", { description: msg });
     } finally {
       setSavingNote(false);
     }
@@ -326,6 +334,7 @@ function Bookings({ superAdmin }: { superAdmin: boolean }) {
 
     navigator.clipboard.writeText(lines);
     setCopyFeedback("Copied manifest to clipboard!");
+    toast.success("Passenger Manifest Copied", { description: `Copied manifest for ${b.bookingNumber}` });
     setTimeout(() => setCopyFeedback(null), 3500);
   }
 
@@ -1393,20 +1402,29 @@ function Inquiries() {
   async function patch(id: string, body: { status?: string; adminNotes?: string }) {
     try {
       await api(`/api/admin/inquiries/${id}`, { method: "PATCH", body });
+      toast.success("Inquiry Updated", { description: body.status ? `Status changed to ${body.status}` : "Notes saved." });
       load();
     } catch (e) {
-      setMsg(e instanceof ApiError ? e.message : "Failed");
+      const msg = e instanceof ApiError ? e.message : "Failed";
+      setMsg(msg);
+      toast.error("Inquiry Update Failed", { description: msg });
     }
   }
 
   async function makeScout(i: Inquiry) {
-    if (!i.email) return setMsg("This application has no email.");
+    if (!i.email) {
+      toast.error("Missing Email", { description: "This application has no email address." });
+      return setMsg("This application has no email.");
+    }
     try {
       const r = await api<NonNullable<typeof made>>("/api/admin/scouts/create", { body: { name: i.name, email: i.email, phone: i.phone ?? undefined, cohort: "2026-cohort-1" } });
       setMade(r);
+      toast.success("Scout Account Created", { description: `${r.name} (${r.referralCode})` });
       await patch(i.id, { status: "APPROVED", adminNotes: `Scout account created (${r.referralCode}).` });
     } catch (e) {
-      setMsg(e instanceof ApiError ? e.message : "Failed");
+      const msg = e instanceof ApiError ? e.message : "Failed";
+      setMsg(msg);
+      toast.error("Scout Creation Failed", { description: msg });
     }
   }
 
@@ -1512,13 +1530,24 @@ function Scouts() {
     try {
       await api(`/api/admin/scouts/${id}/rewards`, { body: { data: { type: f.get("type"), title: f.get("title"), notes: f.get("notes") || undefined, amount: f.get("amount") ? Number(f.get("amount")) : undefined }, status: "PENDING" } });
       setGrant(null);
+      toast.success("Reward Points Awarded", { description: "Points added to scout balance." });
       load();
     } catch (er) {
-      setMsg(er instanceof ApiError ? er.message : "Failed");
+      const msg = er instanceof ApiError ? er.message : "Failed";
+      setMsg(msg);
+      toast.error("Awarding Failed", { description: msg });
     }
   }
   async function setReward(id: string, status: string) {
-    try { await api(`/api/admin/rewards/${id}`, { method: "PATCH", body: { status } }); load(); } catch (er) { setMsg(er instanceof ApiError ? er.message : "Failed"); }
+    try {
+      await api(`/api/admin/rewards/${id}`, { method: "PATCH", body: { status } });
+      toast.success("Reward Status Updated", { description: `Status changed to ${status}.` });
+      load();
+    } catch (er) {
+      const msg = er instanceof ApiError ? er.message : "Failed";
+      setMsg(msg);
+      toast.error("Reward Update Failed", { description: msg });
+    }
   }
 
   return (

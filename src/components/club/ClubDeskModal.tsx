@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { ORIGINS } from "@/data/origins";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 interface MemberResult {
   found: boolean;
@@ -153,8 +154,15 @@ export function ClubDeskModal() {
       }
 
       setJoinSuccess(true);
+      toast.success("Invitation Request Received", {
+        description: "Our membership desk will review your details and dispatch your pass.",
+      });
     } catch (err: unknown) {
-      setJoinError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      setJoinError(msg);
+      toast.error("Application Notice", {
+        description: msg,
+      });
     } finally {
       setJoinSubmitting(false);
     }
@@ -176,10 +184,23 @@ export function ClubDeskModal() {
 
       const data = await res.json();
       setLookupResult(data);
+      if (data.found) {
+        toast.success("Membership Verified", {
+          description: data.statusLabel || "Active club membership on record.",
+        });
+      } else {
+        toast.info("No Active Membership Record", {
+          description: "Request an invitation below to join Founding Cohort Batch Nº 001.",
+        });
+      }
     } catch {
+      const fallbackErr = "Could not connect to the membership directory. Please check your connection.";
       setLookupResult({
         found: false,
-        error: "Could not connect to the membership directory. Please check your connection.",
+        error: fallbackErr,
+      });
+      toast.error("Directory Lookup Failed", {
+        description: fallbackErr,
       });
     } finally {
       setLookupLoading(false);

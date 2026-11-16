@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
+import { toast } from "sonner";
 
 type Tone = "paper" | "night";
 
@@ -68,9 +69,12 @@ export function EnquiryForm({
         },
       });
       setState("sent");
+      toast.success("Enquiry Received", { description: "Our concierge team will reach out to you shortly." });
     } catch (err) {
       setState("idle");
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("Submission Failed", { description: msg });
     }
   }
 

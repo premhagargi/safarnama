@@ -7,7 +7,7 @@ import { CrmHeader } from "@/components/admin/crm/CrmHeader";
 import { CrmLogin } from "@/components/admin/crm/CrmLogin";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Spinner } from "@/components/ui/Spinner";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { me, refresh } = useSession();
@@ -35,6 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setSigningOut(true);
     try {
       await logout();
+      toast.success("Signed Out", { description: "Admin session ended securely." });
     } finally {
       refresh();
       setSigningOut(false);

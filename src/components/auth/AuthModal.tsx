@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "sonner";
 
 export interface AuthUser {
   id: string;
@@ -112,7 +113,9 @@ export function AuthModal({
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError("Please enter a valid email address.");
+      const msg = "Please enter a valid email address.";
+      setError(msg);
+      toast.error("Invalid Email", { description: msg });
       return;
     }
 
@@ -132,8 +135,11 @@ export function AuthModal({
         setDebugOtp(res.debugOtp);
       }
       setOtpStep("verify");
+      toast.success("Verification Code Sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
     } catch (err: unknown) {
-      setError(err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.";
+      setError(msg);
+      toast.error("Failed to Send Code", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -146,7 +152,9 @@ export function AuthModal({
 
     const cleanOtp = otpCode.trim();
     if (!cleanOtp || cleanOtp.length < 6) {
-      setError("Please enter the 6-digit verification code sent to your email.");
+      const msg = "Please enter the 6-digit verification code sent to your email.";
+      setError(msg);
+      toast.error("Invalid Code", { description: msg });
       return;
     }
 
@@ -162,9 +170,12 @@ export function AuthModal({
         },
       });
 
+      toast.success("Authentication Verified", { description: "You are signed in." });
       handleSuccessfulAuth(userRes);
     } catch (err: unknown) {
-      setError(err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
+      setError(msg);
+      toast.error("Verification Failed", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -177,7 +188,9 @@ export function AuthModal({
 
     const identifier = passwordEmailOrPhone.trim();
     if (!identifier || !password.trim()) {
-      setError("Please enter your email or phone number and password.");
+      const msg = "Please enter your email or phone number and password.";
+      setError(msg);
+      toast.error("Missing Credentials", { description: msg });
       return;
     }
 
@@ -187,15 +200,17 @@ export function AuthModal({
         body: { email: identifier, password: password.trim() },
       });
 
+      toast.success("Authentication Verified", { description: "Signed in successfully." });
       handleSuccessfulAuth(userRes);
     } catch (err: unknown) {
-      setError(
+      const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
           ? "Invalid email, phone number, or password."
           : err instanceof ApiError
           ? err.message
-          : "Authentication failed. Please check your credentials."
-      );
+          : "Authentication failed. Please check your credentials.";
+      setError(msg);
+      toast.error("Sign In Failed", { description: msg });
     } finally {
       setBusy(false);
     }

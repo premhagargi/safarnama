@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Spinner } from "@/components/ui/Spinner";
 import { ApiError, api } from "@/lib/client-api";
+import { toast } from "sonner";
 
 interface CrmLoginProps {
   signedInEmail?: string;
@@ -31,15 +32,17 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
       await api("/api/auth/login", {
         body: { email: email.trim(), password },
       });
+      toast.success("Welcome Back", { description: "Session authenticated successfully." });
       onLoginSuccess();
     } catch (err) {
-      setError(
+      const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
           ? "Invalid email or password."
           : err instanceof ApiError
           ? err.message
-          : "Could not connect to the authentication server."
-      );
+          : "Could not connect to the authentication server.";
+      setError(msg);
+      toast.error("Authentication Failed", { description: msg });
     } finally {
       setBusy(false);
     }

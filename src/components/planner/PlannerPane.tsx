@@ -22,6 +22,7 @@ import { usePlanner } from "./PlannerContext";
 import type { PlanCard, PlanResponse } from "@/app/api/plan/route";
 import { DESTINATIONS } from "@/data/destinations";
 import { BrandIcon } from "@/components/brand/Logo";
+import { toast } from "sonner";
 
 // Google Maps component
 const PlannerMap = dynamic(() => import("./PlannerMap"), { ssr: false });
@@ -374,6 +375,7 @@ export function PlannerPane() {
           ...m,
           { role: "ai", text: "Something went wrong. Please try again." },
         ]);
+        toast.error("Planner Unavailable", { description: "Could not generate itinerary response. Please try again." });
       } finally {
         setLoading(false);
       }
@@ -382,11 +384,16 @@ export function PlannerPane() {
   );
 
   const toggleSave = useCallback((card: PlanCard) => {
-    setSaved((prev) =>
-      prev.some((c) => c.slug === card.slug)
-        ? prev.filter((c) => c.slug !== card.slug)
-        : [...prev, card]
-    );
+    setSaved((prev) => {
+      const exists = prev.some((c) => c.slug === card.slug);
+      if (exists) {
+        toast.info("Removed from Wishlist", { description: card.title });
+        return prev.filter((c) => c.slug !== card.slug);
+      } else {
+        toast.success("Saved to Wishlist", { description: card.title });
+        return [...prev, card];
+      }
+    });
   }, []);
 
   const isSaved = (card: PlanCard) => saved.some((c) => c.slug === card.slug);

@@ -8,6 +8,7 @@ import { ApiError, api } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { ORIGINS } from "@/data/origins";
 import { Icon } from "@/components/ui/Icon";
+import { toast } from "sonner";
 
 export interface TrailPlace {
   slug: string;
@@ -197,13 +198,17 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
       });
       await refresh();
       setStage("done");
+      toast.success("Passport Stamped", { description: "Onboarding complete. Welcome to the Scouts." });
     } catch (e) {
       // Already onboarded elsewhere: that's still a success for the Scout.
       if (e instanceof ApiError && e.code === "ALREADY_ONBOARDED") {
         await refresh();
         setStage("done");
+        toast.success("Welcome Back", { description: "Your Scout passport is active." });
       } else {
-        setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+        const msg = e instanceof ApiError ? e.message : "Something went wrong. Please try again.";
+        setError(msg);
+        toast.error("Onboarding Failed", { description: msg });
       }
     } finally {
       setBusy(false);

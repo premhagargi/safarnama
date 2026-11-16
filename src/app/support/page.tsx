@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { rupees } from "@/lib/format";
+import { toast } from "sonner";
 
 const CATEGORIES = [
   { value: "GENERAL_CONCIERGE", label: "General Concierge & Trip Inquiry" },
@@ -162,9 +163,14 @@ function SupportContent() {
         },
       });
 
+      toast.success("Concierge Ticket Raised", {
+        description: `Ticket #${res.ticketNumber} registered. Redirecting to your concierge thread...`,
+      });
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : "Unable to submit ticket. Please check your network connection.");
+      const msg = err instanceof ApiError ? err.message : "Unable to submit ticket. Please check your network connection.";
+      setSubmitError(msg);
+      toast.error("Ticket Submission Failed", { description: msg });
       setSubmitting(false);
     }
   }
@@ -179,12 +185,16 @@ function SupportContent() {
     const contact = chkContact.trim();
 
     if (!ref) {
-      setBookingError("Please enter your Booking Reference (e.g. OXD-BK-2026-00001).");
+      const msg = "Please enter your Booking Reference (e.g. OXD-BK-2026-00001).";
+      setBookingError(msg);
+      toast.error("Missing Reference", { description: msg });
       return;
     }
 
     if (!contact) {
-      setBookingError("Please provide your registered Email or Mobile number for verification.");
+      const msg = "Please provide your registered Email or Mobile number for verification.";
+      setBookingError(msg);
+      toast.error("Missing Contact", { description: msg });
       return;
     }
 
@@ -197,12 +207,16 @@ function SupportContent() {
         },
       });
       setBookingResult(res.booking);
+      toast.success("Reservation Verified", {
+        description: `Booking #${res.booking.bookingNumber} · Status: ${res.booking.status}`,
+      });
     } catch (err) {
-      setBookingError(
+      const msg =
         err instanceof ApiError
           ? err.message
-          : "We could not verify this reservation. Please verify your reference number and contact information."
-      );
+          : "We could not verify this reservation. Please verify your reference number and contact information.";
+      setBookingError(msg);
+      toast.error("Reservation Not Found", { description: msg });
     } finally {
       setCheckingBooking(false);
     }
@@ -213,6 +227,7 @@ function SupportContent() {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(arn);
       setCopiedArn(true);
+      toast.success("Bank ARN Reference Copied", { description: arn });
       setTimeout(() => setCopiedArn(false), 3000);
     }
   };

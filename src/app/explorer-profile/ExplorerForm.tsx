@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import DestinationRevealPass from "@/components/card/DestinationRevealPass";
 import { getRandomDestination, RevealDestination } from "@/data/revealDestinations";
+import { toast } from "sonner";
 
 const LIFE_CHAPTERS = [
   { id: "a", label: "Student", icon: "🎓" },
@@ -444,6 +445,9 @@ export default function ExplorerForm() {
       } else if (newErrors.interests) {
         document.getElementById("card-interests")?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
+      toast.error("Required Information Missing", {
+        description: "Please complete the highlighted profile fields.",
+      });
       return;
     }
 
@@ -483,19 +487,27 @@ export default function ExplorerForm() {
         setRevealedDestination(randomDest);
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
+        toast.success("Founding Explorer Profile Saved", {
+          description: "Welcome to Batch Nº 001. Your metal membership card pass has been issued.",
+        });
       } else {
         if (json.isDuplicatePhone || res.status === 409) {
           const duplicateMsg = json.error || "This phone number has already been used to join the Explorer list.";
           setPhoneDuplicateError(duplicateMsg);
           document.getElementById("exp-whatsapp")?.focus();
           document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          toast.error("Duplicate Phone Number", { description: duplicateMsg });
         } else {
-          setErrorMessage(json.error || "Unable to send your profile. Please check your network and retry.");
+          const errMsg = json.error || "Unable to send your profile. Please check your network and retry.";
+          setErrorMessage(errMsg);
+          toast.error("Submission Notice", { description: errMsg });
         }
       }
     } catch (err: any) {
       console.error("Submission error:", err);
-      setErrorMessage("Network connection interrupted. Please try clicking submit again.");
+      const netMsg = "Network connection interrupted. Please try clicking submit again.";
+      setErrorMessage(netMsg);
+      toast.error("Connection Error", { description: netMsg });
     } finally {
       setIsSubmitting(false);
     }

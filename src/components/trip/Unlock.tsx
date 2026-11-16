@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type FormEvent, type Re
 import { Icon } from "@/components/ui/Icon";
 import { ORIGINS } from "@/data/origins";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
+import { toast } from "sonner";
 
 /**
  * The details unlock ("save your details before the full page").
@@ -105,8 +106,11 @@ export function UnlockPanel({ tripName, tripSlug }: { tripName: string; tripSlug
         },
       });
       setUnlocked(true);
+      toast.success("Full Itinerary Unlocked", { description: "Day-by-day timings and stay details are now visible." });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("Unlock Failed", { description: msg });
     } finally {
       setBusy(false);
     }

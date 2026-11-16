@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api, ApiError } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { rupees } from "@/lib/format";
+import { toast } from "sonner";
 
 interface MessageItem {
   id: string;
@@ -130,8 +131,13 @@ export default function TicketChatPage({
           : null
       );
       setReplyText("");
+      toast.success("Message Delivered to Concierge", {
+        description: "Your operations host has received your update.",
+      });
     } catch (err) {
-      setActionMsg(err instanceof ApiError ? err.message : "Failed to deliver message.");
+      const msg = err instanceof ApiError ? err.message : "Failed to deliver message.";
+      setActionMsg(msg);
+      toast.error("Message Failed", { description: msg });
       setTimeout(() => setActionMsg(null), 4000);
     } finally {
       setSending(false);
@@ -146,9 +152,14 @@ export default function TicketChatPage({
       await api(`/api/support/tickets/${encodeURIComponent(ticketNumber)}/close`, {
         body: { resolutionNotes: "Closed by customer via chat interface" },
       });
+      toast.success("Ticket Closed", {
+        description: "Your inquiry has been marked as resolved. Thank you.",
+      });
       fetchTicket();
     } catch (err) {
-      setActionMsg(err instanceof ApiError ? err.message : "Failed to close ticket.");
+      const msg = err instanceof ApiError ? err.message : "Failed to close ticket.";
+      setActionMsg(msg);
+      toast.error("Action Failed", { description: msg });
     } finally {
       setClosing(false);
     }
@@ -201,6 +212,19 @@ export default function TicketChatPage({
             <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">
               {ticket.ticketNumber}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (navigator?.clipboard) {
+                  navigator.clipboard.writeText(ticket.ticketNumber);
+                  toast.success("Ticket Number Copied", { description: ticket.ticketNumber });
+                }
+              }}
+              className="rounded border border-paper-line px-1.5 py-0.5 text-[0.6875rem] text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              title="Copy ticket number"
+            >
+              Copy
+            </button>
           </div>
         </div>
 
@@ -305,6 +329,7 @@ export default function TicketChatPage({
                       onClick={() => {
                         navigator.clipboard?.writeText(ticket.booking?.refund?.arn || "");
                         setActionMsg("Bank ARN copied to clipboard!");
+                        toast.success("Bank ARN Copied", { description: ticket.booking?.refund?.arn || "" });
                         setTimeout(() => setActionMsg(null), 3000);
                       }}
                       className="rounded border border-purple-300 bg-white px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-900 hover:bg-purple-100/50 cursor-pointer"

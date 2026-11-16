@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, api } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
+import { toast } from "sonner";
 
 /**
  * Sign in for Scouts (and the team). Scout accounts are created by an admin,
@@ -37,9 +38,12 @@ export function ScoutEnter() {
     try {
       const u = await api<{ role: string }>("/api/auth/login", { body: { email: String(f.get("email") ?? ""), password: String(f.get("password") ?? "") } });
       const m = await api<{ scout: { onboardedAt: string | null } | null }>("/api/auth/me").catch(() => null);
+      toast.success("Welcome Back", { description: "Scout credentials verified." });
       go(u.role, !!m?.scout?.onboardedAt);
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? "That email and password don't match. Check the temporary password the team sent you." : err instanceof ApiError ? err.message : "Something went wrong.");
+      const msg = err instanceof ApiError && err.status === 401 ? "That email and password don't match. Check the temporary password the team sent you." : err instanceof ApiError ? err.message : "Something went wrong.";
+      setError(msg);
+      toast.error("Sign In Failed", { description: msg });
       setBusy(false);
     }
   }

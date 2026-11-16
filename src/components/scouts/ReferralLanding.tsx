@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { api, rememberReferral } from "@/lib/client-api";
+import { toast } from "sonner";
 
 interface Unlock {
   code: string;
@@ -51,11 +52,16 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
           rememberReferral(code);
           setInfo(unlock);
           setState("valid");
+          toast.success("Scout Invitation Activated", { description: `Referred by ${unlock.referredBy}. Benefits unlocked.` });
         } else {
           setState("invalid");
+          toast.error("Invalid Invitation", { description: "This referral link is unrecognized or expired." });
         }
       } catch {
-        if (!off) setState("invalid");
+        if (!off) {
+          setState("invalid");
+          toast.error("Invitation Error", { description: "Could not verify referral code." });
+        }
       }
     })();
     return () => {

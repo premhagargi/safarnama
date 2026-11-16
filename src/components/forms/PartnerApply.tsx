@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { ApiError, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
+import { toast } from "sonner";
 
 export interface PartnerFormProps {
   categories: string[];
@@ -41,9 +42,12 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
         },
       });
       setState("sent");
+      toast.success("Application Submitted", { description: "We will review your application and reply within seven business days." });
     } catch (err) {
       setState("idle");
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("Application Failed", { description: msg });
     }
   }
 

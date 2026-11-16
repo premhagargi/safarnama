@@ -5,6 +5,7 @@ import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { ORIGINS } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
+import { toast } from "sonner";
 
 type Option = { slug: string; title: string };
 
@@ -51,8 +52,16 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
     const name = String(f.get("name") || "").trim();
     const phone = String(f.get("phone") || "").trim();
     const email = String(f.get("email") || "").trim();
-    if (name.length < 2) return setError("Please tell us your name.");
-    if (!phone) return setError("A phone number (with country code) lets us confirm your seat.");
+    if (name.length < 2) {
+      setError("Please tell us your name.");
+      toast.error("Invalid Name", { description: "Please tell us your name." });
+      return;
+    }
+    if (!phone) {
+      setError("A phone number (with country code) lets us confirm your seat.");
+      toast.error("Invalid Phone", { description: "A phone number (with country code) lets us confirm your seat." });
+      return;
+    }
     const chosen = options.find((o) => o.slug === gathering);
 
     setState("sending");
@@ -75,8 +84,11 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
         },
       });
       setState("sent");
+      toast.success("RSVP Received", { description: "Your name is on the list. We'll reach out to confirm." });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("RSVP Failed", { description: msg });
       setState("idle");
     }
   }

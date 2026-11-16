@@ -7,6 +7,7 @@ import { ApiError, api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
+import { toast } from "sonner";
 
 interface Booking {
   bookingNumber: string;
@@ -125,7 +126,27 @@ export function BookingStatus() {
           <Logo tone="paper" size="sm" asLink={false} />
           <span className="t-meta text-brass">Verified Booking</span>
         </div>
-        <Row k="Booking number" v={<span className="tnum font-[family-name:var(--font-mono)] font-semibold">{booking.bookingNumber}</span>} />
+        <Row
+          k="Booking number"
+          v={
+            <div className="flex items-center gap-2">
+              <span className="tnum font-[family-name:var(--font-mono)] font-semibold">{booking.bookingNumber}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (navigator?.clipboard) {
+                    navigator.clipboard.writeText(booking.bookingNumber);
+                    toast.success("Booking Reference Copied", { description: booking.bookingNumber });
+                  }
+                }}
+                className="rounded border border-paper-line px-1.5 py-0.5 text-xs text-ink-muted hover:text-ink hover:border-paper-line-dark transition-colors cursor-pointer"
+                title="Copy booking number"
+              >
+                Copy
+              </button>
+            </div>
+          }
+        />
         <Row k="Trip" v={booking.package.name} />
         <Row k="Lead traveller" v={booking.leadName} />
         <Row k="Travellers" v={String(booking.travellers)} />

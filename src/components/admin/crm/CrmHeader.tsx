@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 
 interface CrmHeaderProps {
   onOpenSidebar: () => void;
@@ -51,10 +52,17 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
         {onRefresh && (
           <button
             type="button"
-            onClick={onRefresh}
+            onClick={async () => {
+              try {
+                await onRefresh();
+                toast.success("Operations Data Refreshed", { description: "Synchronized with latest database records." });
+              } catch {
+                toast.error("Refresh Failed", { description: "Unable to sync latest operations data." });
+              }
+            }}
             disabled={isRefreshing}
             title="Refresh current view"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
           >
             <svg
               className={`h-4 w-4 ${isRefreshing ? "animate-spin text-indigo-600" : ""}`}

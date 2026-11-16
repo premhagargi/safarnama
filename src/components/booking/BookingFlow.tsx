@@ -8,6 +8,7 @@ import { dateRange, rupees, year } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { AuthModal, type AuthUser } from "@/components/auth/AuthModal";
+import { toast } from "sonner";
 
 export interface BookableOrigin {
   city: string;
@@ -323,7 +324,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         modal: {
           ondismiss: () => {
             setPhase("idle");
-            setError("Payment wasn't completed. Your seats stay held for 15 minutes; click Pay again to continue.");
+            const msg = "Payment wasn't completed. Your seats stay held for 15 minutes; click Pay again to continue.";
+            setError(msg);
+            toast.info("Payment Window Suspended", {
+              description: "Your seats remain locked for 15 minutes. Tap Pay again whenever you are ready.",
+            });
           },
         },
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
@@ -333,8 +338,14 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               body: { ...r, bookingNumber: b.bookingNumber },
               headers: authHeader,
             });
+            toast.success("Payment Received & Confirmed", {
+              description: "Your expedition card and reservation have been confirmed.",
+            });
           } catch {
             /* Webhook will reconcile */
+            toast.info("Verifying Payment with Bank", {
+              description: "Your transaction is being verified with the bank gateway.",
+            });
           }
           router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
         },
@@ -342,18 +353,25 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
       rz.on("payment.failed", (r) => {
         setPhase("idle");
-        setError(r.error?.description ?? "Payment failed. Please retry with UPI, card, or netbanking.");
+        const msg = r.error?.description ?? "Payment failed. Please retry with UPI, card, or netbanking.";
+        setError(msg);
+        toast.error("Payment Transaction Incomplete", {
+          description: msg,
+        });
       });
       rz.open();
     } catch (err) {
       setPhase("idle");
-      setError(
+      const msg =
         err instanceof ApiError
           ? /gateway not configured/i.test(err.message)
             ? "Online payment gateway is in test mode. Your seats are held for 15 minutes. Please contact our concierge."
             : err.message
-          : "Something went wrong. Please try again."
-      );
+          : "Something went wrong. Please try again.";
+      setError(msg);
+      toast.error("Reservation Notice", {
+        description: msg,
+      });
     }
   }
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, api } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { openClubDesk } from "@/components/club/ClubDeskModal";
+import { toast } from "sonner";
 
 type Me = {
   id: string;
@@ -83,7 +84,9 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     const password = String(f.get("password") || "");
 
     if (!identifier || !password) {
-      setError("Please enter your email or phone and password.");
+      const msg = "Please enter your email or phone and password.";
+      setError(msg);
+      toast.error("Missing Credentials", { description: msg });
       return;
     }
 
@@ -93,15 +96,17 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       await api("/api/auth/login", {
         body: { email: identifier, password },
       });
+      toast.success("Welcome Back", { description: "You are signed in to the Members' Room." });
       onSignedIn();
     } catch (err) {
-      setError(
+      const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
           ? "Invalid email, phone, or password."
           : err instanceof ApiError
           ? err.message
-          : "Could not connect to the Members' Room."
-      );
+          : "Could not connect to the Members' Room.";
+      setError(msg);
+      toast.error("Sign In Failed", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -116,10 +121,16 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     const phone = String(f.get("phone") || "").trim();
 
     if (!name || !email) {
-      return setError("Please provide your name and email.");
+      const msg = "Please provide your name and email.";
+      setError(msg);
+      toast.error("Incomplete Details", { description: msg });
+      return;
     }
     if (password.length < 6) {
-      return setError("Password must be at least 6 characters.");
+      const msg = "Password must be at least 6 characters.";
+      setError(msg);
+      toast.error("Password Too Short", { description: msg });
+      return;
     }
 
     setBusy(true);
@@ -128,13 +139,18 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       await api("/api/auth/register", {
         body: { name, email, phone, password },
       });
+      toast.success("Account Created", { description: "Welcome to ONE-X DESTINY." });
       onSignedIn();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setTab("in");
-        setError("You already have an account. Please sign in.");
+        const msg = "You already have an account. Please sign in.";
+        setError(msg);
+        toast.info("Account Exists", { description: msg });
       } else {
-        setError(err instanceof ApiError ? err.message : "Something went wrong.");
+        const msg = err instanceof ApiError ? err.message : "Something went wrong.";
+        setError(msg);
+        toast.error("Registration Failed", { description: msg });
       }
     } finally {
       setBusy(false);
@@ -412,6 +428,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
     setSigningOut(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
+      toast.success("Signed Out", { description: "Session ended." });
     } finally {
       onSignedOut();
       setSigningOut(false);
@@ -465,9 +482,26 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
                 {standing.tier}
               </h3>
             </div>
-            <p className="font-[family-name:var(--font-mono)] text-sm tracking-[0.16em] text-champagne font-semibold">
-              {standing.memberNumber}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="font-[family-name:var(--font-mono)] text-sm tracking-[0.16em] text-champagne font-semibold">
+                {standing.memberNumber}
+              </p>
+              {standing.memberNumber && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (navigator?.clipboard) {
+                      navigator.clipboard.writeText(standing.memberNumber || "");
+                      toast.success("Member Number Copied", { description: standing.memberNumber });
+                    }
+                  }}
+                  className="rounded border border-champagne/30 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne/80 hover:text-champagne hover:border-champagne transition-colors cursor-pointer"
+                  title="Copy Member Number"
+                >
+                  Copy
+                </button>
+              )}
+            </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-4 border-b border-champagne/15 pb-4">

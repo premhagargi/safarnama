@@ -7,6 +7,7 @@ import { ApiError, api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { Icon } from "@/components/ui/Icon";
 import { QrCode } from "./QrCode";
+import { toast } from "sonner";
 
 export interface LinkTrip {
   slug: string;
@@ -68,7 +69,9 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       ]);
       setData({ me: m, refs, board });
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "Something went wrong.");
+      const msg = e instanceof ApiError ? e.message : "Something went wrong.";
+      setErr(msg);
+      toast.error("Failed to load scout data", { description: msg });
     }
   }, []);
 
@@ -82,9 +85,11 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
     try {
       await navigator.clipboard.writeText(text);
       setCopied(key);
+      const isCode = key === "code" || (!text.startsWith("http") && text.length < 20);
+      toast.success(isCode ? "Referral Code Copied" : "Referral Link Copied", { description: text });
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
     } catch {
-      /* clipboard blocked: the link is selectable on screen */
+      toast.error("Could not copy link", { description: "Please copy it directly from your screen." });
     }
   };
 

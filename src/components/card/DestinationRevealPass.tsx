@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { toPng } from "html-to-image";
 import { RevealDestination } from "@/data/revealDestinations";
+import { toast } from "sonner";
 
 interface DestinationRevealPassProps {
   destination: RevealDestination;
@@ -73,10 +74,13 @@ export default function DestinationRevealPass({
       link.click();
 
       setDownloadSuccess(true);
+      toast.success("Destination Pass Downloaded", { description: "High-resolution collectible pass saved to device." });
       setTimeout(() => setDownloadSuccess(false), 4500);
     } catch (err: any) {
       console.error("Card download export failed:", err);
-      setDownloadError("Unable to generate image directly. You can take a screenshot or retry.");
+      const msg = "Unable to generate image directly. You can take a screenshot or retry.";
+      setDownloadError(msg);
+      toast.error("Download Failed", { description: msg });
     } finally {
       setIsDownloading(false);
     }

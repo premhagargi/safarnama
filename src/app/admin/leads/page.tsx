@@ -7,6 +7,7 @@ import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
+import { toast } from "sonner";
 
 interface ExplorerLead {
   id: string;
@@ -58,6 +59,7 @@ export default function AdminExplorerLeadsPage() {
   const totalPages = leadsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
   const handleExportCsv = () => {
+    toast.success("Downloading Leads CSV", { description: "Generating explorer submissions export..." });
     window.location.href = "/api/admin/submissions/export";
   };
 
