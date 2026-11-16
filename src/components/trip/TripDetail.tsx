@@ -322,12 +322,14 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 All {section.name} <Icon name="arrow" size={16} />
               </Link>
             </div>
-            <div className="rail" role="list">
-              {related.map((t) => (
-                <div role="listitem" key={t.slug}>
-                  <TripCard trip={t} />
-                </div>
-              ))}
+            <div className="w-full max-w-full overflow-hidden">
+              <div className="rail" role="list">
+                {related.map((t) => (
+                  <div role="listitem" key={t.slug}>
+                    <TripCard trip={t} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>

@@ -63,19 +63,25 @@ model ExplorerSubmission {
 
 /// User accounts — Members, Scouts (interns), Curators, Admins, Super Admins.
 model User {
-  id            String               @id @default(cuid())
-  email         String               @unique
-  phone         String?              @unique
-  name          String?
-  passwordHash  String?              // bcrypt; null if SSO/magic-link only
-  role          UserRole             @default(MEMBER)
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
+  id              String               @id @default(cuid())
+  email           String               @unique
+  phone           String?              @unique
+  name            String?
+  passwordHash    String?              // bcrypt; null if SSO/magic-link only
+  role            UserRole             @default(MEMBER)
+  originCity      String?              // Home origin city, e.g. "mumbai", "delhi"
+  travelStyle     String?              // Preferred travel style
+  companyName     String?              // For B2B tax invoices
+  gstin           String?              // For B2B tax invoices
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
-  submissions   ExplorerSubmission[]
-  bookings      Booking[]
-  scout         Scout?               // One user may have one Scout profile
-  tickets       Ticket[]
+  submissions     ExplorerSubmission[]
+  bookings        Booking[]
+  scout           Scout?               // One user may have one Scout profile
+  tickets         Ticket[]
+  savedTravellers SavedTraveller[]
+  userCoupons     UserCoupon[]
 }
 
 enum UserRole {
@@ -612,6 +618,58 @@ enum SenderRole {
   CUSTOMER
   CONCIERGE
   SYSTEM
+}
+
+// ─────────────────────────────────────────────────────────
+// CUSTOMER HUB: SAVED TRAVELLERS & COUPONS (MakeMyTrip style)
+// ─────────────────────────────────────────────────────────
+
+/// Co-traveller details saved by a customer for quick expedition booking.
+model SavedTraveller {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fullName     String
+  gender       String?  // "MALE" | "FEMALE" | "OTHER"
+  dateOfBirth  String?  // "YYYY-MM-DD" or Age string
+  relationship String?  // "SELF" | "SPOUSE" | "CHILD" | "PARENT" | "FRIEND" | "COLLEAGUE" | "OTHER"
+  phone        String?
+  email        String?
+  dietary      String?  @default("Standard") // "Standard" | "Vegetarian" | "Vegan" | "Jain" | "Gluten-Free"
+  idType       String?  // "AADHAAR" | "PASSPORT" | "VOTER_ID" | "DRIVING_LICENSE"
+  idNumber     String?
+  isLead       Boolean  @default(false)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// Coupons and credits allocated to a customer (MakeMyTrip style wallet / vouchers).
+model UserCoupon {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  code                  String    // e.g. "BATCH001", "EXPLORER-2026"
+  title                 String    // e.g. "Founding Explorer Journey Credit"
+  description           String?
+  discountType          String    @default("FLAT") // "FLAT" (in INR) or "PERCENT"
+  discountValue         Decimal   @db.Decimal(10, 2) // e.g. 5000.00
+  minOrderValue         Decimal?  @db.Decimal(10, 2)
+  maxDiscount           Decimal?  @db.Decimal(10, 2)
+  expiresAt             DateTime?
+  isRedeemed            Boolean   @default(false)
+  redeemedAt            DateTime?
+  redeemedBookingNumber String?
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([code])
 }
 
 

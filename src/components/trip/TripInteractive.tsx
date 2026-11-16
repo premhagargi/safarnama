@@ -481,6 +481,22 @@ export function BookingPanel({ trip }: { trip: Trip }) {
         Check availability & price →
       </Link>
 
+      {/* Consultative Route Curator Option (Black Tomato-inspired flow) */}
+      <div className="rounded border border-paper-line/80 bg-paper-50/60 p-2.5 text-center">
+        <p className="text-[0.75rem] font-medium text-ink">
+          Prefer custom dates or a private departure?
+        </p>
+        <Link
+          href={`/enquire/?trip=${trip.slug}`}
+          className="mt-1 inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brass hover:underline"
+        >
+          <span>Speak with our Route Curator</span>
+          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </Link>
+      </div>
+
       <p className="-mt-1 text-center text-[0.6875rem] text-ink-muted leading-tight">
         Live availability · Free cancellation up to 30 days before departure
       </p>
@@ -511,19 +527,19 @@ export function ActionBar({ trip }: { trip: Trip }) {
   const next = nextDeparture(trip, own ? undefined : origin);
   const price = priceFrom(trip, own ? undefined : origin);
   return (
-    <div className="action-bar border-t border-night-line bg-night-900/95 text-ivory backdrop-blur-md lg:hidden">
-      <div className="wrap flex items-center justify-between gap-4 py-3">
-        <div className="min-w-0">
-          <p className="tnum truncate text-[1rem] font-semibold">
+    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden border-t border-night-line bg-night-900/95 text-ivory backdrop-blur-md lg:hidden">
+      <div className="mx-auto flex w-full max-w-full items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="min-w-0 flex-1">
+          <p className="tnum truncate text-[1rem] font-semibold leading-tight">
             {price ? `From ${rupees(price)}` : "—"}
           </p>
-          <p className="tnum truncate text-[0.75rem] text-ivory-muted">
+          <p className="tnum truncate text-[0.75rem] text-ivory-muted mt-0.5">
             {next ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats` : "No date from your city"}
           </p>
         </div>
         <Link
           href={next ? bookHref(trip.slug, next.departure.id, next.origin.city) : `/enquire/?trip=${trip.slug}`}
-          className="btn btn-primary-night !min-h-11 flex-none !px-4"
+          className="btn btn-primary-night !min-h-11 flex-none !px-5 shadow-sm"
         >
           {next ? "Reserve" : "Enquire"}
         </Link>
@@ -608,8 +624,14 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     return () => window.removeEventListener("resize", checkLg);
   }, []);
 
-  // Track header visibility matching SiteHeader scroll logic (throttled with RAF)
+  // Listen to synchronized header visibility from SiteHeader or scroll fallback
   useEffect(() => {
+    const onVisibility = (e: Event) => {
+      const custom = e as CustomEvent<{ hidden: boolean }>;
+      setHeaderVisible(!custom.detail.hidden);
+    };
+    window.addEventListener("oxd-header-visibility", onVisibility);
+
     let last = window.scrollY;
     let ticking = false;
     const onScroll = () => {
@@ -630,7 +652,10 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("oxd-header-visibility", onVisibility);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   // Track active section on scroll (throttled with RAF)
@@ -698,14 +723,14 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     [headerVisible, isLg]
   );
 
-  const topOffset = headerVisible ? (isLg ? "72px" : "64px") : "0px";
+  const topOffset = headerVisible ? (isLg ? "76px" : "64px") : "0px";
 
   return (
     <nav
       ref={navRef}
       aria-label="On this page"
       style={{ top: topOffset }}
-      className="surface-paper sticky z-30 border-b border-paper-line bg-paper-50/95 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      className="surface-paper sticky z-40 border-b border-paper-line bg-paper-50/95 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
       <div data-nav-scroll className="wrap no-scrollbar flex gap-1 overflow-x-auto">
         {sections.map(([id, label]) => {

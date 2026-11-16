@@ -1,0 +1,155 @@
+/**
+ * GET /api/user/bookings
+ *
+ * Returns all bookings for the authenticated customer.
+ * Populates package, payments, refunds, and passenger manifest.
+ */
+import { NextRequest } from "next/server";
+import { getAuthFromRequest } from "@/lib/auth";
+import { getPrisma } from "@/lib/prisma";
+import { ok, unauthorized, serverError } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  try {
+    const auth = getAuthFromRequest(req);
+    if (!auth) return unauthorized();
+
+    const prisma = getPrisma();
+    if (!prisma) return serverError("Database not configured");
+
+    const user = await prisma.user.findUnique({
+      where: { id: auth.sub },
+      select: { id: true, email: true, phone: true },
+    });
+
+    if (!user) return unauthorized("User not found");
+
+    const conditions: any[] = [{ userId: user.id }];
+    if (user.phone) conditions.push({ leadPhone: user.phone });
+    if (user.email) conditions.push({ leadEmail: user.email.toLowerCase() });
+
+    const bookings = await prisma.booking.findMany({
+      where: {
+        OR: conditions,
+      },
+      include: {
+        package: {
+          select: {
+            slug: true,
+            name: true,
+            type: true,
+            destination: true,
+            durationDays: true,
+            durationNights: true,
+            shortDesc: true,
+            priceFrom: true,
+          },
+        },
+        payments: {
+          select: {
+            id: true,
+            status: true,
+            amount: true,
+            currency: true,
+            paymentMethod: true,
+            gatewayPaymentId: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+        },
+        refunds: {
+          select: {
+            id: true,
+            refundNumber: true,
+            amount: true,
+            status: true,
+            arn: true,
+            createdAt: true,
+            processedAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Fetch linked compliance manifest details from Inquiry for each booking
+    const bookingNumbers = bookings.map((b) => b.bookingNumber);
+    const inquiries = await prisma.inquiry.findMany({
+      where: {
+        subject: { in: bookingNumbers },
+      },
+      select: {
+        subject: true,
+        payload: true,
+      },
+    });
+
+    const inquiryMap = new Map<string, any>();
+    inquiries.forEach((inq) => {
+      if (inq.subject && inq.payload) {
+        inquiryMap.set(inq.subject, inq.payload);
+      }
+    });
+
+    const enriched = bookings.map((b) => {
+      const payload = inquiryMap.get(b.bookingNumber) || {};
+      const manifest = Array.isArray(payload.manifest) ? payload.manifest : [];
+
+      return {
+        id: b.id,
+        bookingNumber: b.bookingNumber,
+        status: b.status,
+        travellers: b.travellers,
+        leadName: b.leadName,
+        leadEmail: b.leadEmail,
+        leadPhone: b.leadPhone,
+        totalAmount: Number(b.totalAmount),
+        currency: "INR",
+        referralCode: b.referralCode,
+        expiresAt: b.expiresAt?.toISOString() ?? null,
+        confirmedAt: b.confirmedAt?.toISOString() ?? null,
+        cancelledAt: b.cancelledAt?.toISOString() ?? null,
+        createdAt: b.createdAt.toISOString(),
+        package: b.package
+          ? {
+              ...b.package,
+              priceFrom: Number(b.package.priceFrom),
+            }
+          : null,
+        payments: b.payments.map((p) => ({
+          ...p,
+          amount: Number(p.amount),
+          createdAt: p.createdAt.toISOString(),
+        })),
+        latestRefund: b.refunds[0]
+          ? {
+              ...b.refunds[0],
+              amount: Number(b.refunds[0].amount),
+              createdAt: b.refunds[0].createdAt.toISOString(),
+              processedAt: b.refunds[0].processedAt?.toISOString() ?? null,
+            }
+          : null,
+        manifest,
+        roomPreference: payload.roomPreference || "twin",
+        dietary: payload.dietary || "Standard",
+        emergencyContact: payload.emergencyContact || null,
+        gstin: payload.gstin || null,
+        companyName: payload.companyName || null,
+        paymentChoice: payload.paymentChoice || "full",
+        payableAmount: payload.payableAmount || Number(b.totalAmount),
+      };
+    });
+
+    return ok({
+      bookings: enriched,
+      total: enriched.length,
+    });
+  } catch (e) {
+    console.error("[user/bookings]", e);
+    return serverError();
+  }
+}

@@ -1,0 +1,215 @@
+"use client";
+
+import React from "react";
+import { WalletData } from "./types";
+import { rupees } from "@/lib/format";
+import { toast } from "sonner";
+import { Spinner } from "@/components/ui/Spinner";
+
+interface CustomerWalletProps {
+  wallet: WalletData | null;
+  isLoading: boolean;
+}
+
+export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
+  const handleCopyCode = (code: string) => {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText(code);
+      toast.success("Coupon Code Copied", { description: `${code} is ready to apply at checkout.` });
+    }
+  };
+
+  const handleCopyMemberNumber = (num: string) => {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText(num);
+      toast.success("Membership Number Copied", { description: num });
+    }
+  };
+
+  if (isLoading || !wallet) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-2xl border border-dashed border-slate-200 bg-white">
+        <Spinner size={24} className="text-indigo-600" />
+        <p className="text-xs text-slate-500 font-medium">Consulting journey credit ledger…</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Title */}
+      <div className="pb-4 border-b border-slate-200/80">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          Wallet, Journey Credits & Vouchers
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Apply credits and exclusive cohort promo concessions directly on future bookings.
+        </p>
+      </div>
+
+      {/* Credit & Standing Cards Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Main Credit Balance Card */}
+        <div className="md:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-800 p-6 sm:p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
+          <div aria-hidden className="absolute -right-8 -bottom-8 w-48 h-48 bg-champagne/10 rounded-full blur-2xl pointer-events-none" />
+
+          <div>
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-[#C7A86B]">
+                  AVAILABLE JOURNEY CREDIT
+                </span>
+                <p className="text-3xl sm:text-4xl font-extralight tracking-tight font-[family-name:var(--font-display)] text-white mt-1">
+                  {rupees(wallet.creditBalance)}
+                </p>
+              </div>
+              <span className="rounded-full bg-[#C7A86B]/20 border border-[#C7A86B]/40 px-3 py-1 text-xs font-semibold text-[#F2E8CF]">
+                {wallet.statusLabel}
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-300 mt-4 leading-relaxed max-w-lg">
+              Earn ₹5,000 loyalty credit for each completed expedition. Journey credits are automatically applicable to all hosted group departures and luxury private vacations.
+            </p>
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+            <div className="flex items-center gap-2">
+              <span>Member ID:</span>
+              <span className="font-[family-name:var(--font-mono)] font-bold text-white">
+                {wallet.memberNumber}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopyMemberNumber(wallet.memberNumber)}
+                className="rounded border border-white/20 px-1.5 py-0.2 text-[0.625rem] text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <div>
+              Expeditions Completed: <strong className="text-white">{wallet.completedTrips}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Tier Privileges Summary Card */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              Membership Standing
+            </span>
+            <h3 className="text-xl font-bold text-slate-900 tracking-tight font-[family-name:var(--font-sans)]">
+              {wallet.tier}
+            </h3>
+            <ul className="mt-4 space-y-2 text-xs text-slate-600">
+              <li className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Priority booking on fixed-date tours</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Expedition briefing WhatsApp line</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Zero-fee departure date shifting</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Cohorts capped at 8–12 travellers</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Active Promo Vouchers Section */}
+      <div className="space-y-3 pt-2">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          Available Expedition Vouchers & Promo Codes
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {wallet.coupons.map((c) => (
+            <div
+              key={c.code}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all relative overflow-hidden"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-amber-50 border border-amber-200/80 px-2.5 py-1 text-xs font-bold text-amber-800 font-[family-name:var(--font-mono)]">
+                    {c.code}
+                  </span>
+                  <span className="text-xs font-bold text-emerald-700">
+                    {c.discountType === "PERCENT" ? `${c.discountValue}% OFF` : `₹${c.discountValue.toLocaleString("en-IN")} OFF`}
+                  </span>
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                  {c.title}
+                </h4>
+                {c.description && (
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    {c.description}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-400 text-[0.6875rem]">
+                  {c.minOrderValue ? `Min. ₹${c.minOrderValue.toLocaleString("en-IN")}` : "No minimum"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode(c.code)}
+                  className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors cursor-pointer"
+                >
+                  Copy Code
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Credit Ledger / History */}
+      <div className="space-y-3 pt-4">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          Credit Activity Ledger
+        </h2>
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[0.6875rem]">
+              <tr>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4">Transaction Details</th>
+                <th className="py-3 px-4">Amount</th>
+                <th className="py-3 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {wallet.ledger.map((item) => (
+                <tr key={item.id} className="hover:bg-slate-50/60">
+                  <td className="py-3 px-4 font-mono text-slate-500">
+                    {new Date(item.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  </td>
+                  <td className="py-3 px-4">
+                    <p className="font-semibold text-slate-900">{item.title}</p>
+                    <p className="text-slate-500 text-[0.6875rem]">{item.description}</p>
+                  </td>
+                  <td className="py-3 px-4 font-mono font-bold text-emerald-700">
+                    +{rupees(item.amount)}
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[0.625rem] font-bold text-emerald-700 uppercase">
+                      {item.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

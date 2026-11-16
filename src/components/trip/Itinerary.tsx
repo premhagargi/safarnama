@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { originName, ORIGINS } from "@/data/origins";
 import { originsForTrip } from "@/data/queries";
@@ -116,6 +117,25 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
           </li>
         ))}
       </ol>
+
+      {/* Black Tomato-style Customization Prompt */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-paper-line bg-paper-0 p-5 sm:p-6">
+        <div className="max-w-md">
+          <p className="t-meta text-brass">Curator’s flexibility</p>
+          <p className="text-[0.9375rem] font-medium text-ink mt-1">
+            Every itinerary can be adapted to your preferred rhythm.
+          </p>
+          <p className="text-[0.8125rem] text-ink-muted mt-0.5">
+            Looking to extend nights, adjust pacing, or reserve a private departure?
+          </p>
+        </div>
+        <Link
+          href={`/enquire/?trip=${trip.slug}`}
+          className="btn btn-ghost-paper !min-h-9 !px-4 !text-[0.75rem]"
+        >
+          Discuss with Route Curator →
+        </Link>
+      </div>
     </div>
   );
 }

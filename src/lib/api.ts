@@ -30,6 +30,10 @@ export function err(
   );
 }
 
+export function badRequest(message = "Bad request"): NextResponse<ApiError> {
+  return err(message, 400, "BAD_REQUEST");
+}
+
 export function unauthorized(message = "Unauthorized"): NextResponse<ApiError> {
   return err(message, 401, "UNAUTHORIZED");
 }

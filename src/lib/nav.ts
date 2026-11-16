@@ -10,7 +10,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "The Club", href: "/club/", note: "Member perks, from your first trip" },
 ];
 
-export const MEMBERS_NAV: NavItem = { label: "Members", href: "/members/", note: "Sign in" };
+export const MEMBERS_NAV: NavItem = { label: "My Account", href: "/account", note: "Bookings & Profile" };
 
 /** Smaller links — footer and the mobile menu's secondary row. */
 export const SECONDARY_NAV: NavItem[] = [

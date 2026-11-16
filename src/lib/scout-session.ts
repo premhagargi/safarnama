@@ -7,6 +7,11 @@ export interface Me {
   id: string;
   email: string;
   name: string | null;
+  phone?: string | null;
+  originCity?: string | null;
+  travelStyle?: string | null;
+  companyName?: string | null;
+  gstin?: string | null;
   role: "MEMBER" | "SCOUT" | "CURATOR" | "ADMIN" | "SUPER_ADMIN";
   scout: {
     id: string;

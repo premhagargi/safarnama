@@ -10,6 +10,7 @@ import { OriginPicker } from "@/components/origin/OriginPicker";
 import { getLenis } from "@/components/scroll/SmoothScroll";
 import { MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 import { usePlanner } from "@/components/planner/PlannerContext";
+import { CustomerHeaderProfile } from "@/components/layout/CustomerHeaderProfile";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href);
@@ -17,9 +18,9 @@ function isActive(pathname: string, href: string) {
 
 /** Pages that open on a full-bleed photograph: the header floats transparent over it. */
 const OVERLAY =
-  /^\/$|^\/destinations\/[^/]+\/?$|^\/(tours|vacations)\/[^/]+\/?$|^\/(club|events|members)\/?$/;
+  /^\/$|^\/destinations\/[^/]+\/?$|^\/(tours|vacations)\/[^/]+\/?$|^\/(club|events)\/?$/;
 /** Dark pages: the header stays night-toned even once scrolled. */
-const NIGHT_PAGES = /^\/(club|events|members)(\/|$)/;
+const NIGHT_PAGES = /^\/(club|events)(\/|$)/;
 
 const linkBase =
   "relative inline-flex min-h-11 items-center px-2 xl:px-3 text-[0.8rem] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
@@ -51,9 +52,16 @@ export function SiteHeader() {
       requestAnimationFrame(() => {
         const y = window.scrollY;
         setScrolled(y > 40);
-        if (y < 160) setHidden(false);
-        else if (y > last + 6) setHidden(true);
-        else if (y < last - 6) setHidden(false);
+        let nextHidden = false;
+        if (y < 160) nextHidden = false;
+        else if (y > last + 6) nextHidden = true;
+        else if (y < last - 6) nextHidden = false;
+        else nextHidden = hidden;
+
+        setHidden(nextHidden);
+        window.dispatchEvent(
+          new CustomEvent("oxd-header-visibility", { detail: { hidden: nextHidden } })
+        );
         last = y;
         ticking = false;
       });
@@ -164,9 +172,9 @@ export function SiteHeader() {
           <div className="lg:hidden" />
 
           {/* Right */}
-          <div className="flex items-center justify-end gap-1 lg:gap-2">
+          <div className="flex items-center justify-end gap-1.5 lg:gap-3">
             <nav aria-label="More" className="hidden items-center lg:flex">
-              {[...PRIMARY_NAV.slice(3), MEMBERS_NAV].map(navLink)}
+              {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 
             <div className="hidden shrink-0 min-[1240px]:block">
@@ -185,6 +193,9 @@ export function SiteHeader() {
               <BrandIcon tone={night ? "night" : "paper"} size={13} className="shrink-0" />
               Plan a trip
             </button>
+
+            {/* Customer Account / Profile Dropdown & Login Trigger */}
+            <CustomerHeaderProfile tone={night ? "night" : "paper"} />
 
             <button
               ref={toggle}

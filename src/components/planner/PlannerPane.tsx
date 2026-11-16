@@ -39,6 +39,34 @@ type Message =
   | { role: "user"; text: string }
   | { role: "ai"; text: string; cards?: PlanCard[] };
 
+const FEELINGS = [
+  {
+    emoji: "🏔️",
+    label: "Awe & High Solitude",
+    prompt: "I want vast, silent mountain horizons, high passes, and complete disconnect from city noise.",
+  },
+  {
+    emoji: "🌿",
+    label: "Slow & Grounded",
+    prompt: "I'm looking for an unhurried, slow-paced retreat close to living forests and local traditions.",
+  },
+  {
+    emoji: "🏜️",
+    label: "Desert Wonder & Stillness",
+    prompt: "I want starlit desert dunes, ancient fortress history, and peaceful fireside evenings.",
+  },
+  {
+    emoji: "🕯️",
+    label: "Sacred & Timeless",
+    prompt: "I'm drawn to ancient ritual, historic river ghats, and deep spiritual immersion.",
+  },
+  {
+    emoji: "🧭",
+    label: "Rugged Off-Grid Frontier",
+    prompt: "I want an adventurous, dramatic expedition across raw landscapes and hidden valleys.",
+  },
+];
+
 const SUGGESTIONS = [
   "Show me something peaceful in the mountains",
   "I want a desert trip in winter",
@@ -490,25 +518,50 @@ export function PlannerPane() {
             {/* Message list */}
             <div className="flex-1 overflow-y-auto" data-lenis-prevent>
               {messages.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-6 px-6 py-12">
+                <div className="flex h-full flex-col justify-start gap-5 px-5 py-8">
                   <div className="flex flex-col items-center text-center">
-                    <div className="mb-3.5 grid h-12 w-12 place-items-center rounded-2xl border border-paper-line bg-paper-50 p-2 shadow-2xs">
+                    <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-paper-line bg-paper-50 p-2 shadow-2xs">
                       <BrandIcon tone="paper" size={26} />
                     </div>
-                    <p className="font-[family-name:var(--font-display)] text-[1.4rem] font-light text-ink">
-                      Where would you like to go?
+                    <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-light text-ink">
+                      How would you like to feel?
                     </p>
-                    <p className="mt-2 text-[0.875rem] text-ink/55">
-                      Describe what you&rsquo;re after and I&rsquo;ll find the right journey.
+                    <p className="mt-1 text-[0.8125rem] text-ink/55">
+                      Explore by desired mood, or ask for specific routes.
                     </p>
                   </div>
-                  <div className="grid w-full gap-2">
+
+                  {/* Black Tomato Feelings Engine Pills */}
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted">
+                      Curated Emotional Pacing
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FEELINGS.map((f) => (
+                        <button
+                          key={f.label}
+                          type="button"
+                          onClick={() => send(f.prompt)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-50 px-3 py-1.5 text-[0.75rem] font-medium text-ink/80 transition-all hover:border-brass hover:bg-white hover:text-ink hover:shadow-2xs cursor-pointer text-left"
+                        >
+                          <span>{f.emoji}</span>
+                          <span>{f.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Classic Prompts */}
+                  <div className="grid w-full gap-1.5 pt-1">
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted">
+                      Or Ask About
+                    </span>
                     {SUGGESTIONS.map((s) => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => send(s)}
-                        className="rounded border border-paper-line bg-paper-50 px-4 py-2.5 text-left text-[0.8125rem] text-ink/70 transition-colors hover:border-ink/20 hover:text-ink"
+                        className="rounded-lg border border-paper-line/80 bg-paper-50/70 px-3.5 py-2 text-left text-[0.78125rem] text-ink/70 transition-colors hover:border-ink/20 hover:bg-white hover:text-ink cursor-pointer"
                       >
                         {s}
                       </button>

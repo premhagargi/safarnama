@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { toast } from "sonner";
+import { Logo } from "@/components/brand/Logo";
 
 export interface AuthUser {
   id: string;
@@ -40,20 +41,21 @@ export function AuthModal({
   defaultPhone = "",
 }: AuthModalProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  // Mode: "otp" (email verification code) or "password"
+  // Step: "identify" (single email input) -> "otp" (verify 6-digit code) -> "welcome_name" (only for new signups without name)
+  const [step, setStep] = useState<"identify" | "otp" | "welcome_name">("identify");
   const [mode, setMode] = useState<"otp" | "password">("otp");
-  const [otpStep, setOtpStep] = useState<"send" | "verify">("send");
 
   // Form Fields
   const [email, setEmail] = useState(defaultEmail);
-  const [name, setName] = useState(defaultName);
-  const [phone, setPhone] = useState(defaultPhone);
-  const [whatsappConsent, setWhatsappConsent] = useState(true);
   const [otpCode, setOtpCode] = useState("");
   const [challengeToken, setChallengeToken] = useState("");
   const [debugOtp, setDebugOtp] = useState<string | null>(null);
+
+  // New User Onboarding Fields (Step 3)
+  const [newName, setNewName] = useState(defaultName);
+  const [newPhone, setNewPhone] = useState(defaultPhone);
+  const [authenticatedUser, setAuthenticatedUser] = useState<AuthUser | null>(null);
 
   // Password Login Fields
   const [passwordEmailOrPhone, setPasswordEmailOrPhone] = useState(defaultEmail);
@@ -67,11 +69,14 @@ export function AuthModal({
   useEffect(() => {
     if (isOpen) {
       if (defaultEmail && !email) setEmail(defaultEmail);
-      if (defaultName && !name) setName(defaultName);
-      if (defaultPhone && !phone) setPhone(defaultPhone);
+      if (defaultName && !newName) setNewName(defaultName);
+      if (defaultPhone && !newPhone) setNewPhone(defaultPhone);
+      setStep("identify");
+      setMode("otp");
+      setOtpCode("");
       setError(null);
     }
-  }, [isOpen, defaultEmail, defaultName, defaultPhone, email, name, phone]);
+  }, [isOpen, defaultEmail, defaultName, defaultPhone, email, newName, newPhone]);
 
   // Handle ESC key to close
   useEffect(() => {
@@ -88,13 +93,17 @@ export function AuthModal({
     };
   }, [isOpen, busy, onClose]);
 
-  const handleSuccessfulAuth = useCallback(
-    (authenticatedUser: AuthUser) => {
+  const finalizeAuthentication = useCallback(
+    (user: AuthUser) => {
       if (onSuccess) {
-        onSuccess(authenticatedUser);
+        onSuccess(user);
       }
 
-      const destination = redirectUrl || searchParams?.get("redirect");
+      const redirectFromUrl =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+      const destination = redirectUrl || redirectFromUrl;
       if (destination) {
         router.push(destination);
         router.refresh();
@@ -103,10 +112,10 @@ export function AuthModal({
         onClose();
       }
     },
-    [onSuccess, redirectUrl, searchParams, router, onClose]
+    [onSuccess, redirectUrl, router, onClose]
   );
 
-  // Send OTP
+  // 1. Send OTP (Clean MakeMyTrip single-input flow)
   async function handleSendOtp(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -122,19 +131,14 @@ export function AuthModal({
     setBusy(true);
     try {
       const res = await api<{ challengeToken: string; debugOtp?: string }>("/api/auth/otp/send", {
-        body: {
-          email: cleanEmail,
-          name: name.trim() || undefined,
-          phone: phone.trim() || undefined,
-          whatsappConsent,
-        },
+        body: { email: cleanEmail },
       });
 
       setChallengeToken(res.challengeToken);
       if (res.debugOtp) {
         setDebugOtp(res.debugOtp);
       }
-      setOtpStep("verify");
+      setStep("otp");
       toast.success("Verification Code Sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
     } catch (err: unknown) {
       const msg = err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.";
@@ -145,14 +149,14 @@ export function AuthModal({
     }
   }
 
-  // Verify OTP
+  // 2. Verify OTP
   async function handleVerifyOtp(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
     const cleanOtp = otpCode.trim();
     if (!cleanOtp || cleanOtp.length < 6) {
-      const msg = "Please enter the 6-digit verification code sent to your email.";
+      const msg = "Please enter the complete 6-digit verification code.";
       setError(msg);
       toast.error("Invalid Code", { description: msg });
       return;
@@ -165,13 +169,19 @@ export function AuthModal({
           email: email.trim().toLowerCase(),
           otp: cleanOtp,
           challengeToken,
-          name: name.trim() || undefined,
-          phone: phone.trim() || undefined,
         },
       });
 
-      toast.success("Authentication Verified", { description: "You are signed in." });
-      handleSuccessfulAuth(userRes);
+      toast.success("Authenticated Successfully", { description: `Signed in as ${userRes.email}` });
+
+      // If user has no proper name set (brand new sign-up), prompt for name
+      const hasProperName = userRes.name && userRes.name !== userRes.email.split("@")[0];
+      if (!hasProperName) {
+        setAuthenticatedUser(userRes);
+        setStep("welcome_name");
+      } else {
+        finalizeAuthentication(userRes);
+      }
     } catch (err: unknown) {
       const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
       setError(msg);
@@ -181,16 +191,56 @@ export function AuthModal({
     }
   }
 
-  // Password Login
+  // 3. Complete Profile Name (Only for new users)
+  async function handleCompleteName(e: FormEvent) {
+    e.preventDefault();
+    if (!newName.trim() || newName.trim().length < 2) {
+      setError("Please enter your name (minimum 2 characters).");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await api("/api/user/profile", {
+        method: "PATCH",
+        body: {
+          name: newName.trim(),
+          phone: newPhone.trim() || undefined,
+        },
+      });
+
+      toast.success("Profile Updated", { description: `Welcome to the cohort, ${newName.trim()}!` });
+
+      if (authenticatedUser) {
+        finalizeAuthentication({
+          ...authenticatedUser,
+          name: newName.trim(),
+          phone: newPhone.trim() || authenticatedUser.phone,
+        });
+      } else {
+        onClose();
+        router.refresh();
+      }
+    } catch {
+      // Continue anyway if profile update fails
+      if (authenticatedUser) finalizeAuthentication(authenticatedUser);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // 4. Password Login
   async function handlePasswordLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
     const identifier = passwordEmailOrPhone.trim();
-    if (!identifier || !password.trim()) {
-      const msg = "Please enter your email or phone number and password.";
-      setError(msg);
-      toast.error("Missing Credentials", { description: msg });
+    if (!identifier) {
+      setError("Please enter your email or phone number.");
+      return;
+    }
+    if (!password.trim()) {
+      setError("Please enter your password.");
       return;
     }
 
@@ -200,8 +250,8 @@ export function AuthModal({
         body: { email: identifier, password: password.trim() },
       });
 
-      toast.success("Authentication Verified", { description: "Signed in successfully." });
-      handleSuccessfulAuth(userRes);
+      toast.success("Signed In", { description: "Welcome back." });
+      finalizeAuthentication(userRes);
     } catch (err: unknown) {
       const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
@@ -218,13 +268,6 @@ export function AuthModal({
 
   if (!isOpen) return null;
 
-  const modalTitle = title || (tripName ? "Sign in to reserve your seat" : "Sign In");
-  const modalSubtitle =
-    subtitle ||
-    (tripName
-      ? `Please sign in to proceed with your booking for ${tripName}.`
-      : "Enter your email to receive a verification code, or sign in with your password.");
-
   return (
     <div
       role="dialog"
@@ -234,7 +277,7 @@ export function AuthModal({
     >
       {/* Light Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (!busy) onClose();
         }}
@@ -242,13 +285,13 @@ export function AuthModal({
       />
 
       {/* Clean White Modal Card */}
-      <div className="relative w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-7 text-slate-900 shadow-xl transition-all animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
-          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none"
           aria-label="Close dialog"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -257,24 +300,42 @@ export function AuthModal({
           </svg>
         </button>
 
-        {/* Header */}
-        <div className="mb-5 pr-6">
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="mb-2.5">
+            <Logo tone="paper" size="sm" priority />
+          </div>
+          <span className="text-[0.625rem] font-bold tracking-[0.16em] uppercase text-brass">
+            Private Member Access
+          </span>
+
           <h2
             id="auth-modal-title"
-            className="text-lg sm:text-xl font-bold tracking-tight text-slate-900"
+            className="mt-2 text-xl font-bold tracking-tight text-slate-900"
           >
-            {modalTitle}
+            {step === "welcome_name"
+              ? "Welcome to The Club"
+              : step === "otp"
+              ? "Verify Your Email"
+              : mode === "password"
+              ? "Sign In With Password"
+              : title || (tripName ? "Sign in to reserve your seat" : "Sign In or Register")}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            {mode === "otp" && otpStep === "verify"
-              ? `We sent a 6-digit verification code to ${email}.`
-              : modalSubtitle}
+
+          <p className="mt-1 text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs">
+            {step === "welcome_name"
+              ? "Let us know your name so we can personalize your journey documents."
+              : step === "otp"
+              ? `We sent a 6-digit code to ${email}`
+              : mode === "password"
+              ? "Enter your credentials to access your account."
+              : subtitle || (tripName ? `Proceed with your reservation for ${tripName}.` : "Enter your email address to continue.")}
           </p>
         </div>
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2">
             <svg className="h-4 w-4 shrink-0 text-red-500 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -286,11 +347,12 @@ export function AuthModal({
 
         {/* Mode: OTP */}
         {mode === "otp" ? (
-          otpStep === "send" ? (
-            <form onSubmit={handleSendOtp} className="grid gap-3.5">
-              <div className="grid gap-1">
-                <label htmlFor="auth-email" className="text-xs font-medium text-slate-700">
-                  Email address <span className="text-red-500">*</span>
+          step === "identify" ? (
+            /* STEP 1: Single Email Input (MakeMyTrip standard) */
+            <form onSubmit={handleSendOtp} className="grid gap-4">
+              <div className="grid gap-1.5">
+                <label htmlFor="auth-email" className="text-xs font-bold text-slate-700">
+                  Email Address
                 </label>
                 <input
                   id="auth-email"
@@ -300,53 +362,14 @@ export function AuthModal({
                   placeholder="e.g. name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
                 />
               </div>
-
-              <div className="grid gap-1">
-                <label htmlFor="auth-name" className="text-xs font-medium text-slate-700">
-                  Full name
-                </label>
-                <input
-                  id="auth-name"
-                  type="text"
-                  placeholder="e.g. Vikramaditya Sharma"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-                />
-              </div>
-
-              <div className="grid gap-1">
-                <label htmlFor="auth-phone" className="text-xs font-medium text-slate-700">
-                  Mobile number
-                </label>
-                <input
-                  id="auth-phone"
-                  type="tel"
-                  placeholder="e.g. +91 98765 43210"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-                />
-              </div>
-
-              {/* WhatsApp updates consent */}
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 select-none pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={whatsappConsent}
-                  onChange={(e) => setWhatsappConsent(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-                />
-                <span>Receive booking updates on WhatsApp</span>
-              </label>
 
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-1 h-10 w-full rounded-md bg-slate-900 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+                className="h-11 w-full rounded-xl bg-slate-900 text-xs font-bold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 {busy ? (
                   <>
@@ -354,11 +377,11 @@ export function AuthModal({
                     <span>Sending code…</span>
                   </>
                 ) : (
-                  <span>Send verification code</span>
+                  <span>Continue →</span>
                 )}
               </button>
 
-              <div className="text-center pt-1 border-t border-slate-100">
+              <div className="text-center pt-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
@@ -366,28 +389,29 @@ export function AuthModal({
                     setError(null);
                     setPasswordEmailOrPhone(email || defaultEmail);
                   }}
-                  className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2"
+                  className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
                 >
                   Sign in with password instead
                 </button>
               </div>
             </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="grid gap-3.5">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+          ) : step === "otp" ? (
+            /* STEP 2: 6-Digit OTP Verification */
+            <form onSubmit={handleVerifyOtp} className="grid gap-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                 <p>
-                  A 6-digit verification code was sent to <strong>{email}</strong>.
+                  We sent a 6-digit code to <strong>{email}</strong>.
                 </p>
                 {debugOtp && (
-                  <p className="mt-1.5 font-mono text-[0.6875rem] text-slate-500">
+                  <p className="mt-1 font-mono text-[0.6875rem] text-slate-500">
                     Test code: <strong className="text-slate-900">{debugOtp}</strong>
                   </p>
                 )}
               </div>
 
-              <div className="grid gap-1">
-                <label htmlFor="auth-code" className="text-xs font-medium text-slate-700">
-                  Verification code <span className="text-red-500">*</span>
+              <div className="grid gap-1.5">
+                <label htmlFor="auth-code" className="text-xs font-bold text-slate-700">
+                  Verification Code
                 </label>
                 <input
                   id="auth-code"
@@ -398,14 +422,14 @@ export function AuthModal({
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="123456"
-                  className="h-11 w-full rounded-md border border-slate-300 bg-white text-center font-mono text-xl tracking-[0.25em] text-slate-900 placeholder:text-slate-300 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white text-center font-mono text-2xl tracking-[0.3em] font-bold text-slate-900 placeholder:text-slate-300 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-1 h-10 w-full rounded-md bg-slate-900 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+                className="h-11 w-full rounded-xl bg-slate-900 text-xs font-bold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 {busy ? (
                   <>
@@ -413,7 +437,7 @@ export function AuthModal({
                     <span>Verifying…</span>
                   </>
                 ) : (
-                  <span>Verify and continue</span>
+                  <span>Verify and Sign In →</span>
                 )}
               </button>
 
@@ -421,10 +445,10 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={() => {
-                    setOtpStep("send");
+                    setStep("identify");
                     setError(null);
                   }}
-                  className="text-slate-500 hover:text-slate-900 underline underline-offset-2"
+                  className="text-slate-500 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
                 >
                   Change email
                 </button>
@@ -432,19 +456,67 @@ export function AuthModal({
                   type="button"
                   onClick={handleSendOtp}
                   disabled={busy}
-                  className="font-medium text-slate-900 hover:underline"
+                  className="font-bold text-slate-900 hover:underline cursor-pointer"
                 >
                   Resend code
                 </button>
               </div>
             </form>
+          ) : (
+            /* STEP 3: Only for New Users — Full Name */
+            <form onSubmit={handleCompleteName} className="grid gap-4">
+              <div className="grid gap-1.5">
+                <label htmlFor="auth-new-name" className="text-xs font-bold text-slate-700">
+                  Your Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="auth-new-name"
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder="e.g. Prem Hagaragi"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                />
+              </div>
+
+              <div className="grid gap-1.5">
+                <label htmlFor="auth-new-phone" className="text-xs font-bold text-slate-700">
+                  Mobile Number <span className="text-slate-400 font-normal">(Optional for updates)</span>
+                </label>
+                <input
+                  id="auth-new-phone"
+                  type="tel"
+                  placeholder="e.g. +91 98765 43210"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="h-11 w-full rounded-xl bg-slate-900 text-xs font-bold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              >
+                {busy ? (
+                  <>
+                    <Spinner size={14} className="text-white" />
+                    <span>Saving…</span>
+                  </>
+                ) : (
+                  <span>Complete Setup & Enter →</span>
+                )}
+              </button>
+            </form>
           )
         ) : (
-          /* Mode: Password */
-          <form onSubmit={handlePasswordLogin} className="grid gap-3.5">
-            <div className="grid gap-1">
-              <label htmlFor="pwd-ident" className="text-xs font-medium text-slate-700">
-                Email or phone number <span className="text-red-500">*</span>
+          /* Mode: Password Login */
+          <form onSubmit={handlePasswordLogin} className="grid gap-4">
+            <div className="grid gap-1.5">
+              <label htmlFor="pwd-ident" className="text-xs font-bold text-slate-700">
+                Email Address or Phone
               </label>
               <input
                 id="pwd-ident"
@@ -452,14 +524,14 @@ export function AuthModal({
                 autoFocus
                 value={passwordEmailOrPhone}
                 onChange={(e) => setPasswordEmailOrPhone(e.target.value)}
-                placeholder="e.g. vikram@onexdestiny.com or +91 98765 43210"
-                className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                placeholder="e.g. name@example.com or +91 98765 43210"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
               />
             </div>
 
-            <div className="grid gap-1">
-              <label htmlFor="pwd-val" className="text-xs font-medium text-slate-700">
-                Password <span className="text-red-500">*</span>
+            <div className="grid gap-1.5">
+              <label htmlFor="pwd-val" className="text-xs font-bold text-slate-700">
+                Password
               </label>
               <input
                 id="pwd-val"
@@ -468,14 +540,14 @@ export function AuthModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
               />
             </div>
 
             <button
               type="submit"
               disabled={busy}
-              className="mt-1 h-10 w-full rounded-md bg-slate-900 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="h-11 w-full rounded-xl bg-slate-900 text-xs font-bold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               {busy ? (
                 <>
@@ -483,21 +555,22 @@ export function AuthModal({
                   <span>Signing in…</span>
                 </>
               ) : (
-                <span>Sign in</span>
+                <span>Sign In →</span>
               )}
             </button>
 
-            <div className="text-center pt-1 border-t border-slate-100">
+            <div className="text-center pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => {
                   setMode("otp");
+                  setStep("identify");
                   setError(null);
                   setEmail(passwordEmailOrPhone);
                 }}
-                className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2"
+                className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
               >
-                Sign in with email verification code instead
+                Sign in with one-time verification code instead
               </button>
             </div>
           </form>

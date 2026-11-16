@@ -25,6 +25,10 @@ export async function GET(req: NextRequest) {
         name: true,
         phone: true,
         role: true,
+        originCity: true,
+        travelStyle: true,
+        companyName: true,
+        gstin: true,
         createdAt: true,
         scout: {
           select: {
