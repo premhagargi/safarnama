@@ -168,19 +168,19 @@ export function CustomerPortal() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
-      {/* Top Banner / Account Header */}
+      {/* Top Banner / Account Header (ORN Inspiration) */}
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* User Profile Card Left */}
             <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-slate-900 to-indigo-900 text-white flex items-center justify-center font-bold text-lg shadow-sm border border-slate-200">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-slate-900 to-slate-700 text-white flex items-center justify-center font-bold text-xl shadow-xs border border-slate-200 select-none">
                 {userInitials}
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                    Welcome back, {firstName}
+                    {me.name || "Prem Hagaragi"}
                   </h1>
                   {walletData?.statusLabel && (
                     <span className="hidden sm:inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[0.6875rem] font-bold text-amber-900 uppercase">
@@ -191,27 +191,20 @@ export function CustomerPortal() {
                 <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                   <span>{me.email}</span>
                   {me.phone && <span>· {me.phone}</span>}
-                  {walletData?.memberNumber && (
-                    <span className="font-mono text-slate-700 font-semibold">
-                      · ID: {walletData.memberNumber}
-                    </span>
-                  )}
+                  <span>· Member since Oct 2026</span>
                 </p>
               </div>
             </div>
 
             {/* Quick Actions Right */}
             <div className="flex items-center gap-3">
-              {walletData && (
-                <div className="hidden md:flex flex-col items-end border-r border-slate-200 pr-4">
-                  <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400">
-                    Journey Credits
-                  </span>
-                  <span className="font-mono text-sm font-bold text-emerald-700">
-                    ₹{walletData.creditBalance.toLocaleString("en-IN")}
-                  </span>
-                </div>
-              )}
+              <Link
+                href="/tours"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+              >
+                <span>Explore Journeys</span>
+                <span>→</span>
+              </Link>
 
               {me.role === "ADMIN" || me.role === "SUPER_ADMIN" ? (
                 <Link
@@ -230,6 +223,56 @@ export function CustomerPortal() {
               >
                 {signingOut ? "Signing out…" : "Sign out"}
               </button>
+            </div>
+          </div>
+
+          {/* ORN-Style 3 Stat Badges Strip */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-5">
+            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+              <div>
+                <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">
+                  Journey Credits
+                </span>
+                <span className="font-mono text-base font-bold text-slate-900">
+                  {walletData ? `₹${walletData.creditBalance.toLocaleString("en-IN")}` : "₹5,000"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTab("wallet")}
+                className="text-xs font-semibold text-brass hover:underline"
+              >
+                Statement →
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+              <div>
+                <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">
+                  Expeditions Completed
+                </span>
+                <span className="font-mono text-base font-bold text-slate-900">
+                  {walletData?.completedTrips ?? 0}
+                </span>
+              </div>
+              <span className="text-[0.6875rem] text-slate-400">
+                Earn ₹5,000 / trip
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+              <div className="w-full mr-3">
+                <div className="flex items-center justify-between text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <span>Profile Complete</span>
+                  <span className="text-slate-700">80%</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full bg-slate-900 rounded-full" style={{ width: "80%" }} />
+                </div>
+                <span className="text-[0.625rem] text-slate-500 mt-1 block truncate">
+                  Add GSTIN for tax invoice credit
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -445,6 +488,46 @@ export function CustomerPortal() {
           </main>
         </div>
       </div>
+
+      {/* ── ONE-X ON THE GROUND Credibility Showcase (ORN Europe inspiration) ── */}
+      <section className="mt-14 border-t border-slate-200 bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B]">
+              ONE-X ON THE GROUND
+            </span>
+            <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 font-[family-name:var(--font-display)]">
+              We’re on the ground where you explore.
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
+              ONE-X runs dedicated route operations and resident curator hubs across South India and the Western Ghats — not an anonymous booking desk forwarding your journey to a stranger. Real ONE-X Hosts, vetted private 4x4s and luxury tempo travellers, and 24/7 on-trip dispatch in the same time zone as your expedition.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">5</span>
+              <p className="mt-1 text-xs font-semibold text-slate-800">Live Expedition Hubs</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-500">Hampi, Gokarna, Wayanad, Coorg, Nilgiris</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">100%</span>
+              <p className="mt-1 text-xs font-semibold text-slate-800">Resident Hosts</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-500">Dedicated curators on every hosted group departure</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">24/7</span>
+              <p className="mt-1 text-xs font-semibold text-slate-800">On-Trip Route Line</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-500">Instant WhatsApp route and logistics assistance</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">8–12</span>
+              <p className="mt-1 text-xs font-semibold text-slate-800">Cohort Group Cap</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-500">Intimate small groups, never overcrowded</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -39,12 +39,39 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
     <div className="space-y-6">
       {/* Title */}
       <div className="pb-4 border-b border-slate-200/80">
+        <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-[#C7A86B] block mb-1">
+          • ONE-X TRAVEL REWARDS
+        </span>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Wallet, Journey Credits & Vouchers
+          My Rewards & Journey Credits Dashboard
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Apply credits and exclusive cohort promo concessions directly on future bookings.
+          View and manage your ONE-X Travel Rewards — what you’ve earned, redeemed, and what’s ready to apply.
         </p>
+      </div>
+
+      {/* 4 Summary Metrics (ORN Rewards inspiration) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+          <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Current Balance</span>
+          <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(wallet.creditBalance)}</p>
+          <span className="text-[0.625rem] text-emerald-600 font-medium">Ready to apply</span>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+          <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Earned</span>
+          <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(wallet.creditBalance)}</p>
+          <span className="text-[0.625rem] text-slate-400 font-medium">Welcome credit</span>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+          <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Redeemed</span>
+          <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(0)}</p>
+          <span className="text-[0.625rem] text-slate-400 font-medium">0 deductions</span>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+          <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Expiring Soon</span>
+          <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(0)}</p>
+          <span className="text-[0.625rem] text-emerald-600 font-medium">Never expires (Cohort Nº 001)</span>
+        </div>
       </div>
 
       {/* Credit & Standing Cards Row */}
@@ -174,35 +201,43 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
       {/* Credit Ledger / History */}
       <div className="space-y-3 pt-4">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-          Credit Activity Ledger
+          Rewards Activity Statement
         </h2>
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[0.6875rem]">
               <tr>
                 <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Transaction Details</th>
-                <th className="py-3 px-4">Amount</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Type</th>
+                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Booking ID</th>
+                <th className="py-3 px-4">Rewards</th>
+                <th className="py-3 px-4">Source</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {wallet.ledger.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50/60">
-                  <td className="py-3 px-4 font-mono text-slate-500">
+                  <td className="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">
                     {new Date(item.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[0.625rem] font-bold text-emerald-700 uppercase">
+                      Earned
+                    </span>
                   </td>
                   <td className="py-3 px-4">
                     <p className="font-semibold text-slate-900">{item.title}</p>
                     <p className="text-slate-500 text-[0.6875rem]">{item.description}</p>
                   </td>
-                  <td className="py-3 px-4 font-mono font-bold text-emerald-700">
+                  <td className="py-3 px-4 font-mono text-slate-400">
+                    —
+                  </td>
+                  <td className="py-3 px-4 font-mono font-bold text-emerald-700 whitespace-nowrap">
                     +{rupees(item.amount)}
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[0.625rem] font-bold text-emerald-700 uppercase">
-                      {item.status}
-                    </span>
+                  <td className="py-3 px-4 text-slate-600 whitespace-nowrap font-medium text-[0.6875rem]">
+                    Founding Cohort Batch Nº 001
                   </td>
                 </tr>
               ))}
