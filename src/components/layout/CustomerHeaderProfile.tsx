@@ -103,47 +103,36 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     );
   }
 
-  // When signed in: Circular Avatar with Initials + Dropdown
+  // When signed in: Circular Avatar with Initial + Dropdown (compact quiet luxury)
   const displayName = me.name || me.email.split("@")[0];
   const initial = (me.name ? me.name[0] : me.email[0]).toUpperCase();
   const isAdmin = me.role === "ADMIN" || me.role === "SUPER_ADMIN";
 
   return (
-    <div ref={containerRef} className="relative inline-block text-left">
+    <div ref={containerRef} className="relative inline-flex items-center text-left">
       <button
         type="button"
         onClick={() => setDropdownOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-2 rounded-full p-1 sm:pl-1.5 sm:pr-3 text-xs font-semibold transition-all cursor-pointer border ${
+        className={`relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-200 cursor-pointer border hover:scale-105 active:scale-95 shadow-xs ${
           night
-            ? "border-champagne/40 bg-night-800/90 text-ivory hover:border-champagne"
-            : "border-slate-300 bg-white text-slate-800 hover:border-slate-800 shadow-2xs"
+            ? "border-champagne/40 bg-night-800 text-ivory hover:border-champagne ring-1 ring-champagne/20"
+            : "border-paper-line bg-paper-0 text-ink hover:border-brass/80 ring-1 ring-black/5"
         }`}
         aria-expanded={dropdownOpen}
         aria-haspopup="true"
-        aria-label="Open Account Menu"
+        aria-label={`Account menu for ${displayName}`}
+        title={displayName}
       >
-        <span className="h-7 w-7 rounded-full bg-gradient-to-tr from-indigo-700 to-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+        <span className="h-full w-full rounded-full bg-gradient-to-tr from-slate-900 to-slate-700 text-ivory flex items-center justify-center font-bold text-[0.8125rem] select-none shadow-xs">
           {initial}
         </span>
-        <span className="hidden md:inline-block max-w-[90px] truncate text-left font-[family-name:var(--font-sans)]">
-          {displayName}
-        </span>
-        <svg
-          className={`h-3.5 w-3.5 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""} ${night ? "text-champagne" : "text-slate-400"}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
       </button>
 
       {/* Floating Dropdown Menu */}
       {dropdownOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl ring-1 ring-black/5 focus:outline-none z-50 text-slate-900 animate-fadeIn"
+          className="absolute right-0 top-full mt-2 w-64 origin-top-right rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl ring-1 ring-black/5 focus:outline-none z-50 text-slate-900 animate-fadeIn"
         >
           {/* User Info Header */}
           <div className="p-3 border-b border-slate-100 bg-slate-50/70 rounded-xl mb-1">

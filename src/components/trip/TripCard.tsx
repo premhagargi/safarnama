@@ -47,6 +47,19 @@ export function TripCard({ trip, origin, priority = false }: { trip: Trip; origi
           <p className="text-[0.9375rem] leading-snug text-ink-muted">{trip.subline}</p>
         </div>
 
+        {/* EaseOTrip-style Key Inclusions Badge Strip */}
+        <div className="flex flex-wrap items-center gap-1.5 text-[0.6875rem] font-medium text-ink-muted">
+          <span className="inline-flex items-center gap-1 rounded bg-paper-50 px-2 py-0.5 border border-paper-line/70">
+            🏨 {trip.stay.type.split("·")[0].trim()}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded bg-paper-50 px-2 py-0.5 border border-paper-line/70">
+            🍽️ Meals
+          </span>
+          <span className="inline-flex items-center gap-1 rounded bg-paper-50 px-2 py-0.5 border border-paper-line/70">
+            👥 {trip.groupSize}
+          </span>
+        </div>
+
         <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-paper-line pt-4">
           <div>
             <dt className="t-meta text-ink-muted">{ownWay ? "Next dates" : origin ? `Next from ${originName(origin)}` : "Next departure"}</dt>

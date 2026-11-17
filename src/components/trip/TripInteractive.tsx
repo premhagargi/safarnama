@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { getLenis } from "@/components/scroll/SmoothScroll";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { OriginPicker } from "@/components/origin/OriginPicker";
@@ -170,6 +171,23 @@ export function BookingPanel({ trip }: { trip: Trip }) {
   const activeDepId = selectedDep?.id ?? trip.departures[0]?.id ?? "";
   const activeOriginCity = selectedOriginObj?.city ?? origin;
 
+  const handleShareTrip = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const title = `${trip.name} · ONE-X DESTINY`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title, text: trip.subline, url });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    if (navigator?.clipboard) {
+      await navigator.clipboard.writeText(url);
+      toast.success("Itinerary Link Copied", { description: "Link copied to clipboard to share with fellow travellers." });
+    }
+  };
+
   return (
     <div className="grid gap-3.5 border border-paper-line bg-paper-0 p-4 sm:p-5 shadow-xs">
       {/* ── Header: Price & Urgency ──────────────────────────────── */}
@@ -193,6 +211,30 @@ export function BookingPanel({ trip }: { trip: Trip }) {
             Last booked 4h ago
           </span>
           <Placeholder show={trip.provisional} />
+        </div>
+      </div>
+
+      {/* ── EaseOTrip Amenities & Inclusions Bar ─────────────────── */}
+      <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-paper-line/70 bg-paper-50/70 p-2 text-center text-[0.6875rem]">
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-[0.95rem]">🏨</span>
+          <span className="font-semibold text-ink truncate w-full">Stay</span>
+          <span className="text-[0.625rem] text-ink-muted truncate w-full">{trip.stay.type.split("·")[0]}</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-[0.95rem]">🍽️</span>
+          <span className="font-semibold text-ink truncate w-full">Meals</span>
+          <span className="text-[0.625rem] text-ink-muted truncate w-full">Gourmet</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-[0.95rem]">🚗</span>
+          <span className="font-semibold text-ink truncate w-full">Transit</span>
+          <span className="text-[0.625rem] text-ink-muted truncate w-full">{trip.transit ? "4x4 / Tempo" : "Assembly"}</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-[0.95rem]">👥</span>
+          <span className="font-semibold text-ink truncate w-full">Cohort</span>
+          <span className="text-[0.625rem] text-ink-muted truncate w-full">Max {trip.groupSize}</span>
         </div>
       </div>
 
@@ -481,25 +523,41 @@ export function BookingPanel({ trip }: { trip: Trip }) {
         Check availability & price →
       </Link>
 
-      {/* Consultative Route Curator Option (Black Tomato-inspired flow) */}
-      <div className="rounded border border-paper-line/80 bg-paper-50/60 p-2.5 text-center">
-        <p className="text-[0.75rem] font-medium text-ink">
-          Prefer custom dates or a private departure?
-        </p>
+      {/* Consultative Route Curator Option (EaseOTrip & Black Tomato inspired dual action) */}
+      <div className="grid grid-cols-2 gap-2">
         <Link
           href={`/enquire/?trip=${trip.slug}`}
-          className="mt-1 inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brass hover:underline"
+          className="btn btn-ghost-paper !py-2 text-center !text-[0.75rem] font-medium"
         >
-          <span>Speak with our Route Curator</span>
-          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          Custom Quote
         </Link>
+        <button
+          type="button"
+          onClick={handleShareTrip}
+          className="btn btn-ghost-paper !py-2 text-center !text-[0.75rem] font-medium flex items-center justify-center gap-1.5"
+        >
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          Share
+        </button>
       </div>
 
-      <p className="-mt-1 text-center text-[0.6875rem] text-ink-muted leading-tight">
-        Live availability · Free cancellation up to 30 days before departure
-      </p>
+      {/* Trust & Guarantee Strip (EaseOTrip best practice) */}
+      <div className="rounded border border-paper-line/70 bg-paper-50/50 p-2 text-[0.6875rem] text-ink-muted flex flex-col gap-1">
+        <div className="flex items-center gap-1.5">
+          <span className="text-ok-paper font-semibold">✓</span>
+          <span><strong>Free cancellation</strong> up to 30 days before departure</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-ok-paper font-semibold">✓</span>
+          <span><strong>GST Invoicing</strong> (SAC 998552) for business tax credit</span>
+        </div>
+      </div>
 
       {/* ── Footer Links ─────────────────────────────────────────── */}
       <div className="flex items-center justify-between border-t border-paper-line pt-2 text-[0.75rem]">
@@ -526,23 +584,57 @@ export function ActionBar({ trip }: { trip: Trip }) {
   const own = isOwnWay(trip);
   const next = nextDeparture(trip, own ? undefined : origin);
   const price = priceFrom(trip, own ? undefined : origin);
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const title = `${trip.name} · ONE-X DESTINY`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title, text: trip.subline, url });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    if (navigator?.clipboard) {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied to clipboard");
+    }
+  };
+
   return (
     <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden border-t border-night-line bg-night-900/95 text-ivory backdrop-blur-md lg:hidden">
-      <div className="mx-auto flex w-full max-w-full items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex w-full max-w-full items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
-          <p className="tnum truncate text-[1rem] font-semibold leading-tight">
+          <p className="tnum truncate text-[0.9375rem] font-semibold leading-tight">
             {price ? `From ${rupees(price)}` : "—"}
           </p>
-          <p className="tnum truncate text-[0.75rem] text-ivory-muted mt-0.5">
+          <p className="tnum truncate text-[0.6875rem] text-ivory-muted mt-0.5">
             {next ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats` : "No date from your city"}
           </p>
         </div>
-        <Link
-          href={next ? bookHref(trip.slug, next.departure.id, next.origin.city) : `/enquire/?trip=${trip.slug}`}
-          className="btn btn-primary-night !min-h-11 flex-none !px-5 shadow-sm"
-        >
-          {next ? "Reserve" : "Enquire"}
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Share trip"
+            className="flex h-10 w-10 items-center justify-center rounded border border-night-line text-ivory-muted hover:text-ivory hover:border-ivory transition-colors"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+          </button>
+          <Link
+            href={next ? bookHref(trip.slug, next.departure.id, next.origin.city) : `/enquire/?trip=${trip.slug}`}
+            className="btn btn-primary-night !min-h-10 flex-none !px-4 text-[0.8125rem] shadow-sm font-medium"
+          >
+            {next ? "Reserve" : "Enquire"}
+          </Link>
+        </div>
       </div>
     </div>
   );

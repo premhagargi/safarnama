@@ -23,7 +23,7 @@ const OVERLAY =
 const NIGHT_PAGES = /^\/(club|events)(\/|$)/;
 
 const linkBase =
-  "relative inline-flex min-h-11 items-center px-2 xl:px-3 text-[0.8rem] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
+  "relative inline-flex min-h-11 items-center px-1.5 xl:px-3 text-[0.75rem] xl:text-[0.8rem] font-semibold tracking-[0.08em] xl:tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
 
 export function SiteHeader() {
   const pathname = usePathname() || "/";
@@ -156,7 +156,7 @@ export function SiteHeader() {
             isTransparent ? "opacity-100" : "opacity-0"
           }`}
         />
-        <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6 lg:h-[76px] lg:px-8 xl:px-12">
+        <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 sm:px-6 lg:h-[76px] lg:gap-3 lg:px-8 xl:gap-6 xl:px-12">
           {/* Left: first three links (desktop) / logo (mobile) */}
           <nav aria-label="Primary" className="hidden items-center lg:flex">
             {PRIMARY_NAV.slice(0, 3).map(navLink)}
@@ -165,26 +165,26 @@ export function SiteHeader() {
             <Logo tone={night ? "night" : "paper"} size="sm" priority />
           </div>
 
-          {/* Centre: wordmark (desktop) */}
-          <div className="hidden justify-center lg:flex">
+          {/* Centre: wordmark (desktop) with guaranteed breathing room */}
+          <div className="hidden justify-center px-4 xl:px-8 shrink-0 lg:flex">
             <Logo tone={night ? "night" : "paper"} priority />
           </div>
           <div className="lg:hidden" />
 
           {/* Right */}
-          <div className="flex items-center justify-end gap-1.5 lg:gap-3">
+          <div className="flex items-center justify-end gap-1.5 lg:gap-2.5 xl:gap-3">
             <nav aria-label="More" className="hidden items-center lg:flex">
               {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 
-            <div className="hidden shrink-0 min-[1240px]:block">
+            <div className="hidden shrink-0 min-[1300px]:block">
               <OriginPicker compact tone={night ? "night" : "paper"} />
             </div>
 
             <button
               type="button"
               onClick={() => openPlanner()}
-              className={`hidden shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[0.75rem] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 sm:inline-flex ${
+              className={`hidden shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 min-[1380px]:inline-flex ${
                 night
                   ? "border-champagne/50 bg-champagne/10 text-ivory hover:border-champagne hover:bg-champagne/20"
                   : "border-ink/25 text-ink hover:border-ink/60"

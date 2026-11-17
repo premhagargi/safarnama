@@ -267,8 +267,18 @@ export function TripDetail({ trip }: { trip: Trip }) {
             <Block label="Keep it handy" title="Take it with you">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`ONE-X DESTINY: ${trip.name} · ${trip.subline}\n\nView itinerary & dates:\n${absoluteUrl(tripPath(trip))}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost-paper w-full sm:w-auto inline-flex items-center gap-2"
+                >
+                  <svg className="h-4 w-4 text-[#25D366]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.976.532 1.961.812 3.149.812 3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.587-5.767-5.769-5.767zm0 10.375c-1.012 0-1.872-.279-2.677-.732l-.192-.108-1.428.375.381-1.393-.125-.201c-.503-.807-.79-1.636-.789-2.548 0-2.529 2.057-4.586 4.588-4.586 2.531 0 4.588 2.057 4.588 4.586 0 2.53-2.057 4.587-4.587 4.587zm2.709-3.411c-.149-.074-.881-.435-1.017-.485-.137-.049-.236-.074-.336.074-.099.149-.383.485-.47.584-.087.1-.174.112-.323.037-.149-.074-.629-.232-1.198-.739-.443-.395-.742-.883-.829-1.032-.087-.149-.009-.23.065-.304.067-.067.149-.174.223-.261.074-.087.099-.149.149-.248.049-.1.025-.186-.012-.261-.037-.074-.336-.807-.46-1.106-.12-.29-.243-.251-.336-.256l-.286-.005c-.099 0-.261.037-.397.186-.137.149-.521.509-.521 1.241 0 .732.533 1.439.608 1.539.074.1 1.05 1.603 2.544 2.248.356.154.634.246.85.315.357.113.682.097.939.059.287-.043.881-.36 1.005-.707.124-.347.124-.645.087-.707-.037-.062-.136-.099-.285-.174z" />
+                  </svg>
+                  <span>Share on WhatsApp</span>
+                </a>
                 <NotYet label="Brochure (PDF)" />
-                <NotYet label="Send to my WhatsApp" />
               </div>
             </Block>
 
