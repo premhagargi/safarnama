@@ -8,6 +8,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -55,7 +56,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <PublicSiteShell>{children}</PublicSiteShell>
+        <QueryProvider>
+          <PublicSiteShell>{children}</PublicSiteShell>
+        </QueryProvider>
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />
         <Toaster
