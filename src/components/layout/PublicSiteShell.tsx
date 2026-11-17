@@ -2,6 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import { OriginProvider } from "@/components/origin/OriginContext";
 import { PlannerProvider } from "@/components/planner/PlannerContext";
 import { PlannerPane } from "@/components/planner/PlannerPane";
@@ -27,17 +28,19 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <OriginProvider>
-      <PlannerProvider>
-        <SmoothScroll />
-        <ScrollToTop />
-        <GsapObserver />
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
-        <PageTransition />
-        <PlannerPane />
-      </PlannerProvider>
-    </OriginProvider>
+    <QueryProvider>
+      <OriginProvider>
+        <PlannerProvider>
+          <SmoothScroll />
+          <ScrollToTop />
+          <GsapObserver />
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+          <PageTransition />
+          <PlannerPane />
+        </PlannerProvider>
+      </OriginProvider>
+    </QueryProvider>
   );
 }

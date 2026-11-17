@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
@@ -64,6 +65,11 @@ export function AuthModal({
   // States
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Sync defaults when modal opens
   useEffect(() => {
@@ -266,32 +272,32 @@ export function AuthModal({
     }
   }
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
       {/* Light Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (!busy) onClose();
         }}
         aria-hidden="true"
       />
 
-      {/* Clean White Modal Card */}
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-150">
+      {/* Clean White Modal Card — perfectly centered with my-auto so it never clips at the top */}
+      <div className="relative my-auto w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
-          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none"
+          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none cursor-pointer"
           aria-label="Close dialog"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -576,6 +582,7 @@ export function AuthModal({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

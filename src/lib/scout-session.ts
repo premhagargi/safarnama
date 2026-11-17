@@ -23,21 +23,101 @@ export interface Me {
   } | null;
 }
 
-/** Who is signed in, from the httpOnly cookie. `null` once we know nobody is. */
-export function useSession() {
-  const [me, setMe] = useState<Me | null | undefined>(undefined); // undefined = still asking
-  const refresh = useCallback(async () => {
+const SESSION_STORAGE_KEY = "oxd_cached_session_v1";
+
+// Global singleton cache in memory
+let globalMe: Me | null | undefined = undefined;
+let isFetching = false;
+const listeners = new Set<(user: Me | null | undefined) => void>();
+
+function notify(user: Me | null | undefined) {
+  globalMe = user;
+  if (typeof window !== "undefined") {
     try {
-      setMe(await api<Me>("/api/auth/me"));
-    } catch (e) {
-      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) setMe(null);
-      else setMe(null);
+      if (user) {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+      } else if (user === null) {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // ignore localStorage quota errors
     }
-  }, []);
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-  return { me, refresh };
+  }
+  listeners.forEach((listener) => listener(user));
 }
 
-export const logout = () => api("/api/auth/logout", { method: "POST", body: {} });
+function getStoredSession(): Me | null | undefined {
+  if (globalMe !== undefined) return globalMe;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.id) {
+          globalMe = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore corrupt cache
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Robust session management with instant synchronous hydration.
+ * Eliminates FOUC (flash of "Sign In" button) on navigations and back button.
+ */
+export function useSession() {
+  const [me, setMe] = useState<Me | null | undefined>(() => getStoredSession());
+  const [loading, setLoading] = useState<boolean>(() => globalMe === undefined);
+
+  useEffect(() => {
+    const handleUpdate = (updatedUser: Me | null | undefined) => {
+      setMe(updatedUser);
+      setLoading(false);
+    };
+
+    listeners.add(handleUpdate);
+
+    // Initial background revalidation
+    refreshSession();
+
+    return () => {
+      listeners.delete(handleUpdate);
+    };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    return refreshSession(true);
+  }, []);
+
+  return { me, loading, refresh };
+}
+
+export async function refreshSession(force = false): Promise<Me | null> {
+  if (isFetching && !force) return globalMe ?? null;
+  isFetching = true;
+
+  try {
+    const user = await api<Me>("/api/auth/me");
+    notify(user);
+    return user;
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+      notify(null);
+    }
+    return null;
+  } finally {
+    isFetching = false;
+  }
+}
+
+export const logout = async () => {
+  try {
+    await api("/api/auth/logout", { method: "POST", body: {} });
+  } finally {
+    notify(null);
+  }
+};

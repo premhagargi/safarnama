@@ -13,7 +13,7 @@ interface CustomerHeaderProfileProps {
 
 export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileProps) {
   const router = useRouter();
-  const { me, refresh } = useSession();
+  const { me, loading, refresh } = useSession();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -56,6 +56,18 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
       setIsSigningOut(false);
     }
   };
+
+  // During initial hydration, if resolving and no cached user, show matching neutral placeholder to eliminate layout shift / flash
+  if (loading && me === undefined) {
+    return (
+      <div
+        className={`h-7 w-16 rounded-full border opacity-40 animate-pulse ${
+          night ? "border-ivory/15 bg-night-800/40" : "border-slate-200 bg-slate-100/60"
+        }`}
+        aria-hidden="true"
+      />
+    );
+  }
 
   // If not signed in: Sleek "Sign In" button with Profile Icon
   if (!me) {
