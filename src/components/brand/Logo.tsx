@@ -32,11 +32,11 @@ export function Logo({
       <img
         src={logoSrc}
         alt="ONEX DESTINY"
-        width={1930}
-        height={539}
+        width={2000}
+        height={750}
         loading={priority ? "eager" : "lazy"}
         className={`${sizeClasses} object-contain transition-opacity duration-200 select-none`}
-        style={{ aspectRatio: "1930 / 539" }}
+        style={{ aspectRatio: "2000 / 750" }}
       />
     </span>
   );

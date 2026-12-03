@@ -22,39 +22,115 @@
     url("/fonts/ArgentCF-Regular.woff2") format("woff2");
 }
 
-@theme {
-  --color-night-900: #0b0a08;
-  --color-night-800: #141310;
-  --color-night-700: #1d1b17;
-  --color-night-line: #2a2722;
-  --color-ivory: #e8e0d2;
-  --color-ivory-muted: #a39c8f;
-  --color-champagne: #c7a86b;
+/* Florentia: official brand display & headline face (Brand Guidelines §07-09) */
+@font-face {
+  font-family: "Florentia";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Florentia-Regular-trial.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Florentia";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Florentia-Italic-trial.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Florentia";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/Florentia-Medium-trial.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Florentia";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Florentia-Bold-trial.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Florentia";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Florentia-Bold-Italic-trial.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Florentia";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/Florentia-Extrabold-trial.ttf") format("truetype");
+}
 
-  --color-paper-50: #f4efe6;
-  --color-paper-100: #ebe4d7;
-  --color-paper-0: #fffdf8;
-  --color-paper-line: #d6ccba;
-  --color-ink: #16140f;
-  --color-ink-muted: #5c564b;
-  --color-brass: #8a6d33;
+/* Techno Hideo: official brand accent face (Brand Guidelines §07-09, used to highlight X) */
+@font-face {
+  font-family: "Techno Hideo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/techno_hideo.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Techno Hideo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/techno_hideo_bold.ttf") format("truetype");
+}
+
+@theme {
+  /* Official ONEX Destiny Brand Palette (Brand Guidelines §05-06) */
+  --color-brand-cream: #fff6ea;
+  --color-brand-cream-deep: #f2e6d7;
+  --color-brand-crimson: #c42746;
+  --color-brand-crimson-deep: #b31e3c;
+  --color-brand-charcoal: #3f3d45;
+  --color-brand-charcoal-deep: #27262d;
+
+  --color-night-900: #27262d;
+  --color-night-800: #3f3d45;
+  --color-night-700: #4c4953;
+  --color-night-line: #56535e;
+  --color-ivory: #fff6ea;
+  --color-ivory-muted: #cfc5b9;
+  --color-crimson: #c42746;
+  --color-crimson-deep: #b31e3c;
+  /* Accessible crimson tint on dark #27262D/#3F3D45 surfaces; deep crimson on light #FFF6EA surfaces */
+  --color-champagne: #e55a73;
+
+  --color-paper-50: #fff6ea;
+  --color-paper-100: #f2e6d7;
+  --color-paper-0: #fffdf9;
+  --color-paper-line: #e0d2c0;
+  --color-ink: #27262d;
+  --color-ink-soft: #3f3d45;
+  --color-ink-muted: #65626e;
+  --color-brass: #b31e3c;
 
   --color-forest: #1f3a2e;
-  --color-burgundy: #5a1e22;
-  --color-midnight: #16233f;
-  --color-terracotta: #b4583a;
-  --color-sand: #d9c6a2;
-  --color-stone: #8c877d;
+  --color-burgundy: #b31e3c;
+  --color-midnight: #27262d;
+  --color-terracotta: #c42746;
+  --color-sand: #f2e6d7;
+  --color-stone: #65626e;
 
   --color-ok-night: #7fae88;
   --color-ok-paper: #3f6b4a;
   --color-warn-paper: #8f6418;
 
-  --font-display: "Argent CF", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Florentia", "Argent CF", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --font-accent: "Techno Hideo", var(--font-sans);
 
-  --radius-input: 2px;
+  /* Option A — Refined Editorial concentric radius scale */
+  --radius-modal: 12px;
+  --radius-control: 8px;
+  --radius-input: 8px;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
@@ -92,18 +168,18 @@
     position: relative;
   }
   ::selection {
-    background: var(--color-champagne);
-    color: var(--color-night-900);
+    background: var(--color-crimson);
+    color: var(--color-ivory);
   }
   :focus-visible {
     outline: 2px solid var(--color-champagne);
     outline-offset: 3px;
   }
   .surface-paper :focus-visible {
-    outline-color: var(--color-brass);
+    outline-color: var(--color-crimson);
   }
   h1, h2, h3, h4, h5, h6 {
-    font-weight: 200;
+    font-weight: 700;
     text-wrap: balance;
   }
   p {
@@ -131,65 +207,105 @@
   color: var(--color-ink);
 }
 
-/* ── Type scale (plan §6) — mobile values first ───────────── */
+/* ── 10-Role Typographic Hierarchy (Modular Scale 1.25 / 1.20) ─ */
 .t-display-xl {
   font-family: var(--font-display);
-  font-weight: 200 !important;
+  font-weight: 800;
   font-size: clamp(2.8rem, 8vw, 5.5rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
+/* 1. Display LG */
 .t-display-l {
   font-family: var(--font-display);
-  font-weight: 200 !important;
-  font-size: clamp(2.3rem, 6vw, 4.25rem);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
 }
+/* 2. Display MD */
 .t-display-m {
   font-family: var(--font-display);
-  font-weight: 200 !important;
-  font-size: clamp(1.9rem, 4.2vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
+/* 3. Headline LG */
 .t-heading-l {
   font-family: var(--font-display);
-  font-weight: 200 !important;
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700;
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
+/* 4. Headline MD */
 .t-heading-m {
   font-family: var(--font-display);
-  font-weight: 300 !important;
-  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 500;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.t-title {
+/* 5. Title LG (modal headers, key cards) */
+.t-title-l {
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  line-height: 1.3;
+  font-size: clamp(1.25rem, 1.8vw, 1.375rem);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
 }
+/* 6. Title MD */
+.t-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 1.3vw, 1.125rem);
+  line-height: 1.35;
+}
+/* 7. Body LG */
 .t-body-l {
+  font-family: var(--font-sans);
+  font-weight: 400;
   font-size: clamp(1.0625rem, 1.2vw, 1.125rem);
-  line-height: 1.6;
+  line-height: 1.55;
 }
+/* 8. Body */
+.t-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+/* 9. Body SM */
+.t-body-sm {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+/* 10. Label / Meta */
 .t-label {
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: 0.75rem;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .t-meta {
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.2;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+.font-accent,
+.t-accent-x {
+  font-family: var(--font-accent);
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 .t-stat {
   font-weight: 300;
@@ -261,7 +377,7 @@
   content: "";
   position: absolute;
   inset: 6px;
-  border: 1px solid rgb(199 168 107 / 0.22);
+  border: 1px solid rgb(196 39 70 / 0.22);
   pointer-events: none;
   z-index: 2;
 }
@@ -272,10 +388,11 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 22px;
+  border-radius: var(--radius-control);
   font-weight: 600;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 1px solid transparent;
@@ -292,12 +409,14 @@
   transform: none;
 }
 .btn-primary-night { background: var(--color-ivory); color: var(--color-ink); }
-.btn-primary-night:hover:not(:disabled) { background: #fffaf0; }
-.btn-ghost-night { border-color: rgb(232 224 210 / 0.35); color: var(--color-ivory); }
+.btn-primary-night:hover:not(:disabled) { background: var(--color-paper-0); }
+.btn-ghost-night { border-color: rgb(255 246 234 / 0.35); color: var(--color-ivory); }
 .btn-ghost-night:hover:not(:disabled) { border-color: var(--color-champagne); color: #fff; }
 .btn-primary-paper { background: var(--color-ink); color: var(--color-ivory); }
-.btn-primary-paper:hover:not(:disabled) { background: #2b2820; }
-.btn-ghost-paper { border-color: rgb(22 20 15 / 0.3); color: var(--color-ink); }
+.btn-primary-paper:hover:not(:disabled) { background: var(--color-ink-soft); }
+.btn-crimson { background: var(--color-crimson); color: var(--color-ivory); }
+.btn-crimson:hover:not(:disabled) { background: var(--color-crimson-deep); }
+.btn-ghost-paper { border-color: rgb(63 61 69 / 0.3); color: var(--color-ink); }
 .btn-ghost-paper:hover:not(:disabled) { border-color: var(--color-ink); }
 
 .link-arrow {
@@ -322,7 +441,7 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgb(232 224 210 / 0.3);
+  border: 1px solid rgb(255 246 234 / 0.3);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
@@ -330,7 +449,7 @@
 }
 .surface-paper .chip,
 .chip--paper {
-  border-color: rgb(22 20 15 / 0.22);
+  border-color: rgb(63 61 69 / 0.25);
 }
 .chip[aria-pressed="true"],
 .chip[aria-checked="true"] {
@@ -389,7 +508,7 @@
 .field textarea:focus {
   outline: none;
   border-color: var(--color-ink);
-  box-shadow: 0 0 0 3px rgb(138 109 51 / 0.2);
+  box-shadow: 0 0 0 3px rgb(196 39 70 / 0.16);
 }
 .surface-night .field input,
 .surface-night .field select,
@@ -401,7 +520,7 @@
 .surface-night .field input:focus,
 .surface-night .field select:focus {
   border-color: var(--color-champagne);
-  box-shadow: 0 0 0 3px rgb(199 168 107 / 0.18);
+  box-shadow: 0 0 0 3px rgb(229 90 115 / 0.22);
 }
 .check {
   display: flex;
@@ -600,7 +719,7 @@
   position: absolute;
   inset: 0;
   transform: translateZ(-2px);
-  background: #3b352b;
+  background: var(--color-night-800);
 }
 .card3d__sheen {
   position: absolute;
@@ -658,7 +777,7 @@
 .prose-onex > * + * { margin-top: 1.1em; }
 .prose-onex h2 {
   font-family: var(--font-display);
-  font-weight: 200 !important;
+  font-weight: 700;
   font-size: 1.75rem;
   line-height: 1.18;
   margin-top: 1.8em;
@@ -670,7 +789,7 @@
 }
 .prose-onex p:first-of-type::first-letter {
   font-family: var(--font-display);
-  font-weight: 200 !important;
+  font-weight: 700;
   font-size: 4.2em;
   line-height: 0.82;
   float: left;
@@ -686,7 +805,7 @@
 .prose-onex blockquote {
   font-family: var(--font-display);
   font-style: italic;
-  font-weight: 200 !important;
+  font-weight: 400;
   font-size: 1.6rem;
   line-height: 1.3;
   border-left: 1px solid var(--color-brass);
@@ -772,8 +891,8 @@ html.lenis body {
 @layer components {
   /* ── Atmosphere: the no-photo fallback. A field, never a drawing. ── */
   .atmosphere {
-    --a: #3e5a6e;
-    --g: #0d1620;
+    --a: #3f3d45;
+    --g: #27262d;
     isolation: isolate;
     background:
       radial-gradient(120% 90% at 72% 18%, color-mix(in srgb, var(--a) 60%, transparent) 0%, transparent 60%),
@@ -803,7 +922,7 @@ html.lenis body {
     line-height: 0.8;
     letter-spacing: -0.04em;
     color: transparent;
-    -webkit-text-stroke: 1px rgb(199 168 107 / 0.5);
+    -webkit-text-stroke: 1px rgb(196 39 70 / 0.5);
   }
   .atmosphere__city {
     position: absolute;
@@ -811,42 +930,35 @@ html.lenis body {
     bottom: 7%;
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 300 !important;
+    font-weight: 400;
     font-size: clamp(1.25rem, 3.4vw, 2.25rem);
-    color: rgb(232 224 210 / 0.8);
+    color: rgb(255 246 234 / 0.82);
   }
 
   /* ── Scrims: keep ivory type legible over any photograph ─────── */
   .scrim-bottom {
-    background: linear-gradient(180deg, transparent 30%, rgb(11 10 8 / 0.82) 100%);
+    background: linear-gradient(180deg, transparent 30%, rgb(39 38 45 / 0.84) 100%);
   }
   .scrim-hero {
     background:
-      linear-gradient(180deg, rgb(11 10 8 / 0.55) 0%, transparent 28%),
-      linear-gradient(0deg, rgb(11 10 8 / 0.94) 0%, rgb(11 10 8 / 0.5) 42%, rgb(11 10 8 / 0.12) 72%);
+      linear-gradient(180deg, rgb(39 38 45 / 0.58) 0%, transparent 28%),
+      linear-gradient(0deg, rgb(39 38 45 / 0.94) 0%, rgb(39 38 45 / 0.52) 42%, rgb(39 38 45 / 0.14) 72%);
   }
   .scrim-left {
-    background: linear-gradient(90deg, rgb(11 10 8 / 0.78) 0%, rgb(11 10 8 / 0.3) 45%, transparent 75%);
+    background: linear-gradient(90deg, rgb(39 38 45 / 0.82) 0%, rgb(39 38 45 / 0.34) 45%, transparent 75%);
   }
 
   /* ── Hero-scale display type ─────────────────────────────────── */
   .t-display-hero {
     font-family: var(--font-display);
-    font-weight: 200 !important;
+    font-weight: 800;
     font-size: clamp(2.4rem, 6vw, 5.25rem);
     line-height: 1.04;
     letter-spacing: -0.025em;
   }
   .t-display-hero em {
-    font-weight: 200 !important;
+    font-weight: 700;
     color: var(--color-champagne);
-  }
-
-  /* ── Universal display serif rule (ensures extralight/thin weight) ─── */
-  [class*="font-display"],
-  [class*="var(--font-display)"],
-  .font-display {
-    font-weight: 200 !important;
   }
 
   /* ── Velocity marquee: speed and direction follow the scroll ──── */
@@ -864,11 +976,11 @@ html.lenis body {
     padding-right: 0.6em;
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 200 !important;
+    font-weight: 700;
     font-size: clamp(3.5rem, 11vw, 9rem);
     line-height: 1;
     color: transparent;
-    -webkit-text-stroke: 1px rgb(199 168 107 / 0.55);
+    -webkit-text-stroke: 1px rgb(196 39 70 / 0.55);
   }
 
   /* ── Cursor-aware cards ─────────────────────────────────────── */
@@ -1011,12 +1123,12 @@ html.lenis body {
 .planner-backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(22 20 15 / 0);
+  background: rgb(39 38 45 / 0);
   transition: background-color 400ms var(--ease-standard);
 }
 .planner-drawer.open .planner-backdrop,
 .planner-drawer[data-open="true"] .planner-backdrop {
-  background: rgb(22 20 15 / 0.55);
+  background: rgb(39 38 45 / 0.6);
 }
 
 .planner-panel {
@@ -1025,12 +1137,12 @@ html.lenis body {
   top: 0;
   bottom: 0;
   width: min(100vw, 860px);
-  background: #fff;
+  background: var(--color-paper-0);
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 500ms var(--ease-emphasis);
-  box-shadow: -12px 0 60px rgb(22 20 15 / 0.2);
+  box-shadow: -12px 0 60px rgb(39 38 45 / 0.2);
   overflow: hidden;
 }
 .planner-drawer.open .planner-panel,
@@ -1071,7 +1183,7 @@ html.lenis body {
   cursor: pointer;
 }
 .planner-card:hover {
-  box-shadow: 0 8px 28px rgb(22 20 15 / 0.12);
+  box-shadow: 0 8px 28px rgb(39 38 45 / 0.12);
   transform: translateY(-2px);
 }
 

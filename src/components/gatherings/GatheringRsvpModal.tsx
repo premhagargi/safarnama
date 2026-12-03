@@ -6,6 +6,7 @@ import type { OriginCity } from "@/data/types";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
+import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
 
 export interface GatheringOption {
@@ -54,18 +55,6 @@ export function GatheringRsvpModal({
       setGathering(options[0].slug);
     }
   }, [initialGatheringSlug, options, gathering]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen && !isSubmitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -141,240 +130,217 @@ export function GatheringRsvpModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="rsvp-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+    <Modal
+      isOpen={isOpen}
+      onClose={handleResetAndClose}
+      size="md"
+      labelledBy="rsvp-modal-title"
+      busy={isSubmitting}
+      closeOnBackdrop={false}
+      header={
+        <div>
+          <h3 id="rsvp-modal-title" className="t-title text-ink">
+            Request a Seat
+          </h3>
+          <p className="t-body-sm text-ink-muted mt-0.5">
+            Select an event format and provide your contact details.
+          </p>
+        </div>
+      }
     >
-      {/* Light, clean backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-        onClick={() => {
-          if (!isSubmitting) handleResetAndClose();
-        }}
-      />
+      {successData ? (
+        /* Clean Success View */
+        <div className="space-y-5 py-2 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+            <Icon name="check" size={24} />
+          </div>
 
-      {/* Clean White Modal Card */}
-      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
-          <div>
-            <h3 id="rsvp-modal-title" className="text-base font-bold text-slate-900">
-              Request a Seat
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Select an event format and provide your contact details.
+          <div className="space-y-1">
+            <h4 className="t-title text-ink">
+              Request Received
+            </h4>
+            <p className="t-body-sm text-ink-soft max-w-sm mx-auto">
+              Thank you, <strong className="text-ink">{successData.name}</strong>. We have received your request for <strong className="text-ink">{successData.gatheringTitle}</strong>.
             </p>
           </div>
+
+          {/* Summary Box */}
+          <div className="rounded-lg border border-paper-line bg-paper-50 p-4 text-left space-y-2 t-body-sm">
+            <div className="flex justify-between items-center pb-2 border-b border-paper-line">
+              <span className="text-ink-muted">Reference Number</span>
+              <span className="font-mono font-bold text-ink">{successData.reference}</span>
+            </div>
+            <div className="flex justify-between items-center pb-2 border-b border-paper-line">
+              <span className="text-ink-muted">Seats</span>
+              <span className="font-semibold text-ink">{successData.party}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-ink-muted">Confirmation Method</span>
+              <span className="font-semibold text-ink">WhatsApp message within 24 hours</span>
+            </div>
+          </div>
+
+          <p className="t-body-sm text-ink-muted leading-relaxed text-left">
+            We seat small groups per evening. Our team will verify table availability and message you on WhatsApp to confirm your reservation and share the venue address.
+          </p>
+
           <button
             type="button"
             onClick={handleResetAndClose}
-            disabled={isSubmitting}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50"
-            aria-label="Close dialog"
+            className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
           >
-            <Icon name="close" size={18} />
+            Close
           </button>
         </div>
-
-        {/* Content */}
-        <div className="p-6 max-h-[82vh] overflow-y-auto">
-          {successData ? (
-            /* Clean Success View */
-            <div className="space-y-5 py-2 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600">
-                <Icon name="check" size={24} />
-              </div>
-
-              <div className="space-y-1">
-                <h4 className="text-lg font-bold text-slate-900">
-                  Request Received
-                </h4>
-                <p className="text-xs text-slate-600 max-w-sm mx-auto">
-                  Thank you, <strong>{successData.name}</strong>. We have received your request for <strong>{successData.gatheringTitle}</strong>.
-                </p>
-              </div>
-
-              {/* Summary Box */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left space-y-2 text-xs">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                  <span className="text-slate-500">Reference Number</span>
-                  <span className="font-mono font-bold text-slate-900">{successData.reference}</span>
-                </div>
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                  <span className="text-slate-500">Seats</span>
-                  <span className="font-semibold text-slate-900">{successData.party}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Confirmation Method</span>
-                  <span className="font-semibold text-slate-900">WhatsApp message within 24 hours</span>
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-500 leading-relaxed text-left">
-                We seat small groups per evening. Our team will verify table availability and message you on WhatsApp to confirm your reservation and share the venue address.
-              </p>
-
-              <button
-                type="button"
-                onClick={handleResetAndClose}
-                className="w-full rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-xs"
-              >
-                Close
-              </button>
+      ) : (
+        /* Standard Request Form */
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {errorMessage && (
+            <div className="rounded-lg border border-crimson/25 bg-crimson/5 p-3 t-body-sm text-crimson-deep">
+              {errorMessage}
             </div>
-          ) : (
-            /* Standard Request Form */
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {errorMessage && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                  {errorMessage}
-                </div>
-              )}
-
-              {/* Event selection */}
-              <div className="space-y-1">
-                <label htmlFor={`${id}-event`} className="block text-xs font-semibold text-slate-700">
-                  Event
-                </label>
-                <select
-                  id={`${id}-event`}
-                  value={gathering}
-                  onChange={(e) => setGathering(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
-                >
-                  {options.map((opt) => (
-                    <option key={opt.slug} value={opt.slug}>
-                      {opt.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Name & Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-name`} className="block text-xs font-semibold text-slate-700">
-                    Full Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    id={`${id}-name`}
-                    type="text"
-                    required
-                    placeholder="Your full name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-phone`} className="block text-xs font-semibold text-slate-700">
-                    Phone / WhatsApp <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    id={`${id}-phone`}
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
-                  />
-                </div>
-              </div>
-
-              {/* Email & City */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-email`} className="block text-xs font-semibold text-slate-700">
-                    Email Address <span className="text-slate-400 font-normal">(optional)</span>
-                  </label>
-                  <input
-                    id={`${id}-email`}
-                    type="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-city`} className="block text-xs font-semibold text-slate-700">
-                    City
-                  </label>
-                  <select
-                    id={`${id}-city`}
-                    value={city}
-                    onChange={(e) => setCity(e.target.value as OriginCity)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
-                  >
-                    {ORIGINS.map((o) => (
-                      <option key={o.slug} value={o.slug}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Seats & Dietary */}
-              <div className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-3.5">
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-party`} className="block text-xs font-semibold text-slate-700">
-                    Seats
-                  </label>
-                  <select
-                    id={`${id}-party`}
-                    value={party}
-                    onChange={(e) => setParty(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-800 transition-colors"
-                  >
-                    <option value="1">1 Seat</option>
-                    <option value="2">2 Seats</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor={`${id}-notes`} className="block text-xs font-semibold text-slate-700">
-                    Dietary or Seating Notes <span className="text-slate-400 font-normal">(optional)</span>
-                  </label>
-                  <input
-                    id={`${id}-notes`}
-                    type="text"
-                    placeholder="e.g. Vegetarian, interested in upcoming tours"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-800 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Spinner size={14} className="text-white" />
-                      <span>Submitting Request…</span>
-                    </>
-                  ) : (
-                    <span>Submit Request</span>
-                  )}
-                </button>
-                <p className="text-[0.6875rem] text-slate-500 text-center mt-2">
-                  No payment required to submit a request. Seats are confirmed personally.
-                </p>
-              </div>
-            </form>
           )}
-        </div>
-      </div>
-    </div>
+
+          {/* Event selection */}
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-event`} className="block t-body-sm font-semibold text-ink-soft">
+              Event
+            </label>
+            <select
+              id={`${id}-event`}
+              value={gathering}
+              onChange={(e) => setGathering(e.target.value)}
+              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+            >
+              {options.map((opt) => (
+                <option key={opt.slug} value={opt.slug}>
+                  {opt.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Name & Phone */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-name`} className="block t-body-sm font-semibold text-ink-soft">
+                Full Name <span className="text-crimson">*</span>
+              </label>
+              <input
+                id={`${id}-name`}
+                type="text"
+                required
+                placeholder="Your full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-phone`} className="block t-body-sm font-semibold text-ink-soft">
+                Phone / WhatsApp <span className="text-crimson">*</span>
+              </label>
+              <input
+                id={`${id}-phone`}
+                type="tel"
+                required
+                placeholder="+91 98765 43210"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink font-mono placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Email & City */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-email`} className="block t-body-sm font-semibold text-ink-soft">
+                Email Address <span className="text-ink-muted font-normal">(optional)</span>
+              </label>
+              <input
+                id={`${id}-email`}
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-city`} className="block t-body-sm font-semibold text-ink-soft">
+                City
+              </label>
+              <select
+                id={`${id}-city`}
+                value={city}
+                onChange={(e) => setCity(e.target.value as OriginCity)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+              >
+                {ORIGINS.map((o) => (
+                  <option key={o.slug} value={o.slug}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Seats & Dietary */}
+          <div className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-3.5">
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-party`} className="block t-body-sm font-semibold text-ink-soft">
+                Seats
+              </label>
+              <select
+                id={`${id}-party`}
+                value={party}
+                onChange={(e) => setParty(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+              >
+                <option value="1">1 Seat</option>
+                <option value="2">2 Seats</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={`${id}-notes`} className="block t-body-sm font-semibold text-ink-soft">
+                Dietary or Seating Notes <span className="text-ink-muted font-normal">(optional)</span>
+              </label>
+              <input
+                id={`${id}-notes`}
+                type="text"
+                placeholder="e.g. Vegetarian, interested in upcoming tours"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-11 w-full flex items-center justify-center gap-2 rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Spinner size={14} className="text-ivory" />
+                  <span>Submitting Request…</span>
+                </>
+              ) : (
+                <span>Submit Request</span>
+              )}
+            </button>
+            <p className="t-meta text-ink-muted text-center mt-2">
+              No payment required to submit a request. Seats are confirmed personally.
+            </p>
+          </div>
+        </form>
+      )}
+    </Modal>
   );
 }

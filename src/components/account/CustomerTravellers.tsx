@@ -5,6 +5,7 @@ import { SavedTravellerItem } from "./types";
 import { api, ApiError } from "@/lib/client-api";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/Spinner";
+import { Modal, ModalFooter } from "@/components/ui/Modal";
 
 interface CustomerTravellersProps {
   travellers: SavedTravellerItem[];
@@ -248,191 +249,181 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
       )}
 
       {/* Add / Edit Modal */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-fadeIn"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isSaving) setModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingTraveller ? "Edit Co-Traveller" : "Add Co-Traveller"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        size="md"
+        labelledBy="traveller-modal-title"
+        busy={isSaving}
+        closeOnBackdrop={false}
+        header={
+          <h3 id="traveller-modal-title" className="t-title text-ink">
+            {editingTraveller ? "Edit Co-Traveller" : "Add Co-Traveller"}
+          </h3>
+        }
+        footer={
+          <ModalFooter layout="end">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              disabled={isSaving}
+              className="h-11 rounded-lg border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="traveller-modal-form"
+              disabled={isSaving}
+              className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-lg bg-ink px-5 t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {isSaving && <Spinner size={14} className="text-ivory" />}
+              <span>{isSaving ? "Saving…" : editingTraveller ? "Save Changes" : "Add Traveller"}</span>
+            </button>
+          </ModalFooter>
+        }
+      >
+        <form id="traveller-modal-form" onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">
+              Full Legal Name (as per Passport / Aadhaar) <span className="text-crimson">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="e.g. Radhika Merchant"
+              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Relationship</label>
+              <select
+                value={relationship}
+                onChange={(e) => setRelationship(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
               >
-                ✕
-              </button>
+                <option value="SELF">Self (Primary)</option>
+                <option value="SPOUSE">Spouse</option>
+                <option value="CHILD">Child</option>
+                <option value="PARENT">Parent</option>
+                <option value="FRIEND">Friend</option>
+                <option value="COLLEAGUE">Colleague</option>
+                <option value="OTHER">Other</option>
+              </select>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Full Legal Name (as per Passport / Aadhaar) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Radhika Merchant"
-                  className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs text-slate-900 outline-none focus:border-indigo-600"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Relationship</label>
-                  <select
-                    value={relationship}
-                    onChange={(e) => setRelationship(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 px-2.5 text-xs text-slate-900 outline-none focus:border-indigo-600 bg-white"
-                  >
-                    <option value="SELF">Self (Primary)</option>
-                    <option value="SPOUSE">Spouse</option>
-                    <option value="CHILD">Child</option>
-                    <option value="PARENT">Parent</option>
-                    <option value="FRIEND">Friend</option>
-                    <option value="COLLEAGUE">Colleague</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Gender</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 px-2.5 text-xs text-slate-900 outline-none focus:border-indigo-600 bg-white"
-                  >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Date of Birth / Age</label>
-                  <input
-                    type="text"
-                    value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
-                    placeholder="YYYY-MM-DD or Age (e.g. 28)"
-                    className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs text-slate-900 outline-none focus:border-indigo-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Dietary Preference</label>
-                  <select
-                    value={dietary}
-                    onChange={(e) => setDietary(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 px-2.5 text-xs text-slate-900 outline-none focus:border-indigo-600 bg-white"
-                  >
-                    <option value="Standard">Standard</option>
-                    <option value="Vegetarian">Vegetarian</option>
-                    <option value="Vegan">Vegan</option>
-                    <option value="Jain">Jain</option>
-                    <option value="Gluten-Free">Gluten-Free</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Phone Number</label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs text-slate-900 outline-none focus:border-indigo-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="companion@domain.com"
-                    className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs text-slate-900 outline-none focus:border-indigo-600"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">ID Type (Optional)</label>
-                  <select
-                    value={idType}
-                    onChange={(e) => setIdType(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 px-2.5 text-xs text-slate-900 outline-none focus:border-indigo-600 bg-white"
-                  >
-                    <option value="AADHAAR">Aadhaar</option>
-                    <option value="PASSPORT">Passport</option>
-                    <option value="VOTER_ID">Voter ID</option>
-                    <option value="DRIVING_LICENSE">Driving License</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">ID Number</label>
-                  <input
-                    type="text"
-                    value={idNumber}
-                    onChange={(e) => setIdNumber(e.target.value)}
-                    placeholder="e.g. 1234 5678 9012"
-                    className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs text-slate-900 outline-none focus:border-indigo-600"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isLead}
-                    onChange={(e) => setIsLead(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span className="text-xs font-semibold text-slate-700">
-                    Set as default primary traveller for checkout
-                  </span>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  disabled={isSaving}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 shadow-sm disabled:opacity-50 cursor-pointer"
-                >
-                  {isSaving && <Spinner size={14} className="text-white" />}
-                  <span>{isSaving ? "Saving…" : editingTraveller ? "Save Changes" : "Add Traveller"}</span>
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Gender</label>
+              <select
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+              >
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Date of Birth / Age</label>
+              <input
+                type="text"
+                value={dateOfBirth}
+                onChange={(e) => setDateOfBirth(e.target.value)}
+                placeholder="YYYY-MM-DD or Age (e.g. 28)"
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Dietary Preference</label>
+              <select
+                value={dietary}
+                onChange={(e) => setDietary(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+              >
+                <option value="Standard">Standard</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Jain">Jain</option>
+                <option value="Gluten-Free">Gluten-Free</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Phone Number</label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="companion@domain.com"
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">ID Type (Optional)</label>
+              <select
+                value={idType}
+                onChange={(e) => setIdType(e.target.value)}
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+              >
+                <option value="AADHAAR">Aadhaar</option>
+                <option value="PASSPORT">Passport</option>
+                <option value="VOTER_ID">Voter ID</option>
+                <option value="DRIVING_LICENSE">Driving License</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="t-body-sm font-semibold text-ink-soft block mb-1.5">ID Number</label>
+              <input
+                type="text"
+                value={idNumber}
+                onChange={(e) => setIdNumber(e.target.value)}
+                placeholder="e.g. 1234 5678 9012"
+                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="pt-1">
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isLead}
+                onChange={(e) => setIsLead(e.target.checked)}
+                className="h-4 w-4 rounded border-paper-line accent-crimson"
+              />
+              <span className="t-body-sm font-semibold text-ink-soft">
+                Set as default primary traveller for checkout
+              </span>
+            </label>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

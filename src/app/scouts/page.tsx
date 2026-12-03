@@ -53,7 +53,7 @@ export default function ScoutsPage() {
     <>
       {/* Hero: the passport, stamped */}
       <section className="surface-night relative isolate overflow-hidden border-b border-night-line">
-        <div aria-hidden className="atmosphere absolute inset-0 -z-10" style={{ ["--a" as string]: "#b4583a", ["--g" as string]: "#0b0a08" }} />
+        <div aria-hidden className="atmosphere absolute inset-0 -z-10" style={{ ["--a" as string]: "#c42746", ["--g" as string]: "#27262d" }} />
         <div className="wrap grid gap-14 py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-28">
           <Reveal className="grid gap-7">
             <p data-reveal-item className="t-meta text-champagne">ONEX Scouts · For college students</p>
