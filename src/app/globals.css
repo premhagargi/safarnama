@@ -1240,3 +1240,85 @@ html.lenis body {
   font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   font-weight: 500 !important;
 }
+
+/* ── Bottom-Sheet & Modal GPU Motion (60/120fps) ───────────── */
+@keyframes oxdBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes oxdBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes oxdSheetIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes oxdSheetOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes oxdDialogIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes oxdDialogOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+}
+
+.oxd-modal-backdrop {
+  animation: oxdBackdropIn 280ms var(--ease-emphasis) both;
+  will-change: opacity;
+}
+.oxd-modal-backdrop[data-closing="true"] {
+  animation: oxdBackdropOut 220ms var(--ease-standard) both;
+}
+
+.oxd-modal-panel {
+  animation: oxdSheetIn 320ms var(--ease-emphasis) both;
+  will-change: transform, opacity;
+}
+.oxd-modal-panel[data-closing="true"] {
+  animation: oxdSheetOut 220ms var(--ease-standard) both;
+}
+
+@media (min-width: 640px) {
+  .oxd-modal-panel {
+    animation: oxdDialogIn 280ms var(--ease-emphasis) both;
+  }
+  .oxd-modal-panel[data-closing="true"] {
+    animation: oxdDialogOut 200ms var(--ease-standard) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oxd-modal-backdrop,
+  .oxd-modal-panel {
+    animation: none !important;
+  }
+}

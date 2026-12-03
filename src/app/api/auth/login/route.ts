@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { getPrisma } from "@/lib/prisma";
 import { signToken, buildAuthCookie } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,16 @@ export async function POST(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    const identifier = body.email.trim().toLowerCase();
+    const identifier = String(body.email).trim().toLowerCase();
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`login:${ip}:${identifier}`, 10, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return err(
+        `Too many sign-in attempts. Please try again in ${rl.retryAfterSeconds}s.`,
+        429,
+        "RATE_LIMITED"
+      );
+    }
 
     const user = await prisma.user.findFirst({
       where: {

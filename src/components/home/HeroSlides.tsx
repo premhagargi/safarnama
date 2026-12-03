@@ -206,8 +206,6 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
 
 /** The fixed brand statement that sits over every cut. Motion is hardware-accelerated via globals.css. */
 function HeroType() {
-  const { open: openPlanner } = usePlanner();
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14">
       <h1 className="t-display-hero">
@@ -220,14 +218,6 @@ function HeroType() {
         </p>
         <div data-hero-fade className="flex flex-col gap-3 sm:flex-row">
           <Link href="/destinations/" className="btn btn-primary-night">Explore the collection</Link>
-          <button
-            type="button"
-            onClick={() => openPlanner()}
-            className="planner-pill"
-          >
-            <span aria-hidden className="text-[0.85em]">✦</span>
-            Find my trip
-          </button>
         </div>
       </div>
     </div>

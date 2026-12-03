@@ -275,7 +275,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               type="submit"
               form="traveller-modal-form"
               disabled={isSaving}
-              className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-lg bg-ink px-5 t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-lg bg-crimson px-5 t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors cursor-pointer"
             >
               {isSaving && <Spinner size={14} className="text-ivory" />}
               <span>{isSaving ? "Saving…" : editingTraveller ? "Save Changes" : "Add Traveller"}</span>

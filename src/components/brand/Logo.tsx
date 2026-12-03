@@ -20,10 +20,10 @@ export function Logo({
   const logoSrc = isNight ? "/brand/logo-light.png" : "/brand/logo-dark.png";
 
   const sizeClasses = {
-    sm: "h-6 sm:h-7 w-auto",
-    md: "h-7 sm:h-8 lg:h-9 w-auto",
-    lg: "h-9 sm:h-10 lg:h-11 w-auto",
-    xl: "h-12 sm:h-14 lg:h-16 w-auto",
+    sm: "h-8 sm:h-9 w-auto",
+    md: "h-9 sm:h-10 lg:h-12 w-auto",
+    lg: "h-11 sm:h-12 lg:h-14 w-auto",
+    xl: "h-14 sm:h-16 lg:h-20 w-auto",
   }[size];
 
   const mark = (

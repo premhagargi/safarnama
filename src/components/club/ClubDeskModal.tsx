@@ -416,7 +416,7 @@ export function ClubDeskModal() {
               <button
                 type="submit"
                 disabled={joinSubmitting}
-                className="mt-2 h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="mt-2 h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {joinSubmitting ? (
                   <>
@@ -457,7 +457,7 @@ export function ClubDeskModal() {
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="h-11 px-5 rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
+                  className="h-11 px-5 rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   {lookupLoading ? <Spinner size={14} className="text-ivory" /> : "Verify"}
                 </button>

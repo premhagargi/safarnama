@@ -79,7 +79,7 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
                     {o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 ? (
                       <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">Waitlist</Link>
                     ) : (
-                      <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-primary-paper !min-h-9 !px-4 !text-[0.75rem]">Reserve</Link>
+                      <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson !min-h-9 !px-4 !text-[0.75rem]">Reserve</Link>
                     )}
                   </td>
                 </tr>
@@ -518,7 +518,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
       {/* ── Primary CTA Button ───────────────────────────────────── */}
       <Link
         href={bookHref(trip.slug, activeDepId, activeOriginCity, adults, rooms)}
-        className="btn btn-primary-paper w-full py-2.5 text-center font-medium text-[0.875rem] shadow-xs"
+        className="btn btn-crimson w-full py-2.5 text-center font-medium text-[0.875rem] shadow-xs"
       >
         Check availability & price →
       </Link>

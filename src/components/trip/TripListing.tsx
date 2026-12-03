@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
+import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { TripCard } from "./TripCard";
 import { ORIGINS, originName } from "@/data/origins";
 import { departsFrom, departureMonths, nextDeparture } from "@/data/queries";
@@ -11,17 +12,19 @@ import { monthShort } from "@/lib/format";
 type Length = "all" | "short" | "long";
 
 /**
- * Filterable grid: origin, month, length. Pure client-side over static data.
- * The server-rendered HTML lists every trip (default: all origins), so the
- * page is complete for crawlers and no-JS visitors.
+ * Trips-first listing:
+ * - Compact single-row Search pill + Filters modal trigger
+ * - Immediately displays trip cards above the fold
+ * - All filter controls live inside a content-sized bottom-sheet Modal
  */
 export function TripListing({ trips, showLength = true }: { trips: Trip[]; showLength?: boolean }) {
   const { origin, setOrigin, ready } = useOrigin();
-  const [useOriginFilter, setUseOriginFilter] = useState(true);
+  const [useOriginFilter, setUseOriginFilter] = useState(false);
   const [month, setMonth] = useState<string>("all");
   const [length, setLength] = useState<Length>("all");
   const [pace, setPace] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [, startTransition] = useTransition();
 
   const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
@@ -42,7 +45,17 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         t.bestFor.toLowerCase().includes(q)
       );
     })
-    .sort((a, b) => (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(nextDeparture(b, activeOrigin)?.departure.start ?? "9"));
+    .sort((a, b) =>
+      (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(
+        nextDeparture(b, activeOrigin)?.departure.start ?? "9"
+      )
+    );
+
+  const activeFilterCount =
+    (useOriginFilter ? 1 : 0) +
+    (month !== "all" ? 1 : 0) +
+    (showLength && length !== "all" ? 1 : 0) +
+    (pace !== "all" ? 1 : 0);
 
   const reset = () => {
     startTransition(() => {
@@ -55,134 +68,89 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   };
 
   return (
-    <div className="grid gap-8">
-      {/* Search & discovery bar (EaseOTrip inspired) */}
-      <div className="relative max-w-xl">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by destination, pace, or experience (e.g. Hampi, Gokarna, Safari)..."
-          className="w-full rounded border border-paper-line bg-paper-0 px-4 py-2.5 pl-10 text-[0.875rem] text-ink placeholder:text-ink-muted/70 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
-        />
-        <svg className="absolute left-3.5 top-3 h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-        {query ? (
+    <div className="grid gap-6">
+      {/* Compact single-row Search pill + Filters button */}
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex-1">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search destinations, experiences, or pace…"
+            aria-label="Search trips"
+            className="h-11 w-full rounded-full border border-paper-line bg-paper-0 pl-10 pr-16 text-base text-ink placeholder:text-ink-muted/70 shadow-xs outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+          />
+          <svg
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 t-meta text-ink-muted hover:text-ink cursor-pointer"
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 t-body-sm font-semibold transition-colors cursor-pointer ${
+            activeFilterCount > 0
+              ? "border-crimson bg-crimson/5 text-crimson"
+              : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
+          }`}
+          aria-label="Open filters"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span>Filters</span>
+          {activeFilterCount > 0 ? (
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[0.6875rem] font-bold text-ivory">
+              {activeFilterCount}
+            </span>
+          ) : null}
+        </button>
+      </div>
+
+      {/* Results count */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="t-title text-ink" aria-live="polite">
+          {list.length} {list.length === 1 ? "curated journey" : "curated journeys"}
+          {activeOrigin ? ` from ${originName(activeOrigin)}` : ""}
+        </p>
+        {activeFilterCount > 0 ? (
           <button
             type="button"
-            onClick={() => setQuery("")}
-            className="absolute right-3 top-2.5 text-xs text-ink-muted hover:text-ink"
+            onClick={reset}
+            className="t-body-sm font-medium text-crimson hover:underline cursor-pointer"
           >
-            Clear
+            Clear filters
           </button>
         ) : null}
       </div>
 
-      <div className="grid gap-5 border-y border-paper-line py-5" role="group" aria-label="Filter trips">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Leaving from</span>
-          <button
-            type="button"
-            className="chip chip--paper"
-            aria-pressed={!useOriginFilter}
-            onClick={() => startTransition(() => setUseOriginFilter(false))}
-          >
-            Any city
-          </button>
-          {ORIGINS.map((o) => (
-            <button
-              key={o.slug}
-              type="button"
-              className="chip chip--paper"
-              aria-pressed={useOriginFilter && ready && origin === o.slug}
-              onClick={() => {
-                setOrigin(o.slug);
-                startTransition(() => setUseOriginFilter(true));
-              }}
-            >
-              {o.name}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Month</span>
-          <button
-            type="button"
-            className="chip chip--paper"
-            aria-pressed={month === "all"}
-            onClick={() => startTransition(() => setMonth("all"))}
-          >
-            Any month
-          </button>
-          {months.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className="chip chip--paper tnum"
-              aria-pressed={month === m}
-              onClick={() => startTransition(() => setMonth(m))}
-            >
-              {monthShort(m)}
-            </button>
-          ))}
-        </div>
-        {showLength ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Length</span>
-            {(
-              [
-                ["all", "Any length"],
-                ["short", "Up to 4 days"],
-                ["long", "5 days or more"],
-              ] as const
-            ).map(([v, l]) => (
-              <button
-                key={v}
-                type="button"
-                className="chip chip--paper"
-                aria-pressed={length === v}
-                onClick={() => startTransition(() => setLength(v))}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="t-meta mr-2 w-full text-ink-muted sm:w-24">Pace</span>
-          {(
-            [
-              ["all", "Any pace"],
-              ["easy", "Easy"],
-              ["moderate", "Moderate"],
-              ["active", "Active"],
-            ] as const
-          ).map(([v, l]) => (
-            <button
-              key={v}
-              type="button"
-              className="chip chip--paper"
-              aria-pressed={pace === v}
-              onClick={() => startTransition(() => setPace(v))}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <p className="text-[0.9375rem] text-ink-muted" aria-live="polite">
-        {list.length} {list.length === 1 ? "trip" : "trips"}
-        {activeOrigin ? ` leaving from ${originName(activeOrigin)}` : ""}
-        {month !== "all" ? ` in ${monthShort(month)}` : ""}
-        {pace !== "all" ? ` · ${pace} pace` : ""}
-        {query ? ` matching “${query}”` : ""}
-      </p>
-
+      {/* Clean Responsive Card Grid */}
       {list.length ? (
-        <ul className="gsap-stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
+        <ul className="gsap-stagger grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t, idx) => (
             <li key={t.slug}>
               <TripCard trip={t} origin={activeOrigin} priority={idx < 3} />
@@ -190,19 +158,160 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
           ))}
         </ul>
       ) : (
-        <div className="grid justify-items-start gap-4 border border-dashed border-paper-line bg-paper-0 p-8">
-          <p className="t-heading-m">Nothing matches, yet.</p>
-          <p className="text-ink-muted">New dates open regularly. Try another month or city, or ask us.</p>
+        <div className="grid justify-items-start gap-4 rounded-2xl border border-dashed border-paper-line bg-paper-0 p-8">
+          <p className="t-title-l text-ink">Nothing matches, yet.</p>
+          <p className="t-body-sm text-ink-muted">
+            New dates open regularly. Try adjusting your filters or ask our team.
+          </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn btn-ghost-paper" onClick={reset}>
               Clear filters
             </button>
-            <a href="/enquire/" className="btn btn-primary-paper">
+            <a href="/enquire/" className="btn btn-crimson">
               Ask us
             </a>
           </div>
         </div>
       )}
+
+      {/* Bottom-Sheet Filters Modal */}
+      <Modal
+        isOpen={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        size="md"
+        labelledBy="trip-filters-title"
+        header={
+          <h3 id="trip-filters-title" className="t-title text-ink">
+            Filters
+          </h3>
+        }
+        footer={
+          <ModalFooter layout="between">
+            <button
+              type="button"
+              onClick={reset}
+              className="h-11 rounded-lg border border-paper-line bg-paper-0 px-4 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="h-11 rounded-lg bg-crimson px-6 t-label text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
+            >
+              Show {list.length} {list.length === 1 ? "trip" : "trips"}
+            </button>
+          </ModalFooter>
+        }
+      >
+        <div className="grid gap-6">
+          {/* Leaving from */}
+          <div className="grid gap-2.5">
+            <span className="t-label text-ink-muted">Leaving from</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="chip chip--paper cursor-pointer"
+                aria-pressed={!useOriginFilter}
+                onClick={() => startTransition(() => setUseOriginFilter(false))}
+              >
+                Any city
+              </button>
+              {ORIGINS.map((o) => (
+                <button
+                  key={o.slug}
+                  type="button"
+                  className="chip chip--paper cursor-pointer"
+                  aria-pressed={useOriginFilter && ready && origin === o.slug}
+                  onClick={() => {
+                    setOrigin(o.slug);
+                    startTransition(() => setUseOriginFilter(true));
+                  }}
+                >
+                  {o.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Month */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Month</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="chip chip--paper cursor-pointer"
+                aria-pressed={month === "all"}
+                onClick={() => startTransition(() => setMonth("all"))}
+              >
+                Any month
+              </button>
+              {months.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="chip chip--paper tnum cursor-pointer"
+                  aria-pressed={month === m}
+                  onClick={() => startTransition(() => setMonth(m))}
+                >
+                  {monthShort(m)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Length */}
+          {showLength ? (
+            <div className="grid gap-2.5 border-t border-paper-line pt-5">
+              <span className="t-label text-ink-muted">Length</span>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ["all", "Any length"],
+                    ["short", "Up to 4 days"],
+                    ["long", "5 days or more"],
+                  ] as const
+                ).map(([v, l]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className="chip chip--paper cursor-pointer"
+                    aria-pressed={length === v}
+                    onClick={() => startTransition(() => setLength(v))}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Pace */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Pace</span>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", "Any pace"],
+                  ["easy", "Easy"],
+                  ["moderate", "Moderate"],
+                  ["active", "Active"],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="chip chip--paper cursor-pointer"
+                  aria-pressed={pace === v}
+                  onClick={() => startTransition(() => setPace(v))}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

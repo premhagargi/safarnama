@@ -157,11 +157,22 @@ export function SiteHeader() {
           }`}
         />
         <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 sm:px-6 lg:h-[76px] lg:gap-3 lg:px-8 xl:gap-6 xl:px-12">
-          {/* Left: first three links (desktop) / logo (mobile) */}
+          {/* Left: first three links (desktop) / menu button + logo (mobile) */}
           <nav aria-label="Primary" className="hidden items-center lg:flex">
             {PRIMARY_NAV.slice(0, 3).map(navLink)}
           </nav>
-          <div className="lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
+            <button
+              ref={toggle}
+              type="button"
+              className={`-ml-2 inline-flex h-11 items-center gap-2 px-2 ${night ? "text-ivory" : "text-ink"}`}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label="Open menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Icon name="menu" size={22} />
+            </button>
             <Logo tone={night ? "night" : "paper"} size="sm" priority />
           </div>
 
@@ -181,34 +192,8 @@ export function SiteHeader() {
               <OriginPicker compact tone={night ? "night" : "paper"} />
             </div>
 
-            <button
-              type="button"
-              onClick={() => openPlanner()}
-              className={`hidden shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 min-[1380px]:inline-flex ${
-                night
-                  ? "border-champagne/50 bg-champagne/10 text-ivory hover:border-champagne hover:bg-champagne/20"
-                  : "border-ink/25 text-ink hover:border-ink/60"
-              }`}
-            >
-              <BrandIcon tone={night ? "night" : "paper"} size={13} className="shrink-0" />
-              Plan a trip
-            </button>
-
             {/* Customer Account / Profile Dropdown & Login Trigger */}
             <CustomerHeaderProfile tone={night ? "night" : "paper"} />
-
-            <button
-              ref={toggle}
-              type="button"
-              className={`-mr-2 inline-flex h-11 items-center gap-2.5 px-2 lg:hidden ${night ? "text-ivory" : "text-ink"}`}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label="Open menu"
-              onClick={() => setMenuOpen(true)}
-            >
-              <span className="t-meta hidden min-[380px]:inline">Menu</span>
-              <Icon name="menu" size={22} />
-            </button>
           </div>
         </div>
       </header>
@@ -227,18 +212,17 @@ export function SiteHeader() {
             data-lenis-prevent
             className="mobile-menu surface-night fixed inset-0 z-[200] flex flex-col lg:hidden"
           >
-            <div className="flex h-16 flex-none items-center justify-between px-4 sm:px-6">
-              <Logo tone="night" size="sm" />
+            <div className="flex h-16 flex-none items-center gap-2 px-4 sm:px-6">
               <button
                 type="button"
                 data-autofocus
                 onClick={() => closeMenu()}
                 aria-label="Close menu"
-                className="-mr-2 inline-flex h-11 items-center gap-2.5 px-2 text-ivory"
+                className="-ml-2 inline-flex h-11 items-center gap-2 px-2 text-ivory"
               >
-                <span className="t-meta">Close</span>
                 <Icon name="close" size={22} />
               </button>
+              <Logo tone="night" size="sm" />
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col justify-between px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
@@ -282,17 +266,6 @@ export function SiteHeader() {
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu(false);
-                    openPlanner();
-                  }}
-                  className="btn btn-primary-night w-full"
-                >
-                  <BrandIcon tone="paper" size={16} className="shrink-0" />
-                  Plan a trip
-                </button>
               </div>
             </div>
           </div>,

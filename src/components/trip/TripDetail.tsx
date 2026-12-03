@@ -1,42 +1,52 @@
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import { Parallax } from "@/components/scroll/primitives";
-import { HeroEntrance } from "@/components/layout/HeroEntrance";
-import { CardBack, CardFront, type CardData } from "@/components/card/DestinationCard";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
-import { Fact, Meridian, Placeholder } from "@/components/ui/primitives";
+import { Fact, Placeholder } from "@/components/ui/primitives";
 import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
 import { RouteMap } from "./RouteMap";
-import { ActionBar, BookingPanel, CalendarButton, DatesAndPrices, InPageNav, NotYet } from "./TripInteractive";
+import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav } from "./TripInteractive";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { allTrips, isOwnWay, nextDeparture, originsForTrip, priceFrom, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
-import { dateRange, rupees, two, year } from "@/lib/format";
+import { dateRange, rupees, two } from "@/lib/format";
 import { tripLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { PlannerCta } from "@/components/planner/PlannerCta";
 
 const SECTIONS = [
   ["overview", "Overview"],
-  ["experiences", "Experiences"],
+  ["experiences", "Highlights"],
   ["itinerary", "Itinerary"],
-  ["stay", "Stay & food"],
-  ["dates", "Dates & prices"],
+  ["stay", "Stay & Inclusions"],
+  ["dates", "Dates & Prices"],
   ["faq", "FAQ"],
 ] as const;
 
-function Block({ id, label, title, children }: { id?: string; label: string; title?: string; children: React.ReactNode }) {
+function SectionBlock({
+  id,
+  label,
+  title,
+  children,
+}: {
+  id?: string;
+  label: string;
+  title?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-h` : undefined} className="grid scroll-mt-32 grid-cols-[minmax(0,1fr)] gap-6 border-t border-paper-line pt-10">
-      <div className="grid gap-3">
-        <p className="t-meta text-brass">{label}</p>
+    <section
+      id={id}
+      aria-labelledby={id ? `${id}-h` : undefined}
+      className="grid scroll-mt-32 grid-cols-[minmax(0,1fr)] gap-5 border-t border-paper-line pt-8 first:border-t-0 first:pt-0"
+    >
+      <div className="grid gap-1.5">
+        <p className="t-meta text-crimson">{label}</p>
         {title ? (
-          <h2 id={id ? `${id}-h` : undefined} className="t-heading-l">
+          <h2 id={id ? `${id}-h` : undefined} className="t-heading-l text-ink">
             {title}
           </h2>
         ) : null}
@@ -51,281 +61,287 @@ export function TripDetail({ trip }: { trip: Trip }) {
   const own = isOwnWay(trip);
   const origins = originsForTrip(trip);
   const next = nextDeparture(trip);
-  const section = trip.type === "tour" ? { name: "Tours", href: "/tours/" } : { name: "Vacations", href: "/vacations/" };
-  const related = allTrips().filter((t) => t.slug !== trip.slug).slice(0, 4);
-  const card: CardData = {
-    destination: dest,
-    tripName: trip.name.split(": ")[1] ?? trip.name,
-    year: next ? year(next.departure.start) : "2026",
-    traveller: "Your name",
-    member: "OXD-000000",
-    dates: next ? `${dateRange(next.departure.start, next.departure.end)} ${year(next.departure.start)}` : "—",
-    from: own ? "Own way" : originName(origins[0]),
-    serial: `${dest.number} / 0001`,
-  };
+  const section =
+    trip.type === "tour"
+      ? { name: "Tours", href: "/tours/" }
+      : { name: "Vacations", href: "/vacations/" };
+  const related = allTrips()
+    .filter((t) => t.slug !== trip.slug)
+    .slice(0, 4);
+
+  const shareHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(
+    `ONE-X DESTINY: ${trip.name} · ${trip.subline}\n\nView itinerary & dates:\n${absoluteUrl(tripPath(trip))}`
+  )}`;
 
   return (
     <>
       <JsonLd data={tripLd(trip, dest)} />
 
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <HeroEntrance pageKey={`trip-${trip.slug}`}>
-        <section className="surface-night relative isolate overflow-hidden">
-          <div data-hero-bg className="absolute -inset-y-[8%] inset-x-0 -z-20">
-            <Parallax speed={0.3} className="absolute inset-0">
-              <Scene destination={dest} priority video artDirected sizes="100vw" decorative className="absolute inset-0" />
-            </Parallax>
+      {/* ── 1. Clean Unobstructed Photo Header (Airbnb-inspired) ─── */}
+      <section className="surface-paper">
+        <div className="lg:wrap lg:pt-6">
+          {/* Desktop Breadcrumb above photo */}
+          <div className="hidden lg:flex items-center justify-between pb-4">
+            <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} />
+            <a
+              href={shareHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors"
+            >
+              Share
+            </a>
           </div>
-          <div aria-hidden className="scrim-hero absolute inset-0 -z-10" />
-          <div aria-hidden className="scrim-left absolute inset-0 -z-10 hidden opacity-80 md:block" />
-          <div className="wrap grid min-h-[92svh] content-end gap-8 pb-12 pt-[38svh] md:min-h-[88svh] md:pt-28 lg:pt-32 lg:pb-16">
-            <div data-hero-fade>
-              <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} />
-            </div>
-            <div className="grid max-w-3xl gap-6">
-              <div data-hero-fade>
-                <Meridian lead end className="max-w-sm">
-                  {trip.type === "tour" ? "Tour" : "Vacation"} · Destination {dest.number}
-                </Meridian>
-              </div>
-              <h1 className="t-display-l">
-                <span className="hero-line">
-                  <span data-hero-line>{trip.name}</span>
-                </span>
-              </h1>
-              <p data-hero-fade className="t-body-l text-ivory/85">{trip.subline}</p>
-            </div>
-            <dl data-hero-fade className="grid max-w-3xl grid-cols-2 gap-6 border-t border-night-line pt-6 sm:grid-cols-4">
-              <Fact tone="night" label="Days" value={<span className="tnum">{two(trip.days)}</span>} />
-              <Fact tone="night" label="Nights" value={<span className="tnum">{two(trip.nights)}</span>} />
-              <Fact tone="night" label="Experiences" value={<span className="tnum">{two(trip.experiences.length)}</span>} />
-              <Fact
-                tone="night"
-                label="From"
-                value={
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="tnum">{rupees(priceFrom(trip))}</span>
-                    <Placeholder show={trip.provisional} />
-                  </span>
-                }
-              />
-            </dl>
-            <div data-hero-fade className="flex flex-wrap gap-3">
-              <PlannerCta destSlug={trip.destination} variant="btn-ghost-night" />
-            </div>
-          </div>
-        </section>
-      </HeroEntrance>
 
-      {/* ── In-page navigation ──────────────────────────── */}
+          {/* Pure Photo Stage — no heavy dark text overlay */}
+          <div className="relative h-[46svh] min-h-[320px] max-h-[520px] w-full overflow-hidden lg:h-[56svh] lg:rounded-2xl">
+            <Scene
+              destination={dest}
+              priority
+              video
+              artDirected
+              sizes="(min-width: 1024px) 1320px, 100vw"
+              decorative
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+
+            {/* Minimal floating circular Back & Share controls (mobile) */}
+            <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between lg:hidden">
+              <Link
+                href={section.href}
+                aria-label={`Back to ${section.name}`}
+                className="grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95"
+              >
+                <Icon name="arrow" size={18} className="rotate-180" />
+              </Link>
+              <a
+                href={shareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share this trip"
+                className="grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95"
+              >
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                  <polyline points="16 6 12 2 8 6" />
+                  <line x1="12" y1="2" x2="12" y2="15" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* ── 2. Overlapping Rounded-Top Sheet (Mobile) / Clean Header Block (Desktop) ── */}
+        <div className="relative z-10 -mt-6 rounded-t-3xl bg-paper-50 pt-7 pb-6 shadow-[0_-8px_30px_rgb(39_38_45/0.08)] lg:mt-0 lg:rounded-none lg:pt-8 lg:shadow-none">
+          <div className="wrap grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-16">
+            {/* Title, Subtitle, 3-Column Strip & Host Row */}
+            <div className="grid gap-5">
+              <div className="grid gap-2 text-center lg:text-left">
+                <p className="t-meta text-crimson">
+                  {trip.type === "tour" ? "Curated Tour" : "Private Vacation"} · {dest.city}
+                </p>
+                <h1 className="t-display-m text-ink">{trip.name}</h1>
+                <p className="t-body text-ink-soft mx-auto lg:mx-0 max-w-2xl">
+                  {trip.subline}
+                </p>
+                <p className="t-body-sm text-ink-muted">
+                  {two(trip.days)} days · {two(trip.nights)} nights · {trip.groupSize} ·{" "}
+                  {own ? "Make your own way" : `From ${origins.map(originName).join(", ")}`}
+                </p>
+              </div>
+
+              {/* Airbnb-style 3-column summary strip */}
+              <div className="grid grid-cols-3 divide-x divide-paper-line rounded-xl border border-paper-line bg-paper-0 py-4 text-center">
+                <div className="px-2">
+                  <p className="t-title text-ink tnum">{two(trip.days)}D / {two(trip.nights)}N</p>
+                  <p className="t-meta text-ink-muted mt-0.5">Duration</p>
+                </div>
+                <div className="px-2">
+                  <p className="t-title text-ink tnum">{two(trip.experiences.length)}</p>
+                  <p className="t-meta text-ink-muted mt-0.5">Experiences</p>
+                </div>
+                <div className="px-2">
+                  <p className="t-title text-ink tnum flex items-center justify-center gap-1.5">
+                    <span>{rupees(priceFrom(trip))}</span>
+                    <Placeholder show={trip.provisional} />
+                  </p>
+                  <p className="t-meta text-ink-muted mt-0.5">Per person</p>
+                </div>
+              </div>
+
+              {/* Hosted / Curated By Row */}
+              <div className="flex items-center justify-between gap-4 border-y border-paper-line py-4">
+                <div className="flex items-center gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night-900 text-ivory font-semibold t-body-sm">
+                    OX
+                  </span>
+                  <div>
+                    <p className="t-body-sm font-semibold text-ink">
+                      Hosted by ONE-X Destiny
+                    </p>
+                    <p className="t-body-sm text-ink-muted">
+                      {trip.pace} · {trip.stay.type}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={`/enquire/?trip=${trip.slug}`}
+                  className="shrink-0 rounded-lg border border-paper-line bg-paper-0 px-3.5 py-2 t-label text-ink hover:bg-paper-100 transition-colors"
+                >
+                  Ask Curator
+                </Link>
+              </div>
+            </div>
+
+            {/* Desktop Booking Card starts right beside the title block */}
+            <aside className="hidden lg:block lg:row-span-2" aria-label="Booking">
+              <div className="sticky top-20 xl:top-24">
+                <BookingPanel trip={trip} />
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. Sticky Section Navigation ─────────────────────────── */}
       <InPageNav sections={SECTIONS} />
 
-      <div className="surface-paper pb-24 lg:pb-0">
-        <div className="wrap grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-12 lg:py-14 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-16">
-          <div className="grid min-w-0 gap-14">
-            {/* Overview */}
-            <section id="overview" aria-labelledby="overview-h" className="grid scroll-mt-32 gap-10">
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border border-paper-line bg-paper-0 p-6 sm:grid-cols-3">
-                <Fact label="Leaves from" value={own ? "Make your own way" : origins.map(originName).join(", ")} />
-                <Fact label="Group size" value={trip.groupSize} />
-                <Fact label="Pace" value={trip.pace} />
-                <Fact label="Stay" value={trip.stay.type} />
-                <Fact label="Best for" value={trip.bestFor} />
-                <Fact label="Next date" value={next ? <span className="tnum">{dateRange(next.departure.start, next.departure.end)} · {next.origin.seatsAvailable} seats</span> : "—"} />
-              </dl>
-              <div className="grid gap-5">
-                <p className="t-meta text-brass">Why this trip</p>
-                <h2 id="overview-h" className="t-heading-l">
-                  {dest.headline}
-                </h2>
-                <div className="grid gap-4 text-[1.0625rem] leading-relaxed">
-                  {trip.why.map((p) => (
-                    <p key={p} className="measure">
-                      {p}
-                    </p>
-                  ))}
-                </div>
-                <blockquote className="measure border-l border-brass pl-5 font-[family-name:var(--font-display)] text-[1.5rem] italic leading-snug">
-                  “{trip.curatorNote}”
-                  <footer className="t-meta mt-3 not-italic text-ink-muted">Curator’s note</footer>
-                </blockquote>
-              </div>
-            </section>
+      {/* ── 4. Clean 6-Section Editorial Body ────────────────────── */}
+      <div className="surface-paper">
+        <div className="wrap grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-12 lg:py-12 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-16">
+          <div className="grid min-w-0 gap-12">
+            {/* Mobile-only Inline Booking Card (no sticky bottom footer) */}
+            <div id="reserve" className="scroll-mt-28 lg:hidden">
+              <BookingPanel trip={trip} />
+            </div>
 
-            {/* Experiences */}
-            <Block id="experiences" label="Highlights" title="The Experiences">
-              <ol className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2">
+            {/* 1. Overview */}
+            <SectionBlock id="overview" label="Overview" title={dest.headline}>
+              <div className="grid gap-4 t-body text-ink-soft">
+                {trip.why.map((p) => (
+                  <p key={p} className="measure">
+                    {p}
+                  </p>
+                ))}
+              </div>
+
+              <blockquote className="measure border-l-2 border-crimson pl-5 font-[family-name:var(--font-display)] text-[1.45rem] italic leading-snug text-ink">
+                “{trip.curatorNote}”
+                <footer className="t-meta mt-2 not-italic text-ink-muted">Curator’s note</footer>
+              </blockquote>
+            </SectionBlock>
+
+            {/* 2. Highlights */}
+            <SectionBlock id="experiences" label="Highlights" title="Signature Experiences">
+              <ol className="grid gap-3 sm:grid-cols-2">
                 {trip.experiences.map((e, i) => (
-                  <li key={e.name} className="grid content-start gap-2 bg-paper-0 p-5">
+                  <li
+                    key={e.name}
+                    className="grid content-start gap-2 rounded-xl border border-paper-line bg-paper-0 p-5"
+                  >
                     <span className="flex items-center justify-between">
-                      <span className="t-meta text-brass">{two(i + 1)}</span>
+                      <span className="t-meta text-crimson">{two(i + 1)}</span>
                       <span className="t-meta text-ink-muted">{e.when}</span>
                     </span>
-                    <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-tight">{e.name}</span>
-                    <span className="text-[0.9375rem] text-ink-muted">{e.line}</span>
+                    <span className="t-heading-m text-ink">{e.name}</span>
+                    <span className="t-body-sm text-ink-muted">{e.line}</span>
                   </li>
                 ))}
               </ol>
-            </Block>
+            </SectionBlock>
 
-            {/* Itinerary */}
-            <Block id="itinerary" label="Day by day" title="Itinerary">
+            {/* 3. Itinerary & Route */}
+            <SectionBlock id="itinerary" label="Day by day" title="Itinerary &amp; Route">
               <ItineraryFull trip={trip} />
               <RouteMap destination={dest} origins={origins} ownWay={own} />
-            </Block>
+            </SectionBlock>
 
-            {/* Stay & food */}
-            <Block id="stay" label="Where you sleep, what you eat" title="Stay & food">
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="grid content-start gap-3 border border-paper-line bg-paper-0 p-6">
+            {/* 4. Stay, Food & Inclusions */}
+            <SectionBlock id="stay" label="Comfort &amp; Clarity" title="Stay, Dining &amp; Inclusions">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
                   <p className="t-meta text-ink-muted">Stay · {two(trip.stay.nights)} nights</p>
-                  <p className="t-heading-m">{trip.stay.type}</p>
+                  <p className="t-title-l text-ink">{trip.stay.type}</p>
                   <dl className="grid gap-3 border-t border-paper-line pt-4">
                     <Fact label="Property" value={trip.stay.name} />
                     <Fact label="Room" value={trip.stay.room} />
-                    <Fact label="Check-in" value={trip.stay.checkIn} />
-                    <Fact label="Check-out" value={trip.stay.checkOut} />
+                    <Fact label="Check-in / out" value={`${trip.stay.checkIn} · ${trip.stay.checkOut}`} />
                   </dl>
                 </div>
-                <div className="grid content-start gap-3 border border-paper-line bg-paper-0 p-6">
-                  <p className="t-meta text-ink-muted">Food</p>
-                  <p className="t-heading-m">{trip.food.summary}</p>
-                  <ul className="grid gap-2 border-t border-paper-line pt-4 text-[0.9375rem]">
+
+                <div className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <p className="t-meta text-ink-muted">Dining</p>
+                  <p className="t-title-l text-ink">{trip.food.summary}</p>
+                  <ul className="grid gap-2 border-t border-paper-line pt-4 t-body-sm text-ink-soft">
                     {trip.food.detail.map((f) => (
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
                 </div>
               </div>
-              <p className="text-[0.8125rem] text-ink-muted">
-                Photography of the actual stays and meals is added as each property is confirmed.
-              </p>
-            </Block>
 
-            {/* Included */}
-            <Block label="What the price covers" title="Included, and not">
-              <div className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-2">
-                <ul className="grid content-start gap-3 bg-paper-0 p-6">
-                  <li className="t-label text-ok-paper">Included</li>
+              <div className="grid gap-4 md:grid-cols-2">
+                <ul className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <li className="t-label text-ok-paper">Included in tariff</li>
                   {trip.included.map((i) => (
-                    <li key={i} className="flex gap-3 text-[0.9375rem]">
+                    <li key={i} className="flex gap-3 t-body-sm text-ink">
                       <Icon name="check" size={18} className="mt-0.5 flex-none text-ok-paper" />
-                      {i}
+                      <span>{i}</span>
                     </li>
                   ))}
                 </ul>
-                <ul className="grid content-start gap-3 bg-paper-0 p-6">
+
+                <ul className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
                   <li className="t-label text-ink-muted">Not included</li>
                   {trip.excluded.map((i) => (
-                    <li key={i} className="flex gap-3 text-[0.9375rem] text-ink-muted">
+                    <li key={i} className="flex gap-3 t-body-sm text-ink-muted">
                       <Icon name="close" size={18} className="mt-0.5 flex-none" />
-                      {i}
+                      <span>{i}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            </Block>
+            </SectionBlock>
 
-            {/* Dates */}
-            <Block id="dates" label="Every date, every city" title="Dates & prices">
+            {/* 5. Dates & Prices */}
+            <SectionBlock id="dates" label="Every departure" title="Dates &amp; Prices">
               <DatesAndPrices trip={trip} />
-              <dl className="grid grid-cols-2 gap-6 border border-paper-line bg-paper-0 p-6 sm:grid-cols-3">
-                <Fact label="Twin share, from" value={<span className="tnum">{rupees(priceFrom(trip))}</span>} />
-                <Fact label="Room to yourself" value={<span className="tnum">+{rupees(trip.departures[0].origins[0].singleSupplement)}</span>} />
-                <Fact label="Taxes & EMI" value="Confirmed before booking opens" />
-              </dl>
-              <p className="text-[0.875rem] text-ink-muted">
-                Travelling solo? Choose <strong className="font-semibold text-ink">“Pair me”</strong> to share a twin room with another solo traveller, or take a room to yourself.
-              </p>
-            </Block>
-
-            {/* Card */}
-            <Block label="The card you’ll keep" title={`Destination ${dest.number}, yours`}>
-              <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,420px)_1fr]">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="aspect-[63/88] shadow-[0_20px_40px_rgb(22_20_15/0.25)]">
-                    <CardFront data={card} idSuffix="trip-card" />
-                  </div>
-                  <div className="aspect-[63/88] shadow-[0_20px_40px_rgb(22_20_15/0.25)]">
-                    <CardBack data={card} />
-                  </div>
-                </div>
-                <p className="measure text-ink-muted">
-                  On the last evening your Host hands each traveller this card, printed with their name, member number and dates. The same card arrives on your phone that night.
-                </p>
-              </div>
-            </Block>
-
-            {/* Reviews */}
-            <Block label="From travellers" title="Reviews">
-              <p className="measure border border-dashed border-paper-line bg-paper-0 p-6 text-ink-muted">
-                Reviews appear after this trip’s first departure, from verified travellers only, with the date they travelled.
-              </p>
-            </Block>
-
-            {/* Tools */}
-            <Block label="Keep it handy" title="Take it with you">
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
+                <span>
+                  {next
+                    ? `Next batch: ${dateRange(next.departure.start, next.departure.end)} (${next.origin.seatsAvailable} seats left). `
+                    : ""}
+                  Solo travellers can choose <strong className="font-semibold text-ink">“Pair me”</strong> or add a private room (+{rupees(trip.departures[0].origins[0].singleSupplement)}).
+                </span>
                 <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
-                <a
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`ONE-X DESTINY: ${trip.name} · ${trip.subline}\n\nView itinerary & dates:\n${absoluteUrl(tripPath(trip))}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-ghost-paper w-full sm:w-auto inline-flex items-center gap-2"
-                >
-                  <svg className="h-4 w-4 text-[#25D366]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.976.532 1.961.812 3.149.812 3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.587-5.767-5.769-5.767zm0 10.375c-1.012 0-1.872-.279-2.677-.732l-.192-.108-1.428.375.381-1.393-.125-.201c-.503-.807-.79-1.636-.789-2.548 0-2.529 2.057-4.586 4.588-4.586 2.531 0 4.588 2.057 4.588 4.586 0 2.53-2.057 4.587-4.587 4.587zm2.709-3.411c-.149-.074-.881-.435-1.017-.485-.137-.049-.236-.074-.336.074-.099.149-.383.485-.47.584-.087.1-.174.112-.323.037-.149-.074-.629-.232-1.198-.739-.443-.395-.742-.883-.829-1.032-.087-.149-.009-.23.065-.304.067-.067.149-.174.223-.261.074-.087.099-.149.149-.248.049-.1.025-.186-.012-.261-.037-.074-.336-.807-.46-1.106-.12-.29-.243-.251-.336-.256l-.286-.005c-.099 0-.261.037-.397.186-.137.149-.521.509-.521 1.241 0 .732.533 1.439.608 1.539.074.1 1.05 1.603 2.544 2.248.356.154.634.246.85.315.357.113.682.097.939.059.287-.043.881-.36 1.005-.707.124-.347.124-.645.087-.707-.037-.062-.136-.099-.285-.174z" />
-                  </svg>
-                  <span>Share on WhatsApp</span>
-                </a>
-                <NotYet label="Brochure (PDF)" />
               </div>
-            </Block>
+            </SectionBlock>
 
-            {/* FAQ */}
-            <Block id="faq" label="Questions" title="Before you ask">
+            {/* 6. FAQ */}
+            <SectionBlock id="faq" label="Questions" title="Before you ask">
               <Faq items={trip.faqs} />
-              <p className="text-[0.9375rem] text-ink-muted">
-                Cancellation terms are in plain words on the{" "}
+              <p className="t-body-sm text-ink-muted">
+                Cancellation terms are in plain words on our{" "}
                 <Link href="/policies/cancellation/" className="text-ink underline underline-offset-4">
                   cancellation policy
                 </Link>
-                . More answers on{" "}
-                <Link href="/help/" className="text-ink underline underline-offset-4">
-                  Help
+                , or ask our team directly on{" "}
+                <Link href={`/enquire/?trip=${trip.slug}`} className="text-crimson underline underline-offset-4">
+                  Enquire
                 </Link>
                 .
               </p>
-            </Block>
-
-            {/* End CTA */}
-            <section className="surface-night frame grid gap-6 p-8 sm:p-10">
-              <Meridian lead end>{dest.coordinates}</Meridian>
-              <h2 className="t-heading-l">{trip.name}</h2>
-              <p className="text-ivory-muted">Reserve your place on upcoming departures, or get first word to stay notified of new seasonal batches.</p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <a href="#dates" className="btn btn-primary-night text-center">
-                  Reserve this trip
-                </a>
-                <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-ghost-night">
-                  Ask a question
-                </Link>
-              </div>
-            </section>
+            </SectionBlock>
           </div>
 
-          <aside className="hidden lg:block" aria-label="Booking">
-            <div className="sticky top-20 xl:top-24">
-              <BookingPanel trip={trip} />
-            </div>
-          </aside>
+          <div className="hidden lg:block" aria-hidden="true" />
         </div>
 
-        {/* Related */}
-        <section className="border-t border-paper-line py-16 lg:py-24" aria-labelledby="related-h">
+        {/* Related Trips */}
+        <section className="border-t border-paper-line py-16 lg:py-20" aria-labelledby="related-h">
           <div className="wrap grid gap-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="related-h" className="t-display-m">
+              <h2 id="related-h" className="t-display-m text-ink">
                 Also <em className="font-normal italic">worth keeping.</em>
               </h2>
               <Link href={section.href} className="link-arrow">
@@ -344,8 +360,6 @@ export function TripDetail({ trip }: { trip: Trip }) {
           </div>
         </section>
       </div>
-
-      <ActionBar trip={trip} />
     </>
   );
 }

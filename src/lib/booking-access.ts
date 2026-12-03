@@ -17,19 +17,18 @@
  */
 import jwt from "jsonwebtoken";
 import type { NextRequest } from "next/server";
-import { getAuthFromRequest } from "./auth";
+import { getAuthFromRequest, getJwtSecret } from "./auth";
 
-const SECRET = process.env.JWT_SECRET || "dev-secret-change-in-production";
 export const BOOKING_TOKEN_HEADER = "x-booking-token";
 const TTL = "6h";
 
 export function signBookingToken(bookingNumber: string): string {
-  return jwt.sign({ typ: "booking", bk: bookingNumber }, SECRET, { expiresIn: TTL });
+  return jwt.sign({ typ: "booking", bk: bookingNumber }, getJwtSecret(), { expiresIn: TTL });
 }
 
 export function verifyBookingToken(token: string, bookingNumber: string): boolean {
   try {
-    const p = jwt.verify(token, SECRET) as { typ?: string; bk?: string };
+    const p = jwt.verify(token, getJwtSecret()) as { typ?: string; bk?: string };
     return p.typ === "booking" && p.bk === bookingNumber;
   } catch {
     return false;

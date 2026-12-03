@@ -12,6 +12,8 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+const EXIT_DURATION_MS = 220;
+
 export type ModalSize = "sm" | "md" | "lg";
 
 interface ModalProps {
@@ -45,9 +47,9 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
 
 /**
  * Shared accessible Modal primitive (WAI-ARIA APG Dialog pattern + Option A concentric geometry).
- * - Portaled to document.body
- * - 12px (rounded-xl) container, 8px (rounded-lg) controls, 40x40px close hit target
- * - Focus trap (Tab / Shift+Tab), Escape handling, body scroll lock, and focus restoration
+ * - Mobile (<640px): silky-smooth bottom sheet (rounded-t-3xl), content-sized up to 88svh
+ * - Desktop (>=640px): centered 12px (rounded-xl) dialog
+ * - GPU-composited enter & exit animations, focus trap, Escape, body scroll lock, focus restoration
  */
 export function Modal({
   isOpen,
@@ -65,6 +67,8 @@ export function Modal({
   closeAriaLabel = "Close dialog",
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
+  const [rendered, setRendered] = useState(isOpen);
+  const [closing, setClosing] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -77,9 +81,25 @@ export function Modal({
     setMounted(true);
   }, []);
 
+  // Coordinate smooth enter / exit lifecycle before unmounting
+  useEffect(() => {
+    if (isOpen) {
+      setRendered(true);
+      setClosing(false);
+      return;
+    }
+    if (!rendered) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+      setClosing(false);
+    }, EXIT_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, rendered]);
+
   // Scroll lock, focus entry, focus trap, Escape, and focus restoration
   useEffect(() => {
-    if (!isOpen || !mounted) return;
+    if (!rendered || !mounted) return;
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -87,7 +107,6 @@ export function Modal({
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Move focus into dialog on open (honoring autoFocus if present)
     const rafId = requestAnimationFrame(() => {
       const panel = panelRef.current;
       if (!panel) return;
@@ -154,13 +173,13 @@ export function Modal({
         prev.focus();
       }
     };
-  }, [isOpen, mounted]);
+  }, [rendered, mounted]);
 
-  if (!isOpen || !mounted) return null;
+  if (!rendered || !mounted) return null;
 
   const hasHeader = Boolean(header);
   const resolvedBodyPadding =
-    bodyClassName ?? (hasHeader ? "p-5 sm:p-6" : "p-5 sm:p-8");
+    bodyClassName ?? (hasHeader ? "p-5 sm:p-6" : "px-5 pb-6 pt-5 sm:p-8");
 
   return createPortal(
     <div
@@ -168,25 +187,33 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={labelledBy}
       aria-label={!labelledBy ? ariaLabel : undefined}
-      className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center p-4 sm:p-6 overflow-y-auto`}
+      data-lenis-prevent
+      className={`fixed inset-0 ${zIndexClassName} flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto`}
     >
       {/* Brand charcoal backdrop */}
       <div
-        className="fixed inset-0 bg-night-900/65 backdrop-blur-xs transition-opacity"
+        data-closing={closing ? "true" : "false"}
+        className="oxd-modal-backdrop fixed inset-0 bg-night-900/65 backdrop-blur-xs"
         onClick={() => {
           if (closeOnBackdrop && !busy) onClose();
         }}
         aria-hidden="true"
       />
 
-      {/* Option A dialog panel: 12px outer radius, warm paper-0 surface */}
+      {/* Mobile: content-sized bottom sheet (rounded-t-3xl); Desktop: Option A 12px dialog */}
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[90vh] overflow-hidden rounded-xl border border-paper-line bg-paper-0 text-ink shadow-2xl outline-none transition-all animate-in fade-in zoom-in-95 duration-150`}
+        data-closing={closing ? "true" : "false"}
+        className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-3xl sm:rounded-xl border border-b-0 sm:border-b border-paper-line bg-paper-0 text-ink shadow-2xl outline-none`}
       >
+        {/* Subtle mobile sheet drag-handle indicator */}
+        <div className="flex justify-center pt-2.5 sm:hidden shrink-0" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-paper-line" />
+        </div>
+
         {hasHeader ? (
-          <div className="flex items-center justify-between gap-4 border-b border-paper-line bg-paper-50/75 px-5 py-4 sm:px-6 shrink-0">
+          <div className="flex items-center justify-between gap-4 border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0">
             <div className="min-w-0 flex-1">{header}</div>
             <button
               type="button"
@@ -217,13 +244,13 @@ export function Modal({
         )}
 
         {/* Scrollable body */}
-        <div className={`flex-1 overflow-y-auto ${resolvedBodyPadding}`}>
+        <div className={`flex-1 overflow-y-auto overscroll-contain ${resolvedBodyPadding}`}>
           {children}
         </div>
 
         {/* Optional pinned footer */}
         {footer ? (
-          <div className="border-t border-paper-line bg-paper-50/75 px-5 py-4 sm:px-6 shrink-0">
+          <div className="border-t border-paper-line bg-paper-50/75 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 sm:px-6 shrink-0">
             {footer}
           </div>
         ) : null}

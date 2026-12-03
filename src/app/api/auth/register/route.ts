@@ -12,6 +12,7 @@ import { getPrisma } from "@/lib/prisma";
 import { signToken, buildAuthCookie } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,13 @@ export async function POST(req: NextRequest) {
       return err("Name, email, and password are required", 400);
     }
 
-    const email = body.email.trim().toLowerCase();
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return err(`Too many registration attempts. Please try again in ${rl.retryAfterSeconds}s.`, 429, "RATE_LIMITED");
+    }
+
+    const email = String(body.email).trim().toLowerCase();
     const name = body.name.trim();
     const rawPhone = body.phone ? String(body.phone).trim() : "";
 
@@ -41,29 +48,34 @@ export async function POST(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    // Check if user already exists
-    const existing = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email },
-          ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
-        ],
-      },
+    // Match strictly by email to prevent phone-collision account takeover
+    const existingByEmail = await prisma.user.findUnique({
+      where: { email },
     });
+
+    if (normalizedPhone) {
+      const phoneOwner = await prisma.user.findFirst({
+        where: { phone: normalizedPhone },
+        select: { id: true },
+      });
+      if (phoneOwner && phoneOwner.id !== existingByEmail?.id) {
+        return err("An account with this phone number already exists. Please sign in.", 409);
+      }
+    }
 
     const passwordHash = await bcrypt.hash(body.password, 10);
 
     let user;
-    if (existing) {
-      if (existing.passwordHash) {
-        return err("An account with this email or phone already exists. Please sign in.", 409);
+    if (existingByEmail) {
+      if (existingByEmail.passwordHash) {
+        return err("An account with this email already exists. Please sign in.", 409);
       }
-      // Upgrade existing guest user (from previous guest booking) to registered member
+      // Upgrade existing guest user (from previous guest booking with same email) to registered member
       user = await prisma.user.update({
-        where: { id: existing.id },
+        where: { id: existingByEmail.id },
         data: {
-          name: name || existing.name,
-          phone: normalizedPhone || existing.phone,
+          name: name || existingByEmail.name,
+          phone: normalizedPhone || existingByEmail.phone,
           passwordHash,
           role: "MEMBER",
         },

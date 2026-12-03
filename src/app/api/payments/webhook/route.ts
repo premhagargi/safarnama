@@ -15,7 +15,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { verifyWebhookSignature } from "@/lib/razorpay";
+import { rupeesToPaise, verifyWebhookSignature } from "@/lib/razorpay";
 
 export const dynamic = "force-dynamic";
 
@@ -62,9 +62,12 @@ export async function POST(req: NextRequest) {
 
   try {
     switch (event) {
-      case "payment.captured":
-      case "payment.authorized": {
+      case "payment.captured": {
         await handlePaymentCaptured(prisma, entity, event, payload);
+        break;
+      }
+      case "payment.authorized": {
+        console.log("[webhook] payment.authorized received, awaiting capture:", entity?.order_id);
         break;
       }
       case "payment.failed": {
@@ -116,6 +119,16 @@ async function handlePaymentCaptured(
 
   // Idempotent: already confirmed
   if (payment.status === "CAPTURED") return;
+
+  // Verify captured amount matches expected payment amount (paise)
+  const capturedPaise = Number(entity.amount ?? 0);
+  const expectedPaise = rupeesToPaise(Number(payment.amount));
+  if (!Number.isFinite(capturedPaise) || capturedPaise < expectedPaise) {
+    console.warn(
+      `[webhook] Captured amount (${capturedPaise}) < expected (${expectedPaise}) for order ${orderId}`
+    );
+    return;
+  }
 
   const now = new Date();
   await prisma!.$transaction([

@@ -324,7 +324,7 @@ export function GatheringRsvpModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 w-full flex items-center justify-center gap-2 rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft transition-colors disabled:opacity-50 cursor-pointer"
+              className="h-11 w-full flex items-center justify-center gap-2 rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

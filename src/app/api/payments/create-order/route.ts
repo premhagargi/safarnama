@@ -58,8 +58,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── Calculate payable amount (support holding deposit or full payment) ──
-    const payable = body.amount && Number(body.amount) > 0 ? Number(body.amount) : Number(booking.totalAmount);
+    // ── Calculate & validate payable amount server-side (full or 25% deposit) ──
+    const fullTotal = Number(booking.totalAmount);
+    const depositAmount = Math.round(fullTotal * 0.25);
+    let payable = fullTotal;
+    if (body.paymentType === "DEPOSIT") {
+      payable = depositAmount;
+    } else if (body.amount !== undefined && body.amount !== null) {
+      const requested = Number(body.amount);
+      if (!Number.isFinite(requested) || requested <= 0) {
+        return err("Invalid payment amount", 400, "INVALID_AMOUNT");
+      }
+      const isFull = Math.abs(requested - fullTotal) <= 1;
+      const isDeposit = Math.abs(requested - depositAmount) <= 1;
+      if (!isFull && !isDeposit) {
+        return err("Payment amount must match the full total or 25% deposit", 400, "INVALID_AMOUNT");
+      }
+      payable = isDeposit ? depositAmount : fullTotal;
+    }
     const amountPaise = rupeesToPaise(payable);
 
     // ── Idempotency: reuse existing Razorpay order if already created ──
@@ -105,8 +121,8 @@ export async function POST(req: NextRequest) {
         },
       });
     } catch (rzErr: any) {
-      if (process.env.NODE_ENV !== "production" || rzErr?.statusCode === 401) {
-        console.warn("[payments/create-order] Razorpay credentials notice, using dev order fallback:", rzErr?.message || rzErr?.error?.description);
+      if (process.env.NODE_ENV !== "production") {
+        console.warn("[payments/create-order] Dev mode mock order fallback:", rzErr?.message || rzErr?.error?.description);
         order = {
           id: `order_mock_${booking.bookingNumber.replace(/[^a-zA-Z0-9]/g, "")}_${Date.now().toString(36)}`,
         };

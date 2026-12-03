@@ -21,32 +21,6 @@ interface Props {
   className?: string;
 }
 
-export function PlannerCta({
-  destSlug,
-  label,
-  variant = "pill",
-  className = "",
-}: Props) {
-  const { open } = usePlanner();
-
-  const isNight = variant === "btn-ghost-night";
-  const defaultLabel = destSlug ? "Plan a trip" : "Plan a trip";
-
-  const baseClass =
-    variant === "pill"
-      ? "planner-pill inline-flex items-center gap-1.5"
-      : variant === "btn-ghost-night"
-      ? "btn btn-ghost-night inline-flex items-center gap-1.5"
-      : "btn btn-ghost inline-flex items-center gap-1.5";
-
-  return (
-    <button
-      type="button"
-      onClick={() => open("", destSlug)}
-      className={`${baseClass} ${className}`.trim()}
-    >
-      <BrandIcon tone={isNight ? "night" : "paper"} size={13} className="shrink-0" />
-      <span>{label ?? defaultLabel}</span>
-    </button>
-  );
+export function PlannerCta(_props: Props) {
+  return null;
 }

@@ -329,7 +329,7 @@ export function AuthModal({
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -389,7 +389,7 @@ export function AuthModal({
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -458,7 +458,7 @@ export function AuthModal({
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -507,7 +507,7 @@ export function AuthModal({
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             {busy ? (
               <>

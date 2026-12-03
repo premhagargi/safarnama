@@ -46,8 +46,8 @@ export async function POST(req: NextRequest) {
     if (!leadName?.trim()) return err("leadName is required");
     if (!leadEmail?.trim()) return err("leadEmail is required");
     if (!leadPhone?.trim()) return err("leadPhone is required");
-    if (typeof travellers !== "number" || travellers < 1 || travellers > 20) {
-      return err("travellers must be between 1 and 20");
+    if (typeof travellers !== "number" || !Number.isInteger(travellers) || travellers < 1 || travellers > 20) {
+      return err("travellers must be an integer between 1 and 20");
     }
 
     const phoneResult = normalizePhoneNumber(leadPhone);
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
     // ── Atomic transaction: create booking + decrement seats ──
     const totalAmount = Number(pkg.priceFrom) * travellers;
     const iKey = idempotencyKey || crypto.randomUUID();
-    const bookingSuffix = Math.floor(100000 + Math.random() * 900000).toString();
+    const bookingSuffix = crypto.randomInt(100000, 1000000).toString();
     const bookingNumber = `OXD-BK-${new Date().getFullYear()}-${bookingSuffix}`;
     const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
 

@@ -69,17 +69,29 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     );
   }
 
-  // If not signed in: Sleek "Sign In" button with Profile Icon
+  // If not signed in: on mobile (<lg) a "Login" text button opening /account directly; on desktop "Sign In" modal
   if (!me) {
     return (
       <>
+        <Link
+          href="/account"
+          className={`inline-flex lg:hidden h-9 items-center rounded-lg px-3 t-label transition-colors ${
+            night
+              ? "text-ivory hover:text-champagne"
+              : "text-ink hover:text-crimson"
+          }`}
+          aria-label="Login to your account"
+        >
+          Login
+        </Link>
+
         <button
           type="button"
           onClick={() => setAuthModalOpen(true)}
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.1em] transition-all cursor-pointer ${
+          className={`hidden lg:inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 t-label transition-all cursor-pointer ${
             night
-              ? "border-ivory/20 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
-              : "border-slate-300/80 bg-white text-slate-800 hover:border-slate-800 hover:text-slate-950 shadow-2xs"
+              ? "border-ivory/25 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
+              : "border-paper-line bg-paper-0 text-ink hover:border-ink"
           }`}
           aria-label="Sign In or Access Account"
         >
@@ -87,7 +99,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
-          <span className="hidden min-[420px]:inline">Sign In</span>
+          <span>Sign In</span>
         </button>
 
         <AuthModal

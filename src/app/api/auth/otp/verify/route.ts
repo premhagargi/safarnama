@@ -11,6 +11,13 @@ import { verifyOtpChallenge, signToken, buildAuthCookie } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
+import {
+  checkRateLimit,
+  consumeOtpChallenge,
+  getClientIp,
+  isOtpChallengeConsumed,
+  recordOtpFailure,
+} from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +28,23 @@ export async function POST(req: NextRequest) {
       return err("Email, OTP code, and challenge token are required", 400);
     }
 
-    const email = body.email.trim().toLowerCase();
+    const email = String(body.email).trim().toLowerCase();
     const inputOtp = String(body.otp).trim();
     const challengeToken = String(body.challengeToken);
 
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`otp-verify:${ip}:${email}`, 10, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return err(
+        `Too many verification attempts. Please wait ${rl.retryAfterSeconds}s and request a new code.`,
+        429,
+        "RATE_LIMITED"
+      );
+    }
+
     // Verify cryptographic challenge token
     const payload = verifyOtpChallenge(challengeToken);
-    if (!payload) {
+    if (!payload || isOtpChallengeConsumed(payload.jti)) {
       return err("Verification session has expired. Please request a new code.", 401, "OTP_EXPIRED");
     }
 
@@ -35,11 +52,25 @@ export async function POST(req: NextRequest) {
       return err("Email address mismatch", 400);
     }
 
-    // Verify OTP hash
+    // Timing-safe OTP hash verification + max 5 attempts per challenge
     const inputHash = crypto.createHash("sha256").update(inputOtp).digest("hex");
-    if (inputHash !== payload.otpHash) {
-      return err("Incorrect verification code. Please check your email and try again.", 401, "OTP_INVALID");
+    const hashesMatch =
+      inputHash.length === payload.otpHash.length &&
+      crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(payload.otpHash));
+
+    if (!hashesMatch) {
+      const locked = recordOtpFailure(payload.jti, 5);
+      return err(
+        locked
+          ? "Too many incorrect codes. Please request a new verification code."
+          : "Incorrect verification code. Please check your email and try again.",
+        401,
+        locked ? "OTP_EXPIRED" : "OTP_INVALID"
+      );
     }
+
+    // Single-use: burn this challenge token immediately on success
+    consumeOtpChallenge(payload.jti);
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
@@ -53,35 +84,56 @@ export async function POST(req: NextRequest) {
       if (p.isValid) normalizedPhone = p.normalized;
     }
 
-    // Find or create User
-    let user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email },
-          ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
-        ],
-      },
+    // Match strictly by verified email (never OR phone, preventing account takeover)
+    let user = await prisma.user.findUnique({
+      where: { email },
+      include: { scout: { select: { id: true } } },
     });
 
     if (user) {
-      // Update phone or name if user didn't have it
-      if ((normalizedPhone && !user.phone) || (name && !user.name)) {
+      if (user.role === "ADMIN" || user.role === "SUPER_ADMIN") {
+        return err(
+          "Administrative accounts must sign in with password.",
+          403,
+          "PASSWORD_REQUIRED"
+        );
+      }
+      // Update phone or name if user didn't have it (and phone isn't already taken by another user)
+      let safePhoneToSet: string | undefined;
+      if (normalizedPhone && !user.phone) {
+        const phoneOwner = await prisma.user.findFirst({
+          where: { phone: normalizedPhone },
+          select: { id: true },
+        });
+        if (!phoneOwner) safePhoneToSet = normalizedPhone;
+      }
+      if (safePhoneToSet || (name && !user.name)) {
         user = await prisma.user.update({
           where: { id: user.id },
           data: {
-            ...(normalizedPhone && !user.phone ? { phone: normalizedPhone } : {}),
+            ...(safePhoneToSet ? { phone: safePhoneToSet } : {}),
             ...(name && !user.name ? { name } : {}),
           },
+          include: { scout: { select: { id: true } } },
         });
       }
     } else {
+      let safePhone: string | null = normalizedPhone;
+      if (safePhone) {
+        const phoneOwner = await prisma.user.findFirst({
+          where: { phone: safePhone },
+          select: { id: true },
+        });
+        if (phoneOwner) safePhone = null;
+      }
       user = await prisma.user.create({
         data: {
           email,
           name,
-          phone: normalizedPhone,
+          phone: safePhone,
           role: "MEMBER",
         },
+        include: { scout: { select: { id: true } } },
       });
     }
 
@@ -89,6 +141,7 @@ export async function POST(req: NextRequest) {
     const sessionToken = signToken({
       sub: user.id,
       role: user.role,
+      ...(user.scout ? { scoutId: user.scout.id } : {}),
     });
 
     const response = ok({

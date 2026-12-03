@@ -1,7 +1,6 @@
-import { PageHero } from "@/components/layout/PageHero";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { TripListing } from "@/components/trip/TripListing";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getDestination } from "@/data/destinations";
 import { tripPath, tripsByType } from "@/data/queries";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
@@ -16,23 +15,30 @@ export default function ToursPage() {
   const trips = tripsByType("tour");
   return (
     <>
-      <PageHero
-        crumbs={[{ name: "Tours", href: "/tours/" }]}
-        label={`${String(trips.length).padStart(2, "0")} Tours · Hosted, fixed dates`}
-        title={
-          <>
-            Tours. <em className="font-normal italic text-champagne">Hosted, small, unhurried.</em>
-          </>
-        }
-        intro="Hosted group journeys on a fixed itinerary. Ten to twenty members, transit from your city, one Host from Assembly to the last dinner — and a numbered card to keep."
-        art={getDestination("spiti")}
-      />
-      <section className="surface-paper section !pt-12">
-        <div className="wrap">
+      <section className="surface-paper pt-5 pb-16 sm:pt-7 lg:pt-8">
+        <div className="wrap grid gap-6">
+          <div className="grid gap-1.5 border-b border-paper-line pb-5">
+            <Breadcrumbs items={[{ name: "Tours", href: "/tours/" }]} />
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+              <h1 className="t-heading-l text-ink">Guided Group Tours</h1>
+              <p className="t-meta text-crimson">
+                {String(trips.length).padStart(2, "0")} Tours · Hosted, fixed dates
+              </p>
+            </div>
+            <p className="t-body-sm text-ink-muted max-w-2xl">
+              Ten to twenty members, transit from your city, and one Host from assembly to the last dinner.
+            </p>
+          </div>
+
           <TripListing trips={trips} showLength={false} />
         </div>
       </section>
-      <JsonLd data={itemListLd("ONEX Tours — hosted group trips", trips.map((t) => ({ name: t.name, url: tripPath(t) })))} />
+      <JsonLd
+        data={itemListLd(
+          "ONEX Tours — hosted group trips",
+          trips.map((t) => ({ name: t.name, url: tripPath(t) }))
+        )}
+      />
     </>
   );
 }

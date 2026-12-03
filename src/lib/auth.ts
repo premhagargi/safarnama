@@ -6,10 +6,20 @@
  * - Payload includes userId, role, scoutId (if applicable)
  */
 
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { NextRequest } from "next/server";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-in-production";
+const DEV_FALLBACK_SECRET = "dev-secret-change-in-production";
+
+export function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === "production" && (!secret || secret === DEV_FALLBACK_SECRET)) {
+    throw new Error("JWT_SECRET must be configured in production");
+  }
+  return secret || DEV_FALLBACK_SECRET;
+}
+
 const TOKEN_EXPIRY = "7d";
 export const COOKIE_NAME = "oxd_token";
 
@@ -22,12 +32,12 @@ export type JwtPayload = {
 };
 
 export function signToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_EXPIRY });
 }
 
 export function verifyToken(token: string): JwtPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JwtPayload;
+    return jwt.verify(token, getJwtSecret()) as JwtPayload;
   } catch {
     return null;
   }
@@ -67,10 +77,21 @@ export function buildAuthCookie(token: string): string {
 
 /** Build the Set-Cookie header string to clear the auth token */
 export function buildLogoutCookie(): string {
-  return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`;
+  const isProduction = process.env.NODE_ENV === "production";
+  return [
+    `${COOKIE_NAME}=`,
+    "Max-Age=0",
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    isProduction ? "Secure" : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
 }
 
 export type OtpChallengePayload = {
+  jti: string;
   email: string;
   otpHash: string;
   name?: string;
@@ -79,14 +100,20 @@ export type OtpChallengePayload = {
   exp: number;
 };
 
-export function signOtpChallenge(data: Omit<OtpChallengePayload, "exp">, expiresInSeconds = 600): string {
+export function signOtpChallenge(
+  data: Omit<OtpChallengePayload, "exp" | "jti">,
+  expiresInSeconds = 600
+): string {
   const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
-  return jwt.sign({ ...data, exp }, JWT_SECRET);
+  const jti = crypto.randomUUID();
+  return jwt.sign({ ...data, jti, exp }, getJwtSecret());
 }
 
 export function verifyOtpChallenge(token: string): OtpChallengePayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as OtpChallengePayload;
+    const payload = jwt.verify(token, getJwtSecret()) as OtpChallengePayload;
+    if (!payload?.jti || !payload?.email || !payload?.otpHash) return null;
+    return payload;
   } catch {
     return null;
   }
