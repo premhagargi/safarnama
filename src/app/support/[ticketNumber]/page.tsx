@@ -4,8 +4,15 @@ import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
+import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
+
+const QUICK_REPLIES = [
+  "Could you share my invoice / GST receipt?",
+  "Can our team call me back on WhatsApp?",
+  "Please share an update on refund ARN settlement.",
+];
 
 interface MessageItem {
   id: string;
@@ -68,6 +75,8 @@ export default function TicketChatPage({
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<"ticket" | "arn" | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -144,14 +153,14 @@ export default function TicketChatPage({
     }
   }
 
-  // Close ticket
+  // Close ticket (confirmed via accessible in-app Modal instead of window.confirm)
   async function handleCloseTicket() {
-    if (!window.confirm("Are you sure you want to mark this ticket as resolved and closed?")) return;
     setClosing(true);
     try {
       await api(`/api/support/tickets/${encodeURIComponent(ticketNumber)}/close`, {
         body: { resolutionNotes: "Closed by customer via chat interface" },
       });
+      setCloseModalOpen(false);
       toast.success("Ticket Closed", {
         description: "Your inquiry has been marked as resolved. Thank you.",
       });
@@ -217,13 +226,19 @@ export default function TicketChatPage({
               onClick={() => {
                 if (navigator?.clipboard) {
                   navigator.clipboard.writeText(ticket.ticketNumber);
+                  setCopiedKey("ticket");
                   toast.success("Ticket Number Copied", { description: ticket.ticketNumber });
+                  setTimeout(() => setCopiedKey((c) => (c === "ticket" ? null : c)), 1800);
                 }
               }}
-              className="rounded-full border border-paper-line px-2.5 py-0.5 text-[0.6875rem] text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              className={`rounded-full border px-2.5 py-0.5 text-[0.6875rem] transition-colors cursor-pointer ${
+                copiedKey === "ticket"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold"
+                  : "border-paper-line text-ink-muted hover:text-ink"
+              }`}
               title="Copy ticket number"
             >
-              Copy
+              {copiedKey === "ticket" ? "✓ Copied" : "Copy"}
             </button>
           </div>
         </div>
@@ -271,8 +286,8 @@ export default function TicketChatPage({
                 <button
                   type="button"
                   disabled={closing}
-                  onClick={handleCloseTicket}
-                  className="text-[0.75rem] text-ink-muted hover:text-ink underline"
+                  onClick={() => setCloseModalOpen(true)}
+                  className="text-[0.75rem] text-ink-muted hover:text-ink underline cursor-pointer"
                 >
                   {closing ? "Closing…" : "Mark as Resolved"}
                 </button>
@@ -328,13 +343,21 @@ export default function TicketChatPage({
                       type="button"
                       onClick={() => {
                         navigator.clipboard?.writeText(ticket.booking?.refund?.arn || "");
+                        setCopiedKey("arn");
                         setActionMsg("Bank ARN copied to clipboard!");
                         toast.success("Bank ARN Copied", { description: ticket.booking?.refund?.arn || "" });
-                        setTimeout(() => setActionMsg(null), 3000);
+                        setTimeout(() => {
+                          setActionMsg(null);
+                          setCopiedKey((c) => (c === "arn" ? null : c));
+                        }, 1800);
                       }}
-                      className="rounded-full border border-purple-300 bg-white px-3 py-1 text-[0.6875rem] font-semibold text-purple-900 hover:bg-purple-100/50 cursor-pointer"
+                      className={`rounded-full border px-3 py-1 text-[0.6875rem] font-semibold transition-colors cursor-pointer ${
+                        copiedKey === "arn"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-purple-300 bg-white text-purple-900 hover:bg-purple-100/50"
+                      }`}
                     >
-                      Copy Bank ARN
+                      {copiedKey === "arn" ? "✓ Copied ARN" : "Copy Bank ARN"}
                     </button>
                   )}
                 </div>
@@ -419,6 +442,20 @@ export default function TicketChatPage({
               </div>
             ) : (
               <form onSubmit={handleSendReply} className="grid gap-3">
+                {!replyText.trim() && (
+                  <div className="flex flex-wrap gap-1.5" aria-label="Quick reply suggestions">
+                    {QUICK_REPLIES.map((qr) => (
+                      <button
+                        key={qr}
+                        type="button"
+                        onClick={() => setReplyText(qr)}
+                        className="rounded-full border border-paper-line bg-white px-3 py-1 text-xs text-ink-soft hover:border-ink/40 hover:text-ink transition-colors cursor-pointer"
+                      >
+                        + {qr}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <textarea
                   rows={3}
                   required
@@ -455,6 +492,43 @@ export default function TicketChatPage({
           Need immediate urgent phone contact? Call <strong>+91 98765 43210</strong> quoting Reference <strong>{ticket.ticketNumber}</strong>.
         </p>
       </div>
+
+      <Modal
+        isOpen={closeModalOpen}
+        onClose={() => !closing && setCloseModalOpen(false)}
+        size="sm"
+        busy={closing}
+        labelledBy="resolve-ticket-title"
+        header={
+          <h2 id="resolve-ticket-title" className="t-title text-ink">
+            Mark ticket as resolved?
+          </h2>
+        }
+        footer={
+          <ModalFooter layout="split">
+            <button
+              type="button"
+              disabled={closing}
+              onClick={() => setCloseModalOpen(false)}
+              className="h-11 rounded-full border border-paper-line bg-paper-0 px-4 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
+            >
+              Keep open
+            </button>
+            <button
+              type="button"
+              disabled={closing}
+              onClick={handleCloseTicket}
+              className="h-11 rounded-full bg-ink px-4 t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {closing ? "Closing…" : "Confirm & Close"}
+            </button>
+          </ModalFooter>
+        }
+      >
+        <p className="t-body-sm text-ink-soft">
+          Closing ticket <strong className="font-mono text-ink">{ticket.ticketNumber}</strong> marks your inquiry as resolved. If anything new comes up, you can raise a follow-up ticket anytime.
+        </p>
+      </Modal>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />
         <Toaster
-          position="top-right"
+          position="bottom-right"
           richColors
           closeButton
           expand={false}

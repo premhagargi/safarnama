@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { CustomerBooking } from "./types";
 import { rupees } from "@/lib/format";
@@ -14,6 +14,7 @@ interface BookingDetailModalProps {
 }
 
 export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps) {
+  const [copiedBooking, setCopiedBooking] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
   const lastBookingRef = useRef<CustomerBooking | null>(booking);
   if (booking) {
@@ -26,7 +27,9 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
   const handleCopyBooking = () => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(activeBooking.bookingNumber);
+      setCopiedBooking(true);
       toast.success("Booking Number Copied", { description: activeBooking.bookingNumber });
+      setTimeout(() => setCopiedBooking(false), 1800);
     }
   };
 
@@ -121,10 +124,14 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
               <button
                 type="button"
                 onClick={handleCopyBooking}
-                className="rounded-full border border-paper-line px-2.5 py-0.5 t-meta text-ink-soft hover:bg-paper-100 cursor-pointer"
+                className={`rounded-full border px-2.5 py-0.5 t-meta transition-colors cursor-pointer ${
+                  copiedBooking
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-paper-line text-ink-soft hover:bg-paper-100"
+                }`}
                 title="Copy booking number"
               >
-                Copy
+                {copiedBooking ? "✓ Copied" : "Copy"}
               </button>
             </div>
             <span className="t-meta text-ink-muted mt-1 block">

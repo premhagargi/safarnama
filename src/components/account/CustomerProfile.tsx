@@ -255,7 +255,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 <input
                   type="tel"
                   disabled
-                  value={user.phone || "+91 8431470494"}
+                  value={user.phone || "Not linked yet"}
                   className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
                 />
                 <p className="text-[0.6875rem] text-slate-400 mt-1">Contact concierge to change verified mobile number.</p>

@@ -72,6 +72,8 @@ export function Modal({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   const busyRef = useRef(busy);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragOffsetYRef = useRef(0);
 
   onCloseRef.current = onClose;
   busyRef.current = busy;
@@ -85,6 +87,12 @@ export function Modal({
     if (isOpen) {
       setRendered(true);
       setClosing(false);
+      dragStartYRef.current = null;
+      dragOffsetYRef.current = 0;
+      if (panelRef.current) {
+        panelRef.current.style.transform = "";
+        panelRef.current.style.transition = "";
+      }
       return;
     }
     if (!rendered) return;
@@ -168,6 +176,38 @@ export function Modal({
 
   if (!rendered || !mounted) return null;
 
+  const handleSheetTouchStart = (e: React.TouchEvent) => {
+    if (busyRef.current || closing || window.innerWidth >= 640) return;
+    if (e.touches.length !== 1) return;
+    dragStartYRef.current = e.touches[0].clientY;
+    dragOffsetYRef.current = 0;
+    if (panelRef.current) {
+      panelRef.current.style.transition = "none";
+    }
+  };
+
+  const handleSheetTouchMove = (e: React.TouchEvent) => {
+    if (dragStartYRef.current === null || !panelRef.current) return;
+    const dy = Math.max(0, e.touches[0].clientY - dragStartYRef.current);
+    dragOffsetYRef.current = dy;
+    panelRef.current.style.transform = dy > 0 ? `translate3d(0, ${dy}px, 0)` : "";
+  };
+
+  const handleSheetTouchEnd = () => {
+    if (dragStartYRef.current === null || !panelRef.current) return;
+    const dy = dragOffsetYRef.current;
+    dragStartYRef.current = null;
+    dragOffsetYRef.current = 0;
+    panelRef.current.style.transition = "transform 240ms cubic-bezier(0.16, 1, 0.3, 1)";
+    if (dy > 90 && !busyRef.current) {
+      panelRef.current.style.transform = "";
+      panelRef.current.style.transition = "";
+      onCloseRef.current();
+    } else {
+      panelRef.current.style.transform = "";
+    }
+  };
+
   const hasHeader = Boolean(header);
   const resolvedBodyPadding =
     bodyClassName ?? (hasHeader ? "p-5 sm:p-6" : "px-5 pb-6 pt-5 sm:p-8");
@@ -197,13 +237,24 @@ export function Modal({
         data-closing={closing ? "true" : "false"}
         className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-[32px] sm:rounded-[28px] border border-b-0 sm:border-b border-paper-line bg-paper-0 text-ink shadow-2xl outline-none`}
       >
-        {/* Subtle mobile sheet drag-handle indicator */}
-        <div className="flex justify-center pt-2.5 sm:hidden shrink-0" aria-hidden="true">
+        {/* Subtle mobile sheet drag-handle indicator (swipe down to dismiss) */}
+        <div
+          className="flex justify-center pt-3 pb-1 sm:hidden shrink-0 touch-none"
+          aria-hidden="true"
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+        >
           <span className="h-1 w-10 rounded-full bg-paper-line" />
         </div>
 
         {hasHeader ? (
-          <div className="border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0">
+          <div
+            className="border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0 touch-none sm:touch-auto"
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
+          >
             <div className="min-w-0">{header}</div>
           </div>
         ) : null}

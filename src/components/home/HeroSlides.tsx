@@ -40,6 +40,8 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
   const current = useRef(0);
   const busy = useRef(false);
   const reduced = useRef(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const go = useCallback(
     (next: number) => {
@@ -114,7 +116,28 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
   const cap = captions[index];
 
   return (
-    <section ref={root} className="surface-night relative isolate h-[100svh] min-h-[620px] overflow-hidden" aria-label="ONE-X-DESTINY — opening">
+    <section
+      ref={root}
+      className="surface-night relative isolate h-[100svh] min-h-[620px] overflow-hidden"
+      aria-label="ONE-X-DESTINY — opening"
+      onTouchStart={(e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX.current = e.touches[0].clientX;
+        touchStartY.current = e.touches[0].clientY;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null || touchStartY.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX.current;
+        const dy = e.changedTouches[0].clientY - touchStartY.current;
+        touchStartX.current = null;
+        touchStartY.current = null;
+        // Horizontal swipe only when clearly horizontal (never fights vertical page scroll)
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const next = dx < 0 ? (current.current + 1) % slides.length : (current.current - 1 + slides.length) % slides.length;
+          go(next);
+        }
+      }}
+    >
       <div data-hero-bg className="absolute inset-0 -z-10">
         {slides.map((s, i) => (
           <div

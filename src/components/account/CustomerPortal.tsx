@@ -134,11 +134,27 @@ export function CustomerPortal() {
     );
   }
 
-  const firstName = (me.name || me.email.split("@")[0]).split(" ")[0];
-  const userInitials = (me.name ? me.name.split(" ").map((n) => n[0]).join("") : me.email[0]).slice(0, 2).toUpperCase();
   const bookingsCount = bookingsData?.bookings?.length ?? 0;
   const travellersCount = travellersData?.travellers?.length ?? 0;
   const ticketsCount = ticketsData?.tickets?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0;
+  const profileChecks = [
+    Boolean(me.name?.trim()),
+    Boolean(me.phone?.trim()),
+    Boolean(me.originCity?.trim()),
+    Boolean(me.travelStyle?.trim()),
+    Boolean(me.gstin?.trim()),
+  ];
+  const profilePct = Math.round((profileChecks.filter(Boolean).length / profileChecks.length) * 100);
+  const nextProfileHint = !me.phone
+    ? "Add verified mobile number"
+    : !me.gstin
+    ? "Add GSTIN for B2B tax invoices"
+    : !me.originCity
+    ? "Set your home departure city"
+    : "Profile ready for express checkout";
+
+  const displayName = me.name?.trim() || me.email.split("@")[0];
+  const userInitials = (me.name ? me.name.split(" ").map((n) => n[0]).join("") : me.email[0]).slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
@@ -154,7 +170,7 @@ export function CustomerPortal() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                    {me.name || "Prem Hagaragi"}
+                    {displayName}
                   </h1>
                   {walletData?.statusLabel && (
                     <span className="hidden sm:inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[0.6875rem] font-bold text-amber-900 uppercase">
@@ -165,7 +181,7 @@ export function CustomerPortal() {
                 <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                   <span>{me.email}</span>
                   {me.phone && <span>· {me.phone}</span>}
-                  <span>· Member since Oct 2026</span>
+                  <span>· {walletData?.tier || "Explorer Member"}</span>
                 </p>
               </div>
             </div>
@@ -238,13 +254,13 @@ export function CustomerPortal() {
               <div className="w-full mr-3">
                 <div className="flex items-center justify-between text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 mb-1">
                   <span>Profile Complete</span>
-                  <span className="text-slate-700">80%</span>
+                  <span className="text-slate-700 tnum">{profilePct}%</span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full bg-slate-900 rounded-full" style={{ width: "80%" }} />
+                  <div className="h-full bg-slate-900 rounded-full transition-[width] duration-500" style={{ width: `${profilePct}%` }} />
                 </div>
                 <span className="text-[0.625rem] text-slate-500 mt-1 block truncate">
-                  Add GSTIN for tax invoice credit
+                  {nextProfileHint}
                 </span>
               </div>
             </div>

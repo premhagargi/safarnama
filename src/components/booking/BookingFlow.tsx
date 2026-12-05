@@ -108,19 +108,43 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  // ── 15-Minute Seat Hold Countdown Timer ─────────────────────────────────────
-  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
+  // ── 15-Minute Seat Hold Countdown Timer (synced to real server expiresAt once held) ──
+  const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [mobileBreakdownOpen, setMobileBreakdownOpen] = useState(false);
+  const [refApplied, setRefApplied] = useState(false);
+  const [invalidField, setInvalidField] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    if (!holdExpiresAt) {
+      setSecondsLeft(null);
+      return;
+    }
+    const calc = () => Math.max(0, Math.floor((new Date(holdExpiresAt).getTime() - Date.now()) / 1000));
+    setSecondsLeft(calc());
+    const timer = window.setInterval(() => {
+      setSecondsLeft(calc());
     }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => window.clearInterval(timer);
+  }, [holdExpiresAt]);
 
   const formatTimer = (s: number) => {
     const mins = Math.floor(s / 60);
     const secs = s % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  const focusAndScroll = (elementId: string, msg: string) => {
+    setInvalidField(elementId);
+    setError(msg);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if ("focus" in el) (el as HTMLElement).focus({ preventScroll: true });
+      }
+    });
   };
 
   // ── Departure Selection ─────────────────────────────────────────────────────
@@ -223,7 +247,49 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     };
   }, []);
 
-  useEffect(() => setRef(getReferral() ?? ""), []);
+  useEffect(() => {
+    const savedRef = getReferral() ?? "";
+    if (savedRef) {
+      setRef(savedRef);
+      setRefApplied(true);
+    }
+  }, []);
+
+  // Restore / persist booking draft in sessionStorage so AuthModal sign-in or reloads preserve inputs
+  const draftKey = `onex.draft.${trip.slug}`;
+  const draftLoadedRef = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.t1Name) setT1Name((p) => p || d.t1Name);
+        if (d.t1Phone) setT1Phone((p) => p || d.t1Phone);
+        if (d.t1Email) setT1Email((p) => p || d.t1Email);
+        if (d.t1Age) setT1Age(d.t1Age);
+        if (d.t1Gender) setT1Gender(d.t1Gender);
+        if (d.roomPreference === "twin" || d.roomPreference === "single") setRoomPreference(d.roomPreference);
+        if (d.paymentChoice === "deposit" || d.paymentChoice === "full") setPaymentChoice(d.paymentChoice);
+        if (Array.isArray(d.otherTravellers) && d.otherTravellers.length) setOtherTravellers(d.otherTravellers);
+      }
+    } catch {
+      /* ignore */
+    } finally {
+      draftLoadedRef.current = true;
+    }
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (!draftLoadedRef.current) return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, paymentChoice })
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [draftKey, t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, paymentChoice]);
 
   const chosen = choices.find((c) => c.key === sel);
   const slug = chosen ? packageSlug(trip.slug, chosen.dep.id, chosen.o.city) : "";
@@ -254,23 +320,32 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       return;
     }
 
-    if (!t1Name.trim() || !t1Phone.trim() || !t1Email.trim()) {
-      setError("Please fill out Traveller 1 name, phone, and email.");
+    if (!t1Name.trim()) {
+      focusAndScroll("t1-name", "Please enter Traveller 1 full name.");
+      return;
+    }
+    if (!t1Phone.trim()) {
+      focusAndScroll("t1-phone", "Please enter Traveller 1 phone number.");
+      return;
+    }
+    if (!t1Email.trim()) {
+      focusAndScroll("t1-email", "Please enter Traveller 1 email address.");
       return;
     }
 
     for (let i = 0; i < otherTravellers.length; i++) {
       if (!otherTravellers[i].name.trim()) {
-        setError(`Please enter the name for Traveller ${i + 2}.`);
+        focusAndScroll(`guest-name-${i}`, `Please enter the name for Traveller ${i + 2}.`);
         return;
       }
     }
 
     if (!termsConsent) {
-      setError("Please agree to the booking cancellation terms.");
+      focusAndScroll("b-consent", "Please agree to the booking cancellation terms to proceed.");
       return;
     }
 
+    setInvalidField(null);
     setError(null);
     setPhase("reserving");
 
@@ -318,6 +393,9 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         sessionStorage.setItem(`onex.bk.${b.bookingNumber}`, b.accessToken);
       } catch {
         /* storage unavailable */
+      }
+      if (b.expiresAt) {
+        setHoldExpiresAt(b.expiresAt);
       }
       const authHeader = { "x-booking-token": b.accessToken };
 
@@ -367,6 +445,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               description: "Your transaction is being verified with the bank gateway.",
             });
           }
+          try {
+            sessionStorage.removeItem(draftKey);
+          } catch {
+            /* ignore */
+          }
           router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
         },
       });
@@ -397,17 +480,61 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
   const busy = phase !== "idle";
 
+  const travellersReady = Boolean(
+    t1Name.trim() && t1Phone.trim() && t1Email.trim() && otherTravellers.every((g) => g.name.trim())
+  );
+
   // ── Single-Page Booking Flow ───────────────────────────────────────────────
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
-      <form onSubmit={onSubmit} className="grid gap-10">
-        {/* User Status Bar & Holding Timer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper-line bg-paper-0 px-4 py-3 text-[0.8125rem]">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 pb-28 lg:pb-0">
+      <form ref={formRef} onSubmit={onSubmit} className="grid gap-8 sm:gap-10">
+        {/* Step Progress Pills */}
+        <nav aria-label="Checkout steps" className="flex flex-wrap items-center gap-2">
+          {[
+            { id: "bf-step-1", no: "01", label: "Dates & City", done: Boolean(chosen) },
+            { id: "bf-step-2", no: "02", label: "Travellers", done: travellersReady },
+            { id: "bf-step-3", no: "03", label: "Stay & Pay", done: termsConsent },
+          ].map((st) => (
+            <a
+              key={st.id}
+              href={`#${st.id}`}
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                st.done
+                  ? "border-emerald-200 bg-emerald-50/70 text-emerald-800"
+                  : "border-paper-line bg-paper-0 text-ink-muted hover:border-ink/40 hover:text-ink"
+              }`}
+            >
+              <span className="font-mono text-[0.6875rem]">{st.done ? "✓" : st.no}</span>
+              <span>{st.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        {/* User Status Bar & Seat Hold Indicator */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-[0.8125rem] ${
+            secondsLeft !== null
+              ? "border-amber-200 bg-amber-50/60"
+              : "border-paper-line bg-paper-0"
+          }`}
+        >
           <div className="flex items-center gap-2 text-ink">
-            <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
-            <span className="font-[family-name:var(--font-mono)] font-medium">
-              Reservation Hold: <strong className="text-brass">{formatTimer(secondsLeft)}</strong>
-            </span>
+            <span className={`h-2 w-2 rounded-full ${secondsLeft !== null ? "bg-amber-600 animate-pulse" : "bg-ok-paper"}`} />
+            {secondsLeft !== null ? (
+              <span className="font-[family-name:var(--font-mono)] font-medium">
+                {secondsLeft > 0 ? (
+                  <>
+                    Seats Held for <strong className="text-amber-800 tnum">{formatTimer(secondsLeft)}</strong> — Complete payment to lock
+                  </>
+                ) : (
+                  <span className="text-crimson font-semibold">Seat hold expired — tap Pay to refresh hold</span>
+                )}
+              </span>
+            ) : (
+              <span className="font-medium text-ink-soft">
+                Seats lock for <strong className="text-ink">15 minutes</strong> once you proceed to payment
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-3">
             {user ? (
@@ -448,7 +575,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         )}
 
         {/* ── 1. Departure Date & Origin ───────────────────────── */}
-        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
+        <fieldset id="bf-step-1" className="grid scroll-mt-24 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Departure Date & City</legend>
           <div className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line" role="radiogroup">
             {choices.map(({ key, dep, o }) => {
@@ -518,24 +645,41 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 2. Travellers Information ───────────────────────── */}
-        <fieldset className="grid gap-6 rounded-3xl border border-paper-line bg-paper-0 p-6">
+        <fieldset id="bf-step-2" className="grid scroll-mt-24 gap-6 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Traveller Details</legend>
 
           {/* Traveller 1 (Primary / You) */}
-          <div className="rounded-2xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
-            <div className="flex items-center justify-between border-b border-paper-line pb-2">
+          <div className="rounded-3xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
               <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller 1 (You)</h4>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {savedTravellers.slice(0, 3).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setT1Name(st.fullName);
+                      if (st.gender) setT1Gender(st.gender.toLowerCase());
+                      if (st.dateOfBirth && /^\d{1,3}$/.test(st.dateOfBirth.trim())) {
+                        setT1Age(st.dateOfBirth.trim());
+                      }
+                      setInvalidField(null);
+                    }}
+                    className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink hover:border-crimson hover:text-crimson cursor-pointer transition-colors"
+                  >
+                    + {st.fullName.split(" ")[0]}
+                  </button>
+                ))}
                 {!user && (
                   <button
                     type="button"
                     onClick={() => setAuthModalOpen(true)}
-                    className="text-xs text-brass font-medium hover:underline"
+                    className="text-xs text-brass font-medium hover:underline cursor-pointer"
                   >
                     Sign in to auto-fill
                   </button>
                 )}
-                <span className="rounded bg-paper-100 px-2 py-0.5 text-[0.6875rem] text-ink-muted uppercase">Primary</span>
+                <span className="rounded-full bg-paper-100 px-2.5 py-0.5 text-[0.6875rem] text-ink-muted uppercase">Primary</span>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -546,7 +690,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   required
                   placeholder="e.g. Vikramaditya Sharma"
                   value={t1Name}
-                  onChange={(e) => setT1Name(e.target.value)}
+                  onChange={(e) => {
+                    setT1Name(e.target.value);
+                    if (invalidField === "t1-name") setInvalidField(null);
+                  }}
+                  className={invalidField === "t1-name" ? "!border-crimson ring-2 ring-crimson/20" : ""}
                 />
               </div>
               <div className="field">
@@ -557,7 +705,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   type="tel"
                   placeholder="e.g. +91 98765 43210"
                   value={t1Phone}
-                  onChange={(e) => setT1Phone(e.target.value)}
+                  onChange={(e) => {
+                    setT1Phone(e.target.value);
+                    if (invalidField === "t1-phone") setInvalidField(null);
+                  }}
+                  className={invalidField === "t1-phone" ? "!border-crimson ring-2 ring-crimson/20" : ""}
                 />
               </div>
               <div className="field">
@@ -568,7 +720,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   type="email"
                   placeholder="e.g. vikram@example.com"
                   value={t1Email}
-                  onChange={(e) => setT1Email(e.target.value)}
+                  onChange={(e) => {
+                    setT1Email(e.target.value);
+                    if (invalidField === "t1-email") setInvalidField(null);
+                  }}
+                  className={invalidField === "t1-email" ? "!border-crimson ring-2 ring-crimson/20" : ""}
                 />
               </div>
               <div className="field">
@@ -600,7 +756,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
           {/* Additional Travellers (Traveller 2, Traveller 3, etc.) */}
           {otherTravellers.map((guest, idx) => (
-            <div key={idx} className="rounded-2xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
+            <div key={idx} className="rounded-3xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
                 <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller {idx + 2}</h4>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -614,6 +770,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                         if (st.dateOfBirth && /^\d{1,3}$/.test(st.dateOfBirth.trim())) {
                           updateOtherTraveller(idx, "age", st.dateOfBirth.trim());
                         }
+                        if (invalidField === `guest-name-${idx}`) setInvalidField(null);
                       }}
                       className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink hover:border-crimson hover:text-crimson cursor-pointer transition-colors"
                     >
@@ -631,7 +788,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     required
                     placeholder={`e.g. Full name of traveller ${idx + 2}`}
                     value={guest.name}
-                    onChange={(e) => updateOtherTraveller(idx, "name", e.target.value)}
+                    onChange={(e) => {
+                      updateOtherTraveller(idx, "name", e.target.value);
+                      if (invalidField === `guest-name-${idx}`) setInvalidField(null);
+                    }}
+                    className={invalidField === `guest-name-${idx}` ? "!border-crimson ring-2 ring-crimson/20" : ""}
                   />
                 </div>
                 <div className="field">
@@ -664,7 +825,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 3. Rooming Preference ────────────────────────────── */}
-        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
+        <fieldset id="bf-step-3" className="grid scroll-mt-24 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Room Preference</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
@@ -733,7 +894,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="font-semibold text-ink text-[0.9375rem]">25% Holding Deposit</p>
-                  <span className="rounded bg-brass/10 px-1.5 py-0.2 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold text-brass uppercase">
+                  <span className="rounded-full bg-brass/10 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold text-brass uppercase">
                     Popular
                   </span>
                 </div>
@@ -772,28 +933,60 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── Referral Voucher & Cancellation Terms ────────────── */}
-        <div className="grid gap-4">
+        <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <div className="field">
             <label htmlFor="b-ref">
               Referral code or Voucher{" "}
               <span className="font-normal normal-case tracking-normal opacity-70">(optional)</span>
             </label>
-            <input
-              id="b-ref"
-              name="ref"
-              value={ref}
-              onChange={(e) => setRef(e.target.value)}
-              placeholder="e.g. OXD-SC-1084"
-            />
+            <div className="relative flex items-center gap-2">
+              <input
+                id="b-ref"
+                name="ref"
+                value={ref}
+                onChange={(e) => {
+                  setRef(e.target.value.toUpperCase());
+                  setRefApplied(false);
+                }}
+                placeholder="e.g. OXD-SC-1084 or BATCH001"
+                className="flex-1 uppercase"
+              />
+              {ref.trim().length >= 3 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRefApplied(true);
+                    toast.success("Code Attached", { description: `${ref.trim()} will be recorded on this booking.` });
+                  }}
+                  className={`h-11 shrink-0 rounded-full px-4 t-label transition-colors cursor-pointer ${
+                    refApplied
+                      ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border border-paper-line bg-paper-50 text-ink hover:bg-paper-100"
+                  }`}
+                >
+                  {refApplied ? "✓ Attached" : "Apply"}
+                </button>
+              ) : null}
+            </div>
           </div>
 
-          <label className="check" htmlFor="b-consent">
+          <label
+            className={`check rounded-2xl border p-3.5 transition-colors cursor-pointer ${
+              invalidField === "b-consent"
+                ? "border-crimson bg-crimson/5"
+                : "border-paper-line/80 bg-paper-50/60"
+            }`}
+            htmlFor="b-consent"
+          >
             <input
               id="b-consent"
               type="checkbox"
               required
               checked={termsConsent}
-              onChange={(e) => setTermsConsent(e.target.checked)}
+              onChange={(e) => {
+                setTermsConsent(e.target.checked);
+                if (e.target.checked && invalidField === "b-consent") setInvalidField(null);
+              }}
             />
             <span className="text-[0.875rem]">
               I agree to the{" "}
@@ -809,7 +1002,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           </label>
 
           {soldOut ? (
-            <p role="status" className="border border-dashed border-paper-line bg-paper-0 p-4 text-[0.9375rem]">
+            <p role="status" className="rounded-2xl border border-dashed border-paper-line bg-paper-50 p-4 text-[0.9375rem]">
               This departure is full. Please choose another date or{" "}
               <Link className="underline underline-offset-4" href={`/enquire/?trip=${trip.slug}`}>
                 join the waitlist
@@ -819,8 +1012,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           ) : (
             <button
               type="submit"
-              disabled={busy || notBookable || !chosen || !termsConsent}
-              className="btn btn-primary-paper text-center py-3.5 text-[1rem]"
+              disabled={busy || notBookable || !chosen}
+              className="btn btn-crimson text-center py-3.5 text-[1rem]"
             >
               {phase === "reserving"
                 ? "Holding your seats…"
@@ -896,7 +1089,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <dd className="font-bold text-ink">{rupees(total)}</dd>
               </div>
 
-              <div className="flex justify-between gap-4 border-t border-brass/30 bg-brass/5 p-2.5 rounded text-[1rem]">
+              <div className="flex justify-between gap-4 border border-brass/25 bg-brass/5 p-3 rounded-2xl text-[1rem]">
                 <dt className="font-bold text-brass">
                   {paymentChoice === "deposit" ? "Due Today (25% Deposit)" : "Payable Today (100%)"}
                 </dt>
@@ -928,6 +1121,61 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           </div>
         </div>
       </aside>
+
+      {/* Mobile Sticky Bottom Price Breakdown + Pay Bar */}
+      {chosen && !soldOut ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgb(39_38_45/0.1)] lg:hidden">
+          <div className="oxd-collapse" data-open={mobileBreakdownOpen ? "true" : "false"}>
+            <div className="oxd-collapse__inner">
+              <div className="mb-2.5 grid gap-1.5 rounded-2xl border border-paper-line bg-paper-50 p-3 text-xs text-ink-soft">
+                <div className="flex justify-between">
+                  <span>{dateRange(chosen.dep.start, chosen.dep.end)} · {t} {t === 1 ? "guest" : "guests"}</span>
+                  <span className="font-mono font-semibold text-ink">{rupees(price * t)}</span>
+                </div>
+                {roomPreference === "single" ? (
+                  <div className="flex justify-between text-brass">
+                    <span>Private single room</span>
+                    <span className="font-mono font-semibold">+{rupees(singleSupplement)}</span>
+                  </div>
+                ) : null}
+                {paymentChoice === "deposit" ? (
+                  <div className="flex justify-between text-ink-muted">
+                    <span>Remaining balance (due 21d prior)</span>
+                    <span className="font-mono">{rupees(balanceAmount)}</span>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileBreakdownOpen((o) => !o)}
+              className="min-w-0 flex-1 text-left cursor-pointer"
+            >
+              <p className="tnum truncate text-[1rem] font-bold leading-tight text-ink">
+                <span key={payableAmount} className="oxd-price-tick">{rupees(payableAmount)}</span>
+                <span className="ml-1 text-[0.6875rem] font-medium text-brass">
+                  {paymentChoice === "deposit" ? "25% deposit" : "full fare"}
+                </span>
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 text-[0.75rem] text-ink-muted underline underline-offset-2">
+                <span>{mobileBreakdownOpen ? "Hide breakdown" : "View fare breakdown"}</span>
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={busy || notBookable}
+              onClick={() => formRef.current?.requestSubmit()}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.98] cursor-pointer disabled:opacity-50"
+            >
+              {phase !== "idle" ? "Processing…" : !user ? "Sign in & Pay" : "Pay Now"}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Sign in / Verification Modal */}
       <AuthModal

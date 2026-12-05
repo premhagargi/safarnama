@@ -35,6 +35,7 @@ export function BookingStatus() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const [waited, setWaited] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!n) return;
@@ -103,6 +104,20 @@ export function BookingStatus() {
           <>
             <h1 className="t-display-m">Confirming <em className="font-normal italic">your payment…</em></h1>
             <p className="measure text-ink-muted" role="status">This usually takes a few seconds. Please don&rsquo;t close this page.</p>
+            <div className="grid gap-2 sm:grid-cols-3 rounded-3xl border border-paper-line bg-paper-0 p-4 text-xs">
+              <div className="flex items-center gap-2 font-semibold text-ok-paper">
+                <span className="h-2 w-2 rounded-full bg-ok-paper" />
+                <span>1. Payment authorized</span>
+              </div>
+              <div className="flex items-center gap-2 font-semibold text-brass">
+                <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
+                <span>2. Verifying with gateway</span>
+              </div>
+              <div className="flex items-center gap-2 text-ink-muted">
+                <span className="h-2 w-2 rounded-full bg-paper-line" />
+                <span>3. Issuing pass &amp; voucher</span>
+              </div>
+            </div>
           </>
         ) : pending ? (
           <>
@@ -136,13 +151,19 @@ export function BookingStatus() {
                 onClick={() => {
                   if (navigator?.clipboard) {
                     navigator.clipboard.writeText(booking.bookingNumber);
+                    setCopied(true);
                     toast.success("Booking Reference Copied", { description: booking.bookingNumber });
+                    setTimeout(() => setCopied(false), 1800);
                   }
                 }}
-                className="rounded-full border border-paper-line px-2.5 py-0.5 text-xs text-ink-muted hover:text-ink hover:border-paper-line-dark transition-colors cursor-pointer"
+                className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors cursor-pointer ${
+                  copied
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold"
+                    : "border-paper-line text-ink-muted hover:text-ink hover:border-paper-line-dark"
+                }`}
                 title="Copy booking number"
               >
-                Copy
+                {copied ? "✓ Copied" : "Copy"}
               </button>
             </div>
           }
@@ -154,12 +175,26 @@ export function BookingStatus() {
         <Row k="Status" v={booking.status.replace("_", " ")} />
       </dl>
 
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-3">
         <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-primary-paper">
-          Concierge Support & Chat →
+          Concierge Support &amp; Chat →
         </Link>
+        <button
+          type="button"
+          onClick={() => {
+            const shareText = `Booked ${booking.package.name} (${booking.package.durationDays}D/${booking.package.durationNights}N) with ONE-X-DESTINY · Ref ${booking.bookingNumber}`;
+            if (navigator.share) {
+              navigator.share({ title: booking.package.name, text: shareText, url: window.location.href }).catch(() => null);
+            } else if (navigator.clipboard) {
+              navigator.clipboard.writeText(window.location.href);
+              toast.success("Booking Link Copied");
+            }
+          }}
+          className="btn btn-ghost-paper cursor-pointer"
+        >
+          Share Trip Pass
+        </button>
         <Link href="/destinations/" className="btn btn-ghost-paper">Keep exploring</Link>
-        <Link href="/enquire/" className="btn btn-ghost-paper">Ask a question</Link>
       </div>
     </div>
   );

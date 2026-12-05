@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import { WalletData } from "./types";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
@@ -12,17 +13,23 @@ interface CustomerWalletProps {
 }
 
 export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
   const handleCopyCode = (code: string) => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(code);
+      setCopiedKey(`code:${code}`);
       toast.success("Coupon Code Copied", { description: `${code} is ready to apply at checkout.` });
+      setTimeout(() => setCopiedKey((c) => (c === `code:${code}` ? null : c)), 1800);
     }
   };
 
   const handleCopyMemberNumber = (num: string) => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(num);
+      setCopiedKey("member");
       toast.success("Membership Number Copied", { description: num });
+      setTimeout(() => setCopiedKey((c) => (c === "member" ? null : c)), 1800);
     }
   };
 
@@ -109,9 +116,13 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
               <button
                 type="button"
                 onClick={() => handleCopyMemberNumber(wallet.memberNumber)}
-                className="rounded-full border border-white/20 px-2 py-0.5 text-[0.625rem] text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+                className={`rounded-full border px-2.5 py-0.5 text-[0.625rem] transition-colors cursor-pointer ${
+                  copiedKey === "member"
+                    ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200 font-semibold"
+                    : "border-white/20 text-slate-300 hover:text-white hover:bg-white/10"
+                }`}
               >
-                Copy
+                {copiedKey === "member" ? "✓ Copied" : "Copy"}
               </button>
             </div>
             <div>
@@ -181,17 +192,29 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
                 )}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-slate-400 text-[0.6875rem]">
                   {c.minOrderValue ? `Min. ₹${c.minOrderValue.toLocaleString("en-IN")}` : "No minimum"}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode(c.code)}
-                  className="rounded-full border border-indigo-200 bg-indigo-50/50 px-3.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors cursor-pointer"
-                >
-                  Copy Code
-                </button>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/tours/"
+                    className="text-[0.6875rem] font-semibold text-slate-600 hover:text-slate-950"
+                  >
+                    Browse trips →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCode(c.code)}
+                    className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      copiedKey === `code:${c.code}`
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-indigo-200 bg-indigo-50/50 text-indigo-700 hover:bg-indigo-100/70"
+                    }`}
+                  >
+                    {copiedKey === `code:${c.code}` ? "✓ Copied" : "Copy Code"}
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -204,6 +227,27 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
           Rewards Activity Statement
         </h2>
         <div className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          {/* Mobile Stacked Statement Rows */}
+          <div className="divide-y divide-slate-100 md:hidden">
+            {wallet.ledger.map((item) => (
+              <div key={item.id} className="p-4 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[0.625rem] font-bold text-emerald-700 uppercase">
+                    Earned
+                  </span>
+                  <span className="font-mono font-bold text-emerald-700">+{rupees(item.amount)}</span>
+                </div>
+                <p className="font-semibold text-slate-900">{item.title}</p>
+                <p className="text-slate-500 text-[0.6875rem]">{item.description}</p>
+                <p className="font-mono text-[0.625rem] text-slate-400">
+                  {new Date(item.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · Founding Cohort Batch Nº 001
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[0.6875rem]">
               <tr>
@@ -243,6 +287,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>

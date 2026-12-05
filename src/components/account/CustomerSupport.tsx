@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { CustomerTicket } from "./types";
 import { Spinner } from "@/components/ui/Spinner";
@@ -13,10 +13,14 @@ interface CustomerSupportProps {
 }
 
 export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSupportProps) {
+  const [copiedTicket, setCopiedTicket] = useState<string | null>(null);
+
   const handleCopyTicket = (ticketNumber: string) => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(ticketNumber);
+      setCopiedTicket(ticketNumber);
       toast.success("Ticket Number Copied", { description: ticketNumber });
+      setTimeout(() => setCopiedTicket((c) => (c === ticketNumber ? null : c)), 1800);
     }
   };
 
@@ -87,10 +91,14 @@ export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSuppo
                       <button
                         type="button"
                         onClick={() => handleCopyTicket(t.ticketNumber)}
-                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[0.625rem] text-slate-500 hover:bg-slate-50"
+                        className={`rounded-full border px-2.5 py-0.5 text-[0.625rem] transition-colors cursor-pointer ${
+                          copiedTicket === t.ticketNumber
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold"
+                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                        }`}
                         title="Copy ticket number"
                       >
-                        Copy
+                        {copiedTicket === t.ticketNumber ? "✓ Copied" : "Copy"}
                       </button>
                     </div>
                     {t.bookingNumber && (

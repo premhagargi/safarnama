@@ -405,6 +405,9 @@
     0 12px 24px -8px rgb(39 38 45 / 0.14),
     0 2px 8px rgb(39 38 45 / 0.05);
 }
+.oxd-card--interactive:active {
+  transform: translateY(0) scale(0.985);
+}
 .oxd-card__media {
   position: relative;
   overflow: hidden;
@@ -479,7 +482,10 @@
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: border-color 160ms, background-color 160ms, color 160ms;
+  transition: border-color 160ms, background-color 160ms, color 160ms, transform 120ms var(--ease-standard);
+}
+.chip:active {
+  transform: scale(0.97);
 }
 .surface-paper .chip,
 .chip--paper {
@@ -1346,4 +1352,38 @@
   .oxd-modal-panel {
     animation: none !important;
   }
+}
+
+/* ── Smooth CSS Expand / Collapse & Micro-Transitions ──────── */
+.oxd-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-emphasis), opacity 220ms var(--ease-standard);
+  opacity: 0;
+}
+.oxd-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.oxd-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes oxdPriceTick {
+  0% { opacity: 0.45; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.oxd-price-tick {
+  animation: oxdPriceTick 220ms var(--ease-emphasis) both;
+}
+
+@keyframes oxdShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.oxd-skeleton {
+  background: linear-gradient(90deg, var(--color-paper-100) 25%, #fffdf9 50%, var(--color-paper-100) 75%);
+  background-size: 200% 100%;
+  animation: oxdShimmer 1.6s linear infinite;
 }

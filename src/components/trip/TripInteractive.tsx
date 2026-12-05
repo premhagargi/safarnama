@@ -236,39 +236,42 @@ export function BookingPanel({
           />
         </button>
 
-        {/* 1-Click Departure Selector */}
-        {editingDate && (
-          <div className="grid gap-1.5 border-t border-paper-line bg-paper-50/70 p-3">
-            {(upcoming.length ? upcoming : trip.departures).map((dep) => {
-              const o = dep.origins.find((x) => x.city === origin) ?? dep.origins[0];
-              const isSelected = dep.id === activeDepId;
-              const full = o ? o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 : false;
-              return (
-                <button
-                  key={dep.id}
-                  type="button"
-                  disabled={full}
-                  onClick={() => {
-                    setSelectedDepId(dep.id);
-                    setEditingDate(false);
-                  }}
-                  className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-[0.8125rem] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                    isSelected
-                      ? "border-crimson bg-paper-0 font-semibold text-ink shadow-2xs"
-                      : "border-paper-line bg-paper-0/70 text-ink-soft hover:border-ink/40"
-                  }`}
-                >
-                  <span className="tnum">
-                    {dateRange(dep.start, dep.end)} {year(dep.start)}
-                  </span>
-                  <span className="t-meta text-ink-muted">
-                    {full ? "Full" : `${o?.seatsAvailable ?? 0} left`}
-                  </span>
-                </button>
-              );
-            })}
+        {/* 1-Click Departure Selector (Smooth Expand/Collapse) */}
+        <div className="oxd-collapse" data-open={editingDate ? "true" : "false"} aria-hidden={!editingDate}>
+          <div className="oxd-collapse__inner">
+            <div className="grid gap-1.5 border-t border-paper-line bg-paper-50/70 p-3">
+              {(upcoming.length ? upcoming : trip.departures).map((dep) => {
+                const o = dep.origins.find((x) => x.city === origin) ?? dep.origins[0];
+                const isSelected = dep.id === activeDepId;
+                const full = o ? o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 : false;
+                return (
+                  <button
+                    key={dep.id}
+                    type="button"
+                    disabled={full || !editingDate}
+                    tabIndex={editingDate ? 0 : -1}
+                    onClick={() => {
+                      setSelectedDepId(dep.id);
+                      setEditingDate(false);
+                    }}
+                    className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-[0.8125rem] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                      isSelected
+                        ? "border-crimson bg-paper-0 font-semibold text-ink shadow-2xs"
+                        : "border-paper-line bg-paper-0/70 text-ink-soft hover:border-ink/40"
+                    }`}
+                  >
+                    <span className="tnum">
+                      {dateRange(dep.start, dep.end)} {year(dep.start)}
+                    </span>
+                    <span className="t-meta text-ink-muted">
+                      {full ? "Full" : `${o?.seatsAvailable ?? 0} left`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
+        </div>
 
         {/* Bottom Row: Leaving From (only if not own-way) & Inline Travellers Stepper */}
         <div
@@ -350,13 +353,15 @@ export function BookingPanel({
             ? `/enquire/?trip=${trip.slug}`
             : bookHref(trip.slug, activeDepId, activeOriginCity, clampedTravellers, 1)
         }
-        className="flex h-12 w-full items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep"
+        className="flex h-12 w-full items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.985]"
       >
-        {isSoldOut
-          ? "Join waitlist"
-          : estimatedTotal > 0
-          ? `Reserve · ${rupees(estimatedTotal)}`
-          : "Check availability"}
+        <span key={`${activeDepId}-${clampedTravellers}-${estimatedTotal}`} className="oxd-price-tick">
+          {isSoldOut
+            ? "Join waitlist"
+            : estimatedTotal > 0
+            ? `Reserve · ${rupees(estimatedTotal)}`
+            : "Check availability"}
+        </span>
       </Link>
 
       {/* 4. Single Quiet Reassurance Line */}
@@ -560,6 +565,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
   const [isLg, setIsLg] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const linksRef = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
 
   useEffect(() => {
     const checkLg = () => setIsLg(window.innerWidth >= 1024);
@@ -609,9 +615,12 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     return () => window.removeEventListener("scroll", handleScroll);
   }, [sections, headerVisible, isLg]);
 
-  // Keep active tab in view horizontally on mobile
+  // Keep active tab in view horizontally on mobile & position sliding underline indicator
   useEffect(() => {
     const link = linksRef.current[activeId];
+    if (link) {
+      setIndicator({ left: link.offsetLeft, width: link.offsetWidth });
+    }
     if (link && navRef.current) {
       const container = navRef.current.querySelector("[data-nav-scroll]");
       if (container) {
@@ -624,7 +633,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
         });
       }
     }
-  }, [activeId]);
+  }, [activeId, isLg]);
 
   const scrollTo = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -648,7 +657,14 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       style={{ top: topOffset }}
       className="surface-paper sticky z-30 w-full max-w-full min-w-0 border-b border-paper-line bg-paper-50 transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
-      <div data-nav-scroll className="no-scrollbar flex w-full gap-1 overflow-x-auto">
+      <div data-nav-scroll className="no-scrollbar relative flex w-full gap-1 overflow-x-auto">
+        {indicator.width > 0 ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-brass transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] z-10"
+            style={{ transform: `translate3d(${indicator.left}px, 0, 0)`, width: `${indicator.width}px` }}
+          />
+        ) : null}
         {sections.map(([id, label]) => {
           const isActive = activeId === id;
           return (
@@ -665,12 +681,6 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
               }`}
             >
               {label}
-              {isActive ? (
-                <span
-                  className="absolute inset-x-0 bottom-0 h-[2px] bg-brass z-10"
-                  aria-hidden="true"
-                />
-              ) : null}
             </a>
           );
         })}

@@ -9,6 +9,14 @@ import { GATHERINGS } from "@/data/gatherings";
 import { originName } from "@/data/origins";
 import { GatheringRsvpModal, GatheringOption } from "@/components/gatherings/GatheringRsvpModal";
 import { SignInTrigger } from "@/components/layout/CustomerHeaderProfile";
+import type { OriginCity } from "@/data/types";
+
+const EVENT_CITIES: Array<{ slug: "all" | OriginCity; label: string }> = [
+  { slug: "all", label: "All Cities" },
+  { slug: "delhi", label: "Delhi" },
+  { slug: "mumbai", label: "Mumbai" },
+  { slug: "bengaluru", label: "Bengaluru" },
+];
 
 const HOUSE_RULES = [
   ["We confirm every seat personally", "Each request is read and answered on WhatsApp. If a night is full, you're first for the next one."],
@@ -19,6 +27,12 @@ const HOUSE_RULES = [
 export function EventsClientView() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string>("the-long-table");
+  const [cityFilter, setCityFilter] = useState<"all" | OriginCity>("all");
+
+  const visibleGatherings =
+    cityFilter === "all"
+      ? GATHERINGS
+      : GATHERINGS.filter((g) => g.cities.includes(cityFilter));
 
   const gatheringOptions: GatheringOption[] = GATHERINGS.filter((g) => g.cities.length).map((g) => ({
     slug: g.slug,
@@ -84,8 +98,27 @@ export function EventsClientView() {
             </h2>
           </Reveal>
 
+          <div className="flex flex-wrap items-center justify-between gap-3 -mt-6 lg:-mt-16" aria-label="Filter events by city">
+            <div className="flex flex-wrap gap-2">
+              {EVENT_CITIES.map((c) => (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => setCityFilter(c.slug)}
+                  aria-pressed={cityFilter === c.slug}
+                  className="chip chip--paper cursor-pointer"
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <span className="t-meta text-ink-muted tnum">
+              {visibleGatherings.length} {visibleGatherings.length === 1 ? "format" : "formats"}
+            </span>
+          </div>
+
           <ol className="grid gap-20 lg:gap-32">
-            {GATHERINGS.map((g, i) => {
+            {visibleGatherings.map((g, i) => {
               const flip = i % 2 === 1;
               return (
                 <li key={g.slug} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">

@@ -18,6 +18,7 @@ export function CustomerBookings({ bookings, isLoading, onRefresh }: CustomerBoo
   const [filter, setFilter] = useState<"all" | "upcoming" | "completed" | "cancelled">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBooking, setSelectedBooking] = useState<CustomerBooking | null>(null);
+  const [copiedNum, setCopiedNum] = useState<string | null>(null);
 
   const filteredBookings = bookings.filter((b) => {
     // Filter tab
@@ -44,7 +45,9 @@ export function CustomerBookings({ bookings, isLoading, onRefresh }: CustomerBoo
   const handleCopy = (bookingNumber: string) => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(bookingNumber);
+      setCopiedNum(bookingNumber);
       toast.success("Booking Reference Copied", { description: bookingNumber });
+      setTimeout(() => setCopiedNum((c) => (c === bookingNumber ? null : c)), 1800);
     }
   };
 
@@ -173,10 +176,14 @@ export function CustomerBookings({ bookings, isLoading, onRefresh }: CustomerBoo
                       <button
                         type="button"
                         onClick={() => handleCopy(b.bookingNumber)}
-                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[0.625rem] text-slate-500 hover:bg-slate-50"
+                        className={`rounded-full border px-2.5 py-0.5 text-[0.625rem] transition-colors cursor-pointer ${
+                          copiedNum === b.bookingNumber
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold"
+                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                        }`}
                         title="Copy reference"
                       >
-                        Copy
+                        {copiedNum === b.bookingNumber ? "✓ Copied" : "Copy"}
                       </button>
                     </div>
                   </div>

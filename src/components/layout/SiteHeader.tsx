@@ -235,7 +235,7 @@ export function SiteHeader() {
               {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 
-            <div className="hidden shrink-0 min-[1300px]:block">
+            <div className="hidden shrink-0 lg:block">
               <OriginPicker compact tone={night ? "night" : "paper"} />
             </div>
 

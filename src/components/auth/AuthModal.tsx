@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, FormEvent } from "react";
+import React, { useState, useEffect, useCallback, useRef, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
@@ -73,6 +73,22 @@ export function AuthForm({
   // States
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const verifyingRef = useRef(false);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const t = window.setTimeout(() => setResendSeconds((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [resendSeconds]);
+
+  useEffect(() => {
+    if (step !== "otp") return;
+    const id = requestAnimationFrame(() => otpRefs.current[0]?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [step]);
 
   useEffect(() => {
     onBusyChange?.(busy);
@@ -84,6 +100,8 @@ export function AuthForm({
       setStep("identify");
       setMode("otp");
       setOtpCode("");
+      setResendSeconds(0);
+      setShowPassword(false);
       setError(null);
     }
   }, [resetKey]);
@@ -139,6 +157,8 @@ export function AuthForm({
       if (res.debugOtp) {
         setDebugOtp(res.debugOtp);
       }
+      setOtpCode("");
+      setResendSeconds(30);
       setStep("otp");
       toast.success("Verification Code Sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
     } catch (err: unknown) {
@@ -150,46 +170,53 @@ export function AuthForm({
     }
   }
 
-  // 2. Verify OTP
+  // 2. Verify OTP (shared by form submit & 6th-digit auto-submit)
+  const submitOtpCode = useCallback(
+    async (rawCode: string) => {
+      const cleanOtp = rawCode.replace(/\D/g, "").slice(0, 6);
+      if (cleanOtp.length < 6) {
+        const msg = "Please enter the complete 6-digit verification code.";
+        setError(msg);
+        toast.error("Invalid Code", { description: msg });
+        return;
+      }
+      if (verifyingRef.current) return;
+      verifyingRef.current = true;
+      setError(null);
+      setBusy(true);
+      try {
+        const userRes = await api<AuthUser>("/api/auth/otp/verify", {
+          body: {
+            email: email.trim().toLowerCase(),
+            otp: cleanOtp,
+            challengeToken,
+          },
+        });
+
+        toast.success("Authenticated Successfully", { description: `Signed in as ${userRes.email}` });
+
+        const hasProperName = userRes.name && userRes.name !== userRes.email.split("@")[0];
+        if (!hasProperName) {
+          setAuthenticatedUser(userRes);
+          setStep("welcome_name");
+        } else {
+          finalizeAuthentication(userRes);
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
+        setError(msg);
+        toast.error("Verification Failed", { description: msg });
+      } finally {
+        verifyingRef.current = false;
+        setBusy(false);
+      }
+    },
+    [email, challengeToken, finalizeAuthentication]
+  );
+
   async function handleVerifyOtp(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-
-    const cleanOtp = otpCode.trim();
-    if (!cleanOtp || cleanOtp.length < 6) {
-      const msg = "Please enter the complete 6-digit verification code.";
-      setError(msg);
-      toast.error("Invalid Code", { description: msg });
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const userRes = await api<AuthUser>("/api/auth/otp/verify", {
-        body: {
-          email: email.trim().toLowerCase(),
-          otp: cleanOtp,
-          challengeToken,
-        },
-      });
-
-      toast.success("Authenticated Successfully", { description: `Signed in as ${userRes.email}` });
-
-      // If user has no proper name set (brand new sign-up), prompt for name
-      const hasProperName = userRes.name && userRes.name !== userRes.email.split("@")[0];
-      if (!hasProperName) {
-        setAuthenticatedUser(userRes);
-        setStep("welcome_name");
-      } else {
-        finalizeAuthentication(userRes);
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
-      setError(msg);
-      toast.error("Verification Failed", { description: msg });
-    } finally {
-      setBusy(false);
-    }
+    await submitOtpCode(otpCode);
   }
 
   // 3. Complete Profile Name (Only for new users)
@@ -374,25 +401,85 @@ export function AuthForm({
               )}
             </div>
 
-            <div className="grid gap-1.5">
-              <label htmlFor="auth-code" className="t-body-sm font-semibold text-ink-soft">
+            <div className="grid gap-2">
+              <label htmlFor="auth-code-0" className="t-body-sm font-semibold text-ink-soft text-center">
                 Verification Code
               </label>
-              <input
-                id="auth-code"
-                type="text"
-                required
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                placeholder="123456"
-                className="h-12 w-full rounded-full border border-paper-line bg-paper-0 text-center font-mono text-2xl tracking-[0.3em] font-bold text-ink placeholder:text-ink-muted/40 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
-              />
+              <div className="flex items-center justify-center gap-2 sm:gap-2.5" role="group" aria-label="6-digit verification code">
+                {Array.from({ length: 6 }).map((_, idx) => {
+                  const digit = otpCode[idx] ?? "";
+                  return (
+                    <input
+                      key={idx}
+                      id={`auth-code-${idx}`}
+                      ref={(el) => {
+                        otpRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete={idx === 0 ? "one-time-code" : "off"}
+                      maxLength={idx === 0 ? 6 : 1}
+                      aria-label={`Digit ${idx + 1} of 6`}
+                      value={digit}
+                      disabled={busy}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onPaste={(e) => {
+                        e.preventDefault();
+                        const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                        if (!pasted) return;
+                        setOtpCode(pasted);
+                        const nextFocus = Math.min(5, pasted.length - 1);
+                        otpRefs.current[nextFocus]?.focus();
+                        if (pasted.length === 6) void submitOtpCode(pasted);
+                      }}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/\D/g, "");
+                        if (cleaned.length > 1) {
+                          const merged = cleaned.slice(0, 6);
+                          setOtpCode(merged);
+                          otpRefs.current[Math.min(5, merged.length - 1)]?.focus();
+                          if (merged.length === 6) void submitOtpCode(merged);
+                          return;
+                        }
+                        const chars = Array.from({ length: 6 }, (_, i) => otpCode[i] ?? "");
+                        chars[idx] = cleaned;
+                        const nextCode = chars.join("").slice(0, 6);
+                        setOtpCode(nextCode);
+                        if (cleaned && idx < 5) {
+                          otpRefs.current[idx + 1]?.focus();
+                        }
+                        if (nextCode.length === 6 && chars.every((c) => c.length === 1)) {
+                          void submitOtpCode(nextCode);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Backspace" && !digit && idx > 0) {
+                          e.preventDefault();
+                          const chars = Array.from({ length: 6 }, (_, i) => otpCode[i] ?? "");
+                          chars[idx - 1] = "";
+                          setOtpCode(chars.join(""));
+                          otpRefs.current[idx - 1]?.focus();
+                        } else if (e.key === "ArrowLeft" && idx > 0) {
+                          e.preventDefault();
+                          otpRefs.current[idx - 1]?.focus();
+                        } else if (e.key === "ArrowRight" && idx < 5) {
+                          e.preventDefault();
+                          otpRefs.current[idx + 1]?.focus();
+                        }
+                      }}
+                      className={`h-12 w-10 sm:w-12 rounded-2xl border bg-paper-0 text-center font-mono text-xl font-bold text-ink outline-none transition-all focus:border-ink focus:ring-2 focus:ring-ink/15 ${
+                        digit ? "border-ink/60 bg-white shadow-2xs" : "border-paper-line"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || otpCode.length < 6}
               className="h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
@@ -410,6 +497,7 @@ export function AuthForm({
                 type="button"
                 onClick={() => {
                   setStep("identify");
+                  setOtpCode("");
                   setError(null);
                 }}
                 className="text-ink-muted hover:text-ink underline underline-offset-2 cursor-pointer"
@@ -418,11 +506,14 @@ export function AuthForm({
               </button>
               <button
                 type="button"
-                onClick={handleSendOtp}
-                disabled={busy}
-                className="font-semibold text-crimson hover:text-crimson-deep hover:underline cursor-pointer"
+                onClick={(e) => {
+                  if (resendSeconds > 0 || busy) return;
+                  void handleSendOtp(e as unknown as FormEvent);
+                }}
+                disabled={busy || resendSeconds > 0}
+                className="font-semibold text-crimson hover:text-crimson-deep hover:underline disabled:text-ink-muted disabled:no-underline cursor-pointer disabled:cursor-default tnum"
               >
-                Resend code
+                {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend code"}
               </button>
             </div>
           </form>
@@ -495,15 +586,25 @@ export function AuthForm({
             <label htmlFor="pwd-val" className="t-body-sm font-semibold text-ink-soft">
               Password
             </label>
-            <input
-              id="pwd-val"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
-            />
+            <div className="relative">
+              <input
+                id="pwd-val"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 pl-4.5 pr-16 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 top-1/2 -translate-y-1/2 t-meta text-ink-muted hover:text-ink cursor-pointer"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           <button

@@ -5,11 +5,12 @@ import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { TripCard } from "./TripCard";
 import { ORIGINS, originName } from "@/data/origins";
-import { departsFrom, departureMonths, nextDeparture } from "@/data/queries";
+import { departsFrom, departureMonths, isOwnWay, nextDeparture, priceFrom } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
 import { monthShort } from "@/lib/format";
 
 type Length = "all" | "short" | "long";
+type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
 
 /**
  * Trips-first listing:
@@ -24,6 +25,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   const [length, setLength] = useState<Length>("all");
   const [pace, setPace] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<SortOrder>("soonest");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -45,11 +47,24 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         t.bestFor.toLowerCase().includes(q)
       );
     })
-    .sort((a, b) =>
-      (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(
+    .sort((a, b) => {
+      const originA = isOwnWay(a) ? undefined : activeOrigin;
+      const originB = isOwnWay(b) ? undefined : activeOrigin;
+      if (sortBy === "price-asc") {
+        return (priceFrom(a, originA) ?? 0) - (priceFrom(b, originB) ?? 0);
+      }
+      if (sortBy === "price-desc") {
+        return (priceFrom(b, originB) ?? 0) - (priceFrom(a, originA) ?? 0);
+      }
+      if (sortBy === "seats") {
+        const sA = nextDeparture(a, originA)?.origin.seatsAvailable ?? 99;
+        const sB = nextDeparture(b, originB)?.origin.seatsAvailable ?? 99;
+        return sA - sB;
+      }
+      return (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(
         nextDeparture(b, activeOrigin)?.departure.start ?? "9"
-      )
-    );
+      );
+    });
 
   const activeFilterCount =
     (useOriginFilter ? 1 : 0) +
@@ -131,21 +146,83 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         </button>
       </div>
 
-      {/* Results count */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      {/* Active Dismissible Filter Chips */}
+      {activeFilterCount > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 -mt-2" aria-label="Active filters">
+          {useOriginFilter && ready ? (
+            <button
+              type="button"
+              onClick={() => startTransition(() => setUseOriginFilter(false))}
+              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
+            >
+              <span>From {originName(origin)}</span>
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
+          {month !== "all" ? (
+            <button
+              type="button"
+              onClick={() => startTransition(() => setMonth("all"))}
+              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
+            >
+              <span>{monthShort(month)}</span>
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
+          {showLength && length !== "all" ? (
+            <button
+              type="button"
+              onClick={() => startTransition(() => setLength("all"))}
+              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
+            >
+              <span>{length === "short" ? "Up to 4 days" : "5 days or more"}</span>
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
+          {pace !== "all" ? (
+            <button
+              type="button"
+              onClick={() => startTransition(() => setPace("all"))}
+              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink capitalize hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
+            >
+              <span>{pace} pace</span>
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={reset}
+            className="px-2 py-1 text-xs font-semibold text-crimson hover:underline cursor-pointer"
+          >
+            Clear all
+          </button>
+        </div>
+      ) : null}
+
+      {/* Results count & Sort */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="t-title text-ink" aria-live="polite">
           {list.length} {list.length === 1 ? "curated journey" : "curated journeys"}
           {activeOrigin ? ` from ${originName(activeOrigin)}` : ""}
         </p>
-        {activeFilterCount > 0 ? (
-          <button
-            type="button"
-            onClick={reset}
-            className="t-body-sm font-medium text-crimson hover:underline cursor-pointer"
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="trip-sort" className="t-meta text-ink-muted sr-only sm:not-sr-only">
+            Sort
+          </label>
+          <select
+            id="trip-sort"
+            aria-label="Sort journeys"
+            value={sortBy}
+            onChange={(e) => startTransition(() => setSortBy(e.target.value as SortOrder))}
+            className="h-9 rounded-full border border-paper-line bg-paper-0 px-3.5 text-xs font-semibold text-ink outline-none hover:border-ink/40 focus:border-ink cursor-pointer"
           >
-            Clear filters
-          </button>
-        ) : null}
+            <option value="soonest">Next departure</option>
+            <option value="price-asc">Price: Low to high</option>
+            <option value="price-desc">Price: High to low</option>
+            <option value="seats">Fewest seats left</option>
+          </select>
+        </div>
       </div>
 
       {/* Clean Responsive Card Grid */}

@@ -4,6 +4,7 @@ import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { TripCard } from "@/components/trip/TripCard";
+import { StoryReadProgress } from "@/components/story/StoryReadProgress";
 import { Meridian, Placeholder } from "@/components/ui/primitives";
 import { getDestination } from "@/data/destinations";
 import { STORIES } from "@/data/stories";
@@ -31,6 +32,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const date = new Date(`${s.published}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <article>
+      <StoryReadProgress />
       <HeroEntrance pageKey={`story-${s.slug}`}>
         <header className="surface-night relative isolate overflow-hidden">
           <div data-hero-bg className="absolute inset-0 -z-10">
