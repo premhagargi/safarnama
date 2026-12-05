@@ -17,7 +17,7 @@ import { originName } from "@/data/origins";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { destinationsWithTrips, originsForTrip, tripsForDestination } from "@/data/queries";
 import { STORIES } from "@/data/stories";
-import { pageMetadata } from "@/lib/seo";
+import { destinationOgImage, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { PlannerCta } from "@/components/planner/PlannerCta";
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
     title: `${d.city}, ${d.region} — Tours and Vacations`,
     description: `${d.headline} ${trips.length} ONEX ${trips.length === 1 ? "trip" : "trips"} to ${d.city}, ${d.region}, with fixed dates and a Host on the ground.`,
     path: `/destinations/${d.slug}/`,
-    image: `/og/dest-${d.slug}.png`,
+    image: destinationOgImage(d),
   });
 }
 
@@ -124,14 +124,18 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
       <section className="surface-paper pb-16 lg:pb-28" aria-label={`${d.city} in photographs`}>
         <div className="wrap grid gap-5 md:grid-cols-12 md:gap-8">
           {media.heroPortrait ? (
-            <MaskReveal className="photo-zoom frame relative aspect-[3/4] overflow-hidden md:col-span-5">
-              <Scene destination={d} orientation="portrait" sizes="(min-width:768px) 40vw, 100vw" className="absolute inset-0" />
-            </MaskReveal>
+            <div className="oxd-card md:col-span-5">
+              <MaskReveal className="oxd-card__media photo-zoom aspect-[3/4] w-full">
+                <Scene destination={d} orientation="portrait" sizes="(min-width:768px) 40vw, 100vw" className="absolute inset-0" />
+              </MaskReveal>
+            </div>
           ) : null}
           <div className="grid content-start gap-5 md:col-span-7 md:gap-8">
-            <MaskReveal className="photo-zoom frame relative aspect-[16/10] overflow-hidden">
-              <Scene destination={d} sizes="(min-width:768px) 58vw, 100vw" className="absolute inset-0" />
-            </MaskReveal>
+            <div className="oxd-card">
+              <MaskReveal className="oxd-card__media photo-zoom aspect-[16/10] w-full">
+                <Scene destination={d} sizes="(min-width:768px) 58vw, 100vw" className="absolute inset-0" />
+              </MaskReveal>
+            </div>
             {media.credit ? (
               <p className="t-meta text-ink-muted">
                 Photography · {media.credit.source}
@@ -196,8 +200,10 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
               Dates, pace, who it suits, what to pack. Someone who knows the place will write back, usually within a day.
             </p>
           </Reveal>
-          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-8">
-            <EnquiryForm tone="paper" id="dest-enquiry" defaultInterest={d.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
+          <div className="oxd-card">
+            <div className="oxd-card__surface border border-paper-line/50 p-5 sm:p-7">
+              <EnquiryForm tone="paper" id="dest-enquiry" defaultInterest={d.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
+            </div>
           </div>
         </div>
       </section>

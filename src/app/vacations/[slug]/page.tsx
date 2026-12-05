@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { TripDetail } from "@/components/trip/TripDetail";
 import { getDestination } from "@/data/destinations";
 import { tripPath, tripsByType } from "@/data/queries";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, tripOgImage } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: trip.seo.title,
       description: trip.seo.description,
       path: tripPath(trip),
-      image: `/og/trip-${trip.slug}.png`,
+      image: tripOgImage(trip),
     }),
     keywords: [dest.city, `${dest.city} vacation`, `${dest.region} holiday`, "India vacation", "stay-led"],
   };

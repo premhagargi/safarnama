@@ -4,13 +4,14 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
-import { MobileMenuTrigger } from "@/components/layout/SiteHeader";
 import { Fact } from "@/components/ui/primitives";
 import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
 import { RouteMap } from "./RouteMap";
 import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav, MobileBookingBar } from "./TripInteractive";
+import { TripShareButton } from "./TripShareButton";
 import { getDestination } from "@/data/destinations";
+import { stillFor } from "@/data/media";
 import { allTrips, isOwnWay, originsForTrip, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { rupees, two } from "@/lib/format";
@@ -68,9 +69,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
     .filter((t) => t.slug !== trip.slug)
     .slice(0, 4);
 
-  const shareHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-    `ONE-X DESTINY: ${trip.name} · ${trip.subline}\n\nView itinerary & dates:\n${absoluteUrl(tripPath(trip))}`
-  )}`;
+  const sharePhotoUrl = stillFor(dest.slug, "landscape");
 
   return (
     <>
@@ -82,14 +81,12 @@ export function TripDetail({ trip }: { trip: Trip }) {
           {/* Desktop Breadcrumb above photo */}
           <div className="hidden lg:flex items-center justify-between pb-4">
             <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} tone="paper" />
-            <a
-              href={shareHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors"
-            >
-              Share
-            </a>
+            <TripShareButton
+              trip={trip}
+              destination={dest}
+              photoUrl={sharePhotoUrl}
+              variant="pill"
+            />
           </div>
 
           {/* Pure Photo Stage — no heavy dark text overlay */}
@@ -104,7 +101,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               className="absolute inset-0 h-full w-full object-cover"
             />
 
-            {/* Minimal floating circular Back (left) & Menu (right) controls (mobile) */}
+            {/* Minimal floating circular Back (left) & Share (right) controls (mobile) */}
             <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between lg:hidden">
               <Link
                 href={section.href}
@@ -113,7 +110,12 @@ export function TripDetail({ trip }: { trip: Trip }) {
               >
                 <Icon name="arrow" size={18} className="rotate-180" />
               </Link>
-              <MobileMenuTrigger variant="circle" />
+              <TripShareButton
+                trip={trip}
+                destination={dest}
+                photoUrl={sharePhotoUrl}
+                variant="circle"
+              />
             </div>
           </div>
         </div>

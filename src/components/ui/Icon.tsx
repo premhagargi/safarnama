@@ -18,6 +18,7 @@ const PATHS: Record<string, string> = {
   card: "M7 3h10v18H7zM9.5 7h5",
   route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V11a4 4 0 0 1 4-4h6",
   calendar: "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5",
+  share: "M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M16 7l-4-4-4 4M12 3v12",
 };
 
 export type IconName = keyof typeof PATHS;

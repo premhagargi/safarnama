@@ -34,11 +34,13 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               className="group grid gap-4 py-6 lg:grid-cols-[3.5rem_1fr_auto] lg:items-center lg:gap-6 lg:py-8"
             >
               {/* Mobile picture */}
-              <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-paper-100 lg:hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${d.image}-sm.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
-                <span className="absolute inset-0 bg-gradient-to-t from-night-900/60 to-transparent" />
-                <span className="t-meta absolute bottom-3 left-4 text-ivory/90">{d.meta}</span>
+              <span className="oxd-card block lg:hidden">
+                <span className="oxd-card__media block aspect-[16/10] w-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${d.image}-sm.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <span className="oxd-glass-pill t-meta absolute bottom-3 right-3 px-3 py-1">{d.meta}</span>
+                </span>
               </span>
 
               <span className={`t-meta hidden transition-colors lg:block ${active === i ? "text-crimson" : "text-ink-muted"}`}>
@@ -77,31 +79,35 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
 
       {/* Desktop picture, sticky beside the index */}
       <div className="relative hidden lg:block">
-        <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-2xl border border-paper-line bg-paper-100">
-          {doors.map((d, i) => (
-            <div
-              key={d.href}
-              aria-hidden
-              className="absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-              style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.04)" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${d.image}.webp`}
-                srcSet={`${d.image}-sm.webp 960w, ${d.image}.webp 2000w`}
-                sizes="40vw"
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
+        <div className="oxd-card sticky top-28">
+          <div className="oxd-card__media aspect-[4/5] w-full">
+            {doors.map((d, i) => (
+              <div
+                key={d.href}
+                aria-hidden
+                className="absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.04)" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${d.image}.webp`}
+                  srcSet={`${d.image}-sm.webp 960w, ${d.image}.webp 2000w`}
+                  sizes="40vw"
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
+              <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-tight text-white">
+                {doors[active].title}
+              </p>
+              <span className="oxd-glass-pill shrink-0 px-3 py-1.5 text-[0.75rem] font-medium whitespace-nowrap">
+                {doors[active].meta}
+              </span>
             </div>
-          ))}
-          <div className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
-          <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4">
-            <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-tight text-ivory">
-              {doors[active].title}
-            </p>
-            <p className="t-meta text-right text-ivory/85">{doors[active].meta}</p>
           </div>
         </div>
       </div>

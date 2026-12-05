@@ -178,13 +178,14 @@ export function BookingPanel({
       : false;
 
   return (
-    <div
-      className={
-        embedded
-          ? "grid gap-5"
-          : "grid gap-5 rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-[0_6px_28px_rgb(39_38_45/0.07)]"
-      }
-    >
+    <div className={embedded ? undefined : "oxd-card"}>
+      <div
+        className={
+          embedded
+            ? "grid gap-5"
+            : "oxd-card__surface grid gap-5 border border-paper-line/45 p-5"
+        }
+      >
       {/* 1. Price & Live Seat Count (single clean line) */}
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-1.5">
@@ -363,6 +364,7 @@ export function BookingPanel({
       <p className="text-center text-xs text-ink-muted">
         Free cancellation 21 days before departure
       </p>
+      </div>
     </div>
   );
 }

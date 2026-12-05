@@ -172,18 +172,20 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
           ))}
         </ul>
       ) : (
-        <div className="grid justify-items-start gap-4 rounded-2xl border border-dashed border-paper-line bg-paper-0 p-8">
-          <p className="t-title-l text-ink">Nothing matches, yet.</p>
-          <p className="t-body-sm text-ink-muted">
-            New dates open regularly. Try adjusting your filters or ask our team.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn btn-ghost-paper" onClick={reset}>
-              Clear filters
-            </button>
-            <a href="/enquire/" className="btn btn-crimson">
-              Ask us
-            </a>
+        <div className="oxd-card">
+          <div className="oxd-card__surface grid justify-items-start gap-4 border border-dashed border-paper-line p-7">
+            <p className="t-title-l text-ink">Nothing matches, yet.</p>
+            <p className="t-body-sm text-ink-muted">
+              New dates open regularly. Try adjusting your filters or ask our team.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="btn btn-ghost-paper" onClick={reset}>
+                Clear filters
+              </button>
+              <a href="/enquire/" className="btn btn-crimson">
+                Ask us
+              </a>
+            </div>
           </div>
         </div>
       )}

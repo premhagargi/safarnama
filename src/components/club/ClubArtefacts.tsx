@@ -19,39 +19,41 @@ export function ClubArtefacts() {
           </p>
         </Reveal>
 
-        <div className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3">
           {CLUB_ARTEFACTS.map((item) => (
             <article
               key={item.id}
-              className="group relative flex flex-col justify-between bg-paper-0 p-8 transition-colors duration-300 hover:bg-white"
+              className="oxd-card oxd-card--interactive group relative flex flex-col"
             >
-              <div className="grid gap-5">
-                <div className="flex items-center justify-between">
-                  <span className="font-[family-name:var(--font-mono)] text-[2rem] font-extralight text-crimson">
-                    {item.number}
-                  </span>
-                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted">
-                    Artefact
-                  </span>
+              <div className="oxd-card__surface flex flex-1 flex-col justify-between border border-paper-line/45 bg-paper-50/40 p-6 sm:p-7">
+                <div className="grid gap-5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-[family-name:var(--font-mono)] text-[2rem] font-extralight text-crimson">
+                      {item.number}
+                    </span>
+                    <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted">
+                      Artefact
+                    </span>
+                  </div>
+
+                  <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-light text-ink transition-colors group-hover:text-crimson">
+                    {item.title}
+                  </h3>
+
+                  <p className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-crimson">
+                    {item.material}
+                  </p>
+
+                  <p className="text-[0.9375rem] leading-relaxed text-ink-muted">
+                    {item.description}
+                  </p>
                 </div>
 
-                <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-light text-ink transition-colors group-hover:text-crimson">
-                  {item.title}
-                </h3>
-
-                <p className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-crimson">
-                  {item.material}
-                </p>
-
-                <p className="text-[0.9375rem] leading-relaxed text-ink-muted">
-                  {item.description}
-                </p>
-              </div>
-
-              <div className="mt-8 border-t border-paper-line pt-4">
-                <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted/70">
-                  Standard Issue · Hand Crafted
-                </span>
+                <div className="mt-8 border-t border-paper-line pt-4">
+                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted/70">
+                    Standard Issue · Hand Crafted
+                  </span>
+                </div>
               </div>
             </article>
           ))}

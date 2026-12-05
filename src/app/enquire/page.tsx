@@ -42,8 +42,10 @@ export default async function EnquirePage({ searchParams }: { searchParams: Prom
               </ul>
             ) : null}
           </div>
-          <div className="border border-paper-line bg-paper-0 p-6 sm:p-10">
-            <EnquiryForm id="enquire-page" tripSlug={trip?.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
+          <div className="oxd-card">
+            <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-8">
+              <EnquiryForm id="enquire-page" tripSlug={trip?.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
+            </div>
           </div>
         </div>
       </section>

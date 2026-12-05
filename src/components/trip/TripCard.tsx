@@ -1,18 +1,16 @@
 import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import { Placeholder } from "@/components/ui/primitives";
 import { getDestination } from "@/data/destinations";
-import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
+import { nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
-import { originName } from "@/data/origins";
 import { dateRange, rupees, two } from "@/lib/format";
 
 /**
- * Airbnb-inspired Trip card with concentric geometry:
- * - 16px (rounded-2xl) photo container with 12px-inset 8px (rounded-lg) badge
- * - Unobstructed photography (no text overlays)
- * - Clean 4-line metadata below
+ * Framed listing card:
+ * - Thin 8px white frame (18px outer radius -> concentric 10px inner media radius)
+ * - Clean full-bleed photography with bottom legibility gradient
+ * - Bottom-left title + subtitle and bottom-right frosted glass price pill
  */
 export const TripCard = memo(function TripCard({
   trip,
@@ -26,12 +24,10 @@ export const TripCard = memo(function TripCard({
   const dest = getDestination(trip.destination);
   const next = nextDeparture(trip, origin);
   const price = priceFrom(trip, origin);
-  const ownWay = isOwnWay(trip);
 
   return (
-    <article className="photo-zoom group relative flex h-full flex-col">
-      {/* Outer 16px (rounded-2xl) photo frame */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-100">
+    <article className="oxd-card oxd-card--interactive photo-zoom group relative flex h-full flex-col has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-crimson">
+      <div className="oxd-card__media aspect-[5/4] w-full">
         <Scene
           destination={dest}
           orientation="landscape"
@@ -41,57 +37,32 @@ export const TripCard = memo(function TripCard({
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Concentric inner badge: 12px inset, 8px (rounded-lg) radius */}
-        <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-lg bg-paper-0/95 px-2.5 py-1 t-meta text-ink shadow-xs backdrop-blur-xs">
-          {trip.type === "tour" ? "Tour" : "Vacation"} · {dest.number}
-        </span>
-      </div>
+        {/* Smooth bottom contrast scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5"
+        />
 
-      {/* Clean 4-line metadata below image */}
-      <div className="mt-3 flex flex-1 flex-col gap-0.5">
-        {/* Line 1: Destination + Duration */}
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="t-body-sm font-semibold text-ink truncate">
-            {dest.city}, {dest.region}
-          </p>
-          <span className="t-meta shrink-0 text-ink-muted tnum">
-            {two(trip.days)}D / {two(trip.nights)}N
+        {/* Bottom overlay: title + meta on left, frosted price pill on right */}
+        <div className="absolute inset-x-3.5 bottom-3.5 z-10 flex items-end justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[1.02rem] sm:text-[1.1rem] font-semibold leading-snug tracking-[-0.01em] text-white line-clamp-2 drop-shadow-xs">
+              <Link
+                href={tripPath(trip)}
+                className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none"
+              >
+                {trip.name}
+              </Link>
+            </h3>
+            <p className="mt-0.5 truncate text-[0.78rem] sm:text-[0.8125rem] font-medium text-white/80">
+              {two(trip.days)}D / {two(trip.nights)}N
+              {next ? ` · ${dateRange(next.departure.start, next.departure.end)}` : ` · ${dest.city}`}
+            </p>
+          </div>
+
+          <span className="oxd-glass-pill shrink-0 px-3 py-1.5 text-[0.8125rem] sm:text-[0.875rem] font-semibold tracking-tight tnum whitespace-nowrap">
+            {price ? `From ${rupees(price)}` : "On request"}
           </span>
-        </div>
-
-        {/* Line 2: Trip Name */}
-        <h3 className="t-title text-ink truncate">
-          <Link
-            href={tripPath(trip)}
-            className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none"
-          >
-            {trip.name}
-          </Link>
-        </h3>
-
-        {/* Line 3: Subline & Next Departure */}
-        <p className="t-body-sm text-ink-muted truncate">{trip.subline}</p>
-        <p className="t-body-sm text-ink-muted truncate">
-          {next
-            ? `${dateRange(next.departure.start, next.departure.end)} · ${
-                ownWay
-                  ? "Own way"
-                  : origin
-                  ? `From ${originName(origin)}`
-                  : `${next.origin.seatsAvailable} seats left`
-              }`
-            : "Seasonal departures"}
-        </p>
-
-        {/* Line 4: Price */}
-        <div className="mt-1.5 flex items-center gap-2">
-          <p className="t-body-sm text-ink tnum">
-            <span className="font-semibold underline underline-offset-2">
-              {price ? rupees(price) : "—"}
-            </span>{" "}
-            <span className="text-ink-muted">per person</span>
-          </p>
-          <Placeholder show={trip.provisional} />
         </div>
       </div>
     </article>

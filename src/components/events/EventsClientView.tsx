@@ -90,12 +90,14 @@ export function EventsClientView() {
               return (
                 <li key={g.slug} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
                   <div className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
-                    <MaskReveal className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-paper-100">
-                      <Photo src={g.image} sizes="(min-width:1024px) 58vw, 100vw" />
-                      <span className="t-meta absolute left-4 top-4 rounded-lg bg-paper-0/95 px-2.5 py-1.5 text-ink shadow-xs backdrop-blur-xs">
-                        {g.number}
-                      </span>
-                    </MaskReveal>
+                    <div className="oxd-card oxd-card--interactive">
+                      <MaskReveal className="oxd-card__media photo-zoom aspect-[4/3] w-full">
+                        <Photo src={g.image} sizes="(min-width:1024px) 58vw, 100vw" />
+                        <span className="oxd-glass-pill t-meta absolute left-3 top-3 px-2.5 py-1">
+                          {g.number}
+                        </span>
+                      </MaskReveal>
+                    </div>
                   </div>
                   <Reveal className={`grid content-center gap-5 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
                     <p data-reveal-item className="t-meta text-crimson">{g.kicker}</p>
@@ -192,8 +194,9 @@ export function EventsClientView() {
           </Reveal>
 
           {/* Invitation Card with Dialog Launcher */}
-          <div className="rounded-2xl border border-paper-line bg-paper-0 p-7 sm:p-9 space-y-6 shadow-xs">
-            <div className="flex items-center justify-between border-b border-paper-line pb-4">
+          <div className="oxd-card">
+            <div className="oxd-card__surface border border-paper-line/50 p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between border-b border-paper-line pb-4">
               <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-crimson">
                 Intimate Table Booking
               </span>
@@ -226,14 +229,15 @@ export function EventsClientView() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleOpenRsvp()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-ivory hover:bg-crimson-deep transition-all shadow-xs cursor-pointer"
-            >
-              <span>Request an Evening Seat</span>
-              <Icon name="arrow" size={14} />
-            </button>
+              <button
+                type="button"
+                onClick={() => handleOpenRsvp()}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-ivory hover:bg-crimson-deep transition-all shadow-xs cursor-pointer"
+              >
+                <span>Request an Evening Seat</span>
+                <Icon name="arrow" size={14} />
+              </button>
+            </div>
           </div>
         </div>
       </section>

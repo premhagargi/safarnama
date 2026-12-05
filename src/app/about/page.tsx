@@ -41,12 +41,14 @@ export default function AboutPage() {
       <section className="surface-paper section" aria-labelledby="how-h">
         <div className="wrap grid gap-14">
           <SectionHead id="how-h" label="How a trip works" title={<>Six steps, <em className="font-normal italic">no surprises.</em></>} />
-          <ol className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.k} className="grid content-start gap-3 bg-paper-0 p-6 lg:p-8">
-                <span className="font-[family-name:var(--font-mono)] text-[2rem] leading-none text-brass">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="t-heading-m">{s.k}</h3>
-                <p className="text-[0.9375rem] text-ink-muted">{s.v}</p>
+              <li key={s.k} className="oxd-card flex">
+                <div className="oxd-card__surface grid flex-1 content-start gap-3 border border-paper-line/45 bg-paper-50/40 p-5 sm:p-6">
+                  <span className="font-[family-name:var(--font-mono)] text-[2rem] leading-none text-brass">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="t-heading-m">{s.k}</h3>
+                  <p className="text-[0.9375rem] text-ink-muted">{s.v}</p>
+                </div>
               </li>
             ))}
           </ol>

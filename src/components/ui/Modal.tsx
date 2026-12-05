@@ -12,7 +12,7 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-const EXIT_DURATION_MS = 530;
+const EXIT_DURATION_MS = 550;
 
 export type ModalSize = "sm" | "md" | "lg";
 

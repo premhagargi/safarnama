@@ -104,7 +104,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
         </div>
 
         {/* Manual Swipe on Mobile / Clean 4-Card Grid on Desktop (No scroll-jacking) */}
-        <ul className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 lg:pb-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+        <ul className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory pt-1 pb-4 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
           {trips.map((t) => {
             const seatInfo = seatLabel(seatsFor(t));
             return (
@@ -114,10 +114,10 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
               >
                 <Link
                   href={t.href}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-paper-0 shadow-xs transition-all duration-300 hover:border-ink/40 hover:shadow-md focus:outline-none"
+                  className="oxd-card oxd-card--interactive group flex h-full flex-col focus:outline-none"
                 >
-                  {/* Unobstructed Photo Stage */}
-                  <div className="photo-zoom relative aspect-[4/3] w-full overflow-hidden bg-paper-100">
+                  {/* Thin-padded Rounded Photo Stage */}
+                  <div className="oxd-card__media photo-zoom aspect-[4/3] w-full">
                     <Scene
                       destination={t.destination}
                       orientation="landscape"
@@ -127,8 +127,8 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                     />
 
                     {/* Top Badges */}
-                    <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
-                      <span className="rounded-lg bg-paper-0/95 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-ink shadow-xs backdrop-blur-xs">
+                    <div className="absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-paper-0/95 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-ink shadow-xs backdrop-blur-xs">
                         {t.destCity}
                       </span>
 
@@ -140,7 +140,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                   </div>
 
                   {/* Clean Light Metadata Body */}
-                  <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                  <div className="flex flex-1 flex-col justify-between gap-3 px-2 pb-1.5 pt-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[0.6875rem]">
                         <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">

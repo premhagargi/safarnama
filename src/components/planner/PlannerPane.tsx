@@ -598,10 +598,10 @@ export function PlannerPane() {
                                     setSelectedSlug(card.slug);
                                     setDetail(card);
                                   }}
-                                  className="group relative flex w-full items-start justify-between gap-3.5 rounded-xl border border-paper-line bg-white p-3 text-left shadow-xs transition-all duration-200 hover:border-brass/60 hover:bg-paper-0 hover:shadow-md active:scale-[0.99]"
+                                  className="oxd-card oxd-card--interactive group relative flex w-full items-center justify-between gap-3 text-left active:scale-[0.99]"
                                 >
                                   {/* Left: Title, description, price */}
-                                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                  <div className="flex min-w-0 flex-1 flex-col gap-1 pl-2 py-1">
                                     <h4 className="font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold leading-tight text-ink transition-colors group-hover:text-brass">
                                       {card.title}
                                     </h4>
@@ -623,7 +623,7 @@ export function PlannerPane() {
 
                                   {/* Right: Square image */}
                                   {card.imageUrl ? (
-                                    <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-paper-100 sm:h-22 sm:w-22">
+                                    <div className="oxd-card__media relative h-20 w-20 flex-none sm:h-22 sm:w-22">
                                       {/* eslint-disable-next-line @next/next/no-img-element */}
                                       <img
                                         src={card.imageUrl}

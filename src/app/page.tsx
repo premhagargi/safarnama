@@ -229,12 +229,14 @@ export default function HomePage() {
               The club is <em className="italic text-crimson">earned, not bought.</em>
             </h2>
           </Reveal>
-          <Reveal as="ol" stagger={0.12} className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-3">
+          <Reveal as="ol" stagger={0.12} className="grid gap-6 md:grid-cols-3">
             {WAY_IN.map((w) => (
-              <li key={w.step} data-reveal-item className="grid content-start gap-5 bg-paper-0 p-7 lg:p-10">
-                <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-crimson">{w.step}</span>
-                <span className="t-heading-l text-ink">{w.title}</span>
-                <p className="text-[0.975rem] leading-relaxed text-ink-muted">{w.line}</p>
+              <li key={w.step} data-reveal-item className="oxd-card flex">
+                <div className="oxd-card__surface grid flex-1 content-start gap-4 border border-paper-line/45 bg-paper-50/45 p-6 lg:p-8">
+                  <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-crimson">{w.step}</span>
+                  <span className="t-heading-l text-ink">{w.title}</span>
+                  <p className="text-[0.975rem] leading-relaxed text-ink-muted">{w.line}</p>
+                </div>
               </li>
             ))}
           </Reveal>
@@ -345,8 +347,10 @@ export default function HomePage() {
               Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
             </p>
           </Reveal>
-          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-8">
-            <EnquiryForm tone="paper" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
+          <div className="oxd-card">
+            <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-7">
+              <EnquiryForm tone="paper" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
+            </div>
           </div>
         </div>
       </section>

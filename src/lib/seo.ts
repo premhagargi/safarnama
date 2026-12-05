@@ -11,11 +11,32 @@
  *  - While INDEXABLE is false every page is noindex and robots.txt
  *    disallows all — the preview build stays out of search.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
 import { INDEXABLE, SITE, absoluteUrl } from "./site";
 import type { Destination, FaqItem, Story, Trip } from "@/data/types";
+import { stillFor } from "@/data/media";
 import { nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import { originName } from "@/data/origins";
+
+/** Resolve a guaranteed non-404 OG image URL for a trip or destination. */
+export function resolveOgImage(localOgPath: string, destinationSlug?: string): string {
+  const cleanRel = localOgPath.replace(/^\/+/, "");
+  if (cleanRel && existsSync(join(process.cwd(), "public", cleanRel))) {
+    return localOgPath;
+  }
+  const still = destinationSlug ? stillFor(destinationSlug, "landscape") : null;
+  return still ?? "/og/default.png";
+}
+
+export function tripOgImage(trip: Trip): string {
+  return resolveOgImage(`/og/trip-${trip.slug}.png`, trip.destination);
+}
+
+export function destinationOgImage(dest: Pick<Destination, "slug">): string {
+  return resolveOgImage(`/og/dest-${dest.slug}.png`, dest.slug);
+}
 
 export const robots: Metadata["robots"] = INDEXABLE
   ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } }
@@ -38,6 +59,9 @@ export function pageMetadata({
 }): Metadata {
   const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ? title : `${title} · ${SITE.name}`;
+  const ogImageDescriptor = image.startsWith("/og/")
+    ? { url: image, width: 1200, height: 630, alt: fullTitle }
+    : { url: image, alt: fullTitle };
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -49,7 +73,7 @@ export function pageMetadata({
       description,
       siteName: SITE.name,
       locale: SITE.locale,
-      images: [{ url: image, width: 1200, height: 630, alt: fullTitle }],
+      images: [ogImageDescriptor],
     },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [image] },
     robots,
@@ -104,6 +128,8 @@ export function breadcrumbLd(items: { name: string; href: string }[]) {
 export function tripLd(trip: Trip, dest: Destination) {
   const url = absoluteUrl(tripPath(trip));
   const next = nextDeparture(trip);
+  const ogImg = tripOgImage(trip);
+  const resolvedImageUrl = ogImg.startsWith("http") ? ogImg : absoluteUrl(ogImg).replace(/\/$/, "");
   const base: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -111,7 +137,7 @@ export function tripLd(trip: Trip, dest: Destination) {
     name: trip.name,
     description: trip.seo.description,
     url,
-    image: absoluteUrl(`/og/trip-${trip.slug}.png`).replace(/\/$/, ""),
+    image: resolvedImageUrl,
     touristType: trip.bestFor,
     provider: { "@id": ORG_ID },
     // Public half only: day titles, never timings or hotel names.

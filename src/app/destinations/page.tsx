@@ -39,9 +39,11 @@ export default function DestinationsPage() {
                 <li key={d.slug} className="group relative border-t border-paper-line py-10 first:border-t-0 lg:py-16">
                   <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
                     <div className={`lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
-                      <MaskReveal className="photo-zoom frame relative aspect-[16/11] overflow-hidden">
-                        <Scene destination={d} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" video decorative className="absolute inset-0" />
-                      </MaskReveal>
+                      <div className="oxd-card oxd-card--interactive group-hover:-translate-y-0.5 group-hover:shadow-[0_18px_36px_-12px_rgb(39_38_45/0.18)]">
+                        <MaskReveal className="oxd-card__media photo-zoom aspect-[16/11] w-full">
+                          <Scene destination={d} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" video decorative className="absolute inset-0" />
+                        </MaskReveal>
+                      </div>
                     </div>
                     <Reveal className={`grid content-center gap-4 lg:col-span-5 ${i % 2 ? "lg:order-1" : ""}`}>
                       <span data-reveal-item className="font-[family-name:var(--font-mono)] text-[clamp(2.6rem,5vw,4rem)] leading-none text-brass">
