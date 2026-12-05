@@ -90,7 +90,7 @@ export default function ScoutsPage() {
             <p data-reveal-item className="t-meta text-brass">How it works</p>
             <h2 data-reveal-item className="t-display-m">Four steps, <em className="font-normal italic">all automatic.</em></h2>
           </Reveal>
-          <ol className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-4">
+          <ol className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line md:grid-cols-4">
             {STEPS.map(([k, v], i) => (
               <li key={k} className="grid content-start gap-3 bg-paper-0 p-6">
                 <span className="font-[family-name:var(--font-mono)] text-[1.75rem] leading-none text-brass">{String(i + 1).padStart(2, "0")}</span>
@@ -147,7 +147,7 @@ export default function ScoutsPage() {
             <p data-reveal-item className="t-meta text-brass">Points <span className="ph-tag ml-3 align-middle">Proposal</span></p>
             <h2 data-reveal-item className="t-display-m">What a seat is <em className="font-normal italic">worth.</em></h2>
           </Reveal>
-          <div className="overflow-x-auto border border-paper-line bg-paper-0">
+          <div className="overflow-x-auto rounded-3xl border border-paper-line bg-paper-0">
             <table className="w-full min-w-[560px] text-left text-[0.9375rem]">
               <thead className="border-b border-paper-line"><tr className="t-meta text-ink-muted"><th className="px-5 py-3 font-medium">Event</th><th className="px-5 py-3 font-medium">Points</th><th className="px-5 py-3 font-medium">State</th></tr></thead>
               <tbody>

@@ -58,7 +58,7 @@ export default function PartnersPage() {
               Sign up, we review, <em className="font-normal italic text-crimson">we build you in.</em>
             </h2>
           </div>
-          <ol className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-4">
+          <ol className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line md:grid-cols-4">
             {[
               ["Sign up", "A short form: who you are, what you do, where."],
               ["Review", "The team checks your business and may ask for more detail or a visit."],

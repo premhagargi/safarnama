@@ -109,7 +109,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs cursor-pointer"
             >
               <svg className="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M12 20h9" />
@@ -123,7 +123,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 type="button"
                 onClick={handleCancel}
                 disabled={isSaving}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -131,7 +131,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSaving && <Spinner size={13} className="text-white" />}
                 <span>{isSaving ? "Saving…" : "Save changes"}</span>
@@ -219,7 +219,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
                 />
               </div>
 
@@ -237,7 +237,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   type="email"
                   disabled
                   value={user.email}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
+                  className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
                 />
                 <p className="text-[0.6875rem] text-slate-400 mt-1">Your login ID. Contact concierge to change it.</p>
               </div>
@@ -256,7 +256,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   type="tel"
                   disabled
                   value={user.phone || "+91 8431470494"}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
+                  className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
                 />
                 <p className="text-[0.6875rem] text-slate-400 mt-1">Contact concierge to change verified mobile number.</p>
               </div>
@@ -291,7 +291,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
                 />
               </div>
             </div>
@@ -361,7 +361,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 <select
                   value={originCity}
                   onChange={(e) => setOriginCity(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
                 >
                   {ORIGINS.map((o) => (
                     <option key={o.slug} value={o.slug}>
@@ -381,7 +381,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 <select
                   value={travelStyle}
                   onChange={(e) => setTravelStyle(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
                 >
                   <option value="slow_deliberate">Slow & Deliberate (Immersion)</option>
                   <option value="high_altitude">High-Altitude & Mountain Terrain</option>
@@ -399,7 +399,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="e.g. Acme Ventures Pvt Ltd"
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 font-medium"
                 />
               </div>
 
@@ -412,7 +412,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   value={gstin}
                   onChange={(e) => setGstin(e.target.value.toUpperCase())}
                   placeholder="e.g. 29AAAAA0000A1Z5"
-                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 uppercase font-mono font-medium"
+                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 uppercase font-mono font-medium"
                 />
               </div>
             </div>
@@ -426,14 +426,14 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
               type="button"
               onClick={handleCancel}
               disabled={isSaving}
-              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSaving && <Spinner size={14} className="text-white" />}
               <span>{isSaving ? "Saving Preferences…" : "Save Profile Changes"}</span>

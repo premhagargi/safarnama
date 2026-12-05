@@ -192,14 +192,14 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
             <button
               type="button"
               onClick={reset}
-              className="h-11 rounded-lg border border-paper-line bg-paper-0 px-4 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
+              className="h-11 rounded-full border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="h-11 rounded-lg bg-crimson px-6 t-label text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
+              className="h-11 rounded-full bg-crimson px-6 t-label text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
             >
               Show {list.length} {list.length === 1 ? "trip" : "trips"}
             </button>

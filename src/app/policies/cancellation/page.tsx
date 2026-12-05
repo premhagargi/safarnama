@@ -22,7 +22,7 @@ export default function Page() {
           p: (
             <>
               <p>Refunds will depend on how far ahead of departure you cancel. The tiers are being finalised and will appear here as a single table:</p>
-              <div className="not-prose mt-4 overflow-x-auto border border-paper-line bg-paper-0">
+              <div className="not-prose mt-4 overflow-x-auto rounded-3xl border border-paper-line bg-paper-0">
                 <table className="w-full min-w-[420px] text-left text-[0.9375rem] text-ink">
                   <thead className="border-b border-paper-line">
                     <tr className="t-meta text-ink-muted">

@@ -39,11 +39,11 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
       />
 
       {/* Main Luxury Invitation Card Frame */}
-      <div className="relative isolate overflow-hidden rounded-sm border border-champagne/40 bg-night-800/95 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-7">
+      <div className="relative isolate overflow-hidden rounded-3xl border border-champagne/40 bg-night-800/95 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] sm:p-7">
         {/* Double-line inner hairline frame */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-2.5 rounded-[1px] border border-champagne/20"
+          className="pointer-events-none absolute inset-2.5 rounded-2xl border border-champagne/20"
         />
 
         {/* Luxury corner registration marks (┌ ┐ └ ┘) */}
@@ -77,7 +77,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
 
         {/* QR Code Container with High-Contrast Interior Surface & Quiet Zone */}
         <div className="relative z-10 mx-auto w-full max-w-[260px] sm:max-w-[280px]">
-          <div className="relative aspect-square w-full rounded-sm bg-[#FFFDF8] p-4.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.1),0_8px_24px_rgba(0,0,0,0.4)]">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#FFFDF8] p-4.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.1),0_8px_24px_rgba(0,0,0,0.4)]">
             {/* Fine border inside quiet zone */}
             <div
               aria-hidden
@@ -106,7 +106,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
                 </div>
 
                 <div className="my-auto grid place-items-center gap-1.5 py-2">
-                  <div className="relative flex h-14 w-14 items-center justify-center rounded-sm border border-brass/40 bg-paper-100 text-brass">
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-brass/40 bg-paper-100 text-brass">
                     <svg
                       viewBox="0 0 24 24"
                       className="h-7 w-7"
@@ -159,7 +159,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
                 Open Google Form Directly <Icon name="arrow" size={14} />
               </a>
             ) : (
-              <div className="inline-flex items-center gap-1.5 rounded-sm border border-champagne/25 bg-night-900/80 px-3 py-1.5 text-center">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-champagne/25 bg-night-900/80 px-3.5 py-1.5 text-center">
                 <span className="t-meta !text-[0.625rem] !tracking-[0.1em] text-champagne">
                   Direct Form Link: Scheduled with Launch Deployment
                 </span>

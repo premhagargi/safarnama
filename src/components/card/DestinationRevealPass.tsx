@@ -181,7 +181,7 @@ export default function DestinationRevealPass({
           z-index: 1;
           width: 100%;
           aspect-ratio: 1 / 1.48;
-          border-radius: 20px;
+          border-radius: 26px;
           overflow: hidden;
           background: #0B0A08;
           color: #E8E0D2;
@@ -221,7 +221,7 @@ export default function DestinationRevealPass({
           position: absolute;
           inset: 12px;
           border: 1px solid rgba(199, 168, 107, 0.38);
-          border-radius: 12px;
+          border-radius: 16px;
           pointer-events: none;
           z-index: 15;
         }

@@ -34,7 +34,7 @@ export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSuppo
         </div>
         <Link
           href="/support"
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
         >
           <span>+ Raise New Request</span>
         </Link>
@@ -58,7 +58,7 @@ export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSuppo
           </p>
           <Link
             href="/support"
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
+            className="rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
           >
             Open Concierge Ticket
           </Link>
@@ -87,7 +87,7 @@ export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSuppo
                       <button
                         type="button"
                         onClick={() => handleCopyTicket(t.ticketNumber)}
-                        className="rounded border border-slate-200 px-1 py-0.2 text-[0.625rem] text-slate-500 hover:bg-slate-50"
+                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[0.625rem] text-slate-500 hover:bg-slate-50"
                         title="Copy ticket number"
                       >
                         Copy
@@ -123,7 +123,7 @@ export function CustomerSupport({ tickets, isLoading, onRefresh }: CustomerSuppo
                 <div className="flex items-center justify-end sm:flex-col sm:items-end gap-2">
                   <Link
                     href={`/support/${encodeURIComponent(t.ticketNumber)}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-2xs"
                   >
                     <span>Open Thread</span>
                     <span>→</span>

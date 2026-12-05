@@ -53,7 +53,7 @@ export function LaunchHero() {
           <div className="grid gap-6 lg:col-span-7 lg:gap-8">
             {/* Status Label + Eyebrow */}
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-sm border border-champagne/40 bg-night-800/90 px-3 py-1 backdrop-blur-xs">
+              <span className="inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-night-800/90 px-3.5 py-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-champagne animate-pulse" />
                 <span className="t-meta !text-[0.6875rem] !tracking-[0.18em] text-champagne">
                   {CAMPAIGN_CONFIG.statusBadge}
@@ -167,7 +167,7 @@ export function LaunchHero() {
       </div>
 
       {/* Atmospheric Campaign Coordinates Ticker Bar */}
-      <div className="mt-16 border-y border-night-line bg-night-800/40 py-3 backdrop-blur-xs">
+      <div className="mt-16 border-y border-night-line bg-night-800/40 py-3">
         <div className="wrap flex flex-wrap items-center justify-between gap-4 text-center text-ivory-muted">
           <span className="t-meta !text-[0.6875rem] !tracking-[0.2em] text-champagne">
             {CAMPAIGN_CONFIG.mantra}

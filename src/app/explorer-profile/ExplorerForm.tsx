@@ -684,7 +684,7 @@ export default function ExplorerForm() {
         .exp-card {
           background: rgba(255, 255, 255, 0.93);
           border: 1.5px solid rgba(26, 110, 150, 0.2);
-          border-radius: 20px;
+          border-radius: 26px;
           padding: 24px;
           margin-bottom: 20px;
           box-shadow: 0 8px 24px -8px rgba(11, 53, 80, 0.08);
@@ -735,8 +735,8 @@ export default function ExplorerForm() {
           width: 100%;
           background: #F4FAFD;
           border: 1.5px solid rgba(26, 110, 150, 0.25);
-          border-radius: 12px;
-          padding: 13px 16px;
+          border-radius: 24px;
+          padding: 13px 18px;
           font-size: 15px;
           font-family: 'Inter', inherit;
           font-weight: 400;
@@ -782,7 +782,7 @@ export default function ExplorerForm() {
           padding: 8px 14px;
           background: #FEF2F2;
           border: 1px solid rgba(239, 68, 68, 0.25);
-          border-radius: 10px;
+          border-radius: 16px;
           font-size: 12.5px;
           font-weight: 400;
           color: #dc2626;
@@ -825,8 +825,8 @@ export default function ExplorerForm() {
           gap: 10px;
           background: #F4FAFD;
           border: 1.5px solid rgba(26, 110, 150, 0.22);
-          border-radius: 12px;
-          padding: 12px 14px;
+          border-radius: 9999px;
+          padding: 12px 18px;
           font-family: 'Inter', inherit;
           font-size: 14px;
           font-weight: 400;
@@ -887,7 +887,7 @@ export default function ExplorerForm() {
         .exp-submit-card {
           background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(227, 243, 251, 0.95));
           border: 2px solid rgba(92, 201, 214, 0.55);
-          border-radius: 24px;
+          border-radius: 26px;
           padding: 32px 24px;
           text-align: center;
           box-shadow: 0 16px 40px rgba(11, 53, 80, 0.10);
@@ -923,7 +923,7 @@ export default function ExplorerForm() {
           border: 1px solid #f87171;
           color: #b91c1c;
           padding: 12px 18px;
-          border-radius: 12px;
+          border-radius: 20px;
           font-size: 13.5px;
           font-weight: 400;
           margin-bottom: 20px;
@@ -932,7 +932,7 @@ export default function ExplorerForm() {
         .exp-success {
           background: #ffffff;
           border: 1px solid rgba(26, 110, 150, 0.25);
-          border-radius: 24px;
+          border-radius: 26px;
           padding: 40px 24px;
           text-align: center;
           box-shadow: 0 20px 50px rgba(11, 53, 80, 0.12);

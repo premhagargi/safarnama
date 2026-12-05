@@ -220,7 +220,7 @@ export default function TicketChatPage({
                   toast.success("Ticket Number Copied", { description: ticket.ticketNumber });
                 }
               }}
-              className="rounded border border-paper-line px-1.5 py-0.5 text-[0.6875rem] text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              className="rounded-full border border-paper-line px-2.5 py-0.5 text-[0.6875rem] text-ink-muted hover:text-ink transition-colors cursor-pointer"
               title="Copy ticket number"
             >
               Copy
@@ -229,7 +229,7 @@ export default function TicketChatPage({
         </div>
 
         {/* Ticket Header Card */}
-        <div className="border border-paper-line bg-paper-0 p-5 sm:p-7 shadow-xs grid gap-4">
+        <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-7 shadow-xs grid gap-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="grid gap-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -283,7 +283,7 @@ export default function TicketChatPage({
           {/* Linked Booking Mini Banner */}
           {ticket.booking && (
             <div className="space-y-2 border-t border-paper-line pt-3 text-[0.8125rem]">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-paper-50/60 p-3 rounded-md">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-paper-50/60 p-3.5 rounded-2xl">
                 <div className="flex items-center gap-3">
                   <span className="font-semibold text-ink">Linked trip:</span>
                   <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
@@ -305,7 +305,7 @@ export default function TicketChatPage({
 
               {/* Refund Info Banner if Present */}
               {ticket.booking.refund && (
-                <div className="rounded-md border border-purple-200 bg-purple-50/70 p-3 text-xs flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-3.5 text-xs flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-purple-900 uppercase tracking-wider text-[0.6875rem]">
@@ -332,7 +332,7 @@ export default function TicketChatPage({
                         toast.success("Bank ARN Copied", { description: ticket.booking?.refund?.arn || "" });
                         setTimeout(() => setActionMsg(null), 3000);
                       }}
-                      className="rounded border border-purple-300 bg-white px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-900 hover:bg-purple-100/50 cursor-pointer"
+                      className="rounded-full border border-purple-300 bg-white px-3 py-1 text-[0.6875rem] font-semibold text-purple-900 hover:bg-purple-100/50 cursor-pointer"
                     >
                       Copy Bank ARN
                     </button>
@@ -344,7 +344,7 @@ export default function TicketChatPage({
         </div>
 
         {/* ── Conversation Message Stream (Chat View) ────────────────── */}
-        <div className="border border-paper-line bg-paper-0 shadow-xs flex flex-col min-h-[420px]">
+        <div className="overflow-hidden rounded-3xl border border-paper-line bg-paper-0 shadow-xs flex flex-col min-h-[420px]">
           {/* Messages Area */}
           <div className="flex-1 p-5 sm:p-7 space-y-4 overflow-y-auto max-h-[580px]">
             {ticket.messages.map((m) => {
@@ -379,7 +379,7 @@ export default function TicketChatPage({
                   </div>
 
                   <div
-                    className={`max-w-xl rounded-lg p-4 text-[0.9375rem] leading-relaxed shadow-2xs whitespace-pre-wrap ${
+                    className={`max-w-xl rounded-3xl p-4 text-[0.9375rem] leading-relaxed shadow-2xs whitespace-pre-wrap ${
                       isCustomer
                         ? "bg-white border border-paper-line text-ink rounded-tr-none"
                         : "bg-night-900 border border-night-line text-ivory rounded-tl-none"
@@ -403,7 +403,7 @@ export default function TicketChatPage({
           {/* Input Box or Closed Notice */}
           <div className="border-t border-paper-line p-4 sm:p-5 bg-paper-50/50">
             {isClosed ? (
-              <div className="rounded border border-paper-line bg-paper-100 p-4 text-center text-[0.875rem] text-ink-muted">
+              <div className="rounded-2xl border border-paper-line bg-paper-100 p-4 text-center text-[0.875rem] text-ink-muted">
                 This ticket was closed on {ticket.closedAt ? formatTime(ticket.closedAt) : "record"}.
                 {ticket.resolutionNotes && (
                   <p className="mt-1 font-medium text-ink">
@@ -425,7 +425,7 @@ export default function TicketChatPage({
                   placeholder="Type your reply to the concierge specialist…"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  className="w-full resize-none rounded-md border border-paper-line bg-white p-3 text-[0.9375rem] leading-relaxed text-ink focus:border-ink focus:outline-none"
+                  className="w-full resize-none rounded-3xl border border-paper-line bg-white p-4 text-[0.9375rem] leading-relaxed text-ink focus:border-ink focus:outline-none"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();

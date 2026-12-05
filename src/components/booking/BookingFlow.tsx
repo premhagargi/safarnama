@@ -402,7 +402,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
       <form onSubmit={onSubmit} className="grid gap-10">
         {/* User Status Bar & Holding Timer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-paper-0 px-4 py-3 text-[0.8125rem]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper-line bg-paper-0 px-4 py-3 text-[0.8125rem]">
           <div className="flex items-center gap-2 text-ink">
             <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
             <span className="font-[family-name:var(--font-mono)] font-medium">
@@ -442,7 +442,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-[0.875rem] text-red-700">
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-[0.875rem] text-red-700">
             {error}
           </div>
         )}
@@ -450,7 +450,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         {/* ── 1. Departure Date & Origin ───────────────────────── */}
         <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Departure Date & City</legend>
-          <div className="grid gap-px border border-paper-line bg-paper-line" role="radiogroup">
+          <div className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line" role="radiogroup">
             {choices.map(({ key, dep, o }) => {
               const lp = live?.[packageSlug(trip.slug, dep.id, o.city)];
               const left = lp ? lp.seatsLeft : o.seatsAvailable;
@@ -504,7 +504,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   key={num}
                   type="button"
                   onClick={() => setTravellers(num)}
-                  className={`h-10 w-10 rounded-md border font-[family-name:var(--font-mono)] text-[0.875rem] font-semibold transition-all ${
+                  className={`h-10 w-10 rounded-full border font-[family-name:var(--font-mono)] text-[0.875rem] font-semibold transition-all ${
                     travellers === num
                       ? "border-ink bg-ink text-paper-0"
                       : "border-paper-line bg-paper-50 text-ink hover:border-ink"
@@ -668,7 +668,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           <legend className="t-meta text-brass px-1">Room Preference</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${
+              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
                 roomPreference === "twin" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
               }`}
             >
@@ -688,7 +688,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </label>
 
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${
+              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
                 roomPreference === "single" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
               }`}
             >
@@ -719,7 +719,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           <legend className="t-meta text-brass px-1">Payment Structure</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${
+              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
                 paymentChoice === "deposit" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
               }`}
             >
@@ -747,7 +747,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </label>
 
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${
+              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
                 paymentChoice === "full" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
               }`}
             >

@@ -277,7 +277,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
           </ol>
 
           {/* The passport fills in as you answer */}
-          <div className="grid gap-3 border border-night-line bg-night-800 p-4 [transform:rotate(-1.2deg)]" aria-label="Passport preview">
+          <div className="grid gap-3 rounded-3xl border border-night-line bg-night-800 p-4 [transform:rotate(-1.2deg)]" aria-label="Passport preview">
             <p className="t-meta text-champagne">Data page</p>
             <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-none">{a.alias.trim() || <span className="text-ivory-muted">Your alias</span>}</p>
             <dl className="grid gap-1.5 text-[0.8125rem] text-ivory-muted">
@@ -324,7 +324,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                   const on = a.trails.includes(p.slug);
                   return (
                     <li key={p.slug}>
-                      <button type="button" onClick={() => toggle("trails", p.slug, 2)} aria-pressed={on} className={`group relative block aspect-[3/4] w-full overflow-hidden border text-left transition-colors ${on ? "border-champagne" : "border-night-line hover:border-ivory/40"}`}>
+                      <button type="button" onClick={() => toggle("trails", p.slug, 2)} aria-pressed={on} className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl border text-left transition-colors ${on ? "border-champagne" : "border-night-line hover:border-ivory/40"}`}>
                         {p.img ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${on ? "scale-105" : "opacity-80 group-hover:scale-105"}`} />
@@ -334,7 +334,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                           <span className="t-meta !text-[0.625rem] text-champagne">{p.number}</span>
                           <span className="font-[family-name:var(--font-display)] text-[1.25rem] font-light leading-none text-ivory">{p.city}</span>
                         </span>
-                        {on ? <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center bg-champagne text-ink"><Icon name="check" size={14} /></span> : null}
+                        {on ? <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-champagne text-ink"><Icon name="check" size={14} /></span> : null}
                       </button>
                     </li>
                   );
@@ -349,7 +349,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
               <ul className="grid gap-3 sm:grid-cols-2" data-in>
                 {VOICES.map(([id, name, line]) => (
                   <li key={id}>
-                    <button type="button" onClick={() => set("voice", id)} aria-pressed={a.voice === id} className={`grid h-full w-full gap-2 border p-5 text-left transition-colors ${a.voice === id ? "border-champagne bg-night-800" : "border-night-line hover:border-ivory/40"}`}>
+                    <button type="button" onClick={() => set("voice", id)} aria-pressed={a.voice === id} className={`grid h-full w-full gap-2 rounded-3xl border p-5 text-left transition-colors ${a.voice === id ? "border-champagne bg-night-800" : "border-night-line hover:border-ivory/40"}`}>
                       <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-light leading-none">{name}</span>
                       <span className="text-[0.9375rem] text-ivory-muted">{line}</span>
                     </button>
@@ -390,7 +390,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                               if (i === q.answer) pop(`+${XP_QUIZ} XP, first try`);
                             }
                           }}
-                          className={`flex w-full items-center justify-between gap-4 border p-4 text-left transition-colors ${
+                          className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-colors ${
                             solved && right ? "border-ok-night bg-night-800" : chosen && !right ? "border-terracotta" : "border-night-line hover:border-ivory/40"
                           }`}
                         >
@@ -430,7 +430,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
               <ul className="grid gap-3" data-in>
                 {PLEDGES.map((p, i) => (
                   <li key={p}>
-                    <label className="check border border-night-line p-4">
+                    <label className="check rounded-2xl border border-night-line p-4">
                       <input type="checkbox" checked={pledges[i]} onChange={() => setPledges((x) => x.map((v, j) => (j === i ? !v : v)))} className="!accent-[#C7A86B]" />
                       <span className="text-[0.9375rem]">{p}</span>
                     </label>
@@ -450,7 +450,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                 <p data-done-in className="t-meta text-champagne opacity-0">Passport stamped</p>
                 <h1 data-done-in className="t-display-l opacity-0">Welcome, <em className="font-normal italic text-champagne">{a.alias || "Scout"}.</em></h1>
               </div>
-              <div data-passport className="relative grid max-w-2xl gap-6 border border-night-line bg-night-800 p-6 sm:p-10">
+              <div data-passport className="relative grid max-w-2xl gap-6 rounded-3xl border border-night-line bg-night-800 p-6 sm:p-10">
                 <p className="t-meta text-ivory-muted">Scout passport · {a.alias || "Scout"} · {a.city || "India"}</p>
                 <ul className="grid grid-cols-3 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-5" aria-label="Your five stamps">
                   {STAGES.map((st, i) => (

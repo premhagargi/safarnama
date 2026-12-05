@@ -60,7 +60,7 @@ export const TripCard = memo(function TripCard({
         <div className="flex flex-1 flex-col justify-between gap-3 px-2 pb-1.5 pt-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
-              <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">
+              <span className="rounded-full bg-crimson/10 px-2.5 py-0.5 font-bold uppercase tracking-wider text-crimson">
                 {trip.type === "tour" ? "Tour" : "Vacation"}
               </span>
               <span className="font-mono text-ink-muted tnum">

@@ -67,7 +67,7 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
           id={id}
           role="listbox"
           aria-label="Where do you leave from?"
-          className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-paper-line bg-paper-0 p-1.5 text-ink shadow-xl"
+          className="absolute right-0 z-50 mt-2 w-64 rounded-3xl border border-paper-line bg-paper-0 p-2 text-ink shadow-xl"
         >
           <li className="t-meta px-3 pb-1.5 pt-2 text-ink-muted" role="presentation">
             Where do you leave from?
@@ -80,7 +80,7 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
                 const detected = await detectOrigin();
                 if (detected) setOpen(false);
               }}
-              className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-[0.875rem] font-semibold text-crimson hover:bg-paper-100 cursor-pointer disabled:opacity-60"
+              className="flex min-h-10 w-full items-center gap-2 rounded-full px-3.5 text-left text-[0.875rem] font-semibold text-crimson hover:bg-paper-100 cursor-pointer disabled:opacity-60"
             >
               <Icon name="pin" size={14} className="text-crimson shrink-0" />
               <span>{detecting ? "Detecting location…" : "Auto-detect my city"}</span>
@@ -97,7 +97,7 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
                   setOpen(false);
                   btn.current?.focus();
                 }}
-                className="flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[0.9375rem] hover:bg-paper-100 focus:bg-paper-100 cursor-pointer"
+                className="flex min-h-10 w-full items-center justify-between rounded-full px-3.5 text-left text-[0.9375rem] hover:bg-paper-100 focus:bg-paper-100 cursor-pointer"
               >
                 {o.name}
                 {o.slug === origin ? <Icon name="check" size={16} className="text-crimson" /> : null}

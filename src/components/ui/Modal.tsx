@@ -47,8 +47,8 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
 
 /**
  * Shared accessible Modal primitive (WAI-ARIA APG Dialog pattern + Option A concentric geometry).
- * - Mobile (<640px): silky-smooth bottom sheet (rounded-t-3xl), content-sized up to 88svh
- * - Desktop (>=640px): centered 12px (rounded-xl) dialog
+ * - Mobile (<640px): silky-smooth bottom sheet (rounded-t-[32px]), content-sized up to 88svh
+ * - Desktop (>=640px): centered 28px (rounded-[28px]) dialog
  * - GPU-composited enter & exit animations, focus trap, Escape, body scroll lock, focus restoration
  */
 export function Modal({
@@ -190,12 +190,12 @@ export function Modal({
         aria-hidden="true"
       />
 
-      {/* Mobile: content-sized bottom sheet (rounded-t-3xl); Desktop: Option A 12px dialog */}
+      {/* Mobile: content-sized bottom sheet (rounded-t-[32px]); Desktop: 28px dialog */}
       <div
         ref={panelRef}
         tabIndex={-1}
         data-closing={closing ? "true" : "false"}
-        className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-3xl sm:rounded-xl border border-b-0 sm:border-b border-paper-line bg-paper-0 text-ink shadow-2xl outline-none`}
+        className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-[32px] sm:rounded-[28px] border border-b-0 sm:border-b border-paper-line bg-paper-0 text-ink shadow-2xl outline-none`}
       >
         {/* Subtle mobile sheet drag-handle indicator */}
         <div className="flex justify-center pt-2.5 sm:hidden shrink-0" aria-hidden="true">

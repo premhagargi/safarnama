@@ -90,7 +90,7 @@ export function PrivilegeLedger() {
               ))}
             </div>
 
-            <div className="mt-8 flex flex-col gap-4 rounded-sm border border-champagne/20 bg-night-800/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-champagne/20 bg-night-800/60 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="t-meta !text-[0.625rem] !tracking-[0.16em] text-champagne">
                   INAUGURAL REGISTRATION

@@ -116,7 +116,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
         </div>
 
         {/* ── 2. Overlapping Rounded-Top Sheet (Mobile) / Full-Height Two-Column Layout (Desktop) ── */}
-        <div className="relative z-10 -mt-6 rounded-t-3xl bg-paper-50 pt-7 pb-12 shadow-[0_-8px_30px_rgb(39_38_45/0.08)] lg:mt-0 lg:rounded-none lg:pt-8 lg:pb-16 lg:shadow-none">
+        <div className="relative z-10 -mt-6 rounded-t-[32px] bg-paper-50 pt-7 pb-12 shadow-[0_-8px_30px_rgb(39_38_45/0.08)] lg:mt-0 lg:rounded-none lg:pt-8 lg:pb-16 lg:shadow-none">
           <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16">
             {/* Left Column: Title, Stats, Host, InPageNav & All 6 Editorial Sections */}
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
@@ -133,7 +133,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 </div>
 
                 {/* Clean 3-column summary strip (no duplicate price or duration text) */}
-                <div className="grid grid-cols-3 divide-x divide-paper-line rounded-xl border border-paper-line bg-paper-0 py-4 text-center">
+                <div className="grid grid-cols-3 divide-x divide-paper-line rounded-3xl border border-paper-line bg-paper-0 py-4 text-center">
                   <div className="px-2">
                     <p className="t-title text-ink tnum">{two(trip.days)}D / {two(trip.nights)}N</p>
                     <p className="t-meta text-ink-muted mt-0.5">Duration</p>
@@ -165,7 +165,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                   </div>
                   <Link
                     href={`/enquire/?trip=${trip.slug}`}
-                    className="shrink-0 rounded-lg border border-paper-line bg-paper-0 px-3.5 py-2 t-label text-ink hover:bg-paper-100 transition-colors"
+                    className="shrink-0 rounded-full border border-paper-line bg-paper-0 px-4 py-2 t-label text-ink hover:bg-paper-100 transition-colors"
                   >
                     Ask Curator
                   </Link>
@@ -266,7 +266,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               {/* 5. Dates & Prices */}
               <SectionBlock id="dates" label="Every departure" title="Dates &amp; Prices">
                 <DatesAndPrices trip={trip} />
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
                   <span>
                     Solo travellers can choose <strong className="font-semibold text-ink">“Pair me”</strong> or add a private room (+{rupees(trip.departures[0].origins[0].singleSupplement)}).
                   </span>

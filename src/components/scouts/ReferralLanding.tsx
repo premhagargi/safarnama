@@ -93,7 +93,7 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
               {info.referredBy} is a ONE-X Scout, and sent you here because they think you would love where we go: curated journeys across India, taken slowly.
             </p>
             {perk ? (
-              <p data-ref-in className="frame w-full rounded-xl border border-paper-line bg-paper-0 p-5 text-[0.9375rem] text-ink">
+              <p data-ref-in className="frame w-full rounded-3xl border border-paper-line bg-paper-0 p-5 text-[0.9375rem] text-ink">
                 <span className="t-meta mb-2 block text-crimson">Unlocked for you</span>
                 {perk}
               </p>

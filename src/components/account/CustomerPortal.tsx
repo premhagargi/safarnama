@@ -174,7 +174,7 @@ export function CustomerPortal() {
             <div className="flex items-center gap-3">
               <Link
                 href="/tours"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
               >
                 <span>Explore Journeys</span>
                 <span>→</span>
@@ -183,7 +183,7 @@ export function CustomerPortal() {
               {me.role === "ADMIN" || me.role === "SUPER_ADMIN" ? (
                 <Link
                   href="/admin"
-                  className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors"
+                  className="rounded-full border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors"
                 >
                   Operations Admin →
                 </Link>
@@ -193,7 +193,7 @@ export function CustomerPortal() {
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
               >
                 {signingOut ? "Signing out…" : "Sign out"}
               </button>
@@ -202,7 +202,7 @@ export function CustomerPortal() {
 
           {/* ORN-Style 3 Stat Badges Strip */}
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-5">
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3">
               <div>
                 <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">
                   Journey Credits
@@ -220,7 +220,7 @@ export function CustomerPortal() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3">
               <div>
                 <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">
                   Expeditions Completed
@@ -234,7 +234,7 @@ export function CustomerPortal() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3">
               <div className="w-full mr-3">
                 <div className="flex items-center justify-between text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 mb-1">
                   <span>Profile Complete</span>
@@ -255,7 +255,7 @@ export function CustomerPortal() {
       {/* Main Account Layout: Sidebar + Tab Content */}
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Mobile Horizontal Tab Scroller (Visible on < lg screens) */}
-        <div className="lg:hidden sticky top-16 z-20 -mx-3 px-3 bg-slate-50/95 backdrop-blur-md pt-1 pb-3 mb-2 overflow-x-auto no-scrollbar border-b border-slate-200/80">
+        <div className="lg:hidden sticky top-16 z-20 -mx-3 px-3 bg-slate-50 pt-1 pb-3 mb-2 overflow-x-auto no-scrollbar border-b border-slate-200/80">
           <nav aria-label="Account Tabs Mobile" className="flex items-center gap-2 min-w-max">
             {[
               { id: "bookings", label: "My Bookings", count: bookingsCount > 0 ? bookingsCount : null },
@@ -370,7 +370,7 @@ export function CustomerPortal() {
                     key={item.id}
                     type="button"
                     onClick={() => setTab(item.id as AccountTab)}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       isActive
                         ? "bg-slate-900 text-white shadow-2xs font-bold"
                         : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"

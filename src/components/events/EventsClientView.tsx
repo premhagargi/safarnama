@@ -229,7 +229,7 @@ export function EventsClientView() {
               <button
                 type="button"
                 onClick={() => handleOpenRsvp()}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-ivory hover:bg-crimson-deep transition-all shadow-xs cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-full bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-ivory hover:bg-crimson-deep transition-all shadow-xs cursor-pointer"
               >
                 <span>Request an Evening Seat</span>
                 <Icon name="arrow" size={14} />

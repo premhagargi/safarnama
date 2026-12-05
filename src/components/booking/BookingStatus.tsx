@@ -139,7 +139,7 @@ export function BookingStatus() {
                     toast.success("Booking Reference Copied", { description: booking.bookingNumber });
                   }
                 }}
-                className="rounded border border-paper-line px-1.5 py-0.5 text-xs text-ink-muted hover:text-ink hover:border-paper-line-dark transition-colors cursor-pointer"
+                className="rounded-full border border-paper-line px-2.5 py-0.5 text-xs text-ink-muted hover:text-ink hover:border-paper-line-dark transition-colors cursor-pointer"
                 title="Copy booking number"
               >
                 Copy

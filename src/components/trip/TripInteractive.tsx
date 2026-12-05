@@ -213,7 +213,7 @@ export function BookingPanel({
       </div>
 
       {/* 2. Unified Split Selector Box */}
-      <div className="overflow-hidden rounded-2xl border border-paper-line bg-paper-0">
+      <div className="overflow-hidden rounded-3xl border border-paper-line bg-paper-0">
         {/* Top Row: Departure Date */}
         <button
           type="button"
@@ -252,7 +252,7 @@ export function BookingPanel({
                     setSelectedDepId(dep.id);
                     setEditingDate(false);
                   }}
-                  className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                  className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-[0.8125rem] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                     isSelected
                       ? "border-crimson bg-paper-0 font-semibold text-ink shadow-2xs"
                       : "border-paper-line bg-paper-0/70 text-ink-soft hover:border-ink/40"
@@ -350,7 +350,7 @@ export function BookingPanel({
             ? `/enquire/?trip=${trip.slug}`
             : bookHref(trip.slug, activeDepId, activeOriginCity, clampedTravellers, 1)
         }
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep"
+        className="flex h-12 w-full items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep"
       >
         {isSoldOut
           ? "Join waitlist"
@@ -382,7 +382,7 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(39_38_45/0.06)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(39_38_45/0.08)] lg:hidden">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <button
             type="button"
@@ -403,7 +403,7 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep active:scale-[0.98] cursor-pointer"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep active:scale-[0.98] cursor-pointer"
           >
             {next ? "Reserve" : "Check availability"}
           </button>
@@ -455,7 +455,7 @@ export function ActionBar({ trip }: { trip: Trip }) {
   };
 
   return (
-    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden border-t border-paper-line bg-paper-0/95 text-ink backdrop-blur-md lg:hidden">
+    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden rounded-t-[28px] border-t border-paper-line bg-paper-0 text-ink shadow-[0_-8px_24px_rgb(39_38_45/0.08)] lg:hidden">
       <div className="mx-auto flex w-full max-w-full items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
           <p className="tnum truncate text-[0.9375rem] font-semibold leading-tight text-ink">
@@ -470,7 +470,7 @@ export function ActionBar({ trip }: { trip: Trip }) {
             type="button"
             onClick={handleShare}
             aria-label="Share trip"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-paper-line text-ink-muted hover:text-ink hover:border-ink transition-colors"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line text-ink-muted hover:text-ink hover:border-ink transition-colors"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <circle cx="18" cy="5" r="3" />

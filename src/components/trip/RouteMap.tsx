@@ -178,7 +178,7 @@ export function RouteMap({
   // Fallback to SVG sketch if token is not configured or in no-JS environments
   if (!MAPBOX_TOKEN || !mounted) {
     return (
-      <figure className="relative w-full max-w-full min-w-0 overflow-hidden rounded-xl border border-paper-line bg-paper-0 text-ink">
+      <figure className="relative w-full max-w-full min-w-0 overflow-hidden rounded-3xl border border-paper-line bg-paper-0 text-ink">
         <div className="flex h-[360px] w-full items-center justify-center bg-paper-100 text-ink-muted">
           <div className="grid justify-items-center gap-2">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-crimson border-t-transparent" />

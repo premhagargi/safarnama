@@ -53,7 +53,7 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
 
   if (state === "sent") {
     return (
-      <div role="status" className="grid gap-4 border border-paper-line bg-paper-50 p-8">
+      <div role="status" className="grid gap-4 rounded-3xl border border-paper-line bg-paper-50 p-8">
         <Icon name="check" size={22} className="text-brass" />
         <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight">Thank you. It&rsquo;s with the team.</p>
         <p className="text-ink-muted">We review every application carefully and reply within seven business days. We may ask for a few photographs or a visit.</p>

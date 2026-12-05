@@ -143,7 +143,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer"
         >
           <span>+ Add New Co-Traveller</span>
         </button>
@@ -172,7 +172,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
           <button
             type="button"
             onClick={openAddModal}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors cursor-pointer"
+            className="rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors cursor-pointer"
           >
             + Add First Co-Traveller
           </button>
@@ -206,7 +206,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                     </div>
                   </div>
 
-                  <span className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-600">
+                  <span className="rounded-full bg-slate-50 border border-slate-200 px-2.5 py-0.5 text-[0.6875rem] font-medium text-slate-600">
                     {t.dietary || "Standard"}
                   </span>
                 </div>
@@ -231,14 +231,14 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                 <button
                   type="button"
                   onClick={() => openEditModal(t)}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="rounded-full border border-slate-200 px-3.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(t.id, t.fullName)}
-                  className="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  className="rounded-full border border-rose-200 px-3.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
                 >
                   Remove
                 </button>
@@ -267,7 +267,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               type="button"
               onClick={() => setModalOpen(false)}
               disabled={isSaving}
-              className="h-11 rounded-lg border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 disabled:opacity-50 transition-colors cursor-pointer"
+              className="h-11 rounded-full border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 disabled:opacity-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -275,7 +275,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               type="submit"
               form="traveller-modal-form"
               disabled={isSaving}
-              className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-lg bg-crimson px-5 t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-full bg-crimson px-5 t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors cursor-pointer"
             >
               {isSaving && <Spinner size={14} className="text-ivory" />}
               <span>{isSaving ? "Saving…" : editingTraveller ? "Save Changes" : "Add Traveller"}</span>
@@ -294,7 +294,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Radhika Merchant"
-              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+              className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
             />
           </div>
 
@@ -304,7 +304,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               <select
                 value={relationship}
                 onChange={(e) => setRelationship(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 <option value="SELF">Self (Primary)</option>
                 <option value="SPOUSE">Spouse</option>
@@ -321,7 +321,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
@@ -338,7 +338,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                 value={dateOfBirth}
                 onChange={(e) => setDateOfBirth(e.target.value)}
                 placeholder="YYYY-MM-DD or Age (e.g. 28)"
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
 
@@ -347,7 +347,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               <select
                 value={dietary}
                 onChange={(e) => setDietary(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 <option value="Standard">Standard</option>
                 <option value="Vegetarian">Vegetarian</option>
@@ -366,7 +366,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
 
@@ -377,7 +377,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="companion@domain.com"
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
           </div>
@@ -388,7 +388,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               <select
                 value={idType}
                 onChange={(e) => setIdType(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 <option value="AADHAAR">Aadhaar</option>
                 <option value="PASSPORT">Passport</option>
@@ -404,7 +404,7 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
                 value={idNumber}
                 onChange={(e) => setIdNumber(e.target.value)}
                 placeholder="e.g. 1234 5678 9012"
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
           </div>

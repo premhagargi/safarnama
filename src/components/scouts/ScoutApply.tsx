@@ -41,7 +41,7 @@ export function ScoutApply() {
 
   if (state === "sent") {
     return (
-      <div role="status" className="grid gap-4 border border-paper-line bg-paper-50 p-8">
+      <div role="status" className="grid gap-4 rounded-3xl border border-paper-line bg-paper-50 p-8">
         <Icon name="check" size={22} className="text-crimson" />
         <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight text-ink">Application received.</p>
         <p className="text-ink-muted">We review every one. If it&rsquo;s a yes, the team will send you a temporary password to enter the trail.</p>

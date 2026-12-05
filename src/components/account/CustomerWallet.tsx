@@ -28,7 +28,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
 
   if (isLoading || !wallet) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-2xl border border-dashed border-slate-200 bg-white">
+      <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-3xl border border-dashed border-slate-200 bg-white">
         <Spinner size={24} className="text-indigo-600" />
         <p className="text-xs text-slate-500 font-medium">Consulting journey credit ledger…</p>
       </div>
@@ -52,22 +52,22 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
 
       {/* 4 Summary Metrics (ORN Rewards inspiration) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-3xs">
           <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Current Balance</span>
           <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(wallet.creditBalance)}</p>
           <span className="text-[0.625rem] text-emerald-600 font-medium">Ready to apply</span>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-3xs">
           <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Earned</span>
           <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(wallet.creditBalance)}</p>
           <span className="text-[0.625rem] text-slate-400 font-medium">Welcome credit</span>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-3xs">
           <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Total Redeemed</span>
           <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(0)}</p>
           <span className="text-[0.625rem] text-slate-400 font-medium">0 deductions</span>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-3xs">
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-3xs">
           <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block">Expiring Soon</span>
           <p className="mt-1 font-mono text-xl font-bold text-slate-900">{rupees(0)}</p>
           <span className="text-[0.625rem] text-emerald-600 font-medium">Never expires (Cohort Nº 001)</span>
@@ -77,7 +77,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
       {/* Credit & Standing Cards Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Main Credit Balance Card */}
-        <div className="md:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-800 p-6 sm:p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-2 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-800 p-6 sm:p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
           <div aria-hidden className="absolute -right-8 -bottom-8 w-48 h-48 bg-champagne/10 rounded-full blur-2xl pointer-events-none" />
 
           <div>
@@ -109,7 +109,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
               <button
                 type="button"
                 onClick={() => handleCopyMemberNumber(wallet.memberNumber)}
-                className="rounded border border-white/20 px-1.5 py-0.2 text-[0.625rem] text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="rounded-full border border-white/20 px-2 py-0.5 text-[0.625rem] text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 Copy
               </button>
@@ -164,7 +164,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md bg-amber-50 border border-amber-200/80 px-2.5 py-1 text-xs font-bold text-amber-800 font-[family-name:var(--font-mono)]">
+                  <span className="rounded-full bg-amber-50 border border-amber-200/80 px-3 py-0.5 text-xs font-bold text-amber-800 font-[family-name:var(--font-mono)]">
                     {c.code}
                   </span>
                   <span className="text-xs font-bold text-emerald-700">
@@ -188,7 +188,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
                 <button
                   type="button"
                   onClick={() => handleCopyCode(c.code)}
-                  className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors cursor-pointer"
+                  className="rounded-full border border-indigo-200 bg-indigo-50/50 px-3.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 transition-colors cursor-pointer"
                 >
                   Copy Code
                 </button>

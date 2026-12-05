@@ -179,7 +179,7 @@ export function GatheringRsvpModal({
           </div>
 
           {/* Summary Box */}
-          <div className="rounded-lg border border-paper-line bg-paper-50 p-4 text-left space-y-2 t-body-sm">
+          <div className="rounded-2xl border border-paper-line bg-paper-50 p-4 text-left space-y-2 t-body-sm">
             <div className="flex justify-between items-center pb-2 border-b border-paper-line">
               <span className="text-ink-muted">Reference Number</span>
               <span className="font-mono font-bold text-ink">{successData.reference}</span>
@@ -201,7 +201,7 @@ export function GatheringRsvpModal({
           <button
             type="button"
             onClick={handleResetAndClose}
-            className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
+            className="h-11 w-full rounded-full bg-ink t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -210,7 +210,7 @@ export function GatheringRsvpModal({
         /* Standard Request Form */
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {errorMessage && (
-            <div className="rounded-lg border border-crimson/25 bg-crimson/5 p-3 t-body-sm text-crimson-deep">
+            <div className="rounded-2xl border border-crimson/25 bg-crimson/5 p-3 t-body-sm text-crimson-deep">
               {errorMessage}
             </div>
           )}
@@ -224,7 +224,7 @@ export function GatheringRsvpModal({
               id={`${id}-event`}
               value={gathering}
               onChange={(e) => setGathering(e.target.value)}
-              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+              className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
             >
               {options.map((opt) => (
                 <option key={opt.slug} value={opt.slug}>
@@ -247,7 +247,7 @@ export function GatheringRsvpModal({
                 placeholder="Your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
 
@@ -262,7 +262,7 @@ export function GatheringRsvpModal({
                 placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink font-mono placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink font-mono placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export function GatheringRsvpModal({
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
 
@@ -291,7 +291,7 @@ export function GatheringRsvpModal({
                 id={`${id}-city`}
                 value={city}
                 onChange={(e) => setCity(e.target.value as OriginCity)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 {ORIGINS.map((o) => (
                   <option key={o.slug} value={o.slug}>
@@ -312,7 +312,7 @@ export function GatheringRsvpModal({
                 id={`${id}-party`}
                 value={party}
                 onChange={(e) => setParty(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink transition-colors"
               >
                 <option value="1">1 Seat</option>
                 <option value="2">2 Seats</option>
@@ -329,7 +329,7 @@ export function GatheringRsvpModal({
                 placeholder="e.g. Vegetarian, interested in upcoming tours"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink placeholder:text-ink-muted/60 outline-none focus:border-ink transition-colors"
               />
             </div>
           </div>
@@ -338,7 +338,7 @@ export function GatheringRsvpModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 w-full flex items-center justify-center gap-2 rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep transition-colors disabled:opacity-50 cursor-pointer"
+              className="h-11 w-full flex items-center justify-center gap-2 rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

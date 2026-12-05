@@ -132,7 +132,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-1.5 text-[0.6875rem]">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">
+                          <span className="rounded-full bg-crimson/10 px-2.5 py-0.5 font-bold uppercase tracking-wider text-crimson">
                             {t.kind}
                           </span>
                           <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider ${seatInfo.badge}`}>

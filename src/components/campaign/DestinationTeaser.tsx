@@ -34,7 +34,7 @@ export function DestinationTeaser() {
           {DESTINATIONS.map((dest) => (
             <article
               key={dest.slug}
-              className="group relative overflow-hidden rounded-sm border border-night-line bg-night-800 transition-all duration-300 hover:border-champagne/50 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+              className="group relative overflow-hidden rounded-3xl border border-night-line bg-night-800 transition-all duration-300 hover:border-champagne/50 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
             >
               {/* Art Stage */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-night-900">
@@ -47,7 +47,7 @@ export function DestinationTeaser() {
                 <div className="absolute inset-0 bg-gradient-to-t from-night-800 via-transparent to-black/30" />
                 
                 {/* Number Badge */}
-                <span className="absolute left-3.5 top-3.5 rounded-sm border border-champagne/40 bg-night-900/80 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-champagne backdrop-blur-xs">
+                <span className="absolute left-3.5 top-3.5 rounded-full border border-champagne/40 bg-night-900/90 px-3 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-champagne">
                   DESTINATION {dest.number}
                 </span>
               </div>
@@ -77,7 +77,7 @@ export function DestinationTeaser() {
           ))}
 
           {/* Reserved Invitation Slot Card */}
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-sm border border-dashed border-champagne/40 bg-night-800/50 p-6 text-center sm:col-span-2 lg:col-span-1">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-dashed border-champagne/40 bg-night-800/50 p-6 text-center sm:col-span-2 lg:col-span-1">
             <div className="my-auto flex flex-col items-center gap-3">
               <span className="h-2 w-2 rounded-full bg-champagne animate-ping" />
               <span className="t-meta !text-[0.6875rem] !tracking-[0.2em] text-champagne">

@@ -160,7 +160,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <div className="w-full">
       {/* Segmented Switcher */}
-      <div className="mb-6 flex rounded-xl border border-white/10 bg-night-950/70 p-1">
+      <div className="mb-6 flex rounded-full border border-white/10 bg-night-950/70 p-1">
         <button
           type="button"
           role="tab"
@@ -169,7 +169,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             setTab("in");
             setError(null);
           }}
-          className={`flex-1 rounded-lg py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
             tab === "in"
               ? "bg-night-800 text-ivory shadow-xs border border-white/10"
               : "text-ivory-muted hover:text-ivory"
@@ -185,7 +185,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             setTab("join");
             setError(null);
           }}
-          className={`flex-1 rounded-lg py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
             tab === "join"
               ? "bg-night-800 text-ivory shadow-xs border border-white/10"
               : "text-ivory-muted hover:text-ivory"
@@ -208,7 +208,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
               autoComplete="username"
               placeholder="e.g. name@domain.com or +91..."
               required
-              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 px-4.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
             />
           </div>
 
@@ -231,7 +231,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
-                className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 pl-4 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+                className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 pl-4.5 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
               />
               <button
                 type="button"
@@ -255,7 +255,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
+            <p role="alert" className="rounded-2xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
               {error}
             </p>
           )}
@@ -263,7 +263,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
           <button
             type="submit"
             disabled={busy}
-            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
           >
             {busy ? (
               <>
@@ -301,7 +301,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
               autoComplete="name"
               placeholder="Your full name"
               required
-              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 px-4.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
             />
           </div>
 
@@ -316,7 +316,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
               autoComplete="email"
               placeholder="name@domain.com"
               required
-              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 px-4.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
             />
           </div>
 
@@ -330,7 +330,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
               type="tel"
               autoComplete="tel"
               placeholder="+91 98765 43210"
-              className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 px-4 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 px-4.5 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
             />
             <p className="text-[0.6875rem] text-ivory-muted">
               Use the phone you travel with so your journeys and credits link automatically.
@@ -349,7 +349,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
                 autoComplete="new-password"
                 minLength={6}
                 required
-                className="h-12 w-full rounded-xl border border-white/10 bg-night-950/60 pl-4 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+                className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 pl-4.5 pr-11 text-[16px] text-ivory placeholder:text-ivory-muted/30 outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
               />
               <button
                 type="button"
@@ -373,7 +373,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
+            <p role="alert" className="rounded-2xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
               {error}
             </p>
           )}
@@ -381,7 +381,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
           <button
             type="submit"
             disabled={busy}
-            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+            className="btn btn-primary-night mt-1 h-12 w-full flex items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
           >
             {busy ? (
               <>
@@ -456,7 +456,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
           type="button"
           onClick={signOut}
           disabled={signingOut}
-          className="flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-ivory-muted transition-colors hover:border-champagne/40 hover:text-ivory disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-ivory-muted transition-colors hover:border-champagne/40 hover:text-ivory disabled:opacity-50"
         >
           {signingOut && <Spinner size={14} className="text-ivory" />}
           <span>Sign out</span>
@@ -495,7 +495,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
                       toast.success("Member Number Copied", { description: standing.memberNumber });
                     }
                   }}
-                  className="rounded border border-champagne/30 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne/80 hover:text-champagne hover:border-champagne transition-colors cursor-pointer"
+                  className="rounded-full border border-champagne/30 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne/80 hover:text-champagne hover:border-champagne transition-colors cursor-pointer"
                   title="Copy Member Number"
                 >
                   Copy
@@ -560,7 +560,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
           <Link
             key={item.href}
             href={item.href}
-            className="group flex flex-col justify-between rounded-xl border border-white/10 bg-night-950/40 p-4 transition-all hover:border-champagne/40 hover:bg-night-900"
+            className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-night-950/40 p-4 transition-all hover:border-champagne/40 hover:bg-night-900"
           >
             <div>
               <p className="font-[family-name:var(--font-display)] text-base font-light text-ivory group-hover:text-champagne transition-colors">

@@ -128,9 +128,16 @@
   --font-accent: "Techno Hideo", var(--font-sans);
 
   /* Unified Editorial pill & concentric radius scale (non-admin) */
-  --radius-modal: 24px;
+  --radius-modal: 28px;
   --radius-control: 9999px;
-  --radius-input: 16px;
+  --radius-input: 24px;
+}
+
+/* Preserve sharper radius tokens if any legacy admin view renders under .oxd-admin */
+.oxd-admin {
+  --radius-modal: 12px;
+  --radius-control: 8px;
+  --radius-input: 8px;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
@@ -522,7 +529,7 @@
 .field textarea {
   width: 100%;
   min-height: 48px;
-  padding: 12px 14px;
+  padding: 12px 18px;
   font-size: 16px;
   border-radius: var(--radius-input);
   border: 1px solid var(--color-paper-line);
@@ -749,6 +756,7 @@
 .card3d__face {
   position: absolute;
   inset: 0;
+  border-radius: 24px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
@@ -759,6 +767,7 @@
 .card3d__edge {
   position: absolute;
   inset: 0;
+  border-radius: 24px;
   transform: translateZ(-2px);
   background: var(--color-night-800);
 }
@@ -1148,6 +1157,12 @@
 .planner-drawer.open .planner-panel,
 .planner-drawer[data-open="true"] .planner-panel {
   transform: translateX(0);
+}
+@media (min-width: 880px) {
+  .planner-panel {
+    border-top-left-radius: 32px;
+    border-bottom-left-radius: 32px;
+  }
 }
 
 /* Planner chat message bubbles */

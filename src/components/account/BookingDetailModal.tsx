@@ -65,7 +65,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             <button
               type="button"
               onClick={handlePrintReceipt}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-paper-line bg-paper-0 px-3.5 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 cursor-pointer transition-colors"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-4 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 cursor-pointer transition-colors"
             >
               <svg className="h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <polyline points="6 9 6 2 18 2 18 9" />
@@ -76,7 +76,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             </button>
             <Link
               href={`/support?booking=${encodeURIComponent(activeBooking.bookingNumber)}`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-paper-line bg-paper-0 px-3.5 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 transition-colors"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-4 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 transition-colors"
             >
               <svg className="h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -88,7 +88,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
           <button
             type="button"
             onClick={onClose}
-            className="h-10 min-w-[110px] rounded-lg bg-ink px-5 t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
+            className="h-10 min-w-[110px] rounded-full bg-ink px-5 t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
           >
             Done
           </button>
@@ -121,7 +121,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
               <button
                 type="button"
                 onClick={handleCopyBooking}
-                className="rounded-lg border border-paper-line px-2 py-0.5 t-meta text-ink-soft hover:bg-paper-100 cursor-pointer"
+                className="rounded-full border border-paper-line px-2.5 py-0.5 t-meta text-ink-soft hover:bg-paper-100 cursor-pointer"
                 title="Copy booking number"
               >
                 Copy
@@ -144,7 +144,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             </svg>
             Passenger Manifest ({activeBooking.manifest.length || activeBooking.travellers} Guests)
           </h3>
-          <div className="rounded-lg border border-paper-line overflow-hidden">
+          <div className="rounded-3xl border border-paper-line overflow-hidden">
             <table className="w-full text-left t-body-sm">
               <thead className="bg-paper-50 border-b border-paper-line text-ink-muted t-meta">
                 <tr>
@@ -193,7 +193,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
 
         {/* Stay & Rooming Preferences */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-paper-line p-4 bg-paper-50/50">
+          <div className="rounded-3xl border border-paper-line p-4 bg-paper-50/50">
             <span className="t-meta text-ink-muted block mb-1">
               Stay & Room Preference
             </span>
@@ -205,7 +205,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             </p>
           </div>
 
-          <div className="rounded-lg border border-paper-line p-4 bg-paper-50/50">
+          <div className="rounded-3xl border border-paper-line p-4 bg-paper-50/50">
             <span className="t-meta text-ink-muted block mb-1">
               Primary Contact Details
             </span>
@@ -216,7 +216,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
 
         {/* Emergency Contact */}
         {activeBooking.emergencyContact && (
-          <div className="rounded-lg border border-amber-200/80 bg-amber-50/50 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-3xl border border-amber-200/80 bg-amber-50/50 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="t-meta text-amber-800 block">
                 Designated Emergency Contact
@@ -240,7 +240,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             </svg>
             Financial Ledger & Taxes (SAC 998552)
           </h3>
-          <div className="rounded-lg border border-paper-line p-4 space-y-2.5 t-body-sm">
+          <div className="rounded-3xl border border-paper-line p-4 space-y-2.5 t-body-sm">
             <div className="flex justify-between text-ink-soft">
               <span>Expedition Base Tariff ({activeBooking.travellers} {activeBooking.travellers === 1 ? "seat" : "seats"})</span>
               <span className="font-mono font-medium">{rupees(activeBooking.totalAmount)}</span>
@@ -270,7 +270,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
 
         {/* Refund Notice (if cancelled) */}
         {activeBooking.latestRefund && (
-          <div className="rounded-lg border border-crimson/25 bg-crimson/5 p-4">
+          <div className="rounded-3xl border border-crimson/25 bg-crimson/5 p-4">
             <div className="flex items-center justify-between">
               <div>
                 <span className="t-meta text-crimson-deep">

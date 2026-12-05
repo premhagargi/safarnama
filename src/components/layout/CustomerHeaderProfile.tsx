@@ -112,7 +112,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
         <button
           type="button"
           onClick={() => setAuthModalOpen(true)}
-          className={`inline-flex lg:hidden h-9 items-center rounded-lg px-3 t-label transition-colors cursor-pointer ${
+          className={`inline-flex lg:hidden h-9 items-center rounded-full px-3.5 t-label transition-colors cursor-pointer ${
             night
               ? "text-ivory hover:text-champagne"
               : "text-ink hover:text-crimson"
@@ -125,7 +125,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
         <button
           type="button"
           onClick={() => setAuthModalOpen(true)}
-          className={`hidden lg:inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 t-label transition-all cursor-pointer ${
+          className={`hidden lg:inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 t-label transition-all cursor-pointer ${
             night
               ? "border-ivory/25 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
               : "border-paper-line bg-paper-0 text-ink hover:border-ink"
@@ -181,10 +181,10 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
       {dropdownOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-64 origin-top-right rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl ring-1 ring-black/5 focus:outline-none z-50 text-slate-900 animate-fadeIn"
+          className="absolute right-0 top-full mt-2 w-64 origin-top-right rounded-3xl border border-slate-200 bg-white p-2 shadow-2xl ring-1 ring-black/5 focus:outline-none z-50 text-slate-900 animate-fadeIn"
         >
           {/* User Info Header */}
-          <div className="p-3 border-b border-slate-100 bg-slate-50/70 rounded-xl mb-1">
+          <div className="p-3 border-b border-slate-100 bg-slate-50/70 rounded-2xl mb-1">
             <p className="text-xs font-bold text-slate-900 truncate font-[family-name:var(--font-sans)]">
               {displayName}
             </p>
@@ -201,7 +201,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <Link
               href="/account?tab=bookings"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
+              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
               <svg className="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -215,7 +215,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <Link
               href="/account?tab=travellers"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
+              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
               <svg className="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -229,7 +229,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <Link
               href="/account?tab=wallet"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
+              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
               <svg className="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -241,7 +241,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <Link
               href="/account?tab=profile"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
+              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
               <svg className="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -253,7 +253,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             <Link
               href="/account?tab=support"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
+              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
               <svg className="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -265,7 +265,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               <Link
                 href="/admin"
                 onClick={() => setDropdownOpen(false)}
-                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100/70 transition-colors mt-1"
+                className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100/70 transition-colors mt-1"
               >
                 <svg className="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -282,7 +282,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               type="button"
               onClick={handleSignOut}
               disabled={isSigningOut}
-              className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

@@ -146,7 +146,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
 
         {/* Numbers */}
         {bm ? (
-          <dl className="grid grid-cols-2 gap-px border border-paper-line bg-paper-line lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line lg:grid-cols-4">
             <Stat k="Points" v={bm.points} sub={`${bm.provisional} provisional · ${bm.final} final`} />
             <Stat k="Paid seats" v={bm.paidSeats} sub={`${bm.travelledSeats} travelled`} />
             <Stat k="Link clicks" v={refs.clicks} sub="scores nothing, but it's a start" />
@@ -161,13 +161,13 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
             <h2 id="link-h" className="t-heading-l">Share this. <em className="font-normal italic">Everything else is automatic.</em></h2>
             <p className="measure text-ink-muted">When someone opens it, we remember you for 30 days. If they leave their details or book in that time, you&rsquo;re credited.</p>
             <div className="flex flex-wrap items-stretch gap-3">
-              <code className="tnum flex min-h-12 flex-1 items-center break-all border border-paper-line bg-paper-0 px-4 font-[family-name:var(--font-mono)] text-[0.9375rem]">{url}</code>
+              <code className="tnum flex min-h-12 flex-1 items-center break-all rounded-full border border-paper-line bg-paper-0 px-5 font-[family-name:var(--font-mono)] text-[0.9375rem]">{url}</code>
               <button type="button" className="btn btn-primary-paper" onClick={() => copy("main", url)}>{copied === "main" ? "Copied" : "Copy"}</button>
               <button type="button" className="btn btn-ghost-paper" onClick={() => share(url)}><Icon name="arrow" size={15} /> Share</button>
             </div>
             <div className="grid gap-3 border-t border-paper-line pt-6">
               <p className="t-meta text-ink-muted">Or send a specific trip</p>
-              <ul className="grid gap-px border border-paper-line bg-paper-line">
+              <ul className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line">
                 {trips.map((t) => {
                   const tu = `${url}/${t.type === "tour" ? "tours" : "vacations"}/${t.slug}`;
                   return (
@@ -240,7 +240,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
           <p className="t-meta text-brass">Rewards</p>
           <h2 id="rew-h" className="t-heading-l">Travel, not cash.</h2>
           {m.rewards.length ? (
-            <ul className="grid gap-px border border-paper-line bg-paper-line sm:grid-cols-2">
+            <ul className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line sm:grid-cols-2">
               {m.rewards.map((r) => (
                 <li key={r.id} className="grid gap-1 bg-paper-0 p-5">
                   <span className="t-meta text-ink-muted">{(r.data.type ?? "Reward").replace("_", " ")} · {r.status.toLowerCase()}</span>

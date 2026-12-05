@@ -307,7 +307,7 @@ function SupportContent() {
             </div>
 
             {submitError && (
-              <div className="mb-6 rounded border border-terracotta/40 bg-terracotta/5 p-4 text-[0.875rem] text-terracotta">
+              <div className="mb-6 rounded-2xl border border-terracotta/40 bg-terracotta/5 p-4 text-[0.875rem] text-terracotta">
                 {submitError}
               </div>
             )}
@@ -497,7 +497,7 @@ function SupportContent() {
                     </div>
 
                     {bookingError && (
-                      <div className="rounded border border-terracotta/40 bg-terracotta/5 p-3 text-xs text-terracotta">
+                      <div className="rounded-2xl border border-terracotta/40 bg-terracotta/5 p-3 text-xs text-terracotta">
                         {bookingError}
                       </div>
                     )}
@@ -514,7 +514,7 @@ function SupportContent() {
 
                   {/* Booking & Refund Live Result Card */}
                   {bookingResult && (
-                    <div className="mt-5 border border-paper-line bg-paper-50/70 p-4 rounded-xl space-y-4 text-xs">
+                    <div className="mt-5 border border-paper-line bg-paper-50/70 p-4 rounded-3xl space-y-4 text-xs">
                       {/* Header */}
                       <div className="flex items-center justify-between border-b border-paper-line pb-2.5">
                         <div>
@@ -526,7 +526,7 @@ function SupportContent() {
                           </p>
                         </div>
                         <span
-                          className={`rounded px-2 py-0.5 text-[0.6875rem] font-bold uppercase ${
+                          className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase ${
                             bookingResult.status === "CONFIRMED"
                               ? "bg-emerald-100 text-emerald-800"
                               : bookingResult.status === "REFUNDED"
@@ -554,7 +554,7 @@ function SupportContent() {
 
                       {/* Dedicated Refund Card (If present) */}
                       {bookingResult.refund ? (
-                        <div className="rounded-lg border border-purple-200 bg-purple-50/60 p-3.5 space-y-2.5">
+                        <div className="rounded-2xl border border-purple-200 bg-purple-50/60 p-3.5 space-y-2.5">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-[0.75rem] text-purple-900 uppercase tracking-wider flex items-center gap-1.5">
                               <span className="h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
@@ -591,7 +591,7 @@ function SupportContent() {
                           </div>
 
                           {/* Bank ARN Box */}
-                          <div className="rounded border border-purple-200 bg-white p-2.5 space-y-1.5">
+                          <div className="rounded-2xl border border-purple-200 bg-white p-2.5 space-y-1.5">
                             <span className="text-[0.6875rem] text-purple-800 font-semibold block uppercase tracking-wider">
                               Acquiring Reference Number (Bank ARN)
                             </span>
@@ -617,7 +617,7 @@ function SupportContent() {
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded border border-paper-line bg-paper-100 p-2.5 text-center text-ink-muted text-[0.75rem]">
+                        <div className="rounded-2xl border border-paper-line bg-paper-100 p-2.5 text-center text-ink-muted text-[0.75rem]">
                           No refund or cancellation on file for this booking. Reservation is active.
                         </div>
                       )}
@@ -689,7 +689,7 @@ function SupportContent() {
                         <Link
                           key={t.ticketNumber}
                           href={`/support/${encodeURIComponent(t.ticketNumber)}`}
-                          className="block rounded border border-paper-line bg-paper-50 p-3 hover:bg-white transition-colors"
+                          className="block rounded-2xl border border-paper-line bg-paper-50 p-3.5 hover:bg-white transition-colors"
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-[family-name:var(--font-mono)] text-[0.8125rem] font-semibold text-ink">
@@ -734,7 +734,7 @@ function SupportContent() {
               <div className="mt-4 grid gap-2">
                 <a
                   href="tel:+919876543210"
-                  className="flex items-center justify-between rounded bg-night-800 border border-night-line px-3.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
+                  className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
                 >
                   <span>Concierge Hotline</span>
                   <span className="font-[family-name:var(--font-mono)] text-brass">+91 98765 43210</span>
@@ -743,7 +743,7 @@ function SupportContent() {
                   href="https://wa.me/919876543210"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded bg-night-800 border border-night-line px-3.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
+                  className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
                 >
                   <span>WhatsApp Priority Desk</span>
                   <span className="text-ok-night">Chat Now →</span>

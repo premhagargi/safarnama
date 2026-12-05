@@ -239,11 +239,11 @@ export function ClubDeskModal() {
       </div>
 
       {/* Tab Switcher */}
-      <div className="mb-6 flex rounded-lg border border-paper-line bg-paper-100 p-1">
+      <div className="mb-6 flex rounded-full border border-paper-line bg-paper-100 p-1">
         <button
           type="button"
           onClick={() => setTab("join")}
-          className={`flex-1 rounded-md py-2 t-label transition-all duration-150 cursor-pointer ${
+          className={`flex-1 rounded-full py-2 t-label transition-all duration-150 cursor-pointer ${
             tab === "join"
               ? "bg-paper-0 text-ink shadow-xs border border-paper-line"
               : "text-ink-muted hover:text-ink"
@@ -254,7 +254,7 @@ export function ClubDeskModal() {
         <button
           type="button"
           onClick={() => setTab("status")}
-          className={`flex-1 rounded-md py-2 t-label transition-all duration-150 cursor-pointer ${
+          className={`flex-1 rounded-full py-2 t-label transition-all duration-150 cursor-pointer ${
             tab === "status"
               ? "bg-paper-0 text-ink shadow-xs border border-paper-line"
               : "text-ink-muted hover:text-ink"
@@ -284,7 +284,7 @@ export function ClubDeskModal() {
                 </p>
               </div>
 
-              <div className="mx-auto rounded-lg border border-paper-line bg-paper-50 p-4 text-left max-w-sm w-full">
+              <div className="mx-auto rounded-2xl border border-paper-line bg-paper-50 p-4 text-left max-w-sm w-full">
                 <p className="t-meta text-ink-muted">
                   Reference
                 </p>
@@ -300,7 +300,7 @@ export function ClubDeskModal() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="h-11 w-full rounded-lg bg-ink t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
+                  className="h-11 w-full rounded-full bg-ink t-label text-ivory hover:bg-ink-soft transition-colors cursor-pointer"
                 >
                   Close
                 </button>
@@ -330,7 +330,7 @@ export function ClubDeskModal() {
                   placeholder="e.g. Vikramaditya Sharma"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
@@ -345,7 +345,7 @@ export function ClubDeskModal() {
                   placeholder="+91 98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
@@ -359,7 +359,7 @@ export function ClubDeskModal() {
                   placeholder="e.g. vikram@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
@@ -372,7 +372,7 @@ export function ClubDeskModal() {
                     id="j-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
+                    className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                   >
                     {ORIGINS.map((o) => (
                       <option key={o.slug} value={o.slug}>
@@ -392,7 +392,7 @@ export function ClubDeskModal() {
                     id="j-wishlist"
                     value={wishlist}
                     onChange={(e) => setWishlist(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
+                    className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                   >
                     <option value="Spiti & High Passes">Spiti: High Desert</option>
                     <option value="Jaisalmer Desert Nights">Jaisalmer: Desert Nights</option>
@@ -412,7 +412,7 @@ export function ClubDeskModal() {
                   id="j-style"
                   value={style}
                   onChange={(e) => setStyle(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                 >
                   <option value="Slow & Deliberate">
                     Slow & Leisure (Boutique stays, photography)
@@ -427,7 +427,7 @@ export function ClubDeskModal() {
               </div>
 
               {joinError && (
-                <p className="rounded-lg bg-crimson/5 border border-crimson/25 p-3 t-body-sm text-crimson-deep">
+                <p className="rounded-2xl bg-crimson/5 border border-crimson/25 p-3 t-body-sm text-crimson-deep">
                   {joinError}
                 </p>
               )}
@@ -435,7 +435,7 @@ export function ClubDeskModal() {
               <button
                 type="submit"
                 disabled={joinSubmitting}
-                className="mt-2 h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="mt-2 h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {joinSubmitting ? (
                   <>
@@ -471,12 +471,12 @@ export function ClubDeskModal() {
                   placeholder="+91 98765 43210"
                   value={lookupPhone}
                   onChange={(e) => setLookupPhone(e.target.value)}
-                  className="h-11 flex-1 rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="h-11 flex-1 rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
                 />
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="h-11 px-5 rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
+                  className="h-11 px-6 rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   {lookupLoading ? <Spinner size={14} className="text-ivory" /> : "Verify"}
                 </button>
@@ -491,7 +491,7 @@ export function ClubDeskModal() {
           {lookupResult && (
             <div className="mt-6">
               {lookupResult.found ? (
-                <div className="overflow-hidden rounded-lg border border-paper-line bg-paper-50 p-5">
+                <div className="overflow-hidden rounded-3xl border border-paper-line bg-paper-50 p-5">
                   <div className="flex items-start justify-between border-b border-paper-line pb-3">
                     <div>
                       <p className="t-meta text-ink-muted">
@@ -542,7 +542,7 @@ export function ClubDeskModal() {
                   )}
                 </div>
               ) : (
-                <div className="rounded-lg border border-paper-line bg-paper-50 p-5 text-center">
+                <div className="rounded-3xl border border-paper-line bg-paper-50 p-5 text-center">
                   <p className="t-body-sm text-ink-soft">
                     {lookupResult.message || "No membership record found for this number."}
                   </p>

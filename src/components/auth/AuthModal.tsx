@@ -301,7 +301,7 @@ export function AuthForm({
 
       {/* Error Alert */}
       {error && (
-        <div className="mb-4 rounded-lg border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
+        <div className="mb-4 rounded-2xl border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
           <svg className="h-4 w-4 shrink-0 text-crimson mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
@@ -327,14 +327,14 @@ export function AuthForm({
                 placeholder="e.g. name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
               />
             </div>
 
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -363,7 +363,7 @@ export function AuthForm({
         ) : step === "otp" ? (
           /* STEP 2: 6-Digit OTP Verification */
           <form onSubmit={handleVerifyOtp} className="grid gap-4">
-            <div className="rounded-lg border border-paper-line bg-paper-50 p-3 t-body-sm text-ink-soft">
+            <div className="rounded-2xl border border-paper-line bg-paper-50 p-3 t-body-sm text-ink-soft">
               <p>
                 We sent a 6-digit code to <strong className="text-ink">{email}</strong>.
               </p>
@@ -386,14 +386,14 @@ export function AuthForm({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="123456"
-                className="h-12 w-full rounded-lg border border-paper-line bg-paper-0 text-center font-mono text-2xl tracking-[0.3em] font-bold text-ink placeholder:text-ink-muted/40 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                className="h-12 w-full rounded-full border border-paper-line bg-paper-0 text-center font-mono text-2xl tracking-[0.3em] font-bold text-ink placeholder:text-ink-muted/40 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
               />
             </div>
 
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -440,7 +440,7 @@ export function AuthForm({
                 placeholder="e.g. Prem Hagaragi"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
               />
             </div>
 
@@ -454,14 +454,14 @@ export function AuthForm({
                 placeholder="e.g. +91 98765 43210"
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
-                className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+                className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
               />
             </div>
 
             <button
               type="submit"
               disabled={busy}
-              className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {busy ? (
                 <>
@@ -487,7 +487,7 @@ export function AuthForm({
               value={passwordEmailOrPhone}
               onChange={(e) => setPasswordEmailOrPhone(e.target.value)}
               placeholder="e.g. name@example.com or +91 98765 43210"
-              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+              className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
             />
           </div>
 
@@ -502,14 +502,14 @@ export function AuthForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="h-11 w-full rounded-lg border border-paper-line bg-paper-0 px-3.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
+              className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
             />
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-lg bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="h-11 w-full rounded-full bg-crimson t-label text-ivory hover:bg-crimson-deep disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             {busy ? (
               <>
