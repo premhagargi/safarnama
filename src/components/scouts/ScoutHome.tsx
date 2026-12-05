@@ -185,7 +185,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
 
         {/* Scout Pass */}
         {bm ? (
-          <section aria-labelledby="pass-h" className="grid gap-5 border border-paper-line bg-paper-0 p-6 sm:p-8">
+          <section aria-labelledby="pass-h" className="grid gap-5 rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
             <p className="t-meta text-brass">The Scout Pass</p>
             <h2 id="pass-h" className="t-heading-l">A free trip, earned seat by seat.</h2>
             <p className="measure text-ink-muted">Enough travelled seats in a season earn a trip of your own. You&rsquo;re at <strong className="tnum text-ink">{bm.travelledSeats}</strong> of {bm.passSeatsNeeded}.</p>
@@ -210,7 +210,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
                 ))}
               </ul>
             ) : (
-              <p className="border border-dashed border-paper-line bg-paper-0 p-6 text-ink-muted">Nobody yet. Send your link to one person you think would love Spiti or Varanasi. That&rsquo;s all it takes to start.</p>
+              <p className="rounded-3xl border border-dashed border-paper-line bg-paper-0 p-6 text-ink-muted">Nobody yet. Send your link to one person you think would love Spiti or Varanasi. That&rsquo;s all it takes to start.</p>
             )}
             <p className="text-[0.8125rem] text-ink-muted">You see first names only. Scouts never see anyone&rsquo;s full details, and can&rsquo;t export them.</p>
           </section>

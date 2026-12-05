@@ -50,7 +50,7 @@ export function ScoutEnter() {
 
   return (
     <section className="surface-paper grid min-h-[calc(100svh-76px)] place-items-center px-5 py-16">
-      <div className="grid w-full max-w-md gap-8 rounded-2xl border border-paper-line bg-paper-0 p-8 shadow-xs">
+      <div className="grid w-full max-w-md gap-8 rounded-3xl border border-paper-line bg-paper-0 p-8 shadow-xs">
         <div className="grid gap-4">
           <p className="t-meta text-crimson">{params.get("next") === "trail" ? "Sign in to continue" : "Scouts"}</p>
           <h1 className="t-display-m text-ink">Enter the <em className="font-normal italic text-crimson">trail.</em></h1>

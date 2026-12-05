@@ -143,7 +143,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* ── 01 · ABOUT YOU ────────────────────────────────────────── */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
           <div>
             <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B] block mb-1">
               01 · ABOUT YOU
@@ -299,7 +299,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
         </div>
 
         {/* ── 02 · WHERE YOU LIVE & BILLING ─────────────────────────── */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
           <div>
             <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B] block mb-1">
               02 · WHERE YOU LIVE & BILLING

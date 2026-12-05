@@ -111,32 +111,11 @@ export function HeroSlides({ captions, children }: { captions: HeroCaption[]; ch
     gsap.fromTo(items, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.05, ease: "power2.out" });
   }, [index]);
 
-  // Scroll-linked exit: the picture drifts and scales against the scroll; the type lifts and fades.
-  useEffect(() => {
-    const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.to("[data-hero-bg]", {
-        yPercent: 16,
-        scale: 1.12,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to("[data-hero-content]", {
-        y: -90,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "70% top", scrub: true },
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
   const cap = captions[index];
 
   return (
     <section ref={root} className="surface-night relative isolate h-[100svh] min-h-[620px] overflow-hidden" aria-label="ONE-X-DESTINY — opening">
-      <div data-hero-bg className="absolute inset-0 -z-10 will-change-transform">
+      <div data-hero-bg className="absolute inset-0 -z-10">
         {slides.map((s, i) => (
           <div
             key={captions[i]?.slug ?? i}

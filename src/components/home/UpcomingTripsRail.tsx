@@ -104,7 +104,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
         </div>
 
         {/* Manual Swipe on Mobile / Clean 4-Card Grid on Desktop (No scroll-jacking) */}
-        <ul className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory pt-1 pb-4 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+        <ul className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
           {trips.map((t) => {
             const seatInfo = seatLabel(seatsFor(t));
             return (
@@ -114,10 +114,10 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
               >
                 <Link
                   href={t.href}
-                  className="oxd-card oxd-card--interactive group flex h-full flex-col focus:outline-none"
+                  className="oxd-card oxd-card--interactive photo-zoom group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-4"
                 >
-                  {/* Thin-padded Rounded Photo Stage */}
-                  <div className="oxd-card__media photo-zoom aspect-[4/3] w-full">
+                  {/* Unobstructed Rounded Photo Stage — zero text on photo */}
+                  <div className="oxd-card__media aspect-[4/3] w-full">
                     <Scene
                       destination={t.destination}
                       orientation="landscape"
@@ -125,28 +125,22 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                       decorative
                       className="absolute inset-0"
                     />
-
-                    {/* Top Badges */}
-                    <div className="absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-paper-0/95 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-ink shadow-xs backdrop-blur-xs">
-                        {t.destCity}
-                      </span>
-
-                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] font-mono uppercase tracking-wider shadow-xs backdrop-blur-xs ${seatInfo.badge}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${seatInfo.dot}`} />
-                        {seatInfo.text}
-                      </span>
-                    </div>
                   </div>
 
                   {/* Clean Light Metadata Body */}
                   <div className="flex flex-1 flex-col justify-between gap-3 px-2 pb-1.5 pt-3">
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[0.6875rem]">
-                        <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">
-                          {t.kind}
-                        </span>
-                        <span className="text-ink-muted font-mono">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[0.6875rem]">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">
+                            {t.kind}
+                          </span>
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider ${seatInfo.badge}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${seatInfo.dot}`} />
+                            {seatInfo.text}
+                          </span>
+                        </div>
+                        <span className="shrink-0 font-mono text-ink-muted">
                           {t.dates}
                         </span>
                       </div>
@@ -161,7 +155,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                           </p>
                         </div>
 
-                        <span className="grid h-8 w-8 flex-none place-items-center rounded-lg border border-paper-line text-ink transition-all duration-300 group-hover:border-crimson group-hover:bg-crimson group-hover:text-ivory">
+                        <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-paper-line text-ink transition-all duration-300 group-hover:border-crimson group-hover:bg-crimson group-hover:text-ivory">
                           <Icon name="arrow" size={14} />
                         </span>
                       </div>

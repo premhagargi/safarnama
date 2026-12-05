@@ -27,7 +27,20 @@ export function resolveOgImage(localOgPath: string, destinationSlug?: string): s
     return localOgPath;
   }
   const still = destinationSlug ? stillFor(destinationSlug, "landscape") : null;
-  return still ?? "/og/default.png";
+  if (!still) return "/og/default.png";
+  if (still.includes("images.unsplash.com")) {
+    try {
+      const u = new URL(still);
+      u.searchParams.set("w", "1200");
+      u.searchParams.set("h", "630");
+      u.searchParams.set("fit", "crop");
+      u.searchParams.set("q", "85");
+      return u.toString();
+    } catch {
+      return still;
+    }
+  }
+  return still;
 }
 
 export function tripOgImage(trip: Trip): string {
@@ -59,9 +72,7 @@ export function pageMetadata({
 }): Metadata {
   const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ? title : `${title} · ${SITE.name}`;
-  const ogImageDescriptor = image.startsWith("/og/")
-    ? { url: image, width: 1200, height: 630, alt: fullTitle }
-    : { url: image, alt: fullTitle };
+  const ogImageDescriptor = { url: image, width: 1200, height: 630, alt: fullTitle };
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
@@ -11,54 +10,20 @@ import { toast } from "sonner";
 
 /**
  * Package Share button for Tour & Vacation detail pages.
- * - Pre-caches the package hero photo into a File so Web Share Level 2 attaches
- *   the image synchronously within the click gesture (required on iOS Safari).
- * - Formats a clean structured summary (name, destination, duration, price, next dates, URL).
- * - Falls back cleanly to native URL share (using og:image) or clipboard + WhatsApp on desktop.
+ * Shares strictly as a URL link (`navigator.share({ title, text, url })`) without
+ * image file attachments so WhatsApp, iMessage, and Telegram render the rich
+ * clickable OpenGraph link preview card (photo + title + summary + domain).
  */
 export function TripShareButton({
   trip,
   destination,
-  photoUrl,
   variant = "circle",
 }: {
   trip: Trip;
   destination: Destination;
-  photoUrl: string | null;
   variant?: "circle" | "pill";
 }) {
   const { origin } = useOrigin();
-  const cachedFileRef = useRef<File | null>(null);
-
-  useEffect(() => {
-    cachedFileRef.current = null;
-    if (!photoUrl || typeof navigator === "undefined" || typeof navigator.canShare !== "function") {
-      return;
-    }
-
-    let cancelled = false;
-    const ctrl = new AbortController();
-
-    fetch(photoUrl, { mode: "cors", signal: ctrl.signal })
-      .then((res) => (res.ok ? res.blob() : null))
-      .then((blob) => {
-        if (cancelled || !blob) return;
-        const mime = blob.type.startsWith("image/") ? blob.type : "image/jpeg";
-        const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
-        const file = new File([blob], `${trip.slug}.${ext}`, { type: mime });
-        if (navigator.canShare({ files: [file] })) {
-          cachedFileRef.current = file;
-        }
-      })
-      .catch(() => {
-        /* Share falls back seamlessly to link + og:image preview */
-      });
-
-    return () => {
-      cancelled = true;
-      ctrl.abort();
-    };
-  }, [photoUrl, trip.slug]);
 
   const handleShare = async () => {
     const liveUrl =
@@ -75,41 +40,24 @@ export function TripShareButton({
     const duration = `${two(trip.days)}D / ${two(trip.nights)}N`;
     const pricePart = price ? `From ${rupees(price)}` : null;
     const datePart = next
-      ? `Next departure: ${dateRange(next.departure.start, next.departure.end)} ${year(next.departure.start)}`
+      ? `Next: ${dateRange(next.departure.start, next.departure.end)} ${year(next.departure.start)}`
       : null;
-    const detailsLine = [pricePart, datePart].filter(Boolean).join(" · ");
 
-    const messageHeader = [
-      `*${trip.name}* · ${place} (${duration})`,
-      trip.subline,
-      detailsLine,
+    const shortSummary = [
+      `${trip.name} · ${place} (${duration})`,
+      [pricePart, datePart].filter(Boolean).join(" · "),
     ]
       .filter(Boolean)
-      .join("\n");
+      .join(" · ");
 
-    const fullFormattedText = `${messageHeader}\n\nExplore itinerary & dates:\n${liveUrl}`;
     const shareTitle = `${trip.name} · ONE-X-DESTINY`;
+    const whatsappText = `${shortSummary}\n${liveUrl}`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      const file = cachedFileRef.current;
-      if (file) {
-        try {
-          await navigator.share({
-            title: shareTitle,
-            text: fullFormattedText,
-            files: [file],
-          });
-          return;
-        } catch (err) {
-          if (err instanceof Error && err.name === "AbortError") return;
-          // Fall through to URL share (relies on og:image preview)
-        }
-      }
-
       try {
         await navigator.share({
           title: shareTitle,
-          text: `${messageHeader}\n\nExplore itinerary & dates:`,
+          text: shortSummary,
           url: liveUrl,
         });
         return;
@@ -118,12 +66,12 @@ export function TripShareButton({
       }
     }
 
-    const whatsappHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(fullFormattedText)}`;
+    const whatsappHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
       try {
-        await navigator.clipboard.writeText(fullFormattedText);
-        toast.success("Package details copied", {
-          description: "Ready to paste or share with preview.",
+        await navigator.clipboard.writeText(whatsappText);
+        toast.success("Package share link copied", {
+          description: "Ready to paste with rich link preview.",
           action: {
             label: "WhatsApp",
             onClick: () => window.open(whatsappHref, "_blank", "noopener,noreferrer"),
@@ -131,7 +79,7 @@ export function TripShareButton({
         });
         return;
       } catch {
-        // Fall back to WhatsApp share intent directly
+        // Fall back directly to WhatsApp link share
       }
     }
 
@@ -145,8 +93,8 @@ export function TripShareButton({
       aria-label={`Share ${trip.name}`}
       className={
         variant === "circle"
-          ? "grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95 cursor-pointer"
-          : "inline-flex h-9 items-center gap-2 rounded-lg border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
+          ? "grid h-10 w-10 place-items-center rounded-full bg-paper-0 text-ink shadow-md transition-transform active:scale-95 cursor-pointer"
+          : "inline-flex h-9 items-center gap-2 rounded-full border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
       }
     >
       <Icon name="share" size={variant === "circle" ? 18 : 15} />

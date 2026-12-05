@@ -45,7 +45,7 @@ export default function HelpPage() {
                 <Faq items={g.items} />
               </section>
             ))}
-            <section id="contact" className="frame frame--paper grid gap-4 border border-paper-line bg-paper-0 p-8">
+            <section id="contact" className="frame frame--paper grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-8">
               <p className="t-meta text-brass">Contact</p>
               <h2 className="t-heading-l">Still stuck?</h2>
               <p className="measure text-ink-muted">

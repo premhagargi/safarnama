@@ -1,16 +1,19 @@
 import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
+import { Icon } from "@/components/ui/Icon";
 import { getDestination } from "@/data/destinations";
-import { nextDeparture, priceFrom, tripPath } from "@/data/queries";
+import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
+import { originName } from "@/data/origins";
 import { dateRange, rupees, two } from "@/lib/format";
 
 /**
- * Framed listing card:
- * - Thin 8px white frame (18px outer radius -> concentric 10px inner media radius)
- * - Clean full-bleed photography with bottom legibility gradient
- * - Bottom-left title + subtitle and bottom-right frosted glass price pill
+ * Unified Trip card matching the Home Upcoming Trips section:
+ * - Thin 8px white frame (18px outer / 10px concentric inner radius)
+ * - Unobstructed photograph (zero text/badges on image)
+ * - Structured white metadata body below (Type + Duration, Title + Subtitle + Arrow, Price footer)
+ * - Direct full-card <Link> navigation
  */
 export const TripCard = memo(function TripCard({
   trip,
@@ -24,47 +27,72 @@ export const TripCard = memo(function TripCard({
   const dest = getDestination(trip.destination);
   const next = nextDeparture(trip, origin);
   const price = priceFrom(trip, origin);
+  const ownWay = isOwnWay(trip);
+  const metaLine = next
+    ? `${dateRange(next.departure.start, next.departure.end)} · ${
+        ownWay
+          ? "Own way"
+          : origin
+          ? `From ${originName(origin)}`
+          : `${next.origin.seatsAvailable} seats left`
+      }`
+    : trip.subline;
 
   return (
-    <article className="oxd-card oxd-card--interactive photo-zoom group relative flex h-full flex-col has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-crimson">
-      <div className="oxd-card__media aspect-[5/4] w-full">
-        <Scene
-          destination={dest}
-          orientation="landscape"
-          priority={priority}
-          sizes="(min-width:1280px) 30vw, (min-width:640px) 46vw, 94vw"
-          decorative
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+    <article className="h-full">
+      <Link
+        href={tripPath(trip)}
+        className="oxd-card oxd-card--interactive photo-zoom group flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-4"
+      >
+        {/* Unobstructed Rounded Photo Stage — zero text on photo */}
+        <div className="oxd-card__media aspect-[4/3] w-full">
+          <Scene
+            destination={dest}
+            orientation="landscape"
+            priority={priority}
+            sizes="(min-width:1280px) 30vw, (min-width:640px) 46vw, 94vw"
+            decorative
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
 
-        {/* Smooth bottom contrast scrim */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5"
-        />
+        {/* Clean Light Metadata Body below image */}
+        <div className="flex flex-1 flex-col justify-between gap-3 px-2 pb-1.5 pt-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
+              <span className="rounded bg-crimson/10 px-2 py-0.5 font-bold uppercase tracking-wider text-crimson">
+                {trip.type === "tour" ? "Tour" : "Vacation"}
+              </span>
+              <span className="font-mono text-ink-muted tnum">
+                {two(trip.days)}D / {two(trip.nights)}N
+              </span>
+            </div>
 
-        {/* Bottom overlay: title + meta on left, frosted price pill on right */}
-        <div className="absolute inset-x-3.5 bottom-3.5 z-10 flex items-end justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
-            <h3 className="text-[1.02rem] sm:text-[1.1rem] font-semibold leading-snug tracking-[-0.01em] text-white line-clamp-2 drop-shadow-xs">
-              <Link
-                href={tripPath(trip)}
-                className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none"
+            <div className="flex items-start justify-between gap-3 pt-0.5">
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="font-[family-name:var(--font-display)] text-lg font-medium leading-snug text-ink transition-colors group-hover:text-crimson truncate">
+                  {trip.name}
+                </h3>
+                <p className="truncate text-xs text-ink-muted">{metaLine}</p>
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="grid h-8 w-8 flex-none place-items-center rounded-full border border-paper-line text-ink transition-all duration-300 group-hover:border-crimson group-hover:bg-crimson group-hover:text-ivory"
               >
-                {trip.name}
-              </Link>
-            </h3>
-            <p className="mt-0.5 truncate text-[0.78rem] sm:text-[0.8125rem] font-medium text-white/80">
-              {two(trip.days)}D / {two(trip.nights)}N
-              {next ? ` · ${dateRange(next.departure.start, next.departure.end)}` : ` · ${dest.city}`}
-            </p>
+                <Icon name="arrow" size={14} />
+              </span>
+            </div>
           </div>
 
-          <span className="oxd-glass-pill shrink-0 px-3 py-1.5 text-[0.8125rem] sm:text-[0.875rem] font-semibold tracking-tight tnum whitespace-nowrap">
-            {price ? `From ${rupees(price)}` : "On request"}
-          </span>
+          <div className="flex items-center justify-between border-t border-paper-line pt-2.5 text-xs">
+            <span className="text-[0.6875rem] text-ink-muted">From, per person</span>
+            <span className="font-mono text-xs font-bold text-ink sm:text-sm tnum">
+              {price ? rupees(price) : "—"}
+            </span>
+          </div>
         </div>
-      </div>
+      </Link>
     </article>
   );
 });

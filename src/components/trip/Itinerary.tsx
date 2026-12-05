@@ -28,7 +28,7 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
       {/* Transit */}
-      <div className="min-w-0 rounded-xl border border-paper-line bg-paper-0 p-5 sm:p-6">
+      <div className="min-w-0 rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6">
         {trip.transit ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -119,7 +119,7 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
       </ol>
 
       {/* Black Tomato-style Customization Prompt */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-paper-line bg-paper-0 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6">
         <div className="max-w-md">
           <p className="t-meta text-brass">Curator’s flexibility</p>
           <p className="text-[0.9375rem] font-medium text-ink mt-1">

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { getLenis } from "@/components/scroll/SmoothScroll";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { OriginPicker } from "@/components/origin/OriginPicker";
 import { useUnlock } from "./Unlock";
@@ -40,14 +39,14 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
 
   if (deps.length === 0) {
     return (
-      <div className="border border-paper-line bg-paper-0 p-6 text-center text-ink-muted">
+      <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 text-center text-ink-muted">
         No open dates right now. Enquire below for upcoming seasonal departures.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-paper-line bg-paper-0 overflow-hidden">
+    <div className="rounded-3xl border border-paper-line bg-paper-0 overflow-hidden">
       {/* Mobile-friendly card list (eliminates 720px horizontal scroll on phones) */}
       <div className="grid divide-y divide-paper-line md:hidden">
         {deps.map((d) => {
@@ -214,7 +213,7 @@ export function BookingPanel({
       </div>
 
       {/* 2. Unified Split Selector Box */}
-      <div className="overflow-hidden rounded-xl border border-paper-line bg-paper-0">
+      <div className="overflow-hidden rounded-2xl border border-paper-line bg-paper-0">
         {/* Top Row: Departure Date */}
         <button
           type="button"
@@ -383,7 +382,7 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-[0_-6px_24px_rgb(39_38_45/0.08)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(39_38_45/0.06)] lg:hidden">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <button
             type="button"
@@ -635,13 +634,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       const navHeight = 48;
       const headerHeight = isLg && headerVisible ? 76 : 0;
       const targetY = el.getBoundingClientRect().top + window.scrollY - (headerHeight + navHeight + 16);
-
-      const lenis = getLenis();
-      if (lenis) {
-        lenis.scrollTo(targetY, { duration: 0.9 });
-      } else {
-        window.scrollTo({ top: targetY, behavior: "smooth" });
-      }
+      window.scrollTo({ top: targetY, behavior: "smooth" });
     },
     [headerVisible, isLg]
   );
@@ -653,7 +646,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       ref={navRef}
       aria-label="On this page"
       style={{ top: topOffset }}
-      className="surface-paper sticky z-30 w-full max-w-full min-w-0 border-b border-paper-line bg-paper-50/95 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      className="surface-paper sticky z-30 w-full max-w-full min-w-0 border-b border-paper-line bg-paper-50 transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
       <div data-nav-scroll className="no-scrollbar flex w-full gap-1 overflow-x-auto">
         {sections.map(([id, label]) => {

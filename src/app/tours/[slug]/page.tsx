@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TripDetail } from "@/components/trip/TripDetail";
 import { getDestination } from "@/data/destinations";
-import { tripPath, tripsByType } from "@/data/queries";
+import { priceFrom, tripPath, tripsByType } from "@/data/queries";
+import { rupees, two } from "@/lib/format";
 import { pageMetadata, tripOgImage } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -17,13 +18,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const trip = find((await params).slug);
   if (!trip) return {};
   const dest = getDestination(trip.destination);
+  const price = !trip.provisional ? priceFrom(trip) : 0;
+  const ogDescription = `${two(trip.days)}D / ${two(trip.nights)}N${
+    price ? ` · From ${rupees(price)}` : ""
+  } · ${trip.subline}`;
+  const meta = pageMetadata({
+    title: trip.seo.title,
+    description: trip.seo.description,
+    path: tripPath(trip),
+    image: tripOgImage(trip),
+  });
   return {
-    ...pageMetadata({
-      title: trip.seo.title,
-      description: trip.seo.description,
-      path: tripPath(trip),
-      image: tripOgImage(trip),
-    }),
+    ...meta,
+    openGraph: meta.openGraph ? { ...meta.openGraph, description: ogDescription } : meta.openGraph,
+    twitter: meta.twitter ? { ...meta.twitter, description: ogDescription } : meta.twitter,
     keywords: [dest.city, `${dest.city} tour`, `${dest.region} tour`, "India tour", "group travel"],
   };
 }

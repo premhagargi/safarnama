@@ -13,7 +13,7 @@ export function FirstWord({ id = "first-word", title, intro }: { id?: string; ti
           title={title ?? <>New dates, <em className="font-normal italic">before anyone else.</em></>}
           intro={intro ?? "Tell us where you leave from and what you like. We’ll message you when a matching trip opens, and nothing else."}
         />
-        <div className="border border-paper-line bg-paper-0 p-6 sm:p-10">
+        <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">
           <EnquiryForm id={`${id}-form`} trips={enquiryTrips()} places={enquiryPlaces()} />
         </div>
       </div>

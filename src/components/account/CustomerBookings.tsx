@@ -116,12 +116,12 @@ export function CustomerBookings({ bookings, isLoading, onRefresh }: CustomerBoo
 
       {/* Content Area */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-2xl border border-dashed border-slate-200 bg-white">
+        <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-3xl border border-dashed border-slate-200 bg-white">
           <Spinner size={24} className="text-indigo-600" />
           <p className="text-xs text-slate-500 font-medium">Loading your bookings ledger…</p>
         </div>
       ) : filteredBookings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
           <div className="h-12 w-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-4">
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
@@ -159,7 +159,7 @@ export function CustomerBookings({ bookings, isLoading, onRefresh }: CustomerBoo
             return (
               <div
                 key={b.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs hover:border-slate-300 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs hover:border-slate-300 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-5"
               >
                 {/* Trip Info Left */}
                 <div className="space-y-3 flex-1 min-w-0">

@@ -178,8 +178,7 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={labelledBy}
       aria-label={!labelledBy ? ariaLabel : undefined}
-      data-lenis-prevent
-      className={`fixed inset-0 ${zIndexClassName} flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto`}
+      className={`fixed inset-0 ${zIndexClassName} flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto overscroll-contain`}
     >
       {/* Brand charcoal backdrop */}
       <div

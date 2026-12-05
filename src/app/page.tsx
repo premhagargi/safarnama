@@ -9,7 +9,7 @@ import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
 import { Photo } from "@/components/media/Photo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SignInTrigger } from "@/components/layout/CustomerHeaderProfile";
-import { MaskReveal, Reveal, VelocityMarquee } from "@/components/scroll/primitives";
+import { MaskReveal, Reveal } from "@/components/scroll/primitives";
 import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
@@ -168,11 +168,6 @@ export default function HomePage() {
           <SocietyIndex doors={DOORS} />
         </div>
       </section>
-
-      {/* 04 ─ A line that runs at the speed you scroll ───────────────── */}
-      <div className="surface-paper bg-paper-100/70 overflow-hidden border-y border-paper-line py-6 lg:py-9">
-        <VelocityMarquee text="Tours · Vacations · Events · The Club · Batch Nº 001 ·" baseSpeed={0.5} />
-      </div>
 
       {/* 05 ─ Upcoming trips, and seats left (Image cards rail) ─────── */}
       {season.length > 0 && (

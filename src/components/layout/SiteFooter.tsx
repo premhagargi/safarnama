@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Meridian } from "@/components/ui/primitives";
-import { VelocityMarquee } from "@/components/scroll/primitives";
 import { DESTINATIONS } from "@/data/destinations";
 import { LEGAL_NAV, MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 import { SITE } from "@/lib/site";
@@ -12,11 +11,6 @@ export function SiteFooter() {
   const link = "inline-flex min-h-10 items-center text-[0.9375rem] text-ink-muted transition-colors hover:text-ink";
   return (
     <footer className="surface-paper bg-paper-100 overflow-hidden border-t border-paper-line text-ink">
-      {/* The scroll made visible: this line runs at the speed you scroll, and reverses when you do. */}
-      <div className="border-b border-paper-line bg-paper-50/70 py-6 lg:py-10">
-        <VelocityMarquee text="Spiti · Jaisalmer · Udaipur · Varanasi · Kutch · Meghalaya ·" />
-      </div>
-
       <div className="wrap pb-10 pt-16 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div className="grid content-start gap-6">

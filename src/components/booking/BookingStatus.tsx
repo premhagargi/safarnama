@@ -121,7 +121,7 @@ export function BookingStatus() {
         )}
       </div>
 
-      <dl className="grid gap-4 border border-paper-line bg-paper-0 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
+      <dl className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
         <div className="sm:col-span-2 pb-3 mb-1 border-b border-paper-line flex items-center justify-between">
           <Logo tone="paper" size="sm" asLink={false} />
           <span className="t-meta text-brass">Verified Booking</span>

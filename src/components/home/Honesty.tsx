@@ -24,7 +24,7 @@ export function Honesty() {
           }
           intro="Reviews appear after our first departure, from people who actually travelled. Until then, here are the rules the site runs on."
         />
-        <div className="gsap-rise overflow-hidden border border-paper-line bg-paper-0">
+        <div className="gsap-rise overflow-hidden rounded-3xl border border-paper-line bg-paper-0">
           <div className="hidden grid-cols-2 border-b border-paper-line md:grid">
             <p className="t-label px-6 py-4 text-ok-paper">We show</p>
             <p className="t-label border-l border-paper-line px-6 py-4 text-[#a63a2c]">We never show</p>

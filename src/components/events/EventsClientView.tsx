@@ -93,14 +93,11 @@ export function EventsClientView() {
                     <div className="oxd-card oxd-card--interactive">
                       <MaskReveal className="oxd-card__media photo-zoom aspect-[4/3] w-full">
                         <Photo src={g.image} sizes="(min-width:1024px) 58vw, 100vw" />
-                        <span className="oxd-glass-pill t-meta absolute left-3 top-3 px-2.5 py-1">
-                          {g.number}
-                        </span>
                       </MaskReveal>
                     </div>
                   </div>
                   <Reveal className={`grid content-center gap-5 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-                    <p data-reveal-item className="t-meta text-crimson">{g.kicker}</p>
+                    <p data-reveal-item className="t-meta text-crimson">{g.number} · {g.kicker}</p>
                     <h3 data-reveal-item className="t-display-m text-ink">{g.title}</h3>
                     <p data-reveal-item className="font-[family-name:var(--font-display)] text-[1.35rem] font-extralight leading-snug text-ink-soft">
                       {g.line}

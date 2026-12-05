@@ -70,7 +70,7 @@ export function UnlockPanel({ tripName, tripSlug }: { tripName: string; tripSlug
 
   if (unlocked) {
     return (
-      <div id="unlock" className="flex flex-col gap-4 border border-ok-paper/40 bg-paper-0 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div id="unlock" className="flex flex-col gap-4 rounded-3xl border border-ok-paper/40 bg-paper-0 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <p className="flex items-center gap-3 text-[0.9375rem]">
           <Icon name="unlock" size={18} className="text-ok-paper" />
           <span>
@@ -117,7 +117,7 @@ export function UnlockPanel({ tripName, tripSlug }: { tripName: string; tripSlug
   }
 
   return (
-    <section id="unlock" aria-labelledby="unlock-title" className="frame frame--paper relative border border-paper-line bg-paper-0 p-6 sm:p-10">
+    <section id="unlock" aria-labelledby="unlock-title" className="frame frame--paper relative rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">
       <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <div className="grid content-start gap-4">
           <p className="t-meta text-brass">

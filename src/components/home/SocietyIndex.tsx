@@ -33,13 +33,11 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               onFocus={() => setActive(i)}
               className="group grid gap-4 py-6 lg:grid-cols-[3.5rem_1fr_auto] lg:items-center lg:gap-6 lg:py-8"
             >
-              {/* Mobile picture */}
+              {/* Mobile picture — zero text on image */}
               <span className="oxd-card block lg:hidden">
                 <span className="oxd-card__media block aspect-[16/10] w-full">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${d.image}-sm.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <span className="oxd-glass-pill t-meta absolute bottom-3 right-3 px-3 py-1">{d.meta}</span>
                 </span>
               </span>
 
@@ -60,12 +58,12 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 <span className={`max-w-[46ch] text-[0.975rem] leading-relaxed transition-colors ${active === i ? "text-ink-soft" : "text-ink-muted"}`}>
                   {d.line}
                 </span>
-                <span className="t-meta hidden text-ink-muted/75 lg:block">{d.meta}</span>
+                <span className="t-meta text-ink-muted/75">{d.meta}</span>
               </span>
               <span className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-crimson">
                 <span className="lg:sr-only">{d.cta}</span>
                 <span
-                  className={`grid h-11 w-11 place-items-center rounded-lg border transition-colors duration-500 ${
+                  className={`grid h-11 w-11 place-items-center rounded-full border transition-colors duration-500 ${
                     active === i ? "border-crimson bg-crimson text-ivory" : "border-paper-line bg-paper-0 text-ink"
                   }`}
                 >
@@ -77,7 +75,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
         ))}
       </ol>
 
-      {/* Desktop picture, sticky beside the index */}
+      {/* Desktop picture, sticky beside the index — zero text overlaid on photo */}
       <div className="relative hidden lg:block">
         <div className="oxd-card sticky top-28">
           <div className="oxd-card__media aspect-[4/5] w-full">
@@ -99,15 +97,12 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 />
               </div>
             ))}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
-              <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-tight text-white">
-                {doors[active].title}
-              </p>
-              <span className="oxd-glass-pill shrink-0 px-3 py-1.5 text-[0.75rem] font-medium whitespace-nowrap">
-                {doors[active].meta}
-              </span>
-            </div>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 px-2.5 pb-1.5 pt-3">
+            <p className="font-[family-name:var(--font-display)] text-lg font-medium leading-tight text-ink">
+              {doors[active].title}
+            </p>
+            <p className="t-meta text-right text-ink-muted">{doors[active].meta}</p>
           </div>
         </div>
       </div>

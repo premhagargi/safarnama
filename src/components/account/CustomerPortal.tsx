@@ -112,7 +112,7 @@ export function CustomerPortal() {
   // Signed out: render sign-in inline on the page instead of popping a bottom drawer
   if (me === null) {
     return (
-      <div className="min-h-[calc(100svh-76px)] bg-paper-50 flex items-center justify-center px-4 py-12">
+      <div className="min-h-[calc(100svh-76px)] bg-paper-50 flex items-center justify-center px-3 sm:px-4 py-12">
         <div className="w-full max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8 shadow-xl">
           <AuthForm
             title="Welcome to Your Travel Hub"
@@ -144,7 +144,7 @@ export function CustomerPortal() {
     <div className="min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
       {/* Top Banner / Account Header (ORN Inspiration) */}
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* User Profile Card Left */}
             <div className="flex items-center gap-4">
@@ -253,9 +253,9 @@ export function CustomerPortal() {
       </div>
 
       {/* Main Account Layout: Sidebar + Tab Content */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Mobile Horizontal Tab Scroller (Visible on < lg screens) */}
-        <div className="lg:hidden sticky top-16 z-20 -mx-4 px-4 bg-slate-50/95 backdrop-blur-md pt-1 pb-3 mb-2 overflow-x-auto no-scrollbar border-b border-slate-200/80">
+        <div className="lg:hidden sticky top-16 z-20 -mx-3 px-3 bg-slate-50/95 backdrop-blur-md pt-1 pb-3 mb-2 overflow-x-auto no-scrollbar border-b border-slate-200/80">
           <nav aria-label="Account Tabs Mobile" className="flex items-center gap-2 min-w-max">
             {[
               { id: "bookings", label: "My Bookings", count: bookingsCount > 0 ? bookingsCount : null },
@@ -303,7 +303,7 @@ export function CustomerPortal() {
 
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
           {/* Desktop Sidebar Navigation */}
-          <aside className="hidden lg:block rounded-2xl border border-slate-200 bg-white p-3 shadow-xs space-y-1 sticky top-24">
+          <aside className="hidden lg:block rounded-3xl border border-slate-200 bg-white p-3 shadow-xs space-y-1 sticky top-24">
             <nav aria-label="Account Tabs" className="space-y-1">
               {[
                 {
@@ -465,7 +465,7 @@ export function CustomerPortal() {
 
       {/* ── ONE-X ON THE GROUND Credibility Showcase (ORN Europe inspiration) ── */}
       <section className="mt-14 border-t border-slate-200 bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B]">
               ONE-X ON THE GROUND
@@ -479,22 +479,22 @@ export function CustomerPortal() {
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
               <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">5</span>
               <p className="mt-1 text-xs font-semibold text-slate-800">Live Expedition Hubs</p>
               <p className="mt-0.5 text-[0.6875rem] text-slate-500">Hampi, Gokarna, Wayanad, Coorg, Nilgiris</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
               <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">100%</span>
               <p className="mt-1 text-xs font-semibold text-slate-800">Resident Hosts</p>
               <p className="mt-0.5 text-[0.6875rem] text-slate-500">Dedicated curators on every hosted group departure</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
               <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">24/7</span>
               <p className="mt-1 text-xs font-semibold text-slate-800">On-Trip Route Line</p>
               <p className="mt-0.5 text-[0.6875rem] text-slate-500">Instant WhatsApp route and logistics assistance</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
               <span className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-mono)]">8–12</span>
               <p className="mt-1 text-xs font-semibold text-slate-800">Cohort Group Cap</p>
               <p className="mt-0.5 text-[0.6875rem] text-slate-500">Intimate small groups, never overcrowded</p>

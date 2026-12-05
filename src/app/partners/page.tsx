@@ -90,7 +90,7 @@ export default function PartnersPage() {
       <section id="apply" className="surface-paper section">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <SectionHead label="Partner sign-up" title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
-          <div className="border border-paper-line bg-paper-0 p-6 sm:p-10">
+          <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">
             <PartnerApply
               categories={CATEGORIES.map(([k]) => k)}
               places={[...new Set([...ORIGINS.map((o) => o.name), ...DESTINATIONS.map((d) => d.city)])]}

@@ -1,0 +1,612 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f1e3]:
+    - generic [ref=f1e5]:
+      - button "Open menu" [ref=f1e6]
+      - link "ONEX DESTINY — home" [ref=f1e9] [cursor=pointer]:
+        - /url: /
+        - img "ONEX DESTINY" [ref=f1e11]
+  - main [ref=f1e14]:
+    - generic [ref=f1e15]:
+      - generic [ref=f1e19]:
+        - link "Back to Tours" [ref=f1e20] [cursor=pointer]:
+          - /url: /tours/
+        - link "Share this trip" [ref=f1e23] [cursor=pointer]:
+          - /url: https://api.whatsapp.com/send?text=ONE-X%20DESTINY%3A%20Dubai%3A%20Skylines%20%26%20Desert%20Oasis%20%C2%B7%20Four%20nights%20from%20Old%20Creek%20spice%20souks%20to%20private%20desert%20dunes.%0A%0AView%20itinerary%20%26%20dates%3A%0Ahttps%3A%2F%2Fonexdestiny.com%2Ftours%2Fdubai-skylines-and-desert-dunes%2F
+      - generic [ref=f1e29]:
+        - generic [ref=f1e30]:
+          - paragraph [ref=f1e31]: Curated Tour · Dubai
+          - 'heading "Dubai: Skylines & Desert Oasis" [level=1] [ref=f1e32]'
+          - paragraph [ref=f1e33]: Four nights from Old Creek spice souks to private desert dunes.
+          - paragraph [ref=f1e34]: 05 days · 04 nights · 8–12 travellers · From Delhi, Mumbai, Bengaluru
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]:
+            - paragraph [ref=f1e37]: 05D / 04N
+            - paragraph [ref=f1e38]: Duration
+          - generic [ref=f1e39]:
+            - paragraph [ref=f1e40]: "03"
+            - paragraph [ref=f1e41]: Experiences
+          - generic [ref=f1e42]:
+            - paragraph [ref=f1e43]:
+              - generic [ref=f1e44]: ₹56,900
+            - paragraph [ref=f1e45]: Per person
+        - generic [ref=f1e46]:
+          - generic [ref=f1e47]:
+            - generic [ref=f1e48]: OX
+            - generic [ref=f1e49]:
+              - paragraph [ref=f1e50]: Hosted by ONE-X Destiny
+              - paragraph [ref=f1e51]: Moderate · 5-star downtown hotel and boutique desert sanctuary
+          - link "Ask Curator" [ref=f1e52] [cursor=pointer]:
+            - /url: /enquire/?trip=dubai-skylines-and-desert-dunes
+    - navigation "On this page" [ref=f1e53]:
+      - generic [ref=f1e54]:
+        - link "Overview" [ref=f1e55] [cursor=pointer]:
+          - /url: "#overview"
+        - link "Highlights" [ref=f1e57] [cursor=pointer]:
+          - /url: "#experiences"
+        - link "Itinerary" [ref=f1e58] [cursor=pointer]:
+          - /url: "#itinerary"
+        - link "Stay & Inclusions" [ref=f1e59] [cursor=pointer]:
+          - /url: "#stay"
+        - link "Dates & Prices" [ref=f1e60] [cursor=pointer]:
+          - /url: "#dates"
+        - link "FAQ" [ref=f1e61] [cursor=pointer]:
+          - /url: "#faq"
+    - generic [ref=f1e62]:
+      - generic [ref=f1e64]:
+        - generic [ref=f1e66]:
+          - generic [ref=f1e67]:
+            - generic [ref=f1e68]:
+              - paragraph [ref=f1e69]: From, per person
+              - generic [ref=f1e70]:
+                - generic [ref=f1e71]: ₹56,900
+                - generic [ref=f1e72]: (Est. ₹1,13,800 for 2)
+            - generic [ref=f1e73]: Last booked 4h ago
+          - generic [ref=f1e76]:
+            - generic [ref=f1e77]:
+              - generic [ref=f1e78]: 🏨
+              - generic [ref=f1e79]: Stay
+              - generic [ref=f1e80]: 5-star downtown hotel and boutique desert sanctuary
+            - generic [ref=f1e81]:
+              - generic [ref=f1e82]: 🍽️
+              - generic [ref=f1e83]: Meals
+              - generic [ref=f1e84]: Gourmet
+            - generic [ref=f1e85]:
+              - generic [ref=f1e86]: 🚗
+              - generic [ref=f1e87]: Transit
+              - generic [ref=f1e88]: 4x4 / Tempo
+            - generic [ref=f1e89]:
+              - generic [ref=f1e90]: 👥
+              - generic [ref=f1e91]: Cohort
+              - generic [ref=f1e92]: Max 8–12 travellers
+          - generic [ref=f1e93]:
+            - generic [ref=f1e94]:
+              - generic [ref=f1e95]: Leaving from
+              - button "Leaving from Delhi" [ref=f1e97]
+            - generic [ref=f1e103]:
+              - generic [ref=f1e104]:
+                - generic [ref=f1e105]: Guests
+                - button "Edit" [ref=f1e106]
+              - button "1R · 2A" [ref=f1e107]
+          - generic [ref=f1e111]:
+            - generic [ref=f1e112]: Route4N Dubai, 1N Desert Oasis
+            - link "Customise" [ref=f1e113] [cursor=pointer]:
+              - /url: /enquire/?trip=dubai-skylines-and-desert-dunes&custom=nights
+          - generic [ref=f1e114]:
+            - generic [ref=f1e115]:
+              - generic [ref=f1e116]:
+                - generic [ref=f1e117]: Start Date
+                - generic [ref=f1e118]: 18–22 NOV 2026
+              - button "Change" [ref=f1e119]
+            - generic [ref=f1e120]:
+              - generic [ref=f1e121]: 5 seats left
+              - generic [ref=f1e122]: Confirms at 2 · 05 in
+          - link "Check availability & price →" [ref=f1e123] [cursor=pointer]:
+            - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-11-18&from=delhi&guests=2&rooms=1
+          - generic [ref=f1e124]:
+            - link "Custom Quote" [ref=f1e125] [cursor=pointer]:
+              - /url: /enquire/?trip=dubai-skylines-and-desert-dunes
+            - button "Share" [ref=f1e126] [cursor=pointer]
+          - generic [ref=f1e133]:
+            - generic [ref=f1e134]:
+              - generic [ref=f1e135]: ✓
+              - generic [ref=f1e136]:
+                - strong [ref=f1e137]: Free cancellation
+                - text: up to 30 days before departure
+            - generic [ref=f1e138]:
+              - generic [ref=f1e139]: ✓
+              - generic [ref=f1e140]:
+                - strong [ref=f1e141]: GST Invoicing
+                - text: (SAC 998552) for business tax credit
+          - generic [ref=f1e142]:
+            - link "All dates" [ref=f1e143] [cursor=pointer]:
+              - /url: "#dates"
+            - link "Cancellation policy" [ref=f1e146] [cursor=pointer]:
+              - /url: /policies/cancellation/
+            - link "Ask question" [ref=f1e147] [cursor=pointer]:
+              - /url: /enquire/?trip=dubai-skylines-and-desert-dunes
+        - region "Hyper-modern architecture meeting silent Arabian dunes." [ref=f1e150]:
+          - generic [ref=f1e151]:
+            - paragraph [ref=f1e152]: Overview
+            - heading "Hyper-modern architecture meeting silent Arabian dunes." [level=2] [ref=f1e153]
+          - paragraph [ref=f1e155]: "A sophisticated encounter with the Emirates: avoid crowded tour buses to experience private desert astronomy camps, heritage dhow crossings on Dubai Creek, and architectural walks."
+          - blockquote [ref=f1e156]:
+            - text: “The twilight drive deep into the red dunes of Al Marmoom with Bedouin coffee is unforgettable.”
+            - generic [ref=f1e157]: Curator’s note
+        - region "Signature Experiences" [ref=f1e158]:
+          - generic [ref=f1e159]:
+            - paragraph [ref=f1e160]: Highlights
+            - heading "Signature Experiences" [level=2] [ref=f1e161]
+          - list [ref=f1e162]:
+            - listitem [ref=f1e163]:
+              - generic [ref=f1e164]:
+                - generic [ref=f1e165]: "01"
+                - generic [ref=f1e166]: Day 02 · 09:00
+              - generic [ref=f1e167]: Al Fahidi Heritage Walk
+              - generic [ref=f1e168]: Old wind-tower architecture and coffee museum with a cultural host.
+            - listitem [ref=f1e169]:
+              - generic [ref=f1e170]:
+                - generic [ref=f1e171]: "02"
+                - generic [ref=f1e172]: Day 03 · 16:00
+              - generic [ref=f1e173]: Private Red Dune Camp
+              - generic [ref=f1e174]: Sunset desert drive, falconry, and stargazing under the Arabian sky.
+            - listitem [ref=f1e175]:
+              - generic [ref=f1e176]:
+                - generic [ref=f1e177]: "03"
+                - generic [ref=f1e178]: Day 04 · 17:00
+              - generic [ref=f1e179]: Dubai Marina Yacht Cruise
+              - generic [ref=f1e180]: Sunset yacht cruise past Ain Dubai and the coastline.
+        - region "Itinerary & Route" [ref=f1e181]:
+          - generic [ref=f1e182]:
+            - paragraph [ref=f1e183]: Day by day
+            - heading "Itinerary & Route" [level=2] [ref=f1e184]
+          - generic [ref=f1e185]:
+            - generic [ref=f1e186]:
+              - generic [ref=f1e187]:
+                - paragraph [ref=f1e188]: Leaving from
+                - group "Choose your origin city" [ref=f1e189]:
+                  - button "Delhi" [pressed] [ref=f1e190]
+                  - button "Mumbai" [ref=f1e191]
+                  - button "Bengaluru" [ref=f1e192]
+              - list [ref=f1e193]:
+                - listitem [ref=f1e194]:
+                  - generic [ref=f1e195]:
+                    - generic [ref=f1e196]: Day 1 · 08:30
+                    - generic [ref=f1e197]: IGI T3
+                  - generic [ref=f1e198]: Direct flight
+                  - generic [ref=f1e202]:
+                    - generic [ref=f1e203]: Day 1 · 11:15
+                    - generic [ref=f1e204]: Dubai DXB
+              - paragraph [ref=f1e205]:
+                - generic [ref=f1e206]: Assembly
+                - generic [ref=f1e207]: Day 1 · 13:00 · Downtown Hotel, Dubai
+            - list [ref=f1e208]:
+              - listitem [ref=f1e209]:
+                - generic [ref=f1e210]:
+                  - generic [ref=f1e211]: "01"
+                  - heading "Arrival in the Emirates" [level=3] [ref=f1e212]
+                - list [ref=f1e213]:
+                  - listitem [ref=f1e215]:
+                    - generic [ref=f1e216]: 11:30
+                    - generic [ref=f1e218]: Private airport transfer
+                  - listitem [ref=f1e220]:
+                    - generic [ref=f1e221]: 15:00
+                    - generic [ref=f1e223]:
+                      - generic [ref=f1e224]: Downtown hotel check-in
+                      - generic [ref=f1e225]: Free time
+                  - listitem [ref=f1e226]:
+                    - generic [ref=f1e227]: 19:30
+                    - generic [ref=f1e229]:
+                      - generic [ref=f1e230]: Welcome dinner overlooking the skyline
+                      - generic [ref=f1e231]: Meal
+              - listitem [ref=f1e232]:
+                - generic [ref=f1e233]:
+                  - generic [ref=f1e234]: "02"
+                  - heading "Creek & Spice Souks" [level=3] [ref=f1e235]
+                - list [ref=f1e236]:
+                  - listitem [ref=f1e238]:
+                    - generic [ref=f1e239]: 09:00
+                    - generic [ref=f1e241]:
+                      - generic [ref=f1e242]: Al Fahidi Heritage Walk
+                      - generic [ref=f1e243]: Experience · 3h
+                  - listitem [ref=f1e244]:
+                    - generic [ref=f1e245]: 12:30
+                    - generic [ref=f1e247]:
+                      - generic [ref=f1e248]: Traditional Emirati lunch
+                      - generic [ref=f1e249]: Meal
+                  - listitem [ref=f1e250]:
+                    - generic [ref=f1e251]: 16:00
+                    - generic [ref=f1e253]:
+                      - generic [ref=f1e254]: Abra boat crossing across the Creek
+                      - generic [ref=f1e255]: Experience
+              - listitem [ref=f1e256]:
+                - generic [ref=f1e257]:
+                  - generic [ref=f1e258]: "03"
+                  - heading "The Silent Dunes" [level=3] [ref=f1e259]
+                - list [ref=f1e260]:
+                  - listitem [ref=f1e262]:
+                    - generic [ref=f1e263]: 10:00
+                    - generic [ref=f1e265]:
+                      - generic [ref=f1e266]: Morning leisure
+                      - generic [ref=f1e267]: Free time
+                  - listitem [ref=f1e268]:
+                    - generic [ref=f1e269]: 16:00
+                    - generic [ref=f1e271]:
+                      - generic [ref=f1e272]: Private Red Dune Camp & dinner under stars
+                      - generic [ref=f1e273]: Experience · 6h
+              - listitem [ref=f1e274]:
+                - generic [ref=f1e275]:
+                  - generic [ref=f1e276]: "04"
+                  - heading "Coastline & Architecture" [level=3] [ref=f1e277]
+                - list [ref=f1e278]:
+                  - listitem [ref=f1e280]:
+                    - generic [ref=f1e281]: 10:00
+                    - generic [ref=f1e283]:
+                      - generic [ref=f1e284]: Museum of the Future private entry
+                      - generic [ref=f1e285]: Experience · 2.5h
+                  - listitem [ref=f1e286]:
+                    - generic [ref=f1e287]: 17:00
+                    - generic [ref=f1e289]:
+                      - generic [ref=f1e290]: Dubai Marina Yacht Cruise
+                      - generic [ref=f1e291]: Experience · 2h
+              - listitem [ref=f1e292]:
+                - generic [ref=f1e293]:
+                  - generic [ref=f1e294]: "05"
+                  - heading "Departure" [level=3] [ref=f1e295]
+                - list [ref=f1e296]:
+                  - listitem [ref=f1e298]:
+                    - generic [ref=f1e299]: 11:00
+                    - generic [ref=f1e301]: Check-out & transfer to DXB
+            - generic [ref=f1e303]:
+              - generic [ref=f1e304]:
+                - paragraph [ref=f1e305]: Curator’s flexibility
+                - paragraph [ref=f1e306]: Every itinerary can be adapted to your preferred rhythm.
+                - paragraph [ref=f1e307]: Looking to extend nights, adjust pacing, or reserve a private departure?
+              - link "Discuss with Route Curator →" [ref=f1e308] [cursor=pointer]:
+                - /url: /enquire/?trip=dubai-skylines-and-desert-dunes
+          - figure "Route sketch 25.2048° N 55.2708° E" [ref=f1e309]:
+            - generic [ref=f1e310]: Loading Route Map...
+            - generic [ref=f1e314]:
+              - generic [ref=f1e315]: Route sketch
+              - generic [ref=f1e316]: 25.2048° N 55.2708° E
+        - region "Stay, Dining & Inclusions" [ref=f1e317]:
+          - generic [ref=f1e318]:
+            - paragraph [ref=f1e319]: Comfort & Clarity
+            - heading "Stay, Dining & Inclusions" [level=2] [ref=f1e320]
+          - generic [ref=f1e321]:
+            - generic [ref=f1e322]:
+              - paragraph [ref=f1e323]: Stay · 04 nights
+              - paragraph [ref=f1e324]: 5-star downtown hotel and boutique desert sanctuary
+              - generic [ref=f1e325]:
+                - generic [ref=f1e326]:
+                  - term [ref=f1e327]: Property
+                  - definition [ref=f1e328]: Downtown Dubai Suite (4 nights)
+                - generic [ref=f1e329]:
+                  - term [ref=f1e330]: Room
+                  - definition [ref=f1e331]: Executive King Room with Skyline Views
+                - generic [ref=f1e332]:
+                  - term [ref=f1e333]: Check-in / out
+                  - definition [ref=f1e334]: Day 1 · 15:00 · Day 5 · 12:00
+            - generic [ref=f1e335]:
+              - paragraph [ref=f1e336]: Dining
+              - paragraph [ref=f1e337]: Breakfast daily plus 2 signature dinners
+              - list [ref=f1e338]:
+                - listitem [ref=f1e339]: Breakfast at hotel
+                - listitem [ref=f1e340]: Private desert dune dinner
+                - listitem [ref=f1e341]: Marina dinner cruise
+          - generic [ref=f1e342]:
+            - list [ref=f1e343]:
+              - listitem [ref=f1e344]: Included in tariff
+              - listitem [ref=f1e345]:
+                - generic [ref=f1e348]: 4 nights luxury stay
+              - listitem [ref=f1e349]:
+                - generic [ref=f1e352]: Daily breakfast & 2 dinners
+              - listitem [ref=f1e353]:
+                - generic [ref=f1e356]: Private airport transfers
+              - listitem [ref=f1e357]:
+                - generic [ref=f1e360]: Desert camp experience
+              - listitem [ref=f1e361]:
+                - generic [ref=f1e364]: Yacht cruise
+            - list [ref=f1e365]:
+              - listitem [ref=f1e366]: Not included
+              - listitem [ref=f1e367]:
+                - generic [ref=f1e370]: International flights from India
+              - listitem [ref=f1e371]:
+                - generic [ref=f1e374]: Personal shopping and tips
+              - listitem [ref=f1e375]:
+                - generic [ref=f1e378]: Anything not listed under Included
+              - listitem [ref=f1e379]:
+                - generic [ref=f1e382]: Travel insurance (recommended)
+        - region "Dates & Prices" [ref=f1e383]:
+          - generic [ref=f1e384]:
+            - paragraph [ref=f1e385]: Every departure
+            - heading "Dates & Prices" [level=2] [ref=f1e386]
+          - generic [ref=f1e387]:
+            - table "Every date and departure city with prices and seats" [ref=f1e388]:
+              - caption [ref=f1e389]: Every date and departure city with prices and seats
+              - rowgroup [ref=f1e390]:
+                - row [ref=f1e391]:
+                  - columnheader "Dates" [ref=f1e392]
+                  - columnheader "From" [ref=f1e393]
+                  - columnheader "Per person, twin" [ref=f1e394]
+                  - columnheader "Seats" [ref=f1e395]
+                  - columnheader "Status" [ref=f1e396]
+                  - columnheader "Reserve" [ref=f1e397]
+              - rowgroup [ref=f1e399]:
+                - row [ref=f1e400]:
+                  - cell "18–22 NOV 2026" [ref=f1e401]
+                  - cell "DelhiYours" [ref=f1e402]
+                  - cell "₹56,900" [ref=f1e403]
+                  - cell "5" [ref=f1e404]
+                  - cell "Confirms at 2 · 05 in" [ref=f1e405]
+                  - cell [ref=f1e407]:
+                    - link "Reserve" [ref=f1e408] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-11-18&from=delhi&guests=2&rooms=1
+                - row [ref=f1e409]:
+                  - cell [ref=f1e410]
+                  - cell "Mumbai" [ref=f1e411]
+                  - cell "₹56,900" [ref=f1e412]
+                  - cell "4" [ref=f1e413]
+                  - cell "Confirms at 2 · 06 in" [ref=f1e414]
+                  - cell [ref=f1e416]:
+                    - link "Reserve" [ref=f1e417] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-11-18&from=mumbai&guests=2&rooms=1
+                - row [ref=f1e418]:
+                  - cell [ref=f1e419]
+                  - cell "Bengaluru" [ref=f1e420]
+                  - cell "₹56,900" [ref=f1e421]
+                  - cell "6" [ref=f1e422]
+                  - cell "Confirms at 2 · 04 in" [ref=f1e423]
+                  - cell [ref=f1e425]:
+                    - link "Reserve" [ref=f1e426] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-11-18&from=bengaluru&guests=2&rooms=1
+                - row [ref=f1e427]:
+                  - cell "10–14 DEC 2026" [ref=f1e428]
+                  - cell "DelhiYours" [ref=f1e429]
+                  - cell "₹59,500" [ref=f1e430]
+                  - cell "8" [ref=f1e431]
+                  - cell "Confirms at 2 · 02 in" [ref=f1e432]
+                  - cell [ref=f1e434]:
+                    - link "Reserve" [ref=f1e435] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-12-10&from=delhi&guests=2&rooms=1
+                - row [ref=f1e436]:
+                  - cell [ref=f1e437]
+                  - cell "Mumbai" [ref=f1e438]
+                  - cell "₹59,500" [ref=f1e439]
+                  - cell "7" [ref=f1e440]
+                  - cell "Confirms at 2 · 03 in" [ref=f1e441]
+                  - cell [ref=f1e443]:
+                    - link "Reserve" [ref=f1e444] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-12-10&from=mumbai&guests=2&rooms=1
+                - row [ref=f1e445]:
+                  - cell [ref=f1e446]
+                  - cell "Bengaluru" [ref=f1e447]
+                  - cell "₹59,500" [ref=f1e448]
+                  - cell "6" [ref=f1e449]
+                  - cell "Confirms at 2 · 04 in" [ref=f1e450]
+                  - cell [ref=f1e452]:
+                    - link "Reserve" [ref=f1e453] [cursor=pointer]:
+                      - /url: /book/dubai-skylines-and-desert-dunes/?dep=dxb-2026-12-10&from=bengaluru&guests=2&rooms=1
+            - paragraph [ref=f1e454]: Seats update in real time with confirmed reservations.
+          - generic [ref=f1e455]:
+            - generic [ref=f1e456]:
+              - text: "Next batch: 18–22 NOV (5 seats left). Solo travellers can choose"
+              - strong [ref=f1e457]: “Pair me”
+              - text: or add a private room (+₹14,000).
+            - button "Add next date to calendar" [ref=f1e458] [cursor=pointer]
+        - region "Before you ask" [ref=f1e461]:
+          - generic [ref=f1e462]:
+            - paragraph [ref=f1e463]: Questions
+            - heading "Before you ask" [level=2] [ref=f1e464]
+          - group [ref=f1e466]:
+            - generic "Is visa assistance provided?" [ref=f1e467] [cursor=pointer]
+          - paragraph [ref=f1e471]:
+            - text: Cancellation terms are in plain words on our
+            - link "cancellation policy" [ref=f1e472] [cursor=pointer]:
+              - /url: /policies/cancellation/
+            - text: ", or ask our team directly on"
+            - link "Enquire" [ref=f1e473] [cursor=pointer]:
+              - /url: /enquire/?trip=dubai-skylines-and-desert-dunes
+            - text: .
+      - region "Also worth keeping." [ref=f1e474]:
+        - generic [ref=f1e475]:
+          - generic [ref=f1e476]:
+            - heading [level=2] [ref=f1e477]:
+              - text: Also
+              - emphasis [ref=f1e478]: worth keeping.
+            - link "All Tours" [ref=f1e479] [cursor=pointer]:
+              - /url: /tours/
+          - list [ref=f1e483]:
+            - listitem [ref=f1e484]:
+              - article [ref=f1e485]:
+                - generic [ref=f1e486]: Tour · 011
+                - generic [ref=f1e489]:
+                  - generic [ref=f1e490]:
+                    - paragraph [ref=f1e491]: Spiti Valley, Himachal Pradesh
+                    - generic [ref=f1e492]: 09D / 08N
+                  - heading [level=3] [ref=f1e493]:
+                    - 'link "Spiti: The High Desert" [ref=f1e494] [cursor=pointer]':
+                      - /url: /tours/spiti-high-desert-circuit/
+                  - paragraph [ref=f1e495]: Eight nights above three thousand metres, taken slowly.
+                  - paragraph [ref=f1e496]: 12–20 JUN · 16 seats left
+                  - paragraph [ref=f1e498]: ₹68,900 per person
+            - listitem [ref=f1e499]:
+              - article [ref=f1e500]:
+                - generic [ref=f1e501]: Tour · 014
+                - generic [ref=f1e504]:
+                  - generic [ref=f1e505]:
+                    - paragraph [ref=f1e506]: Jaisalmer, Rajasthan
+                    - generic [ref=f1e507]: 06D / 05N
+                  - heading [level=3] [ref=f1e508]:
+                    - 'link "Jaisalmer: Desert Nights" [ref=f1e509] [cursor=pointer]':
+                      - /url: /tours/jaisalmer-desert-nights/
+                  - paragraph [ref=f1e510]: The living fort, and five nights of the Thar.
+                  - paragraph [ref=f1e511]: 04–09 DEC · 6 seats left
+                  - paragraph [ref=f1e513]: ₹44,900 per person
+            - listitem [ref=f1e514]:
+              - article [ref=f1e515]:
+                - generic [ref=f1e516]: Tour · 021
+                - generic [ref=f1e519]:
+                  - generic [ref=f1e520]:
+                    - paragraph [ref=f1e521]: Varanasi, Uttar Pradesh
+                    - generic [ref=f1e522]: 06D / 05N
+                  - heading [level=3] [ref=f1e523]:
+                    - 'link "Varanasi: River and Ritual" [ref=f1e524] [cursor=pointer]':
+                      - /url: /tours/varanasi-river-and-ritual/
+                  - paragraph [ref=f1e525]: Five mornings on the ghats, with someone who knows them.
+                  - paragraph [ref=f1e526]: 20–25 NOV · 3 seats left
+                  - paragraph [ref=f1e528]: ₹37,900 per person
+            - listitem [ref=f1e529]:
+              - article [ref=f1e530]:
+                - generic [ref=f1e531]: Tour · 024
+                - generic [ref=f1e534]:
+                  - generic [ref=f1e535]:
+                    - paragraph [ref=f1e536]: Rann of Kutch, Gujarat
+                    - generic [ref=f1e537]: 06D / 05N
+                  - heading [level=3] [ref=f1e538]:
+                    - 'link "Kutch: Salt and Craft" [ref=f1e539] [cursor=pointer]':
+                      - /url: /tours/rann-salt-and-craft/
+                  - paragraph [ref=f1e540]: The white desert, and the villages that make everything.
+                  - paragraph [ref=f1e541]: 11–16 DEC · 5 seats left
+                  - paragraph [ref=f1e543]: ₹41,900 per person
+  - contentinfo [ref=f1e544]:
+    - generic [ref=f1e547]:
+      - generic [ref=f1e548]: Spiti · Jaisalmer · Udaipur · Varanasi · Kutch · Meghalaya ·
+      - generic [ref=f1e549]: Spiti · Jaisalmer · Udaipur · Varanasi · Kutch · Meghalaya ·
+    - generic [ref=f1e550]:
+      - generic [ref=f1e551]:
+        - generic [ref=f1e552]:
+          - link "ONEX DESTINY — home" [ref=f1e553] [cursor=pointer]:
+            - /url: /
+            - img "ONEX DESTINY" [ref=f1e555]
+          - paragraph [ref=f1e556]: Places worth keeping.
+          - paragraph [ref=f1e557]: A members’ travel club. Small-group tours, stay-led vacations and events in your own city — with a host on the ground and a card at the end of every trip.
+          - link "Join the club" [ref=f1e558] [cursor=pointer]:
+            - /url: /club/#join
+        - generic [ref=f1e559]:
+          - navigation "Travel" [ref=f1e560]:
+            - heading "Travel" [level=2] [ref=f1e561]
+            - link "Tours" [ref=f1e562] [cursor=pointer]:
+              - /url: /tours/
+            - link "Vacations" [ref=f1e563] [cursor=pointer]:
+              - /url: /vacations/
+            - link "Destinations" [ref=f1e564] [cursor=pointer]:
+              - /url: /destinations/
+            - link "Events" [ref=f1e565] [cursor=pointer]:
+              - /url: /events/
+            - link "The Club" [ref=f1e566] [cursor=pointer]:
+              - /url: /club/
+          - navigation "Destinations" [ref=f1e567]:
+            - heading "Destinations" [level=2] [ref=f1e568]
+            - link "Spiti Valley" [ref=f1e569] [cursor=pointer]:
+              - /url: /destinations/spiti/
+            - link "Jaisalmer" [ref=f1e570] [cursor=pointer]:
+              - /url: /destinations/jaisalmer/
+            - link "Udaipur" [ref=f1e571] [cursor=pointer]:
+              - /url: /destinations/udaipur/
+            - link "Varanasi" [ref=f1e572] [cursor=pointer]:
+              - /url: /destinations/varanasi/
+            - link "Rann of Kutch" [ref=f1e573] [cursor=pointer]:
+              - /url: /destinations/kutch/
+            - link "Meghalaya" [ref=f1e574] [cursor=pointer]:
+              - /url: /destinations/meghalaya/
+            - link "Thailand" [ref=f1e575] [cursor=pointer]:
+              - /url: /destinations/thailand/
+            - link "Dubai" [ref=f1e576] [cursor=pointer]:
+              - /url: /destinations/dubai/
+            - link "Malaysia" [ref=f1e577] [cursor=pointer]:
+              - /url: /destinations/malaysia/
+            - link "Singapore" [ref=f1e578] [cursor=pointer]:
+              - /url: /destinations/singapore/
+            - link "Vietnam" [ref=f1e579] [cursor=pointer]:
+              - /url: /destinations/vietnam/
+          - navigation "Company" [ref=f1e580]:
+            - heading "ONEX" [level=2] [ref=f1e581]
+            - link "My Account" [ref=f1e582] [cursor=pointer]:
+              - /url: /account/
+            - link "About us" [ref=f1e583] [cursor=pointer]:
+              - /url: /about/
+            - link "Stories" [ref=f1e584] [cursor=pointer]:
+              - /url: /stories/
+            - link "Become a Scout" [ref=f1e585] [cursor=pointer]:
+              - /url: /scouts/
+            - link "Partner with us" [ref=f1e586] [cursor=pointer]:
+              - /url: /partners/
+          - navigation "Help and policies" [ref=f1e587]:
+            - heading "Help" [level=2] [ref=f1e588]
+            - link "Help & FAQ" [ref=f1e589] [cursor=pointer]:
+              - /url: /help/
+            - link "Support" [ref=f1e590] [cursor=pointer]:
+              - /url: /support/
+            - link "Cancellation policy" [ref=f1e591] [cursor=pointer]:
+              - /url: /policies/cancellation/
+            - link "Privacy" [ref=f1e592] [cursor=pointer]:
+              - /url: /privacy/
+            - link "Terms" [ref=f1e593] [cursor=pointer]:
+              - /url: /terms/
+      - generic [ref=f1e594]: BENGALURU · 12.9716° N 77.5946° E
+      - generic [ref=f1e596]:
+        - paragraph [ref=f1e597]: © 2026 ONE-X-DESTINY. All rights reserved.
+        - paragraph [ref=f1e598]: Photography via Unsplash contributors
+  - dialog "Trip planner":
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - img "ONEX icon"
+              - generic: ONE X AI
+            - generic:
+              - button "Where Anywhere":
+                - generic: Where
+                - generic: Anywhere
+              - button "When Any time":
+                - generic: When
+                - generic: Any time
+              - button "Who Solo / couple / group":
+                - generic: Who
+                - generic: Solo / couple / group
+              - button "Budget Budget":
+                - generic: Budget
+                - generic: Budget
+          - generic:
+            - button "Close trip planner"
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - img "ONEX icon"
+                - paragraph: How would you like to feel?
+                - paragraph: Explore by desired mood, or ask for specific routes.
+              - generic:
+                - generic: Curated Emotional Pacing
+                - generic:
+                  - button "🏔️ Awe & High Solitude":
+                    - generic: 🏔️
+                    - generic: Awe & High Solitude
+                  - button "🌿 Slow & Grounded":
+                    - generic: 🌿
+                    - generic: Slow & Grounded
+                  - button "🏜️ Desert Wonder & Stillness":
+                    - generic: 🏜️
+                    - generic: Desert Wonder & Stillness
+                  - button "🕯️ Sacred & Timeless":
+                    - generic: 🕯️
+                    - generic: Sacred & Timeless
+                  - button "🧭 Rugged Off-Grid Frontier":
+                    - generic: 🧭
+                    - generic: Rugged Off-Grid Frontier
+              - generic:
+                - generic: Or Ask About
+                - button "Show me something peaceful in the mountains"
+                - button "I want a desert trip in winter"
+                - button "Which trips suit a solo traveller?"
+                - button "What's good for photography?"
+          - generic:
+            - generic:
+              - textbox "Where would you like to go…"
+              - button "Send message" [disabled]
+  - region "Notifications alt+T"

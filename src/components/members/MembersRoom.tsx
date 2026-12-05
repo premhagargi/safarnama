@@ -465,14 +465,14 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
 
       {/* Standing Card */}
       {loadingStanding ? (
-        <div className="flex items-center justify-center gap-3 rounded-xl border border-white/10 bg-night-950/40 p-8">
+        <div className="flex items-center justify-center gap-3 rounded-3xl border border-white/10 bg-night-950/40 p-8">
           <Spinner size={18} className="text-champagne" />
           <span className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-ivory-muted">
             Consulting the membership ledger…
           </span>
         </div>
       ) : standing?.found ? (
-        <div className="overflow-hidden rounded-xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-6 shadow-xl">
+        <div className="overflow-hidden rounded-3xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-6 shadow-xl">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-champagne/20 pb-4">
             <div>
               <p className="font-[family-name:var(--font-mono)] text-[0.625rem] tracking-[0.2em] text-champagne uppercase">
@@ -531,7 +531,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
           )}
         </div>
       ) : (
-        <div className="grid gap-2 rounded-xl border border-white/10 bg-night-950/50 p-6 text-center sm:text-left">
+        <div className="grid gap-2 rounded-3xl border border-white/10 bg-night-950/50 p-6 text-center sm:text-left">
           <p className="t-meta text-champagne text-[0.6875rem] uppercase tracking-wider">Your standing</p>
           <p className="font-[family-name:var(--font-display)] text-lg font-light text-ivory">
             {me.phone

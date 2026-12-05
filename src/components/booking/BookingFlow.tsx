@@ -448,7 +448,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         )}
 
         {/* ── 1. Departure Date & Origin ───────────────────────── */}
-        <fieldset className="grid gap-4 border border-paper-line bg-paper-0 p-6">
+        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Departure Date & City</legend>
           <div className="grid gap-px border border-paper-line bg-paper-line" role="radiogroup">
             {choices.map(({ key, dep, o }) => {
@@ -518,11 +518,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 2. Travellers Information ───────────────────────── */}
-        <fieldset className="grid gap-6 border border-paper-line bg-paper-0 p-6">
+        <fieldset className="grid gap-6 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Traveller Details</legend>
 
           {/* Traveller 1 (Primary / You) */}
-          <div className="rounded-lg border border-paper-line bg-paper-50/70 p-5 grid gap-4">
+          <div className="rounded-2xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
             <div className="flex items-center justify-between border-b border-paper-line pb-2">
               <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller 1 (You)</h4>
               <div className="flex items-center gap-2">
@@ -600,7 +600,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
           {/* Additional Travellers (Traveller 2, Traveller 3, etc.) */}
           {otherTravellers.map((guest, idx) => (
-            <div key={idx} className="rounded-lg border border-paper-line bg-paper-50/70 p-5 grid gap-4">
+            <div key={idx} className="rounded-2xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
                 <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller {idx + 2}</h4>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -664,7 +664,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 3. Rooming Preference ────────────────────────────── */}
-        <fieldset className="grid gap-4 border border-paper-line bg-paper-0 p-6">
+        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Room Preference</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
@@ -715,7 +715,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 4. Payment Choice ────────────────────────────────── */}
-        <fieldset className="grid gap-4 border border-paper-line bg-paper-0 p-6">
+        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Payment Structure</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
@@ -843,7 +843,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
       {/* ── Sticky Summary Sidebar ──────────────────────────────── */}
       <aside aria-label="Reservation summary" className="lg:sticky lg:top-24 lg:self-start">
-        <div className="grid gap-5 border border-paper-line bg-paper-0 p-6 shadow-xs">
+        <div className="grid gap-5 rounded-3xl border border-paper-line bg-paper-0 p-6 shadow-xs">
           <div>
             <p className="t-meta text-ink-muted">
               {trip.type === "tour" ? "Tour" : "Vacation"} · {trip.days} days · {trip.destinationCity}

@@ -69,7 +69,7 @@ export default function ScoutsPage() {
           </Reveal>
 
           {/* The passport, drawn in CSS: destination stamps */}
-          <div aria-hidden className="relative mx-auto grid w-full max-w-sm grid-cols-3 gap-4 rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs">
+          <div aria-hidden className="relative mx-auto grid w-full max-w-sm grid-cols-3 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 shadow-xs">
             {DESTINATIONS.slice(0, 6).map((d, i) => (
               <div key={d.slug} className={`stamp ${i % 2 ? "stamp--on" : ""}`} style={{ ["--r" as string]: `${[-9, 6, -5, 8, -7, 4][i]}deg` }}>
                 <span className="grid justify-items-center gap-0.5 text-center font-[family-name:var(--font-mono)] text-[0.5625rem] uppercase leading-tight tracking-wider">
@@ -169,7 +169,7 @@ export default function ScoutsPage() {
             <h2 data-reveal-item id="apply-h" className="t-display-m text-ink">Tell us a little <em className="font-normal italic text-crimson">about you.</em></h2>
             <p data-reveal-item className="measure text-ink-muted">We read every application. If it&rsquo;s a yes, the team sends you a temporary password and you walk the trail.</p>
           </Reveal>
-          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-10"><ScoutApply /></div>
+          <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-10"><ScoutApply /></div>
         </div>
       </section>
 

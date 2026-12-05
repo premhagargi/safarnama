@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_ORIGIN, ORIGINS, originName } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
 import { useSession } from "@/lib/scout-session";
@@ -14,6 +14,7 @@ import { toast } from "sonner";
  * auto-detection (with user permission) to pick the closest ONEX hub.
  */
 const KEY = "onex.origin";
+const MANUAL_KEY = "onex.origin.manual";
 const GEO_ASKED_KEY = "onex.geo_asked";
 const EVENT_KEY = "oxd-origin-change";
 
@@ -71,16 +72,30 @@ export function OriginProvider({ children }: { children: ReactNode }) {
   const [origin, setO] = useState<OriginCity>(DEFAULT_ORIGIN);
   const [ready, setReady] = useState(false);
   const [detecting, setDetecting] = useState(false);
+  const manualRef = useRef(false);
 
-  const setOrigin = useCallback((o: OriginCity) => {
+  const applyOrigin = useCallback((o: OriginCity, manual: boolean) => {
+    manualRef.current = manual;
     setO(o);
     try {
       window.localStorage.setItem(KEY, o);
+      if (manual) {
+        window.localStorage.setItem(MANUAL_KEY, "1");
+      } else {
+        window.localStorage.removeItem(MANUAL_KEY);
+      }
       window.dispatchEvent(new CustomEvent(EVENT_KEY, { detail: o }));
     } catch {
       /* ignore */
     }
   }, []);
+
+  const setOrigin = useCallback(
+    (o: OriginCity) => {
+      applyOrigin(o, true);
+    },
+    [applyOrigin]
+  );
 
   const detectOrigin = useCallback(
     (opts?: { silent?: boolean }): Promise<OriginCity | null> => {
@@ -91,10 +106,13 @@ export function OriginProvider({ children }: { children: ReactNode }) {
         return Promise.resolve(null);
       }
 
-      try {
-        window.localStorage.setItem(GEO_ASKED_KEY, "1");
-      } catch {
-        /* ignore */
+      if (!opts?.silent) {
+        manualRef.current = false;
+        try {
+          window.localStorage.removeItem(MANUAL_KEY);
+        } catch {
+          /* ignore */
+        }
       }
 
       setDetecting(true);
@@ -102,7 +120,12 @@ export function OriginProvider({ children }: { children: ReactNode }) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const closest = nearestOrigin(pos.coords.latitude, pos.coords.longitude);
-            setOrigin(closest);
+            applyOrigin(closest, false);
+            try {
+              window.localStorage.setItem(GEO_ASKED_KEY, "1");
+            } catch {
+              /* ignore */
+            }
             setDetecting(false);
             if (!opts?.silent) {
               toast.success(`Location set to ${originName(closest)}`, {
@@ -112,6 +135,11 @@ export function OriginProvider({ children }: { children: ReactNode }) {
             resolve(closest);
           },
           () => {
+            try {
+              window.localStorage.setItem(GEO_ASKED_KEY, "1");
+            } catch {
+              /* ignore */
+            }
             setDetecting(false);
             if (!opts?.silent) {
               toast.info("Location permission not granted", {
@@ -120,19 +148,23 @@ export function OriginProvider({ children }: { children: ReactNode }) {
             }
             resolve(null);
           },
-          { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+          { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
         );
       });
     },
-    [setOrigin]
+    [applyOrigin]
   );
 
-  // 1. Initial hydration: localStorage preference, user profile, or geolocation prompt
+  // 1. Initial hydration + automatic live geolocation sync whenever permission is granted
   useEffect(() => {
+    let hasManual = false;
     let hasSaved = false;
     let geoAsked = false;
     try {
       const saved = window.localStorage.getItem(KEY) as OriginCity | null;
+      hasManual = window.localStorage.getItem(MANUAL_KEY) === "1";
+      manualRef.current = hasManual;
+
       if (saved && ORIGINS.some((o) => o.slug === saved)) {
         setO(saved);
         hasSaved = true;
@@ -146,23 +178,51 @@ export function OriginProvider({ children }: { children: ReactNode }) {
     }
     setReady(true);
 
-    // Ask browser permission once on first visit when no departure hub is saved yet
-    if (!hasSaved && !geoAsked && typeof navigator !== "undefined" && "geolocation" in navigator) {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
+    if (hasManual) return;
+
+    let permStatus: PermissionStatus | null = null;
+    const onPermChange = () => {
+      if (permStatus?.state === "granted" && !manualRef.current) {
+        void detectOrigin({ silent: true });
+      }
+    };
+
+    if ("permissions" in navigator && typeof navigator.permissions.query === "function") {
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((status) => {
+          permStatus = status;
+          status.addEventListener("change", onPermChange);
+          if (status.state === "granted") {
+            void detectOrigin({ silent: true });
+          } else if (status.state === "prompt" && !hasSaved && !geoAsked) {
+            void detectOrigin({ silent: true });
+          }
+        })
+        .catch(() => {
+          if (!hasSaved && !geoAsked) {
+            void detectOrigin({ silent: true });
+          }
+        });
+    } else if (!hasSaved && !geoAsked) {
       void detectOrigin({ silent: true });
     }
+
+    return () => {
+      permStatus?.removeEventListener("change", onPermChange);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 2. Profile Sync: When logged-in user profile loads or changes, sync if not explicitly overridden
+  // 2. Profile Sync: When logged-in user profile loads or changes, sync only if non-default or not manually chosen
   useEffect(() => {
     if (me?.originCity && ORIGINS.some((o) => o.slug === me.originCity)) {
       const userCity = me.originCity as OriginCity;
       setO((prev) => {
+        if (manualRef.current) return prev;
         const saved = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null;
-        if (!saved || saved === DEFAULT_ORIGIN || saved === userCity) {
-          try {
-            window.localStorage.setItem(KEY, userCity);
-          } catch {}
+        if (!saved && userCity !== DEFAULT_ORIGIN) {
           return userCity;
         }
         return prev;

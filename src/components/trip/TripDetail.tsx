@@ -11,7 +11,6 @@ import { RouteMap } from "./RouteMap";
 import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav, MobileBookingBar } from "./TripInteractive";
 import { TripShareButton } from "./TripShareButton";
 import { getDestination } from "@/data/destinations";
-import { stillFor } from "@/data/media";
 import { allTrips, isOwnWay, originsForTrip, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { rupees, two } from "@/lib/format";
@@ -69,8 +68,6 @@ export function TripDetail({ trip }: { trip: Trip }) {
     .filter((t) => t.slug !== trip.slug)
     .slice(0, 4);
 
-  const sharePhotoUrl = stillFor(dest.slug, "landscape");
-
   return (
     <>
       <JsonLd data={tripLd(trip, dest)} />
@@ -84,13 +81,12 @@ export function TripDetail({ trip }: { trip: Trip }) {
             <TripShareButton
               trip={trip}
               destination={dest}
-              photoUrl={sharePhotoUrl}
               variant="pill"
             />
           </div>
 
           {/* Pure Photo Stage — no heavy dark text overlay */}
-          <div className="relative h-[46svh] min-h-[320px] max-h-[520px] w-full overflow-hidden lg:h-[56svh] lg:rounded-2xl">
+          <div className="relative h-[46svh] min-h-[320px] max-h-[520px] w-full overflow-hidden lg:h-[56svh] lg:rounded-3xl">
             <Scene
               destination={dest}
               priority
@@ -102,18 +98,17 @@ export function TripDetail({ trip }: { trip: Trip }) {
             />
 
             {/* Minimal floating circular Back (left) & Share (right) controls (mobile) */}
-            <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between lg:hidden">
+            <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between lg:hidden">
               <Link
                 href={section.href}
                 aria-label={`Back to ${section.name}`}
-                className="grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95"
+                className="grid h-10 w-10 place-items-center rounded-full bg-paper-0 text-ink shadow-md transition-transform active:scale-95"
               >
                 <Icon name="arrow" size={18} className="rotate-180" />
               </Link>
               <TripShareButton
                 trip={trip}
                 destination={dest}
-                photoUrl={sharePhotoUrl}
                 variant="circle"
               />
             </div>
@@ -202,7 +197,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                   {trip.experiences.map((e, i) => (
                     <li
                       key={e.name}
-                      className="grid content-start gap-2 rounded-xl border border-paper-line bg-paper-0 p-5"
+                      className="grid content-start gap-2 rounded-3xl border border-paper-line bg-paper-0 p-5"
                     >
                       <span className="flex items-center justify-between">
                         <span className="t-meta text-crimson">{two(i + 1)}</span>
@@ -224,7 +219,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               {/* 4. Stay, Food & Inclusions */}
               <SectionBlock id="stay" label="Comfort &amp; Clarity" title="Stay, Dining &amp; Inclusions">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <div className="grid content-start gap-3 rounded-3xl border border-paper-line bg-paper-0 p-6">
                     <p className="t-meta text-ink-muted">Stay · {two(trip.stay.nights)} nights</p>
                     <p className="t-title-l text-ink">{trip.stay.type}</p>
                     <dl className="grid gap-3 border-t border-paper-line pt-4">
@@ -234,7 +229,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                     </dl>
                   </div>
 
-                  <div className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <div className="grid content-start gap-3 rounded-3xl border border-paper-line bg-paper-0 p-6">
                     <p className="t-meta text-ink-muted">Dining</p>
                     <p className="t-title-l text-ink">{trip.food.summary}</p>
                     <ul className="grid gap-2 border-t border-paper-line pt-4 t-body-sm text-ink-soft">
@@ -246,7 +241,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <ul className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <ul className="grid content-start gap-3 rounded-3xl border border-paper-line bg-paper-0 p-6">
                     <li className="t-label text-ok-paper">Included in tariff</li>
                     {trip.included.map((i) => (
                       <li key={i} className="flex gap-3 t-body-sm text-ink">
@@ -256,7 +251,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                     ))}
                   </ul>
 
-                  <ul className="grid content-start gap-3 rounded-xl border border-paper-line bg-paper-0 p-6">
+                  <ul className="grid content-start gap-3 rounded-3xl border border-paper-line bg-paper-0 p-6">
                     <li className="t-label text-ink-muted">Not included</li>
                     {trip.excluded.map((i) => (
                       <li key={i} className="flex gap-3 t-body-sm text-ink-muted">
@@ -271,7 +266,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               {/* 5. Dates & Prices */}
               <SectionBlock id="dates" label="Every departure" title="Dates &amp; Prices">
                 <DatesAndPrices trip={trip} />
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
                   <span>
                     Solo travellers can choose <strong className="font-semibold text-ink">“Pair me”</strong> or add a private room (+{rupees(trip.departures[0].origins[0].singleSupplement)}).
                   </span>

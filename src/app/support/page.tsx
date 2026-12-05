@@ -298,7 +298,7 @@ function SupportContent() {
         {/* 2-Column Layout: Raise Ticket (Left) & Track / Status Tools (Right) */}
         <div className="grid gap-12 lg:grid-cols-[1fr_400px] lg:gap-14 items-start">
           {/* ── Left Column: Raise a Ticket Form ──────────────────────── */}
-          <div className="border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-xs">
+          <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-xs">
             <div className="border-b border-paper-line pb-4 mb-6">
               <h2 className="t-heading-m">Raise a Concierge Ticket</h2>
               <p className="text-[0.875rem] text-ink-muted mt-1">
@@ -438,7 +438,7 @@ function SupportContent() {
           {/* ── Right Column: Status Checks & Emergency Care ───────────── */}
           <div className="grid gap-6">
             {/* Status Tool Card with Two Tabs */}
-            <div className="border border-paper-line bg-paper-0 p-5 sm:p-6 shadow-xs rounded-xl">
+            <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6 shadow-xs">
               <div className="flex border-b border-paper-line pb-3 mb-4 gap-2">
                 <button
                   type="button"
@@ -720,7 +720,7 @@ function SupportContent() {
             </div>
 
             {/* Emergency Hotline Card */}
-            <div className="border border-paper-line bg-night-900 text-ivory p-6 shadow-xs rounded-xl">
+            <div className="rounded-3xl border border-paper-line bg-night-900 text-ivory p-6 shadow-xs">
               <div className="flex items-center gap-2 text-brass text-[0.75rem] uppercase tracking-wider font-semibold mb-2">
                 <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
                 <span>On-Trip Duty Host</span>
@@ -752,7 +752,7 @@ function SupportContent() {
             </div>
 
             {/* FAQs Link */}
-            <div className="border border-paper-line bg-paper-0 p-5 text-center rounded-xl">
+            <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 text-center">
               <p className="text-[0.875rem] text-ink-muted mb-2">Need quick answers on policies?</p>
               <Link href="/help" className="link-arrow !text-[0.8125rem]">
                 Browse Frequently Asked Questions <Icon name="arrow" size={14} />

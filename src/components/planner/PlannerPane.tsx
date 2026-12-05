@@ -186,7 +186,7 @@ function DetailPanel({
       </div>
 
       {/* Scrollable detail body */}
-      <div className="flex-1 overflow-y-auto" data-lenis-prevent>
+      <div className="flex-1 overflow-y-auto overscroll-contain">
         {/* Photo with title & corner floating X button */}
         <div className="relative h-56 flex-none overflow-hidden sm:h-64">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -516,7 +516,7 @@ export function PlannerPane() {
           {/* ── Left Column: Chat Interface ─────────────────────── */}
           <div className="flex w-full flex-col border-r border-paper-line bg-white lg:w-[380px] lg:flex-none">
             {/* Message list */}
-            <div className="flex-1 overflow-y-auto" data-lenis-prevent>
+            <div className="flex-1 overflow-y-auto overscroll-contain">
               {messages.length === 0 ? (
                 <div className="flex h-full flex-col justify-start gap-5 px-5 py-8">
                   <div className="flex flex-col items-center text-center">

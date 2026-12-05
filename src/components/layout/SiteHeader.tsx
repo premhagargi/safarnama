@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { Logo, BrandIcon } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { OriginPicker } from "@/components/origin/OriginPicker";
-import { getLenis } from "@/components/scroll/SmoothScroll";
 import { MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 import { usePlanner } from "@/components/planner/PlannerContext";
 import { CustomerHeaderProfile } from "@/components/layout/CustomerHeaderProfile";
@@ -128,13 +127,10 @@ export function SiteHeader() {
 
   // Mobile menu: lock scroll, focus, trap Tab, Esc to close.
   useEffect(() => {
-    const lenis = getLenis();
     document.documentElement.classList.toggle("lock-scroll", menuOpen);
     if (!menuOpen) {
-      lenis?.start();
       return;
     }
-    lenis?.stop();
     const raf = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
@@ -161,7 +157,6 @@ export function SiteHeader() {
       mq.removeEventListener("change", onMq);
       document.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("lock-scroll");
-      lenis?.start();
     };
   }, [menuOpen, closeMenu]);
 
@@ -197,8 +192,8 @@ export function SiteHeader() {
           isTransparent
             ? "border-b border-transparent bg-transparent text-ivory"
             : night
-            ? "border-b border-night-line bg-night-900/92 text-ivory backdrop-blur-md"
-            : "border-b border-paper-line bg-paper-0/95 text-ink backdrop-blur-md"
+            ? "border-b border-night-line bg-night-900 text-ivory"
+            : "border-b border-paper-line bg-paper-0 text-ink"
         }`}
       >
         {/* Legibility scrim over photography — taller than the bar, so it has no visible edge. */}
@@ -208,7 +203,7 @@ export function SiteHeader() {
             isTransparent ? "opacity-100" : "opacity-0"
           }`}
         />
-        <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 sm:px-6 lg:h-[76px] lg:gap-3 lg:px-8 xl:gap-6 xl:px-12">
+        <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:px-6 lg:h-[76px] lg:gap-3 lg:px-8 xl:gap-6 xl:px-12">
           {/* Left: first three links (desktop) / menu button + logo (mobile) */}
           <nav aria-label="Primary" className="hidden items-center lg:flex">
             {PRIMARY_NAV.slice(0, 3).map(navLink)}
@@ -261,10 +256,9 @@ export function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            data-lenis-prevent
             className="mobile-menu surface-paper fixed inset-0 z-[200] flex flex-col bg-paper-50 text-ink lg:hidden"
           >
-            <div className="flex h-16 flex-none items-center justify-between gap-2 border-b border-paper-line px-4 sm:px-6">
+            <div className="flex h-16 flex-none items-center justify-between gap-2 border-b border-paper-line px-3 sm:px-6">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -280,7 +274,7 @@ export function SiteHeader() {
               <OriginPicker compact tone="paper" />
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col justify-between px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
+            <div className="flex min-h-0 flex-1 flex-col justify-between px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
               <ol className="grid">
                 {[...PRIMARY_NAV, MEMBERS_NAV].map((item, i) => {
                   const active = isActive(pathname, item.href);

@@ -10,7 +10,6 @@
 
 import { useEffect, useRef, type ReactNode, type ElementType } from "react";
 import { gsap } from "@/lib/gsap";
-import { scrollState } from "./SmoothScroll";
 
 const reduced = () =>
   typeof window !== "undefined" &&
@@ -126,16 +125,11 @@ export function MaskReveal({
 }
 
 /* ──────────────────────────────────────────────────────────────
-   Parallax — scroll-linked translation. `speed` is the fraction of
-   the scrolled distance the layer gives back: 0.2 drifts slowly,
-   negative runs against the scroll.
+   Parallax — keeps hero frame positioning without main-thread scroll scrub jitter.
    ────────────────────────────────────────────────────────────── */
 export function Parallax({
   children,
-  speed = 0.18,
   className = "",
-  start,
-  end,
 }: {
   children: ReactNode;
   speed?: number;
@@ -143,127 +137,7 @@ export function Parallax({
   start?: string;
   end?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced()) return;
-
-    // Detect if inside an above-the-fold hero section
-    const isHero = el.closest("[data-hero-bg]") !== null;
-
-    const ctx = gsap.context(() => {
-      if (isHero) {
-        // Hero background: starts at natural 0 offset at top of page; moves down smoothly on scroll
-        gsap.to(el, {
-          yPercent: speed * 40,
-          ease: "none",
-          force3D: true,
-          scrollTrigger: {
-            trigger: el.parentElement ?? el,
-            start: start ?? "top top",
-            end: end ?? "bottom top",
-            scrub: true,
-          },
-        });
-      } else {
-        gsap.fromTo(
-          el,
-          { yPercent: -speed * 50, force3D: true },
-          {
-            yPercent: speed * 50,
-            ease: "none",
-            immediateRender: false,
-            force3D: true,
-            scrollTrigger: {
-              trigger: el.parentElement ?? el,
-              start: start ?? "top bottom",
-              end: end ?? "bottom top",
-              scrub: true,
-            },
-          }
-        );
-      }
-    }, el);
-    return () => ctx.revert();
-  }, [speed, start, end]);
-
-  return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-/* ──────────────────────────────────────────────────────────────
-   VelocityMarquee — a running line of text whose speed and
-   direction come from how fast and which way you are scrolling.
-   Stop scrolling and it idles; scroll up and it reverses. This is
-   the clearest proof on the page that the scroll is a real signal.
-   ────────────────────────────────────────────────────────────── */
-export function VelocityMarquee({
-  text,
-  baseSpeed = 0.4,
-  className = "",
-}: {
-  text: string;
-  baseSpeed?: number;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced()) return;
-    const track = el.firstElementChild as HTMLElement | null;
-    if (!track) return;
-
-    let x = 0;
-    let raf = 0;
-    let cachedWidth = track.scrollWidth / 2 || 1;
-
-    let isVisible = false;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && track) {
-          cachedWidth = track.scrollWidth / 2 || 1;
-        }
-      },
-      { threshold: 0.02 }
-    );
-    io.observe(el);
-
-    const onResize = () => {
-      if (track) cachedWidth = track.scrollWidth / 2 || 1;
-    };
-    window.addEventListener("resize", onResize, { passive: true });
-
-    const loop = () => {
-      if (isVisible) {
-        x -= baseSpeed + scrollState.velocity * 12;
-        if (x <= -cachedWidth) x += cachedWidth;
-        if (x > 0) x -= cachedWidth;
-        track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => {
-      io.disconnect();
-      window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(raf);
-    };
-  }, [baseSpeed]);
-
-  return (
-    <div ref={ref} className={`marquee ${className}`} aria-hidden>
-      <div className="marquee__track">
-        <span>{text}</span>
-        <span>{text}</span>
-      </div>
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /* ──────────────────────────────────────────────────────────────

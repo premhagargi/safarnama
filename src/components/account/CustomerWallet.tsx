@@ -121,7 +121,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
         </div>
 
         {/* Tier Privileges Summary Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
           <div>
             <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Membership Standing
@@ -160,7 +160,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
           {wallet.coupons.map((c) => (
             <div
               key={c.code}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all relative overflow-hidden"
+              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all relative overflow-hidden"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -203,7 +203,7 @@ export function CustomerWallet({ wallet, isLoading }: CustomerWalletProps) {
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
           Rewards Activity Statement
         </h2>
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+        <div className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[0.6875rem]">
               <tr>

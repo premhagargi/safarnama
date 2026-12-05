@@ -69,8 +69,8 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
 
   return (
     <div className="grid gap-6">
-      {/* Compact single-row Search pill + Quick City Toggle + Filters button */}
-      <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+      {/* Compact single-row Search pill + Filters button */}
+      <div className="flex items-center gap-2.5">
         <div className="relative min-w-0 flex-1">
           <input
             type="search"
@@ -100,20 +100,6 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
             </button>
           ) : null}
         </div>
-
-        <button
-          type="button"
-          onClick={() => startTransition(() => setUseOriginFilter((v) => !v))}
-          aria-pressed={useOriginFilter}
-          className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 t-body-sm font-semibold transition-colors cursor-pointer ${
-            useOriginFilter
-              ? "border-crimson bg-crimson text-ivory"
-              : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
-          }`}
-          title="Filter departures from your city"
-        >
-          <span>From {originName(origin)}</span>
-        </button>
 
         <button
           type="button"
