@@ -25,10 +25,78 @@ function slashed(p: string): string {
   return (path.endsWith("/") ? path : `${path}/`) + (query ? `?${query}` : "");
 }
 
-export async function api<T = unknown>(
+/** Merge an optional caller AbortSignal with an automatic timeout controller. */
+function buildTimeoutSignal(external?: AbortSignal, timeoutMs = 15000) {
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new DOMException("Request timed out", "TimeoutError"));
+  }, timeoutMs);
+
+  const onExternalAbort = () => controller.abort(external?.reason);
+  if (external) {
+    if (external.aborted) {
+      controller.abort(external.reason);
+    } else {
+      external.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+
+  return {
+    signal: controller.signal,
+    wasTimedOut: () => timedOut,
+    cleanup: () => {
+      clearTimeout(timer);
+      external?.removeEventListener("abort", onExternalAbort);
+    },
+  };
+}
+
+function networkErrorMessage(timedOut: boolean) {
+  if (timedOut) {
+    return {
+      msg: "The request took too long to respond. Please check your connection and try again.",
+      status: 408,
+      code: "TIMEOUT",
+    };
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return {
+      msg: "You appear to be offline. Reconnect to the internet and try again.",
+      status: 0,
+      code: "OFFLINE",
+    };
+  }
+  return {
+    msg: "We couldn't reach the server. Check your connection and try again.",
+    status: 0,
+    code: "NETWORK",
+  };
+}
+
+function httpErrorMessage(status: number, serverMsg?: string) {
+  if (serverMsg) return serverMsg;
+  if (status === 429) return "Too many requests right now. Please wait a moment and try again.";
+  if (status >= 502 && status <= 504) return "Our servers are temporarily busy. Please try again in a moment.";
+  return `Something went wrong (${status}).`;
+}
+
+/**
+ * Fetch any JSON endpoint with an enforced timeout, offline detection, and safe JSON parsing.
+ */
+export async function fetchJsonWithTimeout<T = unknown>(
   path: string,
-  opts: { method?: string; body?: Json; headers?: Record<string, string>; signal?: AbortSignal } = {}
+  opts: {
+    method?: string;
+    body?: Json;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+  } = {}
 ): Promise<T> {
+  const { signal, wasTimedOut, cleanup } = buildTimeoutSignal(opts.signal, opts.timeoutMs ?? 15000);
   let res: Response;
   try {
     res = await fetch(slashed(path), {
@@ -36,11 +104,59 @@ export async function api<T = unknown>(
       credentials: "include",
       headers: { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...opts.headers },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
-      signal: opts.signal,
+      signal,
       cache: "no-store",
     });
+  } catch (err) {
+    cleanup();
+    if (opts.signal?.aborted && !wasTimedOut()) {
+      throw new ApiError("Request cancelled.", 499, "ABORTED");
+    }
+    const isTimeout = wasTimedOut() || (err instanceof DOMException && err.name === "TimeoutError");
+    const info = networkErrorMessage(isTimeout);
+    throw new ApiError(info.msg, info.status, info.code);
+  } finally {
+    cleanup();
+  }
+
+  let json: (Record<string, unknown> & { error?: string; code?: string }) | null = null;
+  try {
+    json = (await res.json()) as Record<string, unknown> & { error?: string; code?: string };
   } catch {
-    throw new ApiError("We couldn't reach the server. Check your connection and try again.", 0, "NETWORK");
+    /* non-JSON body */
+  }
+
+  if (!res.ok || !json) {
+    throw new ApiError(httpErrorMessage(res.status, json?.error), res.status, json?.code);
+  }
+  return json as T;
+}
+
+export async function api<T = unknown>(
+  path: string,
+  opts: { method?: string; body?: Json; headers?: Record<string, string>; signal?: AbortSignal; timeoutMs?: number } = {}
+): Promise<T> {
+  const { signal, wasTimedOut, cleanup } = buildTimeoutSignal(opts.signal, opts.timeoutMs ?? 15000);
+  let res: Response;
+  try {
+    res = await fetch(slashed(path), {
+      method: opts.method ?? (opts.body ? "POST" : "GET"),
+      credentials: "include",
+      headers: { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...opts.headers },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal,
+      cache: "no-store",
+    });
+  } catch (err) {
+    cleanup();
+    if (opts.signal?.aborted && !wasTimedOut()) {
+      throw new ApiError("Request cancelled.", 499, "ABORTED");
+    }
+    const isTimeout = wasTimedOut() || (err instanceof DOMException && err.name === "TimeoutError");
+    const info = networkErrorMessage(isTimeout);
+    throw new ApiError(info.msg, info.status, info.code);
+  } finally {
+    cleanup();
   }
 
   let json: { success?: boolean; data?: T; error?: string; code?: string } | null = null;
@@ -51,7 +167,7 @@ export async function api<T = unknown>(
   }
 
   if (!res.ok || !json || json.success === false) {
-    throw new ApiError(json?.error || `Something went wrong (${res.status}).`, res.status, json?.code);
+    throw new ApiError(httpErrorMessage(res.status, json?.error), res.status, json?.code);
   }
   return json.data as T;
 }

@@ -1,6 +1,7 @@
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { MobileMenuTrigger } from "@/components/layout/SiteHeader";
 import { TripListing } from "@/components/trip/TripListing";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { tripPath, tripsByType } from "@/data/queries";
 import { itemListLd, pageMetadata } from "@/lib/seo";
@@ -16,7 +17,8 @@ export default function ToursPage() {
   const trips = tripsByType("tour");
   return (
     <>
-      <section className="surface-paper pt-5 pb-16 sm:pt-7 lg:pt-8">
+      <section className="surface-paper relative pt-5 pb-16 sm:pt-7 lg:pt-8">
+        <SkeletonGate variant="trip-listing" />
         <div className="wrap grid gap-6">
           <div className="grid gap-1.5 border-b border-paper-line pb-5">
             <div className="flex items-center justify-between gap-3">

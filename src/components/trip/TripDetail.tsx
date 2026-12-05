@@ -10,6 +10,8 @@ import { ItineraryFull } from "./Itinerary";
 import { RouteMap } from "./RouteMap";
 import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav, MobileBookingBar } from "./TripInteractive";
 import { TripShareButton } from "./TripShareButton";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
+import { WidgetErrorBoundary } from "@/components/ui/WidgetErrorBoundary";
 import { getDestination } from "@/data/destinations";
 import { allTrips, isOwnWay, originsForTrip, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
@@ -69,7 +71,8 @@ export function TripDetail({ trip }: { trip: Trip }) {
     .slice(0, 4);
 
   return (
-    <>
+    <div className="relative">
+      <SkeletonGate variant="trip-detail" />
       <JsonLd data={tripLd(trip, dest)} />
 
       {/* ── 1. Clean Unobstructed Photo Header (Airbnb-inspired) ─── */}
@@ -85,8 +88,8 @@ export function TripDetail({ trip }: { trip: Trip }) {
             />
           </div>
 
-          {/* Pure Photo Stage — no heavy dark text overlay */}
-          <div className="relative h-[46svh] min-h-[320px] max-h-[520px] w-full overflow-hidden lg:h-[56svh] lg:rounded-3xl">
+          {/* Pure Photo Stage — crisp unrounded frame on desktop */}
+          <div className="relative h-[46svh] min-h-[320px] max-h-[520px] w-full overflow-hidden lg:h-[56svh]">
             <Scene
               destination={dest}
               priority
@@ -213,7 +216,9 @@ export function TripDetail({ trip }: { trip: Trip }) {
               {/* 3. Itinerary & Route */}
               <SectionBlock id="itinerary" label="Day by day" title="Itinerary &amp; Route">
                 <ItineraryFull trip={trip} />
-                <RouteMap destination={dest} origins={origins} ownWay={own} />
+                <WidgetErrorBoundary compact title="Interactive route map is unavailable" description="The itinerary above still includes all stops and timings.">
+                  <RouteMap destination={dest} origins={origins} ownWay={own} />
+                </WidgetErrorBoundary>
               </SectionBlock>
 
               {/* 4. Stay, Food & Inclusions */}
@@ -327,6 +332,6 @@ export function TripDetail({ trip }: { trip: Trip }) {
 
       {/* Mobile thumb-zone bar + smooth bottom sheet drawer */}
       <MobileBookingBar trip={trip} />
-    </>
+    </div>
   );
 }

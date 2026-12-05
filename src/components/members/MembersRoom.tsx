@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { ApiError, api, fetchJsonWithTimeout } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { openClubDesk } from "@/components/club/ClubDeskModal";
 import { toast } from "sonner";
@@ -409,19 +409,28 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
 
   useEffect(() => {
     if (!me.phone) return;
-    let alive = true;
-    fetch("/api/club/status/", {
+    const ctrl = new AbortController();
+    fetchJsonWithTimeout<Standing>("/api/club/status/", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone: me.phone }),
+      body: { phone: me.phone },
+      signal: ctrl.signal,
+      timeoutMs: 12000,
     })
-      .then((r) => r.json())
-      .then((d: Standing) => alive && setStanding(d))
-      .catch(() => alive && setStanding({ found: false, error: "We couldn't reach the membership ledger just now." }))
-      .finally(() => alive && setLoadingStanding(false));
-    return () => {
-      alive = false;
-    };
+      .then((d) => {
+        if (!ctrl.signal.aborted) setStanding(d);
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        const msg =
+          err instanceof ApiError
+            ? err.message
+            : "We couldn't reach the membership ledger just now.";
+        setStanding({ found: false, error: msg });
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoadingStanding(false);
+      });
+    return () => ctrl.abort();
   }, [me.phone]);
 
   async function signOut() {

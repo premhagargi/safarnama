@@ -4,6 +4,7 @@ import { Scene } from "@/components/art/Scene";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MaskReveal, Reveal } from "@/components/scroll/primitives";
 import { Icon } from "@/components/ui/Icon";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { destinationsWithTrips, tripsForDestination } from "@/data/queries";
 import { getDestination } from "@/data/destinations";
 import { itemListLd, pageMetadata } from "@/lib/seo";
@@ -30,7 +31,8 @@ export default function DestinationsPage() {
         intro="Each destination has a number. It goes on the card you bring home. Here is where we go, and what leaves for each."
         art={getDestination("kutch")}
       />
-      <section className="surface-paper section !pt-6 lg:!pt-10">
+      <section className="surface-paper section relative !pt-6 lg:!pt-10">
+        <SkeletonGate variant="destinations-listing" />
         <div className="wrap">
           <ol>
             {dests.map((d, i) => {

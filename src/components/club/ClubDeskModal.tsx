@@ -5,6 +5,7 @@ import { ORIGINS } from "@/data/origins";
 import { Spinner } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
+import { ApiError, fetchJsonWithTimeout } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { useSession } from "@/lib/scout-session";
 
@@ -134,10 +135,9 @@ export function ClubDeskModal() {
     setJoinError(null);
 
     try {
-      const res = await fetch("/api/inquiries/", {
+      await fetchJsonWithTimeout("/api/inquiries/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: {
           kind: "LEAD",
           name: name.trim(),
           phone: phone.trim(),
@@ -150,13 +150,8 @@ export function ClubDeskModal() {
             whatsapp: phone.trim(),
             email: email.trim() || undefined,
           },
-        }),
+        },
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to submit invitation request.");
-      }
 
       setJoinSuccess(true);
       toast.success("Invitation Request Received", {
@@ -181,13 +176,10 @@ export function ClubDeskModal() {
     setLookupResult(null);
 
     try {
-      const res = await fetch("/api/club/status/", {
+      const data = await fetchJsonWithTimeout<MemberResult>("/api/club/status/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: lookupPhone.trim() }),
+        body: { phone: lookupPhone.trim() },
       });
-
-      const data = await res.json();
       setLookupResult(data);
       if (data.found) {
         toast.success("Membership Verified", {
@@ -198,8 +190,11 @@ export function ClubDeskModal() {
           description: "Request an invitation below to join Founding Cohort Batch Nº 001.",
         });
       }
-    } catch {
-      const fallbackErr = "Could not connect to the membership directory. Please check your connection.";
+    } catch (err) {
+      const fallbackErr =
+        err instanceof ApiError
+          ? err.message
+          : "Could not connect to the membership directory. Please check your connection.";
       setLookupResult({
         found: false,
         error: fallbackErr,

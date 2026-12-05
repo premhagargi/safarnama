@@ -7,6 +7,7 @@ import { FirstWord } from "@/components/forms/FirstWord";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { SectionHead } from "@/components/ui/primitives";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { ORIGINS, getOrigin, originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
 import type { FaqItem, OriginCity } from "@/data/types";
@@ -95,7 +96,8 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
         }
       />
 
-      <section className="surface-paper section">
+      <section className="surface-paper section relative">
+        <SkeletonGate variant="trip-listing" />
         <div className="wrap grid gap-12">
           <SectionHead
             label={`${withTransit.length} with transit from ${origin.name}`}

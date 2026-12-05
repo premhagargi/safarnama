@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
+import { TripCardSkeletonGrid } from "@/components/ui/PageSkeletons";
 import { TripCard } from "./TripCard";
 import { ORIGINS, originName } from "@/data/origins";
 import { departsFrom, departureMonths, isOwnWay, nextDeparture, priceFrom } from "@/data/queries";
@@ -27,7 +28,19 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   const [query, setQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortOrder>("soonest");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [refining, setRefining] = useState(false);
+  const didMount = useRef(false);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!didMount.current) {
+      didMount.current = true;
+      return;
+    }
+    setRefining(true);
+    const t = setTimeout(() => setRefining(false), 260);
+    return () => clearTimeout(t);
+  }, [useOriginFilter, origin, month, length, pace, query, sortBy]);
 
   const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
   const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
@@ -225,8 +238,10 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         </div>
       </div>
 
-      {/* Clean Responsive Card Grid */}
-      {list.length ? (
+      {/* Clean Responsive Card Grid (with brief shimmer on interactive search/filter/sort) */}
+      {refining ? (
+        <TripCardSkeletonGrid count={Math.min(6, Math.max(3, list.length))} />
+      ) : list.length ? (
         <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t, idx) => (
             <li key={t.slug}>

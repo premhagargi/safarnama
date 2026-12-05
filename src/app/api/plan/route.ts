@@ -97,16 +97,26 @@ const DEST_COORDS: Record<string, [number, number]> = {
   varanasi:  [25.3176, 82.9739],
   kutch:     [23.7337, 69.8597],
   meghalaya: [25.4670, 91.3662],
+  thailand:  [8.0863, 98.9063],
+  dubai:     [25.2048, 55.2708],
+  malaysia:  [3.1390, 101.6869],
+  singapore: [1.3521, 103.8198],
+  vietnam:   [20.9101, 107.1839],
 };
 
-// ── Destination hero images (Unsplash) ───────────────────────────────────────
+// ── Destination hero images ──────────────────────────────────────────────────
 const DEST_IMAGES: Record<string, string> = {
-  spiti:     "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80",
-  jaisalmer: "https://images.unsplash.com/photo-1477587458883-47145ed6979e?w=800&q=80",
-  udaipur:   "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80",
-  varanasi:  "https://images.unsplash.com/photo-1561361058-c24e05bb3f70?w=800&q=80",
-  kutch:     "https://images.unsplash.com/photo-1624994009724-18a33aebe42d?w=800&q=80",
-  meghalaya: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80",
+  spiti:     "/media/spiti/hero-landscape-1600.webp",
+  jaisalmer: "/media/jaisalmer/hero-landscape-1600.webp",
+  udaipur:   "/media/udaipur/hero-landscape-1600.webp",
+  varanasi:  "/media/varanasi/hero-landscape-1600.webp",
+  kutch:     "/media/kutch/hero-landscape-1600.webp",
+  meghalaya: "/media/meghalaya/hero-landscape-1600.webp",
+  thailand:  "/media/thailand/hero-landscape-1600.webp",
+  dubai:     "/media/dubai/hero-landscape-1600.webp",
+  malaysia:  "/media/malaysia/hero-landscape-1600.webp",
+  singapore: "/media/singapore/hero-landscape-1600.webp",
+  vietnam:   "/media/vietnam/hero-landscape-1600.webp",
 };
 
 // ── Fallback: pick relevant cards from catalogue without Groq ─────────────────
@@ -303,15 +313,18 @@ export async function POST(req: NextRequest) {
         days: c.days ?? undefined,
       }));
 
-    // Patch missing coords/images from local map, while preserving LLM-generated desc and image URLs
+    // Patch missing coords/images and enforce canonical hrefs so every card opens a valid detail page
     parsed.cards = parsed.cards.map((c) => {
-      const destSlug = TRIPS.find((t) => t.slug === c.slug)?.destination ?? c.slug;
+      const tripMatch = TRIPS.find((t) => t.slug === c.slug);
+      const destSlug = tripMatch?.destination ?? c.slug;
+      const canonicalHref = tripMatch ? tripPath(tripMatch) : `/destinations/${destSlug}/`;
       const [lat, lng] = DEST_COORDS[destSlug] ?? [20, 77];
       const validUrl = typeof c.imageUrl === "string" && (c.imageUrl.startsWith("http://") || c.imageUrl.startsWith("https://") || c.imageUrl.startsWith("/"));
       const img = validUrl ? c.imageUrl : (DEST_IMAGES[destSlug] ?? c.imageUrl);
       const fallbackDesc = DESTINATIONS.find((d) => d.slug === destSlug)?.overview[0] ?? "";
       return {
         ...c,
+        href: canonicalHref,
         lat: c.lat || lat,
         lng: c.lng || lng,
         imageUrl: img,

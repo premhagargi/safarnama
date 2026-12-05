@@ -11,6 +11,7 @@ import { STORIES } from "@/data/stories";
 import { getTrip } from "@/data/queries";
 import { articleLd, pageMetadata } from "@/lib/seo";
 import { HeroEntrance } from "@/components/layout/HeroEntrance";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -31,7 +32,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const trip = s.relatedTrip ? getTrip(s.relatedTrip) : null;
   const date = new Date(`${s.published}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
   return (
-    <article>
+    <article className="relative">
+      <SkeletonGate variant="story-detail" />
       <StoryReadProgress />
       <HeroEntrance pageKey={`story-${s.slug}`}>
         <header className="surface-night relative isolate overflow-hidden">

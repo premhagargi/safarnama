@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Photo } from "@/components/media/Photo";
 import { MaskReveal, Parallax, Reveal } from "@/components/scroll/primitives";
@@ -44,6 +44,26 @@ export function EventsClientView() {
     if (slug) setSelectedSlug(slug);
     setModalOpen(true);
   };
+
+  // Honor /events/#rsvp-<slug> links (e.g. from the home page events list)
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (!hash.startsWith("#rsvp-")) return;
+      const slug = hash.slice("#rsvp-".length);
+      const match = GATHERINGS.find((g) => g.slug === slug);
+      if (!match) return;
+      if (match.cities.length > 0) {
+        setSelectedSlug(match.slug);
+        setModalOpen(true);
+      } else {
+        document.getElementById(`rsvp-${match.slug}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
 
   return (
     <>
@@ -121,7 +141,7 @@ export function EventsClientView() {
             {visibleGatherings.map((g, i) => {
               const flip = i % 2 === 1;
               return (
-                <li key={g.slug} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
+                <li key={g.slug} id={`rsvp-${g.slug}`} className="scroll-mt-28 grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
                   <div className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
                     <div className="oxd-card oxd-card--interactive">
                       <MaskReveal className="oxd-card__media photo-zoom aspect-[4/3] w-full">

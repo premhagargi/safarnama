@@ -85,9 +85,9 @@ export const TripCard = memo(function TripCard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-paper-line pt-2.5 text-xs">
-            <span className="text-[0.6875rem] text-ink-muted">From, per person</span>
-            <span className="font-mono text-xs font-bold text-ink sm:text-sm tnum">
+          <div className="flex items-baseline justify-between gap-2 border-t border-paper-line pt-3">
+            <span className="text-[0.75rem] font-medium text-ink-muted">From, per person</span>
+            <span className="font-[family-name:var(--font-mono)] text-lg sm:text-[1.2rem] font-bold tracking-tight text-ink tnum">
               {price ? rupees(price) : "—"}
             </span>
           </div>

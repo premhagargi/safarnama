@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingFlow, type BookableTrip } from "@/components/booking/BookingFlow";
+import { BookingPageSkeleton } from "@/components/ui/PageSkeletons";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
@@ -55,9 +57,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           <Breadcrumbs tone="paper" items={[{ name: trip.name, href: tripPath(trip) }, { name: "Reserve", href: `/book/${trip.slug}/` }]} />
           <h1 className="t-display-m">Reserve your <em className="font-normal italic">seat.</em></h1>
         </div>
-        <Suspense fallback={<p className="text-ink-muted">Loading dates…</p>}>
-          <BookingFlow trip={bookable} />
-        </Suspense>
+        <div className="relative">
+          <SkeletonGate variant="booking" />
+          <Suspense fallback={<BookingPageSkeleton />}>
+            <BookingFlow trip={bookable} />
+          </Suspense>
+        </div>
       </div>
     </section>
   );

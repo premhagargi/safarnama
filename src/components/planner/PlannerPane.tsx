@@ -22,6 +22,8 @@ import { usePlanner } from "./PlannerContext";
 import type { PlanCard, PlanResponse } from "@/app/api/plan/route";
 import { DESTINATIONS } from "@/data/destinations";
 import { BrandIcon } from "@/components/brand/Logo";
+import { WidgetErrorBoundary } from "@/components/ui/WidgetErrorBoundary";
+import { ApiError, fetchJsonWithTimeout } from "@/lib/client-api";
 import { toast } from "sonner";
 
 // Google Maps component
@@ -144,12 +146,14 @@ type DetailTab = "overview" | "location";
 function DetailPanel({
   card,
   onClose,
+  onNavigate,
   saved,
   onSave,
   onAddToTrip,
 }: {
   card: PlanCard;
   onClose: () => void;
+  onNavigate: () => void;
   saved: boolean;
   onSave: () => void;
   onAddToTrip: () => void;
@@ -240,6 +244,7 @@ function DetailPanel({
           </button>
           <Link
             href={card.href}
+            onClick={onNavigate}
             className="flex flex-1 items-center justify-center gap-2 rounded-full border border-ink/20 px-3 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-ink/40"
           >
             View trip
@@ -363,9 +368,12 @@ export function PlannerPane() {
     }
   }, [prefill, destHint, isOpen]);
 
-  // Trap focus, ESC to close
+  // Trap focus, ESC to close; clear open card detail when drawer closes
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setDetail(null);
+      return;
+    }
     inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -383,12 +391,11 @@ export function PlannerPane() {
       setLoading(true);
 
       try {
-        const res = await fetch("/api/plan/", {
+        const data = await fetchJsonWithTimeout<PlanResponse>("/api/plan/", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: msg, context: ctx }),
+          body: { message: msg, context: ctx },
+          timeoutMs: 20000,
         });
-        const data: PlanResponse = await res.json();
         setMessages((m) => [...m, { role: "ai", text: data.message, cards: data.cards }]);
         setAllCards((prev) => {
           const slugs = new Set(prev.map((c) => c.slug));
@@ -398,12 +405,16 @@ export function PlannerPane() {
         if (data.cards && data.cards.length > 0) {
           setSelectedSlug(data.cards[0].slug);
         }
-      } catch {
+      } catch (err) {
+        const errMsg =
+          err instanceof ApiError
+            ? err.message
+            : "Something went wrong. Please try again.";
         setMessages((m) => [
           ...m,
-          { role: "ai", text: "Something went wrong. Please try again." },
+          { role: "ai", text: errMsg },
         ]);
-        toast.error("Planner Unavailable", { description: "Could not generate itinerary response. Please try again." });
+        toast.error("Planner Unavailable", { description: errMsg });
       } finally {
         setLoading(false);
       }
@@ -700,15 +711,17 @@ export function PlannerPane() {
 
           {/* ── Right Column: Map & Detail Section (desktop) ───── */}
           <div className="relative hidden flex-1 overflow-hidden lg:block bg-paper-50">
-            {/* Google Map - defaults to whole India, updates to target location as chat proceeds */}
-            <PlannerMap
-              cards={allCards}
-              activeSlug={selectedSlug ?? detail?.slug ?? undefined}
-              onSelectCard={(c) => {
-                setSelectedSlug(c.slug);
-                setDetail(c);
-              }}
-            />
+            <WidgetErrorBoundary title="Map preview unavailable" description="You can still browse and open all recommended trips in the chat panel.">
+              {/* Google Map - defaults to whole India, updates to target location as chat proceeds */}
+              <PlannerMap
+                cards={allCards}
+                activeSlug={selectedSlug ?? detail?.slug ?? undefined}
+                onSelectCard={(c) => {
+                  setSelectedSlug(c.slug);
+                  setDetail(c);
+                }}
+              />
+            </WidgetErrorBoundary>
 
             {/* Detail panel: sits on TOP OF the map section ONLY, hiding the map */}
             {detail && (
@@ -716,6 +729,10 @@ export function PlannerPane() {
                 <DetailPanel
                   card={detail}
                   onClose={() => setDetail(null)}
+                  onNavigate={() => {
+                    setDetail(null);
+                    close();
+                  }}
                   saved={isSaved(detail)}
                   onSave={() => toggleSave(detail)}
                   onAddToTrip={() => {
@@ -733,6 +750,10 @@ export function PlannerPane() {
               <DetailPanel
                 card={detail}
                 onClose={() => setDetail(null)}
+                onNavigate={() => {
+                  setDetail(null);
+                  close();
+                }}
                 saved={isSaved(detail)}
                 onSave={() => toggleSave(detail)}
                 onAddToTrip={() => {

@@ -15,19 +15,44 @@ const reduced = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+function observeOnce(el: HTMLElement, onEnter: () => void, rootMargin = "120px 0px") {
+  if (typeof window === "undefined") return () => {};
+  const rect = el.getBoundingClientRect();
+  if (rect.top <= window.innerHeight + 120) {
+    onEnter();
+    return () => {};
+  }
+  let fired = false;
+  const trigger = () => {
+    if (fired) return;
+    fired = true;
+    observer.disconnect();
+    onEnter();
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top <= window.innerHeight + 120)) {
+        trigger();
+      }
+    },
+    { rootMargin, threshold: 0.01 }
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
 /* ──────────────────────────────────────────────────────────────
-   Reveal — a mask that opens as the element enters.
-   Not a fade-up on everything: the image unmasks from the bottom,
-   text rises out of an overflow-clip, and children stagger.
+   Reveal — subtle compositor rise as the element enters view.
+   Never locks children behind clip-path or stuck opacity:0.
    ────────────────────────────────────────────────────────────── */
 export function Reveal({
   children,
   as: Tag = "div",
   className = "",
   stagger = 0.08,
-  y = 28,
+  y = 20,
   delay = 0,
-  start = "top 82%",
+  start: _start = "top 82%",
 }: {
   children: ReactNode;
   as?: ElementType;
@@ -42,51 +67,52 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // If reduced motion, just remove the pending guard and show everything
-    if (reduced()) {
-      el.removeAttribute("data-reveal-pending");
-      return;
-    }
+    el.removeAttribute("data-reveal-pending");
+    if (reduced()) return;
+
     const targets = el.querySelectorAll<HTMLElement>("[data-reveal-item]");
     const items = targets.length ? Array.from(targets) : [el];
 
-    const ctx = gsap.context(() => {
-      // Remove the pending CSS guard immediately — GSAP now owns opacity/transform
-      el.removeAttribute("data-reveal-pending");
+    const ctx = gsap.context(() => {}, el);
+    const disconnect = observeOnce(el, () => {
+      ctx.add(() => {
+        gsap.fromTo(
+          items,
+          { y, opacity: 0.01 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            delay,
+            stagger,
+            ease: "expo.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      });
+    });
 
-      gsap.fromTo(
-        items,
-        { y, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.1,
-          delay,
-          stagger,
-          ease: "expo.out",
-          scrollTrigger: { trigger: el, start, once: true },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
-  }, [stagger, y, delay, start]);
+    return () => {
+      disconnect();
+      ctx.revert();
+    };
+  }, [stagger, y, delay]);
 
   return (
-    <Tag ref={ref} data-reveal-pending="" className={className}>
+    <Tag ref={ref} className={className}>
       {children}
     </Tag>
   );
 }
 
 /* ──────────────────────────────────────────────────────────────
-   MaskReveal — a cinematic image/art opening. The cover wipes up
-   and the art inside counter-scales, so it feels like a camera
-   move rather than a CSS transition.
+   MaskReveal — cinematic camera settle without clipping hit targets.
+   Always keeps the outer container 100% hittable and visible.
    ────────────────────────────────────────────────────────────── */
 export function MaskReveal({
   children,
   className = "",
-  start = "top 85%",
+  start: _start = "top 85%",
 }: {
   children: ReactNode;
   className?: string;
@@ -97,28 +123,31 @@ export function MaskReveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (reduced()) {
-      el.removeAttribute("data-mask-pending");
-      return;
-    }
+    el.removeAttribute("data-mask-pending");
+    if (reduced()) return;
     const inner = el.firstElementChild as HTMLElement | null;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start, once: true } });
-      tl.fromTo(
-        el,
-        { clipPath: "inset(100% 0% 0% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }
-      );
-      if (inner) tl.fromTo(inner, { scale: 1.22 }, { scale: 1, duration: 1.7, ease: "expo.out" }, 0);
-      // Remove pending mask only after GSAP has applied the initial clipped/scaled state
-      el.removeAttribute("data-mask-pending");
-    }, el);
-    return () => ctx.revert();
-  }, [start]);
+    const ctx = gsap.context(() => {}, el);
+    const disconnect = observeOnce(el, () => {
+      ctx.add(() => {
+        if (inner) {
+          gsap.fromTo(
+            inner,
+            { scale: 1.08 },
+            { scale: 1, duration: 1.15, ease: "expo.out", clearProps: "transform" }
+          );
+        }
+      });
+    });
+
+    return () => {
+      disconnect();
+      ctx.revert();
+    };
+  }, []);
 
   return (
-    <div ref={ref} data-mask-pending="" className={className}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );
@@ -205,21 +234,28 @@ export function LineRise({
     const lines = el.querySelectorAll<HTMLElement>(".hero-line > span");
     if (!lines.length) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        lines,
-        { yPercent: 115 },
-        {
-          yPercent: 0,
-          duration: 1.3,
-          delay,
-          stagger: 0.09,
-          ease: "expo.out",
-          ...(trigger ? { scrollTrigger: { trigger: el, start: "top 88%", once: true } } : {}),
-        }
-      );
-    }, el);
-    return () => ctx.revert();
+    const ctx = gsap.context(() => {}, el);
+    const run = () => {
+      ctx.add(() => {
+        gsap.fromTo(
+          lines,
+          { yPercent: 100 },
+          {
+            yPercent: 0,
+            duration: 0.9,
+            delay,
+            stagger: 0.07,
+            ease: "expo.out",
+            clearProps: "transform",
+          }
+        );
+      });
+    };
+    const disconnect = trigger ? observeOnce(el, run) : (() => { run(); return () => {}; })();
+    return () => {
+      disconnect();
+      ctx.revert();
+    };
   }, [delay, trigger]);
 
   return (

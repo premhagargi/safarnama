@@ -273,16 +273,23 @@ export default function ExplorerForm() {
       setIsCheckingPhone(true);
       phoneCheckTimerRef.current = setTimeout(async () => {
         try {
-          const res = await fetch("/api/explorer-profile/check-phone/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone: val }),
-          });
-          const data = await res.json();
-          if (res.ok && data.available === false) {
-            setPhoneDuplicateError(
-              data.error || "This phone number has already been used to join the Explorer list."
-            );
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          try {
+            const res = await fetch("/api/explorer-profile/check-phone/", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ phone: val }),
+              signal: ctrl.signal,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.available === false) {
+              setPhoneDuplicateError(
+                data.error || "This phone number has already been used to join the Explorer list."
+              );
+            }
+          } finally {
+            clearTimeout(timer);
           }
         } catch {
           // Gracefully ignore network errors during live validation
@@ -471,13 +478,21 @@ export default function ExplorerForm() {
     };
 
     try {
-      const res = await fetch("/api/explorer-profile/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(new DOMException("Timed out", "TimeoutError")), 15000);
+      let res: Response;
+      try {
+        res = await fetch("/api/explorer-profile/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
 
       if (res.ok && json.success) {
         const passId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
@@ -503,9 +518,11 @@ export default function ExplorerForm() {
           toast.error("Submission Notice", { description: errMsg });
         }
       }
-    } catch (err: any) {
-      console.error("Submission error:", err);
-      const netMsg = "Network connection interrupted. Please try clicking submit again.";
+    } catch (err: unknown) {
+      const isTimeout = err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError");
+      const netMsg = isTimeout
+        ? "Submission took too long. Please check your connection and try again."
+        : "Network connection interrupted. Please try clicking submit again.";
       setErrorMessage(netMsg);
       toast.error("Connection Error", { description: netMsg });
     } finally {

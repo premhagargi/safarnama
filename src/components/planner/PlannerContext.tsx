@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 interface PlannerContextValue {
   isOpen: boolean;
@@ -21,9 +22,14 @@ const PlannerContext = createContext<PlannerContextValue>({
 });
 
 export function PlannerProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [prefill, setPrefill] = useState("");
   const [destHint, setDestHint] = useState("");
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   const open = useCallback((text?: string, dest?: string) => {
     setPrefill(text ?? "");

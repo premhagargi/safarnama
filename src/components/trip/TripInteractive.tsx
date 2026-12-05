@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useLivePackages } from "@/lib/use-live-packages";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { OriginPicker } from "@/components/origin/OriginPicker";
 import { useUnlock } from "./Unlock";
@@ -147,6 +148,7 @@ export function BookingPanel({
   embedded?: boolean;
 }) {
   const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
+  const { liveBySlug, loading: liveLoading, error: liveError, retry: retryLive } = useLivePackages(450);
   const own = isOwnWay(trip);
   const upcoming = upcomingDepartures(trip);
   const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
@@ -166,14 +168,16 @@ export function BookingPanel({
 
   const activeDepId = selectedDep?.id ?? trip.departures[0]?.id ?? "";
   const activeOriginCity = selectedOriginObj?.city ?? origin;
-  const maxTravellers = Math.max(1, Math.min(10, selectedOriginObj?.seatsAvailable ?? 10));
+  const liveSlug = selectedDep && selectedOriginObj ? `${selectedDep.id}-${selectedOriginObj.city}` : "";
+  const liveSeats = liveBySlug && liveSlug && liveSlug in liveBySlug ? liveBySlug[liveSlug].seatsLeft : selectedOriginObj?.seatsAvailable;
+  const maxTravellers = Math.max(1, Math.min(10, liveSeats ?? 10));
   const clampedTravellers = Math.min(travellers, maxTravellers);
   const estimatedTotal = activePrice * clampedTravellers;
   const isSoldOut =
     selectedOriginObj
       ? selectedOriginObj.status === "full" ||
         selectedOriginObj.status === "closed" ||
-        selectedOriginObj.seatsAvailable < 1
+        (liveSeats ?? selectedOriginObj.seatsAvailable) < 1
       : false;
 
   return (
@@ -194,18 +198,28 @@ export function BookingPanel({
           <span className="t-body-sm text-ink-muted">/ person</span>
         </div>
         <div className="flex items-center gap-2">
-          {selectedOriginObj ? (
+          {liveLoading ? (
+            <span aria-hidden="true" className="oxd-skeleton inline-block h-5 w-24 rounded-full" />
+          ) : liveError ? (
+            <button
+              type="button"
+              onClick={retryLive}
+              className="inline-flex items-center gap-1 rounded-full border border-crimson/25 px-2.5 py-0.5 text-[0.6875rem] font-medium text-crimson hover:bg-crimson/5 cursor-pointer"
+            >
+              <span>Offline · Retry</span>
+            </button>
+          ) : selectedOriginObj ? (
             <span className="inline-flex items-center gap-1.5 t-meta text-ink-muted">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   isSoldOut
                     ? "bg-crimson"
-                    : selectedOriginObj.seatsAvailable <= 3
+                    : (liveSeats ?? selectedOriginObj.seatsAvailable) <= 3
                     ? "bg-amber-500"
                     : "bg-ok-paper"
                 }`}
               />
-              {isSoldOut ? "Full" : `${selectedOriginObj.seatsAvailable} seats left`}
+              {isSoldOut ? "Full" : `${liveSeats ?? selectedOriginObj.seatsAvailable} seats left`}
             </span>
           ) : null}
           <Placeholder show={trip.provisional} />

@@ -2,15 +2,12 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 /**
- * Global ScrollTrigger orchestrator for the site.
- * Handles:
- *  - .gsap-rise: subtle upward fade-in
- *  - .gsap-reveal: upward clip-path reveal (for artwork / frames)
- *  - .gsap-draw: SVG stroke self-drawing
- *  - .gsap-stagger: container whose direct children stagger into view
+ * Global viewport reveal orchestrator using native IntersectionObserver so
+ * animations never leave elements invisible or clipped on client navigation or
+ * fast mobile scroll.
  */
 export function GsapObserver() {
   const pathname = usePathname();
@@ -19,8 +16,6 @@ export function GsapObserver() {
     if (typeof window === "undefined") return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // In reduced motion mode, show everything immediately
     if (reducedMotion) {
       document
         .querySelectorAll<HTMLElement>(".gsap-rise, .gsap-reveal, .gsap-draw, .gsap-stagger > *")
@@ -32,79 +27,80 @@ export function GsapObserver() {
       return;
     }
 
-    const ctx = gsap.context(() => {
-      // 1. Rise elements (fade up)
-      gsap.utils.toArray<HTMLElement>(".gsap-rise").forEach((el) => {
-        gsap.from(el, {
-          y: 22,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 90%",
-            once: true,
-          },
-        });
-      });
+    const done = new WeakSet<Element>();
+    const ctx = gsap.context(() => {});
 
-      // 2. Reveal elements (clip-path open from bottom)
-      gsap.utils.toArray<HTMLElement>(".gsap-reveal").forEach((el) => {
-        gsap.from(el, {
-          clipPath: "inset(100% 0 0 0)",
-          duration: 0.95,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 90%",
-            once: true,
-          },
-        });
-      });
+    const animateElement = (el: HTMLElement) => {
+      if (done.has(el)) return;
+      done.add(el);
 
-      // 3. Draw elements (SVG stroke animation)
-      gsap.utils.toArray<SVGGeometryElement>(".gsap-draw path, .gsap-draw polyline, .gsap-draw line").forEach((shape) => {
-        const len = shape.getTotalLength ? shape.getTotalLength() : 640;
-        gsap.set(shape, { strokeDasharray: len, strokeDashoffset: len });
-        gsap.to(shape, {
-          strokeDashoffset: 0,
-          duration: 1.6,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: shape,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
-
-      // 4. Staggered card grids
-      document.querySelectorAll<HTMLElement>(".gsap-stagger").forEach((container) => {
-        const children = gsap.utils.toArray<HTMLElement>(container.children as unknown as HTMLElement[]);
-        if (children.length > 0) {
-          gsap.from(children, {
-            y: 24,
-            opacity: 0,
-            duration: 0.7,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: container,
-              start: "top 90%",
-              once: true,
-            },
+      ctx.add(() => {
+        if (el.classList.contains("gsap-rise")) {
+          gsap.fromTo(
+            el,
+            { y: 18, opacity: 0.01 },
+            { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity" }
+          );
+        } else if (el.classList.contains("gsap-reveal")) {
+          gsap.fromTo(
+            el,
+            { scale: 1.03, opacity: 0.85 },
+            { scale: 1, opacity: 1, duration: 0.85, ease: "power3.out", clearProps: "transform,opacity,clipPath" }
+          );
+        } else if (el.classList.contains("gsap-draw")) {
+          const shapes = el.querySelectorAll<SVGGeometryElement>("path, polyline, line");
+          shapes.forEach((shape) => {
+            const len = shape.getTotalLength ? shape.getTotalLength() : 640;
+            gsap.set(shape, { strokeDasharray: len, strokeDashoffset: len });
+            gsap.to(shape, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" });
           });
+        } else if (el.classList.contains("gsap-stagger")) {
+          const children = Array.from(el.children) as HTMLElement[];
+          if (children.length > 0) {
+            gsap.fromTo(
+              children,
+              { y: 18, opacity: 0.01 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.6,
+                stagger: 0.06,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+              }
+            );
+          }
         }
       });
-    });
+    };
 
-    // Refresh triggers to ensure accurate positions after render
-    const raf = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>(".gsap-rise, .gsap-reveal, .gsap-draw, .gsap-stagger")
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
+            observer.unobserve(entry.target);
+            animateElement(entry.target as HTMLElement);
+          }
+        });
+      },
+      { rootMargin: "120px 0px", threshold: 0.01 }
+    );
+
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 120) {
+        animateElement(el);
+      } else {
+        observer.observe(el);
+      }
     });
 
     return () => {
-      cancelAnimationFrame(raf);
+      observer.disconnect();
       ctx.revert();
     };
   }, [pathname]);

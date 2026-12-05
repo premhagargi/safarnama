@@ -93,19 +93,8 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     }
   };
 
-  // During initial hydration, if resolving and no cached user, show matching neutral placeholder to eliminate layout shift / flash
-  if (loading && me === undefined) {
-    return (
-      <div
-        className={`h-7 w-16 rounded-full border opacity-40 animate-pulse ${
-          night ? "border-ivory/15 bg-night-800/40" : "border-slate-200 bg-slate-100/60"
-        }`}
-        aria-hidden="true"
-      />
-    );
-  }
-
-  // If not signed in: both mobile and desktop open AuthModal directly in 1 click
+  // If not signed in (including initial check before /api/auth/me settles):
+  // keep Login / Sign In immediately clickable in 1 click without a dead skeleton placeholder.
   if (!me) {
     return (
       <>
@@ -125,9 +114,9 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
         <button
           type="button"
           onClick={() => setAuthModalOpen(true)}
-          className={`hidden lg:inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 t-label transition-all cursor-pointer ${
+          className={`hidden lg:inline-flex h-9 items-center gap-2 rounded-full border px-3.5 t-label leading-none whitespace-nowrap transition-all cursor-pointer ${
             night
-              ? "border-ivory/25 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
+              ? "border-ivory/30 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
               : "border-paper-line bg-paper-0 text-ink hover:border-ink"
           }`}
           aria-label="Sign In or Access Account"
@@ -199,7 +188,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
           {/* Navigation Links */}
           <div className="space-y-0.5 py-1">
             <Link
-              href="/account?tab=bookings"
+              href="/account/?tab=bookings"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
@@ -213,7 +202,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             </Link>
 
             <Link
-              href="/account?tab=travellers"
+              href="/account/?tab=travellers"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
@@ -227,7 +216,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             </Link>
 
             <Link
-              href="/account?tab=wallet"
+              href="/account/?tab=wallet"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
@@ -239,7 +228,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             </Link>
 
             <Link
-              href="/account?tab=profile"
+              href="/account/?tab=profile"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >
@@ -251,7 +240,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
             </Link>
 
             <Link
-              href="/account?tab=support"
+              href="/account/?tab=support"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
             >

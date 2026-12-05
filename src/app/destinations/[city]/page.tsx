@@ -20,6 +20,7 @@ import { STORIES } from "@/data/stories";
 import { destinationOgImage, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { PlannerCta } from "@/components/planner/PlannerCta";
+import { SkeletonGate } from "@/components/ui/SkeletonGate";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -55,7 +56,8 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
   const lon = Number(d.coordinates.split(" ")[2].replace("°", ""));
 
   return (
-    <>
+    <div className="relative">
+      <SkeletonGate variant="destination-detail" />
       {/* ── Opening shot ─────────────────────────────────────── */}
       <HeroEntrance pageKey={`dest-${d.slug}`}>
         <section className="surface-night relative isolate min-h-[100svh] overflow-hidden">
@@ -231,6 +233,6 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
           geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lon },
         }}
       />
-    </>
+    </div>
   );
 }

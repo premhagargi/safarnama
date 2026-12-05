@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { api } from "@/lib/client-api";
+import { useLivePackages } from "@/lib/use-live-packages";
 import { Scene } from "@/components/art/Scene";
 import { Icon } from "@/components/ui/Icon";
 import type { Destination } from "@/data/types";
@@ -22,8 +22,6 @@ export interface UpcomingTripCardData {
   slugs: string[];
   provisional: boolean;
 }
-
-type LivePackage = { slug: string; seatsLeft: number; soldOut: boolean };
 
 function seatLabel(n: number) {
   if (n <= 0) {
@@ -48,23 +46,14 @@ function seatLabel(n: number) {
 }
 
 export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) {
-  const [live, setLive] = useState<Record<string, number> | null>(null);
+  const { liveBySlug, loading, error, retry } = useLivePackages(450);
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    api<LivePackage[]>("/api/packages", { signal: ctrl.signal })
-      .then((list) => {
-        const m: Record<string, number> = {};
-        list.forEach((p) => (m[p.slug] = Math.max(0, p.seatsLeft)));
-        if (trips.some((r) => r.slugs.some((s) => s in m))) {
-          setLive(m);
-        }
-      })
-      .catch(() => {
-        /* keep static numbers */
-      });
-    return () => ctrl.abort();
-  }, [trips]);
+  const live = React.useMemo(() => {
+    if (!liveBySlug) return null;
+    const m: Record<string, number> = {};
+    Object.values(liveBySlug).forEach((p) => (m[p.slug] = p.seatsLeft));
+    return trips.some((r) => r.slugs.some((s) => s in m)) ? m : null;
+  }, [liveBySlug, trips]);
 
   const seatsFor = (r: UpcomingTripCardData) => {
     if (!live) return r.seats;
@@ -94,6 +83,15 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {error ? (
+              <button
+                type="button"
+                onClick={retry}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-crimson/30 bg-paper-0 px-3.5 text-xs font-medium text-crimson hover:bg-crimson/5 cursor-pointer"
+              >
+                <span>Live seats offline · Retry</span>
+              </button>
+            ) : null}
             <Link href="/tours/" className="btn btn-ghost-paper text-xs">
               All tours
             </Link>
@@ -135,10 +133,17 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                           <span className="rounded-full bg-crimson/10 px-2.5 py-0.5 font-bold uppercase tracking-wider text-crimson">
                             {t.kind}
                           </span>
-                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider ${seatInfo.badge}`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${seatInfo.dot}`} />
-                            {seatInfo.text}
-                          </span>
+                          {loading ? (
+                            <span
+                              aria-hidden="true"
+                              className="oxd-skeleton inline-block h-5 w-20 rounded-full"
+                            />
+                          ) : (
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider ${seatInfo.badge}`}>
+                              <span className={`h-1.5 w-1.5 rounded-full ${seatInfo.dot}`} />
+                              {seatInfo.text}
+                            </span>
+                          )}
                         </div>
                         <span className="shrink-0 font-mono text-ink-muted">
                           {t.dates}
@@ -162,9 +167,9 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                     </div>
 
                     {/* Price footer */}
-                    <div className="border-t border-paper-line pt-2.5 flex items-center justify-between text-xs">
-                      <span className="text-ink-muted text-[0.6875rem]">From, per person</span>
-                      <span className="font-mono font-bold text-ink text-xs sm:text-sm">{t.price}</span>
+                    <div className="border-t border-paper-line pt-3 flex items-baseline justify-between gap-2">
+                      <span className="text-ink-muted text-[0.75rem] font-medium">From, per person</span>
+                      <span className="font-[family-name:var(--font-mono)] text-lg sm:text-[1.2rem] font-bold tracking-tight text-ink tnum">{t.price}</span>
                     </div>
                   </div>
                 </Link>

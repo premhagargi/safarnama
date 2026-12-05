@@ -386,6 +386,7 @@
 
 /* ── Unified Framed Card System (all cards site-wide) ─────────────────── */
 .oxd-card {
+  position: relative;
   background-color: #ffffff;
   border: 1px solid rgb(224 210 192 / 0.85);
   border-radius: 26px;
@@ -394,16 +395,18 @@
     0 4px 16px -4px rgb(39 38 45 / 0.08),
     0 1px 4px rgb(39 38 45 / 0.04);
   transition:
-    transform 260ms var(--ease-emphasis),
-    box-shadow 260ms var(--ease-emphasis),
-    border-color 200ms var(--ease-standard);
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms var(--ease-standard);
 }
-.oxd-card--interactive:hover {
-  transform: translateY(-2px);
-  border-color: rgb(224 210 192);
-  box-shadow:
-    0 12px 24px -8px rgb(39 38 45 / 0.14),
-    0 2px 8px rgb(39 38 45 / 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .oxd-card--interactive:hover {
+    transform: translateY(-4px);
+    border-color: rgb(199 168 107 / 0.65);
+    box-shadow:
+      0 20px 38px -12px rgb(39 38 45 / 0.16),
+      0 4px 12px rgb(39 38 45 / 0.05);
+  }
 }
 .oxd-card--interactive:active {
   transform: translateY(0) scale(0.985);
@@ -413,6 +416,21 @@
   overflow: hidden;
   border-radius: 18px;
   background-color: var(--color-paper-100);
+}
+.oxd-card--interactive .oxd-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 246 234 / 0.22) 50%, transparent 65%);
+  transform: translateX(-115%);
+  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oxd-card--interactive:hover .oxd-card__media::after {
+    transform: translateX(115%);
+  }
 }
 .oxd-card__surface {
   border-radius: 18px;
@@ -433,12 +451,23 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 1px solid transparent;
-  transition: background-color 240ms var(--ease-standard), color 240ms var(--ease-standard),
-    border-color 240ms var(--ease-standard), transform 160ms var(--ease-standard);
+  transition:
+    background-color 240ms var(--ease-standard),
+    color 240ms var(--ease-standard),
+    border-color 240ms var(--ease-standard),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
   white-space: nowrap;
 }
-.btn:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
 .btn[aria-disabled="true"],
 .btn:disabled {
   cursor: not-allowed;
@@ -466,9 +495,15 @@
   text-transform: uppercase;
   border-bottom: 1px solid currentColor;
   padding-bottom: 3px;
-  transition: gap 240ms var(--ease-standard);
+  transition: gap 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms var(--ease-standard);
 }
-.link-arrow:hover { gap: 14px; }
+.link-arrow svg {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-arrow:hover { gap: 13px; }
+  .link-arrow:hover svg { transform: translateX(2px); }
+}
 
 /* ── Chips (the only pills in the system) ─────────────────── */
 .chip {
@@ -631,21 +666,11 @@
   display: block;
 }
 
-/* ── Scroll reveal: hide animatable items before JS hydrates ─────────────
-   [data-reveal-pending] is set on the Reveal wrapper before mount.
-   The Reveal component removes it once GSAP's ScrollTrigger is wired up
-   (or immediately if reduced-motion). This prevents the FOUC where content
-   is visible for a frame before the animation sets opacity→0.           */
-[data-reveal-pending] [data-reveal-item] {
-  opacity: 0;
-  transform: translateY(28px);
-}
-
+/* ── Scroll reveal: keep elements interactive & visible immediately ───── */
+[data-reveal-pending] [data-reveal-item],
 [data-mask-pending] {
-  clip-path: inset(100% 0% 0% 0%);
-}
-[data-mask-pending] > :first-child {
-  transform: scale(1.22);
+  opacity: 1;
+  clip-path: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1008,11 +1033,15 @@
   .lift:hover {
     transform: translateY(-6px);
   }
-  .photo-zoom img {
-    transition: transform 1400ms var(--ease-emphasis);
+  .photo-zoom img,
+  .photo-zoom video {
+    transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .photo-zoom:hover img {
-    transform: scale(1.045);
+  @media (hover: hover) and (pointer: fine) {
+    .photo-zoom:hover img,
+    .photo-zoom:hover video {
+      transform: scale(1.045);
+    }
   }
 
   /* ── Pinned rail panels ──────────────────────────────────────── */
@@ -1383,7 +1412,14 @@
   100% { background-position: 200% 0; }
 }
 .oxd-skeleton {
-  background: linear-gradient(90deg, var(--color-paper-100) 25%, #fffdf9 50%, var(--color-paper-100) 75%);
-  background-size: 200% 100%;
-  animation: oxdShimmer 1.6s linear infinite;
+  background: linear-gradient(
+    90deg,
+    #e9e1d4 0%,
+    #f3ede3 28%,
+    #ffffff 50%,
+    #f3ede3 72%,
+    #e9e1d4 100%
+  );
+  background-size: 220% 100%;
+  animation: oxdShimmer 1.25s ease-in-out infinite;
 }
