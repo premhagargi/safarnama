@@ -98,24 +98,30 @@ export function CustomerPortal() {
     }
   };
 
+  // Auto-open AuthModal when landing signed out so user saves a click
+  useEffect(() => {
+    if (me === null) {
+      setAuthModalOpen(true);
+    }
+  }, [me]);
+
   // Still verifying session
   if (me === undefined) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
-        <Spinner size={26} className="text-slate-800" />
-        <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-slate-500">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-paper-50 gap-3">
+        <Spinner size={26} className="text-ink" />
+        <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-ink-muted">
           Loading your travel account…
         </p>
       </div>
     );
   }
 
-  // Not signed in: Clean light prompt to authenticate
   if (me === null) {
     return (
-      <div className="min-h-[calc(100svh-76px)] bg-slate-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-8 sm:p-10 shadow-xl text-center space-y-6">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 mx-auto">
+      <div className="min-h-[calc(100svh-76px)] bg-paper-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-3xl border border-paper-line bg-paper-0 p-8 sm:p-10 shadow-xl text-center space-y-6">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-crimson/10 border border-crimson/20 text-crimson mx-auto">
             <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
@@ -123,11 +129,11 @@ export function CustomerPortal() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-[family-name:var(--font-sans)]">
+            <h1 className="text-2xl font-bold tracking-tight text-ink font-[family-name:var(--font-sans)]">
               Welcome to Your Travel Hub
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-              Sign in with your mobile number or email to view upcoming bookings, download tax invoices, and manage saved co-travellers.
+            <p className="text-xs sm:text-sm text-ink-muted mt-2 leading-relaxed">
+              Sign in with your email to view upcoming bookings, download tax invoices, and manage saved co-travellers.
             </p>
           </div>
 
@@ -135,13 +141,13 @@ export function CustomerPortal() {
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="w-full rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-sm cursor-pointer"
+              className="w-full rounded-xl bg-crimson py-3 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors shadow-sm cursor-pointer"
             >
               Sign In to My Account
             </button>
             <Link
               href="/"
-              className="block text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors pt-2"
+              className="block text-xs font-semibold text-ink-muted hover:text-ink transition-colors pt-2"
             >
               ← Return to Collection
             </Link>

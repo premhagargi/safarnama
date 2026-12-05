@@ -30,7 +30,7 @@ export function PageHero({
 
   return (
     <HeroEntrance pageKey={pageKey}>
-      <section className="surface-night relative isolate overflow-hidden border-b border-night-line">
+      <section className={`${art ? "surface-night border-night-line" : "surface-paper border-paper-line"} relative isolate overflow-hidden border-b`}>
         {art ? (
           <div data-hero-bg className="absolute inset-0 -z-20">
             <Parallax speed={0.3} className="absolute -inset-y-[10%] inset-x-0">
@@ -43,7 +43,7 @@ export function PageHero({
         ) : (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] [background-image:linear-gradient(to_right,#e8e0d2_1px,transparent_1px),linear-gradient(to_bottom,#e8e0d2_1px,transparent_1px)] [background-size:96px_96px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+            className="pointer-events-none absolute inset-0 -z-10 opacity-[0.35] [background-image:linear-gradient(to_right,#e0d2c0_1px,transparent_1px),linear-gradient(to_bottom,#e0d2c0_1px,transparent_1px)] [background-size:96px_96px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
           />
         )}
         <div
@@ -52,12 +52,12 @@ export function PageHero({
           }`}
         >
           <div data-hero-fade className="grid gap-7">
-            <Breadcrumbs items={crumbs} />
+            <Breadcrumbs items={crumbs} tone={art ? "night" : "paper"} />
             <Meridian lead end className="max-w-sm">
               {label}
             </Meridian>
             <h1 className="t-display-l max-w-4xl">{title}</h1>
-            {intro ? <div className="t-body-l measure text-ivory/85">{intro}</div> : null}
+            {intro ? <div className={`t-body-l measure ${art ? "text-ivory/85" : "text-ink-soft"}`}>{intro}</div> : null}
           </div>
           {aside ?? null}
         </div>

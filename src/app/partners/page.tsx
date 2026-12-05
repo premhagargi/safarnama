@@ -29,7 +29,7 @@ export default function PartnersPage() {
         label="For businesses"
         title={
           <>
-            Be part of <em className="font-normal italic text-champagne">the itinerary.</em>
+            Be part of <em className="font-normal italic text-crimson">the itinerary.</em>
           </>
         }
         intro="We build trips around places that are genuinely good at what they do. If that’s you, tell us about your business. We review every application, and approved partners are used in our Tours and Vacations."
@@ -50,25 +50,25 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="surface-night section">
+      <section className="surface-paper bg-paper-100/50 section border-y border-paper-line">
         <div className="wrap grid gap-12">
           <div className="grid gap-6">
             <Meridian lead end>How it works</Meridian>
-            <h2 className="t-display-m">
-              Sign up, we review, <em className="font-normal italic text-champagne">we build you in.</em>
+            <h2 className="t-display-m text-ink">
+              Sign up, we review, <em className="font-normal italic text-crimson">we build you in.</em>
             </h2>
           </div>
-          <ol className="grid gap-px border border-night-line bg-night-line md:grid-cols-4">
+          <ol className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-4">
             {[
               ["Sign up", "A short form: who you are, what you do, where."],
               ["Review", "The team checks your business and may ask for more detail or a visit."],
               ["Approved", "You become an ONEX partner for stays, meals, transport or activities."],
               ["In the itinerary", "We attach you to the trips that fit — and photograph you properly."],
             ].map(([k, v], i) => (
-              <li key={k} className="grid content-start gap-3 bg-night-900 p-6">
-                <span className="font-[family-name:var(--font-mono)] text-[1.75rem] leading-none text-champagne">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="t-heading-m">{k}</h3>
-                <p className="text-[0.9375rem] text-ivory-muted">{v}</p>
+              <li key={k} className="grid content-start gap-3 bg-paper-0 p-6">
+                <span className="font-[family-name:var(--font-mono)] text-[1.75rem] leading-none text-crimson">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="t-heading-m text-ink">{k}</h3>
+                <p className="text-[0.9375rem] text-ink-muted">{v}</p>
               </li>
             ))}
           </ol>
@@ -78,8 +78,8 @@ export default function PartnersPage() {
               "Partners aren’t listed publicly — guests meet you as part of the trip.",
               "Guests pay ONEX. Commercial terms are agreed with you directly.",
             ].map((x) => (
-              <li key={x} className="flex gap-3 text-ivory-muted">
-                <Icon name="check" size={18} className="mt-0.5 flex-none text-champagne" />
+              <li key={x} className="flex gap-3 text-ink-soft">
+                <Icon name="check" size={18} className="mt-0.5 flex-none text-crimson" />
                 {x}
               </li>
             ))}

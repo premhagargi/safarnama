@@ -17,10 +17,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed photograph: the header floats transparent over it. */
-const OVERLAY =
-  /^\/$|^\/destinations\/[^/]+\/?$|^\/(tours|vacations)\/[^/]+\/?$|^\/(club|events)\/?$/;
-/** Dark pages: the header stays night-toned even once scrolled. */
-const NIGHT_PAGES = /^\/(club|events)(\/|$)/;
+const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
 
 const linkBase =
   "relative inline-flex min-h-11 items-center px-1.5 xl:px-3 text-[0.75rem] xl:text-[0.8rem] font-semibold tracking-[0.08em] xl:tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
@@ -28,7 +25,6 @@ const linkBase =
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const overlay = OVERLAY.test(pathname);
-  const nightPage = NIGHT_PAGES.test(pathname);
   const { open: openPlanner } = usePlanner();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,30 +34,50 @@ export function SiteHeader() {
 
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const hiddenRef = useRef(false);
 
   useEffect(() => setMounted(true), []);
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  // Solid after 40px; hide on scroll down, reveal on scroll up.
+  // Solid after 40px; hide on scroll down, reveal on intentional scroll up.
   useEffect(() => {
     let last = window.scrollY;
+    let upAccum = 0;
     let ticking = false;
+    hiddenRef.current = false;
+    setHidden(false);
+
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
+        const delta = y - last;
         setScrolled(y > 40);
-        let nextHidden = false;
-        if (y < 160) nextHidden = false;
-        else if (y > last + 6) nextHidden = true;
-        else if (y < last - 6) nextHidden = false;
-        else nextHidden = hidden;
 
-        setHidden(nextHidden);
-        window.dispatchEvent(
-          new CustomEvent("oxd-header-visibility", { detail: { hidden: nextHidden } })
-        );
+        let nextHidden = hiddenRef.current;
+        if (y < 140) {
+          nextHidden = false;
+          upAccum = 0;
+        } else if (delta > 3) {
+          // Any sustained downward motion hides and keeps hidden
+          nextHidden = true;
+          upAccum = 0;
+        } else if (delta < -2) {
+          // Only reveal after deliberate upward scroll (>18px), never on micro-jitter
+          upAccum += -delta;
+          if (upAccum > 18) {
+            nextHidden = false;
+          }
+        }
+
+        if (nextHidden !== hiddenRef.current) {
+          hiddenRef.current = nextHidden;
+          setHidden(nextHidden);
+          window.dispatchEvent(
+            new CustomEvent("oxd-header-visibility", { detail: { hidden: nextHidden } })
+          );
+        }
         last = y;
         ticking = false;
       });
@@ -116,7 +132,7 @@ export function SiteHeader() {
   }, [menuOpen, closeMenu]);
 
   const isTransparent = overlay && !scrolled;
-  const night = nightPage || isTransparent;
+  const night = isTransparent;
 
   const linkTone = (active: boolean) =>
     night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active ? "text-ink" : "text-ink-muted hover:text-ink";
@@ -210,19 +226,22 @@ export function SiteHeader() {
             aria-modal="true"
             aria-label="Menu"
             data-lenis-prevent
-            className="mobile-menu surface-night fixed inset-0 z-[200] flex flex-col lg:hidden"
+            className="mobile-menu surface-paper fixed inset-0 z-[200] flex flex-col bg-paper-50 text-ink lg:hidden"
           >
-            <div className="flex h-16 flex-none items-center gap-2 px-4 sm:px-6">
-              <button
-                type="button"
-                data-autofocus
-                onClick={() => closeMenu()}
-                aria-label="Close menu"
-                className="-ml-2 inline-flex h-11 items-center gap-2 px-2 text-ivory"
-              >
-                <Icon name="close" size={22} />
-              </button>
-              <Logo tone="night" size="sm" />
+            <div className="flex h-16 flex-none items-center justify-between gap-2 border-b border-paper-line px-4 sm:px-6">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-autofocus
+                  onClick={() => closeMenu()}
+                  aria-label="Close menu"
+                  className="-ml-2 inline-flex h-11 items-center gap-2 px-2 text-ink"
+                >
+                  <Icon name="close" size={22} />
+                </button>
+                <Logo tone="paper" size="sm" />
+              </div>
+              <OriginPicker compact tone="paper" />
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col justify-between px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
@@ -230,22 +249,22 @@ export function SiteHeader() {
                 {[...PRIMARY_NAV, MEMBERS_NAV].map((item, i) => {
                   const active = isActive(pathname, item.href);
                   return (
-                    <li key={item.href} className="mm-in border-b border-night-line" style={{ ["--i" as string]: i }}>
+                    <li key={item.href} className="mm-in border-b border-paper-line" style={{ ["--i" as string]: i }}>
                       <Link
                         href={item.href}
                         onClick={() => closeMenu(false)}
                         aria-current={active ? "page" : undefined}
                         className="flex items-center gap-4 py-[1.1rem]"
                       >
-                        <span className="t-meta w-5 text-ivory-muted">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="t-meta w-5 text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                         <span
                           className={`font-[family-name:var(--font-display)] text-[1.9rem] font-extralight leading-none ${
-                            active ? "text-champagne" : "text-ivory"
+                            active ? "text-crimson" : "text-ink"
                           }`}
                         >
                           {item.label}
                         </span>
-                        <Icon name="arrow" size={16} className="ml-auto text-champagne/70" />
+                        <Icon name="arrow" size={16} className="ml-auto text-crimson/80" />
                       </Link>
                     </li>
                   );
@@ -259,7 +278,7 @@ export function SiteHeader() {
                       <Link
                         href={item.href}
                         onClick={() => closeMenu(false)}
-                        className="inline-flex min-h-9 items-center text-[0.875rem] text-ivory-muted hover:text-ivory"
+                        className="inline-flex min-h-9 items-center text-[0.875rem] text-ink-muted hover:text-ink"
                       >
                         {item.label}
                       </Link>

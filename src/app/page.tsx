@@ -9,7 +9,6 @@ import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
 import { Photo } from "@/components/media/Photo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MaskReveal, Reveal, VelocityMarquee } from "@/components/scroll/primitives";
-import { PinnedRail } from "@/components/scroll/PinnedRail";
 import { TextScrub } from "@/components/scroll/TextScrub";
 import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
@@ -132,7 +131,7 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
 }
 
 export default function HomePage() {
-  const season = seasonRows();
+  const season = seasonRows(4);
 
   const sample = getTrip("spiti-high-desert-circuit");
   const sampleDest = getDestination(sample.destination);
@@ -154,30 +153,31 @@ export default function HomePage() {
       <HomeHero />
 
       {/* 02 ─ One short line about who we are ────────────────────────── */}
-      <section className="surface-night border-b border-night-line">
+      <section className="surface-paper border-b border-paper-line">
         <div className="wrap section grid gap-10 lg:grid-cols-[0.34fr_1fr] lg:gap-20">
           <Meridian lead end className="h-fit max-w-[16rem] lg:mt-3">
             Who we are
           </Meridian>
           <TextScrub
-            className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,3.25rem)] font-extralight leading-[1.15] tracking-[-0.015em]"
+            className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,3.25rem)] font-extralight leading-[1.15] tracking-[-0.015em] text-ink"
             text="A travel club for people who travel slowly and come back. We plan every trip ourselves, keep the groups small, and give you a card at the end."
             emphasis={["club", "slowly", "small", "card"]}
+            emphasisClass="italic text-crimson"
           />
         </div>
       </section>
 
       {/* 03 ─ What we do ─────────────────────────────────────────────── */}
-      <section id="society" className="surface-night section scroll-mt-16" aria-labelledby="society-h">
+      <section id="society" className="surface-paper section scroll-mt-16" aria-labelledby="society-h">
         <div className="wrap grid gap-12 lg:gap-16">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid max-w-3xl gap-5">
-              <p data-reveal-item className="t-meta text-champagne">What we do</p>
-              <h2 data-reveal-item id="society-h" className="t-display-l">
-                Four ways to <em className="italic text-champagne">travel with us.</em>
+              <p data-reveal-item className="t-meta text-crimson">What we do</p>
+              <h2 data-reveal-item id="society-h" className="t-display-l text-ink">
+                Four ways to <em className="italic text-crimson">travel with us.</em>
               </h2>
             </Reveal>
-            <p className="measure max-w-[32ch] text-[0.975rem] text-ivory-muted">
+            <p className="measure max-w-[32ch] text-[0.975rem] text-ink-muted">
               Join a tour, book a vacation, or come to an event. The club follows.
             </p>
           </div>
@@ -186,7 +186,7 @@ export default function HomePage() {
       </section>
 
       {/* 04 ─ A line that runs at the speed you scroll ───────────────── */}
-      <div className="surface-night overflow-hidden border-y border-night-line py-6 lg:py-9">
+      <div className="surface-paper bg-paper-100/70 overflow-hidden border-y border-paper-line py-6 lg:py-9">
         <VelocityMarquee text="Tours · Vacations · Events · The Club · Batch Nº 001 ·" baseSpeed={0.5} />
       </div>
 
@@ -196,93 +196,85 @@ export default function HomePage() {
       )}
 
       {/* 08 ─ Events ────────────────────────────────────────────────── */}
-      <section className="surface-night relative isolate overflow-hidden" aria-labelledby="gather-h">
+      <section className="surface-paper bg-paper-100/45 relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="gather-h">
         <div className="grid lg:min-h-[88svh] lg:grid-cols-2">
           <div className="relative min-h-[58svh] lg:min-h-0">
             <MaskReveal className="absolute inset-0 overflow-hidden">
               <Photo src="/media/home/campfire-circle" sizes="(min-width:1024px) 50vw, 100vw" position="55% 60%" />
             </MaskReveal>
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-night-900/30" />
-            <p className="t-meta absolute bottom-6 left-5 text-ivory/80 md:left-8">A fire on every tour</p>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
+            <p className="t-meta absolute bottom-6 left-5 text-ivory/90 md:left-8">A fire on every tour</p>
           </div>
           <div className="wrap grid content-center gap-10 py-16 lg:px-16 lg:py-24 xl:px-20">
             <Reveal className="grid gap-5">
-              <p data-reveal-item className="t-meta text-champagne">Events</p>
-              <h2 data-reveal-item id="gather-h" className="t-display-l">
-                Between trips, <em className="italic text-champagne">we keep a table.</em>
+              <p data-reveal-item className="t-meta text-crimson">Events</p>
+              <h2 data-reveal-item id="gather-h" className="t-display-l text-ink">
+                Between trips, <em className="italic text-crimson">we keep a table.</em>
               </h2>
-              <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/80">
+              <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
                 Dinners and meetups in your own city — a good way to meet us before you travel.
               </p>
             </Reveal>
-            <Reveal as="ul" stagger={0.1} className="grid border-t border-night-line">
+            <Reveal as="ul" stagger={0.1} className="grid border-t border-paper-line">
               {GATHERINGS.slice(0, 3).map((g) => (
-                <li key={g.slug} data-reveal-item className="border-b border-night-line">
+                <li key={g.slug} data-reveal-item className="border-b border-paper-line">
                   <Link href={`/events/#rsvp-${g.slug}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
-                    <span className="t-meta text-champagne">{g.number}</span>
+                    <span className="t-meta text-crimson">{g.number}</span>
                     <span className="grid gap-1">
-                      <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ivory">{g.title}</span>
-                      <span className="text-[0.9rem] text-ivory-muted">{g.line}</span>
+                      <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ink">{g.title}</span>
+                      <span className="text-[0.9rem] text-ink-muted">{g.line}</span>
                     </span>
-                    <Icon name="arrow" size={16} className="text-champagne transition-transform duration-300 group-hover:translate-x-1" />
+                    <Icon name="arrow" size={16} className="text-crimson transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                 </li>
               ))}
             </Reveal>
             <div>
-              <Link href="/events/" className="btn btn-primary-night">Request a seat</Link>
+              <Link href="/events/" className="btn btn-crimson">Request a seat</Link>
             </div>
           </div>
         </div>
       </section>
 
       {/* 09 ─ How joining works ─────────────────────────────────────── */}
-      <section className="surface-night section relative isolate overflow-hidden border-t border-night-line" aria-labelledby="way-h">
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <Photo src="/media/home/the-pour" className="opacity-[0.12]" position="70% center" />
-          <div className="absolute inset-0 bg-gradient-to-b from-night-900 via-night-900/80 to-night-900" />
-        </div>
+      <section className="surface-paper section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="way-h">
         <div className="wrap grid gap-14">
           <Reveal className="grid max-w-3xl gap-5">
-            <p data-reveal-item className="t-meta text-champagne">Joining</p>
-            <h2 data-reveal-item id="way-h" className="t-display-l">
-              The club is <em className="italic text-champagne">earned, not bought.</em>
+            <p data-reveal-item className="t-meta text-crimson">Joining</p>
+            <h2 data-reveal-item id="way-h" className="t-display-l text-ink">
+              The club is <em className="italic text-crimson">earned, not bought.</em>
             </h2>
           </Reveal>
-          <Reveal as="ol" stagger={0.12} className="grid gap-px bg-night-line md:grid-cols-3">
+          <Reveal as="ol" stagger={0.12} className="grid gap-px border border-paper-line bg-paper-line md:grid-cols-3">
             {WAY_IN.map((w) => (
-              <li key={w.step} data-reveal-item className="grid content-start gap-5 bg-night-900 p-7 lg:p-10">
-                <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-champagne/80">{w.step}</span>
-                <span className="t-heading-l text-ivory">{w.title}</span>
-                <p className="text-[0.975rem] leading-relaxed text-ivory-muted">{w.line}</p>
+              <li key={w.step} data-reveal-item className="grid content-start gap-5 bg-paper-0 p-7 lg:p-10">
+                <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-crimson">{w.step}</span>
+                <span className="t-heading-l text-ink">{w.title}</span>
+                <p className="text-[0.975rem] leading-relaxed text-ink-muted">{w.line}</p>
               </li>
             ))}
           </Reveal>
           <div className="flex flex-wrap gap-3">
-            <Link href="/club/#join" className="btn btn-primary-night">Join the club</Link>
-            <Link href="/members/" className="btn btn-ghost-night">Already travelled? Sign in</Link>
+            <Link href="/club/#join" className="btn btn-crimson">Join the club</Link>
+            <Link href="/members/" className="btn btn-ghost-paper">Already travelled? Sign in</Link>
           </div>
         </div>
       </section>
 
       {/* 10 ─ The card ──────────────────────────────────────────────── */}
-      <section className="surface-night section relative isolate overflow-hidden border-t border-night-line" aria-labelledby="card-h">
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <Photo src="/media/home/the-table" className="opacity-[0.18]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-night-900 via-night-900/92 to-night-900/70" />
-        </div>
+      <section className="surface-paper bg-paper-100/50 section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="card-h">
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,380px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">At the end</p>
-            <h2 data-reveal-item id="card-h" className="t-display-l">
-              A card with <em className="italic text-champagne">your name on it.</em>
+            <p data-reveal-item className="t-meta text-crimson">At the end</p>
+            <h2 data-reveal-item id="card-h" className="t-display-l text-ink">
+              A card with <em className="italic text-crimson">your name on it.</em>
             </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/80">
+            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Every destination has a number. On the last night, your host gives you a card with that number, your name
               and your dates — yours to keep.
             </p>
             <div data-reveal-item>
-              <Link href="/about/#the-card" className="link-arrow text-champagne">
+              <Link href="/about/#the-card" className="link-arrow text-crimson">
                 How the card works <Icon name="arrow" size={16} />
               </Link>
             </div>
@@ -358,23 +350,19 @@ export default function HomePage() {
       </section>
 
       {/* 14 ─ Ask us ────────────────────────────────────────────────── */}
-      <section id="enquire" className="surface-night relative isolate overflow-hidden" aria-labelledby="enquire-h">
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <Photo src="/media/home/first-light-friends" position="center 60%" />
-        </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-night-900/90 via-night-900/65 to-night-900/40" />
+      <section id="enquire" className="surface-paper bg-paper-100/60 relative isolate overflow-hidden border-t border-paper-line" aria-labelledby="enquire-h">
         <div className="wrap section grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">Ask us</p>
-            <h2 data-reveal-item id="enquire-h" className="t-display-l">
-              Not sure <em className="italic text-champagne">where to go?</em>
+            <p data-reveal-item className="t-meta text-crimson">Ask us</p>
+            <h2 data-reveal-item id="enquire-h" className="t-display-l text-ink">
+              Not sure <em className="italic text-crimson">where to go?</em>
             </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/85">
+            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
             </p>
           </Reveal>
-          <div className="border border-night-line bg-night-900/85 p-6 backdrop-blur-sm sm:p-8">
-            <EnquiryForm tone="night" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
+          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-8">
+            <EnquiryForm tone="paper" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
           </div>
         </div>
       </section>

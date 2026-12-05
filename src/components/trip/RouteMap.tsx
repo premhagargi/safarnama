@@ -178,16 +178,16 @@ export function RouteMap({
   // Fallback to SVG sketch if token is not configured or in no-JS environments
   if (!MAPBOX_TOKEN || !mounted) {
     return (
-      <figure className="relative overflow-hidden border border-paper-line bg-night-900 text-ivory">
-        <div className="flex h-[360px] w-full items-center justify-center bg-night-900 text-ivory/60">
+      <figure className="relative overflow-hidden rounded-xl border border-paper-line bg-paper-0 text-ink">
+        <div className="flex h-[360px] w-full items-center justify-center bg-paper-100 text-ink-muted">
           <div className="grid justify-items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-champagne border-t-transparent" />
-            <span className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-ivory/60">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-crimson border-t-transparent" />
+            <span className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-ink-muted">
               Loading Route Map...
             </span>
           </div>
         </div>
-        <figcaption className="t-meta flex justify-between gap-3 border-t border-night-line px-4 py-3 text-ivory-muted">
+        <figcaption className="t-meta flex justify-between gap-3 border-t border-paper-line px-4 py-3 text-ink-muted">
           <span>{ownWay ? "Make your own way" : "Route sketch"}</span>
           <span>{destination.coordinates}</span>
         </figcaption>
@@ -196,24 +196,24 @@ export function RouteMap({
   }
 
   return (
-    <figure className="relative overflow-hidden border border-paper-line bg-night-900 text-ivory">
+    <figure className="relative overflow-hidden rounded-xl border border-paper-line bg-paper-0 text-ink">
       {/* Top Map Instrument Header */}
-      <div className="flex items-center justify-between border-b border-night-line bg-night-900/90 px-4 py-2.5 backdrop-blur-xs">
+      <div className="flex items-center justify-between border-b border-paper-line bg-paper-50 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-champagne animate-pulse" />
-          <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.12em] text-ivory/80">
+          <span className="h-2 w-2 rounded-full bg-crimson animate-pulse" />
+          <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.12em] text-ink-soft">
             {ownWay ? "Local Route" : `Transit Routes · ${origins.map(originName).join(", ")}`}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center rounded-full border border-night-line bg-night-800/80 p-0.5">
+          <div className="flex items-center rounded-full border border-paper-line bg-paper-0 p-0.5">
             <button
               type="button"
               onClick={switchTo3D}
-              className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all ${
+              className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all cursor-pointer ${
                 viewMode === "3d"
-                  ? "bg-champagne text-night-900 font-semibold shadow-xs"
-                  : "text-ivory/60 hover:text-ivory"
+                  ? "bg-crimson text-ivory font-semibold shadow-xs"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
               3D Terrain
@@ -222,17 +222,17 @@ export function RouteMap({
               <button
                 type="button"
                 onClick={switchToRoute}
-                className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all ${
+                className={`rounded-full px-2.5 py-1 font-[family-name:var(--font-mono)] text-[0.625rem] uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   viewMode === "route"
-                    ? "bg-champagne text-night-900 font-semibold shadow-xs"
-                    : "text-ivory/60 hover:text-ivory"
+                    ? "bg-crimson text-ivory font-semibold shadow-xs"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 Full Route
               </button>
             )}
           </div>
-          <span className="hidden font-[family-name:var(--font-mono)] text-[0.6875rem] tracking-[0.08em] text-champagne sm:inline">
+          <span className="hidden font-[family-name:var(--font-mono)] text-[0.6875rem] tracking-[0.08em] text-crimson sm:inline">
             Destination {destination.number}
           </span>
         </div>
@@ -341,7 +341,7 @@ export function RouteMap({
       </div>
 
       {/* Map Instrument Footer */}
-      <figcaption className="t-meta flex justify-between gap-3 border-t border-night-line bg-night-900/90 px-4 py-3 text-ivory-muted">
+      <figcaption className="t-meta flex justify-between gap-3 border-t border-paper-line bg-paper-50 px-4 py-3 text-ink-muted">
         <span>{ownWay ? "Make your own way to destination" : "Interactive Mapbox itinerary transit route"}</span>
         <span className="font-[family-name:var(--font-mono)]">{destination.coordinates}</span>
       </figcaption>

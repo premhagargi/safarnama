@@ -69,9 +69,9 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
 
   return (
     <div className="grid gap-6">
-      {/* Compact single-row Search pill + Filters button */}
-      <div className="flex items-center gap-2.5">
-        <div className="relative flex-1">
+      {/* Compact single-row Search pill + Quick City Toggle + Filters button */}
+      <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+        <div className="relative min-w-0 flex-1">
           <input
             type="search"
             value={query}
@@ -100,6 +100,20 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
             </button>
           ) : null}
         </div>
+
+        <button
+          type="button"
+          onClick={() => startTransition(() => setUseOriginFilter((v) => !v))}
+          aria-pressed={useOriginFilter}
+          className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 t-body-sm font-semibold transition-colors cursor-pointer ${
+            useOriginFilter
+              ? "border-crimson bg-crimson text-ivory"
+              : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
+          }`}
+          title="Filter departures from your city"
+        >
+          <span>From {originName(origin)}</span>
+        </button>
 
         <button
           type="button"
@@ -150,10 +164,10 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
 
       {/* Clean Responsive Card Grid */}
       {list.length ? (
-        <ul className="gsap-stagger grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t, idx) => (
             <li key={t.slug}>
-              <TripCard trip={t} origin={activeOrigin} priority={idx < 3} />
+              <TripCard trip={t} origin={activeOrigin} priority={idx < 6} />
             </li>
           ))}
         </ul>

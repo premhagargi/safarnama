@@ -9,9 +9,10 @@ import { OriginPicker } from "@/components/origin/OriginPicker";
 import { useUnlock } from "./Unlock";
 import { Icon } from "@/components/ui/Icon";
 import { Placeholder } from "@/components/ui/primitives";
-import { originName } from "@/data/origins";
+import { Modal } from "@/components/ui/Modal";
+import { ORIGINS, originName } from "@/data/origins";
 import { isOwnWay, nextDeparture, priceFrom, upcomingDepartures } from "@/data/queries";
-import type { DepartureOrigin, Trip } from "@/data/types";
+import type { DepartureOrigin, OriginCity, Trip } from "@/data/types";
 import { dateRange, rupees, year } from "@/lib/format";
 
 /** Deep link into the booking flow with a departure, city, and guests chosen. */
@@ -46,535 +47,385 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
   }
 
   return (
-    <div className="overflow-x-auto border border-paper-line bg-paper-0">
-      <table className="w-full min-w-[720px] text-left text-[0.9375rem]">
-        <caption className="sr-only">Every date and departure city with prices and seats</caption>
-        <thead className="border-b border-paper-line">
-          <tr className="t-meta text-ink-muted">
-            <th scope="col" className="px-5 py-3 font-medium">Dates</th>
-            <th scope="col" className="px-5 py-3 font-medium">{own ? "Arrival" : "From"}</th>
-            <th scope="col" className="px-5 py-3 text-right font-medium">Per person, twin</th>
-            <th scope="col" className="px-5 py-3 text-right font-medium">Seats</th>
-            <th scope="col" className="px-5 py-3 font-medium">Status</th>
-            <th scope="col" className="px-5 py-3"><span className="sr-only">Reserve</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {deps.flatMap((d) =>
-            d.origins.map((o, i) => {
-              const mine = !own && o.city === origin;
-              return (
-                <tr key={d.id + o.city} className={`border-b border-paper-line last:border-b-0 ${mine ? "bg-paper-50" : ""}`}>
-                  <td className="tnum px-5 py-3.5 font-semibold">{i === 0 ? `${dateRange(d.start, d.end)} ${year(d.start)}` : ""}</td>
-                  <td className="px-5 py-3.5">
-                    {own ? "Make your own way" : originName(o.city)}
-                    {mine ? <span className="t-meta ml-2 text-brass">Yours</span> : null}
-                  </td>
-                  <td className="tnum px-5 py-3.5 text-right font-semibold">{rupees(o.pricePerPerson)}</td>
-                  <td className="tnum px-5 py-3.5 text-right">{o.seatsAvailable}</td>
-                  <td className="px-5 py-3.5 text-[0.875rem]">
-                    <StatusText o={o} />
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    {o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 ? (
-                      <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">Waitlist</Link>
-                    ) : (
-                      <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson !min-h-9 !px-4 !text-[0.75rem]">Reserve</Link>
-                    )}
-                  </td>
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
-      <p className="flex items-center gap-2 border-t border-paper-line px-5 py-3 text-[0.8125rem] text-ink-muted">
+    <div className="rounded-xl border border-paper-line bg-paper-0 overflow-hidden">
+      {/* Mobile-friendly card list (eliminates 720px horizontal scroll on phones) */}
+      <div className="grid divide-y divide-paper-line md:hidden">
+        {deps.map((d) => {
+          const matching = !own ? d.origins.filter((o) => o.city === origin) : d.origins;
+          const visibleOrigins = matching.length ? matching : d.origins.slice(0, 1);
+          return visibleOrigins.map((o) => {
+            const full = o.status === "full" || o.status === "closed" || o.seatsAvailable < 1;
+            return (
+              <div key={`${d.id}-${o.city}-m`} className="flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="tnum text-[0.9375rem] font-semibold text-ink">
+                    {dateRange(d.start, d.end)} {year(d.start)}
+                  </p>
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    {own ? "Own way" : `From ${originName(o.city)}`} · <StatusText o={o} />
+                  </p>
+                  <p className="tnum text-[0.875rem] font-semibold text-ink pt-0.5">
+                    {rupees(o.pricePerPerson)} <span className="font-normal text-ink-muted">/ person</span>
+                  </p>
+                </div>
+                {full ? (
+                  <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow shrink-0 !text-[0.75rem]">
+                    Waitlist
+                  </Link>
+                ) : (
+                  <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson shrink-0 !min-h-10 !px-4 !text-[0.75rem]">
+                    Reserve
+                  </Link>
+                )}
+              </div>
+            );
+          });
+        })}
+      </div>
+
+      {/* Desktop/Tablet full comparison table */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[720px] text-left text-[0.9375rem]">
+          <caption className="sr-only">Every date and departure city with prices and seats</caption>
+          <thead className="border-b border-paper-line">
+            <tr className="t-meta text-ink-muted">
+              <th scope="col" className="px-5 py-3 font-medium">Dates</th>
+              <th scope="col" className="px-5 py-3 font-medium">{own ? "Arrival" : "From"}</th>
+              <th scope="col" className="px-5 py-3 text-right font-medium">Per person, twin</th>
+              <th scope="col" className="px-5 py-3 text-right font-medium">Seats</th>
+              <th scope="col" className="px-5 py-3 font-medium">Status</th>
+              <th scope="col" className="px-5 py-3"><span className="sr-only">Reserve</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {deps.flatMap((d) =>
+              d.origins.map((o, i) => {
+                const mine = !own && o.city === origin;
+                return (
+                  <tr key={d.id + o.city} className={`border-b border-paper-line last:border-b-0 ${mine ? "bg-paper-50" : ""}`}>
+                    <td className="tnum px-5 py-3.5 font-semibold">{i === 0 ? `${dateRange(d.start, d.end)} ${year(d.start)}` : ""}</td>
+                    <td className="px-5 py-3.5">
+                      {own ? "Make your own way" : originName(o.city)}
+                      {mine ? <span className="t-meta ml-2 text-crimson">Yours</span> : null}
+                    </td>
+                    <td className="tnum px-5 py-3.5 text-right font-semibold">{rupees(o.pricePerPerson)}</td>
+                    <td className="tnum px-5 py-3.5 text-right">{o.seatsAvailable}</td>
+                    <td className="px-5 py-3.5 text-[0.875rem]">
+                      <StatusText o={o} />
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 ? (
+                        <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">Waitlist</Link>
+                      ) : (
+                        <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson !min-h-9 !px-4 !text-[0.75rem]">Reserve</Link>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="flex items-center gap-2 border-t border-paper-line px-4 py-3 text-[0.8125rem] text-ink-muted sm:px-5">
         Seats update in real time with confirmed reservations.
       </p>
     </div>
   );
 }
 
-function getNightsSummary(trip: Trip): string {
-  if (trip.slug.includes("varanasi")) return "5N Varanasi";
-  if (trip.slug.includes("thailand")) return "2N Bangkok, 3N Chiang Mai";
-  if (trip.slug.includes("dubai")) return "4N Dubai, 1N Desert Oasis";
-  if (trip.slug.includes("malaysia")) return "3N Kuala Lumpur, 2N Penang";
-  if (trip.slug.includes("singapore")) return "4N Singapore";
-  if (trip.slug.includes("vietnam")) return "2N Hanoi, 1N Halong Bay, 2N Hoi An";
-  if (trip.slug.includes("jodhpur") || trip.slug.includes("jaisalmer") || trip.slug.includes("golden-fort")) return "2N Jodhpur, 2N Jaisalmer, 1N Khuri";
-  if (trip.slug.includes("spiti")) return "1N Shimla, 1N Sangla, 1N Nako, 1N Tabo, 2N Kaza, 1N Kalpa";
-  if (trip.slug.includes("ladakh")) return "3N Leh, 1N Nubra, 1N Pangong, 1N Hanle";
-  if (trip.slug.includes("meghalaya")) return "2N Shillong, 2N Cherrapunjee, 1N Mawlynnong";
-  if (trip.slug.includes("kashmir")) return "2N Srinagar, 2N Gulmarg, 1N Pahalgam";
-  return `${trip.nights}N in ${trip.name.split(":")[0].trim()}`;
-}
-
-/** Desktop sticky booking panel with ORN/MMT styled interactive datepicker & rooms editor. */
-export function BookingPanel({ trip }: { trip: Trip }) {
-  const { origin } = useOrigin();
+/**
+ * Clean Airbnb-style Availability & Booking Card:
+ * - Single price + live seats line
+ * - Unified split box: 1-click Departure Date + Origin (hidden when own-way) + inline Travellers stepper
+ * - Total fare integrated into the Reserve CTA (zero duplicate breakdown rows)
+ */
+export function BookingPanel({
+  trip,
+  embedded = false,
+}: {
+  trip: Trip;
+  embedded?: boolean;
+}) {
+  const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
   const own = isOwnWay(trip);
+  const upcoming = upcomingDepartures(trip);
   const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
   const basePrice = priceFrom(trip, own ? undefined : origin);
 
-  // 1. Rooms & Guests state
-  const [rooms, setRooms] = useState(1);
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
-  const [editingGuests, setEditingGuests] = useState(false);
-
-  // 2. Selected departure & start date
+  const [travellers, setTravellers] = useState(2);
   const [selectedDepId, setSelectedDepId] = useState<string>(next?.departure.id ?? trip.departures[0]?.id ?? "");
-  const [selectedDateStr, setSelectedDateStr] = useState<string>(next?.departure.start ?? trip.departures[0]?.start ?? "");
   const [editingDate, setEditingDate] = useState(false);
-
-  // Calendar month view
-  const [viewDate, setViewDate] = useState<Date>(() => {
-    const s = next?.departure.start ?? trip.departures[0]?.start;
-    if (s) {
-      const parts = s.split("-");
-      return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
-    }
-    return new Date();
-  });
 
   const selectedDep = trip.departures.find((d) => d.id === selectedDepId) ?? trip.departures[0];
   const selectedOriginObj = selectedDep?.origins.find((o) => o.city === origin) ?? selectedDep?.origins[0];
   const activePrice = selectedOriginObj?.pricePerPerson ?? basePrice ?? 0;
 
-  // Calendar calculations
-  const yearNum = viewDate.getFullYear();
-  const monthNum = viewDate.getMonth();
-  const monthName = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const firstDayWeekday = new Date(yearNum, monthNum, 1).getDay(); // 0 = Sun
-  const totalDays = new Date(yearNum, monthNum + 1, 0).getDate();
-
-  const prevMonth = () => {
-    setViewDate(new Date(yearNum, monthNum - 1, 1));
-  };
-  const nextMonth = () => {
-    setViewDate(new Date(yearNum, monthNum + 1, 1));
-  };
-
-  // Format chosen start date label
-  const formattedSelectedDate = (() => {
-    if (selectedDep && selectedDep.start === selectedDateStr) {
-      return `${dateRange(selectedDep.start, selectedDep.end)} ${year(selectedDep.start)}`;
-    }
-    if (selectedDateStr) {
-      const d = new Date(selectedDateStr + "T00:00:00Z");
-      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-    }
-    return "Select date";
-  })();
+  const formattedSelectedDate = selectedDep
+    ? `${dateRange(selectedDep.start, selectedDep.end)} ${year(selectedDep.start)}`
+    : "Select date";
 
   const activeDepId = selectedDep?.id ?? trip.departures[0]?.id ?? "";
   const activeOriginCity = selectedOriginObj?.city ?? origin;
-
-  const handleShareTrip = async () => {
-    const url = typeof window !== "undefined" ? window.location.href : "";
-    const title = `${trip.name} · ONE-X DESTINY`;
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title, text: trip.subline, url });
-        return;
-      } catch {
-        // Fallback to clipboard
-      }
-    }
-    if (navigator?.clipboard) {
-      await navigator.clipboard.writeText(url);
-      toast.success("Itinerary Link Copied", { description: "Link copied to clipboard to share with fellow travellers." });
-    }
-  };
+  const maxTravellers = Math.max(1, Math.min(10, selectedOriginObj?.seatsAvailable ?? 10));
+  const clampedTravellers = Math.min(travellers, maxTravellers);
+  const estimatedTotal = activePrice * clampedTravellers;
+  const isSoldOut =
+    selectedOriginObj
+      ? selectedOriginObj.status === "full" ||
+        selectedOriginObj.status === "closed" ||
+        selectedOriginObj.seatsAvailable < 1
+      : false;
 
   return (
-    <div className="grid gap-3.5 border border-paper-line bg-paper-0 p-4 sm:p-5 shadow-xs">
-      {/* ── Header: Price & Urgency ──────────────────────────────── */}
-      <div className="flex items-start justify-between gap-3 border-b border-paper-line pb-3">
-        <div>
-          <p className="t-meta text-ink-muted">From, per person</p>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="tnum text-[1.875rem] font-light leading-none tracking-[-0.02em] text-ink">
-              {activePrice ? rupees(activePrice) : "—"}
-            </span>
-            {adults > 1 && activePrice > 0 ? (
-              <span className="tnum text-[0.75rem] text-ink-muted">
-                (Est. {rupees(activePrice * adults)} for {adults})
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-1.5 text-right">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brass/10 px-2 py-0.5 text-[0.6875rem] font-medium text-brass">
-            <span className="h-1.5 w-1.5 rounded-full bg-brass animate-pulse" />
-            Last booked 4h ago
+    <div
+      className={
+        embedded
+          ? "grid gap-5"
+          : "grid gap-5 rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-[0_6px_28px_rgb(39_38_45/0.07)]"
+      }
+    >
+      {/* 1. Price & Live Seat Count (single clean line) */}
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-1.5">
+          <span className="tnum text-[1.5rem] font-bold tracking-tight text-ink">
+            {activePrice ? rupees(activePrice) : "—"}
           </span>
+          <span className="t-body-sm text-ink-muted">/ person</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {selectedOriginObj ? (
+            <span className="inline-flex items-center gap-1.5 t-meta text-ink-muted">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isSoldOut
+                    ? "bg-crimson"
+                    : selectedOriginObj.seatsAvailable <= 3
+                    ? "bg-amber-500"
+                    : "bg-ok-paper"
+                }`}
+              />
+              {isSoldOut ? "Full" : `${selectedOriginObj.seatsAvailable} seats left`}
+            </span>
+          ) : null}
           <Placeholder show={trip.provisional} />
         </div>
       </div>
 
-      {/* ── EaseOTrip Amenities & Inclusions Bar ─────────────────── */}
-      <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-paper-line/70 bg-paper-50/70 p-2 text-center text-[0.6875rem]">
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[0.95rem]">🏨</span>
-          <span className="font-semibold text-ink truncate w-full">Stay</span>
-          <span className="text-[0.625rem] text-ink-muted truncate w-full">{trip.stay.type.split("·")[0]}</span>
-        </div>
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[0.95rem]">🍽️</span>
-          <span className="font-semibold text-ink truncate w-full">Meals</span>
-          <span className="text-[0.625rem] text-ink-muted truncate w-full">Gourmet</span>
-        </div>
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[0.95rem]">🚗</span>
-          <span className="font-semibold text-ink truncate w-full">Transit</span>
-          <span className="text-[0.625rem] text-ink-muted truncate w-full">{trip.transit ? "4x4 / Tempo" : "Assembly"}</span>
-        </div>
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[0.95rem]">👥</span>
-          <span className="font-semibold text-ink truncate w-full">Cohort</span>
-          <span className="text-[0.625rem] text-ink-muted truncate w-full">Max {trip.groupSize}</span>
-        </div>
-      </div>
-
-      {/* ── 2-Column: Origin & Guests ────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-2.5">
-        {!own ? (
-          <div className="grid gap-1">
-            <label className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
-              Leaving from
-            </label>
-            <OriginPicker tone="paper" />
-          </div>
-        ) : (
-          <div className="grid gap-1">
-            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
-              Arrival
-            </span>
-            <div className="truncate rounded border border-paper-line bg-paper-50 px-2 py-1.5 text-[0.8125rem] font-medium text-ink">
-              Own Way
-            </div>
-          </div>
-        )}
-
-        <div className="grid gap-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted">
-              Guests
-            </span>
-            <button
-              type="button"
-              onClick={() => setEditingGuests((v) => !v)}
-              className="text-[0.6875rem] font-medium text-brass hover:underline"
-            >
-              {editingGuests ? "Done" : "Edit"}
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setEditingGuests((v) => !v)}
-            className="flex items-center justify-between rounded border border-paper-line bg-paper-50 px-2.5 py-1.5 text-left text-[0.8125rem] text-ink hover:border-ink/40 transition-colors"
-          >
-            <span className="truncate">
-              {rooms}R · {adults}A{children > 0 ? ` · ${children}C` : ""}
-            </span>
-            <Icon name="arrowDown" size={12} className="text-ink-muted shrink-0 ml-1" />
-          </button>
-        </div>
-      </div>
-
-      {/* Guests Drawer */}
-      {editingGuests && (
-        <div className="grid gap-2.5 rounded-md border border-paper-line bg-paper-50 p-3 text-[0.8125rem] animate-in fade-in duration-100">
-          <div className="flex items-center justify-between">
-            <span>Rooms</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={rooms <= 1}
-                onClick={() => setRooms(Math.max(1, rooms - 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                −
-              </button>
-              <span className="tnum w-5 text-center font-medium">{rooms}</span>
-              <button
-                type="button"
-                disabled={rooms >= 5}
-                onClick={() => setRooms(Math.min(5, rooms + 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <span>Adults</span>
-              <span className="block text-[0.6875rem] text-ink-muted">12+ years</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={adults <= 1}
-                onClick={() => setAdults(Math.max(1, adults - 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                −
-              </button>
-              <span className="tnum w-5 text-center font-medium">{adults}</span>
-              <button
-                type="button"
-                disabled={adults >= 10}
-                onClick={() => setAdults(Math.min(10, adults + 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <span>Children</span>
-              <span className="block text-[0.6875rem] text-ink-muted">0–11 years</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={children <= 0}
-                onClick={() => setChildren(Math.max(0, children - 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                −
-              </button>
-              <span className="tnum w-5 text-center font-medium">{children}</span>
-              <button
-                type="button"
-                disabled={children >= 6}
-                onClick={() => setChildren(Math.min(6, children + 1))}
-                className="flex h-6 w-6 items-center justify-center rounded border border-paper-line bg-paper-0 font-semibold disabled:opacity-30 hover:bg-white"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="text-right pt-1 border-t border-paper-line">
-            <button
-              type="button"
-              onClick={() => setEditingGuests(false)}
-              className="text-[0.75rem] font-semibold text-brass hover:underline"
-            >
-              Done ✓
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── Route / Nights Summary ───────────────────────────────── */}
-      <div className="flex items-center justify-between rounded border border-paper-line bg-paper-50/70 px-2.5 py-1.5 text-[0.8125rem]">
-        <div className="truncate text-ink mr-2">
-          <span className="font-semibold text-ink-muted mr-1.5 text-[0.75rem] uppercase">Route</span>
-          <span className="font-medium text-[0.8125rem]">{getNightsSummary(trip)}</span>
-        </div>
-        <Link
-          href={`/enquire/?trip=${trip.slug}&custom=nights`}
-          className="text-[0.75rem] font-medium text-brass hover:underline shrink-0"
+      {/* 2. Unified Split Selector Box */}
+      <div className="overflow-hidden rounded-xl border border-paper-line bg-paper-0">
+        {/* Top Row: Departure Date */}
+        <button
+          type="button"
+          onClick={() => setEditingDate((v) => !v)}
+          aria-expanded={editingDate}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-paper-50/80 cursor-pointer"
         >
-          Customise
-        </Link>
-      </div>
-
-      {/* ── Start Date & Live Availability ───────────────────────── */}
-      <div className="rounded border border-paper-line bg-paper-50/70 p-2.5 transition-colors">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted shrink-0">
-              Start Date
+          <div className="min-w-0">
+            <span className="block text-[0.625rem] font-bold uppercase tracking-[0.1em] text-ink">
+              Departure
             </span>
-            <span className="truncate text-[0.8125rem] font-semibold text-ink">
+            <span className="mt-0.5 block truncate text-[0.9375rem] font-medium text-ink-soft">
               {formattedSelectedDate}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setEditingDate((v) => !v)}
-            className="text-[0.75rem] font-medium text-brass hover:underline shrink-0 ml-2"
-          >
-            {editingDate ? "Done" : "Change"}
-          </button>
-        </div>
+          <Icon
+            name="chevron"
+            size={16}
+            className={`shrink-0 text-ink-muted transition-transform duration-200 ${editingDate ? "rotate-180" : ""}`}
+          />
+        </button>
 
-        <div className="mt-1 flex items-center justify-between text-[0.75rem] text-ink-muted">
-          {selectedOriginObj ? (
-            <>
-              <span className="tnum font-medium text-ink">
-                {selectedOriginObj.seatsAvailable} seats left
-              </span>
-              <StatusText o={selectedOriginObj} />
-            </>
-          ) : (
-            <span>Private departure</span>
-          )}
-        </div>
-
-        {/* Inline Month Datepicker */}
+        {/* 1-Click Departure Selector */}
         {editingDate && (
-          <div className="mt-3 border-t border-paper-line/60 bg-transparent pt-3 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-2">
-              <button
-                type="button"
-                onClick={prevMonth}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-ink/5 transition-colors"
-                aria-label="Previous month"
+          <div className="grid gap-1.5 border-t border-paper-line bg-paper-50/70 p-3">
+            {(upcoming.length ? upcoming : trip.departures).map((dep) => {
+              const o = dep.origins.find((x) => x.city === origin) ?? dep.origins[0];
+              const isSelected = dep.id === activeDepId;
+              const full = o ? o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 : false;
+              return (
+                <button
+                  key={dep.id}
+                  type="button"
+                  disabled={full}
+                  onClick={() => {
+                    setSelectedDepId(dep.id);
+                    setEditingDate(false);
+                  }}
+                  className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                    isSelected
+                      ? "border-crimson bg-paper-0 font-semibold text-ink shadow-2xs"
+                      : "border-paper-line bg-paper-0/70 text-ink-soft hover:border-ink/40"
+                  }`}
+                >
+                  <span className="tnum">
+                    {dateRange(dep.start, dep.end)} {year(dep.start)}
+                  </span>
+                  <span className="t-meta text-ink-muted">
+                    {full ? "Full" : `${o?.seatsAvailable ?? 0} left`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Bottom Row: Leaving From (only if not own-way) & Inline Travellers Stepper */}
+        <div
+          className={`grid border-t border-paper-line ${
+            own ? "grid-cols-1" : "grid-cols-2 divide-x divide-paper-line"
+          }`}
+        >
+          {!own ? (
+            <div className="px-4 py-3">
+              <div className="flex items-center justify-between gap-1">
+                <label
+                  htmlFor={embedded ? "bp-origin-sheet" : "bp-origin"}
+                  className="block text-[0.625rem] font-bold uppercase tracking-[0.1em] text-ink"
+                >
+                  From
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void detectOrigin()}
+                  disabled={detecting}
+                  title="Auto-detect my city"
+                  className="text-[0.625rem] font-semibold text-crimson hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  {detecting ? "…" : "Auto"}
+                </button>
+              </div>
+              <select
+                id={embedded ? "bp-origin-sheet" : "bp-origin"}
+                value={origin}
+                onChange={(e) => setOrigin(e.target.value as OriginCity)}
+                className="mt-0.5 w-full bg-transparent text-[0.9375rem] font-medium text-ink-soft outline-none cursor-pointer"
               >
-                ‹
-              </button>
-              <span className="font-semibold text-[0.8125rem] tracking-tight text-ink">
-                {monthName}
+                {ORIGINS.map((o) => (
+                  <option key={o.slug} value={o.slug}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div>
+              <span className="block text-[0.625rem] font-bold uppercase tracking-[0.1em] text-ink">
+                Travellers
               </span>
-              <button
-                type="button"
-                onClick={nextMonth}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-ink/5 transition-colors"
-                aria-label="Next month"
-              >
-                ›
-              </button>
-            </div>
-
-            {/* Weekday headers */}
-            <div className="grid grid-cols-7 pb-1 text-center text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
-              <span>Su</span>
-              <span>Mo</span>
-              <span>Tu</span>
-              <span>We</span>
-              <span>Th</span>
-              <span>Fr</span>
-              <span>Sa</span>
-            </div>
-
-            {/* Days Grid */}
-            <div className="grid grid-cols-7 gap-y-1 text-center text-[0.78125rem]">
-              {Array.from({ length: firstDayWeekday }).map((_, i) => (
-                <span key={`blank-${i}`} />
-              ))}
-              {Array.from({ length: totalDays }, (_, i) => {
-                const day = i + 1;
-                const dayIso = `${yearNum}-${String(monthNum + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-                const matchingDep = trip.departures.find((d) => d.start === dayIso);
-                const isSelected = selectedDateStr === dayIso;
-                const hasDeparture = Boolean(matchingDep);
-
-                return (
-                  <button
-                    key={`day-${day}`}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDateStr(dayIso);
-                      if (matchingDep) {
-                        setSelectedDepId(matchingDep.id);
-                      }
-                      setEditingDate(false);
-                    }}
-                    className={`relative flex h-7 w-7 mx-auto items-center justify-center rounded-full transition-all ${
-                      isSelected
-                        ? "bg-[#16140f] text-[#fbf8f3] font-semibold shadow-xs"
-                        : hasDeparture
-                        ? "font-semibold text-ink hover:bg-brass/20"
-                        : "text-ink-muted/80 hover:bg-ink/5"
-                    }`}
-                    title={hasDeparture ? `Available departure: ${matchingDep?.id}` : `Select ${dayIso}`}
-                  >
-                    <span>{day}</span>
-                    {hasDeparture && !isSelected && (
-                      <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-brass" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-2.5 flex items-center justify-between border-t border-paper-line/50 pt-2 text-[0.75rem]">
-              <span className="text-ink-muted flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-brass inline-block" />
-                <span>Available departures</span>
+              <span className="mt-0.5 block text-[0.9375rem] font-medium text-ink-soft tnum">
+                {clampedTravellers} {clampedTravellers === 1 ? "guest" : "guests"}
               </span>
+            </div>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setEditingDate(false)}
-                className="font-medium text-brass hover:underline"
+                disabled={clampedTravellers <= 1}
+                onClick={() => setTravellers(Math.max(1, clampedTravellers - 1))}
+                aria-label="Decrease travellers"
+                className="grid h-7 w-7 place-items-center rounded-full border border-paper-line bg-paper-0 text-sm text-ink disabled:opacity-35 hover:border-ink cursor-pointer"
               >
-                Close ✓
+                −
+              </button>
+              <button
+                type="button"
+                disabled={clampedTravellers >= maxTravellers}
+                onClick={() => setTravellers(Math.min(maxTravellers, clampedTravellers + 1))}
+                aria-label="Increase travellers"
+                className="grid h-7 w-7 place-items-center rounded-full border border-paper-line bg-paper-0 text-sm text-ink disabled:opacity-35 hover:border-ink cursor-pointer"
+              >
+                +
               </button>
             </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* ── Primary CTA Button ───────────────────────────────────── */}
+      {/* 3. Primary CTA with Total Fare */}
       <Link
-        href={bookHref(trip.slug, activeDepId, activeOriginCity, adults, rooms)}
-        className="btn btn-crimson w-full py-2.5 text-center font-medium text-[0.875rem] shadow-xs"
+        href={
+          isSoldOut
+            ? `/enquire/?trip=${trip.slug}`
+            : bookHref(trip.slug, activeDepId, activeOriginCity, clampedTravellers, 1)
+        }
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep"
       >
-        Check availability & price →
+        {isSoldOut
+          ? "Join waitlist"
+          : estimatedTotal > 0
+          ? `Reserve · ${rupees(estimatedTotal)}`
+          : "Check availability"}
       </Link>
 
-      {/* Consultative Route Curator Option (EaseOTrip & Black Tomato inspired dual action) */}
-      <div className="grid grid-cols-2 gap-2">
-        <Link
-          href={`/enquire/?trip=${trip.slug}`}
-          className="btn btn-ghost-paper !py-2 text-center !text-[0.75rem] font-medium"
-        >
-          Custom Quote
-        </Link>
-        <button
-          type="button"
-          onClick={handleShareTrip}
-          className="btn btn-ghost-paper !py-2 text-center !text-[0.75rem] font-medium flex items-center justify-center gap-1.5"
-        >
-          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-          </svg>
-          Share
-        </button>
-      </div>
-
-      {/* Trust & Guarantee Strip (EaseOTrip best practice) */}
-      <div className="rounded border border-paper-line/70 bg-paper-50/50 p-2 text-[0.6875rem] text-ink-muted flex flex-col gap-1">
-        <div className="flex items-center gap-1.5">
-          <span className="text-ok-paper font-semibold">✓</span>
-          <span><strong>Free cancellation</strong> up to 30 days before departure</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-ok-paper font-semibold">✓</span>
-          <span><strong>GST Invoicing</strong> (SAC 998552) for business tax credit</span>
-        </div>
-      </div>
-
-      {/* ── Footer Links ─────────────────────────────────────────── */}
-      <div className="flex items-center justify-between border-t border-paper-line pt-2 text-[0.75rem]">
-        <a href="#dates" className="link-arrow !text-[0.75rem]">
-          All dates <Icon name="arrowDown" size={12} />
-        </a>
-        <Link
-          href="/policies/cancellation/"
-          className="text-ink-muted hover:text-ink underline underline-offset-2"
-        >
-          Cancellation policy
-        </Link>
-        <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">
-          Ask question <Icon name="arrow" size={12} />
-        </Link>
-      </div>
+      {/* 4. Single Quiet Reassurance Line */}
+      <p className="text-center text-xs text-ink-muted">
+        Free cancellation 21 days before departure
+      </p>
     </div>
+  );
+}
+
+/**
+ * Mobile Sticky Bottom Bar + Bottom Sheet Drawer (Airbnb / Baymard mobile pattern):
+ * - Keeps mobile page flow clean & uninterrupted while keeping Reserve 1 tap away at any scroll depth
+ * - Tapping opens our smooth bottom-sheet <Modal> with the streamlined BookingPanel
+ */
+export function MobileBookingBar({ trip }: { trip: Trip }) {
+  const { origin } = useOrigin();
+  const [open, setOpen] = useState(false);
+  const own = isOwnWay(trip);
+  const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
+  const price = priceFrom(trip, own ? undefined : origin);
+
+  return (
+    <>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-[0_-6px_24px_rgb(39_38_45/0.08)] lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="min-w-0 flex-1 text-left cursor-pointer"
+          >
+            <p className="tnum truncate text-[1rem] font-bold leading-tight text-ink">
+              {price ? rupees(price) : "—"}
+              <span className="ml-1 text-xs font-normal text-ink-muted">/ person</span>
+            </p>
+            <p className="tnum mt-0.5 truncate text-[0.75rem] text-ink-muted underline underline-offset-2">
+              {next
+                ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats left`
+                : "View dates"}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep active:scale-[0.98] cursor-pointer"
+          >
+            {next ? "Reserve" : "Check availability"}
+          </button>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        size="sm"
+        labelledBy="mobile-reserve-title"
+        header={
+          <div className="min-w-0">
+            <h2 id="mobile-reserve-title" className="t-title text-ink truncate">
+              {trip.name}
+            </h2>
+            <p className="t-body-sm text-ink-muted">Choose date &amp; travellers</p>
+          </div>
+        }
+      >
+        <BookingPanel trip={trip} embedded />
+      </Modal>
+    </>
   );
 }
 
@@ -603,13 +454,13 @@ export function ActionBar({ trip }: { trip: Trip }) {
   };
 
   return (
-    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden border-t border-night-line bg-night-900/95 text-ivory backdrop-blur-md lg:hidden">
+    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden border-t border-paper-line bg-paper-0/95 text-ink backdrop-blur-md lg:hidden">
       <div className="mx-auto flex w-full max-w-full items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
-          <p className="tnum truncate text-[0.9375rem] font-semibold leading-tight">
+          <p className="tnum truncate text-[0.9375rem] font-semibold leading-tight text-ink">
             {price ? `From ${rupees(price)}` : "—"}
           </p>
-          <p className="tnum truncate text-[0.6875rem] text-ivory-muted mt-0.5">
+          <p className="tnum truncate text-[0.6875rem] text-ink-muted mt-0.5">
             {next ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats` : "No date from your city"}
           </p>
         </div>
@@ -618,7 +469,7 @@ export function ActionBar({ trip }: { trip: Trip }) {
             type="button"
             onClick={handleShare}
             aria-label="Share trip"
-            className="flex h-10 w-10 items-center justify-center rounded border border-night-line text-ivory-muted hover:text-ivory hover:border-ivory transition-colors"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-paper-line text-ink-muted hover:text-ink hover:border-ink transition-colors"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <circle cx="18" cy="5" r="3" />
@@ -630,7 +481,7 @@ export function ActionBar({ trip }: { trip: Trip }) {
           </button>
           <Link
             href={next ? bookHref(trip.slug, next.departure.id, next.origin.city) : `/enquire/?trip=${trip.slug}`}
-            className="btn btn-primary-night !min-h-10 flex-none !px-4 text-[0.8125rem] shadow-sm font-medium"
+            className="btn btn-crimson !min-h-10 flex-none !px-4 text-[0.8125rem] shadow-sm font-medium"
           >
             {next ? "Reserve" : "Enquire"}
           </Link>
@@ -716,37 +567,15 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     return () => window.removeEventListener("resize", checkLg);
   }, []);
 
-  // Listen to synchronized header visibility from SiteHeader or scroll fallback
+  // Synchronize with SiteHeader's visibility event so sticky sub-nav never fights the navbar
   useEffect(() => {
     const onVisibility = (e: Event) => {
       const custom = e as CustomEvent<{ hidden: boolean }>;
       setHeaderVisible(!custom.detail.hidden);
     };
     window.addEventListener("oxd-header-visibility", onVisibility);
-
-    let last = window.scrollY;
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const y = window.scrollY;
-          if (y < 160) {
-            setHeaderVisible(true);
-          } else if (y > last + 6) {
-            setHeaderVisible(false);
-          } else if (y < last - 6) {
-            setHeaderVisible(true);
-          }
-          last = y;
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("oxd-header-visibility", onVisibility);
-      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -822,9 +651,9 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       ref={navRef}
       aria-label="On this page"
       style={{ top: topOffset }}
-      className="surface-paper sticky z-40 border-b border-paper-line bg-paper-50/95 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      className="surface-paper sticky z-30 -mx-5 border-b border-paper-line bg-paper-50/95 px-5 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
     >
-      <div data-nav-scroll className="wrap no-scrollbar flex gap-1 overflow-x-auto">
+      <div data-nav-scroll className="no-scrollbar flex gap-1 overflow-x-auto">
         {sections.map(([id, label]) => {
           const isActive = activeId === id;
           return (

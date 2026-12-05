@@ -5,6 +5,8 @@ import { ORIGINS } from "@/data/origins";
 import { Spinner } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
+import { useOrigin } from "@/components/origin/OriginContext";
+import { useSession } from "@/lib/scout-session";
 
 interface MemberResult {
   found: boolean;
@@ -26,6 +28,8 @@ export function openClubDesk(tab: "join" | "status" = "join") {
 }
 
 export function ClubDeskModal() {
+  const { origin } = useOrigin();
+  const { me } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [tab, setTab] = useState<"join" | "status">("join");
 
@@ -33,7 +37,7 @@ export function ClubDeskModal() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState("delhi");
+  const [city, setCity] = useState<string>(origin);
   const [wishlist, setWishlist] = useState("Spiti & High Passes");
   const [style, setStyle] = useState("Slow & Deliberate");
   const [joinSubmitting, setJoinSubmitting] = useState(false);
@@ -53,6 +57,21 @@ export function ClubDeskModal() {
       }
     }
   }, []);
+
+  // Pre-fill city from OriginContext and contact details from active session
+  useEffect(() => {
+    setCity(origin);
+  }, [origin]);
+
+  useEffect(() => {
+    if (!me) return;
+    if (me.name) setName((prev) => prev || me.name || "");
+    if (me.phone) {
+      setPhone((prev) => prev || me.phone || "");
+      setLookupPhone((prev) => prev || me.phone || "");
+    }
+    if (me.email) setEmail((prev) => prev || me.email || "");
+  }, [me]);
 
   // Listen for hash changes & custom events & intercept links to #join and #status
   useEffect(() => {

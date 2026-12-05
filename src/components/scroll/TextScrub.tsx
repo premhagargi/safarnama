@@ -17,10 +17,12 @@ import { gsap } from "@/lib/gsap";
 export function TextScrub({
   text,
   emphasis = [],
+  emphasisClass = "italic text-crimson",
   className = "",
 }: {
   text: string;
   emphasis?: string[];
+  emphasisClass?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -34,7 +36,7 @@ export function TextScrub({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         spans,
-        { opacity: 0.16 },
+        { opacity: 0.22 },
         {
           opacity: 1,
           ease: "none",
@@ -51,7 +53,7 @@ export function TextScrub({
       {words.map((w, i) => {
         const clean = w.replace(/[.,;:!?"'—–-]/g, "").toLowerCase();
         return (
-          <span key={i} data-w className={`opacity-[0.16] ${em.has(clean) ? "italic text-champagne" : ""}`}>
+          <span key={i} data-w className={`opacity-[0.22] ${em.has(clean) ? emphasisClass : ""}`}>
             {w}
             {i < words.length - 1 ? " " : ""}
           </span>

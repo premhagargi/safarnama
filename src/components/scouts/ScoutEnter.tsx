@@ -49,21 +49,21 @@ export function ScoutEnter() {
   }
 
   return (
-    <section className="surface-night grid min-h-[calc(100svh-76px)] place-items-center px-5 py-16">
-      <div className="grid w-full max-w-md gap-8">
+    <section className="surface-paper grid min-h-[calc(100svh-76px)] place-items-center px-5 py-16">
+      <div className="grid w-full max-w-md gap-8 rounded-2xl border border-paper-line bg-paper-0 p-8 shadow-xs">
         <div className="grid gap-4">
-          <p className="t-meta text-champagne">{params.get("next") === "trail" ? "Sign in to continue" : "Scouts"}</p>
-          <h1 className="t-display-m">Enter the <em className="font-normal italic text-champagne">trail.</em></h1>
-          <p className="text-ivory-muted">Use the email and temporary password the ONE-X team sent you.</p>
+          <p className="t-meta text-crimson">{params.get("next") === "trail" ? "Sign in to continue" : "Scouts"}</p>
+          <h1 className="t-display-m text-ink">Enter the <em className="font-normal italic text-crimson">trail.</em></h1>
+          <p className="text-ink-muted">Use the email and temporary password the ONE-X team sent you.</p>
         </div>
         <form onSubmit={onSubmit} className="grid gap-5">
           <div className="field"><label htmlFor="e-email">Email</label><input id="e-email" name="email" type="email" autoComplete="email" required /></div>
           <div className="field"><label htmlFor="e-pw">Password</label><input id="e-pw" name="password" type="password" autoComplete="current-password" required /></div>
-          {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
-          <button type="submit" disabled={busy} className="btn btn-primary-night">{busy ? "Checking…" : "Sign in"}</button>
+          {error ? <p role="alert" className="border-l-2 border-crimson pl-3 text-[0.9375rem] text-crimson-deep">{error}</p> : null}
+          <button type="submit" disabled={busy} className="btn btn-crimson">{busy ? "Checking…" : "Sign in"}</button>
         </form>
-        <p className="text-[0.875rem] text-ivory-muted">
-          Not a Scout yet? <Link href="/scouts/#apply" className="text-ivory underline underline-offset-4">Apply here</Link>.
+        <p className="text-[0.875rem] text-ink-muted">
+          Not a Scout yet? <Link href="/scouts/#apply" className="text-ink underline underline-offset-4">Apply here</Link>.
         </p>
       </div>
     </section>

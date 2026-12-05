@@ -8,24 +8,24 @@ import { SITE } from "@/lib/site";
 
 export function SiteFooter() {
   const col = "grid content-start gap-1";
-  const head = "t-meta mb-3 text-champagne";
-  const link = "inline-flex min-h-10 items-center text-[0.9375rem] text-ivory-muted transition-colors hover:text-ivory";
+  const head = "t-meta mb-3 text-crimson";
+  const link = "inline-flex min-h-10 items-center text-[0.9375rem] text-ink-muted transition-colors hover:text-ink";
   return (
-    <footer className="surface-night overflow-hidden border-t border-night-line">
+    <footer className="surface-paper bg-paper-100 overflow-hidden border-t border-paper-line text-ink">
       {/* The scroll made visible: this line runs at the speed you scroll, and reverses when you do. */}
-      <div className="border-b border-night-line py-6 lg:py-10">
+      <div className="border-b border-paper-line bg-paper-50/70 py-6 lg:py-10">
         <VelocityMarquee text="Spiti · Jaisalmer · Udaipur · Varanasi · Kutch · Meghalaya ·" />
       </div>
 
       <div className="wrap pb-10 pt-16 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div className="grid content-start gap-6">
-            <Logo size="lg" />
-            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ivory">{SITE.tagline}</p>
-            <p className="measure text-[0.9375rem] text-ivory-muted">
+            <Logo tone="paper" size="lg" />
+            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ink">{SITE.tagline}</p>
+            <p className="measure text-[0.9375rem] text-ink-muted">
               A members&rsquo; travel club. Small-group tours, stay-led vacations and events in your own city — with a host on the ground and a card at the end of every trip.
             </p>
-            <Link href="/club/#join" className="btn btn-ghost-night justify-self-start">
+            <Link href="/club/#join" className="btn btn-crimson justify-self-start">
               Join the club
             </Link>
           </div>
@@ -69,7 +69,7 @@ export function SiteFooter() {
           {SITE.base.toUpperCase()} · {SITE.homeCoordinates}
         </Meridian>
 
-        <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ivory-muted md:flex-row md:items-center md:justify-between">
+        <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ink-muted md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} ONE-X-DESTINY. All rights reserved.</p>
           <p className="t-meta">Photography via Unsplash contributors</p>
         </div>

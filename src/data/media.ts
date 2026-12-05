@@ -168,7 +168,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   malaysia: {
     hero: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&w=1200&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
     ],
@@ -215,7 +215,7 @@ const EMPTY: DestinationMedia = {
   heroPortrait: null,
   gallery: [],
   video: null,
-  tone: "#1d1b17",
+  tone: "#f2e6d7",
   alt: { hero: "", portrait: "" },
   credit: null,
 };

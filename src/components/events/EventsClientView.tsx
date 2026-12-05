@@ -74,12 +74,12 @@ export function EventsClientView() {
       </section>
 
       {/* ── Formats ──────────────────────────────────────────── */}
-      <section id="formats" className="surface-night section border-t border-night-line" aria-labelledby="formats-h">
+      <section id="formats" className="surface-paper section border-t border-paper-line" aria-labelledby="formats-h">
         <div className="wrap grid gap-16 lg:gap-28">
           <Reveal className="grid max-w-3xl gap-5">
-            <p data-reveal-item className="t-meta text-champagne">Five kinds of evening</p>
-            <h2 data-reveal-item id="formats-h" className="t-display-l">
-              Each one with a reason <em className="italic text-champagne">to show up.</em>
+            <p data-reveal-item className="t-meta text-crimson">Five kinds of evening</p>
+            <h2 data-reveal-item id="formats-h" className="t-display-l text-ink">
+              Each one with a reason <em className="italic text-crimson">to show up.</em>
             </h2>
           </Reveal>
 
@@ -89,38 +89,38 @@ export function EventsClientView() {
               return (
                 <li key={g.slug} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
                   <div className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
-                    <MaskReveal className="relative aspect-[4/3] overflow-hidden">
+                    <MaskReveal className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-paper-100">
                       <Photo src={g.image} sizes="(min-width:1024px) 58vw, 100vw" />
-                      <span className="t-meta absolute left-5 top-5 bg-night-900/70 px-2.5 py-1.5 text-champagne backdrop-blur-sm">
+                      <span className="t-meta absolute left-4 top-4 rounded-lg bg-paper-0/95 px-2.5 py-1.5 text-ink shadow-xs backdrop-blur-xs">
                         {g.number}
                       </span>
                     </MaskReveal>
                   </div>
                   <Reveal className={`grid content-center gap-5 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-                    <p data-reveal-item className="t-meta text-champagne">{g.kicker}</p>
-                    <h3 data-reveal-item className="t-display-m">{g.title}</h3>
-                    <p data-reveal-item className="font-[family-name:var(--font-display)] text-[1.35rem] font-extralight leading-snug text-ivory/90">
+                    <p data-reveal-item className="t-meta text-crimson">{g.kicker}</p>
+                    <h3 data-reveal-item className="t-display-m text-ink">{g.title}</h3>
+                    <p data-reveal-item className="font-[family-name:var(--font-display)] text-[1.35rem] font-extralight leading-snug text-ink-soft">
                       {g.line}
                     </p>
-                    <p data-reveal-item className="text-[1rem] leading-relaxed text-ivory-muted">{g.detail}</p>
-                    <dl data-reveal-item className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-night-line pt-5 text-[0.9375rem]">
+                    <p data-reveal-item className="text-[1rem] leading-relaxed text-ink-muted">{g.detail}</p>
+                    <dl data-reveal-item className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-paper-line pt-5 text-[0.9375rem]">
                       <div>
-                        <dt className="t-meta text-ivory-muted">How often</dt>
-                        <dd className="mt-1 text-ivory">{g.cadence}</dd>
+                        <dt className="t-meta text-ink-muted">How often</dt>
+                        <dd className="mt-1 text-ink">{g.cadence}</dd>
                       </div>
                       <div>
-                        <dt className="t-meta text-ivory-muted">The room</dt>
-                        <dd className="mt-1 text-ivory">{g.size}</dd>
+                        <dt className="t-meta text-ink-muted">The room</dt>
+                        <dd className="mt-1 text-ink">{g.size}</dd>
                       </div>
                       <div className="col-span-2">
-                        <dt className="t-meta text-ivory-muted">Where</dt>
-                        <dd className="mt-1 text-ivory">
+                        <dt className="t-meta text-ink-muted">Where</dt>
+                        <dd className="mt-1 text-ink">
                           {g.cities.length ? g.cities.map(originName).join(" · ") : "On the road"}
                         </dd>
                       </div>
                       <div className="col-span-2">
-                        <dt className="t-meta text-ivory-muted">Next one</dt>
-                        <dd className="mt-1 text-ivory">
+                        <dt className="t-meta text-ink-muted">Next one</dt>
+                        <dd className="mt-1 text-ink">
                           {g.next ? `${g.next.date} · ${originName(g.next.city)}` : "Announced to members first"}
                         </dd>
                       </div>
@@ -130,12 +130,12 @@ export function EventsClientView() {
                         <button
                           type="button"
                           onClick={() => handleOpenRsvp(g.slug)}
-                          className="link-arrow text-champagne inline-flex items-center gap-1.5 cursor-pointer"
+                          className="link-arrow text-crimson inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           Request a seat <Icon name="arrow" size={16} />
                         </button>
                       ) : (
-                        <Link href="/tours/" className="link-arrow text-champagne inline-flex items-center gap-1.5">
+                        <Link href="/tours/" className="link-arrow text-crimson inline-flex items-center gap-1.5">
                           Comes with every tour <Icon name="arrow" size={16} />
                         </Link>
                       )}
@@ -170,24 +170,20 @@ export function EventsClientView() {
       </section>
 
       {/* ── Pull Up a Chair Section (with Modal Trigger & Reassuring Guidance) ── */}
-      <section id="rsvp" className="surface-night relative isolate overflow-hidden" aria-labelledby="rsvp-h">
-        <div className="absolute inset-0 -z-20">
-          <Photo src="/media/home/the-table" className="opacity-30" />
-        </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-night-900 via-night-900/90 to-night-900/60" />
+      <section id="rsvp" className="surface-paper bg-paper-100/60 relative isolate overflow-hidden border-t border-paper-line" aria-labelledby="rsvp-h">
         <div className="wrap section grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">Request a seat</p>
-            <h2 data-reveal-item id="rsvp-h" className="t-display-l">
-              Pull up <em className="italic text-champagne">a chair.</em>
+            <p data-reveal-item className="t-meta text-crimson">Request a seat</p>
+            <h2 data-reveal-item id="rsvp-h" className="t-display-l text-ink">
+              Pull up <em className="italic text-crimson">a chair.</em>
             </h2>
-            <p data-reveal-item className="measure t-body-l text-ivory/80">
+            <p data-reveal-item className="measure t-body-l text-ink-soft">
               Tell us which event and your city. Not a member yet? Ask anyway — most people meet us at an event before
               they travel with us.
             </p>
-            <p data-reveal-item className="text-[0.9375rem] text-ivory-muted">
+            <p data-reveal-item className="text-[0.9375rem] text-ink-muted">
               Already travelled with us?{" "}
-              <Link href="/members/" className="text-ivory underline underline-offset-4">
+              <Link href="/members/" className="text-ink underline underline-offset-4">
                 Sign in
               </Link>{" "}
               to see your member status.
@@ -195,44 +191,44 @@ export function EventsClientView() {
           </Reveal>
 
           {/* Invitation Card with Dialog Launcher */}
-          <div className="rounded-2xl border border-night-line bg-night-900/85 p-7 sm:p-9 backdrop-blur-md space-y-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-night-line pb-4">
-              <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-champagne">
+          <div className="rounded-2xl border border-paper-line bg-paper-0 p-7 sm:p-9 space-y-6 shadow-xs">
+            <div className="flex items-center justify-between border-b border-paper-line pb-4">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-crimson">
                 Intimate Table Booking
               </span>
-              <span className="rounded-full bg-champagne/10 border border-champagne/20 px-2.5 py-0.5 text-[0.6875rem] text-champagne font-mono">
+              <span className="rounded-full bg-crimson/10 border border-crimson/20 px-2.5 py-0.5 text-[0.6875rem] text-crimson font-mono">
                 12–16 Seats / Night
               </span>
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xl font-light text-ivory">
+              <h3 className="text-xl font-medium text-ink">
                 Reserve your evening seat
               </h3>
-              <p className="text-xs text-ivory-muted leading-relaxed">
+              <p className="text-xs text-ink-muted leading-relaxed">
                 Dinners are seated family-style around local, seasonal plates with our expedition guides and fellow travellers. We never overbook.
               </p>
             </div>
 
-            <div className="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-ivory/70">
+            <div className="space-y-2 border-t border-paper-line pt-4 text-xs font-mono text-ink-muted">
               <div className="flex justify-between py-1">
                 <span>Next Delhi Dinner</span>
-                <span className="text-ivory">The Long Table</span>
+                <span className="text-ink font-medium">The Long Table</span>
               </div>
               <div className="flex justify-between py-1">
                 <span>Next Mumbai Meetup</span>
-                <span className="text-ivory">Founders &amp; Guides</span>
+                <span className="text-ink font-medium">Founders &amp; Guides</span>
               </div>
               <div className="flex justify-between py-1">
                 <span>Confirmation SLA</span>
-                <span className="text-emerald-400 font-sans font-medium text-[0.6875rem]">Within 24 Hours via WhatsApp</span>
+                <span className="text-ok-paper font-sans font-semibold text-[0.6875rem]">Within 24 Hours via WhatsApp</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => handleOpenRsvp()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-champagne py-3.5 text-xs font-semibold uppercase tracking-wider text-night-950 hover:bg-champagne/90 transition-all shadow-md cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-ivory hover:bg-crimson-deep transition-all shadow-xs cursor-pointer"
             >
               <span>Request an Evening Seat</span>
               <Icon name="arrow" size={14} />

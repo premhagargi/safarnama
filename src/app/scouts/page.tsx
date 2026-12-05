@@ -52,34 +52,33 @@ export default function ScoutsPage() {
   return (
     <>
       {/* Hero: the passport, stamped */}
-      <section className="surface-night relative isolate overflow-hidden border-b border-night-line">
-        <div aria-hidden className="atmosphere absolute inset-0 -z-10" style={{ ["--a" as string]: "#c42746", ["--g" as string]: "#27262d" }} />
-        <div className="wrap grid gap-14 py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-28">
+      <section className="surface-paper relative isolate overflow-hidden border-b border-paper-line">
+        <div className="wrap grid gap-14 py-16 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-24">
           <Reveal className="grid gap-7">
-            <p data-reveal-item className="t-meta text-champagne">ONEX Scouts · For college students</p>
-            <h1 data-reveal-item className="t-display-l">
-              Share trips you believe in. <em className="font-normal italic text-champagne">Earn trips of your own.</em>
+            <p data-reveal-item className="t-meta text-crimson">ONEX Scouts · For college students</p>
+            <h1 data-reveal-item className="t-display-l text-ink">
+              Share trips you believe in. <em className="font-normal italic text-crimson">Earn trips of your own.</em>
             </h1>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/85">
+            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Scouts are college interns who help people find the right trip. You get a personal link and QR code; when someone you sent books and travels, you earn points toward free trips and a certificate. And you start by getting your passport stamped.
             </p>
             <div data-reveal-item className="flex flex-col gap-3 sm:flex-row">
-              <Link href="#apply" className="btn btn-primary-night">Apply to be a Scout</Link>
-              <Link href="/scouts/enter/" className="btn btn-ghost-night">I&rsquo;m a Scout: enter the trail</Link>
+              <Link href="#apply" className="btn btn-crimson">Apply to be a Scout</Link>
+              <Link href="/scouts/enter/" className="btn btn-ghost-paper">I&rsquo;m a Scout: enter the trail</Link>
             </div>
           </Reveal>
 
-          {/* The passport, drawn in CSS: six destination stamps */}
-          <div aria-hidden className="relative mx-auto grid w-full max-w-sm grid-cols-3 gap-4 border border-night-line bg-night-800/70 p-6">
-            {DESTINATIONS.map((d, i) => (
-              <div key={d.slug} className={`stamp ${i % 2 ? "stamp--on" : ""} !text-ivory-muted`} style={{ ["--r" as string]: `${[-9, 6, -5, 8, -7, 4][i]}deg`, ...(i % 2 ? { color: "#b4583a", borderColor: "#b4583a" } : {}) }}>
+          {/* The passport, drawn in CSS: destination stamps */}
+          <div aria-hidden className="relative mx-auto grid w-full max-w-sm grid-cols-3 gap-4 rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs">
+            {DESTINATIONS.slice(0, 6).map((d, i) => (
+              <div key={d.slug} className={`stamp ${i % 2 ? "stamp--on" : ""}`} style={{ ["--r" as string]: `${[-9, 6, -5, 8, -7, 4][i]}deg` }}>
                 <span className="grid justify-items-center gap-0.5 text-center font-[family-name:var(--font-mono)] text-[0.5625rem] uppercase leading-tight tracking-wider">
                   <span className="text-[1rem] tracking-normal">{d.number}</span>
                   {d.city.split(" ")[0]}
                 </span>
               </div>
             ))}
-            <p className="t-meta col-span-3 mt-2 text-center text-ivory-muted">Scout passport</p>
+            <p className="t-meta col-span-3 mt-2 text-center text-ink-muted">Scout passport</p>
           </div>
         </div>
       </section>
@@ -104,18 +103,18 @@ export default function ScoutsPage() {
       </section>
 
       {/* The trail */}
-      <section className="surface-night section">
+      <section className="surface-paper bg-paper-100/50 section border-y border-paper-line">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-champagne">The onboarding</p>
-            <h2 data-reveal-item className="t-display-m">Not a form. <em className="font-normal italic text-champagne">A passport.</em></h2>
-            <p data-reveal-item className="measure text-ivory-muted">Five short stages, a little XP, one quiz that is secretly the whole rulebook, and a pledge. At the end the stamps land and your link goes live.</p>
+            <p data-reveal-item className="t-meta text-crimson">The onboarding</p>
+            <h2 data-reveal-item className="t-display-m text-ink">Not a form. <em className="font-normal italic text-crimson">A passport.</em></h2>
+            <p data-reveal-item className="measure text-ink-muted">Five short stages, a little XP, one quiz that is secretly the whole rulebook, and a pledge. At the end the stamps land and your link goes live.</p>
           </Reveal>
-          <Reveal as="ol" stagger={0.1} className="grid border-t border-night-line">
+          <Reveal as="ol" stagger={0.1} className="grid border-t border-paper-line">
             {TRAIL.map((t, i) => (
-              <li key={t} data-reveal-item className="flex items-center gap-5 border-b border-night-line py-5">
-                <span className="stamp w-12 flex-none font-[family-name:var(--font-mono)] text-[0.75rem] !text-champagne !border-champagne" style={{ ["--r" as string]: `${[-8, 5, -4, 7, -6][i]}deg` }}>{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-[family-name:var(--font-display)] text-[1.75rem] font-normal leading-none">{t}</span>
+              <li key={t} data-reveal-item className="flex items-center gap-5 border-b border-paper-line py-5">
+                <span className="stamp w-12 flex-none font-[family-name:var(--font-mono)] text-[0.75rem]" style={{ ["--r" as string]: `${[-8, 5, -4, 7, -6][i]}deg` }}>{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-[family-name:var(--font-display)] text-[1.75rem] font-normal leading-none text-ink">{t}</span>
               </li>
             ))}
           </Reveal>
@@ -163,14 +162,14 @@ export default function ScoutsPage() {
       </section>
 
       {/* Apply */}
-      <section id="apply" className="surface-night section" aria-labelledby="apply-h">
+      <section id="apply" className="surface-paper bg-paper-100/50 section border-y border-paper-line" aria-labelledby="apply-h">
         <div className="wrap grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-champagne">Apply</p>
-            <h2 data-reveal-item id="apply-h" className="t-display-m">Tell us a little <em className="font-normal italic text-champagne">about you.</em></h2>
-            <p data-reveal-item className="measure text-ivory-muted">We read every application. If it&rsquo;s a yes, the team sends you a temporary password and you walk the trail.</p>
+            <p data-reveal-item className="t-meta text-crimson">Apply</p>
+            <h2 data-reveal-item id="apply-h" className="t-display-m text-ink">Tell us a little <em className="font-normal italic text-crimson">about you.</em></h2>
+            <p data-reveal-item className="measure text-ink-muted">We read every application. If it&rsquo;s a yes, the team sends you a temporary password and you walk the trail.</p>
           </Reveal>
-          <div className="border border-night-line bg-night-800 p-6 sm:p-10"><ScoutApply /></div>
+          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-10"><ScoutApply /></div>
         </div>
       </section>
 

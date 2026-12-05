@@ -185,19 +185,19 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
       ) : null}
 
       {/* ── Enquiry ──────────────────────────────────────────── */}
-      <section className="surface-night section" aria-labelledby="dest-enquire-h">
+      <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="dest-enquire-h">
         <div className="wrap grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
           <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-champagne">Interested in {d.city}?</p>
-            <h2 data-reveal-item id="dest-enquire-h" className="t-display-l">
-              Ask us <em className="font-normal italic text-champagne">anything.</em>
+            <p data-reveal-item className="t-meta text-crimson">Interested in {d.city}?</p>
+            <h2 data-reveal-item id="dest-enquire-h" className="t-display-l text-ink">
+              Ask us <em className="font-normal italic text-crimson">anything.</em>
             </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ivory/85">
+            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Dates, pace, who it suits, what to pack. Someone who knows the place will write back, usually within a day.
             </p>
           </Reveal>
-          <div className="border border-night-line bg-night-800 p-6 sm:p-8">
-            <EnquiryForm tone="night" id="dest-enquiry" defaultInterest={d.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
+          <div className="rounded-2xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-8">
+            <EnquiryForm tone="paper" id="dest-enquiry" defaultInterest={d.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
           </div>
         </div>
       </section>

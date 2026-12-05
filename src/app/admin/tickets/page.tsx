@@ -906,7 +906,6 @@ export default function AdminTicketsPage() {
             <form onSubmit={handleRunInspector} className="flex gap-2">
               <input
                 type="text"
-                autoFocus
                 required
                 placeholder="Search by OXD-BK-..., OXD-RF-..., pay_..., rfnd_..., ARN, or guest email…"
                 value={inspectorQuery}

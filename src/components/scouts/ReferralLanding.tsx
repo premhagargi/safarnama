@@ -79,37 +79,36 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
   const perk = info?.unlockPayload?.description || info?.unlockPayload?.message;
 
   return (
-    <section className="surface-night relative isolate grid min-h-[calc(100svh-76px)] place-items-center overflow-hidden px-5 py-20">
-      <div aria-hidden className="atmosphere absolute inset-0 -z-10" style={{ ["--a" as string]: "#3e5a6e", ["--g" as string]: "#0b0a08" }} />
+    <section className="surface-paper relative isolate grid min-h-[calc(100svh-76px)] place-items-center overflow-hidden px-5 py-20">
       <div className="grid w-full max-w-xl justify-items-start gap-6">
         {state === "loading" ? (
-          <p className="t-meta text-ivory-muted" role="status">Opening your invitation…</p>
+          <p className="t-meta text-ink-muted" role="status">Opening your invitation…</p>
         ) : state === "valid" && info ? (
           <>
-            <p data-ref-in className="t-meta text-champagne">An invitation</p>
-            <h1 data-ref-in className="t-display-l">
-              {info.referredBy} thought <em className="font-normal italic text-champagne">of you.</em>
+            <p data-ref-in className="t-meta text-crimson">An invitation</p>
+            <h1 data-ref-in className="t-display-l text-ink">
+              {info.referredBy} thought <em className="font-normal italic text-crimson">of you.</em>
             </h1>
-            <p data-ref-in className="text-[1.0625rem] leading-relaxed text-ivory/85">
-              {info.referredBy} is a ONE-X Scout, and sent you here because they think you would love where we go: six places across India, taken slowly.
+            <p data-ref-in className="text-[1.0625rem] leading-relaxed text-ink-soft">
+              {info.referredBy} is a ONE-X Scout, and sent you here because they think you would love where we go: curated journeys across India, taken slowly.
             </p>
             {perk ? (
-              <p data-ref-in className="frame w-full border border-night-line bg-night-800/70 p-5 text-[0.9375rem]">
-                <span className="t-meta mb-2 block text-champagne">Unlocked for you</span>
+              <p data-ref-in className="frame w-full rounded-xl border border-paper-line bg-paper-0 p-5 text-[0.9375rem] text-ink">
+                <span className="t-meta mb-2 block text-crimson">Unlocked for you</span>
                 {perk}
               </p>
             ) : null}
             <div data-ref-in className="flex flex-col gap-3 sm:flex-row">
-              <Link href={target} className="btn btn-primary-night">{dest ? "Take me there" : "See the collection"}</Link>
-              <Link href="/enquire/" className="btn btn-ghost-night">Say hello</Link>
+              <Link href={target} className="btn btn-crimson">{dest ? "Take me there" : "See the collection"}</Link>
+              <Link href="/enquire/" className="btn btn-ghost-paper">Say hello</Link>
             </div>
-            <p data-ref-in className="text-[0.8125rem] text-ivory-muted">We&rsquo;ll remember who sent you for 30 days, so they&rsquo;re credited if you book.</p>
+            <p data-ref-in className="text-[0.8125rem] text-ink-muted">We&rsquo;ll remember who sent you for 30 days, so they&rsquo;re credited if you book.</p>
           </>
         ) : (
           <>
-            <h1 className="t-display-l">That link <em className="font-normal italic text-champagne">has wandered off.</em></h1>
-            <p className="text-ivory/85">We don&rsquo;t recognise this Scout link, but everything else works. Come and look around.</p>
-            <Link href="/destinations/" className="btn btn-primary-night">See the collection</Link>
+            <h1 className="t-display-l text-ink">That link <em className="font-normal italic text-crimson">has wandered off.</em></h1>
+            <p className="text-ink-soft">We don&rsquo;t recognise this Scout link, but everything else works. Come and look around.</p>
+            <Link href="/destinations/" className="btn btn-crimson">See the collection</Link>
           </>
         )}
       </div>

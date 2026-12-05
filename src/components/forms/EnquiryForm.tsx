@@ -5,6 +5,9 @@ import { ORIGINS } from "@/data/origins";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
+import { useOrigin } from "@/components/origin/OriginContext";
+import { useSession } from "@/lib/scout-session";
+import { originName } from "@/data/origins";
 
 type Tone = "paper" | "night";
 
@@ -33,10 +36,17 @@ export function EnquiryForm({
   places: EnquiryPlace[];
 }) {
   const uid = useId();
+  const { origin } = useOrigin();
+  const { me } = useSession();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
   const [trip, setTrip] = useState(tripSlug ?? "");
   const [ref, setRef] = useState<string | null>(null);
+  const [cityValue, setCityValue] = useState<string>(() => originName(origin));
+
+  useEffect(() => {
+    setCityValue(originName(origin));
+  }, [origin]);
 
   useEffect(() => setRef(getReferral()), []);
 
@@ -101,19 +111,19 @@ export function EnquiryForm({
       <div className={`grid gap-5 sm:grid-cols-2 ${night ? "surface-night" : ""}`}>
         <div className="field">
           <label htmlFor={`${uid}-name`}>Your name</label>
-          <input id={`${uid}-name`} name="name" autoComplete="name" required minLength={2} maxLength={120} />
+          <input id={`${uid}-name`} name="name" autoComplete="name" defaultValue={me?.name ?? ""} required minLength={2} maxLength={120} />
         </div>
         <div className="field">
           <label htmlFor={`${uid}-phone`}>Phone (with country code)</label>
-          <input id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" required />
+          <input id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={me?.phone ?? ""} placeholder="+91 98765 43210" required />
         </div>
         <div className="field">
           <label htmlFor={`${uid}-email`}>Email <span className="font-normal normal-case tracking-normal opacity-70">(optional)</span></label>
-          <input id={`${uid}-email`} name="email" type="email" autoComplete="email" maxLength={160} />
+          <input id={`${uid}-email`} name="email" type="email" autoComplete="email" defaultValue={me?.email ?? ""} maxLength={160} />
         </div>
         <div className="field">
           <label htmlFor={`${uid}-city`}>Leaving from</label>
-          <select id={`${uid}-city`} name="city" defaultValue="">
+          <select id={`${uid}-city`} name="city" value={cityValue} onChange={(e) => setCityValue(e.target.value)}>
             <option value="">Not sure yet</option>
             {ORIGINS.map((o) => (
               <option key={o.slug} value={o.name}>

@@ -24,9 +24,9 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-      <ol className="grid border-t border-night-line">
+      <ol className="grid border-t border-paper-line">
         {doors.map((d, i) => (
-          <li key={d.href} className="border-b border-night-line">
+          <li key={d.href} className="border-b border-paper-line">
             <Link
               href={d.href}
               onMouseEnter={() => setActive(i)}
@@ -34,37 +34,37 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               className="group grid gap-4 py-6 lg:grid-cols-[3.5rem_1fr_auto] lg:items-center lg:gap-6 lg:py-8"
             >
               {/* Mobile picture */}
-              <span className="relative block aspect-[16/10] overflow-hidden lg:hidden">
+              <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-paper-100 lg:hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${d.image}-sm.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-night-900/60 to-transparent" />
-                <span className="t-meta absolute bottom-3 left-4 text-ivory/85">{d.meta}</span>
+                <span className="t-meta absolute bottom-3 left-4 text-ivory/90">{d.meta}</span>
               </span>
 
-              <span className={`t-meta hidden transition-colors lg:block ${active === i ? "text-champagne" : "text-ivory-muted"}`}>
+              <span className={`t-meta hidden transition-colors lg:block ${active === i ? "text-crimson" : "text-ink-muted"}`}>
                 {d.number}
               </span>
               <span className="grid gap-2">
                 <span className="flex items-baseline gap-3">
-                  <span className="t-meta text-champagne lg:hidden">{d.number}</span>
+                  <span className="t-meta text-crimson lg:hidden">{d.number}</span>
                   <span
                     className={`font-[family-name:var(--font-display)] text-[clamp(2.2rem,4.4vw,3.6rem)] font-extralight leading-none transition-[color,transform] duration-500 ${
-                      active === i ? "text-ivory lg:translate-x-1" : "text-ivory/55 group-hover:text-ivory"
+                      active === i ? "text-ink lg:translate-x-1" : "text-ink/55 group-hover:text-ink"
                     }`}
                   >
                     {d.title}
                   </span>
                 </span>
-                <span className={`max-w-[46ch] text-[0.975rem] leading-relaxed transition-colors ${active === i ? "text-ivory/80" : "text-ivory-muted"}`}>
+                <span className={`max-w-[46ch] text-[0.975rem] leading-relaxed transition-colors ${active === i ? "text-ink-soft" : "text-ink-muted"}`}>
                   {d.line}
                 </span>
-                <span className="t-meta hidden text-ivory/45 lg:block">{d.meta}</span>
+                <span className="t-meta hidden text-ink-muted/75 lg:block">{d.meta}</span>
               </span>
-              <span className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-champagne">
+              <span className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-crimson">
                 <span className="lg:sr-only">{d.cta}</span>
                 <span
-                  className={`grid h-11 w-11 place-items-center border transition-colors duration-500 ${
-                    active === i ? "border-champagne bg-champagne text-ink" : "border-ivory/25 text-ivory"
+                  className={`grid h-11 w-11 place-items-center rounded-lg border transition-colors duration-500 ${
+                    active === i ? "border-crimson bg-crimson text-ivory" : "border-paper-line bg-paper-0 text-ink"
                   }`}
                 >
                   <Icon name="arrow" size={18} />
@@ -77,7 +77,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
 
       {/* Desktop picture, sticky beside the index */}
       <div className="relative hidden lg:block">
-        <div className="sticky top-28 aspect-[4/5] overflow-hidden">
+        <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-2xl border border-paper-line bg-paper-100">
           {doors.map((d, i) => (
             <div
               key={d.href}
@@ -96,12 +96,12 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               />
             </div>
           ))}
-          <div className="absolute inset-0 bg-gradient-to-t from-night-900/80 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
           <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4">
             <p className="font-[family-name:var(--font-display)] text-[1.6rem] font-extralight leading-tight text-ivory">
               {doors[active].title}
             </p>
-            <p className="t-meta text-right text-ivory/75">{doors[active].meta}</p>
+            <p className="t-meta text-right text-ivory/85">{doors[active].meta}</p>
           </div>
         </div>
       </div>

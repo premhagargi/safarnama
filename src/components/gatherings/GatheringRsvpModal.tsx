@@ -8,6 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
+import { useOrigin } from "@/components/origin/OriginContext";
+import { useSession } from "@/lib/scout-session";
 
 export interface GatheringOption {
   slug: string;
@@ -29,13 +31,15 @@ export function GatheringRsvpModal({
   initialGatheringSlug,
 }: GatheringRsvpModalProps) {
   const id = useId();
+  const { origin } = useOrigin();
+  const { me } = useSession();
   const [gathering, setGathering] = useState<string>(
     initialGatheringSlug || options[0]?.slug || ""
   );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState<OriginCity>("delhi");
+  const [city, setCity] = useState<OriginCity>(origin);
   const [party, setParty] = useState("1");
   const [notes, setNotes] = useState("");
 
@@ -47,6 +51,17 @@ export function GatheringRsvpModal({
     name: string;
     party: string;
   } | null>(null);
+
+  useEffect(() => {
+    setCity(origin);
+  }, [origin]);
+
+  useEffect(() => {
+    if (!me) return;
+    if (me.name) setName((prev) => prev || me.name || "");
+    if (me.phone) setPhone((prev) => prev || me.phone || "");
+    if (me.email) setEmail((prev) => prev || me.email || "");
+  }, [me]);
 
   useEffect(() => {
     if (initialGatheringSlug) {

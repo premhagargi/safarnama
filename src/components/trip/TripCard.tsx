@@ -31,7 +31,7 @@ export const TripCard = memo(function TripCard({
   return (
     <article className="photo-zoom group relative flex h-full flex-col">
       {/* Outer 16px (rounded-2xl) photo frame */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-night-900">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-100">
         <Scene
           destination={dest}
           orientation="landscape"

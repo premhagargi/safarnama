@@ -12,7 +12,7 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-const EXIT_DURATION_MS = 220;
+const EXIT_DURATION_MS = 400;
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -111,17 +111,9 @@ export function Modal({
       const panel = panelRef.current;
       if (!panel) return;
       if (panel.contains(document.activeElement)) return;
-      const autoFocused = panel.querySelector<HTMLElement>("[autofocus]");
-      if (autoFocused && !autoFocused.hasAttribute("disabled")) {
-        autoFocused.focus();
-        return;
-      }
-      const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusables.length > 0) {
-        focusables[0].focus();
-      } else {
-        panel.focus();
-      }
+      // Focus the dialog container itself instead of auto-focusing text inputs,
+      // preventing mobile virtual keyboards from popping up while the sheet opens.
+      panel.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {

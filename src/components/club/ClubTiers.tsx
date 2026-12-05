@@ -4,16 +4,16 @@ import { CLUB_TIERS } from "@/data/club";
 
 export function ClubTiers() {
   return (
-    <section className="surface-night section border-b border-night-line" aria-labelledby="tiers-h">
+    <section className="surface-paper bg-paper-100/50 section border-b border-paper-line" aria-labelledby="tiers-h">
       <div className="wrap grid gap-12">
         <Reveal className="grid gap-3">
-          <p data-reveal-item className="t-meta text-champagne">
+          <p data-reveal-item className="t-meta text-crimson">
             Membership Structure
           </p>
-          <h2 id="tiers-h" data-reveal-item className="t-display-m">
+          <h2 id="tiers-h" data-reveal-item className="t-display-m text-ink">
             How Membership Works
           </h2>
-          <p data-reveal-item className="measure text-[1.0625rem] text-ivory-muted">
+          <p data-reveal-item className="measure text-[1.0625rem] text-ink-muted">
             Membership is earned automatically through journeys, with privileges expanding over time.
           </p>
         </Reveal>
@@ -25,12 +25,12 @@ export function ClubTiers() {
               key={tier.id}
               className={`relative flex flex-col justify-between rounded-2xl border p-6 sm:p-8 transition-all duration-300 ${
                 tier.highlight
-                  ? "border-champagne/60 bg-night-800/80 shadow-[0_12px_40px_rgba(199,168,107,0.12)] ring-1 ring-champagne/30"
-                  : "border-white/10 bg-night-900/60"
+                  ? "border-crimson/50 bg-paper-0 shadow-[0_12px_40px_rgb(196_39_70/0.08)] ring-1 ring-crimson/20"
+                  : "border-paper-line bg-paper-0"
               }`}
             >
               {tier.highlight && (
-                <div className="absolute -top-3 left-6 rounded-full border border-champagne/50 bg-champagne px-3 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold uppercase tracking-[0.14em] text-night-900">
+                <div className="absolute -top-3 left-6 rounded-full bg-crimson px-3 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ivory">
                   Core Tier
                 </div>
               )}
@@ -38,37 +38,37 @@ export function ClubTiers() {
               <div className="grid gap-5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.16em] text-champagne">
+                    <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.16em] text-crimson">
                       {tier.badge}
                     </span>
                   </div>
-                  <h3 className="mt-1 font-[family-name:var(--font-display)] text-[1.65rem] font-light text-ivory">
+                  <h3 className="mt-1 font-[family-name:var(--font-display)] text-[1.65rem] font-light text-ink">
                     {tier.name}
                   </h3>
-                  <p className="mt-1.5 text-xs text-ivory-muted">
+                  <p className="mt-1.5 text-xs text-ink-muted">
                     {tier.subtitle}
                   </p>
                 </div>
 
-                <div className="border-t border-white/10 pt-4">
-                  <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ivory-muted">
+                <div className="border-t border-paper-line pt-4">
+                  <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                     Qualification
                   </p>
-                  <p className="mt-0.5 text-sm font-medium text-champagne">
+                  <p className="mt-0.5 text-sm font-medium text-crimson">
                     {tier.qualification}
                   </p>
                 </div>
 
-                <div className="border-t border-white/10 pt-4">
-                  <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ivory-muted mb-3">
+                <div className="border-t border-paper-line pt-4">
+                  <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted mb-3">
                     Privileges Included
                   </p>
                   <ul className="grid gap-2.5">
                     {tier.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[0.8125rem] leading-relaxed text-ivory/90">
+                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[0.8125rem] leading-relaxed text-ink-soft">
                         <svg
                           viewBox="0 0 24 24"
-                          className="mt-0.5 h-3.5 w-3.5 flex-none text-champagne"
+                          className="mt-0.5 h-3.5 w-3.5 flex-none text-crimson"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -82,17 +82,17 @@ export function ClubTiers() {
                 </div>
               </div>
 
-              <div className="mt-7 border-t border-white/10 pt-5">
+              <div className="mt-7 border-t border-paper-line pt-5">
                 {tier.id === "explorer" ? (
-                  <a href="/destinations/" className="btn btn-ghost-night w-full text-center text-xs font-semibold">
+                  <a href="/destinations/" className="btn btn-ghost-paper w-full text-center text-xs font-semibold">
                     Explore Destinations
                   </a>
                 ) : tier.id === "member" ? (
-                  <a href="#join" className="btn btn-primary-night w-full text-center text-xs font-semibold">
+                  <a href="#join" className="btn btn-crimson w-full text-center text-xs font-semibold">
                     Request Member Invitation
                   </a>
                 ) : (
-                  <a href="#join" className="btn btn-ghost-night w-full text-center text-xs font-semibold">
+                  <a href="#join" className="btn btn-ghost-paper w-full text-center text-xs font-semibold">
                     Inquire for Patron Batch
                   </a>
                 )}

@@ -318,7 +318,6 @@ export function AuthModal({
                 id="auth-email"
                 type="email"
                 required
-                autoFocus
                 placeholder="e.g. name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -377,7 +376,6 @@ export function AuthModal({
                 id="auth-code"
                 type="text"
                 required
-                autoFocus
                 maxLength={6}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
@@ -433,7 +431,6 @@ export function AuthModal({
                 id="auth-new-name"
                 type="text"
                 required
-                autoFocus
                 placeholder="e.g. Prem Hagaragi"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -481,7 +478,6 @@ export function AuthModal({
             <input
               id="pwd-ident"
               required
-              autoFocus
               value={passwordEmailOrPhone}
               onChange={(e) => setPasswordEmailOrPhone(e.target.value)}
               placeholder="e.g. name@example.com or +91 98765 43210"

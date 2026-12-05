@@ -31,7 +31,7 @@ export default function AboutPage() {
         label="About ONE-X-DESTINY"
         title={
           <>
-            The trip is the product. <em className="font-normal italic text-champagne">The rest is service.</em>
+            The trip is the product. <em className="font-normal italic text-crimson">The rest is service.</em>
           </>
         }
         intro="ONE-X-DESTINY runs curated Tours and Vacations across India, from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
@@ -55,25 +55,25 @@ export default function AboutPage() {
       </section>
 
       {/* The Host */}
-      <section className="surface-night section" aria-labelledby="host-h">
+      <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="host-h">
         <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="grid content-start gap-6">
             <Meridian lead end>The Host</Meridian>
-            <h2 id="host-h" className="t-display-m">
-              One named person, <em className="font-extralight italic text-champagne">from pickup to the last dinner.</em>
+            <h2 id="host-h" className="t-display-m text-ink">
+              One named person, <em className="font-extralight italic text-crimson">from pickup to the last dinner.</em>
             </h2>
           </div>
-          <div className="grid content-start gap-5 text-ivory-muted">
+          <div className="grid content-start gap-5 text-ink-soft">
             <p className="t-body-l">
               Every departure has a Host: someone who knows the place, checks everyone in, keeps time, solves problems and knows when to leave you alone.
             </p>
             <p>
               Their name and number arrive with your pickup reminder. On the last evening, they sign each card by hand and give it to you.
             </p>
-            <ul className="grid gap-3 border-t border-night-line pt-5 text-ivory">
+            <ul className="grid gap-3 border-t border-paper-line pt-5 text-ink">
               {["Checks in every traveller", "Has every dietary need and emergency contact", "Runs the day — and the night", "Hands over your card in person"].map((x) => (
                 <li key={x} className="flex items-center gap-3">
-                  <Icon name="check" size={18} className="text-champagne" />
+                  <Icon name="check" size={18} className="text-crimson" />
                   {x}
                 </li>
               ))}
@@ -89,15 +89,15 @@ export default function AboutPage() {
       <Honesty />
 
       {/* The Club, later */}
-      <section className="surface-night section" aria-labelledby="club-h">
+      <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="club-h">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div className="grid content-start gap-6">
             <Meridian lead end>Later</Meridian>
-            <h2 id="club-h" className="t-display-m">
-              The Club comes <em className="font-extralight italic text-champagne">after the trips.</em>
+            <h2 id="club-h" className="t-display-m text-ink">
+              The Club comes <em className="font-extralight italic text-crimson">after the trips.</em>
             </h2>
           </div>
-          <div className="grid content-start gap-5 text-ivory-muted">
+          <div className="grid content-start gap-5 text-ink-soft">
             <p className="t-body-l">
               A members’ club with nobody in it is just a locked door. So we’re starting with trips. Your first booking gives you a member number; your first completed trip gives you a card.
             </p>

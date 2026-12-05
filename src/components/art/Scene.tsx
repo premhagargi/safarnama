@@ -2,6 +2,7 @@ import { DESTINATIONS } from "@/data/destinations";
 import { mediaFor, stillFor, thumb, variants } from "@/data/media";
 import type { Destination } from "@/data/types";
 import { HeroVideo } from "@/components/media/HeroVideo";
+import { ScenePicture } from "@/components/art/ScenePicture";
 
 type Props = {
   destination: Pick<Destination, "slug" | "accent" | "ground" | "city"> & Partial<Pick<Destination, "number">>;
@@ -69,24 +70,24 @@ export function Scene({
       {...(decorative ? { "aria-hidden": true } : {})}
     >
       {src && v ? (
-        <picture>
-          {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/avif" srcSet={pv.avif} sizes={sizes} /> : null}
-          {pv?.hasVariants ? <source media="(max-width: 767px)" type="image/webp" srcSet={pv.webp} sizes={sizes} /> : null}
-          {v.hasVariants ? <source type="image/avif" srcSet={v.avif} sizes={sizes} /> : null}
-          {v.hasVariants ? <source type="image/webp" srcSet={v.webp} sizes={sizes} /> : null}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={baseThumb ?? v.jpg}
-            alt={alt}
-            sizes={sizes}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-            decoding={priority ? "sync" : "auto"}
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover"
-            style={focal ? { objectPosition: focal } : undefined}
-          />
-        </picture>
+        <ScenePicture
+          baseThumb={baseThumb}
+          jpg={v.jpg}
+          avif={v.avif}
+          webp={v.webp}
+          hasVariants={v.hasVariants}
+          portraitAvif={pv?.avif}
+          portraitWebp={pv?.webp}
+          hasPortraitVariants={pv?.hasVariants}
+          alt={alt}
+          sizes={sizes}
+          priority={priority}
+          focal={focal}
+          city={destination.city}
+          number={number}
+          accent={destination.accent}
+          ground={destination.ground}
+        />
       ) : (
         <div className="atmosphere absolute inset-0" style={{ ["--a" as string]: destination.accent, ["--g" as string]: destination.ground }}>
           <span className="atmosphere__glow" />

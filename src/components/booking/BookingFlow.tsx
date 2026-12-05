@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { AuthModal, type AuthUser } from "@/components/auth/AuthModal";
 import { toast } from "sonner";
+import { useOrigin } from "@/components/origin/OriginContext";
 
 export interface BookableOrigin {
   city: string;
@@ -90,9 +91,17 @@ function loadRazorpay(): Promise<boolean> {
 
 export const packageSlug = (trip: string, dep: string, origin: string) => `${trip}--${dep}--${origin}`;
 
+interface SavedTravellerOption {
+  id: string;
+  fullName: string;
+  gender?: string | null;
+  dateOfBirth?: string | null;
+}
+
 export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const router = useRouter();
   const params = useSearchParams();
+  const { origin } = useOrigin();
 
   // ── Authentication Gate State ──────────────────────────────────────────────
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -173,7 +182,9 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [error, setError] = useState<string | null>(null);
   const idem = useRef<{ k: string; v: string } | null>(null);
 
-  // Load current session
+  const [savedTravellers, setSavedTravellers] = useState<SavedTravellerOption[]>([]);
+
+  // Load current session (and saved co-travellers for 1-click fill) without ambushing with AuthModal on mount
   useEffect(() => {
     api<AuthUser>("/api/auth/me")
       .then((u) => {
@@ -181,16 +192,23 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         if (u.name) setT1Name(u.name);
         if (u.email) setT1Email(u.email);
         if (u.phone) setT1Phone(u.phone);
+        return api<{ travellers: SavedTravellerOption[] }>("/api/user/travellers").catch(() => null);
+      })
+      .then((res) => {
+        if (res?.travellers?.length) setSavedTravellers(res.travellers);
       })
       .catch(() => {
         setUser(null);
-        // Prompt auth modal if unauthenticated so user can sign in or dismiss to browse
-        setAuthModalOpen(true);
       })
       .finally(() => setCheckingAuth(false));
   }, []);
 
-  useEffect(() => setRef(getReferral() ?? ""), []);
+  // Sync default origin from OriginContext when no ?from= query param was given
+  useEffect(() => {
+    if (params.get("from")) return;
+    const match = choices.find((c) => c.o.city === origin);
+    if (match) setSel(match.key);
+  }, [origin, params, choices]);
 
   useEffect(() => {
     let off = false;
@@ -204,6 +222,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       off = true;
     };
   }, []);
+
+  useEffect(() => setRef(getReferral() ?? ""), []);
 
   const chosen = choices.find((c) => c.key === sel);
   const slug = chosen ? packageSlug(trip.slug, chosen.dep.id, chosen.o.city) : "";
@@ -449,7 +469,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     checked={sel === key}
                     disabled={full}
                     onChange={() => setSel(key)}
-                    className="h-4 w-4 accent-[#16140f]"
+                    className="h-4 w-4 accent-[#c42746]"
                   />
                   <div>
                     <p className="tnum font-semibold text-[1rem]">
@@ -581,9 +601,27 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           {/* Additional Travellers (Traveller 2, Traveller 3, etc.) */}
           {otherTravellers.map((guest, idx) => (
             <div key={idx} className="rounded-lg border border-paper-line bg-paper-50/70 p-5 grid gap-4">
-              <div className="flex items-center justify-between border-b border-paper-line pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
                 <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller {idx + 2}</h4>
-                <span className="text-[0.75rem] text-ink-muted">Co-traveller</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {savedTravellers.slice(0, 4).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        updateOtherTraveller(idx, "name", st.fullName);
+                        if (st.gender) updateOtherTraveller(idx, "gender", st.gender.toLowerCase());
+                        if (st.dateOfBirth && /^\d{1,3}$/.test(st.dateOfBirth.trim())) {
+                          updateOtherTraveller(idx, "age", st.dateOfBirth.trim());
+                        }
+                      }}
+                      className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink hover:border-crimson hover:text-crimson cursor-pointer transition-colors"
+                    >
+                      + {st.fullName.split(" ")[0]}
+                    </button>
+                  ))}
+                  <span className="text-[0.75rem] text-ink-muted">Co-traveller</span>
+                </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="field sm:col-span-2">
@@ -639,7 +677,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 name="roomPref"
                 checked={roomPreference === "twin"}
                 onChange={() => setRoomPreference("twin")}
-                className="mt-1 h-4 w-4 accent-[#16140f]"
+                className="mt-1 h-4 w-4 accent-[#c42746]"
               />
               <div>
                 <p className="font-semibold text-ink text-[0.9375rem]">Twin-Share Room</p>
@@ -659,7 +697,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 name="roomPref"
                 checked={roomPreference === "single"}
                 onChange={() => setRoomPreference("single")}
-                className="mt-1 h-4 w-4 accent-[#16140f]"
+                className="mt-1 h-4 w-4 accent-[#c42746]"
               />
               <div>
                 <div className="flex items-center gap-2">
@@ -690,7 +728,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 name="payOpt"
                 checked={paymentChoice === "deposit"}
                 onChange={() => setPaymentChoice("deposit")}
-                className="mt-1 h-4 w-4 accent-[#16140f]"
+                className="mt-1 h-4 w-4 accent-[#c42746]"
               />
               <div>
                 <div className="flex items-center gap-2">
@@ -718,7 +756,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 name="payOpt"
                 checked={paymentChoice === "full"}
                 onChange={() => setPaymentChoice("full")}
-                className="mt-1 h-4 w-4 accent-[#16140f]"
+                className="mt-1 h-4 w-4 accent-[#c42746]"
               />
               <div>
                 <p className="font-semibold text-ink text-[0.9375rem]">Pay in Full (100%)</p>

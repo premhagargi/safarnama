@@ -6,11 +6,11 @@ import { useOrigin } from "./OriginContext";
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * Origin chip ("Leaving from Bengaluru") that opens a small listbox popover.
- * Keyboard: Enter/Space opens, arrows move, Escape closes.
+ * Origin chip ("Leaving from Bengaluru") that opens a clean listbox popover
+ * with 1-tap geolocation auto-detection and hub selection.
  */
 export function OriginPicker({ tone = "night", compact = false }: { tone?: "night" | "paper"; compact?: boolean }) {
-  const { origin, setOrigin } = useOrigin();
+  const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -48,13 +48,13 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
       <button
         ref={btn}
         type="button"
-        className={`chip ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
+        className={`chip cursor-pointer ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
       >
-        <Icon name="pin" size={15} className={night ? "text-champagne" : "text-brass"} />
+        <Icon name="pin" size={15} className={night ? "text-champagne" : "text-crimson"} />
         <span>
           {compact ? null : <span className={night ? "text-ivory-muted" : "text-ink-muted"}>Leaving from </span>}
           {originName(origin)}
@@ -67,12 +67,24 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
           id={id}
           role="listbox"
           aria-label="Where do you leave from?"
-          className={`absolute right-0 z-50 mt-2 w-60 border p-1.5 shadow-[0_24px_64px_rgb(0_0_0/0.4)] ${
-            night ? "border-night-line bg-night-800 text-ivory" : "border-paper-line bg-paper-0 text-ink"
-          }`}
+          className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-paper-line bg-paper-0 p-1.5 text-ink shadow-xl"
         >
-          <li className={`t-meta px-3 pb-2 pt-2 ${night ? "text-ivory-muted" : "text-ink-muted"}`} role="presentation">
+          <li className="t-meta px-3 pb-1.5 pt-2 text-ink-muted" role="presentation">
             Where do you leave from?
+          </li>
+          <li role="presentation" className="mb-1 border-b border-paper-line pb-1">
+            <button
+              type="button"
+              disabled={detecting}
+              onClick={async () => {
+                const detected = await detectOrigin();
+                if (detected) setOpen(false);
+              }}
+              className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-[0.875rem] font-semibold text-crimson hover:bg-paper-100 cursor-pointer disabled:opacity-60"
+            >
+              <Icon name="pin" size={14} className="text-crimson shrink-0" />
+              <span>{detecting ? "Detecting location…" : "Auto-detect my city"}</span>
+            </button>
           </li>
           {ORIGINS.map((o) => (
             <li key={o.slug} role="presentation">
@@ -85,12 +97,10 @@ export function OriginPicker({ tone = "night", compact = false }: { tone?: "nigh
                   setOpen(false);
                   btn.current?.focus();
                 }}
-                className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-[0.9375rem] ${
-                  night ? "hover:bg-night-700 focus:bg-night-700" : "hover:bg-paper-100 focus:bg-paper-100"
-                }`}
+                className="flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[0.9375rem] hover:bg-paper-100 focus:bg-paper-100 cursor-pointer"
               >
                 {o.name}
-                {o.slug === origin ? <Icon name="check" size={16} className={night ? "text-champagne" : "text-brass"} /> : null}
+                {o.slug === origin ? <Icon name="check" size={16} className="text-crimson" /> : null}
               </button>
             </li>
           ))}

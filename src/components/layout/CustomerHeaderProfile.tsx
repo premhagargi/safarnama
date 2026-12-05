@@ -69,13 +69,14 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     );
   }
 
-  // If not signed in: on mobile (<lg) a "Login" text button opening /account directly; on desktop "Sign In" modal
+  // If not signed in: both mobile and desktop open AuthModal directly in 1 click
   if (!me) {
     return (
       <>
-        <Link
-          href="/account"
-          className={`inline-flex lg:hidden h-9 items-center rounded-lg px-3 t-label transition-colors ${
+        <button
+          type="button"
+          onClick={() => setAuthModalOpen(true)}
+          className={`inline-flex lg:hidden h-9 items-center rounded-lg px-3 t-label transition-colors cursor-pointer ${
             night
               ? "text-ivory hover:text-champagne"
               : "text-ink hover:text-crimson"
@@ -83,7 +84,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
           aria-label="Login to your account"
         >
           Login
-        </Link>
+        </button>
 
         <button
           type="button"

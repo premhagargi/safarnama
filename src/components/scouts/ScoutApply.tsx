@@ -41,10 +41,10 @@ export function ScoutApply() {
 
   if (state === "sent") {
     return (
-      <div role="status" className="grid gap-4 border border-night-line bg-night-800 p-8">
-        <Icon name="check" size={22} className="text-champagne" />
-        <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight">Application received.</p>
-        <p className="text-ivory-muted">We review every one. If it&rsquo;s a yes, the team will send you a temporary password to enter the trail.</p>
+      <div role="status" className="grid gap-4 border border-paper-line bg-paper-50 p-8">
+        <Icon name="check" size={22} className="text-crimson" />
+        <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight text-ink">Application received.</p>
+        <p className="text-ink-muted">We review every one. If it&rsquo;s a yes, the team will send you a temporary password to enter the trail.</p>
       </div>
     );
   }
@@ -66,7 +66,7 @@ export function ScoutApply() {
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-w`}>Why you? <span className="font-normal normal-case tracking-normal opacity-60">(optional, a couple of lines)</span></label><textarea id={`${uid}-w`} name="why" rows={3} maxLength={1200} /></div>
       </div>
       {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
-      <button type="submit" disabled={state === "sending"} className="btn btn-primary-night justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
+      <button type="submit" disabled={state === "sending"} className="btn btn-crimson justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
     </form>
   );
 }

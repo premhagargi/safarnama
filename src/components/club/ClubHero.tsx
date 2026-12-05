@@ -32,70 +32,55 @@ export function ClubHero() {
   };
 
   return (
-    <section className="surface-night relative isolate overflow-hidden pt-32 pb-24 sm:pt-36 sm:pb-28 lg:pt-44 lg:pb-36">
-      {/* Background Hero Image — high clarity with clean natural bottom bleed */}
-      <div className="absolute inset-0 -z-20 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/media/club-hero-bg.webp"
-          alt="The ONEX Club"
-          className="h-full w-full object-cover object-center opacity-100"
-        />
-        {/* Soft directional tint on the left text area for editorial legibility without washing out the photo */}
-        <div className="absolute inset-y-0 left-0 w-full lg:w-1/2 bg-gradient-to-r from-night-900/75 via-night-900/30 to-transparent" />
-
-        {/* Natural bottom harmonic bleed into surface-night */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-60 lg:h-72 bg-gradient-to-b from-transparent via-night-900/60 to-night-900" />
-      </div>
-
+    <section className="surface-paper relative isolate overflow-hidden border-b border-paper-line pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
       <div className="wrap grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         {/* Left Column: Editorial Headline & Manifesto Kicker */}
         <Reveal className="grid gap-7">
           <div data-reveal-item className="flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-champagne animate-pulse" />
-            <p className="t-meta tracking-[0.16em] text-champagne uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-crimson animate-pulse" />
+            <p className="t-meta tracking-[0.16em] text-crimson uppercase">
               The ONEX Club · Private Membership
             </p>
           </div>
 
-          <h1 data-reveal-item className="t-display-l leading-[1.08]">
+          <h1 data-reveal-item className="t-display-l leading-[1.08] text-ink">
             The ONEX Club. <br />
-            <em className="font-normal italic text-champagne">Membership earned on the road.</em>
+            <em className="font-normal italic text-crimson">Membership earned on the road.</em>
           </h1>
 
           <p
             data-reveal-item
-            className="measure text-[1.0625rem] leading-relaxed text-ivory/85"
+            className="measure text-[1.0625rem] leading-relaxed text-ink-soft"
           >
             Private access for deliberate travellers. Priority booking on hosted group departures,
             ₹5,000 credit per journey, and intimate cohorts strictly capped at 8–12.
           </p>
 
           <div data-reveal-item className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:items-center">
-            <a href="#join" className="btn btn-primary-night text-center">
+            <a href="#join" className="btn btn-crimson text-center">
               Request an Invitation
             </a>
-            <a href="#status" className="btn btn-ghost-night text-center">
+            <a href="#status" className="btn btn-ghost-paper text-center">
               Check Member Status
             </a>
           </div>
 
           <div
             data-reveal-item
-            className="flex items-center gap-6 border-t border-night-line pt-6 text-[0.8125rem] text-ivory-muted"
+            className="flex items-center gap-6 border-t border-paper-line pt-6 text-[0.8125rem] text-ink-muted"
           >
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ivory">01</span>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">01</span>
               <p className="text-[0.75rem]">Automatic at 1 Trip</p>
             </div>
-            <div className="h-4 w-px bg-night-line" />
+            <div className="h-4 w-px bg-paper-line" />
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ivory">₹5,000</span>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">₹5,000</span>
               <p className="text-[0.75rem]">Journey Credit per Trip</p>
             </div>
-            <div className="h-4 w-px bg-night-line" />
+            <div className="h-4 w-px bg-paper-line" />
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ivory">8–12</span>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">8–12</span>
               <p className="text-[0.75rem]">Max Cohort Size</p>
             </div>
           </div>
@@ -177,7 +162,7 @@ export function ClubHero() {
             </div>
           </div>
 
-          <p className="mt-4 text-center font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-widest text-ivory-muted">
+          <p className="mt-4 text-center font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-widest text-ink-muted">
             Solid milled brass pass · Issued on your 1st completed trip
           </p>
         </div>
