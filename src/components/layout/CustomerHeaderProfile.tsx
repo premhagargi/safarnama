@@ -11,6 +11,35 @@ interface CustomerHeaderProfileProps {
   tone?: "paper" | "night";
 }
 
+export function openAuthDrawer() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("oxd-open-auth"));
+  }
+}
+
+export function SignInTrigger({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { me } = useSession();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (me) router.push("/account");
+        else openAuthDrawer();
+      }}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileProps) {
   const router = useRouter();
   const { me, loading, refresh } = useSession();
@@ -20,6 +49,13 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
   const containerRef = useRef<HTMLDivElement>(null);
 
   const night = tone === "night";
+
+  // Listen for custom "oxd-open-auth" events so inline "Sign in" buttons open the drawer in place
+  useEffect(() => {
+    const onOpen = () => setAuthModalOpen(true);
+    window.addEventListener("oxd-open-auth", onOpen);
+    return () => window.removeEventListener("oxd-open-auth", onOpen);
+  }, []);
 
   // Close dropdown on outside click or escape
   useEffect(() => {

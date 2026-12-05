@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/Spinner";
 import { Logo } from "@/components/brand/Logo";
-import { AuthModal } from "@/components/auth/AuthModal";
+import { AuthForm } from "@/components/auth/AuthModal";
 
 import { CustomerBookings } from "./CustomerBookings";
 import { CustomerTravellers } from "./CustomerTravellers";
@@ -27,7 +27,6 @@ export function CustomerPortal() {
   const { me, refresh: refreshSession } = useSession();
 
   const [activeTab, setActiveTab] = useState<AccountTab>("bookings");
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   // Sync tab with URL search parameter (?tab=...)
@@ -98,13 +97,6 @@ export function CustomerPortal() {
     }
   };
 
-  // Auto-open AuthModal when landing signed out so user saves a click
-  useEffect(() => {
-    if (me === null) {
-      setAuthModalOpen(true);
-    }
-  }, [me]);
-
   // Still verifying session
   if (me === undefined) {
     return (
@@ -117,51 +109,27 @@ export function CustomerPortal() {
     );
   }
 
+  // Signed out: render sign-in inline on the page instead of popping a bottom drawer
   if (me === null) {
     return (
-      <div className="min-h-[calc(100svh-76px)] bg-paper-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl border border-paper-line bg-paper-0 p-8 sm:p-10 shadow-xl text-center space-y-6">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-crimson/10 border border-crimson/20 text-crimson mx-auto">
-            <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink font-[family-name:var(--font-sans)]">
-              Welcome to Your Travel Hub
-            </h1>
-            <p className="text-xs sm:text-sm text-ink-muted mt-2 leading-relaxed">
-              Sign in with your email to view upcoming bookings, download tax invoices, and manage saved co-travellers.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setAuthModalOpen(true)}
-              className="w-full rounded-xl bg-crimson py-3 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors shadow-sm cursor-pointer"
-            >
-              Sign In to My Account
-            </button>
+      <div className="min-h-[calc(100svh-76px)] bg-paper-50 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8 shadow-xl">
+          <AuthForm
+            title="Welcome to Your Travel Hub"
+            subtitle="Sign in with your email to view upcoming bookings, tax invoices, and co-travellers."
+            onSuccess={() => {
+              refreshSession();
+            }}
+          />
+          <div className="mt-5 text-center">
             <Link
               href="/"
-              className="block text-xs font-semibold text-ink-muted hover:text-ink transition-colors pt-2"
+              className="text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
             >
               ← Return to Collection
             </Link>
           </div>
         </div>
-
-        <AuthModal
-          isOpen={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          onSuccess={() => {
-            refreshSession();
-            setAuthModalOpen(false);
-          }}
-        />
       </div>
     );
   }

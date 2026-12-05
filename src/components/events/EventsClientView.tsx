@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GATHERINGS } from "@/data/gatherings";
 import { originName } from "@/data/origins";
 import { GatheringRsvpModal, GatheringOption } from "@/components/gatherings/GatheringRsvpModal";
+import { SignInTrigger } from "@/components/layout/CustomerHeaderProfile";
 
 const HOUSE_RULES = [
   ["We confirm every seat personally", "Each request is read and answered on WhatsApp. If a night is full, you're first for the next one."],
@@ -183,9 +184,9 @@ export function EventsClientView() {
             </p>
             <p data-reveal-item className="text-[0.9375rem] text-ink-muted">
               Already travelled with us?{" "}
-              <Link href="/members/" className="text-ink underline underline-offset-4">
+              <SignInTrigger className="text-ink underline underline-offset-4 cursor-pointer">
                 Sign in
-              </Link>{" "}
+              </SignInTrigger>{" "}
               to see your member status.
             </p>
           </Reveal>

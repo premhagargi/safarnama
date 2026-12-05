@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
+import { MobileMenuTrigger } from "@/components/layout/SiteHeader";
 import { Fact } from "@/components/ui/primitives";
 import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
@@ -76,7 +77,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
       <JsonLd data={tripLd(trip, dest)} />
 
       {/* ── 1. Clean Unobstructed Photo Header (Airbnb-inspired) ─── */}
-      <section className="surface-paper">
+      <section className="surface-paper overflow-x-clip">
         <div className="lg:wrap lg:pt-6">
           {/* Desktop Breadcrumb above photo */}
           <div className="hidden lg:flex items-center justify-between pb-4">
@@ -103,7 +104,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               className="absolute inset-0 h-full w-full object-cover"
             />
 
-            {/* Minimal floating circular Back & Share controls (mobile) */}
+            {/* Minimal floating circular Back (left) & Menu (right) controls (mobile) */}
             <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between lg:hidden">
               <Link
                 href={section.href}
@@ -112,19 +113,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               >
                 <Icon name="arrow" size={18} className="rotate-180" />
               </Link>
-              <a
-                href={shareHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share this trip"
-                className="grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95"
-              >
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                  <polyline points="16 6 12 2 8 6" />
-                  <line x1="12" y1="2" x2="12" y2="15" />
-                </svg>
-              </a>
+              <MobileMenuTrigger variant="circle" />
             </div>
           </div>
         </div>
@@ -133,9 +122,9 @@ export function TripDetail({ trip }: { trip: Trip }) {
         <div className="relative z-10 -mt-6 rounded-t-3xl bg-paper-50 pt-7 pb-12 shadow-[0_-8px_30px_rgb(39_38_45/0.08)] lg:mt-0 lg:rounded-none lg:pt-8 lg:pb-16 lg:shadow-none">
           <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16">
             {/* Left Column: Title, Stats, Host, InPageNav & All 6 Editorial Sections */}
-            <div className="grid min-w-0 gap-10">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
               {/* Header Info Block */}
-              <div className="grid gap-5">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
                 <div className="grid gap-2 text-center lg:text-left">
                   <p className="t-meta text-crimson">
                     {trip.type === "tour" ? "Curated Tour" : "Private Vacation"} · {dest.city}
@@ -163,16 +152,16 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 </div>
 
                 {/* Hosted / Curated By Row */}
-                <div className="flex items-center justify-between gap-4 border-y border-paper-line py-4">
-                  <div className="flex items-center gap-3.5">
+                <div className="flex min-w-0 items-center justify-between gap-3 border-y border-paper-line py-4">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-crimson text-ivory font-semibold t-body-sm">
                       OX
                     </span>
-                    <div>
-                      <p className="t-body-sm font-semibold text-ink">
+                    <div className="min-w-0">
+                      <p className="t-body-sm font-semibold text-ink truncate">
                         Hosted by ONE-X Destiny
                       </p>
-                      <p className="t-body-sm text-ink-muted">
+                      <p className="t-body-sm text-ink-muted truncate">
                         {trip.pace} · {trip.stay.type}
                       </p>
                     </div>
@@ -313,11 +302,11 @@ export function TripDetail({ trip }: { trip: Trip }) {
         </div>
       </section>
 
-      <div className="surface-paper">
+      <div className="surface-paper overflow-x-clip">
 
         {/* Related Trips */}
         <section className="border-t border-paper-line pt-16 pb-24 lg:py-20" aria-labelledby="related-h">
-          <div className="wrap grid gap-10">
+          <div className="wrap grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="related-h" className="t-display-m text-ink">
                 Also <em className="font-normal italic">worth keeping.</em>

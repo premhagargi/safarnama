@@ -18,13 +18,40 @@ function isActive(pathname: string, href: string) {
 
 /** Pages that open on a full-bleed photograph: the header floats transparent over it. */
 const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+/** Listing and detail pages for tours/vacations hide the mobile topbar (logo/hamburger/login). */
+const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$/;
 
 const linkBase =
   "relative inline-flex min-h-11 items-center px-1.5 xl:px-3 text-[0.75rem] xl:text-[0.8rem] font-semibold tracking-[0.08em] xl:tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
 
+export function openMobileMenu() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("oxd-open-mobile-menu"));
+  }
+}
+
+export function MobileMenuTrigger({ variant = "circle" }: { variant?: "circle" | "pill" }) {
+  return (
+    <button
+      type="button"
+      onClick={openMobileMenu}
+      aria-label="Open navigation menu"
+      className={
+        variant === "circle"
+          ? "grid h-10 w-10 place-items-center rounded-full bg-paper-0/95 text-ink shadow-md backdrop-blur-xs transition-transform active:scale-95 cursor-pointer lg:hidden"
+          : "inline-flex h-9 items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 text-xs font-semibold text-ink shadow-2xs transition-colors hover:border-ink/40 cursor-pointer lg:hidden"
+      }
+    >
+      <Icon name="menu" size={variant === "circle" ? 18 : 16} />
+      {variant === "pill" ? <span>Menu</span> : null}
+    </button>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const overlay = OVERLAY.test(pathname);
+  const hideMobileHeader = HIDE_MOBILE_HEADER.test(pathname);
   const { open: openPlanner } = usePlanner();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,6 +65,13 @@ export function SiteHeader() {
 
   useEffect(() => setMounted(true), []);
   useEffect(() => setMenuOpen(false), [pathname]);
+
+  // Allow floating mobile menu buttons (e.g. on trip detail/listing pages) to open the nav drawer
+  useEffect(() => {
+    const onOpen = () => setMenuOpen(true);
+    window.addEventListener("oxd-open-mobile-menu", onOpen);
+    return () => window.removeEventListener("oxd-open-mobile-menu", onOpen);
+  }, []);
 
   // Solid after 40px; hide on scroll down, reveal on intentional scroll up.
   useEffect(() => {
@@ -156,6 +190,8 @@ export function SiteHeader() {
       <header
         data-hidden={hidden && !menuOpen}
         className={`z-50 transition-[transform,background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          hideMobileHeader ? "hidden lg:block " : ""
+        }${
           overlay ? "fixed inset-x-0 top-0" : "sticky top-0"
         } ${hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"} ${
           isTransparent

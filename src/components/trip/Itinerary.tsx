@@ -26,9 +26,9 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
   const legs = trip.transit && active ? trip.transit[active] ?? [] : [];
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
       {/* Transit */}
-      <div className="border border-paper-line bg-paper-0 p-5 sm:p-6">
+      <div className="min-w-0 rounded-xl border border-paper-line bg-paper-0 p-5 sm:p-6">
         {trip.transit ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -48,7 +48,7 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
             ) : null}
             <ol className="mt-5 grid gap-3">
               {legs.map((l, i) => (
-                <li key={i} className="grid gap-1 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6">
+                <li key={i} className="grid min-w-0 gap-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:gap-6">
                   <span className="grid">
                     <span className="t-meta text-ink-muted">{l.depart}</span>
                     <span className="font-semibold">{l.from}</span>
@@ -75,32 +75,32 @@ export function ItineraryFull({ trip }: { trip: Trip }) {
             </span>
           </p>
         )}
-        <p className="mt-5 flex items-center gap-3 border-t border-paper-line pt-4 text-[0.9375rem]">
-          <span className="t-meta text-brass">Assembly</span>
-          <span>{trip.assembly}</span>
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-paper-line pt-4 text-[0.9375rem] min-w-0">
+          <span className="t-meta text-brass shrink-0">Assembly</span>
+          <span className="min-w-0 break-words">{trip.assembly}</span>
         </p>
       </div>
 
       {/* Ground itinerary */}
-      <ol className="grid gap-12">
+      <ol className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12">
         {trip.itinerary.map((d) => (
-          <li key={d.day} className="grid gap-5">
-            <div className="flex items-baseline gap-4 border-b border-paper-line pb-3">
-              <span className="font-[family-name:var(--font-display)] text-[3rem] font-light leading-none text-brass">{String(d.day).padStart(2, "0")}</span>
-              <h3 className="t-heading-m">{d.title}</h3>
+          <li key={d.day} className="grid min-w-0 gap-5">
+            <div className="flex items-baseline gap-4 border-b border-paper-line pb-3 min-w-0">
+              <span className="font-[family-name:var(--font-display)] text-[3rem] font-light leading-none text-brass shrink-0">{String(d.day).padStart(2, "0")}</span>
+              <h3 className="t-heading-m min-w-0">{d.title}</h3>
             </div>
-            <ol className="relative grid gap-0">
+            <ol className="relative grid min-w-0 gap-0">
               <span aria-hidden className="absolute bottom-3 left-[64px] top-3 w-px bg-paper-line sm:left-[84px]" />
               {d.rows.map((r, i) => (
-                <li key={i} className="relative grid grid-cols-[64px_1fr] gap-5 py-3 sm:grid-cols-[84px_1fr]">
-                  <span className="tnum pt-0.5 text-[0.9375rem] font-semibold">{r.time}</span>
+                <li key={i} className="relative grid min-w-0 grid-cols-[64px_minmax(0,1fr)] gap-4 py-3 sm:grid-cols-[84px_minmax(0,1fr)] sm:gap-5">
+                  <span className="tnum pt-0.5 text-[0.875rem] sm:text-[0.9375rem] font-semibold">{r.time}</span>
                   <span
                     aria-hidden
                     className={`absolute top-[18px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 border ${
                       r.kind === "experience" ? "border-brass bg-champagne" : "border-ink/40 bg-paper-50"
                     } left-[64px] sm:left-[84px]`}
                   />
-                  <span className="grid gap-1 pl-3">
+                  <span className="grid min-w-0 gap-1 pl-3">
                     <span className={r.kind === "experience" ? "font-[family-name:var(--font-display)] text-[1.375rem] font-light leading-tight" : "font-semibold"}>
                       {r.title}
                     </span>

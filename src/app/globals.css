@@ -600,9 +600,22 @@
   transform: translateY(28px);
 }
 
+[data-mask-pending] {
+  clip-path: inset(100% 0% 0% 0%);
+}
+[data-mask-pending] > :first-child {
+  transform: scale(1.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal-pending] [data-reveal-item] {
     opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-mask-pending] {
+    clip-path: none !important;
+  }
+  [data-mask-pending] > :first-child {
     transform: none !important;
   }
 }
@@ -1241,7 +1254,7 @@ html.lenis body {
   font-weight: 500 !important;
 }
 
-/* ── Bottom-Sheet & Modal GPU Motion (Google OS / Material Synchronized) ── */
+/* ── Bottom-Sheet & Modal GPU Motion (Google OS Synchronized) ── */
 @keyframes oxdBackdropIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -1251,68 +1264,72 @@ html.lenis body {
   to { opacity: 0; }
 }
 @keyframes oxdSheetIn {
-  from {
+  0% {
     opacity: 0;
     transform: translate3d(0, 100%, 0);
   }
-  to {
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 @keyframes oxdSheetOut {
-  from {
+  0% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
-  to {
+  45% {
+    opacity: 0.55;
+    transform: translate3d(0, 45%, 0);
+  }
+  100% {
     opacity: 0;
     transform: translate3d(0, 100%, 0);
   }
 }
 @keyframes oxdDialogIn {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.97);
+    transform: translate3d(0, 24px, 0) scale(0.97);
   }
-  to {
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 @keyframes oxdDialogOut {
-  from {
+  0% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
-  to {
+  100% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.97);
+    transform: translate3d(0, 24px, 0) scale(0.97);
   }
 }
 
 .oxd-modal-backdrop {
-  animation: oxdBackdropIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: oxdBackdropIn 520ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
   will-change: opacity;
 }
 .oxd-modal-backdrop[data-closing="true"] {
-  animation: oxdBackdropOut 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: oxdBackdropOut 520ms cubic-bezier(0.32, 0.12, 0.25, 1) both;
 }
 
 .oxd-modal-panel {
-  animation: oxdSheetIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: oxdSheetIn 520ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
   will-change: transform, opacity;
 }
 .oxd-modal-panel[data-closing="true"] {
-  animation: oxdSheetOut 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: oxdSheetOut 520ms cubic-bezier(0.32, 0.12, 0.25, 1) both;
 }
 
 @media (min-width: 640px) {
   .oxd-modal-panel {
-    animation: oxdDialogIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: oxdDialogIn 460ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
   }
   .oxd-modal-panel[data-closing="true"] {
-    animation: oxdDialogOut 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: oxdDialogOut 460ms cubic-bezier(0.32, 0.12, 0.25, 1) both;
   }
 }
 

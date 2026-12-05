@@ -40,7 +40,7 @@ export default function DestinationsPage() {
                   <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
                     <div className={`lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
                       <MaskReveal className="photo-zoom frame relative aspect-[16/11] overflow-hidden">
-                        <Scene destination={d} sizes="(min-width:1024px) 58vw, 100vw" video decorative className="absolute inset-0" />
+                        <Scene destination={d} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" video decorative className="absolute inset-0" />
                       </MaskReveal>
                     </div>
                     <Reveal className={`grid content-center gap-4 lg:col-span-5 ${i % 2 ? "lg:order-1" : ""}`}>

@@ -151,7 +151,6 @@ export function GatheringRsvpModal({
       size="md"
       labelledBy="rsvp-modal-title"
       busy={isSubmitting}
-      closeOnBackdrop={false}
       header={
         <div>
           <h3 id="rsvp-modal-title" className="t-title text-ink">

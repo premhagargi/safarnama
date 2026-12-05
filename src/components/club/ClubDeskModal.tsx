@@ -221,7 +221,7 @@ export function ClubDeskModal() {
       busy={joinSubmitting || lookupLoading}
     >
       {/* Modal Header */}
-      <div className="mb-6 pr-11">
+      <div className="mb-6">
         <p className="t-label text-crimson">
           Membership Access
         </p>

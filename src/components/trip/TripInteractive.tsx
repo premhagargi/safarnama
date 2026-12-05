@@ -585,7 +585,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     const handleScroll = () => {
       if (!ticking) {
         requestAnimationFrame(() => {
-          const offset = headerVisible ? (isLg ? 130 : 120) : 70;
+          const offset = isLg && headerVisible ? 130 : 70;
           let current = sections[0]?.[0] ?? "";
           for (const [id] of sections) {
             const el = document.getElementById(id);
@@ -631,7 +631,7 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
       const el = document.getElementById(id);
       if (!el) return;
       const navHeight = 48;
-      const headerHeight = headerVisible ? (isLg ? 72 : 64) : 0;
+      const headerHeight = isLg && headerVisible ? 76 : 0;
       const targetY = el.getBoundingClientRect().top + window.scrollY - (headerHeight + navHeight + 16);
 
       const lenis = getLenis();
@@ -644,16 +644,16 @@ export function InPageNav({ sections }: { sections: readonly (readonly [string, 
     [headerVisible, isLg]
   );
 
-  const topOffset = headerVisible ? (isLg ? "76px" : "64px") : "0px";
+  const topOffset = isLg && headerVisible ? "76px" : "0px";
 
   return (
     <nav
       ref={navRef}
       aria-label="On this page"
       style={{ top: topOffset }}
-      className="surface-paper sticky z-30 -mx-5 border-b border-paper-line bg-paper-50/95 px-5 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
+      className="surface-paper sticky z-30 w-full max-w-full min-w-0 border-b border-paper-line bg-paper-50/95 backdrop-blur-md transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
-      <div data-nav-scroll className="no-scrollbar flex gap-1 overflow-x-auto">
+      <div data-nav-scroll className="no-scrollbar flex w-full gap-1 overflow-x-auto">
         {sections.map(([id, label]) => {
           const isActive = activeId === id;
           return (

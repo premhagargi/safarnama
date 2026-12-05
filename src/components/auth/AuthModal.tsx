@@ -16,10 +16,12 @@ export interface AuthUser {
   role: string;
 }
 
-interface AuthModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+export interface AuthFormProps {
   onSuccess?: (user: AuthUser) => void;
+  onClose?: () => void;
+  onBusyChange?: (busy: boolean) => void;
+  /** Used to reset transient form state when a containing modal re-opens */
+  resetKey?: boolean;
   title?: string;
   subtitle?: string;
   tripName?: string;
@@ -29,10 +31,16 @@ interface AuthModalProps {
   defaultPhone?: string;
 }
 
-export function AuthModal({
-  isOpen,
+export interface AuthModalProps extends Omit<AuthFormProps, "onBusyChange" | "resetKey"> {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function AuthForm({
   onClose,
   onSuccess,
+  onBusyChange,
+  resetKey,
   title,
   subtitle,
   tripName,
@@ -40,7 +48,7 @@ export function AuthModal({
   defaultEmail = "",
   defaultName = "",
   defaultPhone = "",
-}: AuthModalProps) {
+}: AuthFormProps) {
   const router = useRouter();
 
   // Step: "identify" (single email input) -> "otp" (verify 6-digit code) -> "welcome_name" (only for new signups without name)
@@ -66,18 +74,25 @@ export function AuthModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync defaults when modal opens
   useEffect(() => {
-    if (isOpen) {
-      if (defaultEmail && !email) setEmail(defaultEmail);
-      if (defaultName && !newName) setNewName(defaultName);
-      if (defaultPhone && !newPhone) setNewPhone(defaultPhone);
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
+
+  // Reset transient state only when modal re-opens; sync defaults without resetting form step on typing
+  useEffect(() => {
+    if (resetKey) {
       setStep("identify");
       setMode("otp");
       setOtpCode("");
       setError(null);
     }
-  }, [isOpen, defaultEmail, defaultName, defaultPhone, email, newName, newPhone]);
+  }, [resetKey]);
+
+  useEffect(() => {
+    if (defaultEmail) setEmail((prev) => prev || defaultEmail);
+    if (defaultName) setNewName((prev) => prev || defaultName);
+    if (defaultPhone) setNewPhone((prev) => prev || defaultPhone);
+  }, [defaultEmail, defaultName, defaultPhone]);
 
   const finalizeAuthentication = useCallback(
     (user: AuthUser) => {
@@ -95,7 +110,7 @@ export function AuthModal({
         router.refresh();
       } else {
         router.refresh();
-        onClose();
+        onClose?.();
       }
     },
     [onSuccess, redirectUrl, router, onClose]
@@ -204,7 +219,7 @@ export function AuthModal({
           phone: newPhone.trim() || authenticatedUser.phone,
         });
       } else {
-        onClose();
+        onClose?.();
         router.refresh();
       }
     } catch {
@@ -253,25 +268,16 @@ export function AuthModal({
   }
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="sm"
-      labelledBy="auth-modal-title"
-      busy={busy}
-    >
+    <>
       {/* Brand Header */}
       <div className="flex flex-col items-center text-center mb-6">
-        <div className="mb-2.5">
+        <div className="mb-3">
           <Logo tone="paper" size="sm" priority />
         </div>
-        <span className="t-label text-crimson">
-          Private Member Access
-        </span>
 
         <h2
           id="auth-modal-title"
-          className="mt-2 t-title-l text-ink"
+          className="t-title-l text-ink"
         >
           {step === "welcome_name"
             ? "Welcome to The Club"
@@ -531,6 +537,27 @@ export function AuthModal({
           </div>
         </form>
       )}
+    </>
+  );
+}
+
+export function AuthModal({ isOpen, onClose, ...rest }: AuthModalProps) {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="sm"
+      labelledBy="auth-modal-title"
+      busy={busy}
+    >
+      <AuthForm
+        {...rest}
+        onClose={onClose}
+        onBusyChange={setBusy}
+        resetKey={isOpen}
+      />
     </Modal>
   );
 }

@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { MobileMenuTrigger } from "@/components/layout/SiteHeader";
 import { TripListing } from "@/components/trip/TripListing";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { tripPath, tripsByType } from "@/data/queries";
@@ -18,7 +19,10 @@ export default function VacationsPage() {
       <section className="surface-paper pt-5 pb-16 sm:pt-7 lg:pt-8">
         <div className="wrap grid gap-6">
           <div className="grid gap-1.5 border-b border-paper-line pb-5">
-            <Breadcrumbs items={[{ name: "Vacations", href: "/vacations/" }]} />
+            <div className="flex items-center justify-between gap-3">
+              <Breadcrumbs items={[{ name: "Vacations", href: "/vacations/" }]} tone="paper" />
+              <MobileMenuTrigger variant="pill" />
+            </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
               <h1 className="t-heading-l text-ink">Stay-led Vacations</h1>
               <p className="t-meta text-crimson">

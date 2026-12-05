@@ -12,7 +12,7 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-const EXIT_DURATION_MS = 400;
+const EXIT_DURATION_MS = 530;
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -64,7 +64,6 @@ export function Modal({
   footer,
   bodyClassName,
   zIndexClassName = "z-[250]",
-  closeAriaLabel = "Close dialog",
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
   const [rendered, setRendered] = useState(isOpen);
@@ -205,35 +204,10 @@ export function Modal({
         </div>
 
         {hasHeader ? (
-          <div className="flex items-center justify-between gap-4 border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0">
-            <div className="min-w-0 flex-1">{header}</div>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={busy}
-              aria-label={closeAriaLabel}
-              className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink-muted hover:bg-paper-100 hover:text-ink transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+          <div className="border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0">
+            <div className="min-w-0">{header}</div>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            aria-label={closeAriaLabel}
-            className="absolute right-3 top-3 sm:right-4 sm:top-4 z-10 grid h-10 w-10 place-items-center rounded-lg text-ink-muted hover:bg-paper-100 hover:text-ink transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        )}
+        ) : null}
 
         {/* Scrollable body */}
         <div className={`flex-1 overflow-y-auto overscroll-contain ${resolvedBodyPadding}`}>

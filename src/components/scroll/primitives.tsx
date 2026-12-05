@@ -97,7 +97,11 @@ export function MaskReveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced()) return;
+    if (!el) return;
+    if (reduced()) {
+      el.removeAttribute("data-mask-pending");
+      return;
+    }
     const inner = el.firstElementChild as HTMLElement | null;
 
     const ctx = gsap.context(() => {
@@ -108,12 +112,14 @@ export function MaskReveal({
         { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }
       );
       if (inner) tl.fromTo(inner, { scale: 1.22 }, { scale: 1, duration: 1.7, ease: "expo.out" }, 0);
+      // Remove pending mask only after GSAP has applied the initial clipped/scaled state
+      el.removeAttribute("data-mask-pending");
     }, el);
     return () => ctx.revert();
   }, [start]);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-mask-pending="" className={className}>
       {children}
     </div>
   );

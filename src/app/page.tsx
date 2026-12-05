@@ -8,12 +8,11 @@ import { UpcomingTripsRail, type UpcomingTripCardData } from "@/components/home/
 import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
 import { Photo } from "@/components/media/Photo";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SignInTrigger } from "@/components/layout/CustomerHeaderProfile";
 import { MaskReveal, Reveal, VelocityMarquee } from "@/components/scroll/primitives";
-import { TextScrub } from "@/components/scroll/TextScrub";
 import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
-import { Meridian } from "@/components/ui/primitives";
 import { getDestination } from "@/data/destinations";
 import { GATHERINGS } from "@/data/gatherings";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
@@ -152,21 +151,6 @@ export default function HomePage() {
       {/* 01 ─ Hero ───────────────────────────────────────────────────── */}
       <HomeHero />
 
-      {/* 02 ─ One short line about who we are ────────────────────────── */}
-      <section className="surface-paper border-b border-paper-line">
-        <div className="wrap section grid gap-10 lg:grid-cols-[0.34fr_1fr] lg:gap-20">
-          <Meridian lead end className="h-fit max-w-[16rem] lg:mt-3">
-            Who we are
-          </Meridian>
-          <TextScrub
-            className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,3.25rem)] font-extralight leading-[1.15] tracking-[-0.015em] text-ink"
-            text="A travel club for people who travel slowly and come back. We plan every trip ourselves, keep the groups small, and give you a card at the end."
-            emphasis={["club", "slowly", "small", "card"]}
-            emphasisClass="italic text-crimson"
-          />
-        </div>
-      </section>
-
       {/* 03 ─ What we do ─────────────────────────────────────────────── */}
       <section id="society" className="surface-paper section scroll-mt-16" aria-labelledby="society-h">
         <div className="wrap grid gap-12 lg:gap-16">
@@ -256,7 +240,7 @@ export default function HomePage() {
           </Reveal>
           <div className="flex flex-wrap gap-3">
             <Link href="/club/#join" className="btn btn-crimson">Join the club</Link>
-            <Link href="/members/" className="btn btn-ghost-paper">Already travelled? Sign in</Link>
+            <SignInTrigger className="btn btn-ghost-paper">Already travelled? Sign in</SignInTrigger>
           </div>
         </div>
       </section>
