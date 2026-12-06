@@ -38,14 +38,9 @@ export function HomeHero() {
       {/* Copy — short */}
       <div className="wrap relative z-10 pb-16 pt-32 sm:pb-20 lg:pb-24">
         <div className="hero-copy grid max-w-[40rem] gap-6">
-          <p className="t-meta flex items-center gap-2.5 text-champagne" style={{ ["--d" as string]: "0ms" }}>
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-champagne" />
-            A members&rsquo; travel club · Batch Nº 001
-          </p>
-
           <h1
             className="font-[family-name:var(--font-display)] text-[clamp(2.4rem,5vw,4.25rem)] font-extralight leading-[1.05] tracking-[-0.02em] text-ivory"
-            style={{ ["--d" as string]: "100ms" }}
+            style={{ ["--d" as string]: "0ms" }}
           >
             Some places you visit.
             <br />

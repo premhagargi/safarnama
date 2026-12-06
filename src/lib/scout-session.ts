@@ -66,14 +66,20 @@ function getStoredSession(): Me | null | undefined {
 }
 
 /**
- * Robust session management with instant synchronous hydration.
- * Eliminates FOUC (flash of "Sign In" button) on navigations and back button.
+ * Robust session management without SSR/client hydration mismatches.
+ * Initial render always matches SSR (`undefined`), then syncs local cache + server session in useEffect.
  */
 export function useSession() {
-  const [me, setMe] = useState<Me | null | undefined>(() => getStoredSession());
-  const [loading, setLoading] = useState<boolean>(() => globalMe === undefined);
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const cached = getStoredSession();
+    if (cached !== undefined) {
+      setMe(cached);
+      setLoading(false);
+    }
+
     const handleUpdate = (updatedUser: Me | null | undefined) => {
       setMe(updatedUser);
       setLoading(false);

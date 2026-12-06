@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { DEFAULT_ORIGIN, ORIGINS, originName } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
 import { useSession } from "@/lib/scout-session";
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 const KEY = "onex.origin";
 const MANUAL_KEY = "onex.origin.manual";
 const GEO_ASKED_KEY = "onex.geo_asked";
+const SESSION_CONFIRMED_KEY = "onex.geo_session_confirmed";
 const EVENT_KEY = "oxd-origin-change";
 
 const ORIGIN_COORDS: Record<OriginCity, { lat: number; lng: number }> = {
@@ -54,7 +56,7 @@ function nearestOrigin(lat: number, lng: number): OriginCity {
 type Ctx = {
   origin: OriginCity;
   setOrigin: (o: OriginCity) => void;
-  detectOrigin: (opts?: { silent?: boolean }) => Promise<OriginCity | null>;
+  detectOrigin: (opts?: { silent?: boolean; showSuccess?: boolean }) => Promise<OriginCity | null>;
   detecting: boolean;
   ready: boolean;
 };
@@ -68,6 +70,7 @@ const OriginCtx = createContext<Ctx>({
 });
 
 export function OriginProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname() || "/";
   const { me } = useSession();
   const [origin, setO] = useState<OriginCity>(DEFAULT_ORIGIN);
   const [ready, setReady] = useState(false);
@@ -98,7 +101,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
   );
 
   const detectOrigin = useCallback(
-    (opts?: { silent?: boolean }): Promise<OriginCity | null> => {
+    (opts?: { silent?: boolean; showSuccess?: boolean }): Promise<OriginCity | null> => {
       if (typeof window === "undefined" || !("geolocation" in navigator)) {
         if (!opts?.silent) {
           toast.info("Location unavailable", { description: "Please pick your departure city from the list." });
@@ -121,13 +124,17 @@ export function OriginProvider({ children }: { children: ReactNode }) {
           (pos) => {
             const closest = nearestOrigin(pos.coords.latitude, pos.coords.longitude);
             applyOrigin(closest, false);
+            const shouldToast = opts?.showSuccess ?? !opts?.silent;
             try {
               window.localStorage.setItem(GEO_ASKED_KEY, "1");
+              if (shouldToast) {
+                window.sessionStorage.setItem(SESSION_CONFIRMED_KEY, "1");
+              }
             } catch {
               /* ignore */
             }
             setDetecting(false);
-            if (!opts?.silent) {
+            if (shouldToast) {
               toast.success(`Location set to ${originName(closest)}`, {
                 description: "Detected nearest ONEX departure hub.",
               });
@@ -155,36 +162,53 @@ export function OriginProvider({ children }: { children: ReactNode }) {
     [applyOrigin]
   );
 
-  // 1. Initial hydration + automatic live geolocation sync whenever permission is granted
+  // 1. Initial localStorage hydration once
   useEffect(() => {
-    let hasManual = false;
-    let hasSaved = false;
-    let geoAsked = false;
     try {
       const saved = window.localStorage.getItem(KEY) as OriginCity | null;
-      hasManual = window.localStorage.getItem(MANUAL_KEY) === "1";
+      const hasManual = window.localStorage.getItem(MANUAL_KEY) === "1";
       manualRef.current = hasManual;
 
       if (saved && ORIGINS.some((o) => o.slug === saved)) {
         setO(saved);
-        hasSaved = true;
       } else if (me?.originCity && ORIGINS.some((o) => o.slug === me.originCity)) {
         setO(me.originCity as OriginCity);
-        hasSaved = true;
       }
-      geoAsked = window.localStorage.getItem(GEO_ASKED_KEY) === "1";
     } catch {
       /* storage unavailable — keep default */
     }
     setReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
+  // 2. Automatic geolocation check & permission prompt on Home page mount
+  useEffect(() => {
+    if (pathname !== "/") return;
+    if (typeof window === "undefined" || !("geolocation" in navigator)) return;
+
+    let hasManual = false;
+    let hasSaved = false;
+    let geoAsked = false;
+    let confirmedThisSession = false;
+    try {
+      const saved = window.localStorage.getItem(KEY) as OriginCity | null;
+      hasSaved = !!(saved && ORIGINS.some((o) => o.slug === saved));
+      hasManual = window.localStorage.getItem(MANUAL_KEY) === "1";
+      manualRef.current = hasManual;
+      geoAsked = window.localStorage.getItem(GEO_ASKED_KEY) === "1";
+      confirmedThisSession = window.sessionStorage.getItem(SESSION_CONFIRMED_KEY) === "1";
+    } catch {
+      /* ignore */
+    }
+
     if (hasManual) return;
 
+    let cancelled = false;
     let permStatus: PermissionStatus | null = null;
     const onPermChange = () => {
-      if (permStatus?.state === "granted" && !manualRef.current) {
-        void detectOrigin({ silent: true });
+      if (cancelled || manualRef.current) return;
+      if (permStatus?.state === "granted") {
+        void detectOrigin({ silent: true, showSuccess: true });
       }
     };
 
@@ -192,28 +216,35 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       navigator.permissions
         .query({ name: "geolocation" })
         .then((status) => {
+          if (cancelled) return;
           permStatus = status;
           status.addEventListener("change", onPermChange);
           if (status.state === "granted") {
-            void detectOrigin({ silent: true });
-          } else if (status.state === "prompt" && !hasSaved && !geoAsked) {
-            void detectOrigin({ silent: true });
+            void detectOrigin({ silent: true, showSuccess: !confirmedThisSession });
+          } else if (status.state === "prompt" && !geoAsked) {
+            void detectOrigin({ silent: true, showSuccess: true });
+          } else if (status.state === "denied") {
+            try {
+              window.localStorage.setItem(GEO_ASKED_KEY, "1");
+            } catch {
+              /* ignore */
+            }
           }
         })
         .catch(() => {
-          if (!hasSaved && !geoAsked) {
-            void detectOrigin({ silent: true });
+          if (!cancelled && !hasSaved && !geoAsked) {
+            void detectOrigin({ silent: true, showSuccess: true });
           }
         });
     } else if (!hasSaved && !geoAsked) {
-      void detectOrigin({ silent: true });
+      void detectOrigin({ silent: true, showSuccess: true });
     }
 
     return () => {
+      cancelled = true;
       permStatus?.removeEventListener("change", onPermChange);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname, detectOrigin]);
 
   // 2. Profile Sync: When logged-in user profile loads or changes, sync only if non-default or not manually chosen
   useEffect(() => {

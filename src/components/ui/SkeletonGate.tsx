@@ -21,6 +21,15 @@ export type SkeletonVariant =
   | "story-detail"
   | "booking";
 
+/**
+ * Tracks whether initial SSR hydration has finished in this browser tab.
+ * - Initial SSR load / hard refresh: returns null immediately so SSR content
+ *   never flashes under a post-hydration skeleton ("render once -> re-render").
+ * - In-app client navigations: initializes `"showing"` on Render #1 so users
+ *   see a clean Skeleton -> Content reveal with zero content-flash-first bug.
+ */
+let clientHasBooted = false;
+
 function renderSkeleton(variant: SkeletonVariant) {
   switch (variant) {
     case "trip-listing":
@@ -40,14 +49,56 @@ function renderSkeleton(variant: SkeletonVariant) {
   }
 }
 
-/**
- * Displays a layout-matched shimmer skeleton briefly on initial mount / route
- * entry even when catalog data is locally bundled, keeping SSR semantic HTML
- * intact underneath for SEO and immediate hydration.
- */
+function SkeletonGateInner({
+  variant,
+  durationMs = 380,
+  className = "absolute inset-0 z-30 bg-paper-50 overflow-hidden",
+}: {
+  variant: SkeletonVariant;
+  durationMs?: number;
+  className?: string;
+}) {
+  const [phase, setPhase] = useState<"showing" | "fading" | "done">(() => {
+    if (typeof window === "undefined" || !clientHasBooted) return "done";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "done";
+    return "showing";
+  });
+
+  useEffect(() => {
+    clientHasBooted = true;
+    if (phase === "done") return;
+
+    let unmountTimer: ReturnType<typeof setTimeout> | null = null;
+    const fadeTimer = setTimeout(() => {
+      setPhase("fading");
+      unmountTimer = setTimeout(() => setPhase("done"), 180);
+    }, durationMs);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      if (unmountTimer) clearTimeout(unmountTimer);
+    };
+    // Only run once when this SkeletonGateInner instance mounts for the current route
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [durationMs]);
+
+  if (phase === "done") return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`${className} transition-opacity duration-200 pointer-events-none ${
+        phase === "fading" ? "opacity-0" : "opacity-100"
+      }`}
+    >
+      {renderSkeleton(variant)}
+    </div>
+  );
+}
+
 export function SkeletonGate({
   variant,
-  durationMs = 450,
+  durationMs = 380,
   className = "absolute inset-0 z-30 bg-paper-50 overflow-hidden",
 }: {
   variant: SkeletonVariant;
@@ -55,39 +106,5 @@ export function SkeletonGate({
   className?: string;
 }) {
   const pathname = usePathname();
-  const [phase, setPhase] = useState<"idle" | "showing" | "fading" | "done">("idle");
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setPhase("done");
-      return;
-    }
-
-    setPhase("showing");
-    let unmountTimer: ReturnType<typeof setTimeout> | null = null;
-    const fadeTimer = setTimeout(() => {
-      setPhase("fading");
-      unmountTimer = setTimeout(() => setPhase("done"), 200);
-    }, durationMs);
-
-    return () => {
-      clearTimeout(fadeTimer);
-      if (unmountTimer) clearTimeout(unmountTimer);
-    };
-  }, [pathname, durationMs]);
-
-  if (phase === "idle" || phase === "done") return null;
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`${className} transition-opacity duration-200 ${
-        phase === "fading" ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-none"
-      }`}
-    >
-      {renderSkeleton(variant)}
-    </div>
-  );
+  return <SkeletonGateInner key={pathname} variant={variant} durationMs={durationMs} className={className} />;
 }

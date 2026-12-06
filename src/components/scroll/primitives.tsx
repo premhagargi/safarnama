@@ -17,9 +17,9 @@ const reduced = () =>
 
 function observeOnce(el: HTMLElement, onEnter: () => void, rootMargin = "120px 0px") {
   if (typeof window === "undefined") return () => {};
+  // Already visible in initial viewport at mount: do NOT hide and re-animate SSR content.
   const rect = el.getBoundingClientRect();
-  if (rect.top <= window.innerHeight + 120) {
-    onEnter();
+  if (rect.top < window.innerHeight * 0.94) {
     return () => {};
   }
   let fired = false;

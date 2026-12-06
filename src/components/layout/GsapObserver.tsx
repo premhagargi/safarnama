@@ -92,9 +92,8 @@ export function GsapObserver() {
 
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 120) {
-        animateElement(el);
-      } else {
+      // Above-the-fold SSR content is already visible — only animate elements scrolled into view below the fold.
+      if (rect.top >= window.innerHeight * 0.94) {
         observer.observe(el);
       }
     });

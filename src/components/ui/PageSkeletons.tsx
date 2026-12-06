@@ -51,7 +51,7 @@ export function TripListingSkeleton() {
 export function TripDetailSkeleton() {
   return (
     <div className="surface-paper min-h-[85svh]" aria-busy="true" aria-label="Loading trip details">
-      <div className="lg:wrap lg:pt-6">
+      <div className="lg:mx-auto lg:w-full lg:max-w-[1440px] lg:px-8 xl:px-14 lg:pt-6">
         <div className="hidden lg:flex items-center justify-between pb-4">
           <div className="oxd-skeleton h-4 w-52 rounded-full" />
           <div className="oxd-skeleton h-9 w-24 rounded-full" />

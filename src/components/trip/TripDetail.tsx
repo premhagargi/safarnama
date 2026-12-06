@@ -77,7 +77,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
 
       {/* ── 1. Clean Unobstructed Photo Header (Airbnb-inspired) ─── */}
       <section className="surface-paper overflow-x-clip">
-        <div className="lg:wrap lg:pt-6">
+        <div className="lg:mx-auto lg:w-full lg:max-w-[1440px] lg:px-8 xl:px-14 lg:pt-6">
           {/* Desktop Breadcrumb above photo */}
           <div className="hidden lg:flex items-center justify-between pb-4">
             <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} tone="paper" />
