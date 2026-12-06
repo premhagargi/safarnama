@@ -8,6 +8,7 @@ import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar"
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
 
 interface RefundRecord {
@@ -329,34 +330,19 @@ export default function AdminRefundsPage() {
           title="Total Disbursed"
           value={`₹${summary.totalRefundedAmount.toLocaleString("en-IN")}`}
           subtext="Disbursed back to guest accounts"
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M3 10h10a5 5 0 0 1 5 5v2" />
-              <polyline points="7 6 3 10 7 14" />
-            </svg>
-          }
+          icon={<Icon name="undo" size={20} strokeWidth={1.8} />}
         />
         <CrmMetricCard
           title="Retained Fees"
           value={`₹${summary.totalDeductionsRetained.toLocaleString("en-IN")}`}
           subtext="Retained per cancellation schedules"
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <rect x="2" y="5" width="20" height="14" rx="2" />
-              <line x1="2" y1="10" x2="22" y2="10" />
-            </svg>
-          }
+          icon={<Icon name="wallet" size={20} strokeWidth={1.8} />}
         />
         <CrmMetricCard
           title="Total Reversals"
           value={String(summary.totalRefundsCount)}
           subtext="Gateway transaction events"
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <polyline points="23 4 23 10 17 10" />
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-            </svg>
-          }
+          icon={<Icon name="refresh" size={20} strokeWidth={1.8} />}
         />
         <CrmMetricCard
           title="Gateway Status"
@@ -364,11 +350,7 @@ export default function AdminRefundsPage() {
           delta="100%"
           isPositive={true}
           subtext="Instant IMPS/UPI routing supported"
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          }
+          icon={<Icon name="rupee" size={20} strokeWidth={1.8} />}
         />
       </div>
 

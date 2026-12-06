@@ -2,12 +2,35 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/client-api";
+import { nextDeparture } from "@/data/queries";
+import type { OriginCity, Trip } from "@/data/types";
 
 export interface LivePackageSummary {
   slug: string;
   seatsLeft: number;
   soldOut: boolean;
   pricePerPerson?: number;
+}
+
+/** Resolves total live seats remaining for a trip's next bookable departure (falling back to static data). */
+export function liveSeatsForTrip(
+  trip: Trip,
+  liveBySlug: Record<string, LivePackageSummary> | null,
+  origin?: OriginCity
+): number {
+  const next = nextDeparture(trip, origin);
+  if (!next) return 0;
+  const origins = origin
+    ? next.departure.origins.filter((o) => o.city === origin)
+    : next.departure.origins.filter((o) => o.status === "open" || o.status === "confirmed");
+
+  return origins.reduce((sum, o) => {
+    const key = `${trip.slug}--${next.departure.id}--${o.city}`;
+    if (liveBySlug && key in liveBySlug) {
+      return sum + liveBySlug[key].seatsLeft;
+    }
+    return sum + o.seatsAvailable;
+  }, 0);
 }
 
 /**

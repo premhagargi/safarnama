@@ -9,6 +9,7 @@ import { rupees } from "@/lib/format";
 import { useSession } from "@/lib/scout-session";
 import { CrmMetricCard } from "@/components/admin/crm/CrmMetricCard";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 
 interface OverviewData {
   financials?: {
@@ -195,12 +196,7 @@ export default function AdminDashboardPage() {
           delta="+14.2%"
           isPositive={true}
           subtext={`${financials.bookings.confirmed} confirmed bookings`}
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          }
+          icon={<Icon name="rupee" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Capacity Load Factor"
@@ -208,12 +204,7 @@ export default function AdminDashboardPage() {
           delta={`${capacity.seatsHeld} / ${capacity.totalSeats} seats`}
           isPositive={capacity.loadFactorPct >= 60}
           subtext={`${capacity.seatsAvailable} departures remaining`}
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-            </svg>
-          }
+          icon={<Icon name="users" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Active Inquiries"
@@ -221,12 +212,7 @@ export default function AdminDashboardPage() {
           delta={`${inquiries.lead} leads, ${inquiries.trip} custom`}
           isPositive={true}
           subtext="Lead intake across circuits"
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-              <polyline points="22,6 12,13 2,6" />
-            </svg>
-          }
+          icon={<Icon name="mail" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Scout Network"
@@ -234,11 +220,7 @@ export default function AdminDashboardPage() {
           delta={`${scouts.activeReferrals} referrals`}
           isPositive={true}
           subtext={`${scouts.pointsIssued} rewards points`}
-          icon={
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          }
+          icon={<Icon name="star" size={20} strokeWidth={1.9} />}
         />
       </div>
 

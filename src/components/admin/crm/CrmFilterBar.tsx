@@ -1,5 +1,6 @@
 import React from "react";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 
 export interface FilterOption {
   key: string;
@@ -39,16 +40,12 @@ export function CrmFilterBar({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative min-w-[240px] flex-1 sm:max-w-md">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
+          <Icon
+            name="search"
+            size={16}
             strokeWidth={2}
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
           <input
             type="text"
             value={searchQuery}
@@ -106,11 +103,7 @@ export function CrmFilterBar({
               {isExporting ? (
                 <Spinner size={14} className="text-slate-600" />
               ) : (
-                <svg className="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
+                <Icon name="download" size={14} strokeWidth={2} className="text-slate-500" />
               )}
               <span>Export CSV</span>
             </button>

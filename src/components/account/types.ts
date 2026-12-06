@@ -126,3 +126,11 @@ export interface CustomerTicket {
     createdAt: string;
   } | null;
 }
+
+export interface SavedTripItem {
+  id: string;
+  tripSlug: string;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

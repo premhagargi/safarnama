@@ -4,8 +4,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { OriginProvider } from "@/components/origin/OriginContext";
-import { PlannerProvider } from "@/components/planner/PlannerContext";
-import { PlannerPane } from "@/components/planner/PlannerPane";
+import { FavouritesProvider } from "@/components/trip/FavouritesContext";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -15,13 +14,14 @@ import { SmoothScroll } from "@/components/scroll/SmoothScroll";
 
 /**
  * PublicSiteShell isolates public marketing website features
- * (SmoothScroll, SiteHeader, SiteFooter, PlannerPane, etc.)
+ * (SmoothScroll, SiteHeader, SiteFooter, FavouritesProvider, etc.)
  * so the standalone Enterprise Admin CRM (/admin/*) runs in its
  * own dedicated, unpolluted application environment.
  */
 export function PublicSiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isSearchPage = pathname?.startsWith("/search");
 
   if (isAdmin) {
     return <>{children}</>;
@@ -30,16 +30,21 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
   return (
     <QueryProvider>
       <OriginProvider>
-        <PlannerProvider>
+        <FavouritesProvider>
           <SmoothScroll />
           <ScrollToTop />
           <GsapObserver />
           <SiteHeader />
           <main id="main">{children}</main>
-          <SiteFooter />
+          {isSearchPage ? (
+            <div className="hidden md:block">
+              <SiteFooter />
+            </div>
+          ) : (
+            <SiteFooter />
+          )}
           <PageTransition />
-          <PlannerPane />
-        </PlannerProvider>
+        </FavouritesProvider>
       </OriginProvider>
     </QueryProvider>
   );

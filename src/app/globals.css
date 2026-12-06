@@ -124,6 +124,7 @@
 
   --font-display: "Florentia", "Argent CF", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-price: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --font-accent: "Techno Hideo", var(--font-sans);
 
@@ -317,6 +318,11 @@
   font-variant-numeric: tabular-nums;
 }
 .tnum {
+  font-variant-numeric: tabular-nums;
+}
+.font-price,
+.t-price {
+  font-family: var(--font-price);
   font-variant-numeric: tabular-nums;
 }
 .measure {
@@ -1128,138 +1134,6 @@
   color: var(--color-ivory);
   transition: transform 400ms var(--ease-standard);
 }
-
-/* ── Planner pane (AI trip advisor) ──────────────────────── */
-.planner-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.15);
-  border: 1px solid rgb(255 255 255 / 0.4);
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  cursor: pointer;
-  transition: background-color 200ms, border-color 200ms, transform 160ms;
-  white-space: nowrap;
-}
-.planner-pill:hover {
-  background: rgb(255 255 255 / 0.22);
-  border-color: rgb(255 255 255 / 0.6);
-}
-.planner-pill:active { transform: scale(0.97); }
-
-.planner-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-}
-.planner-drawer.open,
-.planner-drawer[data-open="true"] {
-  pointer-events: auto;
-}
-.planner-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(39 38 45 / 0);
-  transition: background-color 400ms var(--ease-standard);
-}
-.planner-drawer.open .planner-backdrop,
-.planner-drawer[data-open="true"] .planner-backdrop {
-  background: rgb(39 38 45 / 0.6);
-}
-
-.planner-panel {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: min(100vw, 860px);
-  background: var(--color-paper-0);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform 500ms var(--ease-emphasis);
-  box-shadow: -12px 0 60px rgb(39 38 45 / 0.2);
-  overflow: hidden;
-}
-.planner-drawer.open .planner-panel,
-.planner-drawer[data-open="true"] .planner-panel {
-  transform: translateX(0);
-}
-@media (min-width: 880px) {
-  .planner-panel {
-    border-top-left-radius: 32px;
-    border-bottom-left-radius: 32px;
-  }
-}
-
-/* Planner chat message bubbles */
-.planner-msg-user {
-  background: var(--color-ink);
-  color: var(--color-ivory);
-  border-radius: 18px 18px 4px 18px;
-  padding: 10px 16px;
-  max-width: 85%;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  word-break: break-word;
-}
-.planner-msg-ai {
-  background: var(--color-paper-50);
-  color: var(--color-ink);
-  border: 1px solid var(--color-paper-line);
-  border-radius: 4px 18px 18px 18px;
-  padding: 12px 16px;
-  max-width: 100%;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  word-break: break-word;
-}
-
-/* Trip/place cards inside planner */
-.planner-card {
-  background: #ffffff;
-  border: 1px solid rgb(224 210 192 / 0.85);
-  border-radius: 26px;
-  padding: 8px;
-  overflow: hidden;
-  box-shadow: 0 8px 22px -10px rgb(39 38 45 / 0.1);
-  transition: box-shadow 240ms var(--ease-standard), transform 240ms var(--ease-standard);
-  cursor: pointer;
-}
-.planner-card:hover {
-  box-shadow: 0 14px 30px -10px rgb(39 38 45 / 0.16);
-  transform: translateY(-2px);
-}
-
-/* Detail panel inside planner */
-.planner-detail {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  overflow-y: auto;
-}
-
-/* Typing indicator dots */
-@keyframes dot-bounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-  40% { transform: translateY(-5px); opacity: 1; }
-}
-.typing-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--color-ink-muted);
-  animation: dot-bounce 1.4s ease-in-out infinite;
-}
-.typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
 /* ── Professional Inter Font for Sonner Toasts ─────────────── */
 [data-sonner-toaster],

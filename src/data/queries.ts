@@ -50,7 +50,10 @@ export function originRow(t: Trip, d: Departure, city: OriginCity): DepartureOri
 }
 
 export function upcomingDepartures(t: Trip, city?: OriginCity): Departure[] {
-  const list = [...t.departures].sort((a, b) => a.start.localeCompare(b.start));
+  const today = new Date().toISOString().slice(0, 10);
+  const sorted = [...t.departures].sort((a, b) => a.start.localeCompare(b.start));
+  const future = sorted.filter((d) => d.start >= today);
+  const list = future.length > 0 ? future : sorted;
   if (!city) return list;
   return list.filter((d) => !!originRow(t, d, city));
 }
@@ -81,11 +84,24 @@ export function priceFrom(t: Trip, city?: OriginCity): number {
 }
 
 export function departureMonths(t: Trip): string[] {
-  return [...new Set(t.departures.map((d) => d.start.slice(0, 7)))];
+  return [...new Set(upcomingDepartures(t).map((d) => d.start.slice(0, 7)))];
 }
 
 export function allDepartureMonths(): string[] {
   return [...new Set(TRIPS.flatMap(departureMonths))].sort();
+}
+
+/** Rank related trips by same trip type first, then price proximity and diversity. */
+export function relatedTripsFor(trip: Trip, limit = 4): Trip[] {
+  const basePrice = priceFrom(trip);
+  return TRIPS.filter((t) => t.slug !== trip.slug)
+    .sort((a, b) => {
+      const aSameType = a.type === trip.type ? 0 : 1;
+      const bSameType = b.type === trip.type ? 0 : 1;
+      if (aSameType !== bSameType) return aSameType - bSameType;
+      return Math.abs(priceFrom(a) - basePrice) - Math.abs(priceFrom(b) - basePrice);
+    })
+    .slice(0, limit);
 }
 
 export function destinationsWithTrips() {

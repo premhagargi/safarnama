@@ -75,7 +75,7 @@ export function ClubHero() {
             </div>
             <div className="h-4 w-px bg-paper-line" />
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">₹5,000</span>
+              <span className="font-price font-semibold text-ink">₹5,000</span>
               <p className="text-[0.75rem]">Journey Credit per Trip</p>
             </div>
             <div className="h-4 w-px bg-paper-line" />

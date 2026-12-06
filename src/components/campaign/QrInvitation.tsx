@@ -107,21 +107,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
 
                 <div className="my-auto grid place-items-center gap-1.5 py-2">
                   <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-brass/40 bg-paper-100 text-brass">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-7 w-7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                    >
-                      <rect x="3" y="3" width="7" height="7" stroke="currentColor" />
-                      <rect x="5" y="5" width="3" height="3" fill="currentColor" />
-                      <rect x="14" y="3" width="7" height="7" stroke="currentColor" />
-                      <rect x="16" y="5" width="3" height="3" fill="currentColor" />
-                      <rect x="3" y="14" width="7" height="7" stroke="currentColor" />
-                      <rect x="5" y="16" width="3" height="3" fill="currentColor" />
-                      <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2v1h-2z" fill="currentColor" />
-                    </svg>
+                    <Icon name="qr" size={28} strokeWidth={1.5} />
                   </div>
                   <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
                     QR Code Asset Slot

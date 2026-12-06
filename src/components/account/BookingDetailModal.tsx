@@ -6,6 +6,7 @@ import { CustomerBooking } from "./types";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
+import { Icon } from "@/components/ui/Icon";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 
 interface BookingDetailModalProps {
@@ -41,10 +42,10 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
   const isCancelled = activeBooking.status === "CANCELLED" || activeBooking.status === "REFUNDED";
 
   const statusBadge = isConfirmed
-    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+    ? "bg-ok-paper/10 text-ok-paper border-ok-paper/25"
     : isCancelled
     ? "bg-crimson/10 text-crimson-deep border-crimson/25"
-    : "bg-amber-50 text-amber-700 border-amber-200";
+    : "bg-warn-paper/10 text-warn-paper border-warn-paper/25";
 
   return (
     <Modal
@@ -70,20 +71,14 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
               onClick={handlePrintReceipt}
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-4 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 cursor-pointer transition-colors"
             >
-              <svg className="h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
-              </svg>
+              <Icon name="print" size={16} strokeWidth={2} className="text-ink-muted" />
               Print Tax Receipt
             </button>
             <Link
               href={`/support?booking=${encodeURIComponent(activeBooking.bookingNumber)}`}
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-4 t-body-sm font-semibold text-ink-soft hover:bg-paper-100 transition-colors"
             >
-              <svg className="h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <Icon name="chat" size={16} strokeWidth={2} className="text-ink-muted" />
               Concierge Chat
             </Link>
           </div>
@@ -126,7 +121,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
                 onClick={handleCopyBooking}
                 className={`rounded-full border px-2.5 py-0.5 t-meta transition-colors cursor-pointer ${
                   copiedBooking
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    ? "border-ok-paper/30 bg-ok-paper/10 text-ok-paper"
                     : "border-paper-line text-ink-soft hover:bg-paper-100"
                 }`}
                 title="Copy booking number"
@@ -143,12 +138,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
         {/* Passenger Manifest */}
         <div>
           <h3 className="t-label text-ink-muted mb-3 flex items-center gap-2">
-            <svg className="h-4 w-4 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
+            <Icon name="users" size={16} strokeWidth={2} className="text-crimson" />
             Passenger Manifest ({activeBooking.manifest.length || activeBooking.travellers} Guests)
           </h3>
           <div className="rounded-3xl border border-paper-line overflow-hidden">
@@ -223,16 +213,16 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
 
         {/* Emergency Contact */}
         {activeBooking.emergencyContact && (
-          <div className="rounded-3xl border border-amber-200/80 bg-amber-50/50 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-3xl border border-warn-paper/30 bg-warn-paper/10 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="t-meta text-amber-800 block">
+              <span className="t-meta text-warn-paper block">
                 Designated Emergency Contact
               </span>
-              <p className="t-body-sm font-semibold text-amber-950 mt-0.5">
+              <p className="t-body-sm font-semibold text-ink mt-0.5">
                 {activeBooking.emergencyContact.name || "On File"} ({activeBooking.emergencyContact.relation || "Contact"})
               </p>
             </div>
-            <p className="font-mono t-body-sm font-bold text-amber-900">
+            <p className="font-mono t-body-sm font-bold text-ink">
               {activeBooking.emergencyContact.phone || "—"}
             </p>
           </div>
@@ -241,20 +231,17 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
         {/* Financial Breakdown & Tax Details */}
         <div>
           <h3 className="t-label text-ink-muted mb-3 flex items-center gap-2">
-            <svg className="h-4 w-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <rect x="2" y="5" width="20" height="14" rx="2" />
-              <line x1="2" y1="10" x2="22" y2="10" />
-            </svg>
+            <Icon name="wallet" size={16} strokeWidth={2} className="text-ok-paper" />
             Financial Ledger & Taxes (SAC 998552)
           </h3>
           <div className="rounded-3xl border border-paper-line p-4 space-y-2.5 t-body-sm">
             <div className="flex justify-between text-ink-soft">
               <span>Expedition Base Tariff ({activeBooking.travellers} {activeBooking.travellers === 1 ? "seat" : "seats"})</span>
-              <span className="font-mono font-medium">{rupees(activeBooking.totalAmount)}</span>
+              <span className="font-price font-medium">{rupees(activeBooking.totalAmount)}</span>
             </div>
             <div className="flex justify-between text-ink-soft">
               <span>GST & Statutory Taxes (Included)</span>
-              <span className="font-mono font-medium">₹0.00 (All-inclusive)</span>
+              <span className="font-price font-medium">₹0.00 (All-inclusive)</span>
             </div>
             {activeBooking.gstin && (
               <div className="flex justify-between text-ink-soft pt-1 border-t border-paper-line/70">
@@ -264,7 +251,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
             )}
             <div className="flex justify-between t-body-sm font-bold text-ink pt-2 border-t border-paper-line">
               <span>Total Expedition Value</span>
-              <span className="font-mono text-base text-emerald-700">{rupees(activeBooking.totalAmount)}</span>
+              <span className="font-price text-base text-ok-paper">{rupees(activeBooking.totalAmount)}</span>
             </div>
             {activeBooking.payments.length > 0 && (
               <div className="pt-2 t-meta text-ink-muted flex flex-wrap justify-between gap-2 border-t border-paper-line/70">

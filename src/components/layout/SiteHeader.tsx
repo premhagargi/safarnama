@@ -8,7 +8,6 @@ import { Logo, BrandIcon } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { OriginPicker } from "@/components/origin/OriginPicker";
 import { MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
-import { usePlanner } from "@/components/planner/PlannerContext";
 import { CustomerHeaderProfile } from "@/components/layout/CustomerHeaderProfile";
 
 function isActive(pathname: string, href: string) {
@@ -16,9 +15,9 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$|^\/search\/?$/;
-/** Listing and detail pages for tours/vacations hide the mobile topbar (logo/hamburger/login). */
-const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$/;
+const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+/** Listing, search, and detail pages hide the mobile topbar (logo/hamburger/login). */
+const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$|^\/search\/?$/;
 
 const linkBase =
   "relative inline-flex min-h-11 items-center px-1.5 xl:px-3 text-[0.75rem] xl:text-[0.8rem] font-semibold tracking-[0.08em] xl:tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
@@ -51,7 +50,6 @@ export function SiteHeader() {
   const pathname = usePathname() || "/";
   const overlay = OVERLAY.test(pathname);
   const hideMobileHeader = HIDE_MOBILE_HEADER.test(pathname);
-  const { open: openPlanner } = usePlanner();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

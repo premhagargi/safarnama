@@ -5,6 +5,7 @@ import { Me } from "@/lib/scout-session";
 import { api, ApiError } from "@/lib/client-api";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { ORIGINS, originName } from "@/data/origins";
 import { useOrigin } from "@/components/origin/OriginContext";
 import type { OriginCity } from "@/data/types";
@@ -91,15 +92,15 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
   return (
     <div className="space-y-6 max-w-4xl">
       {/* ── Page Header & Edit Toggle ─────────────────────────────── */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200/80">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-paper-line">
         <div>
-          <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B] block mb-1">
+          <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-crimson block mb-1">
             YOUR ACCOUNT
           </span>
-          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-slate-900 font-[family-name:var(--font-display)]">
+          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-ink font-[family-name:var(--font-display)]">
             My profile
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-ink-muted mt-1">
             Keep your details current so bookings, invoices and rewards reach you.
           </p>
         </div>
@@ -109,12 +110,9 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-paper-line bg-paper-0 px-4.5 py-2 text-xs font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
             >
-              <svg className="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
+              <Icon name="edit" size={14} strokeWidth={2} className="text-ink-muted" />
               <span>Edit profile</span>
             </button>
           ) : (
@@ -123,7 +121,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 type="button"
                 onClick={handleCancel}
                 disabled={isSaving}
-                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="rounded-full border border-paper-line bg-paper-0 px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -131,9 +129,9 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-crimson px-4.5 py-2 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {isSaving && <Spinner size={13} className="text-white" />}
+                {isSaving && <Spinner size={13} className="text-ivory" />}
                 <span>{isSaving ? "Saving…" : "Save changes"}</span>
               </button>
             </div>
@@ -143,75 +141,77 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* ── 01 · ABOUT YOU ────────────────────────────────────────── */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
+        <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-7 space-y-5">
           <div>
-            <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B] block mb-1">
+            <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-crimson block mb-1">
               01 · ABOUT YOU
             </span>
-            <h2 className="text-xl font-normal text-slate-900 font-[family-name:var(--font-display)]">
+            <h2 className="text-xl font-normal text-ink font-[family-name:var(--font-display)]">
               General information
             </h2>
           </div>
 
           {!isEditing ? (
-            /* READ-ONLY VIEW (ORN-style Dossier) */
+            /* READ-ONLY VIEW */
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8 pt-1">
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   FULL NAME
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)]">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)]">
                   {name || "Not added"}
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   EMAIL
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)] flex items-center gap-2">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)] flex items-center gap-2">
                   <span>{user.email}</span>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.2 text-[0.625rem] font-bold text-emerald-700 uppercase">
+                  <span className="rounded-full bg-ok-paper/10 border border-ok-paper/25 px-2 py-0.2 text-[0.625rem] font-bold text-ok-paper uppercase">
                     Verified
                   </span>
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   MOBILE
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)] flex items-center gap-2">
-                  <span>{user.phone || "+91 8431470494"}</span>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.2 text-[0.625rem] font-bold text-emerald-700 uppercase">
-                    Verified
-                  </span>
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)] flex items-center gap-2">
+                  <span>{user.phone || "Not added"}</span>
+                  {user.phone && (
+                    <span className="rounded-full bg-ok-paper/10 border border-ok-paper/25 px-2 py-0.2 text-[0.625rem] font-bold text-ok-paper uppercase">
+                      Verified
+                    </span>
+                  )}
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   GENDER
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)]">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)]">
                   {gender}
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   DATE OF BIRTH
                 </span>
-                <p className="text-base font-medium text-slate-500 font-[family-name:var(--font-sans)]">
+                <p className="text-base font-medium text-ink-muted font-[family-name:var(--font-sans)]">
                   {dob || "Not added"}
                 </p>
               </div>
             </div>
           ) : (
-            /* EDITABLE INPUTS (ORN-style Edit Form) */
+            /* EDITABLE INPUTS */
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   FULL NAME *
                 </label>
                 <input
@@ -219,50 +219,44 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line px-4 text-sm text-ink outline-none focus:border-ink transition-colors bg-paper-0 font-medium"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
                     <span>EMAIL</span>
-                    <svg className="h-3 w-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
+                    <Icon name="lock" size={12} strokeWidth={2} className="text-ink-muted" />
                   </label>
                 </div>
                 <input
                   type="email"
                   disabled
                   value={user.email}
-                  className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-50 px-4 text-sm text-ink-muted outline-none cursor-not-allowed font-medium"
                 />
-                <p className="text-[0.6875rem] text-slate-400 mt-1">Your login ID. Contact concierge to change it.</p>
+                <p className="text-[0.6875rem] text-ink-muted mt-1">Your login ID. Contact concierge to change it.</p>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
                     <span>MOBILE</span>
-                    <svg className="h-3 w-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
+                    <Icon name="lock" size={12} strokeWidth={2} className="text-ink-muted" />
                   </label>
                 </div>
                 <input
                   type="tel"
                   disabled
                   value={user.phone || "Not linked yet"}
-                  className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 outline-none cursor-not-allowed font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-50 px-4 text-sm text-ink-muted outline-none cursor-not-allowed font-medium"
                 />
-                <p className="text-[0.6875rem] text-slate-400 mt-1">Contact concierge to change verified mobile number.</p>
+                <p className="text-[0.6875rem] text-ink-muted mt-1">Contact concierge to update mobile number.</p>
               </div>
 
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   GENDER
                 </label>
                 <div className="flex items-center gap-2 pt-0.5">
@@ -273,8 +267,8 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                       onClick={() => setGender(g)}
                       className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                         gender === g
-                          ? "bg-slate-900 text-white shadow-2xs font-bold"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? "bg-night-900 text-ivory font-bold"
+                          : "bg-paper-100 text-ink-soft hover:bg-paper-line/50"
                       }`}
                     >
                       {g}
@@ -284,14 +278,14 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
               </div>
 
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   DATE OF BIRTH
                 </label>
                 <input
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line px-4 text-sm text-ink outline-none focus:border-ink transition-colors bg-paper-0 font-medium"
                 />
               </div>
             </div>
@@ -299,12 +293,12 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
         </div>
 
         {/* ── 02 · WHERE YOU LIVE & BILLING ─────────────────────────── */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5">
+        <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-7 space-y-5">
           <div>
-            <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[#C7A86B] block mb-1">
+            <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-crimson block mb-1">
               02 · WHERE YOU LIVE & BILLING
             </span>
-            <h2 className="text-xl font-normal text-slate-900 font-[family-name:var(--font-display)]">
+            <h2 className="text-xl font-normal text-ink font-[family-name:var(--font-display)]">
               Departure Hub & Address
             </h2>
           </div>
@@ -313,40 +307,40 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
             /* READ-ONLY VIEW */
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8 pt-1">
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   PREFERRED HOME DEPARTURE CITY
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)] flex items-center gap-2">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)] flex items-center gap-2">
                   <span>{originName(originCity as OriginCity)}</span>
-                  <span className="text-xs text-slate-500 font-normal">
+                  <span className="text-xs text-ink-muted font-normal">
                     · {ORIGINS.find((o) => o.slug === originCity)?.intro.split(".")[0]}
                   </span>
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   EXPEDITION PACE
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)]">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)]">
                   {PACE_OPTIONS[travelStyle] || travelStyle}
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   COMPANY / ENTITY (FOR B2B TAX INVOICE)
                 </span>
-                <p className="text-base font-semibold text-slate-900 font-[family-name:var(--font-sans)]">
+                <p className="text-base font-semibold text-ink font-[family-name:var(--font-sans)]">
                   {companyName || "Not added"}
                 </p>
               </div>
 
               <div>
-                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                   GSTIN (SAC 998552)
                 </span>
-                <p className="text-base font-mono font-semibold text-slate-900">
+                <p className="text-base font-mono font-semibold text-ink">
                   {gstin || "Not added"}
                 </p>
               </div>
@@ -355,13 +349,13 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
             /* EDITABLE INPUTS */
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   PREFERRED HOME DEPARTURE CITY
                 </label>
                 <select
                   value={originCity}
                   onChange={(e) => setOriginCity(e.target.value)}
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line px-4 text-sm text-ink outline-none focus:border-ink bg-paper-0 font-medium"
                 >
                   {ORIGINS.map((o) => (
                     <option key={o.slug} value={o.slug}>
@@ -369,19 +363,19 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                     </option>
                   ))}
                 </select>
-                <p className="text-[0.6875rem] text-slate-400 mt-1">
+                <p className="text-[0.6875rem] text-ink-muted mt-1">
                   Syncs immediately with the website header dropdown and itinerary pricing.
                 </p>
               </div>
 
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   EXPEDITION PACE
                 </label>
                 <select
                   value={travelStyle}
                   onChange={(e) => setTravelStyle(e.target.value)}
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 bg-white font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line px-4 text-sm text-ink outline-none focus:border-ink bg-paper-0 font-medium"
                 >
                   <option value="slow_deliberate">Slow & Deliberate (Immersion)</option>
                   <option value="high_altitude">High-Altitude & Mountain Terrain</option>
@@ -391,7 +385,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
               </div>
 
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   COMPANY / ENTITY NAME (OPTIONAL)
                 </label>
                 <input
@@ -399,12 +393,12 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="e.g. Acme Ventures Pvt Ltd"
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-sm text-ink outline-none focus:border-ink font-medium"
                 />
               </div>
 
               <div>
-                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-ink-soft block mb-1.5">
                   GSTIN NUMBER (15-CHARACTER)
                 </label>
                 <input
@@ -412,7 +406,7 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
                   value={gstin}
                   onChange={(e) => setGstin(e.target.value.toUpperCase())}
                   placeholder="e.g. 29AAAAA0000A1Z5"
-                  className="h-11 w-full rounded-full border border-slate-300 px-4 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 uppercase font-mono font-medium"
+                  className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4 text-sm text-ink outline-none focus:border-ink uppercase font-mono font-medium"
                 />
               </div>
             </div>
@@ -426,16 +420,16 @@ export function CustomerProfile({ user, onRefresh }: CustomerProfileProps) {
               type="button"
               onClick={handleCancel}
               disabled={isSaving}
-              className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="rounded-full border border-paper-line bg-paper-0 px-5 py-2.5 text-xs font-semibold text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-crimson px-6 py-2.5 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {isSaving && <Spinner size={14} className="text-white" />}
+              {isSaving && <Spinner size={14} className="text-ivory" />}
               <span>{isSaving ? "Saving Preferences…" : "Save Profile Changes"}</span>
             </button>
           </div>

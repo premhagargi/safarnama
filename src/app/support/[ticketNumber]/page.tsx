@@ -312,7 +312,7 @@ export default function TicketChatPage({
                   )}
                 </div>
                 {ticket.booking.totalAmount && (
-                  <span className="tnum font-medium text-ink">
+                  <span className="font-price font-medium text-ink">
                     Value: {rupees(ticket.booking.totalAmount)}
                   </span>
                 )}
@@ -329,7 +329,7 @@ export default function TicketChatPage({
                       <span className="rounded bg-purple-200 px-1.5 py-0.2 text-[0.625rem] font-bold text-purple-900 uppercase">
                         {ticket.booking.refund.status}
                       </span>
-                      <span className="text-purple-700 font-medium">
+                      <span className="text-purple-700 font-price font-medium">
                         · Disbursed: ₹{ticket.booking.refund.amount.toLocaleString("en-IN")}
                       </span>
                     </div>

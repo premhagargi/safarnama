@@ -1,4 +1,5 @@
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS_TITLE = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -16,6 +17,14 @@ export function dateRange(start: string, end: string): string {
   const [, em, ed] = end.split("-");
   if (sm === em) return `${sd}–${ed} ${MONTHS[Number(sm) - 1]}`;
   return `${shortDate(start)}–${shortDate(end)}`;
+}
+
+/** Title-cased date range for editorial cards: "13–16 Nov" or "28 Nov–01 Dec" */
+export function dateRangeTitle(start: string, end: string): string {
+  const [, sm, sd] = start.split("-");
+  const [, em, ed] = end.split("-");
+  if (sm === em) return `${sd}–${ed} ${MONTHS_TITLE[Number(sm) - 1]}`;
+  return `${sd} ${MONTHS_TITLE[Number(sm) - 1]}–${ed} ${MONTHS_TITLE[Number(em) - 1]}`;
 }
 
 export function year(iso: string): string {

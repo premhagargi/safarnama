@@ -171,7 +171,7 @@ export function BookingStatus() {
         <Row k="Trip" v={booking.package.name} />
         <Row k="Lead traveller" v={booking.leadName} />
         <Row k="Travellers" v={String(booking.travellers)} />
-        <Row k="Total" v={<span className="tnum font-semibold">{rupees(booking.totalAmount)}</span>} />
+        <Row k="Total" v={<span className="font-price font-semibold">{rupees(booking.totalAmount)}</span>} />
         <Row k="Status" v={booking.status.replace("_", " ")} />
       </dl>
 

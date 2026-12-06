@@ -548,7 +548,7 @@ function SupportContent() {
                         </div>
                         <div>
                           <span>Booking Value:</span>
-                          <p className="font-medium text-ink">{rupees(bookingResult.financials.totalAmount)}</p>
+                          <p className="font-price font-medium text-ink">{rupees(bookingResult.financials.totalAmount)}</p>
                         </div>
                       </div>
 
@@ -572,14 +572,14 @@ function SupportContent() {
                             </div>
                             <div className="flex justify-between">
                               <span className="text-purple-700">Disbursed to Bank:</span>
-                              <span className="font-bold text-emerald-700 font-sans text-xs">
+                              <span className="font-bold text-emerald-700 font-price text-xs">
                                 ₹{bookingResult.refund.amount.toLocaleString("en-IN")}
                               </span>
                             </div>
                             {bookingResult.refund.deductionAmount > 0 && (
                               <div className="flex justify-between text-ink-muted">
                                 <span>Retained Cancellation Fee:</span>
-                                <span>₹{bookingResult.refund.deductionAmount.toLocaleString("en-IN")}</span>
+                                <span className="font-price">₹{bookingResult.refund.deductionAmount.toLocaleString("en-IN")}</span>
                               </div>
                             )}
                             <div className="flex justify-between">

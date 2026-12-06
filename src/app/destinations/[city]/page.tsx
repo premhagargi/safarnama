@@ -19,7 +19,6 @@ import { destinationsWithTrips, originsForTrip, tripsForDestination } from "@/da
 import { STORIES } from "@/data/stories";
 import { destinationOgImage, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { PlannerCta } from "@/components/planner/PlannerCta";
 import { SkeletonGate } from "@/components/ui/SkeletonGate";
 
 export const dynamicParams = false;
@@ -92,7 +91,6 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
                 <a href="#intro" className="link-arrow text-ivory">
                   Read on <Icon name="arrowDown" size={16} />
                 </a>
-                <PlannerCta destSlug={d.slug} variant="btn-ghost-night" />
               </div>
             </div>
           </div>

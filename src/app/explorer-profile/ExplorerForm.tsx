@@ -991,7 +991,7 @@ export default function ExplorerForm() {
         </div>
       </header>
 
-      <main className="exp-main">
+      <div className="exp-main">
         {submitted ? (
           /* ================= SUCCESS CELEBRATION & DESTINATION REVEAL VIEW ================= */
           <div className="exp-success" style={{
@@ -1342,7 +1342,7 @@ export default function ExplorerForm() {
             </div>
           </form>
         )}
-      </main>
+      </div>
     </div>
   );
 }

@@ -13,9 +13,9 @@ export default function AccountPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
-          <Spinner size={26} className="text-slate-800" />
-          <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-slate-500">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-paper-50 gap-3">
+          <Spinner size={26} className="text-ink" />
+          <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-ink-muted">
             Opening your account…
           </p>
         </div>

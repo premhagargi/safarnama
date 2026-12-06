@@ -1,14 +1,15 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { Icon } from "@/components/ui/Icon";
+import { useFavourites } from "@/components/trip/FavouritesContext";
 import { getDestination } from "@/data/destinations";
 import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import type { Destination, OriginCity, Trip } from "@/data/types";
 import { originName } from "@/data/origins";
-import { dateRange, rupees, year } from "@/lib/format";
+import { dateRangeTitle, rupees, year } from "@/lib/format";
 
 function seatStatus(seats: number) {
   if (seats <= 0) {
@@ -30,6 +31,7 @@ function seatStatus(seats: number) {
 }
 
 export interface EditorialTripCardProps {
+  slug: string;
   title: string;
   href: string;
   badge: string;
@@ -45,13 +47,12 @@ export interface EditorialTripCardProps {
 }
 
 /**
- * Shared editorial trip card (used on the Homepage rail and all Trip listings):
- * - ONEX warm white/paper frame (#FFFDF9 / #FFFFFF with #E0D2C0 hairlines)
- * - Upper photo stage with frosted type badge, wishlist toggle, bottom scrim,
- *   date/duration line, display title, and live remaining-seats indicator
- * - Lower paper metadata footer with departure origins, per-person fare, and Explore CTA
+ * Shared editorial trip card used identically across the Homepage rail,
+ * /search/ Featured rail, /search/ results, /tours/, /vacations/,
+ * /destinations/, and /account/?tab=favourites.
  */
 export function TripEditorialCard({
+  slug,
   title,
   href,
   badge,
@@ -65,7 +66,8 @@ export function TripEditorialCard({
   priority = false,
   sizes = "(min-width:1280px) 30vw, (min-width:640px) 46vw, 94vw",
 }: EditorialTripCardProps) {
-  const [saved, setSaved] = useState(false);
+  const { isFavourite, toggleFavourite } = useFavourites();
+  const saved = isFavourite(slug);
   const seatInfo = seatStatus(seats);
 
   return (
@@ -91,7 +93,7 @@ export function TripEditorialCard({
           className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-night-900/92 via-night-900/45 to-transparent"
         />
 
-        {/* Top Bar: Frosted Type Badge + Save Heart */}
+        {/* Top Bar: Frosted Type Badge + Persistent Favourite Toggle */}
         <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full border border-white/25 bg-night-900/55 px-3 py-1 text-[0.6875rem] font-semibold tracking-wide text-ivory backdrop-blur-md">
             {badge}
@@ -99,12 +101,12 @@ export function TripEditorialCard({
 
           <button
             type="button"
-            aria-label={saved ? `Remove ${title} from saved trips` : `Save ${title}`}
+            aria-label={saved ? `Remove ${title} from favourites` : `Save ${title} to favourites`}
             aria-pressed={saved}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              setSaved((v) => !v);
+              void toggleFavourite(slug, title);
             }}
             className={`relative z-20 grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-md transition-colors cursor-pointer ${
               saved
@@ -112,19 +114,7 @@ export function TripEditorialCard({
                 : "border-white/25 bg-night-900/45 text-ivory hover:border-white/55 hover:bg-night-900/65"
             }`}
           >
-            <svg
-              width={15}
-              height={15}
-              viewBox="0 0 24 24"
-              fill={saved ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-            </svg>
+            <Icon name="heart" size={15} strokeWidth={2} filled={saved} />
           </button>
         </div>
 
@@ -160,26 +150,13 @@ export function TripEditorialCard({
       {/* Lower Brand Paper Body */}
       <div className="flex flex-1 flex-col justify-between gap-3 px-2.5 pb-2 pt-3">
         <div className="flex items-center gap-2 text-[0.8rem] font-medium text-ink-soft">
-          <svg
-            width={14}
-            height={14}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="shrink-0 text-ink-muted"
-            aria-hidden="true"
-          >
-            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-          </svg>
+          <Icon name="plane" size={14} strokeWidth={1.8} className="shrink-0 text-ink-muted" />
           <span className="truncate">{originsLine}</span>
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-paper-line pt-3">
           <div className="grid">
-            <span className="font-[family-name:var(--font-mono)] text-[1.18rem] font-bold leading-none tracking-tight text-ink tnum">
+            <span className="font-price text-[1.18rem] font-bold leading-none tracking-tight text-ink">
               {price}
             </span>
             <span className="mt-1 text-[0.7rem] font-medium text-ink-muted">per person</span>
@@ -202,10 +179,16 @@ export const TripCard = memo(function TripCard({
   trip,
   origin,
   priority = false,
+  liveSeats,
+  seatsLoading = false,
+  hrefQuery,
 }: {
   trip: Trip;
   origin?: OriginCity;
   priority?: boolean;
+  liveSeats?: number;
+  seatsLoading?: boolean;
+  hrefQuery?: string;
 }) {
   const dest = getDestination(trip.destination);
   const next = nextDeparture(trip, origin);
@@ -217,7 +200,7 @@ export const TripCard = memo(function TripCard({
     : [];
 
   const datesLine = next
-    ? `${dateRange(next.departure.start, next.departure.end)} ${year(next.departure.start)}`
+    ? `${dateRangeTitle(next.departure.start, next.departure.end)} ${year(next.departure.start)}`
     : "Upcoming dates";
 
   const originsLine = ownWay
@@ -228,21 +211,26 @@ export const TripCard = memo(function TripCard({
         ? `From ${openOrigins.map((o) => originName(o.city)).join(" · ")}`
         : "Multiple cities";
 
-  const seats = origin
+  const staticSeats = origin
     ? (next?.origin.seatsAvailable ?? 0)
     : openOrigins.reduce((sum, o) => sum + o.seatsAvailable, 0);
 
+  const baseHref = tripPath(trip);
+  const href = hrefQuery ? `${baseHref}?${hrefQuery}` : baseHref;
+
   return (
     <TripEditorialCard
+      slug={trip.slug}
       title={trip.name}
-      href={tripPath(trip)}
+      href={href}
       badge={trip.type === "tour" ? "Small group tour" : "Stay-led vacation"}
       destination={dest}
       datesLine={datesLine}
       days={trip.days}
       originsLine={originsLine}
       price={price ? rupees(price) : "—"}
-      seats={seats}
+      seats={liveSeats !== undefined ? liveSeats : staticSeats}
+      seatsLoading={seatsLoading}
       priority={priority}
     />
   );

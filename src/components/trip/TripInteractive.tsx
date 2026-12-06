@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useLivePackages } from "@/lib/use-live-packages";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { OriginPicker } from "@/components/origin/OriginPicker";
-import { useUnlock } from "./Unlock";
 import { Icon } from "@/components/ui/Icon";
 import { Placeholder } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/Modal";
@@ -64,8 +63,8 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
                   <p className="text-[0.8125rem] text-ink-muted">
                     {own ? "Own way" : `From ${originName(o.city)}`} · <StatusText o={o} />
                   </p>
-                  <p className="tnum text-[0.875rem] font-semibold text-ink pt-0.5">
-                    {rupees(o.pricePerPerson)} <span className="font-normal text-ink-muted">/ person</span>
+                  <p className="font-price text-[0.875rem] font-semibold text-ink pt-0.5">
+                    {rupees(o.pricePerPerson)} <span className="font-normal font-sans text-ink-muted">/ person</span>
                   </p>
                 </div>
                 {full ? (
@@ -108,7 +107,7 @@ export function DatesAndPrices({ trip }: { trip: Trip }) {
                       {own ? "Make your own way" : originName(o.city)}
                       {mine ? <span className="t-meta ml-2 text-crimson">Yours</span> : null}
                     </td>
-                    <td className="tnum px-5 py-3.5 text-right font-semibold">{rupees(o.pricePerPerson)}</td>
+                    <td className="font-price px-5 py-3.5 text-right font-semibold">{rupees(o.pricePerPerson)}</td>
                     <td className="tnum px-5 py-3.5 text-right">{o.seatsAvailable}</td>
                     <td className="px-5 py-3.5 text-[0.875rem]">
                       <StatusText o={o} />
@@ -158,7 +157,21 @@ export function BookingPanel({
   const [selectedDepId, setSelectedDepId] = useState<string>(next?.departure.id ?? trip.departures[0]?.id ?? "");
   const [editingDate, setEditingDate] = useState(false);
 
-  const selectedDep = trip.departures.find((d) => d.id === selectedDepId) ?? trip.departures[0];
+  // Pre-seed travellers & departure from /search/ URL query params (?guests=&dep=)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const gParam = Number.parseInt(sp.get("guests") ?? "", 10);
+    if (Number.isFinite(gParam) && gParam >= 1 && gParam <= 10) {
+      setTravellers(gParam);
+    }
+    const depParam = sp.get("dep");
+    if (depParam && trip.departures.some((d) => d.id === depParam)) {
+      setSelectedDepId(depParam);
+    }
+  }, [trip.departures]);
+
+  const selectedDep = trip.departures.find((d) => d.id === selectedDepId) ?? next?.departure ?? trip.departures[0];
   const selectedOriginObj = selectedDep?.origins.find((o) => o.city === origin) ?? selectedDep?.origins[0];
   const activePrice = selectedOriginObj?.pricePerPerson ?? basePrice ?? 0;
 
@@ -168,7 +181,10 @@ export function BookingPanel({
 
   const activeDepId = selectedDep?.id ?? trip.departures[0]?.id ?? "";
   const activeOriginCity = selectedOriginObj?.city ?? origin;
-  const liveSlug = selectedDep && selectedOriginObj ? `${selectedDep.id}-${selectedOriginObj.city}` : "";
+  const liveSlug =
+    selectedDep && selectedOriginObj
+      ? `${trip.slug}--${selectedDep.id}--${selectedOriginObj.city}`
+      : "";
   const liveSeats = liveBySlug && liveSlug && liveSlug in liveBySlug ? liveBySlug[liveSlug].seatsLeft : selectedOriginObj?.seatsAvailable;
   const maxTravellers = Math.max(1, Math.min(10, liveSeats ?? 10));
   const clampedTravellers = Math.min(travellers, maxTravellers);
@@ -192,7 +208,7 @@ export function BookingPanel({
       {/* 1. Price & Live Seat Count (single clean line) */}
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-1.5">
-          <span className="tnum text-[1.5rem] font-bold tracking-tight text-ink">
+          <span className="font-price text-[1.5rem] font-bold tracking-tight text-ink">
             {activePrice ? rupees(activePrice) : "—"}
           </span>
           <span className="t-body-sm text-ink-muted">/ person</span>
@@ -369,7 +385,7 @@ export function BookingPanel({
         }
         className="flex h-12 w-full items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.985]"
       >
-        <span key={`${activeDepId}-${clampedTravellers}-${estimatedTotal}`} className="oxd-price-tick">
+        <span key={`${activeDepId}-${clampedTravellers}-${estimatedTotal}`} className="oxd-price-tick font-price">
           {isSoldOut
             ? "Join waitlist"
             : estimatedTotal > 0
@@ -408,9 +424,9 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
             onClick={() => setOpen(true)}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
-            <p className="tnum truncate text-[1rem] font-bold leading-tight text-ink">
+            <p className="font-price truncate text-[1rem] font-bold leading-tight text-ink">
               {price ? rupees(price) : "—"}
-              <span className="ml-1 text-xs font-normal text-ink-muted">/ person</span>
+              <span className="ml-1 font-sans text-xs font-normal text-ink-muted">/ person</span>
             </p>
             <p className="tnum mt-0.5 truncate text-[0.75rem] text-ink-muted underline underline-offset-2">
               {next
@@ -446,68 +462,6 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
         <BookingPanel trip={trip} embedded />
       </Modal>
     </>
-  );
-}
-
-/** Mobile sticky action bar: price · next date · seats · CTA in the thumb zone. */
-export function ActionBar({ trip }: { trip: Trip }) {
-  const { origin } = useOrigin();
-  const own = isOwnWay(trip);
-  const next = nextDeparture(trip, own ? undefined : origin);
-  const price = priceFrom(trip, own ? undefined : origin);
-
-  const handleShare = async () => {
-    const url = typeof window !== "undefined" ? window.location.href : "";
-    const title = `${trip.name} · ONE-X DESTINY`;
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title, text: trip.subline, url });
-        return;
-      } catch {
-        // Fallback to clipboard
-      }
-    }
-    if (navigator?.clipboard) {
-      await navigator.clipboard.writeText(url);
-      toast.success("Link copied to clipboard");
-    }
-  };
-
-  return (
-    <div className="action-bar fixed bottom-0 left-0 right-0 z-40 w-full max-w-full overflow-hidden rounded-t-[28px] border-t border-paper-line bg-paper-0 text-ink shadow-[0_-8px_24px_rgb(39_38_45/0.08)] lg:hidden">
-      <div className="mx-auto flex w-full max-w-full items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
-        <div className="min-w-0 flex-1">
-          <p className="tnum truncate text-[0.9375rem] font-semibold leading-tight text-ink">
-            {price ? `From ${rupees(price)}` : "—"}
-          </p>
-          <p className="tnum truncate text-[0.6875rem] text-ink-muted mt-0.5">
-            {next ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats` : "No date from your city"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleShare}
-            aria-label="Share trip"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line text-ink-muted hover:text-ink hover:border-ink transition-colors"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-            </svg>
-          </button>
-          <Link
-            href={next ? bookHref(trip.slug, next.departure.id, next.origin.city) : `/enquire/?trip=${trip.slug}`}
-            className="btn btn-crimson !min-h-10 flex-none !px-4 text-[0.8125rem] shadow-sm font-medium"
-          >
-            {next ? "Reserve" : "Enquire"}
-          </Link>
-        </div>
-      </div>
-    </div>
   );
 }
 

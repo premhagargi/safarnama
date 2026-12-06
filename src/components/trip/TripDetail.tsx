@@ -9,9 +9,11 @@ import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
 import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav, MobileBookingBar } from "./TripInteractive";
 import { TripShareButton } from "./TripShareButton";
+import { TripFavouriteButton } from "./TripFavouriteButton";
 import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { getDestination } from "@/data/destinations";
-import { allTrips, tripPath } from "@/data/queries";
+import { mediaFor } from "@/data/media";
+import { relatedTripsFor, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { rupees, two } from "@/lib/format";
 import { tripLd } from "@/lib/seo";
@@ -58,13 +60,12 @@ function SectionBlock({
 
 export function TripDetail({ trip }: { trip: Trip }) {
   const dest = getDestination(trip.destination);
+  const media = mediaFor(trip.destination);
   const section =
     trip.type === "tour"
       ? { name: "Tours", href: "/tours/" }
       : { name: "Vacations", href: "/vacations/" };
-  const related = allTrips()
-    .filter((t) => t.slug !== trip.slug)
-    .slice(0, 4);
+  const related = relatedTripsFor(trip, 4);
 
   return (
     <div className="relative">
@@ -77,11 +78,14 @@ export function TripDetail({ trip }: { trip: Trip }) {
           {/* Desktop Breadcrumb above photo */}
           <div className="hidden lg:flex items-center justify-between pb-4">
             <Breadcrumbs items={[section, { name: trip.name, href: tripPath(trip) }]} tone="paper" />
-            <TripShareButton
-              trip={trip}
-              destination={dest}
-              variant="pill"
-            />
+            <div className="flex items-center gap-2">
+              <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="pill" />
+              <TripShareButton
+                trip={trip}
+                destination={dest}
+                variant="pill"
+              />
+            </div>
           </div>
 
           {/* Pure Photo Stage — crisp unrounded frame on desktop */}
@@ -96,7 +100,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
               className="absolute inset-0 h-full w-full object-cover"
             />
 
-            {/* Minimal floating circular Back (left) & Share (right) controls (mobile) */}
+            {/* Minimal floating circular Back (left), Save & Share (right) controls (mobile) */}
             <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between lg:hidden">
               <Link
                 href={section.href}
@@ -105,11 +109,14 @@ export function TripDetail({ trip }: { trip: Trip }) {
               >
                 <Icon name="arrow" size={18} className="rotate-180" />
               </Link>
-              <TripShareButton
-                trip={trip}
-                destination={dest}
-                variant="circle"
-              />
+              <div className="flex items-center gap-2">
+                <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="circle" />
+                <TripShareButton
+                  trip={trip}
+                  destination={dest}
+                  variant="circle"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -188,6 +195,25 @@ export function TripDetail({ trip }: { trip: Trip }) {
                   “{trip.curatorNote}”
                   <footer className="t-meta mt-2 not-italic text-ink-muted">Curator’s note</footer>
                 </blockquote>
+
+                {media.gallery.length > 0 ? (
+                  <div className={`grid gap-3 pt-2 ${media.gallery.length > 1 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+                    {media.gallery.map((src, idx) => (
+                      <div
+                        key={src}
+                        className="oxd-card__media aspect-[16/10] w-full overflow-hidden border border-paper-line"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`${dest.city} scene ${idx + 1}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </SectionBlock>
 
               {/* 2. Highlights */}
@@ -266,7 +292,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 <DatesAndPrices trip={trip} />
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-paper-line bg-paper-0 px-5 py-4 t-body-sm text-ink-muted">
                   <span>
-                    Solo travellers can choose <strong className="font-semibold text-ink">“Pair me”</strong> or add a private room (+{rupees(trip.departures[0].origins[0].singleSupplement)}).
+                    Solo travellers can choose <strong className="font-semibold text-ink">“Pair me”</strong> or add a private room (<span className="font-price font-semibold text-ink">+{rupees(trip.departures[0].origins[0].singleSupplement)}</span>).
                   </span>
                   <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
                 </div>

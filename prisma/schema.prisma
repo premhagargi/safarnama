@@ -81,6 +81,7 @@ model User {
   scout           Scout?               // One user may have one Scout profile
   tickets         Ticket[]
   savedTravellers SavedTraveller[]
+  savedTrips      SavedTrip[]
   userCoupons     UserCoupon[]
 }
 
@@ -670,6 +671,22 @@ model UserCoupon {
 
   @@index([userId])
   @@index([code])
+}
+
+/// Trips wishlisted / favourited by a customer.
+model SavedTrip {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tripSlug  String
+  note      String?  // Optional personal planning note (e.g. "Winter with family")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, tripSlug])
+  @@index([userId])
 }
 
 

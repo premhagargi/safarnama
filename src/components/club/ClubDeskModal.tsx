@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { ORIGINS } from "@/data/origins";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
 import { ApiError, fetchJsonWithTimeout } from "@/lib/client-api";
@@ -264,10 +265,8 @@ export function ClubDeskModal() {
         <div>
           {joinSuccess ? (
             <div className="grid gap-5 py-2 text-center">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-ok-paper/10 text-ok-paper border border-ok-paper/25">
+                <Icon name="check" size={24} strokeWidth={2} />
               </div>
 
               <div className="grid gap-1">

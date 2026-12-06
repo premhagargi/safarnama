@@ -65,7 +65,7 @@ export function SiteFooter() {
 
         <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ink-muted md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} ONE-X-DESTINY. All rights reserved.</p>
-          <p className="t-meta">Photography via Unsplash contributors</p>
+          <p className="t-meta">Hosted small-group journeys</p>
         </div>
       </div>
     </footer>

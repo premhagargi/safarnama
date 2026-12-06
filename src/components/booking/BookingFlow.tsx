@@ -607,7 +607,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="tnum font-semibold text-[1.125rem]">
+                    <p className="font-price font-semibold text-[1.125rem]">
                       {rupees(lp?.priceFrom ?? o.pricePerPerson)}
                     </p>
                     <p className="tnum text-[0.75rem] text-ink-muted">
@@ -863,7 +863,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="font-semibold text-ink text-[0.9375rem]">Private Single Room</p>
-                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] font-bold text-brass">
+                  <span className="font-price text-[0.6875rem] font-bold text-brass">
                     +₹14,000
                   </span>
                 </div>
@@ -898,11 +898,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     Popular
                   </span>
                 </div>
-                <p className="font-[family-name:var(--font-mono)] text-[1.125rem] font-bold text-ink mt-0.5">
-                  {rupees(depositAmount)} today
+                <p className="font-price text-[1.125rem] font-bold text-ink mt-0.5">
+                  {rupees(depositAmount)} <span className="font-sans text-sm font-semibold">today</span>
                 </p>
                 <p className="text-[0.8125rem] text-ink-muted mt-1">
-                  Locks your seats now. The remaining balance ({rupees(balanceAmount)}) is due 21 days before departure.
+                  Locks your seats now. The remaining balance (<span className="font-price font-semibold text-ink">{rupees(balanceAmount)}</span>) is due 21 days before departure.
                 </p>
               </div>
             </label>
@@ -921,8 +921,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               />
               <div>
                 <p className="font-semibold text-ink text-[0.9375rem]">Pay in Full (100%)</p>
-                <p className="font-[family-name:var(--font-mono)] text-[1.125rem] font-bold text-ink mt-0.5">
-                  {rupees(total)} today
+                <p className="font-price text-[1.125rem] font-bold text-ink mt-0.5">
+                  {rupees(total)} <span className="font-sans text-sm font-semibold">today</span>
                 </p>
                 <p className="text-[0.8125rem] text-ink-muted mt-1">
                   Complete payment in one step. Immediate confirmation and welcome pack dispatched.
@@ -1067,7 +1067,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-muted">Travellers</dt>
-                <dd className="font-semibold text-right">
+                <dd className="font-price font-semibold text-right">
                   {t} × {rupees(price)}
                 </dd>
               </div>
@@ -1075,7 +1075,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               {roomPreference === "single" && (
                 <div className="flex justify-between gap-4 text-brass">
                   <dt>Private Room Supplement</dt>
-                  <dd className="font-semibold text-right">+{rupees(singleSupplement)}</dd>
+                  <dd className="font-price font-semibold text-right">+{rupees(singleSupplement)}</dd>
                 </div>
               )}
 
@@ -1086,20 +1086,20 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
               <div className="flex justify-between gap-4 border-t border-paper-line pt-3 text-[1rem]">
                 <dt className="font-semibold text-ink">Total Expedition Fare</dt>
-                <dd className="font-bold text-ink">{rupees(total)}</dd>
+                <dd className="font-price font-bold text-ink">{rupees(total)}</dd>
               </div>
 
               <div className="flex justify-between gap-4 border border-brass/25 bg-brass/5 p-3 rounded-2xl text-[1rem]">
                 <dt className="font-bold text-brass">
                   {paymentChoice === "deposit" ? "Due Today (25% Deposit)" : "Payable Today (100%)"}
                 </dt>
-                <dd className="font-bold text-brass">{rupees(payableAmount)}</dd>
+                <dd className="font-price font-bold text-brass">{rupees(payableAmount)}</dd>
               </div>
 
               {paymentChoice === "deposit" && (
                 <div className="flex justify-between gap-4 text-[0.8125rem] text-ink-muted px-1">
                   <dt>Remaining Balance</dt>
-                  <dd className="font-semibold text-right">{rupees(balanceAmount)}</dd>
+                  <dd className="font-price font-semibold text-right">{rupees(balanceAmount)}</dd>
                 </div>
               )}
             </dl>
@@ -1130,18 +1130,18 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               <div className="mb-2.5 grid gap-1.5 rounded-2xl border border-paper-line bg-paper-50 p-3 text-xs text-ink-soft">
                 <div className="flex justify-between">
                   <span>{dateRange(chosen.dep.start, chosen.dep.end)} · {t} {t === 1 ? "guest" : "guests"}</span>
-                  <span className="font-mono font-semibold text-ink">{rupees(price * t)}</span>
+                  <span className="font-price font-semibold text-ink">{rupees(price * t)}</span>
                 </div>
                 {roomPreference === "single" ? (
                   <div className="flex justify-between text-brass">
                     <span>Private single room</span>
-                    <span className="font-mono font-semibold">+{rupees(singleSupplement)}</span>
+                    <span className="font-price font-semibold">+{rupees(singleSupplement)}</span>
                   </div>
                 ) : null}
                 {paymentChoice === "deposit" ? (
                   <div className="flex justify-between text-ink-muted">
                     <span>Remaining balance (due 21d prior)</span>
-                    <span className="font-mono">{rupees(balanceAmount)}</span>
+                    <span className="font-price">{rupees(balanceAmount)}</span>
                   </div>
                 ) : null}
               </div>
@@ -1154,7 +1154,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               onClick={() => setMobileBreakdownOpen((o) => !o)}
               className="min-w-0 flex-1 text-left cursor-pointer"
             >
-              <p className="tnum truncate text-[1rem] font-bold leading-tight text-ink">
+              <p className="font-price truncate text-[1rem] font-bold leading-tight text-ink">
                 <span key={payableAmount} className="oxd-price-tick">{rupees(payableAmount)}</span>
                 <span className="ml-1 text-[0.6875rem] font-medium text-brass">
                   {paymentChoice === "deposit" ? "25% deposit" : "full fare"}

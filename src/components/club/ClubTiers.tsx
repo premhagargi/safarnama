@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/scroll/primitives";
 import { CLUB_TIERS } from "@/data/club";
 
@@ -67,15 +68,7 @@ export function ClubTiers() {
                     <ul className="grid gap-2.5">
                       {tier.features.map((feat, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[0.8125rem] leading-relaxed text-ink-soft">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="mt-0.5 h-3.5 w-3.5 flex-none text-crimson"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
+                          <Icon name="check" size={14} strokeWidth={2} className="mt-0.5 flex-none text-crimson" />
                           <span>{feat}</span>
                         </li>
                       ))}

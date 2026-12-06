@@ -10,6 +10,7 @@ import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
 
 interface BookingItem {
@@ -477,10 +478,7 @@ export default function AdminBookingsPage() {
                 onClick={() => handleOpenRefundModal(activeItem)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs"
               >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M3 10h10a5 5 0 0 1 5 5v2" />
-                  <polyline points="7 6 3 10 7 14" />
-                </svg>
+                <Icon name="undo" size={14} strokeWidth={2} />
                 Issue Refund / Reversal
               </button>
               <button
@@ -595,9 +593,7 @@ export default function AdminBookingsPage() {
               <div className="space-y-4 py-2">
                 <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
                   <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                    <svg className="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+                    <Icon name="check" size={20} strokeWidth={2} className="text-emerald-600" />
                     Refund Disbursed Successfully!
                   </div>
                   <div className="text-xs text-emerald-900 space-y-1 font-mono">

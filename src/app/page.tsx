@@ -20,14 +20,14 @@ import { originName } from "@/data/origins";
 import { allTrips, getTrip, isOwnWay, nextDeparture, tripPath } from "@/data/queries";
 import { STORIES } from "@/data/stories";
 import type { FaqItem } from "@/data/types";
-import { dateRange, rupees, two, year } from "@/lib/format";
+import { dateRange, dateRangeTitle, rupees, two, year } from "@/lib/format";
 import { faqLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: `${SITE.name} — A members' travel club`,
   description:
-    "ONE-X-DESTINY is a members' travel club: hosted small-group tours and stay-led vacations across India, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
+    "ONE-X-DESTINY is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
   path: "/",
   absoluteTitle: true,
 });
@@ -108,6 +108,7 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
     const open = dep.origins.filter((o) => o.status === "open" || o.status === "confirmed");
     rows.push({
       key: `${t.slug}-${dep.id}`,
+      slug: t.slug,
       sort: dep.start,
       tripName: t.name,
       href: tripPath(t),
@@ -116,7 +117,7 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
       destNumber: d.number,
       destCity: d.city,
       destination: d,
-      dates: `${dateRange(dep.start, dep.end)} ${year(dep.start)}`,
+      dates: `${dateRangeTitle(dep.start, dep.end)} ${year(dep.start)}`,
       cities: isOwnWay(t) ? "Make your own way" : `From ${open.map((o) => originName(o.city)).join(" · ")}`,
       price: rupees(Math.min(...open.map((o) => o.pricePerPerson))),
       seats: open.reduce((n, o) => n + o.seatsAvailable, 0),

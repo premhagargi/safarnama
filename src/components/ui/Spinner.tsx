@@ -1,34 +1,21 @@
 import React from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading03Icon } from "@hugeicons/core-free-icons";
 
 export function Spinner({
   size = 18,
   className = "",
-  ...props
-}: React.SVGProps<SVGSVGElement> & { size?: number }) {
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`animate-spin ${className}`}
+    <HugeiconsIcon
+      icon={Loading03Icon}
+      size={size}
+      strokeWidth={2}
+      className={`animate-spin ${className}`.trim()}
       aria-hidden="true"
-      {...props}
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="opacity-20"
-      />
-      <path
-        d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
-        fill="currentColor"
-        className="opacity-90"
-      />
-    </svg>
+    />
   );
 }

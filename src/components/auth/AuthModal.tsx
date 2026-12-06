@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef, FormEvent } from "reac
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
@@ -329,11 +330,7 @@ export function AuthForm({
       {/* Error Alert */}
       {error && (
         <div className="mb-4 rounded-2xl border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
-          <svg className="h-4 w-4 shrink-0 text-crimson mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
+          <Icon name="alert" size={16} strokeWidth={2} className="shrink-0 text-crimson mt-0.5" />
           <span>{error}</span>
         </div>
       )}

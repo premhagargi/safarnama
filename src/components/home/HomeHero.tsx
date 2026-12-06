@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { HeroSearchBar } from "./HeroSearchBar";
 
 /**
@@ -20,20 +21,7 @@ function ArrowUpRightCircle({ variant = "crimson" }: { variant?: "crimson" | "iv
         variant === "crimson" ? "bg-crimson text-ivory" : "bg-ivory text-night-900"
       }`}
     >
-      <svg
-        width={13}
-        height={13}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2.3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M7 17L17 7" />
-        <path d="M9 7h8v8" />
-      </svg>
+      <Icon name="arrowUpRight" size={14} strokeWidth={2.2} />
     </span>
   );
 }
@@ -42,7 +30,7 @@ export function HomeHero() {
   return (
     <section
       aria-label="ONE-X-DESTINY — a members' travel club"
-      className="surface-night relative z-20 isolate flex min-h-[78svh] md:min-h-[84svh] items-center justify-center overflow-x-clip bg-night-900"
+      className="surface-night relative z-20 isolate flex min-h-[82svh] md:min-h-[84svh] items-center justify-center overflow-x-clip bg-night-900"
     >
       {/* Clear, Natural Travel Landscape Hero Photo */}
       <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
@@ -69,7 +57,7 @@ export function HomeHero() {
       />
 
       {/* Centered Hero Copy */}
-      <div className="wrap relative z-10 flex flex-col items-center text-center pt-24 pb-20 md:pt-28 md:pb-24 lg:pb-28">
+      <div className="wrap relative z-10 flex flex-col items-center text-center pt-20 pb-28 md:pt-28 md:pb-24 lg:pb-28">
         <div className="hero-copy flex max-w-3xl flex-col items-center gap-4 sm:gap-5">
           <h1
             className="font-[family-name:var(--font-display)] text-[clamp(2.2rem,4.5vw,3.65rem)] font-bold leading-[1.08] tracking-[-0.02em] text-ivory drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
@@ -84,7 +72,7 @@ export function HomeHero() {
             className="max-w-[46ch] text-[0.975rem] sm:text-[1.0625rem] leading-relaxed text-ivory/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
             style={{ ["--d" as string]: "100ms" }}
           >
-            Hosted small-group tours, stay-led vacations and members&rsquo; events — fixed dates, one host throughout.
+            Hosted small-group tours, stay-led vacations and members&rsquo; events across India &amp; beyond.
           </p>
 
           <div

@@ -9,6 +9,7 @@ import type { Destination } from "@/data/types";
 
 export interface UpcomingTripCardData {
   key: string;
+  slug: string;
   tripName: string;
   href: string;
   kind: "Tour" | "Vacation";
@@ -42,7 +43,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
 
   return (
     <section
-      className="surface-paper relative z-10 isolate pt-20 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 border-b border-paper-line"
+      className="surface-paper relative z-10 isolate pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 border-b border-paper-line"
       aria-labelledby="trips-rail-h"
     >
       <div className="wrap grid gap-8 lg:gap-10">
@@ -84,6 +85,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
               className="snap-start shrink-0 w-[82vw] sm:w-[320px] lg:w-auto"
             >
               <TripEditorialCard
+                slug={t.slug}
                 title={t.tripName}
                 href={t.href}
                 badge={t.kind === "Tour" ? "Small group tour" : "Stay-led vacation"}

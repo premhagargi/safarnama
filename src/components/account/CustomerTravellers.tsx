@@ -5,6 +5,7 @@ import { SavedTravellerItem } from "./types";
 import { api, ApiError } from "@/lib/client-api";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 
 interface CustomerTravellersProps {
@@ -131,19 +132,19 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-paper-line">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
             Saved Co-Travellers
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-ink-muted mt-1">
             Save family & travel companions once. Pre-fills passenger manifests automatically during checkout.
           </p>
         </div>
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-crimson px-5 py-2.5 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
         >
           <span>+ Add New Co-Traveller</span>
         </button>
@@ -151,28 +152,23 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
 
       {/* Content */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-3xl border border-dashed border-slate-200 bg-white">
-          <Spinner size={24} className="text-indigo-600" />
-          <p className="text-xs text-slate-500 font-medium">Loading saved travellers…</p>
+        <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-3xl border border-dashed border-paper-line bg-paper-0">
+          <Spinner size={24} className="text-crimson" />
+          <p className="text-xs text-ink-muted font-medium">Loading saved travellers…</p>
         </div>
       ) : travellers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
-          <div className="h-12 w-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-4">
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl border border-paper-line bg-paper-0 p-8">
+          <div className="h-12 w-12 rounded-2xl bg-crimson/10 border border-crimson/20 flex items-center justify-center text-crimson mb-4">
+            <Icon name="users" size={24} strokeWidth={1.8} />
           </div>
-          <h3 className="text-base font-bold text-slate-900">No co-travellers saved yet</h3>
-          <p className="text-xs text-slate-500 max-w-sm mt-1 mb-6">
-            Add companions, family members, or colleagues to speed up future expedition reservations and dietary preferences.
+          <h3 className="text-base font-bold text-ink">No co-travellers saved yet</h3>
+          <p className="text-xs text-ink-muted max-w-sm mt-1 mb-6">
+            Add companions, family members, or colleagues to speed up future reservations and dietary preferences.
           </p>
           <button
             type="button"
             onClick={openAddModal}
-            className="rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors cursor-pointer"
+            className="rounded-full bg-crimson px-5 py-2.5 text-xs font-semibold text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
           >
             + Add First Co-Traveller
           </button>
@@ -182,44 +178,44 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
           {travellers.map((t) => (
             <div
               key={t.id}
-              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between"
+              className="rounded-3xl border border-paper-line bg-paper-0 p-5 hover:border-ink-muted/60 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-sm">
+                    <div className="h-10 w-10 rounded-full bg-paper-100 border border-paper-line flex items-center justify-center font-bold text-ink text-sm">
                       {t.fullName.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                         {t.fullName}
                         {t.isLead && (
-                          <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.2 text-[0.625rem] font-bold text-indigo-700 uppercase">
+                          <span className="rounded-full bg-crimson/10 border border-crimson/25 px-2 py-0.2 text-[0.625rem] font-bold text-crimson-deep uppercase">
                             Primary
                           </span>
                         )}
                       </h3>
-                      <p className="text-xs text-slate-500 capitalize">
+                      <p className="text-xs text-ink-muted capitalize">
                         {t.relationship?.toLowerCase() || "Traveller"} · {t.gender?.toLowerCase() || "Not specified"}
                         {t.dateOfBirth ? ` · ${t.dateOfBirth}` : ""}
                       </p>
                     </div>
                   </div>
 
-                  <span className="rounded-full bg-slate-50 border border-slate-200 px-2.5 py-0.5 text-[0.6875rem] font-medium text-slate-600">
+                  <span className="rounded-full bg-paper-50 border border-paper-line px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink-soft">
                     {t.dietary || "Standard"}
                   </span>
                 </div>
 
                 {/* Additional metadata */}
-                <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-500">
+                <div className="mt-4 pt-3 border-t border-paper-line grid grid-cols-2 gap-2 text-xs text-ink-muted">
                   <div>
-                    <span className="text-[0.6875rem] text-slate-400 block">Phone:</span>
-                    <span className="font-mono text-slate-700">{t.phone || "—"}</span>
+                    <span className="text-[0.6875rem] text-ink-muted block">Phone:</span>
+                    <span className="font-mono text-ink-soft">{t.phone || "—"}</span>
                   </div>
                   <div>
-                    <span className="text-[0.6875rem] text-slate-400 block">Govt ID:</span>
-                    <span className="font-mono text-slate-700">
+                    <span className="text-[0.6875rem] text-ink-muted block">Govt ID:</span>
+                    <span className="font-mono text-ink-soft">
                       {t.idType ? `${t.idType} (${t.idNumber ? `**** ${t.idNumber.slice(-4)}` : "Verified"})` : "—"}
                     </span>
                   </div>
@@ -227,18 +223,18 @@ export function CustomerTravellers({ travellers, isLoading, onRefresh }: Custome
               </div>
 
               {/* Actions */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              <div className="mt-4 pt-3 border-t border-paper-line flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => openEditModal(t)}
-                  className="rounded-full border border-slate-200 px-3.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="rounded-full border border-paper-line px-3.5 py-1 text-xs font-semibold text-ink-soft hover:bg-paper-100 cursor-pointer"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(t.id, t.fullName)}
-                  className="rounded-full border border-rose-200 px-3.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  className="rounded-full border border-crimson/25 px-3.5 py-1 text-xs font-semibold text-crimson-deep hover:bg-crimson/10 cursor-pointer"
                 >
                   Remove
                 </button>

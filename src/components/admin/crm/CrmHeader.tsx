@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
 
 interface CrmHeaderProps {
@@ -31,11 +32,7 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
           className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 lg:hidden"
           aria-label="Open sidebar menu"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
+          <Icon name="menu" size={20} strokeWidth={2} />
         </button>
 
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
@@ -64,17 +61,12 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
             title="Refresh current view"
             className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
           >
-            <svg
-              className={`h-4 w-4 ${isRefreshing ? "animate-spin text-indigo-600" : ""}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
+            <Icon
+              name="refresh"
+              size={16}
               strokeWidth={2}
-            >
-              <polyline points="23 4 23 10 17 10" />
-              <polyline points="1 20 1 14 7 14" />
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-            </svg>
+              className={isRefreshing ? "animate-spin text-indigo-600" : ""}
+            />
           </button>
         )}
 
@@ -91,11 +83,7 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
         >
           <span>View Site</span>
-          <svg className="h-3 w-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" y1="14" x2="21" y2="3" />
-          </svg>
+          <Icon name="external" size={12} strokeWidth={2} className="text-slate-400" />
         </Link>
       </div>
     </header>

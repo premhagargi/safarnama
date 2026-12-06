@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
+import { Icon } from "@/components/ui/Icon";
 import { TripCardSkeletonGrid } from "@/components/ui/PageSkeletons";
 import { TripCard } from "./TripCard";
 import { destinationName } from "@/data/destinations";
@@ -10,6 +11,7 @@ import { ORIGINS, originName } from "@/data/origins";
 import { departsFrom, departureMonths, isOwnWay, nextDeparture, priceFrom } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
 import { monthShort } from "@/lib/format";
+import { liveSeatsForTrip, useLivePackages } from "@/lib/use-live-packages";
 
 type Length = "all" | "short" | "long";
 type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
@@ -22,6 +24,7 @@ type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
  */
 export function TripListing({ trips, showLength = true }: { trips: Trip[]; showLength?: boolean }) {
   const { origin, setOrigin, ready } = useOrigin();
+  const { liveBySlug, loading: liveLoading } = useLivePackages(450);
   const [useOriginFilter, setUseOriginFilter] = useState(false);
   const [month, setMonth] = useState<string>("all");
   const [length, setLength] = useState<Length>("all");
@@ -122,16 +125,12 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
             aria-label="Search trips"
             className="h-11 w-full rounded-full border border-paper-line bg-paper-0 pl-10 pr-16 text-base text-ink placeholder:text-ink-muted/70 shadow-xs outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
           />
-          <svg
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
+          <Icon
+            name="search"
+            size={16}
             strokeWidth={2.2}
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-crimson"
+          />
           {query ? (
             <button
               type="button"
@@ -153,17 +152,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
           }`}
           aria-label="Open filters"
         >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <line x1="4" y1="21" x2="4" y2="14" />
-            <line x1="4" y1="10" x2="4" y2="3" />
-            <line x1="12" y1="21" x2="12" y2="12" />
-            <line x1="12" y1="8" x2="12" y2="3" />
-            <line x1="20" y1="21" x2="20" y2="16" />
-            <line x1="20" y1="12" x2="20" y2="3" />
-            <line x1="1" y1="14" x2="7" y2="14" />
-            <line x1="9" y1="8" x2="15" y2="8" />
-            <line x1="17" y1="16" x2="23" y2="16" />
-          </svg>
+          <Icon name="filters" size={16} strokeWidth={2} />
           <span>Filters</span>
           {activeFilterCount > 0 ? (
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[0.6875rem] font-bold text-ivory">
@@ -259,7 +248,13 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t, idx) => (
             <li key={t.slug}>
-              <TripCard trip={t} origin={activeOrigin} priority={idx < 6} />
+              <TripCard
+                trip={t}
+                origin={activeOrigin}
+                priority={idx < 6}
+                liveSeats={liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined}
+                seatsLoading={liveLoading}
+              />
             </li>
           ))}
         </ul>

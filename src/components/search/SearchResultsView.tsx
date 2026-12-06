@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TripCard } from "@/components/trip/TripCard";
+import { Icon } from "@/components/ui/Icon";
+import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { DESTINATIONS, getDestination } from "@/data/destinations";
 import { ORIGINS, originName } from "@/data/origins";
@@ -11,13 +13,13 @@ import {
   allDepartureMonths,
   departsFrom,
   departureMonths,
-  isOwnWay,
   nextDeparture,
   priceFrom,
 } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
 import { monthLabel, monthShort, shortDate } from "@/lib/format";
 import { getSearchSuggestions, type SearchSuggestion } from "@/lib/search-suggestions";
+import { liveSeatsForTrip, useLivePackages } from "@/lib/use-live-packages";
 
 export interface InitialSearchParams {
   q?: string;
@@ -52,6 +54,7 @@ export function SearchResultsView({
 }) {
   const router = useRouter();
   const { origin, setOrigin, ready } = useOrigin();
+  const { liveBySlug, loading: liveLoading } = useLivePackages(450);
   const [, startTransition] = useTransition();
 
   const [query, setQuery] = useState(initial.q ?? "");
@@ -64,45 +67,36 @@ export function SearchResultsView({
   const [children, setChildren] = useState(initial.children ?? 0);
   const [useOriginFilter, setUseOriginFilter] = useState(false);
   const [sortBy, setSortBy] = useState<SortOrder>("soonest");
+
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [highlightedIdx, setHighlightedIdx] = useState(-1);
-  const [mobileSubmitted, setMobileSubmitted] = useState(
-    Boolean(
-      initial.searched ||
-        initial.q ||
-        initial.destination ||
-        initial.month ||
-        initial.from ||
-        initial.type
-    )
-  );
-  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const [filtersModalOpen, setFiltersModalOpen] = useState(false);
+  const [mobileShowAll, setMobileShowAll] = useState(Boolean(initial.searched));
+
+  const desktopSearchBoxRef = useRef<HTMLDivElement>(null);
+  const mobileSearchBoxRef = useRef<HTMLDivElement>(null);
+
+  const totalGuests = adults + children;
+  const availableMonths = useMemo(() => allDepartureMonths(), []);
+  const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
 
   const suggestions = useMemo(() => getSearchSuggestions(query, 5), [query]);
-  const showSuggestionList = showSuggestions && query.trim().length >= 2 && suggestions.length > 0;
+  const showSuggestionList =
+    showSuggestions && query.trim().length >= 2 && suggestions.length > 0;
 
   useEffect(() => {
     if (!showSuggestions) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inDesktop = desktopSearchBoxRef.current?.contains(target);
+      const inMobile = mobileSearchBoxRef.current?.contains(target);
+      if (!inDesktop && !inMobile) {
         setShowSuggestions(false);
       }
     };
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [showSuggestions]);
-
-  const handleSelectSuggestion = (item: SearchSuggestion) => {
-    const slug = item.kind === "destination" && item.destinationSlug ? item.destinationSlug : "";
-    setQuery(item.queryText);
-    setDestinationSlug(slug);
-    setShowSuggestions(false);
-    setHighlightedIdx(-1);
-    syncUrl({ q: item.queryText, destination: slug });
-  };
-
-  const availableMonths = useMemo(() => allDepartureMonths(), []);
-  const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
 
   const syncUrl = (next: {
     q?: string;
@@ -124,7 +118,7 @@ export function SearchResultsView({
     const nextType = next.type !== undefined ? next.type : tripType;
     const nextAdults = next.adults !== undefined ? next.adults : adults;
     const nextChildren = next.children !== undefined ? next.children : children;
-    const isSearched = next.searched !== undefined ? next.searched : mobileSubmitted;
+    const isSearched = next.searched !== undefined ? next.searched : mobileShowAll;
 
     if (nextDest) params.set("destination", nextDest);
     if (nextQ.trim()) params.set("q", nextQ.trim());
@@ -133,12 +127,23 @@ export function SearchResultsView({
     if (nextTo) params.set("to", nextTo);
     if (nextType && nextType !== "All") params.set("type", nextType);
     if (isSearched) params.set("searched", "1");
-    params.set("adults", String(nextAdults));
-    if (nextChildren > 0) params.set("children", String(nextChildren));
-    params.set("guests", String(nextAdults + nextChildren));
+    if (nextAdults !== 2 || nextChildren > 0 || isSearched || nextQ.trim() || nextDest) {
+      params.set("adults", String(nextAdults));
+      if (nextChildren > 0) params.set("children", String(nextChildren));
+      params.set("guests", String(nextAdults + nextChildren));
+    }
 
     const qs = params.toString();
     router.replace(qs ? `/search/?${qs}` : "/search/", { scroll: false });
+  };
+
+  const handleSelectSuggestion = (item: SearchSuggestion) => {
+    const slug = item.kind === "destination" && item.destinationSlug ? item.destinationSlug : "";
+    setQuery(item.queryText);
+    setDestinationSlug(slug);
+    setShowSuggestions(false);
+    setHighlightedIdx(-1);
+    syncUrl({ q: item.queryText, destination: slug });
   };
 
   const applyTypeFilter = (t: Trip, selectedType: string): boolean => {
@@ -170,7 +175,7 @@ export function SearchResultsView({
       });
   }, [trips, activeOrigin, tripType, destinationSlug, query]);
 
-  const exactDateMatches = useMemo(() => {
+  const exactMatches = useMemo(() => {
     return baseMatches.filter((t) => {
       if (month !== "all" && !departureMonths(t).includes(month)) {
         return false;
@@ -182,21 +187,24 @@ export function SearchResultsView({
         );
         if (!overlaps) return false;
       }
+      if (totalGuests > 1) {
+        const seats = liveSeatsForTrip(t, liveBySlug, activeOrigin);
+        if (seats < totalGuests) return false;
+      }
       return true;
     });
-  }, [baseMatches, month, fromDate, toDate]);
+  }, [baseMatches, month, fromDate, toDate, totalGuests, liveBySlug, activeOrigin]);
 
-  // If date filter yields zero results while matching destination/type exist, show closest departures with notice
-  const dateFallbackUsed =
-    exactDateMatches.length === 0 &&
+  const dateOrCapacityFallbackUsed =
+    exactMatches.length === 0 &&
     baseMatches.length > 0 &&
-    (month !== "all" || Boolean(fromDate));
+    (month !== "all" || Boolean(fromDate) || totalGuests > 1);
 
   const results = useMemo(() => {
-    const source = dateFallbackUsed ? baseMatches : exactDateMatches;
+    const source = dateOrCapacityFallbackUsed ? baseMatches : exactMatches;
     return [...source].sort((a, b) => {
-      const originA = isOwnWay(a) ? undefined : activeOrigin;
-      const originB = isOwnWay(b) ? undefined : activeOrigin;
+      const originA = a.transit === null ? undefined : activeOrigin;
+      const originB = b.transit === null ? undefined : activeOrigin;
       if (sortBy === "price-asc") {
         return (priceFrom(a, originA) ?? 0) - (priceFrom(b, originB) ?? 0);
       }
@@ -204,15 +212,24 @@ export function SearchResultsView({
         return (priceFrom(b, originB) ?? 0) - (priceFrom(a, originA) ?? 0);
       }
       if (sortBy === "seats") {
-        const sA = nextDeparture(a, originA)?.origin.seatsAvailable ?? 99;
-        const sB = nextDeparture(b, originB)?.origin.seatsAvailable ?? 99;
-        return sA - sB;
+        return liveSeatsForTrip(a, liveBySlug, originA) - liveSeatsForTrip(b, liveBySlug, originB);
       }
       return (nextDeparture(a, activeOrigin)?.departure.start ?? "9").localeCompare(
         nextDeparture(b, activeOrigin)?.departure.start ?? "9"
       );
     });
-  }, [dateFallbackUsed, baseMatches, exactDateMatches, activeOrigin, sortBy]);
+  }, [dateOrCapacityFallbackUsed, baseMatches, exactMatches, activeOrigin, sortBy, liveBySlug]);
+
+  // Featured trips for initial mobile view: soonest upcoming departures
+  const featuredTrips = useMemo(() => {
+    return [...trips]
+      .sort((a, b) =>
+        (nextDeparture(a)?.departure.start ?? "9").localeCompare(
+          nextDeparture(b)?.departure.start ?? "9"
+        )
+      )
+      .slice(0, 6);
+  }, [trips]);
 
   const selectedDestObj = useMemo(
     () => DESTINATIONS.find((d) => d.slug === destinationSlug) ?? null,
@@ -226,6 +243,30 @@ export function SearchResultsView({
     return "Flexible dates";
   }, [fromDate, toDate, month]);
 
+  const activeFilterCount =
+    (month !== "all" ? 1 : 0) +
+    (fromDate ? 1 : 0) +
+    (tripType && tripType !== "All" ? 1 : 0) +
+    (adults !== 2 || children > 0 ? 1 : 0) +
+    (useOriginFilter ? 1 : 0) +
+    (sortBy !== "soonest" ? 1 : 0);
+
+  const hasActiveSearchOnMobile = Boolean(
+    mobileShowAll ||
+      query.trim() ||
+      destinationSlug ||
+      month !== "all" ||
+      fromDate ||
+      (tripType && tripType !== "All") ||
+      useOriginFilter ||
+      adults !== 2 ||
+      children > 0
+  );
+
+  const hasAnyResettableState = Boolean(
+    hasActiveSearchOnMobile || sortBy !== "soonest"
+  );
+
   const clearAll = () => {
     startTransition(() => {
       setQuery("");
@@ -237,452 +278,969 @@ export function SearchResultsView({
       setAdults(2);
       setChildren(0);
       setUseOriginFilter(false);
+      setSortBy("soonest");
+      setMobileShowAll(false);
+      setShowSuggestions(false);
     });
     router.replace("/search/", { scroll: false });
   };
 
-  const hasActiveFilters = Boolean(
-    query.trim() ||
-      destinationSlug ||
-      month !== "all" ||
-      fromDate ||
-      (tripType && tripType !== "All") ||
-      useOriginFilter
-  );
+  const buildTripHrefQuery = (t: Trip): string | undefined => {
+    const sp = new URLSearchParams();
+    if (totalGuests !== 2) sp.set("guests", String(totalGuests));
+    const depMatch = month !== "all"
+      ? t.departures.find((d) => d.start.startsWith(month))
+      : nextDeparture(t, activeOrigin)?.departure;
+    if (depMatch) sp.set("dep", depMatch.id);
+    const str = sp.toString();
+    return str || undefined;
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (query.trim().length >= 2) {
+        setShowSuggestions(true);
+        setHighlightedIdx((prev) => (suggestions.length ? (prev + 1) % suggestions.length : -1));
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (query.trim().length >= 2) {
+        setShowSuggestions(true);
+        setHighlightedIdx((prev) =>
+          suggestions.length ? (prev <= 0 ? suggestions.length - 1 : prev - 1) : -1
+        );
+      }
+    } else if (e.key === "Enter" && showSuggestionList && highlightedIdx >= 0 && suggestions[highlightedIdx]) {
+      e.preventDefault();
+      handleSelectSuggestion(suggestions[highlightedIdx]);
+    } else if (e.key === "Escape") {
+      setShowSuggestions(false);
+    }
+  };
 
   return (
     <>
-      {/* Dark Hero Header Banner / Mobile Airbnb-style Search Interface */}
-      <section
-        className={`surface-night relative z-20 isolate overflow-x-clip bg-night-900 pt-24 pb-12 sm:pt-28 sm:pb-14 ${
-          !mobileSubmitted ? "min-h-[100svh] md:min-h-0 flex flex-col justify-start md:block" : ""
+      {/* ═══════════════════════════════════════════════════════════════════════
+          MOBILE SEARCH EXPERIENCE (< 768px)
+          - No logo, no hamburger menu, no footer
+          - Top Back link -> Search input + Crimson Filters CTA button
+          - Initial state: zero vertical scroll + horizontal Featured Trips rail
+          - Active state: vertical TripCard results matching desktop cards
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <div
+        className={`md:hidden bg-paper-50 text-ink px-4 pt-3.5 ${
+          hasActiveSearchOnMobile
+            ? "min-h-[100svh] pb-10"
+            : "h-[100svh] overflow-hidden flex flex-col pb-4"
         }`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(196,39,70,0.14),transparent_55%)]"
-        />
-        <div className="wrap grid gap-6">
-          <div
-            className={`flex-wrap items-center justify-between gap-3 ${
-              !mobileSubmitted ? "hidden md:flex" : "flex"
-            }`}
-          >
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ivory-muted">
-              <Link href="/" className="hover:text-ivory transition-colors">
-                Home
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className="text-champagne font-medium">Search</span>
-            </nav>
-
+        <div className="flex flex-col gap-3">
+          {/* Top Navigation: Back icon + text ONLY (no logo, no menu) */}
+          <div className="flex items-center justify-between gap-3">
             <Link
-              href="/tours/"
-              className="text-xs font-medium text-ivory-muted hover:text-ivory transition-colors"
+              href="/"
+              className="inline-flex h-9 items-center gap-1.5 text-sm font-semibold text-ink hover:text-crimson transition-colors"
             >
-              Browse all tours →
+              <Icon name="arrowLeft" size={18} strokeWidth={2} />
+              <span>Back</span>
             </Link>
-          </div>
 
-          <div className={!mobileSubmitted ? "hidden md:grid gap-2" : "grid gap-2"}>
-            <p className="t-meta text-champagne">Trip Search</p>
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.1rem)] font-extralight leading-[1.08] tracking-[-0.02em] text-ivory">
-              {selectedDestObj
-                ? `Trips to ${selectedDestObj.city}`
-                : query.trim()
-                  ? `Results for “${query.trim()}”`
-                  : "Find your next journey"}
-            </h1>
-            <p className="max-w-2xl text-sm text-ivory-muted">
-              {adults} {adults === 1 ? "adult" : "adults"}
-              {children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""} ·{" "}
-              {dateSummary}
-              {tripType && tripType !== "All" ? ` · ${tripType}` : ""}
-            </p>
-          </div>
-
-          {/* Mobile minimal back/clear row when in pure search-entry mode */}
-          {!mobileSubmitted ? (
-            <div className="flex items-center justify-between md:hidden">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory-muted hover:text-ivory"
+            {hasAnyResettableState ? (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="text-xs font-semibold text-crimson hover:underline cursor-pointer"
               >
-                <span aria-hidden="true">←</span>
-                <span>Back</span>
-              </Link>
-              {hasActiveFilters ? (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="text-xs font-medium text-champagne underline underline-offset-4 cursor-pointer"
+                Clear
+              </button>
+            ) : null}
+          </div>
+
+          {/* Search Input + Separate Filters CTA on the Right */}
+          <div className="flex items-center gap-2.5">
+            <div ref={mobileSearchBoxRef} className="relative min-w-0 flex-1">
+              <label className="relative block">
+                <span className="sr-only">Search destinations or trips</span>
+                <input
+                  type="text"
+                  role="combobox"
+                  autoComplete="off"
+                  aria-autocomplete="list"
+                  aria-expanded={showSuggestionList}
+                  aria-controls="mobile-search-suggestions"
+                  value={query}
+                  onFocus={() => {
+                    if (query.trim().length >= 2) setShowSuggestions(true);
+                  }}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuery(val);
+                    if (destinationSlug) setDestinationSlug("");
+                    setHighlightedIdx(-1);
+                    setShowSuggestions(val.trim().length >= 2);
+                    syncUrl({ q: val, destination: "" });
+                  }}
+                  onKeyDown={handleInputKeyDown}
+                  placeholder="Search destinations, trips…"
+                  className="h-12 w-full rounded-2xl border border-paper-line bg-paper-0 pl-10 pr-8 text-sm text-ink placeholder:text-ink-muted/75 shadow-2xs outline-none focus:border-crimson"
+                />
+                <Icon
+                  name="search"
+                  size={16}
+                  strokeWidth={2}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    aria-label="Clear search text"
+                    onClick={() => {
+                      setQuery("");
+                      setDestinationSlug("");
+                      setShowSuggestions(false);
+                      syncUrl({ q: "", destination: "" });
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1 text-base text-ink-muted hover:text-ink cursor-pointer"
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </label>
+
+              {showSuggestionList ? (
+                <div
+                  id="mobile-search-suggestions"
+                  role="listbox"
+                  aria-label="Destination suggestions"
+                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl border border-paper-line bg-paper-0 p-1.5 shadow-xl"
                 >
-                  Clear all
-                </button>
+                  <div className="grid max-h-[180px] gap-0.5 overflow-y-auto">
+                    {suggestions.map((item, idx) => {
+                      const active = idx === highlightedIdx;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => handleSelectSuggestion(item)}
+                          className={`block w-full truncate rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
+                            active ? "bg-crimson/10 text-crimson" : "text-ink hover:bg-paper-100"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               ) : null}
             </div>
-          ) : null}
 
-          {/* Glassmorphism Quick-Refine Strip */}
-          <div className="rounded-[20px] border border-ivory/15 bg-night-800/80 p-3 backdrop-blur-xl shadow-[0_20px_50px_rgba(39,38,45,0.45)]">
-            <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_auto_auto] md:items-center">
-              <div ref={searchBoxRef} className="relative">
-                <label className="relative block">
-                  <span className="sr-only">Search destination or keyword</span>
-                  <input
-                    type="text"
-                    role="combobox"
-                    autoComplete="off"
-                    aria-autocomplete="list"
-                    aria-expanded={showSuggestionList}
-                    aria-controls="search-page-suggestions"
-                    value={query}
-                    onFocus={() => {
-                      if (query.trim().length >= 2) setShowSuggestions(true);
-                    }}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setQuery(val);
-                      if (destinationSlug) setDestinationSlug("");
-                      setHighlightedIdx(-1);
-                      setShowSuggestions(val.trim().length >= 2);
-                      syncUrl({ q: val, destination: "" });
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        if (query.trim().length >= 2) {
-                          setShowSuggestions(true);
-                          setHighlightedIdx((prev) => (suggestions.length ? (prev + 1) % suggestions.length : -1));
-                        }
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        if (query.trim().length >= 2) {
-                          setShowSuggestions(true);
-                          setHighlightedIdx((prev) =>
-                            suggestions.length ? (prev <= 0 ? suggestions.length - 1 : prev - 1) : -1
-                          );
-                        }
-                      } else if (e.key === "Enter" && showSuggestionList && highlightedIdx >= 0 && suggestions[highlightedIdx]) {
-                        e.preventDefault();
-                        handleSelectSuggestion(suggestions[highlightedIdx]);
-                      } else if (e.key === "Escape") {
-                        setShowSuggestions(false);
-                      }
-                    }}
-                    placeholder="Where to? Type a destination or experience..."
-                    className="h-11 w-full rounded-[12px] border border-ivory/15 bg-night-900/50 pl-10 pr-9 text-sm text-ivory placeholder:text-ivory-muted/75 outline-none focus:border-champagne"
+            {/* Filters CTA Button */}
+            <button
+              type="button"
+              onClick={() => setFiltersModalOpen(true)}
+              aria-label={`Open filters${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ""}`}
+              className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-crimson text-ivory shadow-xs transition-colors hover:bg-crimson-deep active:scale-95 cursor-pointer"
+            >
+              <Icon name="filters" size={18} strokeWidth={2} />
+              {activeFilterCount > 0 ? (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-paper-50 bg-crimson-deep px-1 text-[0.625rem] font-bold text-ivory">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
+          </div>
+
+          {/* Quick 1-row Trip Category Pills */}
+          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5">
+            {(
+              [
+                ["All", "All"],
+                ["Guided Group Tour", "Tours"],
+                ["Stay-led Vacation", "Vacations"],
+                ["Adventure & Frontier", "Adventure"],
+                ["Culture & Heritage", "Culture"],
+              ] as const
+            ).map(([val, label]) => {
+              const active = tripType === val;
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setTripType(val);
+                    syncUrl({ type: val });
+                  }}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? "bg-crimson text-ivory"
+                      : "border border-paper-line bg-paper-0 text-ink-soft hover:border-ink/40"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Initial Zero-Scroll View: Horizontal Featured Trips Rail */}
+        {!hasActiveSearchOnMobile ? (
+          <div className="mt-6 flex min-h-0 flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-medium text-ink">
+                Featured trips
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileShowAll(true);
+                  syncUrl({ searched: true });
+                }}
+                className="text-xs font-semibold text-crimson hover:underline cursor-pointer"
+              >
+                See all →
+              </button>
+            </div>
+
+            <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1">
+              {featuredTrips.map((t, idx) => (
+                <li
+                  key={t.slug}
+                  className="w-[75vw] max-w-[292px] shrink-0 snap-start"
+                >
+                  <TripCard
+                    trip={t}
+                    priority={idx < 2}
+                    liveSeats={liveBySlug ? liveSeatsForTrip(t, liveBySlug) : undefined}
+                    seatsLoading={liveLoading}
                   />
-                  <svg
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-champagne"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.1}
-                  >
-                    <circle cx="11" cy="11" r="7.5" />
-                    <path d="m20 20-3.8-3.8" />
-                  </svg>
-                  {query ? (
-                    <button
-                      type="button"
-                      aria-label="Clear destination query"
-                      onClick={() => {
-                        setQuery("");
-                        setDestinationSlug("");
-                        syncUrl({ q: "", destination: "" });
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          /* Active Search Results View on Mobile (vertical scroll, no footer) */
+          <div className="mt-4 grid gap-4">
+            {dateOrCapacityFallbackUsed ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-paper-line bg-paper-100/70 px-4 py-3 text-xs text-ink">
+                <p>
+                  No departures exactly matched{" "}
+                  <strong>
+                    {dateSummary} · {totalGuests} {totalGuests === 1 ? "guest" : "guests"}
+                  </strong>
+                  . Showing closest matches.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMonth("all");
+                    setFromDate("");
+                    setToDate("");
+                    setAdults(2);
+                    setChildren(0);
+                    syncUrl({ month: "all", from: "", to: "", adults: 2, children: 0 });
+                  }}
+                  className="font-semibold text-crimson underline underline-offset-4 cursor-pointer"
+                >
+                  Reset constraints
+                </button>
+              </div>
+            ) : null}
+
+            <div className="flex items-center justify-between gap-2 border-b border-paper-line pb-2.5">
+              <p className="text-sm font-semibold text-ink" aria-live="polite">
+                {results.length} {results.length === 1 ? "matching trip" : "matching trips"}
+              </p>
+              <button
+                type="button"
+                onClick={() => setFiltersModalOpen(true)}
+                className="text-xs font-semibold text-crimson cursor-pointer"
+              >
+                {adults}A{children > 0 ? ` · ${children}C` : ""} · {dateSummary}
+              </button>
+            </div>
+
+            {results.length > 0 ? (
+              <ul className="grid grid-cols-1 gap-6">
+                {results.map((t, idx) => (
+                  <li key={t.slug}>
+                    <TripCard
+                      trip={t}
+                      origin={activeOrigin}
+                      priority={idx < 3}
+                      liveSeats={
+                        liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined
+                      }
+                      seatsLoading={liveLoading}
+                      hrefQuery={buildTripHrefQuery(t)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="oxd-card">
+                <div className="oxd-card__surface grid justify-items-start gap-3 border border-dashed border-paper-line p-6">
+                  <p className="t-title text-ink">No matching trips found.</p>
+                  <p className="text-xs text-ink-muted">
+                    Try adjusting your destination, month, or filters.
+                  </p>
+                  <button type="button" onClick={clearAll} className="btn btn-crimson">
+                    Reset search
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          DESKTOP SEARCH EXPERIENCE (>= 768px) — LIGHT EDITORIAL PALETTE
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <div className="hidden md:block bg-paper-50 text-ink">
+        {/* Light Search Header */}
+        <section className="surface-paper relative z-20 border-b border-paper-line bg-paper-50 pt-28 pb-10">
+          <div className="wrap grid gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ink-muted">
+                <Link href="/" className="hover:text-ink transition-colors">
+                  Home
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="text-crimson font-semibold">Search</span>
+              </nav>
+
+              <Link
+                href="/tours/"
+                className="text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+              >
+                Browse all tours →
+              </Link>
+            </div>
+
+            <div className="grid gap-2">
+              <p className="t-meta text-crimson">Trip Search</p>
+              <h1 className="font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.1rem)] font-extralight leading-[1.08] tracking-[-0.02em] text-ink">
+                {selectedDestObj
+                  ? `Trips to ${selectedDestObj.city}`
+                  : query.trim()
+                    ? `Results for “${query.trim()}”`
+                    : "Find your next journey"}
+              </h1>
+              <p className="max-w-2xl text-sm text-ink-muted">
+                {adults} {adults === 1 ? "adult" : "adults"}
+                {children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""} ·{" "}
+                {dateSummary}
+                {tripType && tripType !== "All" ? ` · ${tripType}` : ""}
+              </p>
+            </div>
+
+            {/* Clean Light Refine Card */}
+            <div className="rounded-3xl border border-paper-line bg-paper-0 p-3.5 shadow-sm">
+              <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_auto_auto_auto] md:items-center">
+                <div ref={desktopSearchBoxRef} className="relative">
+                  <label className="relative block">
+                    <span className="sr-only">Search destination or keyword</span>
+                    <input
+                      type="text"
+                      role="combobox"
+                      autoComplete="off"
+                      aria-autocomplete="list"
+                      aria-expanded={showSuggestionList}
+                      aria-controls="desktop-search-suggestions"
+                      value={query}
+                      onFocus={() => {
+                        if (query.trim().length >= 2) setShowSuggestions(true);
                       }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ivory-muted hover:text-ivory cursor-pointer"
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setQuery(val);
+                        if (destinationSlug) setDestinationSlug("");
+                        setHighlightedIdx(-1);
+                        setShowSuggestions(val.trim().length >= 2);
+                        syncUrl({ q: val, destination: "" });
+                      }}
+                      onKeyDown={handleInputKeyDown}
+                      placeholder="Where to? Type a destination or experience..."
+                      className="h-11 w-full rounded-2xl border border-paper-line bg-paper-50/70 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted outline-none transition-colors focus:border-crimson focus:bg-paper-0"
+                    />
+                    <Icon
+                      name="search"
+                      size={16}
+                      strokeWidth={2}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-crimson"
+                    />
+                    {query ? (
+                      <button
+                        type="button"
+                        aria-label="Clear destination query"
+                        onClick={() => {
+                          setQuery("");
+                          setDestinationSlug("");
+                          syncUrl({ q: "", destination: "" });
+                        }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ink-muted hover:text-ink cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </label>
+
+                  {showSuggestionList ? (
+                    <div
+                      id="desktop-search-suggestions"
+                      role="listbox"
+                      aria-label="Real-time destination suggestions"
+                      className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl border border-paper-line bg-paper-0 p-1.5 shadow-xl"
                     >
-                      ×
-                    </button>
+                      <div className="grid max-h-[180px] gap-0.5 overflow-y-auto">
+                        {suggestions.map((item, idx) => {
+                          const active = idx === highlightedIdx;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              role="option"
+                              aria-selected={active}
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => handleSelectSuggestion(item)}
+                              className={`block w-full truncate rounded-xl px-3 py-1.5 text-left text-sm font-medium transition-colors cursor-pointer ${
+                                active ? "bg-crimson/10 text-crimson" : "text-ink hover:bg-paper-100"
+                              }`}
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   ) : null}
+                </div>
+
+                <label className="block">
+                  <span className="sr-only">Filter by departure month</span>
+                  <select
+                    aria-label="Filter by departure month"
+                    value={month}
+                    onChange={(e) => {
+                      const m = e.target.value;
+                      setMonth(m);
+                      setFromDate("");
+                      setToDate("");
+                      syncUrl({ month: m, from: "", to: "" });
+                    }}
+                    className="h-11 w-full rounded-2xl border border-paper-line bg-paper-50/70 px-3.5 text-sm text-ink outline-none focus:border-crimson focus:bg-paper-0 cursor-pointer"
+                  >
+                    <option value="all">
+                      Any departure month
+                    </option>
+                    {availableMonths.map((ym) => (
+                      <option key={ym} value={ym}>
+                        {monthLabel(ym)}
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
-                {showSuggestionList ? (
-                  <div
-                    id="search-page-suggestions"
-                    role="listbox"
-                    aria-label="Real-time destination suggestions"
-                    className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-xl border border-ivory/15 bg-night-900/95 p-1.5 shadow-[0_18px_40px_rgba(39,38,45,0.68)] backdrop-blur-2xl"
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block">
+                    <span className="sr-only">Number of adults</span>
+                    <select
+                      aria-label="Number of adults"
+                      value={adults}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setAdults(val);
+                        syncUrl({ adults: val });
+                      }}
+                      className="h-11 w-full rounded-2xl border border-paper-line bg-paper-50/70 px-3 text-sm text-ink outline-none focus:border-crimson focus:bg-paper-0 cursor-pointer"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? "adult" : "adults"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Number of children</span>
+                    <select
+                      aria-label="Number of children"
+                      value={children}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setChildren(val);
+                        syncUrl({ children: val });
+                      }}
+                      className="h-11 w-full rounded-2xl border border-paper-line bg-paper-50/70 px-3 text-sm text-ink outline-none focus:border-crimson focus:bg-paper-0 cursor-pointer"
+                    >
+                      {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          {n === 0 ? "0 children" : `${n} ${n === 1 ? "child" : "children"}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFiltersModalOpen(true)}
+                  className="inline-flex h-11 items-center gap-2 rounded-2xl border border-paper-line bg-paper-50/70 px-4 text-xs font-semibold text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Icon name="filters" size={16} strokeWidth={1.8} />
+                  <span>Dates &amp; Filters</span>
+                  {activeFilterCount > 0 ? (
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[0.625rem] font-bold text-ivory">
+                      {activeFilterCount}
+                    </span>
+                  ) : null}
+                </button>
+
+                {hasAnyResettableState ? (
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="h-11 rounded-2xl border border-paper-line bg-paper-0 px-4 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <div className="grid max-h-[180px] gap-0.5 overflow-y-auto">
-                      {suggestions.map((item, idx) => {
-                        const active = idx === highlightedIdx;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            role="option"
-                            aria-selected={active}
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => handleSelectSuggestion(item)}
-                            className={`block w-full truncate rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors cursor-pointer ${
-                              active ? "bg-crimson/25 text-ivory" : "text-ivory hover:bg-ivory/[0.07]"
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    Reset
+                  </button>
+                ) : null}
+              </div>
+
+              {/* Trip Type Chips */}
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-paper-line pt-3">
+                {TRIP_TYPE_FILTERS.map((label) => {
+                  const active = tripType === label;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setTripType(label);
+                        syncUrl({ type: label });
+                      }}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "bg-crimson text-ivory font-semibold"
+                          : "border border-paper-line bg-paper-50 text-ink-soft hover:bg-paper-100 hover:text-ink"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Desktop Results Section */}
+        <section className="surface-paper py-14">
+          <div className="wrap grid gap-7">
+            {dateOrCapacityFallbackUsed ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper-line bg-paper-100/70 px-5 py-3.5 text-sm text-ink">
+                <p>
+                  No scheduled departures matched{" "}
+                  <strong>
+                    {dateSummary} · {totalGuests} {totalGuests === 1 ? "guest" : "guests"}
+                  </strong>
+                  . Showing all upcoming routes for your destination &amp; style.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMonth("all");
+                    setFromDate("");
+                    setToDate("");
+                    setAdults(2);
+                    setChildren(0);
+                    syncUrl({ month: "all", from: "", to: "", adults: 2, children: 0 });
+                  }}
+                  className="text-xs font-semibold text-crimson underline underline-offset-4 cursor-pointer"
+                >
+                  Clear date &amp; capacity filter
+                </button>
+              </div>
+            ) : null}
+
+            {/* Count, Origin Toggle & Sort */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper-line pb-5">
+              <div className="grid gap-1">
+                <p className="t-title text-ink" aria-live="polite">
+                  {results.length} {results.length === 1 ? "matching trip" : "matching trips"}
+                </p>
+                {ready ? (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <button
+                      type="button"
+                      onClick={() => setUseOriginFilter((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-colors cursor-pointer ${
+                        useOriginFilter
+                          ? "border-crimson bg-crimson/5 text-crimson"
+                          : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
+                      }`}
+                    >
+                      {useOriginFilter
+                        ? `Departing from ${originName(origin)} ×`
+                        : `Filter by ${originName(origin)} departures`}
+                    </button>
+                    {useOriginFilter ? (
+                      <select
+                        aria-label="Departure city"
+                        value={origin}
+                        onChange={(e) => setOrigin(e.target.value as OriginCity)}
+                        className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-1 text-xs text-ink"
+                      >
+                        {ORIGINS.map((o) => (
+                          <option key={o.slug} value={o.slug}>
+                            {o.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                    {month !== "all" ? (
+                      <span className="rounded-full border border-paper-line bg-paper-0 px-3 py-1">
+                        {monthShort(month)}
+                      </span>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
 
-              <label className="block">
-                <span className="sr-only">Filter by departure month</span>
+              <div className="flex items-center gap-2">
+                <label htmlFor="search-sort" className="t-meta text-ink-muted">
+                  Sort
+                </label>
                 <select
-                  aria-label="Filter by departure month"
-                  value={month}
-                  onChange={(e) => {
-                    const m = e.target.value;
-                    setMonth(m);
-                    setFromDate("");
-                    setToDate("");
-                    syncUrl({ month: m, from: "", to: "" });
-                  }}
-                  className="h-11 w-full rounded-[12px] border border-ivory/15 bg-night-900/50 px-3.5 text-sm text-ivory outline-none focus:border-champagne cursor-pointer"
+                  id="search-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOrder)}
+                  className="h-9 rounded-full border border-paper-line bg-paper-0 px-3.5 text-xs font-semibold text-ink outline-none hover:border-ink/40 focus:border-ink cursor-pointer"
                 >
-                  <option value="all" className="bg-night-900 text-ivory">
-                    Any departure month
-                  </option>
-                  {availableMonths.map((ym) => (
-                    <option key={ym} value={ym} className="bg-night-900 text-ivory">
-                      {monthLabel(ym)}
-                    </option>
-                  ))}
+                  <option value="soonest">Next departure</option>
+                  <option value="price-asc">Price: Low to high</option>
+                  <option value="price-desc">Price: High to low</option>
+                  <option value="seats">Fewest seats left</option>
                 </select>
-              </label>
-
-              {/* Travelers selector */}
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className="sr-only">Number of adults</span>
-                  <select
-                    aria-label="Number of adults"
-                    value={adults}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setAdults(val);
-                      syncUrl({ adults: val });
-                    }}
-                    className="h-11 w-full rounded-[12px] border border-ivory/15 bg-night-900/50 px-3 text-sm text-ivory outline-none focus:border-champagne cursor-pointer"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
-                      <option key={n} value={n} className="bg-night-900 text-ivory">
-                        {n} {n === 1 ? "adult" : "adults"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="sr-only">Number of children</span>
-                  <select
-                    aria-label="Number of children"
-                    value={children}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setChildren(val);
-                      syncUrl({ children: val });
-                    }}
-                    className="h-11 w-full rounded-[12px] border border-ivory/15 bg-night-900/50 px-3 text-sm text-ivory outline-none focus:border-champagne cursor-pointer"
-                  >
-                    {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-                      <option key={n} value={n} className="bg-night-900 text-ivory">
-                        {n === 0 ? "0 children" : `${n} ${n === 1 ? "child" : "children"}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
               </div>
-
-              {hasActiveFilters ? (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className={`h-11 rounded-[12px] border border-ivory/20 px-4 text-xs font-semibold text-ivory hover:border-champagne hover:text-champagne transition-colors cursor-pointer whitespace-nowrap ${
-                    !mobileSubmitted ? "hidden md:inline-flex md:items-center md:justify-center" : ""
-                  }`}
-                >
-                  Reset filters
-                </button>
-              ) : null}
             </div>
 
-            {/* Trip Type Chips */}
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-ivory/10 pt-3">
-              {TRIP_TYPE_FILTERS.map((label) => {
-                const active = tripType === label;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setTripType(label);
-                      syncUrl({ type: label });
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "bg-crimson text-ivory font-semibold"
-                        : "border border-ivory/15 bg-night-900/35 text-ivory-muted hover:bg-ivory/[0.08] hover:text-ivory"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Mobile Search Submit CTA when in pure search-entry mode */}
-            {!mobileSubmitted ? (
-              <div className="mt-4 pt-3 border-t border-ivory/10 md:hidden">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileSubmitted(true);
-                    setShowSuggestions(false);
-                    syncUrl({ searched: true });
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-crimson py-3.5 text-sm font-semibold text-ivory transition-colors hover:bg-crimson-deep cursor-pointer"
-                >
-                  <svg
-                    width={16}
-                    height={16}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="11" cy="11" r="7.5" />
-                    <path d="m20 20-3.8-3.8" />
-                  </svg>
-                  <span>Search trips</span>
-                </button>
+            {results.length > 0 ? (
+              <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {results.map((t, idx) => (
+                  <li key={t.slug}>
+                    <TripCard
+                      trip={t}
+                      origin={activeOrigin}
+                      priority={idx < 6}
+                      liveSeats={
+                        liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined
+                      }
+                      seatsLoading={liveLoading}
+                      hrefQuery={buildTripHrefQuery(t)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="oxd-card">
+                <div className="oxd-card__surface grid justify-items-start gap-4 border border-dashed border-paper-line p-8">
+                  <p className="t-title-l text-ink">No exact trips matched those filters.</p>
+                  <p className="t-body-sm max-w-xl text-ink-muted">
+                    Try widening your destination or trip type, or tell our team what dates work for you and we&rsquo;ll plan a route.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" onClick={clearAll} className="btn btn-ghost-paper">
+                      Show all trips
+                    </button>
+                    <Link href="/enquire/" className="btn btn-crimson">
+                      Request a custom trip
+                    </Link>
+                  </div>
+                </div>
               </div>
-            ) : null}
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* Results Section — hidden on mobile until search is submitted */}
-      <section className={`surface-paper py-12 sm:py-16 ${!mobileSubmitted ? "hidden md:block" : ""}`}>
-        <div className="wrap grid gap-7">
-          {dateFallbackUsed ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper-line bg-paper-100/70 px-5 py-3.5 text-sm text-ink">
-              <p>
-                No scheduled departures fall on <strong>{dateSummary}</strong>. Showing all upcoming dates matching your destination &amp; style.
-              </p>
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SHARED BOTTOM-SHEET FILTERS MODAL (triggered from Filters CTA)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <Modal
+        isOpen={filtersModalOpen}
+        onClose={() => setFiltersModalOpen(false)}
+        size="md"
+        labelledBy="search-filters-modal-title"
+        header={
+          <h3 id="search-filters-modal-title" className="t-title text-ink">
+            Filters &amp; Dates
+          </h3>
+        }
+        footer={
+          <ModalFooter layout="between">
+            <button
+              type="button"
+              onClick={clearAll}
+              className="h-11 rounded-full border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileShowAll(true);
+                setFiltersModalOpen(false);
+                syncUrl({ searched: true });
+              }}
+              className="h-11 rounded-full bg-crimson px-6 t-label text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
+            >
+              Show {results.length} {results.length === 1 ? "trip" : "trips"}
+            </button>
+          </ModalFooter>
+        }
+      >
+        <div className="grid gap-6">
+          {/* Departure Month */}
+          <div className="grid gap-2.5">
+            <span className="t-label text-ink-muted">Departure month</span>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                className="chip chip--paper cursor-pointer"
+                aria-pressed={month === "all"}
                 onClick={() => {
                   setMonth("all");
                   setFromDate("");
                   setToDate("");
                   syncUrl({ month: "all", from: "", to: "" });
                 }}
-                className="text-xs font-semibold text-crimson underline underline-offset-4 cursor-pointer"
               >
-                Clear date filter
+                Any month
               </button>
-            </div>
-          ) : null}
-
-          {/* Count, Origin Toggle & Sort */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper-line pb-5">
-            <div className="grid gap-1">
-              <p className="t-title text-ink" aria-live="polite">
-                {results.length} {results.length === 1 ? "matching trip" : "matching trips"}
-              </p>
-              {ready ? (
-                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                  <button
-                    type="button"
-                    onClick={() => setUseOriginFilter((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-colors cursor-pointer ${
-                      useOriginFilter
-                        ? "border-crimson bg-crimson/5 text-crimson"
-                        : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
-                    }`}
-                  >
-                    {useOriginFilter
-                      ? `Departing from ${originName(origin)} ×`
-                      : `Filter by ${originName(origin)} departures`}
-                  </button>
-                  {useOriginFilter ? (
-                    <select
-                      aria-label="Departure city"
-                      value={origin}
-                      onChange={(e) => setOrigin(e.target.value as OriginCity)}
-                      className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-1 text-xs text-ink"
-                    >
-                      {ORIGINS.map((o) => (
-                        <option key={o.slug} value={o.slug}>
-                          {o.name}
-                        </option>
-                      ))}
-                    </select>
-                  ) : null}
-                  {month !== "all" ? (
-                    <span className="rounded-full border border-paper-line bg-paper-0 px-3 py-1">
-                      {monthShort(month)}
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="search-sort" className="t-meta text-ink-muted">
-                Sort
-              </label>
-              <select
-                id="search-sort"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOrder)}
-                className="h-9 rounded-full border border-paper-line bg-paper-0 px-3.5 text-xs font-semibold text-ink outline-none hover:border-ink/40 focus:border-ink cursor-pointer"
-              >
-                <option value="soonest">Next departure</option>
-                <option value="price-asc">Price: Low to high</option>
-                <option value="price-desc">Price: High to low</option>
-                <option value="seats">Fewest seats left</option>
-              </select>
+              {availableMonths.map((ym) => (
+                <button
+                  key={ym}
+                  type="button"
+                  className="chip chip--paper tnum cursor-pointer"
+                  aria-pressed={month === ym}
+                  onClick={() => {
+                    setMonth(ym);
+                    setFromDate("");
+                    setToDate("");
+                    syncUrl({ month: ym, from: "", to: "" });
+                  }}
+                >
+                  {monthShort(ym)}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Results Grid */}
-          {results.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {results.map((t, idx) => (
-                <li key={t.slug}>
-                  <TripCard trip={t} origin={activeOrigin} priority={idx < 6} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="oxd-card">
-              <div className="oxd-card__surface grid justify-items-start gap-4 border border-dashed border-paper-line p-8">
-                <p className="t-title-l text-ink">No exact trips matched those filters.</p>
-                <p className="t-body-sm max-w-xl text-ink-muted">
-                  Try widening your destination or trip type, or tell our team what dates work for you and we&rsquo;ll plan a route.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <button type="button" onClick={clearAll} className="btn btn-ghost-paper">
-                    Show all trips
+          {/* Exact Date Window */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Or choose exact dates</span>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="grid gap-1 text-xs text-ink-muted">
+                <span>Earliest start</span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFromDate(val);
+                    setMonth("all");
+                    syncUrl({ from: val, month: "all" });
+                  }}
+                  className="h-10 rounded-xl border border-paper-line bg-paper-0 px-3 text-sm text-ink outline-none focus:border-crimson"
+                />
+              </label>
+              <label className="grid gap-1 text-xs text-ink-muted">
+                <span>Latest return</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  min={fromDate || undefined}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setToDate(val);
+                    setMonth("all");
+                    syncUrl({ to: val, month: "all" });
+                  }}
+                  className="h-10 rounded-xl border border-paper-line bg-paper-0 px-3 text-sm text-ink outline-none focus:border-crimson"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Travelers */}
+          <div className="grid gap-3 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Travelers</span>
+            <div className="grid gap-3 rounded-2xl border border-paper-line bg-paper-0 p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-ink">Adults</p>
+                  <p className="text-xs text-ink-muted">Ages 13+</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Decrease adults"
+                    disabled={adults <= 1}
+                    onClick={() => {
+                      const val = Math.max(1, adults - 1);
+                      setAdults(val);
+                      syncUrl({ adults: val });
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-paper-line text-sm font-semibold text-ink disabled:opacity-35 cursor-pointer"
+                  >
+                    −
                   </button>
-                  <Link href="/enquire/" className="btn btn-crimson">
-                    Request a custom trip
-                  </Link>
+                  <span className="w-5 text-center text-sm font-semibold tnum text-ink">
+                    {adults}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase adults"
+                    disabled={adults >= 12}
+                    onClick={() => {
+                      const val = Math.min(12, adults + 1);
+                      setAdults(val);
+                      syncUrl({ adults: val });
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-paper-line text-sm font-semibold text-ink disabled:opacity-35 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="h-px bg-paper-line" />
+
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-ink">Children</p>
+                  <p className="text-xs text-ink-muted">Ages 2–12</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Decrease children"
+                    disabled={children <= 0}
+                    onClick={() => {
+                      const val = Math.max(0, children - 1);
+                      setChildren(val);
+                      syncUrl({ children: val });
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-paper-line text-sm font-semibold text-ink disabled:opacity-35 cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span className="w-5 text-center text-sm font-semibold tnum text-ink">
+                    {children}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase children"
+                    disabled={children >= 8}
+                    onClick={() => {
+                      const val = Math.min(8, children + 1);
+                      setChildren(val);
+                      syncUrl({ children: val });
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-paper-line text-sm font-semibold text-ink disabled:opacity-35 cursor-pointer"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
             </div>
-          )}
+          </div>
+
+          {/* Trip Type */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Trip style</span>
+            <div className="flex flex-wrap gap-2">
+              {TRIP_TYPE_FILTERS.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="chip chip--paper cursor-pointer"
+                  aria-pressed={tripType === label}
+                  onClick={() => {
+                    setTripType(label);
+                    syncUrl({ type: label });
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Departing From */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Leaving from</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="chip chip--paper cursor-pointer"
+                aria-pressed={!useOriginFilter}
+                onClick={() => setUseOriginFilter(false)}
+              >
+                Any city
+              </button>
+              {ORIGINS.map((o) => (
+                <button
+                  key={o.slug}
+                  type="button"
+                  className="chip chip--paper cursor-pointer"
+                  aria-pressed={useOriginFilter && ready && origin === o.slug}
+                  onClick={() => {
+                    setOrigin(o.slug);
+                    setUseOriginFilter(true);
+                  }}
+                >
+                  {o.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div className="grid gap-2.5 border-t border-paper-line pt-5">
+            <span className="t-label text-ink-muted">Sort order</span>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["soonest", "Next departure"],
+                  ["price-asc", "Price: Low to high"],
+                  ["price-desc", "Price: High to low"],
+                  ["seats", "Fewest seats left"],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  className="chip chip--paper cursor-pointer"
+                  aria-pressed={sortBy === val}
+                  onClick={() => setSortBy(val)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
+      </Modal>
     </>
   );
 }

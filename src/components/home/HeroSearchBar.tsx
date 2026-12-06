@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { allDepartureMonths } from "@/data/queries";
 import { monthLabel, shortDate } from "@/lib/format";
 import { getSearchSuggestions, type SearchSuggestion } from "@/lib/search-suggestions";
+import { Icon } from "@/components/ui/Icon";
 import styles from "./HeroSearchBar.module.css";
 
 type ActiveField = "destination" | "dates" | "travelers" | "tripType" | null;
@@ -653,32 +654,19 @@ export function HeroSearchBar() {
         </div>
       ) : null}
 
-      {/* Mobile Single-Row Compact Bar -> routes to /search/ */}
+      {/* Mobile Single-Row Frosted Capsule inside Hero -> routes to /search/ */}
       <Link
         href="/search/"
-        aria-label="Search destinations, dates, travelers, and trip types"
+        aria-label="Search destinations and travel dates"
         className={styles.mobileBar}
       >
         <span aria-hidden="true" className={styles.mobileBarIcon}>
-          <svg
-            width={17}
-            height={17}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="7.5" />
-            <path d="m20 20-3.8-3.8" />
-          </svg>
+          <Icon name="search" size={17} strokeWidth={2} />
         </span>
-        <span className={styles.mobileBarText}>
-          <span className={styles.mobileBarTitle}>Where to?</span>
-          <span className={styles.mobileBarSub}>Pick dates · 2 adults · Leisure</span>
+        <span className={styles.mobileBarText}>Search destinations &amp; dates…</span>
+        <span aria-hidden="true" className={styles.mobileBarCta}>
+          <Icon name="arrow" size={16} strokeWidth={2.2} />
         </span>
-        <span className={styles.mobileBarCta}>Search</span>
       </Link>
 
       {/* Desktop Search Row */}
@@ -794,21 +782,7 @@ export function HeroSearchBar() {
           className={styles.searchButton}
           aria-label="Search trips"
         >
-          <svg
-            width={18}
-            height={18}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="11" cy="11" r="7.5" />
-            <path d="m20 20-3.8-3.8" />
-          </svg>
+          <Icon name="search" size={18} strokeWidth={2.2} />
           <span>Search trips</span>
         </button>
       </div>

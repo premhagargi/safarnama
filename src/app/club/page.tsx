@@ -52,13 +52,13 @@ export default function ClubPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <main className="min-h-screen">
+      <div className="min-h-screen">
         <ClubHero />
         <ClubPerks />
         <ClubTiers />
         <ClubFaq />
         <ClubDeskModal />
-      </main>
+      </div>
     </>
   );
 }
