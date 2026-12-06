@@ -112,11 +112,12 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
       tripName: t.name,
       href: tripPath(t),
       kind: t.type === "tour" ? "Tour" : "Vacation",
+      days: t.days,
       destNumber: d.number,
       destCity: d.city,
       destination: d,
       dates: `${dateRange(dep.start, dep.end)} ${year(dep.start)}`,
-      cities: isOwnWay(t) ? "Make your own way" : `From ${open.map((o) => originName(o.city)).join(", ")}`,
+      cities: isOwnWay(t) ? "Make your own way" : `From ${open.map((o) => originName(o.city)).join(" · ")}`,
       price: rupees(Math.min(...open.map((o) => o.pricePerPerson))),
       seats: open.reduce((n, o) => n + o.seatsAvailable, 0),
       slugs: dep.origins.map((o) => `${t.slug}--${dep.id}--${o.city}`),
@@ -151,8 +152,13 @@ export default function HomePage() {
       {/* 01 ─ Hero ───────────────────────────────────────────────────── */}
       <HomeHero />
 
+      {/* 02 ─ Upcoming trips, and seats left (Image cards rail) ─────── */}
+      {season.length > 0 && (
+        <UpcomingTripsRail trips={season} />
+      )}
+
       {/* 03 ─ What we do ─────────────────────────────────────────────── */}
-      <section id="society" className="surface-paper section scroll-mt-16" aria-labelledby="society-h">
+      <section id="society" className="surface-paper section scroll-mt-16 border-b border-paper-line" aria-labelledby="society-h">
         <div className="wrap grid gap-12 lg:gap-16">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid max-w-3xl gap-5">
@@ -168,11 +174,6 @@ export default function HomePage() {
           <SocietyIndex doors={DOORS} />
         </div>
       </section>
-
-      {/* 05 ─ Upcoming trips, and seats left (Image cards rail) ─────── */}
-      {season.length > 0 && (
-        <UpcomingTripsRail trips={season} />
-      )}
 
       {/* 08 ─ Events ────────────────────────────────────────────────── */}
       <section className="surface-paper bg-paper-100/45 relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="gather-h">

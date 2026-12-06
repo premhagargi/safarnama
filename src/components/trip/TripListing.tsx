@@ -5,6 +5,7 @@ import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { TripCardSkeletonGrid } from "@/components/ui/PageSkeletons";
 import { TripCard } from "./TripCard";
+import { destinationName } from "@/data/destinations";
 import { ORIGINS, originName } from "@/data/origins";
 import { departsFrom, departureMonths, isOwnWay, nextDeparture, priceFrom } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
@@ -32,6 +33,21 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   const didMount = useRef(false);
   const [, startTransition] = useTransition();
 
+  const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
+  const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const qParam = sp.get("q");
+    const monthParam = sp.get("month");
+    const paceParam = sp.get("pace")?.toLowerCase();
+    if (qParam) setQuery(qParam);
+    if (monthParam && months.includes(monthParam)) setMonth(monthParam);
+    if (paceParam && (paceParam === "easy" || paceParam === "moderate" || paceParam === "active")) {
+      setPace(paceParam);
+    }
+  }, [months]);
+
   useEffect(() => {
     if (!didMount.current) {
       didMount.current = true;
@@ -41,9 +57,6 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
     const t = setTimeout(() => setRefining(false), 260);
     return () => clearTimeout(t);
   }, [useOriginFilter, origin, month, length, pace, query, sortBy]);
-
-  const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
-  const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
 
   const list = trips
     .filter((t) => (activeOrigin ? departsFrom(t, activeOrigin) : true))
@@ -57,6 +70,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         t.name.toLowerCase().includes(q) ||
         t.subline.toLowerCase().includes(q) ||
         t.destination.toLowerCase().includes(q) ||
+        destinationName(t.destination).toLowerCase().includes(q) ||
         t.bestFor.toLowerCase().includes(q)
       );
     })

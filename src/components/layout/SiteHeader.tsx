@@ -15,8 +15,8 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href);
 }
 
-/** Pages that open on a full-bleed photograph: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+/** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
+const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$|^\/search\/?$/;
 /** Listing and detail pages for tours/vacations hide the mobile topbar (logo/hamburger/login). */
 const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$/;
 
