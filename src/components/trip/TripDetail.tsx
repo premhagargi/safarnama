@@ -7,13 +7,11 @@ import { Icon } from "@/components/ui/Icon";
 import { Fact } from "@/components/ui/primitives";
 import { TripCard } from "./TripCard";
 import { ItineraryFull } from "./Itinerary";
-import { RouteMap } from "./RouteMap";
 import { BookingPanel, CalendarButton, DatesAndPrices, InPageNav, MobileBookingBar } from "./TripInteractive";
 import { TripShareButton } from "./TripShareButton";
 import { SkeletonGate } from "@/components/ui/SkeletonGate";
-import { WidgetErrorBoundary } from "@/components/ui/WidgetErrorBoundary";
 import { getDestination } from "@/data/destinations";
-import { allTrips, isOwnWay, originsForTrip, tripPath } from "@/data/queries";
+import { allTrips, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { rupees, two } from "@/lib/format";
 import { tripLd } from "@/lib/seo";
@@ -60,8 +58,6 @@ function SectionBlock({
 
 export function TripDetail({ trip }: { trip: Trip }) {
   const dest = getDestination(trip.destination);
-  const own = isOwnWay(trip);
-  const origins = originsForTrip(trip);
   const section =
     trip.type === "tour"
       ? { name: "Tours", href: "/tours/" }
@@ -213,12 +209,9 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 </ol>
               </SectionBlock>
 
-              {/* 3. Itinerary & Route */}
-              <SectionBlock id="itinerary" label="Day by day" title="Itinerary &amp; Route">
+              {/* 3. Itinerary */}
+              <SectionBlock id="itinerary" label="Day by day" title="Itinerary">
                 <ItineraryFull trip={trip} />
-                <WidgetErrorBoundary compact title="Interactive route map is unavailable" description="The itinerary above still includes all stops and timings.">
-                  <RouteMap destination={dest} origins={origins} ownWay={own} />
-                </WidgetErrorBoundary>
               </SectionBlock>
 
               {/* 4. Stay, Food & Inclusions */}

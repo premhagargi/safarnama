@@ -711,17 +711,18 @@ export function PlannerPane() {
 
           {/* ── Right Column: Map & Detail Section (desktop) ───── */}
           <div className="relative hidden flex-1 overflow-hidden lg:block bg-paper-50">
-            <WidgetErrorBoundary title="Map preview unavailable" description="You can still browse and open all recommended trips in the chat panel.">
-              {/* Google Map - defaults to whole India, updates to target location as chat proceeds */}
-              <PlannerMap
-                cards={allCards}
-                activeSlug={selectedSlug ?? detail?.slug ?? undefined}
-                onSelectCard={(c) => {
-                  setSelectedSlug(c.slug);
-                  setDetail(c);
-                }}
-              />
-            </WidgetErrorBoundary>
+            {isOpen ? (
+              <WidgetErrorBoundary title="Map preview unavailable" description="You can still browse and open all recommended trips in the chat panel.">
+                <PlannerMap
+                  cards={allCards}
+                  activeSlug={selectedSlug ?? detail?.slug ?? undefined}
+                  onSelectCard={(c) => {
+                    setSelectedSlug(c.slug);
+                    setDetail(c);
+                  }}
+                />
+              </WidgetErrorBoundary>
+            ) : null}
 
             {/* Detail panel: sits on TOP OF the map section ONLY, hiding the map */}
             {detail && (
