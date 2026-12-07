@@ -123,6 +123,7 @@
   border-radius: 14px;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
   white-space: nowrap;
   transition:
     background-color 180ms ease,
@@ -397,6 +398,7 @@
     text-decoration: none;
     color: #fff6ea;
     background: transparent;
+    touch-action: manipulation;
   }
 
   .mobileBar:focus-visible {

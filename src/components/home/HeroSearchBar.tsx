@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { allDepartureMonths } from "@/data/queries";
 import { monthLabel, shortDate } from "@/lib/format";
 import { getSearchSuggestions, type SearchSuggestion } from "@/lib/search-suggestions";
 import { Icon } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
 import styles from "./HeroSearchBar.module.css";
 
 type ActiveField = "destination" | "dates" | "travelers" | "tripType" | null;
@@ -71,8 +72,26 @@ function formatTravelers(adults: number, children: number): string {
   return `${adultPart}, ${childPart}`;
 }
 
+function MobileSearchBarContent() {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <span aria-hidden="true" className={styles.mobileBarIcon}>
+        <Icon name="search" size={17} strokeWidth={2} />
+      </span>
+      <span className={styles.mobileBarText}>
+        {pending ? "Opening search…" : "Search destinations & dates…"}
+      </span>
+      <span aria-hidden="true" className={styles.mobileBarCta}>
+        {pending ? <Spinner size={16} /> : <Icon name="arrow" size={16} strokeWidth={2.2} />}
+      </span>
+    </>
+  );
+}
+
 export function HeroSearchBar() {
   const router = useRouter();
+  const [isSearching, startNavigation] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const destInputRef = useRef<HTMLInputElement>(null);
@@ -249,8 +268,7 @@ export function HeroSearchBar() {
     });
   };
 
-  const handleSearch = () => {
-    setActiveField(null);
+  const searchHref = useMemo(() => {
     const params = new URLSearchParams();
 
     if (destinationSlug) {
@@ -279,7 +297,26 @@ export function HeroSearchBar() {
     params.set("type", tripType);
 
     const qs = params.toString();
-    router.push(qs ? `/search/?${qs}` : "/search/");
+    return qs ? `/search/?${qs}` : "/search/";
+  }, [destinationSlug, destinationQuery, selectedMonth, startDate, endDate, adults, children, tripType]);
+
+  // Eagerly warm the /search/ static shell & JS bundle on mount, and warm exact query route on changes
+  useEffect(() => {
+    router.prefetch("/search/");
+  }, [router]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.prefetch(searchHref);
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [router, searchHref]);
+
+  const handleSearch = () => {
+    setActiveField(null);
+    startNavigation(() => {
+      router.push(searchHref);
+    });
   };
 
   const popoverPositionStyle: React.CSSProperties = useMemo(() => {
@@ -657,16 +694,13 @@ export function HeroSearchBar() {
       {/* Mobile Single-Row Frosted Capsule inside Hero -> routes to /search/ */}
       <Link
         href="/search/"
+        prefetch={true}
+        onTouchStart={() => router.prefetch("/search/")}
+        onPointerDown={() => router.prefetch("/search/")}
         aria-label="Search destinations and travel dates"
         className={styles.mobileBar}
       >
-        <span aria-hidden="true" className={styles.mobileBarIcon}>
-          <Icon name="search" size={17} strokeWidth={2} />
-        </span>
-        <span className={styles.mobileBarText}>Search destinations &amp; dates…</span>
-        <span aria-hidden="true" className={styles.mobileBarCta}>
-          <Icon name="arrow" size={16} strokeWidth={2.2} />
-        </span>
+        <MobileSearchBarContent />
       </Link>
 
       {/* Desktop Search Row */}
@@ -779,11 +813,24 @@ export function HeroSearchBar() {
         <button
           type="button"
           onClick={handleSearch}
+          onMouseEnter={() => router.prefetch(searchHref)}
+          onFocus={() => router.prefetch(searchHref)}
+          onPointerDown={() => router.prefetch(searchHref)}
+          aria-busy={isSearching}
           className={styles.searchButton}
           aria-label="Search trips"
         >
-          <Icon name="search" size={18} strokeWidth={2.2} />
-          <span>Search trips</span>
+          {isSearching ? (
+            <>
+              <Spinner size={18} />
+              <span>Searching…</span>
+            </>
+          ) : (
+            <>
+              <Icon name="search" size={18} strokeWidth={2.2} />
+              <span>Search trips</span>
+            </>
+          )}
         </button>
       </div>
     </div>

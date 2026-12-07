@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { TripCard } from "@/components/trip/TripCard";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
@@ -45,14 +45,41 @@ const TRIP_TYPE_FILTERS = [
   "Culture & Heritage",
 ] as const;
 
+function parsePositiveInt(val: string | null): number | undefined {
+  if (!val) return undefined;
+  const n = Number.parseInt(val, 10);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+function readSearchParams(sp: Pick<URLSearchParams, "get">): InitialSearchParams {
+  return {
+    q: sp.get("q") ?? undefined,
+    destination: sp.get("destination") ?? undefined,
+    month: sp.get("month") ?? undefined,
+    from: sp.get("from") ?? undefined,
+    to: sp.get("to") ?? undefined,
+    guests: parsePositiveInt(sp.get("guests")),
+    adults: parsePositiveInt(sp.get("adults")),
+    children: parsePositiveInt(sp.get("children")),
+    type: sp.get("type") ?? undefined,
+    searched: sp.get("searched") === "1",
+  };
+}
+
 export function SearchResultsView({
   trips,
-  initial,
+  initial: initialProp,
 }: {
   trips: Trip[];
-  initial: InitialSearchParams;
+  initial?: InitialSearchParams;
 }) {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initial = useMemo(
+    () => initialProp ?? readSearchParams(searchParams),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const lastWrittenQsRef = useRef<string>(searchParams.toString());
   const { origin, setOrigin, ready } = useOrigin();
   const { liveBySlug, loading: liveLoading } = useLivePackages(450);
   const [, startTransition] = useTransition();
@@ -72,6 +99,22 @@ export function SearchResultsView({
   const [highlightedIdx, setHighlightedIdx] = useState(-1);
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
   const [mobileShowAll, setMobileShowAll] = useState(Boolean(initial.searched));
+
+  const searchParamsString = searchParams.toString();
+  useEffect(() => {
+    if (searchParamsString === lastWrittenQsRef.current) return;
+    lastWrittenQsRef.current = searchParamsString;
+    const next = readSearchParams(searchParams);
+    setQuery(next.q ?? "");
+    setDestinationSlug(next.destination ?? "");
+    setMonth(next.month ?? "all");
+    setFromDate(next.from ?? "");
+    setToDate(next.to ?? "");
+    setTripType(next.type || "All");
+    setAdults(next.adults ?? Math.max(1, next.guests ?? 2));
+    setChildren(next.children ?? 0);
+    setMobileShowAll(Boolean(next.searched));
+  }, [searchParams, searchParamsString]);
 
   const desktopSearchBoxRef = useRef<HTMLDivElement>(null);
   const mobileSearchBoxRef = useRef<HTMLDivElement>(null);
@@ -134,7 +177,10 @@ export function SearchResultsView({
     }
 
     const qs = params.toString();
-    router.replace(qs ? `/search/?${qs}` : "/search/", { scroll: false });
+    lastWrittenQsRef.current = qs;
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", qs ? `/search/?${qs}` : "/search/");
+    }
   };
 
   const handleSelectSuggestion = (item: SearchSuggestion) => {
@@ -282,7 +328,10 @@ export function SearchResultsView({
       setMobileShowAll(false);
       setShowSuggestions(false);
     });
-    router.replace("/search/", { scroll: false });
+    lastWrittenQsRef.current = "";
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", "/search/");
+    }
   };
 
   const buildTripHrefQuery = (t: Trip): string | undefined => {

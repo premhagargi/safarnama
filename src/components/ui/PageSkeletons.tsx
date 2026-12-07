@@ -165,3 +165,64 @@ export function BookingPageSkeleton() {
     </div>
   );
 }
+
+export function SearchPageSkeleton() {
+  return (
+    <div className="bg-paper-50 text-ink" aria-busy="true" aria-label="Loading trip search">
+      {/* Mobile skeleton (< 768px) */}
+      <div className="md:hidden min-h-[100svh] px-4 pt-3.5 pb-6 flex flex-col gap-3">
+        <div className="oxd-skeleton h-9 w-20 rounded-full" />
+        <div className="flex items-center gap-2.5">
+          <div className="oxd-skeleton h-12 flex-1 rounded-2xl" />
+          <div className="oxd-skeleton h-12 w-12 shrink-0 rounded-2xl" />
+        </div>
+        <div className="flex gap-2 overflow-hidden">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="oxd-skeleton h-8 w-20 shrink-0 rounded-full" />
+          ))}
+        </div>
+        <div className="mt-4 grid gap-3">
+          <div className="oxd-skeleton h-6 w-36 rounded-full" />
+          <div className="flex gap-3.5 overflow-hidden">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="oxd-card w-[75vw] max-w-[292px] shrink-0">
+                <div className="oxd-card__media aspect-[4/3.6] w-full oxd-skeleton" />
+                <div className="grid gap-2 px-2 pb-2 pt-3">
+                  <div className="oxd-skeleton h-4 w-2/3 rounded-full" />
+                  <div className="oxd-skeleton h-5 w-1/2 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop skeleton (>= 768px) */}
+      <div className="hidden md:block">
+        <section className="surface-paper border-b border-paper-line pt-28 pb-10">
+          <div className="wrap grid gap-6">
+            <div className="flex items-center justify-between">
+              <div className="oxd-skeleton h-4 w-28 rounded-full" />
+              <div className="oxd-skeleton h-4 w-32 rounded-full" />
+            </div>
+            <div className="grid gap-2">
+              <div className="oxd-skeleton h-3.5 w-24 rounded-full" />
+              <div className="oxd-skeleton h-11 w-80 rounded-full" />
+              <div className="oxd-skeleton h-4 w-64 rounded-full" />
+            </div>
+            <div className="oxd-skeleton h-28 w-full rounded-3xl" />
+          </div>
+        </section>
+        <section className="surface-paper py-14">
+          <div className="wrap grid gap-7">
+            <div className="flex items-center justify-between border-b border-paper-line pb-5">
+              <div className="oxd-skeleton h-6 w-40 rounded-full" />
+              <div className="oxd-skeleton h-9 w-36 rounded-full" />
+            </div>
+            <TripCardSkeletonGrid count={6} />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
