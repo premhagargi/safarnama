@@ -5,7 +5,7 @@
   "description": "ONE-X-DESTINY — static frontend (preview build, placeholder trips)",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build && node scripts/copy-user-index.mjs",
+    "build": "prisma generate && next build",
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint .",
