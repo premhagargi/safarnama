@@ -127,14 +127,43 @@ function Lightbox({
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(start);
+  const [prevIndex, setPrevIndex] = useState(start);
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [origin, setOrigin] = useState({ x: 50, y: 50 });
+  const [isInteracting, setIsInteracting] = useState(false);
+
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
+  const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
+  const panTouchRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
+  const lastTouchTimeRef = useRef<number>(0);
   const last = photos.length - 1;
+
+  // Reset zoom and pan whenever index changes
+  if (index !== prevIndex) {
+    setPrevIndex(index);
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+    setOrigin({ x: 50, y: 50 });
+    setIsInteracting(false);
+  }
+
+  const resetZoom = useCallback(() => {
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+    setOrigin({ x: 50, y: 50 });
+    setIsInteracting(false);
+  }, []);
 
   const step = useCallback((by: number) => setIndex((i) => Math.max(0, Math.min(last, i + by))), [last]);
   // Closing through the dialog (not by unmounting) returns focus to the opener.
-  const close = () => dialogRef.current?.close();
+  const close = () => {
+    resetZoom();
+    dialogRef.current?.close();
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -160,13 +189,125 @@ function Lightbox({
     }
   }, [index]);
 
+  const handleDesktopZoomClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Ignore synthetic click events fired immediately after a touch gesture
+    if (Date.now() - lastTouchTimeRef.current < 400) return;
+
+    if (scale > 1) {
+      resetZoom();
+      return;
+    }
+
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      setOrigin({ x: xPct, y: yPct });
+    } else {
+      setOrigin({ x: 50, y: 50 });
+    }
+    setPan({ x: 0, y: 0 });
+    setScale(2.2);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    lastTouchTimeRef.current = Date.now();
+    if (e.touches.length === 2) {
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      if (scale <= 1) {
+        const rect = stageRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0 && rect.height > 0) {
+          const midX = (t1.clientX + t2.clientX) / 2;
+          const midY = (t1.clientY + t2.clientY) / 2;
+          setOrigin({
+            x: Math.max(0, Math.min(100, ((midX - rect.left) / rect.width) * 100)),
+            y: Math.max(0, Math.min(100, ((midY - rect.top) / rect.height) * 100)),
+          });
+        }
+      }
+      pinchRef.current = { dist: Math.max(1, dist), startScale: scale };
+      panTouchRef.current = null;
+      touchX.current = null;
+      setIsInteracting(true);
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      if (scale > 1) {
+        panTouchRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          startPanX: pan.x,
+          startPanY: pan.y,
+        };
+        touchX.current = null;
+        setIsInteracting(true);
+      } else {
+        touchX.current = e.touches[0].clientX;
+      }
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    lastTouchTimeRef.current = Date.now();
+    if (e.touches.length === 2 && pinchRef.current) {
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const nextScale = Math.max(
+        1,
+        Math.min(3, pinchRef.current.startScale * (dist / pinchRef.current.dist))
+      );
+      setScale(nextScale);
+      if (nextScale <= 1) {
+        setPan({ x: 0, y: 0 });
+      }
+      return;
+    }
+
+    if (e.touches.length === 1 && scale > 1 && panTouchRef.current) {
+      const dx = e.touches[0].clientX - panTouchRef.current.x;
+      const dy = e.touches[0].clientY - panTouchRef.current.y;
+      const rect = stageRef.current?.getBoundingClientRect();
+      const maxX = rect ? rect.width * scale * 0.55 : 400;
+      const maxY = rect ? rect.height * scale * 0.55 : 400;
+      setPan({
+        x: Math.max(-maxX, Math.min(maxX, panTouchRef.current.startPanX + dx)),
+        y: Math.max(-maxY, Math.min(maxY, panTouchRef.current.startPanY + dy)),
+      });
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    lastTouchTimeRef.current = Date.now();
+    if (e.touches.length < 2) {
+      pinchRef.current = null;
+    }
+    if (e.touches.length === 0) {
+      panTouchRef.current = null;
+      setIsInteracting(false);
+      if (scale <= 1 && touchX.current !== null) {
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      } else {
+        touchX.current = null;
+      }
+    }
+  };
+
   const arrow =
     "absolute top-1/2 z-10 grid h-14 w-14 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-night-line bg-night-900/70 text-ivory transition-colors hover:bg-night-800";
 
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      onClose={() => {
+        resetZoom();
+        onClose();
+      }}
       aria-label={`${title} photos`}
       className="surface-night fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none grid-rows-[auto_minmax(0,1fr)_auto] border-0 p-0 open:grid"
     >
@@ -185,22 +326,30 @@ function Lightbox({
       </div>
 
       <div
-        className="relative min-h-0"
-        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
-          touchX.current = null;
-          if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
-        }}
+        ref={stageRef}
+        className="relative min-h-0 overflow-hidden touch-none select-none"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
-        <TripPhoto
-          key={photos[index].src}
-          photo={photos[index]}
-          priority
-          sizes="100vw"
-          className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
-        />
+        <div
+          onClick={handleDesktopZoomClick}
+          className={`relative h-full w-full ${
+            scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
+          } ${isInteracting ? "" : "transition-transform duration-200 ease-out"}`}
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+            transformOrigin: `${origin.x}% ${origin.y}%`,
+          }}
+        >
+          <TripPhoto
+            key={photos[index].src}
+            photo={photos[index]}
+            priority
+            sizes="100vw"
+            className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
+          />
+        </div>
         {index > 0 ? (
           <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${arrow} left-3 lg:left-5`}>
             <Icon name="chevron" size={20} className="rotate-90" />
