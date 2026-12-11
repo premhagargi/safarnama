@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { useSession, logout } from "@/lib/scout-session";
 import { CrmSidebar } from "@/components/admin/crm/CrmSidebar";
 import { CrmHeader } from "@/components/admin/crm/CrmHeader";
@@ -17,10 +17,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Still verifying authentication session
   if (me === undefined) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
-        <Spinner size={26} className="text-indigo-600" />
-        <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-slate-500">
-          Authenticating session…
+      <div className="oxd-admin min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3 font-[family-name:var(--font-sans)]">
+        <Spinner size={26} className="text-brand-crimson" />
+        <p className="text-xs font-medium text-slate-500">
+          Verifying session…
         </p>
       </div>
     );
@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <QueryProvider>
-      <div className="flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
+      <div className="oxd-admin flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
         {/* Collapsible / Responsive Desktop & Mobile Sidebar */}
         <CrmSidebar
           isOpen={sidebarOpen}
@@ -63,7 +63,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           />
 
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-7xl space-y-6">{children}</div>
+            <div className="mx-auto max-w-7xl space-y-6">
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center py-20">
+                    <Spinner size={24} className="text-brand-crimson" />
+                  </div>
+                }
+              >
+                {children}
+              </Suspense>
+            </div>
           </main>
         </div>
       </div>

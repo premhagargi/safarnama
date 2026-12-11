@@ -50,37 +50,37 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 shadow-lg shadow-slate-200/50">
+    <div className="oxd-admin min-h-screen flex items-center justify-center bg-slate-50 p-4 font-[family-name:var(--font-sans)]">
+      <div className="w-full max-w-sm rounded-[var(--radius-modal)] border border-slate-200 bg-white p-7 sm:p-8 shadow-lg shadow-slate-200/50">
         {/* Brand Header */}
         <div className="mb-6 text-center">
           <div className="inline-flex items-center justify-center mb-3">
             <Logo tone="paper" size="md" asLink={false} />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Admin Panel
+            Operations CRM
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Enter administrator credentials to access operations.
+            Sign in with your administrator credentials.
           </p>
         </div>
 
         {signedInEmail && (
-          <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+          <div className="mb-4 rounded-[var(--radius-control)] bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
             Account <strong>{signedInEmail}</strong> does not have administrator privileges.
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-lg bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
+          <div className="mb-4 rounded-[var(--radius-control)] bg-red-50 border border-red-200 p-3 text-xs text-red-800">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <label htmlFor="crm-email" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Admin Email
+            <label htmlFor="crm-email" className="text-xs font-medium text-slate-700 block">
+              Admin email
             </label>
             <input
               id="crm-email"
@@ -90,12 +90,12 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
               placeholder="admin@onexdestiny.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-600 focus:bg-white"
+              className="h-10 w-full rounded-[var(--radius-input)] border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand-crimson focus:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="crm-password" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label htmlFor="crm-password" className="text-xs font-medium text-slate-700 block">
               Password
             </label>
             <div className="relative">
@@ -106,12 +106,12 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-600 focus:bg-white"
+                className="h-10 w-full rounded-[var(--radius-input)] border border-slate-200 bg-slate-50/50 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition-colors focus:border-brand-crimson focus:bg-white"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -126,7 +126,7 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-semibold uppercase tracking-wider text-white transition-all hover:bg-indigo-700 disabled:opacity-60 shadow-xs"
+            className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-brand-crimson text-xs font-semibold text-white transition-colors hover:bg-brand-crimson-deep disabled:opacity-60 shadow-xs cursor-pointer"
           >
             {busy ? (
               <>
@@ -134,7 +134,7 @@ export function CrmLogin({ signedInEmail, onLoginSuccess }: CrmLoginProps) {
                 <span>Verifying…</span>
               </>
             ) : (
-              <span>Sign In</span>
+              <span>Sign in</span>
             )}
           </button>
         </form>

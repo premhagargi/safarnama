@@ -59,13 +59,13 @@ export function CrmSlideOver({
                 <h3 className="text-base font-semibold text-slate-900">{title}</h3>
                 {badge}
               </div>
-              {subtitle && <p className="mt-1 text-xs text-slate-500 font-mono">{subtitle}</p>}
+              {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
+              className="grid h-8 w-8 place-items-center rounded-[var(--radius-control)] text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus:outline-none cursor-pointer"
               aria-label="Close drawer"
             >
               <Icon name="close" size={16} strokeWidth={2} />

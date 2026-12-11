@@ -13,6 +13,20 @@ interface CrmHeaderProps {
 
 type RefreshState = "idle" | "loading" | "done" | "error";
 
+const ROUTE_TITLES: Record<string, string> = {
+  dashboard: "Dashboard",
+  inquiries: "Inquiries & Leads",
+  bookings: "Bookings & Orders",
+  refunds: "Refunds & Reversals",
+  scouts: "Scouts & Partners",
+  members: "Club Invitations",
+  "members/lookup": "Member Lookup",
+  tickets: "Support Desk",
+  settings: "System Settings",
+  leads: "Explorer Profiles",
+  campaigns: "Email Campaigns",
+};
+
 export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -20,10 +34,12 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
 
   // Generate readable breadcrumbs
   const segments = (pathname || "/admin").split("/").filter(Boolean);
+  const subPath = segments.slice(1).join("/");
   const currentTitle =
-    segments.length > 1
+    ROUTE_TITLES[subPath] ??
+    (segments.length > 1
       ? segments[1].charAt(0).toUpperCase() + segments[1].slice(1)
-      : "Dashboard";
+      : "Dashboard");
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/90 px-4 sm:px-6 backdrop-blur-md">
@@ -32,14 +48,14 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
         <button
           type="button"
           onClick={onOpenSidebar}
-          className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-[var(--radius-control)] border border-slate-200 text-slate-500 hover:bg-slate-50 lg:hidden cursor-pointer"
           aria-label="Open sidebar menu"
         >
           <Icon name="menu" size={20} strokeWidth={2} />
         </button>
 
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
-          <Link href="/admin/dashboard" className="font-semibold text-slate-500 hover:text-slate-800">
+          <Link href="/admin/dashboard" className="font-medium text-slate-500 hover:text-slate-800">
             Operations
           </Link>
           <span className="text-slate-300">/</span>
@@ -68,7 +84,7 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
           }}
           disabled={refreshState === "loading"}
           title="Refresh session and current view data"
-          className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
+          className="grid h-9 w-9 place-items-center rounded-[var(--radius-control)] border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
         >
           {refreshState === "done" ? (
             <Icon name="check" size={16} strokeWidth={2} className="text-emerald-600" />
@@ -79,19 +95,19 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
               name="refresh"
               size={16}
               strokeWidth={2}
-              className={refreshState === "loading" ? "animate-spin text-indigo-600" : ""}
+              className={refreshState === "loading" ? "animate-spin text-brand-crimson" : ""}
             />
           )}
         </button>
 
         <div className="hidden sm:flex items-center gap-2 border-l border-slate-200 pl-3">
           {process.env.NODE_ENV === "production" ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Production
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-amber-700">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-amber-700">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               Development
             </span>
@@ -101,9 +117,9 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
         <Link
           href="/"
           target="_blank"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
         >
-          <span>View Site</span>
+          <span>View site</span>
           <Icon name="external" size={12} strokeWidth={2} className="text-slate-400" />
         </Link>
       </div>

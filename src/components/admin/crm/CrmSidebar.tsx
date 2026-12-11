@@ -21,6 +21,7 @@ interface NavItem {
   label: string;
   badge?: string | number;
   icon: React.ReactNode;
+  exact?: boolean;
 }
 
 export function CrmSidebar({
@@ -35,7 +36,7 @@ export function CrmSidebar({
 
   const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
     {
-      group: "WORKSPACE",
+      group: "Workspace",
       items: [
         {
           href: "/admin/dashboard",
@@ -57,15 +58,10 @@ export function CrmSidebar({
           label: "Refunds & Reversals",
           icon: <Icon name="undo" size={16} strokeWidth={1.8} />,
         },
-        {
-          href: "/admin/leads",
-          label: "Explorer Profiles",
-          icon: <Icon name="discover" size={16} strokeWidth={1.8} />,
-        },
       ],
     },
     {
-      group: "NETWORK & RELATIONS",
+      group: "Network & Relations",
       items: [
         {
           href: "/admin/scouts",
@@ -74,13 +70,19 @@ export function CrmSidebar({
         },
         {
           href: "/admin/members",
-          label: "Members & Ledger",
+          label: "Club Invitations",
+          exact: true,
           icon: <Icon name="user" size={16} strokeWidth={1.8} />,
+        },
+        {
+          href: "/admin/members/lookup",
+          label: "Member Lookup",
+          icon: <Icon name="search" size={16} strokeWidth={1.8} />,
         },
       ],
     },
     {
-      group: "SUPPORT & SYSTEM",
+      group: "Support & System",
       items: [
         {
           href: "/admin/tickets",
@@ -95,6 +97,13 @@ export function CrmSidebar({
       ],
     },
   ];
+
+  const roleLabel =
+    adminRole === "SUPER_ADMIN"
+      ? "Super Admin"
+      : adminRole === "ADMIN"
+      ? "Admin"
+      : adminRole || "Admin";
 
   return (
     <>
@@ -117,14 +126,14 @@ export function CrmSidebar({
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
           <div className="flex items-center gap-2.5">
             <Logo tone="paper" size="sm" asLink={false} />
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-semibold uppercase tracking-wider text-slate-600 border border-slate-200">
+            <span className="rounded-[var(--radius-control)] bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-600 border border-slate-200">
               Operations
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
+            className="grid h-8 w-8 place-items-center rounded-[var(--radius-control)] text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden cursor-pointer"
             aria-label="Close sidebar"
           >
             <Icon name="close" size={16} strokeWidth={2} />
@@ -132,46 +141,47 @@ export function CrmSidebar({
         </div>
 
         {/* Navigation Modules */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {NAV_GROUPS.map((grp) => (
             <div key={grp.group} className="space-y-1">
-              <p className="px-3 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">
+              <p className="px-3 text-[0.75rem] font-semibold text-slate-400">
                 {grp.group}
               </p>
               <div className="mt-1 space-y-0.5">
                 {grp.items.map((item) => {
                   const normalizedPath = pathname?.replace(/\/+$/, "") || "";
                   const normalizedHref = item.href.replace(/\/+$/, "");
-                  const isActive =
-                    normalizedPath === normalizedHref ||
-                    (normalizedHref === "/admin/dashboard" && normalizedPath === "/admin") ||
-                    normalizedPath.startsWith(`${normalizedHref}/`);
+                  const isActive = item.exact
+                    ? normalizedPath === normalizedHref
+                    : normalizedPath === normalizedHref ||
+                      (normalizedHref === "/admin/dashboard" && normalizedPath === "/admin") ||
+                      normalizedPath.startsWith(`${normalizedHref}/`);
 
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={onClose}
-                      className={`group flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-all ${
+                      className={`group flex items-center justify-between rounded-[var(--radius-control)] px-3 py-2 text-xs transition-colors ${
                         isActive
-                          ? "bg-indigo-50 text-indigo-700 font-semibold"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                          ? "bg-brand-crimson/10 text-brand-crimson font-semibold"
+                          : "font-medium text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span
-                          className={`${
+                          className={
                             isActive
-                              ? "text-indigo-600"
+                              ? "text-brand-crimson"
                               : "text-slate-400 group-hover:text-slate-600"
-                          }`}
+                          }
                         >
                           {item.icon}
                         </span>
                         <span>{item.label}</span>
                       </div>
-                      {item.badge && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.625rem] font-semibold text-slate-600">
+                      {item.badge !== undefined && (
+                        <span className="rounded-[var(--radius-control)] bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-slate-600">
                           {item.badge}
                         </span>
                       )}
@@ -187,15 +197,15 @@ export function CrmSidebar({
         <div className="border-t border-slate-200 bg-slate-50/60 p-3.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="grid h-8 w-8 flex-none place-items-center rounded-full bg-indigo-600 text-[0.75rem] font-bold text-white shadow-2xs">
+              <div className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-crimson text-xs font-bold text-white shadow-2xs">
                 {(adminEmail || "A").slice(0, 1).toUpperCase()}
               </div>
               <div className="truncate">
                 <p className="truncate text-xs font-semibold text-slate-800">
                   {adminEmail || "Administrator"}
                 </p>
-                <p className="font-[family-name:var(--font-mono)] text-[0.625rem] font-medium text-slate-500 uppercase">
-                  {adminRole || "Admin"}
+                <p className="text-[0.6875rem] font-medium text-slate-500">
+                  {roleLabel}
                 </p>
               </div>
             </div>
@@ -204,8 +214,8 @@ export function CrmSidebar({
               type="button"
               onClick={onSignOut}
               disabled={isSigningOut}
-              title="Sign Out"
-              className="grid h-8 w-8 flex-none place-items-center rounded-lg border border-slate-200 text-slate-400 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-700 disabled:opacity-50"
+              title="Sign out"
+              className="grid h-8 w-8 flex-none place-items-center rounded-[var(--radius-control)] border border-slate-200 text-slate-400 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-700 disabled:opacity-50 cursor-pointer"
             >
               {isSigningOut ? (
                 <Spinner size={14} className="text-slate-600" />

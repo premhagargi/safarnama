@@ -7,7 +7,9 @@ import { adminQueryKeys } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { useSession } from "@/lib/scout-session";
+import { displayKindLabel } from "@/lib/admin/status";
 import { CrmMetricCard } from "@/components/admin/crm/CrmMetricCard";
+import { StatusBadge } from "@/components/admin/crm/StatusBadge";
 import { Spinner } from "@/components/ui/Spinner";
 import { Icon } from "@/components/ui/Icon";
 
@@ -48,7 +50,7 @@ interface OverviewData {
     activeReferrals?: number;
     paidRewardsCount?: number;
   };
-  scoutsLeaderboard?: any[];
+  scoutsLeaderboard?: unknown[];
   recent?: {
     bookings?: Array<{
       id: string;
@@ -92,7 +94,7 @@ export default function AdminDashboardPage() {
   if (me === undefined || (isLoading && (me?.role === "ADMIN" || me?.role === "SUPER_ADMIN"))) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
-        <Spinner size={26} className="text-indigo-600" />
+        <Spinner size={26} className="text-brand-crimson" />
         <p className="text-xs font-medium text-slate-500">Loading financial metrics…</p>
       </div>
     );
@@ -101,12 +103,12 @@ export default function AdminDashboardPage() {
   if (error || !data) {
     const errorMsg = error instanceof Error ? error.message : "No overview data available.";
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-800">
+      <div className="rounded-[var(--radius-modal)] border border-red-200 bg-red-50 p-6 text-center text-sm text-red-800">
         <p>{errorMsg}</p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-3 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-rose-700 border border-rose-300 shadow-2xs"
+          className="mt-3 rounded-[var(--radius-control)] bg-white px-4 py-1.5 text-xs font-semibold text-red-700 border border-red-300 shadow-2xs cursor-pointer"
         >
           Retry
         </button>
@@ -168,23 +170,23 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60 cursor-pointer"
           >
             {isFetching ? "Refreshing…" : "Refresh"}
           </button>
           <Link
             href="/admin/inquiries"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
           >
-            <span>View All Leads</span>
-            <span>→</span>
+            <span>View all leads</span>
+            <Icon name="arrow" size={14} strokeWidth={2} />
           </Link>
           <Link
             href="/admin/bookings"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] bg-brand-crimson px-3.5 text-xs font-semibold text-white hover:bg-brand-crimson-deep shadow-xs"
           >
-            <span>View All Bookings</span>
-            <span>→</span>
+            <span>View all bookings</span>
+            <Icon name="arrow" size={14} strokeWidth={2} />
           </Link>
         </div>
       </div>
@@ -192,27 +194,27 @@ export default function AdminDashboardPage() {
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <CrmMetricCard
-          title="Gross Booking Volume"
+          title="Gross booking volume"
           value={rupees(financials.grossRevenueInr)}
           subtext={`${financials.bookings.confirmed} confirmed bookings`}
           icon={<Icon name="rupee" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
-          title="Capacity Load Factor"
+          title="Capacity load factor"
           value={`${capacity.loadFactorPct}%`}
           chip={`${capacity.seatsSold} / ${capacity.totalSeats} sold`}
           subtext={`${capacity.seatsHeld} on hold · ${capacity.seatsAvailable} available`}
           icon={<Icon name="users" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
-          title="Active Inquiries"
+          title="Active inquiries"
           value={inquiries.total}
           chip={`${inquiries.lead} leads, ${inquiries.trip} custom`}
           subtext="Lead intake across circuits"
           icon={<Icon name="mail" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
-          title="Scout Network"
+          title="Scout network"
           value={scouts.total}
           chip={`${scouts.activeReferrals} referrals`}
           subtext={`${scouts.paidRewardsCount} rewards paid out`}
@@ -221,32 +223,32 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Reservation Status Breakdown */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-          Reservation Pipeline Breakdown
+      <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 className="text-xs font-semibold text-slate-600 mb-3">
+          Reservation pipeline breakdown
         </h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 divide-x divide-slate-100">
           <div className="pr-4">
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">Confirmed</span>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-bold text-emerald-600">
+            <span className="text-xs font-medium text-slate-500">Confirmed</span>
+            <p className="mt-1 text-2xl font-bold text-emerald-700">
               {financials.bookings.confirmed}
             </p>
           </div>
           <div className="px-4">
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">Initiated</span>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-bold text-amber-600">
+            <span className="text-xs font-medium text-slate-500">Payment processing</span>
+            <p className="mt-1 text-2xl font-bold text-amber-700">
               {financials.bookings.paymentInitiated}
             </p>
           </div>
           <div className="px-4">
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">Pending</span>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-bold text-slate-700">
+            <span className="text-xs font-medium text-slate-500">Pending</span>
+            <p className="mt-1 text-2xl font-bold text-slate-700">
               {financials.bookings.pending}
             </p>
           </div>
           <div className="pl-4">
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">Cancelled</span>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-bold text-slate-400">
+            <span className="text-xs font-medium text-slate-500">Cancelled</span>
+            <p className="mt-1 text-2xl font-bold text-slate-500">
               {financials.bookings.cancelled}
             </p>
           </div>
@@ -256,12 +258,16 @@ export default function AdminDashboardPage() {
       {/* Live Activity Feeds: Recent Bookings & Inquiries */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recent Bookings */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+        <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Recent Reservations</h3>
-              <Link href="/admin/bookings" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-                View all →
+              <h3 className="text-xs font-semibold text-slate-700">Recent reservations</h3>
+              <Link
+                href="/admin/bookings"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-crimson hover:underline"
+              >
+                <span>View all</span>
+                <Icon name="arrow" size={12} strokeWidth={2} />
               </Link>
             </div>
 
@@ -273,25 +279,16 @@ export default function AdminDashboardPage() {
                   <div key={b.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-900 truncate">{b.guestName}</p>
-                      <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] text-slate-500">
-                        {b.bookingNumber} · {b.pax} seat{b.pax > 1 ? "s" : ""}
+                      <p className="text-[0.6875rem] text-slate-500">
+                        <span className="font-[family-name:var(--font-mono)]">{b.bookingNumber}</span> ·{" "}
+                        {b.pax} seat{b.pax > 1 ? "s" : ""}
                       </p>
                     </div>
                     <div className="text-right flex-none">
-                      <p className="font-[family-name:var(--font-mono)] text-xs font-semibold text-slate-900">
+                      <p className="text-xs font-semibold text-slate-900 mb-1">
                         {rupees(b.totalAmountInr)}
                       </p>
-                      <span
-                        className={`inline-block mt-0.5 rounded px-1.5 py-0.2 font-[family-name:var(--font-mono)] text-[0.625rem] font-semibold uppercase ${
-                          b.status === "CONFIRMED"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : b.status === "PAYMENT_INITIATED"
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {b.status}
-                      </span>
+                      <StatusBadge status={b.status} />
                     </div>
                   </div>
                 ))
@@ -301,12 +298,16 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Recent Inquiries */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+        <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Latest Inquiries & Leads</h3>
-              <Link href="/admin/inquiries" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-                View all →
+              <h3 className="text-xs font-semibold text-slate-700">Latest inquiries &amp; leads</h3>
+              <Link
+                href="/admin/inquiries"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-crimson hover:underline"
+              >
+                <span>View all</span>
+                <Icon name="arrow" size={12} strokeWidth={2} />
               </Link>
             </div>
 
@@ -318,15 +319,13 @@ export default function AdminDashboardPage() {
                   <div key={inq.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-900 truncate">{inq.name}</p>
-                      <p className="font-[family-name:var(--font-mono)] text-[0.6875rem] text-slate-500">
-                        {inq.phone}
-                      </p>
+                      <p className="text-[0.6875rem] text-slate-500">{inq.phone}</p>
                     </div>
                     <div className="text-right flex-none">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-medium text-slate-700 uppercase">
-                        {inq.kind}
+                      <span className="rounded-[var(--radius-control)] bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-700">
+                        {displayKindLabel(inq.kind)}
                       </span>
-                      <p className="mt-0.5 text-[0.625rem] text-slate-400 font-mono">
+                      <p className="mt-1 text-[0.6875rem] text-slate-400">
                         {new Date(inq.createdAt).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",

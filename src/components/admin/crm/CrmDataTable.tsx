@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Spinner } from "@/components/ui/Spinner";
+import { Icon } from "@/components/ui/Icon";
 
 export interface Column<T> {
   key: string;
@@ -35,7 +36,7 @@ interface CrmDataTableProps<T> {
   serverPagination?: ServerPagination;
 }
 
-export function CrmDataTable<T extends Record<string, any>>({
+export function CrmDataTable<T extends object>({
   columns,
   data,
   keyField,
@@ -54,12 +55,16 @@ export function CrmDataTable<T extends Record<string, any>>({
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
+  const isServer = Boolean(serverPagination);
+
   const getKey = (row: T): string => {
     if (typeof keyField === "function") return keyField(row);
     return String(row[keyField]);
   };
 
   const handleSort = (key: string) => {
+    // Never sort client-side when server pagination is active (only 1 page of rows is loaded).
+    if (isServer) return;
     if (sortKey === key) {
       if (sortOrder === "asc") setSortOrder("desc");
       else {
@@ -73,10 +78,10 @@ export function CrmDataTable<T extends Record<string, any>>({
   };
 
   const sortedData = useMemo(() => {
-    if (!sortKey) return data;
+    if (isServer || !sortKey) return data;
     return [...data].sort((a, b) => {
-      const valA = a[sortKey];
-      const valB = b[sortKey];
+      const valA = (a as Record<string, unknown>)[sortKey];
+      const valB = (b as Record<string, unknown>)[sortKey];
       if (valA === valB) return 0;
       if (valA == null) return 1;
       if (valB == null) return -1;
@@ -87,14 +92,13 @@ export function CrmDataTable<T extends Record<string, any>>({
         ? String(valA).localeCompare(String(valB))
         : String(valB).localeCompare(String(valA));
     });
-  }, [data, sortKey, sortOrder]);
+  }, [data, isServer, sortKey, sortOrder]);
 
-  const isServer = !!serverPagination;
-  const activePage = isServer ? serverPagination.page : currentPage;
-  const activePageSize = isServer ? serverPagination.pageSize : pageSize;
-  const totalCount = isServer ? serverPagination.total : sortedData.length;
+  const activePage = isServer ? serverPagination!.page : currentPage;
+  const activePageSize = isServer ? serverPagination!.pageSize : pageSize;
+  const totalCount = isServer ? serverPagination!.total : sortedData.length;
   const totalPages = isServer
-    ? Math.max(1, serverPagination.totalPages)
+    ? Math.max(1, serverPagination!.totalPages)
     : Math.max(1, Math.ceil(totalCount / activePageSize));
 
   const pageStart = (activePage - 1) * activePageSize;
@@ -109,8 +113,8 @@ export function CrmDataTable<T extends Record<string, any>>({
 
   const isAllPageSelected =
     paginatedData.length > 0 &&
-    selectedIds &&
-    paginatedData.every((row) => selectedIds.has(getKey(row)));
+    Boolean(selectedIds) &&
+    paginatedData.every((row) => selectedIds!.has(getKey(row)));
 
   const toggleSelectAll = () => {
     if (!onSelectionChange || !selectedIds) return;
@@ -135,7 +139,7 @@ export function CrmDataTable<T extends Record<string, any>>({
   const handlePageChange = (newPage: number) => {
     const clamped = Math.max(1, Math.min(totalPages, newPage));
     if (isServer) {
-      serverPagination.onPageChange(clamped);
+      serverPagination!.onPageChange(clamped);
     } else {
       setCurrentPage(clamped);
     }
@@ -143,7 +147,7 @@ export function CrmDataTable<T extends Record<string, any>>({
 
   const handlePageSizeChange = (newSize: number) => {
     if (isServer) {
-      serverPagination.onPageSizeChange?.(newSize);
+      serverPagination!.onPageSizeChange?.(newSize);
     } else {
       setPageSize(newSize);
       setCurrentPage(1);
@@ -151,10 +155,10 @@ export function CrmDataTable<T extends Record<string, any>>({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div className="flex flex-col rounded-[var(--radius-modal)] border border-slate-200 bg-white shadow-xs overflow-hidden">
       {/* Optional Top Bulk Actions Bar */}
       {selectable && selectedIds && selectedIds.size > 0 && (
-        <div className="flex items-center justify-between border-b border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-900 transition-all">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-brand-crimson/5 px-4 py-2.5 text-xs text-slate-900">
           <span className="font-semibold">
             {selectedIds.size} record{selectedIds.size > 1 ? "s" : ""} selected
           </span>
@@ -166,7 +170,7 @@ export function CrmDataTable<T extends Record<string, any>>({
       <div className="no-scrollbar overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
               {selectable && (
                 <th className="w-10 px-4 py-3 text-center">
                   <input
@@ -174,32 +178,40 @@ export function CrmDataTable<T extends Record<string, any>>({
                     checked={isAllPageSelected}
                     onChange={toggleSelectAll}
                     aria-label="Select all on this page"
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="h-4 w-4 rounded border-slate-300 accent-brand-crimson"
                   />
                 </th>
               )}
-              {columns.map((col) => (
-                <th
-                  key={col.key}
-                  onClick={() => col.sortable && handleSort(col.key)}
-                  className={`px-4 py-3 font-semibold ${
-                    col.sortable ? "cursor-pointer select-none hover:text-slate-900" : ""
-                  } ${col.className || ""}`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span>{col.header}</span>
-                    {col.sortable && (
-                      <span className="text-[0.625rem]">
-                        {sortKey === col.key
-                          ? sortOrder === "asc"
-                            ? "▲"
-                            : "▼"
-                          : "⇅"}
-                      </span>
-                    )}
-                  </div>
-                </th>
-              ))}
+              {columns.map((col) => {
+                // Hide sort affordance entirely when serverPagination is passed
+                const canSort = !isServer && Boolean(col.sortable);
+                return (
+                  <th
+                    key={col.key}
+                    onClick={() => canSort && handleSort(col.key)}
+                    className={`px-4 py-3 font-semibold whitespace-nowrap ${
+                      canSort ? "cursor-pointer select-none hover:text-slate-900" : ""
+                    } ${col.className || ""}`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>{col.header}</span>
+                      {canSort && (
+                        <span className="text-slate-400">
+                          {sortKey === col.key ? (
+                            sortOrder === "asc" ? (
+                              <Icon name="chevronUp" size={12} strokeWidth={2} />
+                            ) : (
+                              <Icon name="chevron" size={12} strokeWidth={2} />
+                            )
+                          ) : (
+                            <Icon name="sort" size={12} strokeWidth={1.8} />
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -210,7 +222,7 @@ export function CrmDataTable<T extends Record<string, any>>({
                   className="py-16 text-center text-slate-500"
                 >
                   <div className="flex flex-col items-center justify-center gap-2.5">
-                    <Spinner size={22} className="text-indigo-600" />
+                    <Spinner size={22} className="text-brand-crimson" />
                     <p className="text-xs text-slate-500 font-medium">Loading data…</p>
                   </div>
                 </td>
@@ -236,7 +248,7 @@ export function CrmDataTable<T extends Record<string, any>>({
                       onRowClick ? "cursor-pointer" : ""
                     } ${
                       isSelected
-                        ? "bg-indigo-50/40 hover:bg-indigo-50/60"
+                        ? "bg-brand-crimson/5 hover:bg-brand-crimson/10"
                         : "hover:bg-slate-50/80"
                     }`}
                   >
@@ -248,15 +260,18 @@ export function CrmDataTable<T extends Record<string, any>>({
                           onClick={(e) => toggleSelectRow(id, e)}
                           onChange={() => {}}
                           aria-label={`Select row ${id}`}
-                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                          className="h-4 w-4 rounded border-slate-300 accent-brand-crimson"
                         />
                       </td>
                     )}
-                    {columns.map((col) => (
-                      <td key={col.key} className={`px-4 py-3.5 text-slate-700 ${col.className || ""}`}>
-                        {col.render ? col.render(row) : String(row[col.key] ?? "—")}
-                      </td>
-                    ))}
+                    {columns.map((col) => {
+                      const raw = (row as Record<string, unknown>)[col.key];
+                      return (
+                        <td key={col.key} className={`px-4 py-3.5 text-slate-700 ${col.className || ""}`}>
+                          {col.render ? col.render(row) : String(raw ?? "—")}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })
@@ -280,7 +295,7 @@ export function CrmDataTable<T extends Record<string, any>>({
               <select
                 value={activePageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500"
+                className="rounded-[var(--radius-input)] border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 outline-none focus:border-brand-crimson"
               >
                 {[10, 25, 50, 100].map((size) => (
                   <option key={size} value={size}>
@@ -296,18 +311,19 @@ export function CrmDataTable<T extends Record<string, any>>({
               type="button"
               disabled={activePage <= 1}
               onClick={() => handlePageChange(1)}
-              className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              className="grid h-7 w-7 place-items-center rounded-[var(--radius-control)] border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-default"
               aria-label="First page"
             >
-              «
+              <Icon name="chevronsLeft" size={14} strokeWidth={2} />
             </button>
             <button
               type="button"
               disabled={activePage <= 1}
               onClick={() => handlePageChange(activePage - 1)}
-              className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-control)] border border-slate-200 px-2.5 font-medium hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-default"
             >
-              Prev
+              <Icon name="chevronLeft" size={12} strokeWidth={2} />
+              <span>Prev</span>
             </button>
             <span className="px-2 font-medium text-slate-800">
               {activePage} / {totalPages}
@@ -316,18 +332,19 @@ export function CrmDataTable<T extends Record<string, any>>({
               type="button"
               disabled={activePage >= totalPages}
               onClick={() => handlePageChange(activePage + 1)}
-              className="rounded-md border border-slate-200 px-2.5 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-control)] border border-slate-200 px-2.5 font-medium hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-default"
             >
-              Next
+              <span>Next</span>
+              <Icon name="chevronRight" size={12} strokeWidth={2} />
             </button>
             <button
               type="button"
               disabled={activePage >= totalPages}
               onClick={() => handlePageChange(totalPages)}
-              className="rounded-md border border-slate-200 px-2 py-1 font-medium hover:bg-slate-50 disabled:opacity-40"
+              className="grid h-7 w-7 place-items-center rounded-[var(--radius-control)] border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-default"
               aria-label="Last page"
             >
-              »
+              <Icon name="chevronsRight" size={14} strokeWidth={2} />
             </button>
           </div>
         </div>

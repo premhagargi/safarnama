@@ -21,6 +21,11 @@ interface CrmFilterBarProps {
   extraActions?: React.ReactNode;
 }
 
+function pluralizeFilterLabel(label: string): string {
+  if (label.endsWith("s")) return `${label}es`;
+  return `${label}s`;
+}
+
 export function CrmFilterBar({
   searchQuery,
   onSearchChange,
@@ -36,7 +41,7 @@ export function CrmFilterBar({
     filters.some((f) => f.value !== "" && f.value !== "all");
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+    <div className="flex flex-col gap-3 rounded-[var(--radius-modal)] border border-slate-200 bg-white p-3.5 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative min-w-[240px] flex-1 sm:max-w-md">
@@ -51,15 +56,16 @@ export function CrmFilterBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-8 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:bg-white"
+            className="h-9 w-full rounded-[var(--radius-input)] border border-slate-200 bg-slate-50/70 pl-9 pr-8 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:border-brand-crimson focus:bg-white"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              ×
+              <Icon name="close" size={14} strokeWidth={2} />
             </button>
           )}
         </div>
@@ -71,9 +77,10 @@ export function CrmFilterBar({
               <select
                 value={filter.value}
                 onChange={(e) => filter.onChange(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-indigo-500 focus:bg-white"
+                aria-label={filter.label}
+                className="h-9 rounded-[var(--radius-input)] border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-brand-crimson focus:bg-white"
               >
-                <option value="all">All {filter.label}s</option>
+                <option value="all">All {pluralizeFilterLabel(filter.label)}</option>
                 {filter.options.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -87,7 +94,7 @@ export function CrmFilterBar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              className="h-9 rounded-[var(--radius-control)] border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
             >
               Reset
             </button>
@@ -98,7 +105,7 @@ export function CrmFilterBar({
               type="button"
               onClick={onExportCsv}
               disabled={isExporting}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 shadow-2xs"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 shadow-2xs cursor-pointer"
             >
               {isExporting ? (
                 <Spinner size={14} className="text-slate-600" />

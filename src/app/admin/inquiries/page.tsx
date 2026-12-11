@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { adminQueryKeys, invalidateInquiryDomain } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
+import { useListFilters } from "@/lib/admin/use-list-filters";
+import { displayKindLabel, getStatusMeta } from "@/lib/admin/status";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
 import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
-import { Spinner } from "@/components/ui/Spinner";
+import { StatusBadge } from "@/components/admin/crm/StatusBadge";
+import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
+
+type InquiryStatus = "NEW" | "CONTACTED" | "APPROVED" | "DECLINED" | "ARCHIVED";
 
 interface InquiryItem {
   id: string;
@@ -16,20 +21,30 @@ interface InquiryItem {
   name: string;
   phone: string | null;
   email: string | null;
-  status: "NEW" | "CONTACTED" | "APPROVED" | "DECLINED" | "ARCHIVED";
+  status: InquiryStatus;
   notes: string | null;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   scout?: { name: string; code: string } | null;
   createdAt: string;
 }
 
 export default function AdminInquiriesPage() {
   const queryClient = useQueryClient();
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [kindFilter, setKindFilter] = useState("all");
+  const {
+    page,
+    pageSize,
+    searchInput,
+    debouncedSearch,
+    filters,
+    setSearchQuery,
+    setFilter,
+    setPage,
+    setPageSize,
+    resetFilters,
+  } = useListFilters({
+    defaultFilters: { status: "all", kind: "all" },
+  });
+
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [activeItem, setActiveItem] = useState<InquiryItem | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -39,18 +54,18 @@ export default function AdminInquiriesPage() {
     queryKey: adminQueryKeys.inquiries({
       page,
       limit: pageSize,
-      kind: kindFilter !== "all" ? kindFilter : undefined,
-      status: statusFilter !== "all" ? statusFilter : undefined,
-      q: searchQuery.trim() || undefined,
+      kind: filters.kind !== "all" ? filters.kind : undefined,
+      status: filters.status !== "all" ? filters.status : undefined,
+      q: debouncedSearch || undefined,
     }),
     queryFn: async () => {
       const sp = new URLSearchParams();
       sp.set("page", String(page));
       sp.set("limit", String(pageSize));
-      if (kindFilter && kindFilter !== "all") sp.set("kind", kindFilter);
-      if (statusFilter && statusFilter !== "all") sp.set("status", statusFilter);
-      if (searchQuery.trim()) sp.set("q", searchQuery.trim());
-      const res = await api<{
+      if (filters.kind !== "all") sp.set("kind", filters.kind);
+      if (filters.status !== "all") sp.set("status", filters.status);
+      if (debouncedSearch) sp.set("q", debouncedSearch);
+      return await api<{
         total?: number;
         pages?: number;
         page?: number;
@@ -58,7 +73,6 @@ export default function AdminInquiriesPage() {
         inquiries?: InquiryItem[];
         items?: InquiryItem[];
       }>(`/api/admin/inquiries?${sp.toString()}`);
-      return res;
     },
     placeholderData: keepPreviousData,
   });
@@ -67,8 +81,7 @@ export default function AdminInquiriesPage() {
   const totalRecords = inquiriesResponse?.total ?? inquiries.length;
   const totalPages = inquiriesResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
 
-  // Update Status API call
-  const handleUpdateStatus = async (id: string, newStatus: string) => {
+  const handleUpdateStatus = async (id: string, newStatus: InquiryStatus) => {
     setIsUpdatingStatus(true);
     try {
       await api(`/api/admin/inquiries/${id}`, {
@@ -77,15 +90,14 @@ export default function AdminInquiriesPage() {
       });
       await invalidateInquiryDomain(queryClient);
       if (activeItem && activeItem.id === id) {
-        setActiveItem((prev) => (prev ? { ...prev, status: newStatus as any } : null));
+        setActiveItem((prev) => (prev ? { ...prev, status: newStatus } : null));
       }
       toast.success("Inquiry Status Updated", {
-        description: `Lead status changed to ${newStatus}.`,
+        description: `Lead status changed to ${getStatusMeta(newStatus).label}.`,
       });
-    } catch (e: any) {
-      toast.error("Status Update Failed", {
-        description: e.message || "Failed to update inquiry status.",
-      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to update inquiry status.";
+      toast.error("Status Update Failed", { description: msg });
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -95,11 +107,8 @@ export default function AdminInquiriesPage() {
     {
       key: "status",
       label: "Status",
-      value: statusFilter,
-      onChange: (val) => {
-        setStatusFilter(val);
-        setPage(1);
-      },
+      value: filters.status,
+      onChange: (val) => setFilter("status", val),
       options: [
         { label: "New", value: "NEW" },
         { label: "Contacted", value: "CONTACTED" },
@@ -111,11 +120,8 @@ export default function AdminInquiriesPage() {
     {
       key: "kind",
       label: "Type",
-      value: kindFilter,
-      onChange: (val) => {
-        setKindFilter(val);
-        setPage(1);
-      },
+      value: filters.kind,
+      onChange: (val) => setFilter("kind", val),
       options: [
         { label: "Lead", value: "LEAD" },
         { label: "Trip Inquiry", value: "TRIP" },
@@ -132,12 +138,12 @@ export default function AdminInquiriesPage() {
       const rows = inquiries.map((inq) => [
         inq.id,
         inq.name,
-        inq.phone,
+        inq.phone || "",
         inq.email || "",
         inq.kind,
         inq.status,
-        inq.payload?.destinationWishlist || inq.payload?.circuit || "",
-        inq.payload?.city || "",
+        String(inq.payload?.destinationWishlist || inq.payload?.circuit || ""),
+        String(inq.payload?.city || ""),
         new Date(inq.createdAt).toISOString(),
       ]);
 
@@ -160,17 +166,16 @@ export default function AdminInquiriesPage() {
   const columns: Column<InquiryItem>[] = [
     {
       key: "name",
-      header: "Lead Contact",
-      sortable: true,
+      header: "Lead contact",
       render: (row) => (
         <div>
           <p className="font-semibold text-slate-900">{row.name}</p>
           <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="rounded bg-slate-100 px-1.5 py-0.2 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold text-slate-600 uppercase">
-              {row.kind}
+            <span className="rounded-[var(--radius-control)] bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-medium text-slate-600">
+              {displayKindLabel(row.kind)}
             </span>
             {row.scout && (
-              <span className="text-[0.625rem] text-indigo-600 font-mono">
+              <span className="text-[0.6875rem] text-brand-crimson font-[family-name:var(--font-mono)]">
                 via {row.scout.code}
               </span>
             )}
@@ -181,7 +186,6 @@ export default function AdminInquiriesPage() {
     {
       key: "phone",
       header: "Phone / WhatsApp",
-      sortable: true,
       render: (row) => {
         if (!row.phone) {
           return <p className="text-xs text-slate-400">Not given</p>;
@@ -189,15 +193,16 @@ export default function AdminInquiriesPage() {
         const cleanPhone = row.phone.replace(/[^0-9]/g, "");
         return (
           <div>
-            <p className="font-[family-name:var(--font-mono)] text-xs text-slate-800">{row.phone}</p>
+            <p className="text-xs text-slate-800">{row.phone}</p>
             <a
               href={`https://wa.me/${cleanPhone}`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-600 hover:text-emerald-700"
+              className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-700 hover:underline"
             >
-              WhatsApp →
+              <span>WhatsApp</span>
+              <Icon name="arrow" size={11} strokeWidth={2} />
             </a>
           </div>
         );
@@ -205,48 +210,34 @@ export default function AdminInquiriesPage() {
     },
     {
       key: "details",
-      header: "Interest & Location",
-      render: (row) => (
-        <div className="max-w-[220px] truncate">
-          <p className="text-xs text-slate-800 truncate font-medium">
-            {row.payload?.destinationWishlist || row.payload?.circuit || "General Inquiry"}
-          </p>
-          <p className="text-[0.6875rem] text-slate-500 truncate">
-            {row.payload?.city ? `City: ${row.payload.city}` : ""}
-            {row.payload?.travelStyle ? ` · ${row.payload.travelStyle}` : ""}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      sortable: true,
+      header: "Interest & location",
       render: (row) => {
-        const statusColors: Record<string, string> = {
-          NEW: "bg-blue-50 text-blue-700 border-blue-200",
-          CONTACTED: "bg-amber-50 text-amber-700 border-amber-200",
-          APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
-          DECLINED: "bg-rose-50 text-rose-700 border-rose-200",
-          ARCHIVED: "bg-slate-100 text-slate-600 border-slate-200",
-        };
+        const wishlist = String(
+          row.payload?.destinationWishlist || row.payload?.circuit || "General Inquiry"
+        );
+        const city = row.payload?.city ? String(row.payload.city) : "";
+        const style = row.payload?.travelStyle ? String(row.payload.travelStyle) : "";
         return (
-          <span
-            className={`inline-block rounded-md border px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold uppercase ${
-              statusColors[row.status] || "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {row.status}
-          </span>
+          <div className="max-w-[220px] truncate">
+            <p className="text-xs text-slate-800 truncate font-medium">{wishlist}</p>
+            <p className="text-[0.6875rem] text-slate-500 truncate">
+              {city ? `City: ${city}` : ""}
+              {style ? `${city ? " · " : ""}${style}` : ""}
+            </p>
+          </div>
         );
       },
     },
     {
+      key: "status",
+      header: "Status",
+      render: (row) => <StatusBadge status={row.status} />,
+    },
+    {
       key: "createdAt",
       header: "Received",
-      sortable: true,
       render: (row) => (
-        <span className="font-[family-name:var(--font-mono)] text-xs text-slate-500 whitespace-nowrap">
+        <span className="text-xs text-slate-500 whitespace-nowrap">
           {new Date(row.createdAt).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
@@ -263,7 +254,7 @@ export default function AdminInquiriesPage() {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Leads & Inquiries</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Leads &amp; Inquiries</h1>
           <p className="text-xs text-slate-500">
             Intake from Club invitation requests, tour booking questions, and traveller inquiries.
           </p>
@@ -273,7 +264,7 @@ export default function AdminInquiriesPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60 cursor-pointer"
           >
             {isFetching ? "Refreshing…" : "Refresh"}
           </button>
@@ -282,19 +273,11 @@ export default function AdminInquiriesPage() {
 
       {/* Filter Toolbar */}
       <CrmFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          setPage(1);
-        }}
+        searchQuery={searchInput}
+        onSearchChange={setSearchQuery}
         searchPlaceholder="Filter by name, phone, wishlist, notes…"
         filters={filterOptions}
-        onResetFilters={() => {
-          setSearchQuery("");
-          setStatusFilter("all");
-          setKindFilter("all");
-          setPage(1);
-        }}
+        onResetFilters={resetFilters}
         onExportCsv={handleExportCsv}
         isExporting={isExporting}
       />
@@ -315,11 +298,8 @@ export default function AdminInquiriesPage() {
           pageSize,
           total: totalRecords,
           totalPages,
-          onPageChange: (p) => setPage(p),
-          onPageSizeChange: (s) => {
-            setPageSize(s);
-            setPage(1);
-          },
+          onPageChange: setPage,
+          onPageSizeChange: setPageSize,
         }}
       />
 
@@ -329,20 +309,14 @@ export default function AdminInquiriesPage() {
         onClose={() => setActiveItem(null)}
         title={activeItem?.name || "Inquiry Details"}
         subtitle={activeItem?.id ? `ID: ${activeItem.id}` : undefined}
-        badge={
-          activeItem?.status ? (
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-slate-700">
-              {activeItem.status}
-            </span>
-          ) : undefined
-        }
+        badge={activeItem?.status ? <StatusBadge status={activeItem.status} /> : undefined}
       >
         {activeItem && (
           <div className="space-y-6 text-xs text-slate-700">
             {/* Quick Status Updater */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                Pipeline Lifecycle Stage
+            <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-slate-50 p-4">
+              <label className="text-xs font-semibold text-slate-600 block mb-2">
+                Pipeline lifecycle stage
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {(["NEW", "CONTACTED", "APPROVED", "DECLINED", "ARCHIVED"] as const).map((st) => (
@@ -351,31 +325,31 @@ export default function AdminInquiriesPage() {
                     type="button"
                     disabled={isUpdatingStatus || activeItem.status === st}
                     onClick={() => handleUpdateStatus(activeItem.id, st)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold uppercase transition-all ${
+                    className={`rounded-[var(--radius-control)] px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                       activeItem.status === st
-                        ? "bg-indigo-600 text-white shadow-2xs"
+                        ? "bg-brand-crimson text-white shadow-2xs"
                         : "bg-white border border-slate-200 text-slate-700 hover:border-slate-300"
                     }`}
                   >
-                    {st}
+                    {getStatusMeta(st).label}
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Contact Details */}
-            <div className="space-y-3">
-              <h4 className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">
-                Contact Information
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold text-slate-500">
+                Contact information
               </h4>
-              <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 p-4">
+              <div className="grid grid-cols-2 gap-4 rounded-[var(--radius-modal)] border border-slate-200 p-4">
                 <div>
-                  <span className="text-[0.6875rem] text-slate-400 block">Full Name</span>
+                  <span className="text-[0.6875rem] text-slate-400 block">Full name</span>
                   <p className="font-semibold text-slate-900 text-sm mt-0.5">{activeItem.name}</p>
                 </div>
                 <div>
                   <span className="text-[0.6875rem] text-slate-400 block">Phone</span>
-                  <p className="font-[family-name:var(--font-mono)] font-semibold text-slate-900 text-sm mt-0.5">
+                  <p className="font-semibold text-slate-900 text-sm mt-0.5">
                     {activeItem.phone || "Not given"}
                   </p>
                   {activeItem.phone && (
@@ -383,18 +357,19 @@ export default function AdminInquiriesPage() {
                       href={`https://wa.me/${activeItem.phone.replace(/[^0-9]/g, "")}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-block mt-1 text-[0.6875rem] font-semibold text-emerald-600 hover:underline"
+                      className="inline-flex items-center gap-1 mt-1 text-[0.6875rem] font-semibold text-emerald-700 hover:underline"
                     >
-                      Open WhatsApp Chat ↗
+                      <span>Open WhatsApp chat</span>
+                      <Icon name="external" size={11} strokeWidth={2} />
                     </a>
                   )}
                 </div>
                 {activeItem.email && (
                   <div className="col-span-2">
-                    <span className="text-[0.6875rem] text-slate-400 block">Email Address</span>
+                    <span className="text-[0.6875rem] text-slate-400 block">Email address</span>
                     <a
                       href={`mailto:${activeItem.email}`}
-                      className="font-medium text-indigo-600 hover:underline mt-0.5 block"
+                      className="font-medium text-brand-crimson hover:underline mt-0.5 block"
                     >
                       {activeItem.email}
                     </a>
@@ -404,13 +379,16 @@ export default function AdminInquiriesPage() {
             </div>
 
             {/* Payload Data */}
-            <div className="space-y-3">
-              <h4 className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">
-                Form Submission Payload
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold text-slate-500">
+                Form submission payload
               </h4>
-              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2.5 font-[family-name:var(--font-mono)] text-xs">
+              <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-slate-50/50 p-4 space-y-2.5 text-xs">
                 {Object.entries(activeItem.payload || {}).map(([k, v]) => (
-                  <div key={k} className="flex items-start justify-between gap-4 border-b border-slate-100 pb-1.5 last:border-0 last:pb-0">
+                  <div
+                    key={k}
+                    className="flex items-start justify-between gap-4 border-b border-slate-100 pb-1.5 last:border-0 last:pb-0"
+                  >
                     <span className="text-slate-500 capitalize">{k}:</span>
                     <span className="font-semibold text-slate-900 text-right">{String(v ?? "—")}</span>
                   </div>
@@ -419,7 +397,7 @@ export default function AdminInquiriesPage() {
             </div>
 
             {/* Timestamps */}
-            <div className="rounded-lg border border-slate-100 p-3 text-[0.6875rem] text-slate-400 font-mono">
+            <div className="rounded-[var(--radius-control)] border border-slate-100 p-3 text-[0.6875rem] text-slate-400">
               Created at: {new Date(activeItem.createdAt).toLocaleString("en-IN")}
             </div>
           </div>
