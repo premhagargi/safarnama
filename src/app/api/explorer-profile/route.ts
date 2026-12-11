@@ -3,6 +3,18 @@ import nodemailer from "nodemailer";
 import { normalizePhoneNumber } from "@/lib/phone";
 import { getPrisma } from "@/lib/prisma";
 import crypto from "crypto";
+import {
+  chips,
+  dataTable,
+  escapeHtml,
+  escapeMultiline,
+  heading,
+  lede,
+  note,
+  plainText,
+  renderEmail,
+  section,
+} from "@/lib/email-template";
 
 /**
  * SMTP is configured from the environment (see .env.example). Credentials
@@ -24,13 +36,7 @@ const SMTP_CONFIG = {
 const RECIPIENT_EMAIL = process.env.EXPLORER_NOTIFY_TO || "onexdestinybusiness@gmail.com";
 
 /** User-supplied text is untrusted: escape it before it goes into the HTML email. */
-const esc = (v: unknown): string =>
-  String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+const esc = escapeHtml;
 
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -187,18 +193,15 @@ export async function POST(req: NextRequest) {
       timeStyle: "medium",
     });
 
-    const formatList = (items: string[] | string) => {
-      if (Array.isArray(items)) {
-        if (items.length === 0) return "<em>None selected</em>";
-        return items
-          .map(
-            (item) =>
-              `<span style="display:inline-block;background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;border-radius:12px;padding:3px 10px;margin:2px 4px 2px 0;font-size:12px;font-weight:600;">${esc(item)}</span>`
-          )
-          .join(" ");
-      }
-      return items ? esc(items) : "<em>None</em>";
-    };
+    const formatList = (items: string[] | string) =>
+      chips(
+        (Array.isArray(items) ? items : [items]).filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0
+        )
+      );
+
+    const asList = (items: string[] | string) =>
+      (Array.isArray(items) ? items : [items]).filter(Boolean).join(", ") || "None given";
 
     const chapterDisplay =
       lifeChapter === "Other" && lifeChapterOther
@@ -210,125 +213,71 @@ export async function POST(req: NextRequest) {
         ? `Custom: ${dreamDestinationCustom}`
         : dreamDestination || "Not specified";
 
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8" />
-        <title>New Explorer Profile Submission</title>
-      </head>
-      <body style="margin:0;padding:24px;background-color:#fff5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #fbcfe8;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(244,63,94,0.1);">
-          <!-- Header -->
-          <tr>
-            <td style="background:linear-gradient(135deg, #0b3550 0%, #1a6e96 50%, #3ba4d9 100%);padding:32px 28px;text-align:center;color:#ffffff;">
-              <p style="margin:0 0 6px 0;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;color:#e3f3fb;">✦ ONE-X-DESTINY · EXPEDITION DISPATCH ✦</p>
-              <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.5px;">New Explorer Profile Unlocked ✨</h1>
-              <p style="margin:8px 0 0 0;font-size:14px;color:#e3f3fb;">A new explorer has submitted their blueprint for Batch Nº 001</p>
-            </td>
-          </tr>
-
-          <!-- Key Details Callout -->
-          <tr>
-            <td style="padding:28px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4fafd;border:1px solid #d0e7f5;border-radius:12px;margin-bottom:24px;">
-                <tr>
-                  <td style="padding:16px 20px;">
-                    <table role="presentation" width="100%" cellpadding="4" cellspacing="0">
-                      <tr>
-                        <td width="35%" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Explorer Name:</td>
-                        <td style="font-size:16px;font-weight:800;color:#0b3550;">${esc(fullName)}</td>
-                      </tr>
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Email Address:</td>
-                        <td style="font-size:15px;color:#1f2937;"><a href="mailto:${esc(email)}" style="color:#1a6e96;text-decoration:none;font-weight:600;">${esc(email)}</a></td>
-                      </tr>
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">WhatsApp / Phone:</td>
-                        <td style="font-size:15px;color:#1f2937;">
-                          <a href="https://wa.me/${normalizedPhone.replace(/[^0-9]/g, "")}" style="color:#059669;text-decoration:none;font-weight:700;">
-                            ${esc(phoneResult.formattedDisplay)} (${esc(normalizedPhone)})
-                          </a>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Gender:</td>
-                        <td style="font-size:14px;color:#374151;">${esc(gender || "Not specified")}</td>
-                      </tr>
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Date of Birth:</td>
-                        <td style="font-size:14px;color:#374151;">${esc(dob || "Not specified")}</td>
-                      </tr>
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Life Chapter:</td>
-                        <td style="font-size:14px;font-weight:600;color:#12577a;">${esc(chapterDisplay)}</td>
-                      </tr>
-                      ${databaseRecordId ? `
-                      <tr>
-                        <td style="font-size:12px;font-weight:700;text-transform:uppercase;color:#12577a;letter-spacing:1px;">Database Record:</td>
-                        <td style="font-size:13px;font-family:monospace;color:#0b3550;">${esc(databaseRecordId)}</td>
-                      </tr>
-                      ` : ''}
-                    </table>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Detailed Answers Section -->
-              <h3 style="margin:24px 0 12px 0;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#0b3550;border-bottom:2px solid #d0e7f5;padding-bottom:6px;">
-                Travel Preferences & Profile
-              </h3>
-
-              <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">1. Dream Destination:</p>
-                <div style="padding:10px 14px;background:#f4fafd;border-left:4px solid #1a6e96;border-radius:4px;font-size:14px;color:#0b3550;font-weight:600;">
-                  ${esc(destinationDisplay)}
-                </div>
-              </div>
-
-              <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">2. Tourist Destination Wishlist:</p>
-                <div>${formatList(wishlistDestinations)}</div>
-              </div>
-
-              <div style="margin-bottom:18px;">
-                <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">3. Travel Interests & Vibe:</p>
-                <div>${formatList(interests)}</div>
-              </div>
-
-              ${
-                notes
-                  ? `
-                <div style="margin-bottom:18px;">
-                  <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0b3550;">Additional Notes / Secret Dreams:</p>
-                  <div style="padding:12px;background:#f4fafd;border:1px dashed #5cc9d6;border-radius:8px;font-size:14px;color:#374151;white-space:pre-wrap;">${esc(notes)}</div>
-                </div>
-              `
-                  : ""
+    const htmlContent = renderEmail({
+      preheader: `${fullName} — ${destinationDisplay}`,
+      eyebrow: `Explorer profile · ${timestamp}`,
+      title: "New explorer profile",
+      content: [
+        heading("New explorer profile"),
+        lede(
+          `${esc(fullName)} submitted a profile. Contact details and stated preferences are below.`
+        ),
+        dataTable([
+          {
+            label: "Email",
+            value: `<a href="mailto:${esc(email)}" style="color:#b31e3c;text-decoration:underline;">${esc(email)}</a>`,
+          },
+          normalizedPhone
+            ? {
+                label: "WhatsApp",
+                value: `<a href="https://wa.me/${normalizedPhone.replace(/[^0-9]/g, "")}" style="color:#b31e3c;text-decoration:underline;">${esc(phoneResult.formattedDisplay)}</a>`,
               }
+            : null,
+          { label: "Gender", value: esc(gender || "Not given") },
+          { label: "Date of birth", value: esc(dob || "Not given") },
+          { label: "Life chapter", value: esc(chapterDisplay) },
+          databaseRecordId
+            ? { label: "Record", value: esc(databaseRecordId), mono: true }
+            : null,
+        ]),
+        section("Dream destination", esc(destinationDisplay)),
+        section("Wishlist", formatList(wishlistDestinations)),
+        section("Interests", formatList(interests)),
+        notes ? section("Notes", escapeMultiline(notes)) : "",
+        note(`Submitted ${esc(timestamp)} IST.`),
+      ].join("\n"),
+      footerNote: "ONE X DESTINY · Internal dispatch",
+    });
 
-              <!-- Submission Metadata -->
-              <div style="margin-top:28px;padding-top:16px;border-top:1px solid #e3f3fb;font-size:12px;color:#9ca3af;text-align:center;">
-                <p style="margin:0 0 4px 0;">Submitted on: <strong style="color:#6b7280;">${esc(timestamp)}</strong></p>
-                <p style="margin:0;">Dispatched automatically by ONE-X-DESTINY Web Core</p>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </body>
-      </html>
-    `;
+    const textContent = plainText([
+      `New explorer profile`,
+      ``,
+      `Name: ${fullName}`,
+      `Email: ${email}`,
+      normalizedPhone && `WhatsApp: ${phoneResult.formattedDisplay} (${normalizedPhone})`,
+      `Gender: ${gender || "Not given"}`,
+      `Date of birth: ${dob || "Not given"}`,
+      `Life chapter: ${chapterDisplay}`,
+      databaseRecordId && `Record: ${databaseRecordId}`,
+      ``,
+      `Dream destination: ${destinationDisplay}`,
+      `Wishlist: ${asList(wishlistDestinations)}`,
+      `Interests: ${asList(interests)}`,
+      notes && `Notes: ${notes}`,
+      ``,
+      `Submitted ${timestamp} IST.`,
+    ]);
 
     // 6. Optional Email Notification Dispatch via SMTP (non-blocking if SMTP network fails)
     try {
       if (!SMTP_CONFIG.auth.user || !SMTP_CONFIG.auth.pass) throw new Error("SMTP not configured (set SMTP_USER / SMTP_PASS)");
       const transporter = nodemailer.createTransport(SMTP_CONFIG);
       const emailPromise = transporter.sendMail({
-        from: `"ONE-X-DESTINY Explorer Form" <${SMTP_CONFIG.auth.user}>`,
+        from: `"ONE X DESTINY" <${SMTP_CONFIG.auth.user}>`,
         to: RECIPIENT_EMAIL,
         replyTo: email,
-        subject: `🌟 New Explorer Profile: ${fullName} (${normalizedPhone || email})`,
-        text: `New Explorer Profile:\n\nName: ${fullName}\nEmail: ${email}\nPhone: ${normalizedPhone}\nGender: ${gender}\nDOB: ${dob}\nChapter: ${chapterDisplay}\nDestination: ${destinationDisplay}\nWishlist: ${Array.isArray(wishlistDestinations) ? wishlistDestinations.join(", ") : wishlistDestinations}\nInterests: ${Array.isArray(interests) ? interests.join(", ") : interests}\nNotes: ${notes}\nTimestamp: ${timestamp}`,
+        subject: `New explorer profile: ${fullName} (${normalizedPhone || email})`,
+        text: textContent,
         html: htmlContent,
       });
 

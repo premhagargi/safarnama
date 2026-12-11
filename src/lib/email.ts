@@ -1,4 +1,17 @@
 import nodemailer from "nodemailer";
+import {
+  button,
+  codePlate,
+  dataTable,
+  escapeHtml,
+  escapeMultiline,
+  heading,
+  lede,
+  note,
+  plainText,
+  quote,
+  renderEmail,
+} from "./email-template";
 
 const SMTP_USER = process.env.SMTP_USER || "";
 const SMTP_PASS = process.env.SMTP_PASS || "";
@@ -6,6 +19,10 @@ const SMTP_HOST = process.env.SMTP_HOST || "smtp.gmail.com";
 const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
 const SMTP_SECURE = process.env.SMTP_SECURE === "true" || SMTP_PORT === 465;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
+
+const CONCIERGE_HOURS =
+  "Our team replies within three hours between 08:00 and 22:00 IST.";
+const CONCIERGE_PHONE = "+91 98765 43210";
 
 function getTransporter() {
   if (!SMTP_USER || !SMTP_PASS) return null;
@@ -51,68 +68,59 @@ export async function sendTicketConfirmationEmail({
 
   const categoryLabel = category.replace(/_/g, " ");
 
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 28px 24px; border: 1px solid #e8e0d2; background: #faf8f5; color: #16140f;">
-      <p style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6d33; font-weight: 600; margin: 0 0 10px 0;">
-        ONE-X-DESTINY · Concierge Care
-      </p>
-      <h1 style="font-size: 22px; color: #16140f; margin: 0 0 16px 0; font-weight: 400; line-height: 1.3;">
-        We've received your inquiry: <strong style="font-weight: 600;">${ticketNumber}</strong>
-      </h1>
-      <p style="font-size: 14px; line-height: 1.6; color: #3a362f; margin: 0 0 20px 0;">
-        Hello ${name}, your support request has been registered with our Expedition Concierge. A dedicated trip specialist is reviewing your inquiry.
-      </p>
+  const html = renderEmail({
+    preheader: `Ticket ${ticketNumber} is open. A trip specialist is reviewing it now.`,
+    eyebrow: `Concierge · Ticket ${ticketNumber}`,
+    title: `We have your request`,
+    content: [
+      heading("We have your request"),
+      lede(
+        `Hello ${escapeHtml(name)}, your request is logged and a trip specialist is reviewing it. You can follow the thread, and reply to it, from the link below.`
+      ),
+      dataTable([
+        { label: "Reference", value: escapeHtml(ticketNumber), mono: true },
+        { label: "Subject", value: escapeHtml(subject) },
+        { label: "Category", value: escapeHtml(categoryLabel) },
+        { label: "Priority", value: escapeHtml(priority), accent: true },
+        bookingNumber
+          ? { label: "Linked booking", value: escapeHtml(bookingNumber), mono: true }
+          : null,
+      ]),
+      quote("Your message", escapeMultiline(message)),
+      button(trackerUrl, "Open the conversation"),
+      note(CONCIERGE_HOURS),
+      note(
+        `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE} and your request is moved to the front of the queue.`
+      ),
+    ].join("\n"),
+  });
 
-      <div style="background: #ffffff; border: 1px solid #e8e0d2; border-radius: 6px; padding: 18px 20px; margin: 0 0 24px 0;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-          <tr>
-            <td style="color: #7a7365; padding: 4px 0; width: 130px;">Ticket Reference</td>
-            <td style="color: #16140f; font-weight: 600; font-family: monospace;">${ticketNumber}</td>
-          </tr>
-          <tr>
-            <td style="color: #7a7365; padding: 4px 0;">Subject</td>
-            <td style="color: #16140f; font-weight: 500;">${subject}</td>
-          </tr>
-          <tr>
-            <td style="color: #7a7365; padding: 4px 0;">Category</td>
-            <td style="color: #16140f;">${categoryLabel}</td>
-          </tr>
-          <tr>
-            <td style="color: #7a7365; padding: 4px 0;">Priority</td>
-            <td style="color: #8a6d33; font-weight: 600;">${priority}</td>
-          </tr>
-          ${
-            bookingNumber
-              ? `<tr>
-                  <td style="color: #7a7365; padding: 4px 0;">Linked Booking</td>
-                  <td style="color: #16140f; font-family: monospace; font-weight: 600;">${bookingNumber}</td>
-                </tr>`
-              : ""
-          }
-        </table>
-        <div style="border-top: 1px dashed #e8e0d2; margin-top: 14px; padding-top: 12px;">
-          <p style="font-size: 12px; color: #7a7365; margin: 0 0 6px 0; text-transform: uppercase; letter-spacing: 0.05em;">Your initial message:</p>
-          <p style="font-size: 13px; color: #16140f; margin: 0; white-space: pre-wrap; font-style: italic;">"${message}"</p>
-        </div>
-      </div>
-
-      <div style="text-align: center; margin: 28px 0;">
-        <a href="${trackerUrl}" style="display: inline-block; background: #16140f; color: #fbf8f3; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; padding: 13px 26px; border-radius: 4px;">
-          Open Live Concierge Chat →
-        </a>
-      </div>
-
-      <p style="font-size: 12px; color: #7a7365; line-height: 1.5; margin: 0;">
-        Our team responds within 3 hours during active hours (08:00 – 22:00 IST). For urgent disruptions within 24 hours of departure, your call is prioritized at +91 98765 43210.
-      </p>
-    </div>
-  `;
+  const text = plainText([
+    `We have your request`,
+    ``,
+    `Hello ${name}, your request is logged and a trip specialist is reviewing it.`,
+    ``,
+    `Reference: ${ticketNumber}`,
+    `Subject: ${subject}`,
+    `Category: ${categoryLabel}`,
+    `Priority: ${priority}`,
+    bookingNumber && `Linked booking: ${bookingNumber}`,
+    ``,
+    `Your message:`,
+    message,
+    ``,
+    `Open the conversation: ${trackerUrl}`,
+    ``,
+    CONCIERGE_HOURS,
+    `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE}.`,
+  ]);
 
   try {
     await transporter.sendMail({
-      from: `"ONE-X Concierge" <${SMTP_USER}>`,
+      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
       to,
-      subject: `[${ticketNumber}] Support Ticket Confirmed: ${subject}`,
+      subject: `Ticket ${ticketNumber} is open: ${subject}`,
+      text,
       html,
     });
   } catch (err) {
@@ -141,39 +149,42 @@ export async function sendTicketAgentReplyEmail({
 
   if (!transporter) return;
 
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 28px 24px; border: 1px solid #e8e0d2; background: #faf8f5; color: #16140f;">
-      <p style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6d33; font-weight: 600; margin: 0 0 10px 0;">
-        ONE-X-DESTINY · Concierge Update
-      </p>
-      <h1 style="font-size: 20px; color: #16140f; margin: 0 0 14px 0; font-weight: 400; line-height: 1.3;">
-        New response on ticket <strong style="font-weight: 600;">${ticketNumber}</strong>
-      </h1>
-      <p style="font-size: 14px; line-height: 1.6; color: #3a362f; margin: 0 0 18px 0;">
-        Hello ${name}, ${agentName} from the ONE-X Expedition Team has responded to your inquiry:
-      </p>
+  const html = renderEmail({
+    preheader: `${agentName} has replied to ticket ${ticketNumber}.`,
+    eyebrow: `Concierge · Ticket ${ticketNumber}`,
+    title: `${agentName} has replied`,
+    content: [
+      heading(`${agentName} has replied`),
+      lede(
+        `Hello ${escapeHtml(name)}, there is a new response on your request about ${escapeHtml(subject)}.`
+      ),
+      quote(`${escapeHtml(agentName)} wrote`, escapeMultiline(replyMessage)),
+      button(trackerUrl, "Read and reply"),
+      note(
+        `Replying from the thread keeps everything on ticket ${escapeHtml(ticketNumber)}, so whoever picks it up has the full history.`
+      ),
+    ].join("\n"),
+  });
 
-      <div style="background: #ffffff; border-left: 3px solid #8a6d33; border-radius: 4px; padding: 16px 18px; margin: 0 0 24px 0; font-size: 14px; line-height: 1.6; color: #16140f;">
-        ${replyMessage.replace(/\n/g, "<br>")}
-      </div>
-
-      <div style="text-align: center; margin: 24px 0;">
-        <a href="${trackerUrl}" style="display: inline-block; background: #16140f; color: #fbf8f3; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; padding: 12px 24px; border-radius: 4px;">
-          View & Reply in Chat →
-        </a>
-      </div>
-
-      <p style="font-size: 12px; color: #7a7365; margin: 0;">
-        You can reply directly by clicking the link above or tracking ticket <strong>${ticketNumber}</strong> in the ONE-X Support Hub.
-      </p>
-    </div>
-  `;
+  const text = plainText([
+    `${agentName} has replied`,
+    ``,
+    `Hello ${name}, there is a new response on your request about ${subject}.`,
+    ``,
+    `${agentName} wrote:`,
+    replyMessage,
+    ``,
+    `Read and reply: ${trackerUrl}`,
+    ``,
+    `Replying from the thread keeps everything on ticket ${ticketNumber}.`,
+  ]);
 
   try {
     await transporter.sendMail({
-      from: `"ONE-X Concierge" <${SMTP_USER}>`,
+      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
       to,
-      subject: `[Update ${ticketNumber}] ${agentName} responded: ${subject}`,
+      subject: `${agentName} replied on ticket ${ticketNumber}: ${subject}`,
+      text,
       html,
     });
   } catch (err) {
@@ -200,44 +211,52 @@ export async function sendTicketClosedEmail({
 
   if (!transporter) return;
 
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 28px 24px; border: 1px solid #e8e0d2; background: #faf8f5; color: #16140f;">
-      <p style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #2e7d32; font-weight: 600; margin: 0 0 10px 0;">
-        ONE-X-DESTINY · Ticket Resolved
-      </p>
-      <h1 style="font-size: 20px; color: #16140f; margin: 0 0 14px 0; font-weight: 400; line-height: 1.3;">
-        Ticket <strong style="font-weight: 600;">${ticketNumber}</strong> has been resolved
-      </h1>
-      <p style="font-size: 14px; line-height: 1.6; color: #3a362f; margin: 0 0 16px 0;">
-        Hello ${name}, your support request regarding "<strong>${subject}</strong>" has been marked as resolved by our concierge team.
-      </p>
+  const html = renderEmail({
+    preheader: `Ticket ${ticketNumber} is resolved. Reply any time to reopen it.`,
+    eyebrow: `Concierge · Ticket ${ticketNumber}`,
+    title: `This request is now closed`,
+    content: [
+      heading("This request is now closed"),
+      lede(
+        `Hello ${escapeHtml(name)}, your request about ${escapeHtml(subject)} has been marked resolved.`
+      ),
+      dataTable([
+        { label: "Reference", value: escapeHtml(ticketNumber), mono: true },
+        { label: "Subject", value: escapeHtml(subject) },
+        { label: "Status", value: "Resolved", accent: true },
+      ]),
+      resolutionNotes
+        ? quote("How it was resolved", escapeMultiline(resolutionNotes))
+        : "",
+      button(trackerUrl, "View the conversation"),
+      note(
+        `If this is not settled, send a reply from the thread and it reopens against the same reference.`
+      ),
+    ].join("\n"),
+  });
 
-      ${
-        resolutionNotes
-          ? `<div style="background: #ffffff; border: 1px solid #e8e0d2; border-radius: 4px; padding: 14px 16px; margin: 0 0 20px 0; font-size: 13px; color: #3a362f;">
-              <strong style="color: #16140f; display: block; margin-bottom: 4px;">Resolution Summary:</strong>
-              ${resolutionNotes}
-            </div>`
-          : ""
-      }
-
-      <div style="text-align: center; margin: 24px 0;">
-        <a href="${trackerUrl}" style="display: inline-block; background: #16140f; color: #fbf8f3; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; padding: 12px 24px; border-radius: 4px;">
-          View Full Conversation →
-        </a>
-      </div>
-
-      <p style="font-size: 12px; color: #7a7365; margin: 0;">
-        If you require additional assistance on this matter, simply send a reply from the chat page to reopen the conversation.
-      </p>
-    </div>
-  `;
+  const text = plainText([
+    `This request is now closed`,
+    ``,
+    `Hello ${name}, your request about ${subject} has been marked resolved.`,
+    ``,
+    `Reference: ${ticketNumber}`,
+    `Status: Resolved`,
+    resolutionNotes && ``,
+    resolutionNotes && `How it was resolved:`,
+    resolutionNotes || false,
+    ``,
+    `View the conversation: ${trackerUrl}`,
+    ``,
+    `If this is not settled, send a reply from the thread and it reopens against the same reference.`,
+  ]);
 
   try {
     await transporter.sendMail({
-      from: `"ONE-X Concierge" <${SMTP_USER}>`,
+      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
       to,
-      subject: `[Resolved] Ticket ${ticketNumber}: ${subject}`,
+      subject: `Ticket ${ticketNumber} resolved: ${subject}`,
+      text,
       html,
     });
   } catch (err) {
@@ -245,7 +264,7 @@ export async function sendTicketClosedEmail({
   }
 }
 
-/** Sends sharp, branded confirmation email when an admin approves a Club Membership Invitation. */
+/** Sends the confirmation email when an admin approves a Club Membership Invitation. */
 export async function sendClubInvitationApprovedEmail({
   to,
   name,
@@ -260,7 +279,6 @@ export async function sendClubInvitationApprovedEmail({
   wishlist?: string | null;
 }) {
   const portalUrl = `${SITE_URL}/members`;
-  const logoUrl = `${SITE_URL}/brand/logo.png`;
   const transporter = getTransporter();
 
   console.log(`[Email] Club Invitation Approval dispatch -> ${to} (Pass: ${passNumber})`);
@@ -270,69 +288,91 @@ export async function sendClubInvitationApprovedEmail({
     return;
   }
 
-  const html = `
-    <div style="margin: 0 auto; max-width: 440px; background: #0C0E12; border: 1px solid #232731; border-radius: 12px; padding: 24px 22px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #E5E7EB;">
-      <div style="text-align: center; margin-bottom: 12px;">
-        <img src="${logoUrl}" alt="ONE-X-DESTINY" width="130" style="display: block; margin: 0 auto 12px auto; max-width: 130px; height: auto;" />
-        <div style="font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: #C9A86A; font-weight: 700;">
-          FOUNDING COHORT · BATCH Nº 001
-        </div>
-      </div>
+  const html = renderEmail({
+    preheader: `Your membership is confirmed. Pass ${passNumber}.`,
+    eyebrow: `Membership · Pass ${passNumber}`,
+    accentBand: "Founding cohort · Batch No 001",
+    title: `Your membership is confirmed`,
+    content: [
+      heading("Your membership is confirmed"),
+      lede(
+        `Welcome, ${escapeHtml(name)}. Your place in the founding cohort is secured. Early access to each departure, and your member ledger, are open from today.`
+      ),
+      dataTable([
+        { label: "Member pass", value: escapeHtml(passNumber), mono: true },
+        { label: "Standing", value: "Founding member" },
+        { label: "Welcome credit", value: "&#8377;5,000", accent: true },
+        city ? { label: "Home city", value: escapeHtml(city) } : null,
+        wishlist ? { label: "Priority circuit", value: escapeHtml(wishlist) } : null,
+      ]),
+      button(portalUrl, "Enter the member room"),
+      note(
+        `Keep your pass number to hand when you speak to the concierge. Membership is held in your name and is not transferable.`
+      ),
+    ].join("\n"),
+    footerNote: "ONE X DESTINY · Private club travel",
+  });
 
-      <h1 style="font-size: 20px; font-weight: 500; color: #FFFFFF; text-align: center; margin: 0 0 10px 0; letter-spacing: -0.01em;">
-        Invitation Accepted
-      </h1>
-
-      <p style="font-size: 13px; line-height: 1.5; color: #9CA3AF; text-align: center; margin: 0 0 18px 0;">
-        Welcome, <strong style="color: #F3F4F6;">${name}</strong>. Your membership to the private club is confirmed. Early booking privileges and your founding expedition ledger are active.
-      </p>
-
-      <div style="background: #141720; border: 1px solid #262B37; border-radius: 8px; padding: 12px 16px; margin: 0 0 18px 0;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-          <tr>
-            <td style="color: #6B7280; padding: 5px 0;">Member Pass</td>
-            <td style="color: #FFFFFF; font-weight: 700; font-family: monospace; text-align: right;">${passNumber}</td>
-          </tr>
-          <tr>
-            <td style="color: #6B7280; padding: 5px 0;">Standing</td>
-            <td style="color: #C9A86A; font-weight: 600; text-align: right;">Founding Member</td>
-          </tr>
-          <tr>
-            <td style="color: #6B7280; padding: 5px 0;">Ledger Welcome Credit</td>
-            <td style="color: #10B981; font-weight: 700; text-align: right;">₹5,000</td>
-          </tr>
-          ${
-            wishlist
-              ? `<tr>
-                  <td style="color: #6B7280; padding: 5px 0;">Priority Circuit</td>
-                  <td style="color: #D1D5DB; text-align: right; font-weight: 500;">${wishlist}</td>
-                </tr>`
-              : ""
-          }
-        </table>
-      </div>
-
-      <div style="text-align: center; margin-bottom: 18px;">
-        <a href="${portalUrl}" style="display: inline-block; background: #C9A86A; color: #0C0E12; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; padding: 11px 22px; border-radius: 6px;">
-          Access Member Room →
-        </a>
-      </div>
-
-      <p style="font-size: 10px; color: #6B7280; text-align: center; line-height: 1.4; margin: 0;">
-        ONE-X-DESTINY · Private Expeditions & Sanctuary Gatherings<br />
-        Concierge WhatsApp: +91 98765 43210 · Strict Confidentiality
-      </p>
-    </div>
-  `;
+  const text = plainText([
+    `Your membership is confirmed`,
+    ``,
+    `Welcome, ${name}. Your place in the founding cohort is secured.`,
+    `Early access to each departure, and your member ledger, are open from today.`,
+    ``,
+    `Member pass: ${passNumber}`,
+    `Standing: Founding member`,
+    `Welcome credit: Rs 5,000`,
+    city && `Home city: ${city}`,
+    wishlist && `Priority circuit: ${wishlist}`,
+    ``,
+    `Enter the member room: ${portalUrl}`,
+    ``,
+    `Keep your pass number to hand when you speak to the concierge.`,
+    `Membership is held in your name and is not transferable.`,
+  ]);
 
   try {
     await transporter.sendMail({
-      from: `"ONE-X Private Club" <${SMTP_USER}>`,
+      from: `"ONE X DESTINY Private Club" <${SMTP_USER}>`,
       to,
-      subject: `[Accepted] Your ONE-X Private Club Invitation (Pass: ${passNumber})`,
+      subject: `Your membership is confirmed (Pass ${passNumber})`,
+      text,
       html,
     });
   } catch (err) {
     console.warn("[Email] Failed to send club invitation approval email:", err);
   }
+}
+
+/** Sends the one-time verification code used by email sign-in. */
+export function renderOtpEmail(otp: string) {
+  const html = renderEmail({
+    preheader: `${otp} is your verification code. It expires in 10 minutes.`,
+    eyebrow: "Account · Verification",
+    title: "Your verification code",
+    content: [
+      heading("Your verification code"),
+      lede(
+        `Enter this code to confirm your email address and continue. It can be used once.`
+      ),
+      codePlate(otp),
+      note(`The code expires 10 minutes after it was requested.`),
+      note(
+        `If you did not ask for it, no action is needed and nothing has changed on your account.`
+      ),
+    ].join("\n"),
+  });
+
+  const text = plainText([
+    `Your verification code`,
+    ``,
+    otp,
+    ``,
+    `Enter this code to confirm your email address and continue. It can be used once,`,
+    `and expires 10 minutes after it was requested.`,
+    ``,
+    `If you did not ask for it, no action is needed and nothing has changed on your account.`,
+  ]);
+
+  return { html, text };
 }

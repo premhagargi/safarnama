@@ -12,6 +12,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { renderOtpEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -102,22 +103,14 @@ export async function POST(req: NextRequest) {
           socketTimeout: 5000,
         });
 
+        const { html, text } = renderOtpEmail(otp);
+
         await transporter.sendMail({
-          from: `"ONE-X-DESTINY" <${SMTP_USER}>`,
+          from: `"ONE X DESTINY" <${SMTP_USER}>`,
           to: email,
-          subject: `${otp} is your ONEX verification code`,
-          text: `Your ONE-X-DESTINY verification code is: ${otp}\n\nThis code will expire in 10 minutes.\n\nIf you did not request this code, you can safely ignore this email.`,
-          html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e0d2c0; background: #fff6ea;">
-              <p style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #c42746; font-weight: 600; margin: 0 0 12px 0;">ONE-X-DESTINY · Expeditions</p>
-              <h1 style="font-size: 22px; color: #27262d; margin: 0 0 16px 0; font-weight: 500;">Your verification code</h1>
-              <p style="font-size: 14px; color: #3f3d45; margin: 0 0 20px 0; line-height: 1.5;">Use the single-use verification code below to confirm your email and proceed with your reservation:</p>
-              <div style="background: #fffdf9; border: 1px solid #e0d2c0; padding: 16px; text-align: center; font-size: 32px; font-weight: 700; letter-spacing: 0.25em; color: #27262d; font-family: monospace; border-radius: 8px;">
-                ${otp}
-              </div>
-              <p style="font-size: 12px; color: #65626e; margin: 20px 0 0 0;">This code is valid for 10 minutes. If you did not request this reservation code, you can safely ignore this email.</p>
-            </div>
-          `,
+          subject: `${otp} is your verification code`,
+          text,
+          html,
         });
       } catch (mailErr) {
         console.warn("[otp/send] SMTP warning:", mailErr);
