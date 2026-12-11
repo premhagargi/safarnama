@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-// Self-hosted type: no requests to Google, no layout shift from a late stylesheet.
-import "@fontsource-variable/cormorant-garamond/wght.css";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/geist-mono";
-import "@fontsource-variable/inter";
+import { DM_Sans } from "next/font/google";
+// Previous self-hosted fonts preserved as comments:
+// import "@fontsource-variable/cormorant-garamond/wght.css";
+// import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+// import "@fontsource-variable/manrope";
+// import "@fontsource-variable/geist-mono";
+// import "@fontsource-variable/inter";
 import "./globals.css";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-dm-sans",
+});
 
 import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
 import { QueryProvider } from "@/components/providers/QueryProvider";
@@ -48,7 +55,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={dmSans.variable}>
       <body>
         <a
           href="#main"

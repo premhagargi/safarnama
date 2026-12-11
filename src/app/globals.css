@@ -6,8 +6,7 @@
    prices, policies). Champagne is foil: hairlines and small marks,
    never a fill, never body text.
    ───────────────────────────────────────────────────────────── */
-/* Argent CF: licensed display face. One file, /public/fonts/ArgentCF-Regular.woff2.
-   Declared across 100-900 so headings always render in true regular/light weight without faux-bolding. */
+/* Previous @font-face declarations preserved as comments:
 @font-face {
   font-family: "Argent CF";
   font-style: normal;
@@ -22,7 +21,6 @@
     url("/fonts/ArgentCF-Regular.woff2") format("woff2");
 }
 
-/* Florentia: official brand display & headline face (Brand Guidelines §07-09) */
 @font-face {
   font-family: "Florentia";
   font-style: normal;
@@ -66,7 +64,6 @@
   src: url("/fonts/Florentia-Extrabold-trial.ttf") format("truetype");
 }
 
-/* Techno Hideo: official brand accent face (Brand Guidelines §07-09, used to highlight X) */
 @font-face {
   font-family: "Techno Hideo";
   font-style: normal;
@@ -81,6 +78,7 @@
   font-display: swap;
   src: url("/fonts/techno_hideo_bold.ttf") format("truetype");
 }
+*/
 
 @theme {
   /* Official ONEX Destiny Brand Palette (Brand Guidelines §05-06) */
@@ -122,11 +120,19 @@
   --color-ok-paper: #3f6b4a;
   --color-warn-paper: #8f6418;
 
+  /* Previous brand font stack preserved as comments:
   --font-display: "Florentia", "Argent CF", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --font-price: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --font-accent: "Techno Hideo", var(--font-sans);
+  */
+  --font-display: var(--font-dm-sans), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif: var(--font-dm-sans), system-ui, sans-serif;
+  --font-price: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-dm-sans), system-ui, sans-serif;
+  --font-accent: var(--font-dm-sans), system-ui, sans-serif;
 
   /* Unified Editorial pill & concentric radius scale (non-admin) */
   --radius-modal: 28px;
@@ -1135,17 +1141,19 @@
   transition: transform 400ms var(--ease-standard);
 }
 
-/* ── Professional Inter Font for Sonner Toasts ─────────────── */
+/* ── DM Sans Font for Sonner Toasts (previous Inter stack preserved as comments) ── */
 [data-sonner-toaster],
 [data-sonner-toast],
 .onex-inter-toast {
-  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  /* font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; */
+  font-family: var(--font-dm-sans), system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 [data-sonner-toast] [data-title] {
-  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  /* font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; */
+  font-family: var(--font-dm-sans), system-ui, sans-serif !important;
   font-weight: 600 !important;
   font-size: 0.875rem !important;
   letter-spacing: -0.015em !important;
@@ -1153,7 +1161,8 @@
 }
 
 [data-sonner-toast] [data-description] {
-  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  /* font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; */
+  font-family: var(--font-dm-sans), system-ui, sans-serif !important;
   font-weight: 400 !important;
   font-size: 0.8125rem !important;
   letter-spacing: -0.006em !important;
@@ -1163,7 +1172,8 @@
 
 [data-sonner-toast] [data-button],
 [data-sonner-toast] [data-cancel] {
-  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  /* font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; */
+  font-family: var(--font-dm-sans), system-ui, sans-serif !important;
   font-weight: 500 !important;
 }
 
