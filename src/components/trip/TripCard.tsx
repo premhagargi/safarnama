@@ -72,6 +72,13 @@ export function TripEditorialCard({
 
   return (
     <article className="oxd-card oxd-card--interactive photo-zoom group relative flex h-full flex-col">
+      {/* Full-card accessible link overlay (sits above media & paper body, below the z-20 favourite button) */}
+      <Link
+        href={href}
+        aria-label={`Explore ${title}`}
+        className="absolute inset-0 z-[15] rounded-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2"
+      />
+
       {/* Upper Visual Stage */}
       <div className="oxd-card__media relative aspect-[4/3.6] w-full overflow-hidden">
         <Scene
@@ -94,7 +101,7 @@ export function TripEditorialCard({
         />
 
         {/* Top Bar: Frosted Type Badge + Persistent Favourite Toggle */}
-        <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full border border-white/25 bg-night-900/55 px-3 py-1 text-[0.6875rem] font-semibold tracking-wide text-ivory backdrop-blur-md">
             {badge}
           </span>
@@ -108,7 +115,7 @@ export function TripEditorialCard({
               e.stopPropagation();
               void toggleFavourite(slug, title);
             }}
-            className={`relative z-20 grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-md transition-colors cursor-pointer ${
+            className={`pointer-events-auto relative z-20 grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-md transition-colors cursor-pointer ${
               saved
                 ? "border-crimson bg-crimson text-ivory"
                 : "border-white/25 bg-night-900/45 text-ivory hover:border-white/55 hover:bg-night-900/65"
@@ -125,12 +132,7 @@ export function TripEditorialCard({
           </p>
 
           <h3 className="font-[family-name:var(--font-display)] text-[1.35rem] sm:text-[1.48rem] font-normal leading-[1.12] tracking-[-0.01em] text-white line-clamp-2">
-            <Link
-              href={href}
-              className="pointer-events-auto after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2"
-            >
-              {title}
-            </Link>
+            {title}
           </h3>
 
           {seatsLoading ? (
@@ -148,7 +150,7 @@ export function TripEditorialCard({
       </div>
 
       {/* Lower Brand Paper Body */}
-      <div className="flex flex-1 flex-col justify-between gap-3 px-2.5 pb-2 pt-3">
+      <div className="pointer-events-none flex flex-1 flex-col justify-between gap-3 px-2.5 pb-2 pt-3">
         <div className="flex items-center gap-2 text-[0.8rem] font-medium text-ink-soft">
           <Icon name="plane" size={14} strokeWidth={1.8} className="shrink-0 text-ink-muted" />
           <span className="truncate">{originsLine}</span>
