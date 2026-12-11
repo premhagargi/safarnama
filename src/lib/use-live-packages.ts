@@ -54,8 +54,8 @@ export function useLivePackages(minShimmerMs = 450) {
     const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | null = null;
 
-    setLoading(true);
-    setError(null);
+    // loading/error are already correct here: true/null on mount (initial
+    // state), and retry() sets them before bumping `attempt`.
 
     api<LivePackageSummary[]>("/api/packages", {
       signal: ctrl.signal,

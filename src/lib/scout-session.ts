@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { ApiError, api } from "./client-api";
 
 export interface Me {
@@ -28,7 +28,20 @@ const SESSION_STORAGE_KEY = "oxd_cached_session_v1";
 // Global singleton cache in memory
 let globalMe: Me | null | undefined = undefined;
 let isFetching = false;
-const listeners = new Set<(user: Me | null | undefined) => void>();
+const listeners = new Set<() => void>();
+
+function subscribe(onStoreChange: () => void) {
+  listeners.add(onStoreChange);
+  return () => listeners.delete(onStoreChange);
+}
+
+function getSnapshot() {
+  return globalMe;
+}
+
+function getServerSnapshot() {
+  return undefined;
+}
 
 function notify(user: Me | null | undefined) {
   globalMe = user;
@@ -43,7 +56,7 @@ function notify(user: Me | null | undefined) {
       // ignore localStorage quota errors
     }
   }
-  listeners.forEach((listener) => listener(user));
+  listeners.forEach((listener) => listener());
 }
 
 function getStoredSession(): Me | null | undefined {
@@ -70,36 +83,24 @@ function getStoredSession(): Me | null | undefined {
  * Initial render always matches SSR (`undefined`), then syncs local cache + server session in useEffect.
  */
 export function useSession() {
-  const [me, setMe] = useState<Me | null | undefined>(undefined);
-  const [loading, setLoading] = useState<boolean>(true);
+  const me = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    const cached = getStoredSession();
-    if (cached !== undefined) {
-      setMe(cached);
-      setLoading(false);
+    // Prime from the local cache (if any), then revalidate against the server.
+    // notify() runs listener callbacks rather than setting state directly, so
+    // this stays within the "subscribe + notify" effect pattern.
+    if (globalMe === undefined) {
+      const cached = getStoredSession();
+      if (cached !== undefined) notify(cached);
     }
-
-    const handleUpdate = (updatedUser: Me | null | undefined) => {
-      setMe(updatedUser);
-      setLoading(false);
-    };
-
-    listeners.add(handleUpdate);
-
-    // Initial background revalidation
-    refreshSession();
-
-    return () => {
-      listeners.delete(handleUpdate);
-    };
+    void refreshSession();
   }, []);
 
   const refresh = useCallback(async () => {
     return refreshSession(true);
   }, []);
 
-  return { me, loading, refresh };
+  return { me, loading: me === undefined, refresh };
 }
 
 export async function refreshSession(force = false): Promise<Me | null> {
