@@ -1,151 +1,192 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { useLivePackages } from "@/lib/use-live-packages";
 import { useOrigin } from "@/components/origin/OriginContext";
-import { OriginPicker } from "@/components/origin/OriginPicker";
 import { Icon } from "@/components/ui/Icon";
 import { Placeholder } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/Modal";
 import { ORIGINS, originName } from "@/data/origins";
-import { isOwnWay, nextDeparture, priceFrom, upcomingDepartures } from "@/data/queries";
-import type { DepartureOrigin, OriginCity, Trip } from "@/data/types";
+import { isOwnWay, nextDeparture, originsForTrip, priceFrom, tripPath, upcomingDepartures } from "@/data/queries";
+import type { Departure, Destination, OriginCity, Trip } from "@/data/types";
 import { dateRange, rupees, year } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site";
+import { TripFavouriteButton } from "./TripFavouriteButton";
+import { TripShareButton } from "./TripShareButton";
 
 /** Deep link into the booking flow with a departure, city, and guests chosen. */
 export function bookHref(slug: string, dep: string, from: string, guests = 2, rooms = 1) {
   return `/book/${slug}/?dep=${encodeURIComponent(dep)}&from=${encodeURIComponent(from)}&guests=${guests}&rooms=${rooms}`;
 }
 
-function StatusText({ o }: { o: DepartureOrigin }) {
-  if (o.status === "full") return <span className="text-[#a63a2c]">Full · waitlist open</span>;
-  if (o.status === "closed") return <span className="text-ink-muted">Closed</span>;
-  if (o.status === "confirmed") return <span className="text-ok-paper">Confirmed</span>;
-  const inCount = o.seatsTotal - o.seatsAvailable;
-  return (
-    <span className="text-warn-paper">
-      Confirms at {o.minSeats} · {String(inCount).padStart(2, "0")} in
-    </span>
-  );
+/** `?dep=&guests=` carried over from /search/, applied after hydration. */
+function useSearchPreset(trip: Trip) {
+  const [preset, setPreset] = useState<{ dep?: string; guests: number }>({ guests: 2 });
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const guests = Number.parseInt(sp.get("guests") ?? "", 10);
+    const dep = sp.get("dep");
+    setPreset({
+      guests: Number.isFinite(guests) && guests >= 1 && guests <= 10 ? guests : 2,
+      dep: dep && trip.departures.some((d) => d.id === dep) ? dep : undefined,
+    });
+  }, [trip.departures]);
+  return preset;
 }
 
-/** Full plan: every date × origin with exact prices and live seat availability visible by default. */
-export function DatesAndPrices({ trip }: { trip: Trip }) {
+/** A departure as it applies to the visitor's city, with live seats when loaded. */
+function departureFor(
+  trip: Trip,
+  departure: Departure,
+  city: OriginCity,
+  liveBySlug: ReturnType<typeof useLivePackages>["liveBySlug"]
+) {
+  const o = departure.origins.find((x) => x.city === city) ?? departure.origins[0];
+  const key = `${trip.slug}--${departure.id}--${o.city}`;
+  const seats = liveBySlug && key in liveBySlug ? liveBySlug[key].seatsLeft : o.seatsAvailable;
+  const full = o.status === "full" || o.status === "closed" || seats < 1;
+  return { departure, o, seats, full, label: `${dateRange(departure.start, departure.end)} ${year(departure.start)}` };
+}
+
+const moreDates = (n: number) => `${n} more ${n === 1 ? "date" : "dates"}`;
+
+/** The trip's "Starts from" fact, following the header's city picker. */
+export function StartsFrom({ trip }: { trip: Trip }) {
   const { origin } = useOrigin();
+  if (isOwnWay(trip)) return <>Your own way</>;
+  const origins = originsForTrip(trip);
+  return <>{originName(origins.includes(origin) ? origin : origins[0])}</>;
+}
+
+/** Desktop sidebar card: price, next date, Reserve, then Save and Share. */
+export function TripPriceCard({ trip, destination }: { trip: Trip; destination: Destination }) {
+  const { origin } = useOrigin();
+  const { liveBySlug } = useLivePackages(450);
+  const preset = useSearchPreset(trip);
   const own = isOwnWay(trip);
   const deps = upcomingDepartures(trip);
-
-  if (deps.length === 0) {
-    return (
-      <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 text-center text-ink-muted">
-        No open dates right now. Enquire below for upcoming seasonal departures.
-      </div>
-    );
-  }
+  const nextId = preset.dep ?? (nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip))?.departure.id;
+  const departure = deps.find((d) => d.id === nextId) ?? deps[0];
+  const selected = departure ? departureFor(trip, departure, origin, liveBySlug) : null;
+  const price = priceFrom(trip, own ? undefined : origin) || priceFrom(trip);
 
   return (
-    <div className="rounded-3xl border border-paper-line bg-paper-0 overflow-hidden">
-      {/* Mobile-friendly card list (eliminates 720px horizontal scroll on phones) */}
-      <div className="grid divide-y divide-paper-line md:hidden">
-        {deps.map((d) => {
-          const matching = !own ? d.origins.filter((o) => o.city === origin) : d.origins;
-          const visibleOrigins = matching.length ? matching : d.origins.slice(0, 1);
-          return visibleOrigins.map((o) => {
-            const full = o.status === "full" || o.status === "closed" || o.seatsAvailable < 1;
-            return (
-              <div key={`${d.id}-${o.city}-m`} className="flex items-center justify-between gap-3 p-4">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="tnum text-[0.9375rem] font-semibold text-ink">
-                    {dateRange(d.start, d.end)} {year(d.start)}
-                  </p>
-                  <p className="text-[0.8125rem] text-ink-muted">
-                    {own ? "Own way" : `From ${originName(o.city)}`} · <StatusText o={o} />
-                  </p>
-                  <p className="font-price text-[0.875rem] font-semibold text-ink pt-0.5">
-                    {rupees(o.pricePerPerson)} <span className="font-normal font-sans text-ink-muted">/ person</span>
-                  </p>
-                </div>
-                {full ? (
-                  <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow shrink-0 !text-[0.75rem]">
-                    Waitlist
-                  </Link>
-                ) : (
-                  <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson shrink-0 !min-h-10 !px-4 !text-[0.75rem]">
-                    Reserve
-                  </Link>
-                )}
-              </div>
-            );
-          });
-        })}
+    <div className="grid gap-5 rounded-[28px] border border-paper-line bg-paper-0 p-8">
+      <div className="grid gap-1">
+        <p className="t-meta text-ink-muted">From</p>
+        <p className="font-price mt-1 text-[2.75rem] font-bold leading-none tracking-tight text-ink">
+          {price ? rupees(price) : "—"}
+        </p>
+        <p className="t-body-sm text-ink-muted">per person, twin share</p>
       </div>
 
-      {/* Desktop/Tablet full comparison table */}
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[720px] text-left text-[0.9375rem]">
-          <caption className="sr-only">Every date and departure city with prices and seats</caption>
-          <thead className="border-b border-paper-line">
-            <tr className="t-meta text-ink-muted">
-              <th scope="col" className="px-5 py-3 font-medium">Dates</th>
-              <th scope="col" className="px-5 py-3 font-medium">{own ? "Arrival" : "From"}</th>
-              <th scope="col" className="px-5 py-3 text-right font-medium">Per person, twin</th>
-              <th scope="col" className="px-5 py-3 text-right font-medium">Seats</th>
-              <th scope="col" className="px-5 py-3 font-medium">Status</th>
-              <th scope="col" className="px-5 py-3"><span className="sr-only">Reserve</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {deps.flatMap((d) =>
-              d.origins.map((o, i) => {
-                const mine = !own && o.city === origin;
-                return (
-                  <tr key={d.id + o.city} className={`border-b border-paper-line last:border-b-0 ${mine ? "bg-paper-50" : ""}`}>
-                    <td className="tnum px-5 py-3.5 font-semibold">{i === 0 ? `${dateRange(d.start, d.end)} ${year(d.start)}` : ""}</td>
-                    <td className="px-5 py-3.5">
-                      {own ? "Make your own way" : originName(o.city)}
-                      {mine ? <span className="t-meta ml-2 text-crimson">Yours</span> : null}
-                    </td>
-                    <td className="font-price px-5 py-3.5 text-right font-semibold">{rupees(o.pricePerPerson)}</td>
-                    <td className="tnum px-5 py-3.5 text-right">{o.seatsAvailable}</td>
-                    <td className="px-5 py-3.5 text-[0.875rem]">
-                      <StatusText o={o} />
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 ? (
-                        <Link href={`/enquire/?trip=${trip.slug}`} className="link-arrow !text-[0.75rem]">Waitlist</Link>
-                      ) : (
-                        <Link href={bookHref(trip.slug, d.id, o.city)} className="btn btn-crimson !min-h-9 !px-4 !text-[0.75rem]">Reserve</Link>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+      <div className="grid gap-1.5 border-t border-paper-line pt-4">
+        <p className="t-meta text-ink-muted">Dates</p>
+        <p className="tnum t-body-sm font-bold text-ink">
+          {selected
+            ? `Next: ${selected.label}${deps.length > 1 ? ` · ${moreDates(deps.length - 1)}` : ""}`
+            : "No open dates right now"}
+        </p>
       </div>
-      <p className="flex items-center gap-2 border-t border-paper-line px-4 py-3 text-[0.8125rem] text-ink-muted sm:px-5">
-        Seats update in real time with confirmed reservations.
+
+      <Link
+        href={
+          selected && !selected.full
+            ? bookHref(trip.slug, selected.departure.id, selected.o.city, preset.guests)
+            : `/enquire/?trip=${trip.slug}`
+        }
+        className="btn btn-crimson w-full !min-h-14"
+      >
+        {!selected ? "Enquire" : selected.full ? "Join waitlist" : "Reserve this trip"}
+      </Link>
+
+      <div className="grid grid-cols-2 gap-3">
+        <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="block" />
+        <TripShareButton trip={trip} destination={destination} variant="block" />
+      </div>
+
+      <p className="t-body-sm text-ink-muted">
+        Free cancellation 21 days before departure ·{" "}
+        <Link href={`/enquire/?trip=${trip.slug}`} className="text-ink underline underline-offset-4">
+          Ask us
+        </Link>
       </p>
     </div>
   );
 }
 
-/**
- * Clean Airbnb-style Availability & Booking Card:
- * - Single price + live seats line
- * - Unified split box: 1-click Departure Date + Origin (hidden when own-way) + inline Travellers stepper
- * - Total fare integrated into the Reserve CTA (zero duplicate breakdown rows)
- */
-export function BookingPanel({
-  trip,
-  embedded = false,
-}: {
-  trip: Trip;
-  embedded?: boolean;
-}) {
+/** Next departure as a row, the rest behind "See more dates". */
+export function TripDates({ trip }: { trip: Trip }) {
+  const { origin } = useOrigin();
+  const { liveBySlug } = useLivePackages(450);
+  const preset = useSearchPreset(trip);
+  const [expanded, setExpanded] = useState(false);
+  const own = isOwnWay(trip);
+  const deps = upcomingDepartures(trip);
+
+  if (deps.length === 0) {
+    return (
+      <p className="rounded-3xl border border-paper-line bg-paper-0 p-6 text-ink-muted">
+        No open dates right now. Enquire for upcoming seasonal departures.
+      </p>
+    );
+  }
+
+  const [first, ...rest] = deps;
+  const row = (d: Departure) => {
+    const { o, seats, full, label } = departureFor(trip, d, origin, liveBySlug);
+    return (
+      <Link
+        key={d.id}
+        href={full ? `/enquire/?trip=${trip.slug}` : bookHref(trip.slug, d.id, o.city, preset.guests)}
+        className="flex items-center justify-between gap-4 rounded-[20px] border border-paper-line bg-paper-0 px-5 py-4 transition-colors hover:border-ink/40"
+      >
+        <span className="grid min-w-0 gap-0.5">
+          <span className="tnum font-bold text-ink">{label}</span>
+          <span className="t-body-sm text-ink-muted">
+            {trip.days} days · {own ? "Own way" : `From ${originName(o.city)}`} ·{" "}
+            {full ? "Full, join the waitlist" : `${seats} seats left`}
+          </span>
+        </span>
+        <span className="font-price flex-none font-bold text-ink">{rupees(o.pricePerPerson)}</span>
+      </Link>
+    );
+  };
+
+  return (
+    <div className="grid gap-3">
+      {row(first)}
+
+      {rest.length ? (
+        <>
+          <div className="oxd-collapse -mt-3" data-open={expanded} inert={!expanded}>
+            <div className="oxd-collapse__inner">
+              <div className="grid gap-3 pt-3">{rest.map(row)}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 self-start justify-self-start t-body-sm font-bold text-ink"
+          >
+            {expanded ? "See fewer dates" : `See ${moreDates(rest.length)}`}
+            <Icon name="chevron" size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
+          </button>
+        </>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[0.8125rem] text-ink-muted">
+        <span>Prices are per person, twin share.</span>
+        <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
+      </div>
+    </div>
+  );
+}
+
+/** Date, city and traveller pickers with a live total, for the mobile booking sheet. */
+export function BookingPanel({ trip }: { trip: Trip }) {
   const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
   const { liveBySlug, loading: liveLoading, error: liveError, retry: retryLive } = useLivePackages(450);
   const own = isOwnWay(trip);
@@ -197,14 +238,7 @@ export function BookingPanel({
       : false;
 
   return (
-    <div className={embedded ? undefined : "oxd-card"}>
-      <div
-        className={
-          embedded
-            ? "grid gap-5"
-            : "oxd-card__surface grid gap-5 border border-paper-line/45 p-5"
-        }
-      >
+    <div className="grid gap-5">
       {/* 1. Price & Live Seat Count (single clean line) */}
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-1.5">
@@ -313,7 +347,7 @@ export function BookingPanel({
             <div className="px-4 py-3">
               <div className="flex items-center justify-between gap-1">
                 <label
-                  htmlFor={embedded ? "bp-origin-sheet" : "bp-origin"}
+                  htmlFor="bp-origin-sheet"
                   className="block text-[0.625rem] font-bold uppercase tracking-[0.1em] text-ink"
                 >
                   From
@@ -329,7 +363,7 @@ export function BookingPanel({
                 </button>
               </div>
               <select
-                id={embedded ? "bp-origin-sheet" : "bp-origin"}
+                id="bp-origin-sheet"
                 value={origin}
                 onChange={(e) => setOrigin(e.target.value as OriginCity)}
                 className="mt-0.5 w-full bg-transparent text-[0.9375rem] font-medium text-ink-soft outline-none cursor-pointer"
@@ -398,7 +432,6 @@ export function BookingPanel({
       <p className="text-center text-xs text-ink-muted">
         Free cancellation 21 days before departure
       </p>
-      </div>
     </div>
   );
 }
@@ -413,34 +446,26 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
   const [open, setOpen] = useState(false);
   const own = isOwnWay(trip);
   const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
-  const price = priceFrom(trip, own ? undefined : origin);
+  const price = priceFrom(trip, own ? undefined : origin) || priceFrom(trip);
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(39_38_45/0.08)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="min-w-0 flex-1 text-left cursor-pointer"
-          >
-            <p className="font-price truncate text-[1rem] font-bold leading-tight text-ink">
-              {price ? rupees(price) : "—"}
-              <span className="ml-1 font-sans text-xs font-normal text-ink-muted">/ person</span>
-            </p>
-            <p className="tnum mt-0.5 truncate text-[0.75rem] text-ink-muted underline underline-offset-2">
-              {next
-                ? `${dateRange(next.departure.start, next.departure.end)} · ${next.origin.seatsAvailable} seats left`
-                : "View dates"}
-            </p>
-          </button>
+          <div className="min-w-0">
+            <p className="text-[0.75rem] leading-tight text-ink-muted">From</p>
+            <p className="font-price text-[1.375rem] font-bold leading-tight text-ink">{price ? rupees(price) : "—"}</p>
+            <p className="truncate text-[0.75rem] leading-tight text-ink-muted">per person, twin share</p>
+          </div>
 
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-colors hover:bg-crimson-deep active:scale-[0.98] cursor-pointer"
+            aria-haspopup="dialog"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-crimson px-6 text-[0.9375rem] font-bold text-ivory transition-colors hover:bg-crimson-deep active:scale-[0.98]"
           >
-            {next ? "Reserve" : "Check availability"}
+            <Icon name="calendar" size={18} />
+            {next ? "Reserve" : "Check dates"}
           </button>
         </div>
       </div>
@@ -459,7 +484,7 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
           </div>
         }
       >
-        <BookingPanel trip={trip} embedded />
+        <BookingPanel trip={trip} />
       </Modal>
     </>
   );
@@ -505,8 +530,12 @@ export function CalendarButton({ trip, url }: { trip: Trip; url: string }) {
     }
   }
   return (
-    <button type="button" onClick={download} className="btn btn-ghost-paper w-full sm:w-auto">
-      <Icon name="calendar" size={16} /> Add next date to calendar
+    <button
+      type="button"
+      onClick={download}
+      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-semibold text-ink hover:underline"
+    >
+      <Icon name="calendar" size={14} /> Add next date to calendar
     </button>
   );
 }
@@ -527,133 +556,24 @@ export function GetFirstWordLink() {
   );
 }
 
-export function InPageNav({ sections }: { sections: readonly (readonly [string, string])[] }) {
-  const [activeId, setActiveId] = useState<string>(sections[0]?.[0] ?? "");
-  const [headerVisible, setHeaderVisible] = useState(true);
-  const [isLg, setIsLg] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-  const linksRef = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
-
-  useEffect(() => {
-    const checkLg = () => setIsLg(window.innerWidth >= 1024);
-    checkLg();
-    window.addEventListener("resize", checkLg);
-    return () => window.removeEventListener("resize", checkLg);
-  }, []);
-
-  // Synchronize with SiteHeader's visibility event so sticky sub-nav never fights the navbar
-  useEffect(() => {
-    const onVisibility = (e: Event) => {
-      const custom = e as CustomEvent<{ hidden: boolean }>;
-      setHeaderVisible(!custom.detail.hidden);
-    };
-    window.addEventListener("oxd-header-visibility", onVisibility);
-    return () => {
-      window.removeEventListener("oxd-header-visibility", onVisibility);
-    };
-  }, []);
-
-  // Track active section on scroll (throttled with RAF)
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const offset = isLg && headerVisible ? 130 : 70;
-          let current = sections[0]?.[0] ?? "";
-          for (const [id] of sections) {
-            const el = document.getElementById(id);
-            if (el) {
-              const rect = el.getBoundingClientRect();
-              if (rect.top <= offset) {
-                current = id;
-              }
-            }
-          }
-          setActiveId((prev) => (prev !== current ? current : prev));
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [sections, headerVisible, isLg]);
-
-  // Keep active tab in view horizontally on mobile & position sliding underline indicator
-  useEffect(() => {
-    const link = linksRef.current[activeId];
-    if (link) {
-      setIndicator({ left: link.offsetLeft, width: link.offsetWidth });
-    }
-    if (link && navRef.current) {
-      const container = navRef.current.querySelector("[data-nav-scroll]");
-      if (container) {
-        const linkLeft = link.offsetLeft;
-        const linkWidth = link.offsetWidth;
-        const containerWidth = container.clientWidth;
-        container.scrollTo({
-          left: linkLeft - containerWidth / 2 + linkWidth / 2,
-          behavior: "smooth",
-        });
-      }
-    }
-  }, [activeId, isLg]);
-
-  const scrollTo = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-      e.preventDefault();
-      const el = document.getElementById(id);
-      if (!el) return;
-      const navHeight = 48;
-      const headerHeight = isLg && headerVisible ? 76 : 0;
-      const targetY = el.getBoundingClientRect().top + window.scrollY - (headerHeight + navHeight + 16);
-      window.scrollTo({ top: targetY, behavior: "smooth" });
-    },
-    [headerVisible, isLg]
-  );
-
-  const topOffset = isLg && headerVisible ? "76px" : "0px";
-
+/** Shows the lead paragraph; the rest stays in the HTML until asked for. */
+export function ReadMore({ lead, children }: { lead: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
-    <nav
-      ref={navRef}
-      aria-label="On this page"
-      style={{ top: topOffset }}
-      className="surface-paper sticky z-30 w-full max-w-full min-w-0 border-b border-paper-line bg-paper-50 transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-    >
-      <div data-nav-scroll className="no-scrollbar relative flex w-full gap-1 overflow-x-auto">
-        {indicator.width > 0 ? (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-brass transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] z-10"
-            style={{ transform: `translate3d(${indicator.left}px, 0, 0)`, width: `${indicator.width}px` }}
-          />
-        ) : null}
-        {sections.map(([id, label]) => {
-          const isActive = activeId === id;
-          return (
-            <a
-              key={id}
-              href={`#${id}`}
-              ref={(n) => {
-                linksRef.current[id] = n;
-              }}
-              onClick={(e) => scrollTo(e, id)}
-              aria-current={isActive ? "true" : undefined}
-              className={`relative inline-flex min-h-12 flex-none items-center px-4 text-[0.875rem] transition-colors ${
-                isActive ? "text-ink font-semibold" : "text-ink-muted hover:text-ink font-medium"
-              }`}
-            >
-              {label}
-            </a>
-          );
-        })}
+    <div className="grid gap-4 t-body-l leading-[1.75] text-ink-soft">
+      {lead}
+      {/* Kept in the HTML while closed so the full text is still indexed. */}
+      <div className={open ? "grid gap-4" : "hidden"}>
+        {children}
       </div>
-    </nav>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="cursor-pointer justify-self-start t-body-sm font-bold text-ink underline underline-offset-4"
+      >
+        {open ? "Read less" : "Read more"}
+      </button>
+    </div>
   );
 }
-

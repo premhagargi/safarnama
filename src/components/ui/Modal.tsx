@@ -14,7 +14,7 @@ const FOCUSABLE_SELECTOR = [
 
 const EXIT_DURATION_MS = 550;
 
-export type ModalSize = "sm" | "md" | "lg";
+export type ModalSize = "sm" | "md" | "reading" | "lg";
 
 interface ModalProps {
   isOpen: boolean;
@@ -42,6 +42,7 @@ interface ModalProps {
 const SIZE_CLASSES: Record<ModalSize, string> = {
   sm: "max-w-md",
   md: "max-w-lg",
+  reading: "max-w-[720px]",
   lg: "max-w-3xl",
 };
 

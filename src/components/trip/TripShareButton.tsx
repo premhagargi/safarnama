@@ -21,7 +21,7 @@ export function TripShareButton({
 }: {
   trip: Trip;
   destination: Destination;
-  variant?: "circle" | "pill";
+  variant?: "circle" | "pill" | "block";
 }) {
   const { origin } = useOrigin();
 
@@ -94,11 +94,13 @@ export function TripShareButton({
       className={
         variant === "circle"
           ? "grid h-10 w-10 place-items-center rounded-full bg-paper-0 text-ink shadow-md transition-transform active:scale-95 cursor-pointer"
+          : variant === "block"
+          ? "flex h-11 w-full items-center justify-center gap-2 rounded-full border border-paper-line bg-paper-0 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
           : "inline-flex h-9 items-center gap-2 rounded-full border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
       }
     >
       <Icon name="share" size={variant === "circle" ? 18 : 15} />
-      {variant === "pill" ? <span>Share</span> : null}
+      {variant !== "circle" ? <span>Share</span> : null}
     </button>
   );
 }

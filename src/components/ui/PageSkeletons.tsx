@@ -51,23 +51,22 @@ export function TripListingSkeleton() {
 export function TripDetailSkeleton() {
   return (
     <div className="surface-paper min-h-[85svh]" aria-busy="true" aria-label="Loading trip details">
-      <div className="lg:mx-auto lg:w-full lg:max-w-[1440px] lg:px-8 xl:px-14 lg:pt-6">
-        <div className="hidden lg:flex items-center justify-between pb-4">
-          <div className="oxd-skeleton h-4 w-52 rounded-full" />
-          <div className="oxd-skeleton h-9 w-24 rounded-full" />
+      <div className="lg:mx-auto lg:w-full lg:max-w-[1200px] lg:px-6 lg:pt-6">
+        <div className="px-5 py-3 lg:px-0 lg:pt-0">
+          <div className="oxd-skeleton h-8 w-52 rounded-full" />
         </div>
-        <div className="oxd-skeleton h-[46svh] min-h-[320px] max-h-[520px] w-full lg:h-[56svh]" />
-      </div>
-      <div className="relative z-10 -mt-6 rounded-t-[32px] bg-paper-50 pt-7 pb-12 lg:mt-0 lg:rounded-none lg:pt-8">
-        <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+        <div className="px-5 lg:px-0">
+          <div className="oxd-skeleton h-[min(88vw,420px)] w-full rounded-3xl lg:h-[440px] lg:rounded-[28px]" />
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-12 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:px-0 lg:pt-12">
           <div className="grid gap-5">
-            <div className="oxd-skeleton mx-auto h-3 w-40 rounded-full lg:mx-0" />
-            <div className="oxd-skeleton mx-auto h-10 w-3/4 rounded-full lg:mx-0" />
+            <div className="oxd-skeleton h-3 w-40 rounded-full" />
+            <div className="oxd-skeleton h-14 w-3/4 rounded-full" />
             <div className="oxd-skeleton h-20 w-full rounded-3xl" />
             <div className="oxd-skeleton h-40 w-full rounded-3xl" />
           </div>
           <div className="hidden lg:block">
-            <div className="oxd-skeleton h-[420px] w-full rounded-3xl" />
+            <div className="oxd-skeleton h-[420px] w-full rounded-[28px]" />
           </div>
         </div>
       </div>

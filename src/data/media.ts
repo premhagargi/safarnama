@@ -40,10 +40,15 @@ export interface MediaCredit {
   url: string;
 }
 
+export interface Photo {
+  src: string;
+  alt: string;
+}
+
 export interface DestinationMedia {
   hero: string | null;
   heroPortrait: string | null;
-  gallery: string[];
+  gallery: Array<string | Photo>;
   /** Looping hero footage. See the note above. */
   video: string | null;
   /** Dominant tone of the still, used for the loading placeholder. */
@@ -63,7 +68,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   spiti: {
     hero: "/media/spiti/hero.jpg",
     heroPortrait: "/media/spiti/hero-portrait.jpg",
-    gallery: [],
+    gallery: [
+      { src: "https://images.unsplash.com/photo-1673246239376-f3c01a13bab0?auto=format&fit=crop&w=1600&q=80", alt: "Key Monastery stacked on a snow-patched hillside under a deep blue sky" },
+      { src: "https://images.unsplash.com/photo-1617159156637-dfb8655c9f95?auto=format&fit=crop&w=1600&q=80", alt: "Dhankar village and its monastery on the crags above the Spiti river" },
+    ],
     // video: "/media/spiti/hero.mp4",
     video: null,
     tone: "#2a3a52",
@@ -76,7 +84,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   jaisalmer: {
     hero: "/media/jaisalmer/hero.jpg",
     heroPortrait: "/media/jaisalmer/hero-portrait.jpg",
-    gallery: [],
+    gallery: [
+      { src: "https://images.unsplash.com/photo-1767725885743-d3c4f8c2d570?auto=format&fit=crop&w=1600&q=80", alt: "Carved sandstone balconies of the Patwa havelis in Jaisalmer" },
+      { src: "https://images.unsplash.com/photo-1654245363109-b873bb61b2fa?auto=format&fit=crop&w=1600&q=80", alt: "Three saddled camels resting on the sand near Jaisalmer" },
+    ],
     // video: "/media/jaisalmer/hero.mp4",
     video: null,
     tone: "#c9962f",
@@ -102,7 +113,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   varanasi: {
     hero: "/media/varanasi/hero.jpg",
     heroPortrait: "/media/varanasi/portrait-2.jpg",
-    gallery: ["/media/varanasi/portrait-1.jpg"],
+    gallery: [
+      "/media/varanasi/portrait-1.jpg",
+      { src: "https://images.unsplash.com/photo-1561359313-0639aad49ca6?auto=format&fit=crop&w=1600&q=80", alt: "Boats on the Ganges below the stone ghats and temples of Varanasi" },
+    ],
     // video: "/media/varanasi/hero.mp4",
     video: null,
     tone: "#3b3a52",
@@ -128,7 +142,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   meghalaya: {
     hero: "/media/meghalaya/hero.jpg",
     heroPortrait: "/media/meghalaya/hero-portrait.jpg",
-    gallery: [],
+    gallery: [
+      { src: "https://images.unsplash.com/photo-1685346388921-26dd3ae934be?auto=format&fit=crop&w=1600&q=80", alt: "Nohkalikai Falls dropping into a green pool, seen through cloud" },
+      { src: "https://images.unsplash.com/photo-1552985721-bb190b807a1c?auto=format&fit=crop&w=1600&q=80", alt: "A wooden boat with passengers on the clear Umngot river at Dawki" },
+    ],
     // video: "/media/meghalaya/hero.mp4",
     video: null,
     tone: "#34503a",
@@ -143,6 +160,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1664542777435-be75eb20ecd5?auto=format&fit=crop&w=1600&q=80", alt: "Longtail boats on Railay Beach below tall limestone cliffs" },
     ],
     video: null,
     tone: "#0e7072",
@@ -157,6 +175,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1705291700057-bcb1d22dc18c?auto=format&fit=crop&w=1600&q=80", alt: "A camel on the dunes of the Mleiha desert at sunset" },
     ],
     video: null,
     tone: "#c79d4c",
@@ -171,6 +190,8 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1582729845428-af749b248d56?auto=format&fit=crop&w=1600&q=80", alt: "The curved Langkawi Sky Bridge over forested peaks" },
+      { src: "https://images.unsplash.com/photo-1589304122321-2344bad22557?auto=format&fit=crop&w=1600&q=80", alt: "The golden Murugan statue and painted stairs at Batu Caves" },
     ],
     video: null,
     tone: "#2a6a4e",
@@ -185,6 +206,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "https://images.unsplash.com/photo-1508964942454-1a56651d54ac?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1768021807795-08e43cfceb8d?auto=format&fit=crop&w=1600&q=80", alt: "The misty planted mountain and walkway inside the Cloud Forest dome" },
     ],
     video: null,
     tone: "#3d6b5a",
@@ -199,6 +221,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1787058218898-50204db1f92b?auto=format&fit=crop&w=1600&q=80", alt: "A busy Hoi An street strung with red lanterns" },
     ],
     video: null,
     tone: "#356859",
@@ -231,6 +254,25 @@ export function stillFor(
 ): string | null {
   const m = mediaFor(slug);
   return orientation === "portrait" ? m.heroPortrait ?? m.hero : m.hero ?? m.heroPortrait;
+}
+
+/**
+ * Every still for a destination, in the order the trip gallery shows them:
+ * hero, gallery, then the portrait crop. Duplicates are dropped.
+ */
+export function photosFor(slug: string, city: string): Photo[] {
+  const m = mediaFor(slug);
+  const all = [
+    m.hero ? { src: m.hero, alt: m.alt.hero || city } : null,
+    ...m.gallery.map((g, i) => (typeof g === "string" ? { src: g, alt: `${city}, photo ${i + 2}` } : g)),
+    m.heroPortrait ? { src: m.heroPortrait, alt: m.alt.portrait || city } : null,
+  ];
+  const seen = new Set<string>();
+  return all.filter((p): p is Photo => {
+    if (!p || seen.has(p.src)) return false;
+    seen.add(p.src);
+    return true;
+  });
 }
 
 /** Responsive variants for a .jpg path produced by scripts/optimise-media.mjs. */
