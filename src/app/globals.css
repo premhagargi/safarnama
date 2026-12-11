@@ -1177,6 +1177,52 @@
   font-weight: 500 !important;
 }
 
+/* ── Compact toast sizing — sonner defaults to a full-width mobile banner;
+   this trims it to a small floating pill so it stops dominating the screen. */
+[data-sonner-toast] {
+  padding: 11px 14px !important;
+  border-radius: 14px !important;
+  gap: 9px !important;
+  min-height: 0 !important;
+}
+[data-sonner-toast] [data-icon] {
+  width: 16px !important;
+  height: 16px !important;
+  margin-top: 1px !important;
+}
+[data-sonner-toast] [data-close-button] {
+  width: 18px !important;
+  height: 18px !important;
+  top: -8px !important;
+  left: unset !important;
+  right: -8px !important;
+}
+@media (max-width: 600px) {
+  [data-sonner-toaster] {
+    --mobile-offset-left: 12px !important;
+    --mobile-offset-right: 12px !important;
+    --mobile-offset-bottom: 20px !important;
+    --width: min(380px, calc(100vw - 24px)) !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast] {
+    width: var(--width) !important;
+    margin-left: auto !important;
+  }
+  [data-sonner-toaster][data-x-position="left"] [data-sonner-toast],
+  [data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+  [data-sonner-toast] [data-title] {
+    font-size: 0.8rem !important;
+    line-height: 1.1rem !important;
+  }
+  [data-sonner-toast] [data-description] {
+    font-size: 0.74rem !important;
+    line-height: 1.05rem !important;
+  }
+}
+
 /* ── Bottom-Sheet & Modal GPU Motion (Google OS Synchronized) ── */
 @keyframes oxdBackdropIn {
   from { opacity: 0; }
