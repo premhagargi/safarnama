@@ -207,7 +207,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
 
             {isAdmin && (
               <Link
-                href="/admin"
+                href="/admin/dashboard"
                 onClick={() => setDropdownOpen(false)}
                 className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-crimson bg-crimson/5 hover:bg-crimson/10 transition-colors mt-1"
               >

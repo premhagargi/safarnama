@@ -14,7 +14,7 @@ interface InquiryItem {
   id: string;
   kind: string;
   name: string;
-  phone: string;
+  phone: string | null;
   email: string | null;
   status: "NEW" | "CONTACTED" | "APPROVED" | "DECLINED" | "ARCHIVED";
   notes: string | null;
@@ -183,6 +183,9 @@ export default function AdminInquiriesPage() {
       header: "Phone / WhatsApp",
       sortable: true,
       render: (row) => {
+        if (!row.phone) {
+          return <p className="text-xs text-slate-400">Not given</p>;
+        }
         const cleanPhone = row.phone.replace(/[^0-9]/g, "");
         return (
           <div>
@@ -373,16 +376,18 @@ export default function AdminInquiriesPage() {
                 <div>
                   <span className="text-[0.6875rem] text-slate-400 block">Phone</span>
                   <p className="font-[family-name:var(--font-mono)] font-semibold text-slate-900 text-sm mt-0.5">
-                    {activeItem.phone}
+                    {activeItem.phone || "Not given"}
                   </p>
-                  <a
-                    href={`https://wa.me/${activeItem.phone.replace(/[^0-9]/g, "")}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-block mt-1 text-[0.6875rem] font-semibold text-emerald-600 hover:underline"
-                  >
-                    Open WhatsApp Chat ↗
-                  </a>
+                  {activeItem.phone && (
+                    <a
+                      href={`https://wa.me/${activeItem.phone.replace(/[^0-9]/g, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block mt-1 text-[0.6875rem] font-semibold text-emerald-600 hover:underline"
+                    >
+                      Open WhatsApp Chat ↗
+                    </a>
+                  )}
                 </div>
                 {activeItem.email && (
                   <div className="col-span-2">

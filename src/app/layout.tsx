@@ -12,7 +12,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
-import { Toaster } from "sonner";
+import { GlobalToaster } from "@/components/providers/GlobalToaster";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -61,19 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </QueryProvider>
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />
-        <Toaster
-          position="bottom-right"
-          mobileOffset={{ bottom: 88 }}
-          richColors
-          closeButton
-          expand={false}
-          toastOptions={{
-            style: {
-              fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-            },
-            className: "onex-inter-toast",
-          }}
-        />
+        <GlobalToaster />
       </body>
     </html>
   );

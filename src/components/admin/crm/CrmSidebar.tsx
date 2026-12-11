@@ -38,7 +38,7 @@ export function CrmSidebar({
       group: "WORKSPACE",
       items: [
         {
-          href: "/admin",
+          href: "/admin/dashboard",
           label: "Dashboard",
           icon: <Icon name="dashboard" size={16} strokeWidth={1.8} />,
         },
@@ -140,10 +140,12 @@ export function CrmSidebar({
               </p>
               <div className="mt-1 space-y-0.5">
                 {grp.items.map((item) => {
+                  const normalizedPath = pathname?.replace(/\/+$/, "") || "";
+                  const normalizedHref = item.href.replace(/\/+$/, "");
                   const isActive =
-                    item.href === "/admin"
-                      ? pathname === "/admin"
-                      : pathname?.startsWith(item.href);
+                    normalizedPath === normalizedHref ||
+                    (normalizedHref === "/admin/dashboard" && normalizedPath === "/admin") ||
+                    normalizedPath.startsWith(`${normalizedHref}/`);
 
                   return (
                     <Link

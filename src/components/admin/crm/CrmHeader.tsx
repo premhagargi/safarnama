@@ -5,17 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/Icon";
-import { toast } from "sonner";
 
 interface CrmHeaderProps {
   onOpenSidebar: () => void;
   onRefreshSession?: () => void | Promise<unknown>;
 }
 
+type RefreshState = "idle" | "loading" | "done" | "error";
+
 export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshState, setRefreshState] = useState<RefreshState>("idle");
 
   // Generate readable breadcrumbs
   const segments = (pathname || "/admin").split("/").filter(Boolean);
@@ -38,7 +39,7 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
         </button>
 
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
-          <Link href="/admin" className="font-semibold text-slate-500 hover:text-slate-800">
+          <Link href="/admin/dashboard" className="font-semibold text-slate-500 hover:text-slate-800">
             Operations
           </Link>
           <span className="text-slate-300">/</span>
@@ -51,29 +52,36 @@ export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
         <button
           type="button"
           onClick={async () => {
-            setIsRefreshing(true);
+            if (refreshState === "loading") return;
+            setRefreshState("loading");
             try {
               await Promise.all([
                 onRefreshSession?.(),
                 queryClient.invalidateQueries(),
               ]);
-              toast.success("Refreshed", { description: "Session and current view data re-synced." });
+              setRefreshState("done");
             } catch {
-              toast.error("Refresh Failed", { description: "Unable to refresh session or view data." });
+              setRefreshState("error");
             } finally {
-              setIsRefreshing(false);
+              setTimeout(() => setRefreshState("idle"), 1600);
             }
           }}
-          disabled={isRefreshing}
+          disabled={refreshState === "loading"}
           title="Refresh session and current view data"
           className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
         >
-          <Icon
-            name="refresh"
-            size={16}
-            strokeWidth={2}
-            className={isRefreshing ? "animate-spin text-indigo-600" : ""}
-          />
+          {refreshState === "done" ? (
+            <Icon name="check" size={16} strokeWidth={2} className="text-emerald-600" />
+          ) : refreshState === "error" ? (
+            <Icon name="alert" size={16} strokeWidth={2} className="text-red-600" />
+          ) : (
+            <Icon
+              name="refresh"
+              size={16}
+              strokeWidth={2}
+              className={refreshState === "loading" ? "animate-spin text-indigo-600" : ""}
+            />
+          )}
         </button>
 
         <div className="hidden sm:flex items-center gap-2 border-l border-slate-200 pl-3">
