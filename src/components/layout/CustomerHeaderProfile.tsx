@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession, logout } from "@/lib/scout-session";
-import { useFavourites } from "@/components/trip/FavouritesContext";
+import { ACCOUNT_SECTIONS } from "@/components/account/sections";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
@@ -45,7 +45,6 @@ export function SignInTrigger({
 export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileProps) {
   const router = useRouter();
   const { me, refresh } = useSession();
-  const { favourites } = useFavourites();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -148,10 +147,17 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
 
   return (
     <div ref={containerRef} className="relative inline-flex items-center text-left">
+      <Link
+        href="/account/"
+        aria-label="Your account"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-night-900 text-[0.8125rem] font-bold text-ivory lg:hidden"
+      >
+        {initial}
+      </Link>
       <button
         type="button"
         onClick={() => setDropdownOpen((prev) => !prev)}
-        className={`relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-200 cursor-pointer border hover:scale-105 active:scale-95 shadow-xs ${
+        className={`relative hidden h-9 w-9 shrink-0 lg:flex items-center justify-center rounded-full transition-transform duration-200 cursor-pointer border hover:scale-105 active:scale-95 shadow-xs ${
           night
             ? "border-champagne/40 bg-night-800 text-ivory hover:border-champagne ring-1 ring-champagne/20"
             : "border-paper-line bg-paper-0 text-ink hover:border-brass/80 ring-1 ring-black/5"
@@ -187,66 +193,17 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
 
           {/* Navigation Links */}
           <div className="space-y-0.5 py-1">
-            <Link
-              href="/account/?tab=bookings"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <Icon name="calendar" size={16} strokeWidth={1.9} className="text-ink-muted" />
-              <span>My Bookings</span>
-            </Link>
-
-            <Link
-              href="/account/?tab=favourites"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center justify-between gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <span className="flex items-center gap-2.5">
-                <Icon name="heart" size={16} strokeWidth={1.9} className="text-crimson" />
-                <span>Saved Trips</span>
-              </span>
-              {favourites.length > 0 ? (
-                <span className="rounded-full bg-crimson/10 px-2 py-0.5 text-[0.625rem] font-bold text-crimson tnum">
-                  {favourites.length}
-                </span>
-              ) : null}
-            </Link>
-
-            <Link
-              href="/account/?tab=travellers"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <Icon name="users" size={16} strokeWidth={1.9} className="text-ink-muted" />
-              <span>Saved Co-Travellers</span>
-            </Link>
-
-            <Link
-              href="/account/?tab=wallet"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <Icon name="wallet" size={16} strokeWidth={1.9} className="text-ink-muted" />
-              <span>Wallet &amp; Vouchers</span>
-            </Link>
-
-            <Link
-              href="/account/?tab=profile"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <Icon name="user" size={16} strokeWidth={1.9} className="text-ink-muted" />
-              <span>Profile &amp; GSTIN</span>
-            </Link>
-
-            <Link
-              href="/account/?tab=support"
-              onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
-            >
-              <Icon name="chat" size={16} strokeWidth={1.9} className="text-ink-muted" />
-              <span>Concierge &amp; Support</span>
-            </Link>
+            {ACCOUNT_SECTIONS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDropdownOpen(false)}
+                className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
+              >
+                <Icon name={item.icon} size={16} strokeWidth={1.9} className="text-ink-muted" />
+                <span>{item.label}</span>
+              </Link>
+            ))}
 
             {isAdmin && (
               <Link

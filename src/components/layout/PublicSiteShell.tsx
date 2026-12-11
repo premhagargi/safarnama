@@ -27,6 +27,9 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  // The account area has its own navigation, so no marketing header or footer.
+  const isAccount = pathname?.startsWith("/account");
+
   return (
     <QueryProvider>
       <OriginProvider>
@@ -34,9 +37,9 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
           <SmoothScroll />
           <ScrollToTop />
           <GsapObserver />
-          <SiteHeader />
+          {isAccount ? null : <SiteHeader />}
           <main id="main">{children}</main>
-          {isSearchPage ? (
+          {isAccount ? null : isSearchPage ? (
             <div className="hidden md:block">
               <SiteFooter />
             </div>

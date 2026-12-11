@@ -49,7 +49,7 @@ export interface EditorialTripCardProps {
 /**
  * Shared editorial trip card used identically across the Homepage rail,
  * /search/ Featured rail, /search/ results, /tours/, /vacations/,
- * /destinations/, and /account/?tab=favourites.
+ * /destinations/, and /account/saved/.
  */
 export function TripEditorialCard({
   slug,

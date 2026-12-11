@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
+import { AuthForm } from "@/components/auth/AuthModal";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { useSession } from "@/lib/scout-session";
+import { ACCOUNT_SECTIONS } from "./sections";
+import { Loading } from "./ui";
+
+/** Phone tab bar: the four places people go back and forth between. */
+const TABS: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "Explore", icon: "search" },
+  { href: "/account/saved/", label: "Saved", icon: "heart" },
+  { href: "/account/trips/", label: "Trips", icon: "calendar" },
+  { href: "/account/", label: "Account", icon: "user" },
+];
+
+const withSlash = (path: string) => (path.endsWith("/") ? path : `${path}/`);
+
+/**
+ * The account area's own chrome. It replaces the marketing header and footer:
+ * phones get a back button and a bottom tab bar, desktops a sidebar.
+ */
+export function AccountShell({ children }: { children: ReactNode }) {
+  const path = withSlash(usePathname() ?? "/account/");
+  const { me, refresh } = useSession();
+
+  const isHome = path === "/account/";
+  const parent = path.startsWith("/account/trips/") && path !== "/account/trips/" ? "/account/trips/" : "/account/";
+  const activeTab = TABS.find((t) => t.href !== "/" && t.href !== "/account/" && path.startsWith(t.href))?.href ?? "/account/";
+
+  return (
+    <div className="min-h-svh bg-paper-50 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
+      <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 print:hidden">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-4 lg:px-8">
+          <div className={isHome ? "" : "hidden lg:block"}>
+            <Logo tone="paper" size="sm" priority />
+          </div>
+          {!isHome ? (
+            <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
+              <Icon name="arrowLeft" size={22} />
+            </Link>
+          ) : null}
+          <Link href="/" className="btn btn-ghost-paper">
+            Back to home
+          </Link>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[1120px] px-4 py-6 lg:px-8 lg:py-10 print:p-0">
+        {me === undefined ? (
+          <Loading />
+        ) : me === null ? (
+          <div className="mx-auto max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+            <AuthForm
+              title="Log in to your account"
+              subtitle="See your trips, saved places and travellers."
+              onSuccess={() => void refresh()}
+            />
+          </div>
+        ) : (
+          <div className="grid items-start gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <nav aria-label="Account" className="sticky top-24 hidden lg:block print:hidden">
+              <ul className="grid gap-1">
+                {[{ href: "/account/", label: "Overview", icon: "dashboard" as IconName }, ...ACCOUNT_SECTIONS].map((s) => {
+                  const active = s.href === "/account/" ? isHome : path.startsWith(s.href);
+                  return (
+                    <li key={s.href}>
+                      <Link
+                        href={s.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
+                          active ? "bg-night-900 text-ivory" : "text-ink-soft hover:bg-paper-100"
+                        }`}
+                      >
+                        <Icon name={s.icon} size={18} />
+                        {s.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <div className="min-w-0">{children}</div>
+          </div>
+        )}
+      </div>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+      >
+        <ul className="grid grid-cols-4">
+          {TABS.map((t) => {
+            const active = t.href === activeTab;
+            return (
+              <li key={t.href}>
+                <Link
+                  href={t.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold ${
+                    active ? "text-crimson" : "text-ink-muted"
+                  }`}
+                >
+                  <Icon name={t.icon} size={24} strokeWidth={active ? 2 : 1.6} />
+                  {t.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

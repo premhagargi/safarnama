@@ -1,0 +1,155 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Scene } from "@/components/art/Scene";
+import { Icon } from "@/components/ui/Icon";
+import { getDestination } from "@/data/destinations";
+import { originName } from "@/data/origins";
+import { tripPath } from "@/data/queries";
+import type { OriginCity } from "@/data/types";
+import { dateRangeTitle, rupees, year } from "@/lib/format";
+import { bookingStatus, tripFor, useBookings } from "../data";
+import { Badge, copy, EmptyState, formatDate, LoadError, Loading, SectionTitle } from "../ui";
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-6 py-3">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="min-w-0 break-words text-right text-sm font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-paper-line pt-6">
+      <SectionTitle>{title}</SectionTitle>
+      {children}
+    </section>
+  );
+}
+
+export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
+  const { data: bookings, isPending, isError, refetch } = useBookings();
+
+  if (isPending) return <Loading />;
+  if (isError) return <LoadError onRetry={() => void refetch()} />;
+
+  const booking = bookings.find((b) => b.bookingNumber === bookingNumber);
+  if (!booking) {
+    return (
+      <EmptyState icon="file" title="Booking not found" text="This booking is not on your account.">
+        <Link href="/account/trips/" className="btn btn-crimson">See your trips</Link>
+      </EmptyState>
+    );
+  }
+
+  const { trip, departure, origin } = tripFor(booking);
+  const status = bookingStatus(booking);
+  const payment = booking.payments[0];
+  const travellers = booking.manifest.length ? booking.manifest : [{ fullName: booking.leadName, isLead: true }];
+
+  return (
+    <article className="grid max-w-2xl gap-6">
+      {trip ? (
+        <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-paper-100 print:hidden">
+          <Scene
+            destination={getDestination(trip.destination)}
+            decorative
+            priority
+            sizes="(min-width: 1024px) 672px, 100vw"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
+
+      <header className="grid justify-items-start gap-2">
+        <Badge tone={status.tone}>{status.label}</Badge>
+        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-medium leading-tight">
+          {trip?.name ?? booking.package?.name ?? "Your trip"}
+        </h1>
+        {departure ? (
+          <p className="text-ink-muted">
+            {dateRangeTitle(departure.start, departure.end)} {year(departure.start)}
+            {trip && trip.transit !== null && origin ? ` · from ${originName(origin as OriginCity)}` : ""}
+          </p>
+        ) : null}
+      </header>
+
+      <div className="flex flex-wrap gap-3 print:hidden">
+        {trip ? <Link href={tripPath(trip)} className="btn btn-crimson">View itinerary</Link> : null}
+        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
+          Get help
+        </Link>
+        <button type="button" onClick={() => window.print()} className="btn btn-ghost-paper">
+          Print receipt
+        </button>
+      </div>
+
+      <Block title="Booking">
+        <dl className="divide-y divide-paper-line">
+          <Line label="Reference">
+            <button type="button" onClick={() => copy(booking.bookingNumber, "Reference")} className="inline-flex cursor-pointer items-center gap-2 font-mono">
+              {booking.bookingNumber}
+              <Icon name="copy" size={16} className="print:hidden" />
+            </button>
+          </Line>
+          <Line label="Booked on">{formatDate(booking.createdAt)}</Line>
+          <Line label="Room">{booking.roomPreference === "single" ? "Single room" : "Twin share"}</Line>
+          <Line label="Contact">
+            {booking.leadPhone}
+            <br />
+            {booking.leadEmail}
+          </Line>
+          {booking.emergencyContact ? (
+            <Line label="Emergency contact">
+              {[booking.emergencyContact.name, booking.emergencyContact.relation].filter(Boolean).join(", ") || "On file"}
+              <br />
+              {booking.emergencyContact.phone}
+            </Line>
+          ) : null}
+        </dl>
+      </Block>
+
+      <Block title={`Travellers (${booking.travellers})`}>
+        <ul className="divide-y divide-paper-line">
+          {travellers.map((p, i) => (
+            <li key={i} className="py-3">
+              <p className="font-semibold">
+                {p.fullName || "Guest"}
+                {p.isLead ? <span className="ml-2 text-xs text-crimson">Lead</span> : null}
+              </p>
+              <p className="text-sm text-ink-muted">
+                {[p.age ? `${p.age} years` : null, p.gender, p.dietary || booking.dietary].filter(Boolean).join(" · ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      <Block title="Payment">
+        <dl className="divide-y divide-paper-line">
+          <Line label="Total, taxes included">
+            <span className="font-price text-base">{rupees(booking.totalAmount)}</span>
+          </Line>
+          {payment?.paymentMethod ? <Line label="Method">{payment.paymentMethod}</Line> : null}
+          {payment?.gatewayPaymentId ? <Line label="Payment reference">{payment.gatewayPaymentId}</Line> : null}
+          {booking.gstin ? (
+            <Line label="GST invoice">
+              {booking.companyName}
+              <br />
+              {booking.gstin}
+            </Line>
+          ) : null}
+          {booking.latestRefund ? (
+            <Line label={`Refund (${booking.latestRefund.status.toLowerCase()})`}>
+              <span className="font-price">{rupees(booking.latestRefund.amount)}</span>
+              {booking.latestRefund.arn ? <span className="block text-xs">Bank reference {booking.latestRefund.arn}</span> : null}
+            </Line>
+          ) : null}
+        </dl>
+      </Block>
+    </article>
+  );
+}
