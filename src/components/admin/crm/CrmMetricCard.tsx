@@ -3,8 +3,11 @@ import React from "react";
 interface CrmMetricCardProps {
   title: string;
   value: string | number;
+  /** A real period-over-period trend (e.g. "+14.2%"). Omit unless the value is actually computed — never fabricate one. */
   delta?: string;
   isPositive?: boolean;
+  /** A neutral secondary figure that is NOT a trend (e.g. "18 / 40 seats"). Rendered without an up/down arrow. */
+  chip?: string;
   subtext?: string;
   icon?: React.ReactNode;
 }
@@ -14,6 +17,7 @@ export function CrmMetricCard({
   value,
   delta,
   isPositive = true,
+  chip,
   subtext,
   icon,
 }: CrmMetricCardProps) {
@@ -42,6 +46,11 @@ export function CrmMetricCard({
           >
             {isPositive ? "↑ " : "↓ "}
             {delta}
+          </span>
+        )}
+        {!delta && chip && (
+          <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-slate-600">
+            {chip}
           </span>
         )}
       </div>

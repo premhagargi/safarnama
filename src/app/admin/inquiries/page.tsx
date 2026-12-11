@@ -16,7 +16,7 @@ interface InquiryItem {
   name: string;
   phone: string;
   email: string | null;
-  status: "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "ARCHIVED";
+  status: "NEW" | "CONTACTED" | "APPROVED" | "DECLINED" | "ARCHIVED";
   notes: string | null;
   payload: Record<string, any>;
   scout?: { name: string; code: string } | null;
@@ -119,8 +119,8 @@ export default function AdminInquiriesPage() {
       options: [
         { label: "Lead", value: "LEAD" },
         { label: "Trip Inquiry", value: "TRIP" },
-        { label: "Support", value: "SUPPORT" },
         { label: "Partner", value: "PARTNER" },
+        { label: "Scout Application", value: "SCOUT" },
       ],
     },
   ];
@@ -225,8 +225,6 @@ export default function AdminInquiriesPage() {
           CONTACTED: "bg-amber-50 text-amber-700 border-amber-200",
           APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
           DECLINED: "bg-rose-50 text-rose-700 border-rose-200",
-          QUALIFIED: "bg-purple-50 text-purple-700 border-purple-200",
-          CONVERTED: "bg-emerald-50 text-emerald-700 border-emerald-200",
           ARCHIVED: "bg-slate-100 text-slate-600 border-slate-200",
         };
         return (

@@ -43,48 +43,48 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
-      {/* Collapsible / Responsive Desktop & Mobile Sidebar */}
-      <CrmSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        adminEmail={me.email}
-        adminRole={me.role}
-        onSignOut={handleSignOut}
-        isSigningOut={signingOut}
-      />
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-        <CrmHeader
-          onOpenSidebar={() => setSidebarOpen(true)}
-          onRefresh={refresh}
+    <QueryProvider>
+      <div className="flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
+        {/* Collapsible / Responsive Desktop & Mobile Sidebar */}
+        <CrmSidebar
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          adminEmail={me.email}
+          adminRole={me.role}
+          onSignOut={handleSignOut}
+          isSigningOut={signingOut}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-7xl space-y-6">
-            <QueryProvider>{children}</QueryProvider>
-          </div>
-        </main>
-      </div>
+        {/* Main Content Area */}
+        <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+          <CrmHeader
+            onOpenSidebar={() => setSidebarOpen(true)}
+            onRefreshSession={refresh}
+          />
 
-      <Toaster
-        position="top-right"
-        richColors
-        closeButton
-        expand={false}
-        theme="light"
-        toastOptions={{
-          style: {
-            fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-            borderRadius: "0.75rem",
-            fontSize: "0.84rem",
-            fontWeight: 500,
-            boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08)",
-          },
-          className: "onex-inter-toast",
-        }}
-      />
-    </div>
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto max-w-7xl space-y-6">{children}</div>
+          </main>
+        </div>
+
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          expand={false}
+          theme="light"
+          toastOptions={{
+            style: {
+              fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+              borderRadius: "0.75rem",
+              fontSize: "0.84rem",
+              fontWeight: 500,
+              boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08)",
+            },
+            className: "onex-inter-toast",
+          }}
+        />
+      </div>
+    </QueryProvider>
   );
 }

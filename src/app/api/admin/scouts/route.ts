@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getAuthFromRequest } from "@/lib/auth";
 import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
+import { computePoints, type PointedBooking } from "@/lib/scout-points";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +56,7 @@ export async function GET(req: NextRequest) {
           referralLink: { select: { code: true, clicks: true } },
           onboarding: { select: { submittedAt: true } },
           rewards: {
-            select: { id: true, status: true, data: true },
-            orderBy: { createdAt: "desc" as const },
-            take: 3,
+            select: { status: true, data: true },
           },
         },
         orderBy: { createdAt: "desc" },
@@ -66,7 +65,51 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    return ok({ total, page, limit, pages: Math.ceil(total / limit), scouts });
+    // Points + confirmed-booking counts are derived from real bookings
+    // (same scheme as the Scout leaderboard), never an edited total.
+    const codes = scouts.map((s) => s.referralLink?.code).filter((c): c is string => !!c);
+    const bookings = codes.length
+      ? await prisma.booking.findMany({
+          where: { referralCode: { in: codes }, status: { in: ["CONFIRMED", "COMPLETED"] } },
+          select: { referralCode: true, status: true, travellers: true, package: { select: { type: true } } },
+        })
+      : [];
+
+    const bookingsByCode = new Map<string, PointedBooking[]>();
+    const countByCode = new Map<string, number>();
+    for (const b of bookings) {
+      if (!b.referralCode) continue;
+      const list = bookingsByCode.get(b.referralCode) ?? [];
+      list.push({ status: b.status, travellers: b.travellers, packageType: b.package.type });
+      bookingsByCode.set(b.referralCode, list);
+      countByCode.set(b.referralCode, (countByCode.get(b.referralCode) ?? 0) + 1);
+    }
+
+    const items = scouts.map((s) => {
+      const code = s.referralLink?.code ?? "";
+      const pts = computePoints(bookingsByCode.get(code) ?? []);
+      const totalEarningsInr = s.rewards
+        .filter((r) => r.status === "PAID")
+        .reduce((sum, r) => {
+          const amount = (r.data as { amount?: unknown })?.amount;
+          return sum + (typeof amount === "number" ? amount : Number(amount) || 0);
+        }, 0);
+
+      return {
+        id: s.id,
+        name: s.user.name ?? "—",
+        email: s.user.email,
+        phone: s.user.phone ?? "—",
+        referralCode: code || "—",
+        cohort: s.cohort ?? "—",
+        pointsBalance: pts.total,
+        bookingsCount: countByCode.get(code) ?? 0,
+        totalEarningsInr,
+        createdAt: s.createdAt.toISOString(),
+      };
+    });
+
+    return ok({ total, page, limit, pages: Math.ceil(total / limit), scouts: items });
   } catch (e) {
     console.error("[admin/scouts]", e);
     return serverError();

@@ -52,6 +52,17 @@ export default function AdminRefundsPage() {
   const [isSyncing, startSyncTransition] = useTransition();
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
 
+  const { data: gatewayHealth } = useQuery({
+    queryKey: ["admin", "payment-health"],
+    queryFn: async () => {
+      const res = await fetch("/api/health/payment");
+      const body = await res.json();
+      return { ok: res.ok, ...body } as { ok: boolean; mode?: string; webhookSecretConfigured?: boolean; reason?: string };
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+
   const { data: refundsResponse, isLoading, isFetching, refetch } = useQuery({
     queryKey: adminQueryKeys.refunds({
       page,
@@ -346,10 +357,15 @@ export default function AdminRefundsPage() {
         />
         <CrmMetricCard
           title="Gateway Status"
-          value="Razorpay Active"
-          delta="100%"
-          isPositive={true}
-          subtext="Instant IMPS/UPI routing supported"
+          value={gatewayHealth === undefined ? "Checking…" : gatewayHealth.ok ? "Razorpay Active" : "Razorpay Down"}
+          chip={gatewayHealth?.ok ? (gatewayHealth.mode === "live" ? "Live mode" : "Test mode") : undefined}
+          subtext={
+            gatewayHealth === undefined
+              ? "Checking gateway connectivity…"
+              : gatewayHealth.ok
+              ? `Webhook ${gatewayHealth.webhookSecretConfigured ? "configured" : "NOT configured"}`
+              : gatewayHealth.reason || "Gateway unreachable"
+          }
           icon={<Icon name="rupee" size={20} strokeWidth={1.8} />}
         />
       </div>

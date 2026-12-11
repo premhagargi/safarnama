@@ -7,6 +7,7 @@ import { api } from "@/lib/client-api";
 import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
 import { CrmFilterBar } from "@/components/admin/crm/CrmFilterBar";
 import { Spinner } from "@/components/ui/Spinner";
+import { rupees } from "@/lib/format";
 import { toast } from "sonner";
 
 interface ScoutItem {
@@ -217,6 +218,16 @@ export default function AdminScoutsPage() {
       render: (row) => (
         <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-slate-700">
           {row.bookingsCount} confirmed
+        </span>
+      ),
+    },
+    {
+      key: "totalEarningsInr",
+      header: "Earnings Paid",
+      sortable: true,
+      render: (row) => (
+        <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-emerald-700">
+          {rupees(row.totalEarningsInr)}
         </span>
       ),
     },

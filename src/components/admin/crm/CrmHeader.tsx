@@ -1,19 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
 
 interface CrmHeaderProps {
   onOpenSidebar: () => void;
-  onRefresh?: () => void;
-  isRefreshing?: boolean;
+  onRefreshSession?: () => void | Promise<unknown>;
 }
 
-export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: CrmHeaderProps) {
+export function CrmHeader({ onOpenSidebar, onRefreshSession }: CrmHeaderProps) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Generate readable breadcrumbs
   const segments = (pathname || "/admin").split("/").filter(Boolean);
@@ -46,35 +48,46 @@ export function CrmHeader({ onOpenSidebar, onRefresh, isRefreshing = false }: Cr
 
       {/* Right Actions: Refresh, Quick Links, Live Status */}
       <div className="flex items-center gap-2.5">
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await onRefresh();
-                toast.success("Operations Data Refreshed", { description: "Synchronized with latest database records." });
-              } catch {
-                toast.error("Refresh Failed", { description: "Unable to sync latest operations data." });
-              }
-            }}
-            disabled={isRefreshing}
-            title="Refresh current view"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
-          >
-            <Icon
-              name="refresh"
-              size={16}
-              strokeWidth={2}
-              className={isRefreshing ? "animate-spin text-indigo-600" : ""}
-            />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={async () => {
+            setIsRefreshing(true);
+            try {
+              await Promise.all([
+                onRefreshSession?.(),
+                queryClient.invalidateQueries(),
+              ]);
+              toast.success("Refreshed", { description: "Session and current view data re-synced." });
+            } catch {
+              toast.error("Refresh Failed", { description: "Unable to refresh session or view data." });
+            } finally {
+              setIsRefreshing(false);
+            }
+          }}
+          disabled={isRefreshing}
+          title="Refresh session and current view data"
+          className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 cursor-pointer"
+        >
+          <Icon
+            name="refresh"
+            size={16}
+            strokeWidth={2}
+            className={isRefreshing ? "animate-spin text-indigo-600" : ""}
+          />
+        </button>
 
         <div className="hidden sm:flex items-center gap-2 border-l border-slate-200 pl-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Production Live
-          </span>
+          {process.env.NODE_ENV === "production" ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Production
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.6875rem] font-semibold text-amber-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Development
+            </span>
+          )}
         </div>
 
         <Link

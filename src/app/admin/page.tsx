@@ -46,7 +46,7 @@ interface OverviewData {
   scouts?: {
     total?: number;
     activeReferrals?: number;
-    pointsIssued?: number;
+    paidRewardsCount?: number;
   };
   scoutsLeaderboard?: any[];
   recent?: {
@@ -127,7 +127,8 @@ export default function AdminDashboardPage() {
 
   const capacity = {
     totalSeats: data.capacity?.totalSeats ?? 0,
-    seatsHeld: data.capacity?.seatsHeld ?? data.capacity?.seatsOccupied ?? 0,
+    seatsSold: data.capacity?.seatsOccupied ?? 0,
+    seatsHeld: data.capacity?.seatsHeld ?? 0,
     seatsAvailable: data.capacity?.seatsAvailable ?? 0,
     loadFactorPct: data.capacity?.loadFactorPct ?? data.capacity?.capacityFilledPercent ?? 0,
   };
@@ -144,7 +145,7 @@ export default function AdminDashboardPage() {
   const scouts = {
     total: data.scouts?.total ?? data.scoutsLeaderboard?.length ?? 0,
     activeReferrals: data.scouts?.activeReferrals ?? 0,
-    pointsIssued: data.scouts?.pointsIssued ?? 0,
+    paidRewardsCount: data.scouts?.paidRewardsCount ?? 0,
   };
 
   const recent = {
@@ -193,33 +194,28 @@ export default function AdminDashboardPage() {
         <CrmMetricCard
           title="Gross Booking Volume"
           value={rupees(financials.grossRevenueInr)}
-          delta="+14.2%"
-          isPositive={true}
           subtext={`${financials.bookings.confirmed} confirmed bookings`}
           icon={<Icon name="rupee" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Capacity Load Factor"
           value={`${capacity.loadFactorPct}%`}
-          delta={`${capacity.seatsHeld} / ${capacity.totalSeats} seats`}
-          isPositive={capacity.loadFactorPct >= 60}
-          subtext={`${capacity.seatsAvailable} departures remaining`}
+          chip={`${capacity.seatsSold} / ${capacity.totalSeats} sold`}
+          subtext={`${capacity.seatsHeld} on hold · ${capacity.seatsAvailable} available`}
           icon={<Icon name="users" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Active Inquiries"
           value={inquiries.total}
-          delta={`${inquiries.lead} leads, ${inquiries.trip} custom`}
-          isPositive={true}
+          chip={`${inquiries.lead} leads, ${inquiries.trip} custom`}
           subtext="Lead intake across circuits"
           icon={<Icon name="mail" size={20} strokeWidth={1.9} />}
         />
         <CrmMetricCard
           title="Scout Network"
           value={scouts.total}
-          delta={`${scouts.activeReferrals} referrals`}
-          isPositive={true}
-          subtext={`${scouts.pointsIssued} rewards points`}
+          chip={`${scouts.activeReferrals} referrals`}
+          subtext={`${scouts.paidRewardsCount} rewards paid out`}
           icon={<Icon name="star" size={20} strokeWidth={1.9} />}
         />
       </div>

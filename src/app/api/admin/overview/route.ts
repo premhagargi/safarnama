@@ -155,6 +155,7 @@ export async function GET(req: NextRequest) {
     // Calculate inventory metrics
     const totalInventorySeats = packages.reduce((acc, p) => acc + p.seatsTotal, 0);
     const availableInventorySeats = packages.reduce((acc, p) => acc + p.seatsAvailable, 0);
+    const seatsOnHoldTotal = packages.reduce((acc, p) => acc + (p.seatsOnHold ?? 0), 0);
     const seatsSold = totalInventorySeats - availableInventorySeats;
     const capacityFilledPercent =
       totalInventorySeats > 0 ? Math.round((seatsSold / totalInventorySeats) * 100) : 0;
@@ -219,7 +220,7 @@ export async function GET(req: NextRequest) {
         totalSeats: totalInventorySeats,
         seatsAvailable: availableInventorySeats,
         seatsOccupied: seatsSold,
-        seatsHeld: seatsSold,
+        seatsHeld: seatsOnHoldTotal,
         capacityFilledPercent,
         loadFactorPct: capacityFilledPercent,
         packagesBreakdown: packages.map((p) => ({
@@ -238,7 +239,7 @@ export async function GET(req: NextRequest) {
       scouts: {
         total: totalScoutsCount,
         activeReferrals: activeReferralsSum,
-        pointsIssued: totalPaidRewardsCount,
+        paidRewardsCount: totalPaidRewardsCount,
       },
       scoutsLeaderboard: topScouts.map((s, idx) => ({
         rank: idx + 1,
