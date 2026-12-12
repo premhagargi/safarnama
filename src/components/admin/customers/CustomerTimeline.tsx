@@ -11,7 +11,7 @@ const KIND: Record<CustomerTimelineKind, { icon: AdminIconName; ring: string; la
   payment: { icon: "bookings", ring: "bg-emerald-50 text-emerald-700", label: "Payment" },
   refund: { icon: "refunds", ring: "bg-amber-50 text-amber-700", label: "Refund" },
   ticket: { icon: "ticket", ring: "bg-rose-50 text-brand-crimson-deep", label: "Ticket" },
-  message: { icon: "message", ring: "bg-violet-50 text-violet-700", label: "Message" },
+  message: { icon: "message", ring: "bg-stone-100 text-stone-700", label: "Message" },
   inquiry: { icon: "inbox", ring: "bg-stone-100 text-stone-600", label: "Inquiry" },
 };
 

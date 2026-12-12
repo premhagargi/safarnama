@@ -268,7 +268,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
               </div>
               <p className="flex h-4 justify-between text-xs">
                 <span className="text-red-700">{envelopeIssue("subject") ?? ""}</span>
-                <span className={cn("tabular-nums", doc.subject.length > 60 ? "text-amber-700" : "text-stone-400")}>{doc.subject.length > 45 ? `${doc.subject.length}/60` : ""}</span>
+                <span className={cn("tabular-nums", doc.subject.length > 60 ? "text-amber-700" : "text-stone-500")}>{doc.subject.length > 45 ? `${doc.subject.length}/60` : ""}</span>
               </p>
             </div>
 

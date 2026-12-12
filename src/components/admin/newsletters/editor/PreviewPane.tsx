@@ -49,7 +49,7 @@ export function PreviewPane({ doc, className, frameClassName }: { doc: Doc; clas
           <p className="truncate text-[13px] font-semibold text-stone-900">ONE X DESTINY</p>
           <p className="shrink-0 text-[11px] text-stone-500">9:41 AM</p>
         </div>
-        <p className={cn("truncate text-[13px]", subject ? "font-medium text-stone-900" : "italic text-stone-400")}>{subject || "No subject yet"}</p>
+        <p className={cn("truncate text-[13px]", subject ? "font-medium text-stone-900" : "italic text-stone-500")}>{subject || "No subject yet"}</p>
         <p className="truncate text-[13px] text-stone-500">{preheader || "Add preview text so the inbox shows more than the first line."}</p>
       </div>
 

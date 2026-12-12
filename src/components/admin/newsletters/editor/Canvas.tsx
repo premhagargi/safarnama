@@ -284,7 +284,7 @@ export function Canvas({
                         move(i, e.key === "ArrowUp" ? i - 1 : i + 1, true);
                       }
                     }}
-                    className="absolute left-1 top-2 hidden h-7 w-6 cursor-grab touch-none place-items-center rounded text-stone-400 opacity-0 transition-opacity duration-150 hover:bg-stone-100 hover:text-stone-700 focus-visible:opacity-100 active:cursor-grabbing group-focus-within/block:opacity-100 group-hover/block:opacity-100 sm:grid"
+                    className="absolute left-1 top-2 hidden h-7 w-6 cursor-grab touch-none place-items-center rounded text-stone-500 opacity-0 transition-opacity duration-150 hover:bg-stone-100 hover:text-stone-700 focus-visible:opacity-100 active:cursor-grabbing group-focus-within/block:opacity-100 group-hover/block:opacity-100 sm:grid"
                   >
                     <Icon name="grip" size={16} />
                   </button>
