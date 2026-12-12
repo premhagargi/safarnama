@@ -1,8 +1,6 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import { useLivePackages } from "@/lib/use-live-packages";
 import { TripEditorialCard } from "@/components/trip/TripCard";
 import { Icon } from "@/components/ui/Icon";
 import type { Destination } from "@/data/types";
@@ -20,27 +18,11 @@ export interface UpcomingTripCardData {
   dates: string;
   cities: string;
   price: string;
-  seats: number;
   slugs: string[];
   provisional: boolean;
 }
 
 export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) {
-  const { liveBySlug, loading, error, retry } = useLivePackages(450);
-
-  const live = React.useMemo(() => {
-    if (!liveBySlug) return null;
-    const m: Record<string, number> = {};
-    Object.values(liveBySlug).forEach((p) => (m[p.slug] = p.seatsLeft));
-    return trips.some((r) => r.slugs.some((s) => s in m)) ? m : null;
-  }, [liveBySlug, trips]);
-
-  const seatsFor = (r: UpcomingTripCardData) => {
-    if (!live) return r.seats;
-    const known = r.slugs.filter((s) => s in live);
-    return known.length ? known.reduce((sum, s) => sum + live[s], 0) : r.seats;
-  };
-
   return (
     <section
       className="surface-paper relative z-10 isolate pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 border-b border-paper-line"
@@ -51,23 +33,14 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="grid gap-2">
             <h2 id="trips-rail-h" className="t-display-m max-w-3xl leading-[1.08] text-2xl sm:text-3xl lg:text-4xl text-ink">
-              Upcoming trips, <em className="italic text-crimson">and seats left.</em>
+              Upcoming trips, <em className="italic text-crimson">on fixed dates.</em>
             </h2>
             <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-ink-muted">
-              Fixed dates, small groups. Seat counts update live from the booking system.
+              Small groups that travel together. Open a trip to see the seats still free.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {error ? (
-              <button
-                type="button"
-                onClick={retry}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-crimson/30 bg-paper-0 px-3.5 text-xs font-medium text-crimson hover:bg-crimson/5 cursor-pointer"
-              >
-                <span>Live seats offline · Retry</span>
-              </button>
-            ) : null}
             <Link href="/tours/" className="btn btn-ghost-paper text-xs">
               All tours
             </Link>
@@ -94,8 +67,6 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                 days={t.days}
                 originsLine={t.cities}
                 price={t.price}
-                seats={seatsFor(t)}
-                seatsLoading={loading}
                 sizes="(min-width:1024px) 24vw, 82vw"
               />
             </li>

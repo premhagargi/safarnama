@@ -116,7 +116,6 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
       dates: `${dateRangeTitle(dep.start, dep.end)} ${year(dep.start)}`,
       cities: isOwnWay(t) ? "Make your own way" : `From ${open.map((o) => originName(o.city)).join(" · ")}`,
       price: rupees(Math.min(...open.map((o) => o.pricePerPerson))),
-      seats: open.reduce((n, o) => n + o.seatsAvailable, 0),
       slugs: dep.origins.map((o) => `${t.slug}--${dep.id}--${o.city}`),
       provisional: t.provisional,
     });

@@ -11,7 +11,6 @@ import { ORIGINS, originName } from "@/data/origins";
 import { departsFrom, departureMonths, isOwnWay, nextDeparture, priceFrom } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
 import { monthShort } from "@/lib/format";
-import { liveSeatsForTrip, useLivePackages } from "@/lib/use-live-packages";
 
 type Length = "all" | "short" | "long";
 type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
@@ -24,7 +23,6 @@ type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
  */
 export function TripListing({ trips, showLength = true }: { trips: Trip[]; showLength?: boolean }) {
   const { origin, setOrigin, ready } = useOrigin();
-  const { liveBySlug, loading: liveLoading } = useLivePackages(450);
   const [useOriginFilter, setUseOriginFilter] = useState(false);
   const [month, setMonth] = useState<string>("all");
   const [length, setLength] = useState<Length>("all");
@@ -252,8 +250,6 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
                 trip={t}
                 origin={activeOrigin}
                 priority={idx < 6}
-                liveSeats={liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined}
-                seatsLoading={liveLoading}
               />
             </li>
           ))}

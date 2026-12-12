@@ -81,7 +81,7 @@ export function SearchResultsView({
   );
   const lastWrittenQsRef = useRef<string>(searchParams.toString());
   const { origin, setOrigin, ready } = useOrigin();
-  const { liveBySlug, loading: liveLoading } = useLivePackages(450);
+  const { liveBySlug } = useLivePackages(450);
   const [, startTransition] = useTransition();
 
   const [query, setQuery] = useState(initial.q ?? "");
@@ -566,8 +566,6 @@ export function SearchResultsView({
                   <TripCard
                     trip={t}
                     priority={idx < 2}
-                    liveSeats={liveBySlug ? liveSeatsForTrip(t, liveBySlug) : undefined}
-                    seatsLoading={liveLoading}
                   />
                 </li>
               ))}
@@ -623,10 +621,6 @@ export function SearchResultsView({
                       trip={t}
                       origin={activeOrigin}
                       priority={idx < 3}
-                      liveSeats={
-                        liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined
-                      }
-                      seatsLoading={liveLoading}
                       hrefQuery={buildTripHrefQuery(t)}
                     />
                   </li>
@@ -990,10 +984,6 @@ export function SearchResultsView({
                       trip={t}
                       origin={activeOrigin}
                       priority={idx < 6}
-                      liveSeats={
-                        liveBySlug ? liveSeatsForTrip(t, liveBySlug, activeOrigin) : undefined
-                      }
-                      seatsLoading={liveLoading}
                       hrefQuery={buildTripHrefQuery(t)}
                     />
                   </li>

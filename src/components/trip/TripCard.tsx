@@ -11,25 +11,6 @@ import type { Destination, OriginCity, Trip } from "@/data/types";
 import { originName } from "@/data/origins";
 import { dateRangeTitle, rupees, year } from "@/lib/format";
 
-function seatStatus(seats: number) {
-  if (seats <= 0) {
-    return {
-      text: "Waitlist only",
-      dotClass: "bg-ivory-muted",
-    };
-  }
-  if (seats <= 3) {
-    return {
-      text: `${seats} seat${seats === 1 ? "" : "s"} remaining`,
-      dotClass: "bg-amber-400 animate-pulse",
-    };
-  }
-  return {
-    text: `${seats} seats remaining`,
-    dotClass: "bg-ok-night",
-  };
-}
-
 export interface EditorialTripCardProps {
   slug: string;
   title: string;
@@ -40,8 +21,6 @@ export interface EditorialTripCardProps {
   days: number;
   originsLine: string;
   price: string;
-  seats: number;
-  seatsLoading?: boolean;
   priority?: boolean;
   sizes?: string;
 }
@@ -61,14 +40,11 @@ export function TripEditorialCard({
   days,
   originsLine,
   price,
-  seats,
-  seatsLoading = false,
   priority = false,
   sizes = "(min-width:1280px) 30vw, (min-width:640px) 46vw, 94vw",
 }: EditorialTripCardProps) {
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(slug);
-  const seatInfo = seatStatus(seats);
 
   return (
     <article className="oxd-card oxd-card--interactive photo-zoom group relative flex h-full flex-col">
@@ -125,7 +101,7 @@ export function TripEditorialCard({
           </button>
         </div>
 
-        {/* Bottom Overlay: Dates + Duration, Title, Live Seats */}
+        {/* Bottom Overlay: Dates + Duration, Title */}
         <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 z-10 grid gap-1.5">
           <p className="text-[0.72rem] font-medium tracking-wide text-ivory/85">
             {datesLine} · {days} {days === 1 ? "day" : "days"}
@@ -135,17 +111,6 @@ export function TripEditorialCard({
             {title}
           </h3>
 
-          {seatsLoading ? (
-            <span
-              aria-hidden="true"
-              className="oxd-skeleton inline-block h-4 w-32 rounded-full opacity-60"
-            />
-          ) : (
-            <p className="flex items-center gap-1.5 text-[0.75rem] font-medium text-ivory/95">
-              <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${seatInfo.dotClass}`} />
-              <span>{seatInfo.text}</span>
-            </p>
-          )}
         </div>
       </div>
 
@@ -181,15 +146,11 @@ export const TripCard = memo(function TripCard({
   trip,
   origin,
   priority = false,
-  liveSeats,
-  seatsLoading = false,
   hrefQuery,
 }: {
   trip: Trip;
   origin?: OriginCity;
   priority?: boolean;
-  liveSeats?: number;
-  seatsLoading?: boolean;
   hrefQuery?: string;
 }) {
   const dest = getDestination(trip.destination);
@@ -213,10 +174,6 @@ export const TripCard = memo(function TripCard({
         ? `From ${openOrigins.map((o) => originName(o.city)).join(" · ")}`
         : "Multiple cities";
 
-  const staticSeats = origin
-    ? (next?.origin.seatsAvailable ?? 0)
-    : openOrigins.reduce((sum, o) => sum + o.seatsAvailable, 0);
-
   const baseHref = tripPath(trip);
   const href = hrefQuery ? `${baseHref}?${hrefQuery}` : baseHref;
 
@@ -231,8 +188,6 @@ export const TripCard = memo(function TripCard({
       days={trip.days}
       originsLine={originsLine}
       price={price ? rupees(price) : "—"}
-      seats={liveSeats !== undefined ? liveSeats : staticSeats}
-      seatsLoading={seatsLoading}
       priority={priority}
     />
   );
