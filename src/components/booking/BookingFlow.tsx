@@ -115,6 +115,10 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [refApplied, setRefApplied] = useState(false);
   const [invalidField, setInvalidField] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // One pay button on screen at a time: the phone's sticky bar steps aside
+  // while the checkout's own Pay button is in view, and comes back when it isn't.
+  const payButtonRef = useRef<HTMLButtonElement>(null);
+  const [payButtonInView, setPayButtonInView] = useState(false);
 
   useEffect(() => {
     if (!holdExpiresAt) {
@@ -298,6 +302,17 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const seats = livePkg ? livePkg.seatsLeft : chosen?.o.seatsAvailable ?? 0;
   const notBookable = live !== null && !livePkg;
   const soldOut = livePkg ? livePkg.soldOut : chosen ? chosen.o.status === "full" || chosen.o.status === "closed" : false;
+  useEffect(() => {
+    const el = payButtonRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    // The bottom margin matches the sticky bar's height, so the bar hands over
+    // exactly as the real button rises above it.
+    const io = new IntersectionObserver(([entry]) => setPayButtonInView(entry.isIntersecting), {
+      rootMargin: "0px 0px -104px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [soldOut]);
   const maxT = Math.max(1, Math.min(20, seats));
   const t = Math.min(travellers, maxT);
 
@@ -486,7 +501,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
   // ── Single-Page Booking Flow ───────────────────────────────────────────────
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 pb-28 lg:pb-0">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 pb-32 lg:pb-0">
       <form ref={formRef} onSubmit={onSubmit} className="grid gap-8 sm:gap-10">
         {/* Step Progress Pills */}
         <nav aria-label="Checkout steps" className="flex flex-wrap items-center gap-2">
@@ -1011,6 +1026,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </p>
           ) : (
             <button
+              ref={payButtonRef}
               type="submit"
               disabled={busy || notBookable || !chosen}
               className="btn btn-crimson text-center py-3.5 text-[1rem]"
@@ -1124,7 +1140,12 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
       {/* Mobile Sticky Bottom Price Breakdown + Pay Bar */}
       {chosen && !soldOut ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgb(39_38_45/0.1)] lg:hidden">
+        <div
+          data-away={payButtonInView ? "true" : "false"}
+          aria-hidden={payButtonInView || undefined}
+          inert={payButtonInView || undefined}
+          className="oxd-paybar fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgb(39_38_45/0.1)] lg:hidden"
+        >
           <div className="oxd-collapse" data-open={mobileBreakdownOpen ? "true" : "false"}>
             <div className="oxd-collapse__inner">
               <div className="mb-2.5 grid gap-1.5 rounded-2xl border border-paper-line bg-paper-50 p-3 text-xs text-ink-soft">
@@ -1154,13 +1175,13 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               onClick={() => setMobileBreakdownOpen((o) => !o)}
               className="min-w-0 flex-1 text-left cursor-pointer"
             >
-              <p className="font-price truncate text-[1rem] font-bold leading-tight text-ink">
+              <p className="font-price truncate text-[1.125rem] font-bold leading-tight text-ink">
                 <span key={payableAmount} className="oxd-price-tick">{rupees(payableAmount)}</span>
                 <span className="ml-1 text-[0.6875rem] font-medium text-brass">
                   {paymentChoice === "deposit" ? "25% deposit" : "full fare"}
                 </span>
               </p>
-              <p className="mt-0.5 flex items-center gap-1 text-[0.75rem] text-ink-muted underline underline-offset-2">
+              <p className="mt-1 flex items-center gap-1 text-[0.8125rem] text-ink-muted underline underline-offset-2">
                 <span>{mobileBreakdownOpen ? "Hide breakdown" : "View fare breakdown"}</span>
               </p>
             </button>
@@ -1169,7 +1190,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               type="button"
               disabled={busy || notBookable}
               onClick={() => formRef.current?.requestSubmit()}
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-crimson px-5 text-[0.875rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.98] cursor-pointer disabled:opacity-50"
+              className="inline-flex h-12 min-w-[8.5rem] shrink-0 items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
               {phase !== "idle" ? "Processing…" : !user ? "Sign in & Pay" : "Pay Now"}
             </button>

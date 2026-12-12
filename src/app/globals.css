@@ -1324,6 +1324,19 @@
   grid-template-rows: 1fr;
   opacity: 1;
 }
+/* Phone checkout bar: slides away while the checkout's own Pay button is on screen. */
+.oxd-paybar {
+  transition: transform 300ms var(--ease-emphasis), opacity 200ms var(--ease-standard);
+}
+.oxd-paybar[data-away="true"] {
+  transform: translateY(calc(100% + 12px));
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxd-paybar { transition: opacity 120ms linear; }
+  .oxd-paybar[data-away="true"] { transform: none; }
+}
 .oxd-collapse__inner {
   min-height: 0;
   overflow: hidden;
