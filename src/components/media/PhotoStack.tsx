@@ -34,6 +34,8 @@ type Props = {
 
 const SINK = 0.06; // how much the photo underneath shrinks
 const DIM = 0.38; // how dark the photo underneath gets
+/** How far past the edge the next card waits, so its shadow stays hidden. */
+const PARK = 48;
 const DURATION = 340;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const LOCK_PX = 8;
@@ -78,7 +80,8 @@ export const PhotoStack = forwardRef<PhotoStackHandle, Props>(function PhotoStac
           s = p < 0 ? 1 + SINK * p : 1;
           d = p < 0 ? -p * DIM : 0;
         } else if (k === 1) {
-          x = p < 0 ? (1 + p) * w : w;
+          // Parked past the edge by its shadow's width, so no shadow shows at rest.
+          x = p < 0 ? (1 + p) * (w + PARK) : w + PARK;
         } else if (k === -1) {
           s = 1 - SINK + (p > 0 ? SINK * p : 0);
           d = p > 0 ? (1 - p) * DIM : DIM;
@@ -211,7 +214,7 @@ export const PhotoStack = forwardRef<PhotoStackHandle, Props>(function PhotoStac
             aria-hidden={i !== index}
             inert={i !== index}
             className={`absolute inset-0 overflow-hidden shadow-[-14px_0_34px_-10px_rgb(20_16_12/0.38)] will-change-transform ${slideClassName}`}
-            style={{ zIndex: 10 + i, transform: i > index ? "translate3d(100%,0,0)" : i < index ? `scale(${1 - SINK})` : undefined }}
+            style={{ zIndex: 10 + i, transform: i > index ? `translate3d(calc(100% + ${PARK}px),0,0)` : i < index ? `scale(${1 - SINK})` : undefined }}
             onClick={i === index && onTap ? () => onTap(i) : undefined}
           >
             {renderSlide(i, i === index)}

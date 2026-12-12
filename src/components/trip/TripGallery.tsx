@@ -359,7 +359,7 @@ function Lightbox({
                 photo={photos[i]}
                 eager
                 sizes="100vw"
-                className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
+                className="absolute inset-0 h-full w-full object-contain lg:px-24"
               />
             </div>
           )}
