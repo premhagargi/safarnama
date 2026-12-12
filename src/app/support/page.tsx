@@ -517,7 +517,7 @@ function SupportContent() {
                             bookingResult.status === "CONFIRMED"
                               ? "bg-emerald-100 text-emerald-800"
                               : bookingResult.status === "REFUNDED"
-                              ? "bg-purple-100 text-purple-800"
+                              ? "bg-paper-100 text-ink"
                               : bookingResult.status === "CANCELLED"
                               ? "bg-rose-100 text-rose-800"
                               : "bg-amber-100 text-amber-800"

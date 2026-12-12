@@ -31,9 +31,8 @@ function consequence(change: StatusChange): string {
     case "COMPLETED":
       return "Marks the trip as travelled. Do this after the guest returns.";
     case "CANCELLED":
-      return holdsSeats(change.from)
-        ? `The ${seats} go back on sale immediately. Captured payments are not refunded automatically — issue a refund separately.`
-        : "Captured payments are not refunded automatically — issue a refund separately.";
+      // Paid bookings are cancelled through "Cancel and refund", so this is an unpaid booking.
+      return holdsSeats(change.from) ? `Nothing was paid on this booking. The ${seats} go back on sale now.` : "Nothing was paid on this booking.";
     default:
       return "";
   }

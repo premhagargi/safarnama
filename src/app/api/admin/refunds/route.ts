@@ -159,6 +159,8 @@ type RefundInput = {
   deductionAmount: number;
   travellersDroppingOut: number;
   adminNotes: string | null;
+  /** End the booking: refund `amount` and keep the rest of the payment as the cancellation fee. */
+  cancelBooking: boolean;
 };
 
 function parseInput(body: Record<string, unknown>): RefundInput | string {
@@ -193,6 +195,7 @@ function parseInput(body: Record<string, unknown>): RefundInput | string {
     deductionAmount: deduction,
     travellersDroppingOut: drop,
     adminNotes: str(body.adminNotes, 2000),
+    cancelBooking: body.cancelBooking === true,
   };
 }
 
@@ -257,6 +260,16 @@ async function issueRefund(
         );
       }
       const isFull = amountPaise === remainingPaise;
+      // The fee kept on a cancellation is whatever isn't refunded. Outside a
+      // cancellation nothing is kept: a partial refund leaves the rest paid.
+      let deductionPaise = 0;
+      if (input.cancelBooking) {
+        if (!["CONFIRMED", "REFUND_PENDING"].includes(booking.status)) {
+          throw new RefundRejected(`A ${booking.status.toLowerCase().replace("_", " ")} booking can't be cancelled from here`, 409);
+        }
+        deductionPaise = remainingPaise - amountPaise;
+        input.travellersDroppingOut = 0;
+      }
       if (isFull && input.travellersDroppingOut > 0) {
         // A full refund ends the booking and returns all its seats; nothing extra to drop.
         input.travellersDroppingOut = 0;
@@ -277,7 +290,7 @@ async function issueRefund(
           reason: input.reason,
           customReason: input.customReason,
           policyApplied: input.policyApplied,
-          deductionAmount: input.deductionAmount,
+          deductionAmount: fromPaise(deductionPaise),
           seatsRestored: 0,
           initiatedBy: adminId,
           adminNotes: input.adminNotes,
@@ -331,11 +344,11 @@ async function issueRefund(
       if (input.travellersDroppingOut > 0) {
         seatsRestored = await releaseTravellers(tx, reservation.booking.id, input.travellersDroppingOut);
       }
-      const settled = await settlePaymentRefunds(tx, reservation.payment.id, now);
-      seatsRestored += settled.seatsReleased;
+      // Settling credits any seats it releases to the refund itself.
+      await settlePaymentRefunds(tx, reservation.payment.id, now);
       const finalRefund = seatsRestored
-        ? await tx.refund.update({ where: { id: refund.id }, data: { seatsRestored } })
-        : refund;
+        ? await tx.refund.update({ where: { id: refund.id }, data: { seatsRestored: { increment: seatsRestored } } })
+        : await tx.refund.findUniqueOrThrow({ where: { id: refund.id } });
 
       await appendPaymentEvent(tx, reservation.payment.id, {
         event: "refund.issued",

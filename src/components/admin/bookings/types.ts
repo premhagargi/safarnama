@@ -75,6 +75,8 @@ export type RefundTarget = {
   status: BookingStatus;
   travellers: number;
   guestName: string;
+  /** "cancel" ends the booking: refund under the policy and keep the rest as the fee. */
+  mode?: "refund" | "cancel";
 };
 
 /** POST /api/admin/refunds/preview. */

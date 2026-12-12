@@ -102,6 +102,23 @@ export async function releaseBooking(
   return { previousStatus: booking.status, status: to, seatsReleased: booking.travellers };
 }
 
+/**
+ * Hold a booking in REFUND_PENDING while a full refund is with the bank, or
+ * put it back to CONFIRMED when that refund no longer covers the payment
+ * (it failed). Both states hold seats, so inventory never moves here.
+ * Other statuses are left alone. Returns the booking's status afterwards.
+ */
+export async function setRefundPending(tx: Tx, bookingId: string, pending: boolean): Promise<BookingStatus> {
+  const booking = await readBooking(tx, bookingId);
+  const from: BookingStatus = pending ? "CONFIRMED" : "REFUND_PENDING";
+  const to: BookingStatus = pending ? "REFUND_PENDING" : "CONFIRMED";
+  if (booking.status !== from) return booking.status;
+  if (!(await transition(tx, booking, to))) {
+    throw new LedgerConflictError("Booking changed while it was being updated. Reload and try again.");
+  }
+  return to;
+}
+
 export type ConfirmResult =
   | { confirmed: true; alreadyConfirmed: boolean }
   | { confirmed: false; reason: "seats_unavailable" | "not_confirmable"; status: BookingStatus };

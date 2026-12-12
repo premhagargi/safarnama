@@ -15,8 +15,13 @@
  *   leadName?: string,
  *   leadEmail?: string,
  *   leadPhone?: string,
- *   adminNotes?: string
+ *   adminNotes?: string,
+ *   noRefundReason?: string   // required to cancel a booking the guest has paid for
  * }
+ *
+ * A paid booking is cancelled through a refund (POST /api/admin/refunds with
+ * cancelBooking), so the guest's money is always decided. Cancelling one here
+ * answers 409 REFUND_REQUIRED unless noRefundReason says why no money goes back.
  */
 import { NextRequest } from "next/server";
 import { ok, err, notFound, serverError } from "@/lib/api";
@@ -25,6 +30,7 @@ import type { BookingStatus, Prisma } from "@prisma/client";
 import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { canAdminTransition } from "@/lib/booking-status";
 import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
+import { appendPaymentEvent, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
@@ -123,9 +129,52 @@ const EDITABLE_STATUSES = ["CONFIRMED", "CANCELLED", "COMPLETED"] as const satis
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 class BookingRejected extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code?: string) {
     super(message);
   }
+}
+
+/**
+ * Cancelling a booking the guest paid for needs a decision about their money.
+ * Without a reason for keeping it, refuse; with one, record it on each payment.
+ */
+async function guardPaidCancel(
+  tx: Prisma.TransactionClient,
+  bookingId: string,
+  noRefundReason: string | undefined,
+  adminId: string,
+  now: Date
+): Promise<void> {
+  const unsettled = await unsettledPaidPaise(tx, bookingId);
+  if (unsettled <= 0) return;
+  if (!noRefundReason) {
+    throw new BookingRejected(
+      `The guest has paid ₹${fromPaise(unsettled).toLocaleString("en-IN")} that hasn't been refunded. Cancel it with a refund, or say why no money goes back.`,
+      409,
+      "REFUND_REQUIRED"
+    );
+  }
+  const payments = await tx.payment.findMany({
+    where: { bookingId, status: { in: ["CAPTURED", "PARTIAL_REFUND"] } },
+    select: { id: true },
+  });
+  for (const p of payments) {
+    await appendPaymentEvent(tx, p.id, {
+      event: "booking.cancelled_without_refund",
+      reason: noRefundReason,
+      unsettledAmount: fromPaise(unsettled),
+      adminId,
+      timestamp: now.toISOString(),
+    });
+  }
+}
+
+function readNoRefundReason(value: unknown): string | undefined | "invalid" {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value !== "string") return "invalid";
+  const t = value.trim();
+  if (t.length < 5 || t.length > 500) return "invalid";
+  return t;
 }
 
 type PatchInput = {
@@ -134,6 +183,7 @@ type PatchInput = {
   leadEmail?: string;
   leadPhone?: string;
   adminNotes?: string;
+  noRefundReason?: string;
 };
 
 function parsePatch(body: Record<string, unknown>): PatchInput | string {
@@ -143,6 +193,9 @@ function parsePatch(body: Record<string, unknown>): PatchInput | string {
     if (!status) return "Status must be CONFIRMED, CANCELLED or COMPLETED";
     input.status = status;
   }
+  const noRefund = readNoRefundReason(body.noRefundReason);
+  if (noRefund === "invalid") return "Say in 5 to 500 characters why no money goes back";
+  if (noRefund) input.noRefundReason = noRefund;
   if (body.leadName !== undefined) {
     const name = typeof body.leadName === "string" ? body.leadName.trim() : "";
     if (name.length < 2 || name.length > 120) return "Lead name must be 2 to 120 characters";
@@ -171,13 +224,15 @@ async function applyStatus(
   tx: Prisma.TransactionClient,
   booking: { id: string; status: BookingStatus },
   to: PatchInput["status"],
-  now: Date
+  now: Date,
+  cancel: { noRefundReason?: string; adminId: string }
 ): Promise<void> {
   if (!to || to === booking.status) return;
   if (!canAdminTransition(booking.status, to)) {
     throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be moved to ${to.toLowerCase()}`, 409);
   }
   if (to === "CANCELLED") {
+    await guardPaidCancel(tx, booking.id, cancel.noRefundReason, cancel.adminId, now);
     await releaseBooking(tx, booking.id, "CANCELLED", now);
     return;
   }
@@ -227,7 +282,7 @@ async function saveNotes(
 }
 
 function ledgerError(e: unknown, label: string) {
-  if (e instanceof BookingRejected) return err(e.message, e.status);
+  if (e instanceof BookingRejected) return err(e.message, e.status, e.code);
   if (e instanceof LedgerConflictError) return err(e.message, 409);
   console.error(label, e);
   return serverError(publicErrorMessage(e, "Couldn't update the booking. Nothing was changed."));
@@ -268,7 +323,7 @@ export async function PATCH(
             if (!booking) throw new BookingRejected("Booking not found", 404);
             const now = new Date();
 
-            await applyStatus(tx, booking, input.status, now);
+            await applyStatus(tx, booking, input.status, now, { noRefundReason: input.noRefundReason, adminId: admin.id });
             if (input.adminNotes !== undefined) await saveNotes(tx, booking, input.adminNotes);
 
             return tx.booking.update({
@@ -308,8 +363,11 @@ export async function DELETE(
 ) {
   const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
-  const { prisma } = guard;
+  const { prisma, admin } = guard;
   const { bookingNumber } = await params;
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const noRefundReason = readNoRefundReason(body?.noRefundReason);
+  if (noRefundReason === "invalid") return err("Say in 5 to 500 characters why no money goes back", 400);
 
   try {
     const updated = await prisma.$transaction(
@@ -323,7 +381,9 @@ export async function DELETE(
           if (!canAdminTransition(booking.status, "CANCELLED")) {
             throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be cancelled`, 409);
           }
-          await releaseBooking(tx, booking.id, "CANCELLED");
+          const now = new Date();
+          await guardPaidCancel(tx, booking.id, noRefundReason, admin.id, now);
+          await releaseBooking(tx, booking.id, "CANCELLED", now);
         }
         return tx.booking.findUniqueOrThrow({
           where: { id: booking.id },

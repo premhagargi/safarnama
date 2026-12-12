@@ -31,6 +31,13 @@ type BookingDrawerProps = {
   onRequestRefund: (target: RefundTarget) => void;
 };
 
+const refundTarget = (b: BookingDetail): RefundTarget => ({
+  bookingNumber: b.bookingNumber,
+  status: b.status,
+  travellers: b.travellers,
+  guestName: b.leadName,
+});
+
 export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onRequestRefund }: BookingDrawerProps) {
   const detail = useQuery({
     queryKey: crmKeys.bookingDetail(bookingNumber ?? ""),
@@ -58,25 +65,20 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
       footer={
         booking && (
           <>
-            {transitions.includes("CANCELLED") && (
-              <Button variant="danger-soft" onClick={() => onRequestStatus(toChange("CANCELLED")!)}>
-                Cancel booking
-              </Button>
-            )}
+            {transitions.includes("CANCELLED") &&
+              (canRefund ? (
+                // The guest paid: cancelling always decides their money in the same step.
+                <Button variant="danger-soft" onClick={() => onRequestRefund({ ...refundTarget(booking), mode: "cancel" })}>
+                  Cancel and refund
+                </Button>
+              ) : (
+                <Button variant="danger-soft" onClick={() => onRequestStatus(toChange("CANCELLED")!)}>
+                  Cancel booking
+                </Button>
+              ))}
             {canRefund && (
-              <Button
-                variant="primary"
-                icon="refunds"
-                onClick={() =>
-                  onRequestRefund({
-                    bookingNumber: booking.bookingNumber,
-                    status: booking.status,
-                    travellers: booking.travellers,
-                    guestName: booking.leadName,
-                  })
-                }
-              >
-                Issue refund
+              <Button variant={transitions.includes("CANCELLED") ? "secondary" : "primary"} icon="refunds" onClick={() => onRequestRefund(refundTarget(booking))}>
+                {transitions.includes("CANCELLED") ? "Refund part" : "Issue refund"}
               </Button>
             )}
           </>
@@ -123,6 +125,12 @@ function BookingBody({
           {holdLeft > 0
             ? `The hold lapses in ${formatDuration(holdLeft)}. A quick call or WhatsApp often saves the booking.`
             : `The hold lapsed ${formatDuration(holdLeft)} ago.`}
+        </Callout>
+      )}
+
+      {booking.status === "REFUND_PENDING" && (
+        <Callout tone="info" title="The refund is with the bank">
+          {`The guest's ${pluralize(booking.travellers, "seat")} stay held until the bank pays the refund out. If the bank fails it, the booking goes back to confirmed and you can refund again.`}
         </Callout>
       )}
 

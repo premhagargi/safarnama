@@ -38,7 +38,9 @@ export const ADMIN_BOOKING_TRANSITIONS: Record<BookingStatus, readonly BookingSt
   PENDING: ["CONFIRMED", "CANCELLED"],
   PAYMENT_INITIATED: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["COMPLETED", "CANCELLED"],
-  REFUND_PENDING: ["CANCELLED"],
+  // A full refund is with the bank: the refund flow ends the booking once it's
+  // paid out, or puts it back to CONFIRMED if the bank fails it.
+  REFUND_PENDING: [],
   COMPLETED: [],
   CANCELLED: [],
   EXPIRED: [],

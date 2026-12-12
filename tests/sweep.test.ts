@@ -7,7 +7,8 @@ import { getPrisma } from "@/lib/prisma";
 import { median } from "@/lib/admin/service-health";
 import { createMockRequest } from "./helpers";
 
-const slug = "jaisalmer-desert-nights--jsm-2027-01-15--delhi";
+// A departure no other test books, so parallel files can't move its seat count.
+const slug = "jaisalmer-desert-nights--jsm-2027-01-15--bengaluru";
 const seatsLeft = async () => {
   const res = await getPackageSlugRoute(createMockRequest(`/api/packages/${slug}`), { params: Promise.resolve({ slug }) });
   return (await res.json()).data.seatsLeft as number;
