@@ -7,8 +7,8 @@
 import { NextRequest } from "next/server";
 import type { InquiryStatus } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { ok, err, notFound, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +17,8 @@ const STATUSES: InquiryStatus[] = ["NEW", "CONTACTED", "APPROVED", "DECLINED", "
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const body = await req.json().catch(() => null);
     if (!body) return err("Request body required");

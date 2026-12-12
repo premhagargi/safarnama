@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { sendTicketClosedEmail } from "@/lib/email";
+import { checkTicketAccess, TICKET_LOCKED_MESSAGE } from "@/lib/ticket-access";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,9 @@ export async function GET(
       },
     });
 
-    if (!ticket) return err("Ticket not found", 404);
+    if (!ticket) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
+    const access = await checkTicketAccess(req, prisma, ticket);
+    if (!access.ok) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
 
     return ok({
       ticketNumber: ticket.ticketNumber,
@@ -151,23 +154,26 @@ export async function PATCH(
 
     const ticket = await prisma.ticket.findUnique({
       where: { ticketNumber },
-      select: { id: true, customerName: true, customerEmail: true, subject: true },
+      select: { id: true, ticketNumber: true, userId: true, customerName: true, customerEmail: true, subject: true, status: true },
     });
-    if (!ticket) return err("Ticket not found", 404);
+    if (!ticket) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
+    if (!(await checkTicketAccess(req, prisma, ticket)).ok) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
+    if (ticket.status === status) return ok({ ticketNumber, status, closedAt: null });
+    const resolutionNotes = typeof body.resolutionNotes === "string" ? body.resolutionNotes.trim().slice(0, 1000) : "";
 
     const updated = await prisma.ticket.update({
       where: { ticketNumber },
       data: {
         status,
         ...(status === "CLOSED" || status === "RESOLVED"
-          ? { closedAt: new Date(), resolutionNotes: body.resolutionNotes || "Closed by customer" }
+          ? { closedAt: new Date(), resolutionNotes: resolutionNotes || "Closed by customer" }
           : { closedAt: null }),
         messages: {
           create: {
             senderRole: "SYSTEM",
             senderName: "System",
             message: `Ticket marked as ${status.toLowerCase().replace(/_/g, " ")}${
-              body.resolutionNotes ? `: ${body.resolutionNotes}` : "."
+              resolutionNotes ? `: ${resolutionNotes}` : "."
             }`,
             isInternalNote: false,
           },
@@ -181,7 +187,7 @@ export async function PATCH(
         name: ticket.customerName,
         ticketNumber,
         subject: ticket.subject,
-        resolutionNotes: body.resolutionNotes,
+        resolutionNotes: resolutionNotes || undefined,
       }).catch(() => null);
     }
 

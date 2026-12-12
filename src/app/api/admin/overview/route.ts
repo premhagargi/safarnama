@@ -10,8 +10,10 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { computeServiceHealth } from "@/lib/admin/service-health";
+import { releaseLapsedHolds } from "@/lib/seat-ledger";
+import { ok, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +25,8 @@ export function invalidateServerOverviewCache() {
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const sp = req.nextUrl.searchParams;
     const forceFresh = sp.has("fresh") || sp.get("refresh") === "1";
@@ -37,7 +38,9 @@ export async function GET(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
+    await releaseLapsedHolds(prisma);
     const now = new Date();
+    const service = await computeServiceHealth(prisma, now);
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
@@ -187,6 +190,7 @@ export async function GET(req: NextRequest) {
 
     const payload = {
       overviewGeneratedAt: now.toISOString(),
+      service,
       financials: {
         grossRevenueInr: confirmedRevenue,
         currency: "INR",

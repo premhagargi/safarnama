@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/client-api";
+import { useIntentKey } from "@/lib/use-intent-key";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { getStatusMeta } from "@/lib/admin/status";
 import { cn } from "@/lib/admin/ui/cn";
@@ -43,16 +44,22 @@ export function ReplyComposer({
   const isNote = mode === "note";
 
   const flash = useFeedbackFlash();
+  // A retry after a dropped connection reuses the key, so the guest never gets the same reply twice.
+  const intent = useIntentKey();
   const send = useMutation({
-    mutationFn: () =>
-      api<{ ticketStatus?: TicketStatus }>(`/api/admin/tickets/${encodeURIComponent(ticketNumber)}/messages`, {
-        body: {
-          message: draft.trim(),
-          isInternalNote: isNote,
-          ...(!isNote && after !== "keep" ? { newStatus: after } : {}),
-        },
-      }),
+    mutationFn: () => {
+      const body = {
+        message: draft.trim(),
+        isInternalNote: isNote,
+        ...(!isNote && after !== "keep" ? { newStatus: after } : {}),
+      };
+      return api<{ ticketStatus?: TicketStatus }>(`/api/admin/tickets/${encodeURIComponent(ticketNumber)}/messages/`, {
+        body,
+        idempotencyKey: intent.keyFor({ ticketNumber, ...body }),
+      });
+    },
     onSuccess: async (res) => {
+      intent.reset();
       onDraftChange("");
       toast.success(isNote ? "Note added" : `Reply sent to ${customerName}`, {
         description: !isNote && res.ticketStatus ? `Ticket is now ${getStatusMeta(res.ticketStatus).label.toLowerCase()}.` : undefined,

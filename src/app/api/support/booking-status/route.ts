@@ -7,6 +7,7 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -24,16 +25,16 @@ export async function POST(req: NextRequest) {
     const identifier = String(body.identifier).trim().toLowerCase();
     const cleanDigits = identifier.replace(/\D/g, "");
 
+    const limit = checkRateLimit(`booking-status:${getClientIp(req)}`, 10, 15 * 60_000);
+    if (!limit.allowed) {
+      return err(`Too many tries. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.`, 429, "RATE_LIMITED");
+    }
+
     const prisma = getPrisma();
     if (!prisma) return serverError("Database connection unavailable");
 
     const booking = await prisma.booking.findFirst({
-      where: {
-        OR: [
-          { bookingNumber: bookingRef },
-          { id: bookingRef },
-        ],
-      },
+      where: { bookingNumber: bookingRef },
       include: {
         package: {
           select: {
@@ -91,29 +92,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    if (!booking) {
-      return err(
-        "No reservation matches this booking reference. Please check your confirmation email for the exact reference number.",
-        404
-      );
-    }
+    // The same answer for an unknown reference and a wrong contact, so references can't be probed.
+    if (!booking) return err("That booking reference and contact don't match a reservation. Check both against your confirmation email.", 404, "NO_MATCH");
 
-    // Security check: identifier must match leadEmail OR leadPhone
-    const bookingEmail = booking.leadEmail.toLowerCase();
-    const bookingPhoneDigits = booking.leadPhone.replace(/\D/g, "");
+    // The contact must be the lead's full email or full phone number (last 10 digits).
+    // A few digits are not enough: every Indian number contains "9198"-style runs.
+    const emailMatches = identifier === booking.leadEmail.toLowerCase();
+    const bookingDigits = booking.leadPhone.replace(/\D/g, "");
+    const phoneMatches = cleanDigits.length >= 10 && bookingDigits.slice(-10) === cleanDigits.slice(-10);
 
-    const emailMatches = identifier === bookingEmail;
-    const phoneMatches =
-      cleanDigits.length >= 4 &&
-      (bookingPhoneDigits.includes(cleanDigits) ||
-        bookingPhoneDigits.endsWith(cleanDigits));
-
-    if (!emailMatches && !phoneMatches) {
-      return err(
-        "The email or phone number entered does not match the primary contact on this reservation. Please verify your contact details.",
-        403
-      );
-    }
+    if (!emailMatches && !phoneMatches) return err("That booking reference and contact don't match a reservation. Check both against your confirmation email.", 404, "NO_MATCH");
 
     // Format primary active refund if present
     const latestRefund = booking.refunds[0] || null;

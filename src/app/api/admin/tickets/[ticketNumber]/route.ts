@@ -6,8 +6,8 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, unauthorized, forbidden, err, serverError } from "@/lib/api";
+import { requireAdmin, pickEnum } from "@/lib/admin/guard";
+import { ok, err, serverError } from "@/lib/api";
 import { sendTicketClosedEmail } from "@/lib/email";
 import type { TicketStatus, TicketPriority } from "@prisma/client";
 
@@ -18,9 +18,8 @@ export async function GET(
   { params }: { params: Promise<{ ticketNumber: string }> }
 ) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const { ticketNumber } = await params;
     if (!ticketNumber) return err("Ticket reference required", 400);
@@ -201,14 +200,17 @@ export async function GET(
   }
 }
 
+const TICKET_STATUSES: readonly TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"];
+const TICKET_PRIORITIES: readonly TicketPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+const CLOSED = new Set<string>(["RESOLVED", "CLOSED"]);
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ ticketNumber: string }> }
 ) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const { ticketNumber } = await params;
     const body = await req.json().catch(() => null);
@@ -222,24 +224,26 @@ export async function PATCH(
     });
     if (!ticket) return err("Ticket not found", 404);
 
-    const status = body?.status as TicketStatus | undefined;
-    const priority = body?.priority as TicketPriority | undefined;
-    const assignedTo = typeof body?.assignedTo === "string" ? body.assignedTo.trim() : undefined;
-    const resolutionNotes = typeof body?.resolutionNotes === "string" ? body.resolutionNotes.trim() : undefined;
+    const status = pickEnum(body?.status, TICKET_STATUSES);
+    const priority = pickEnum(body?.priority, TICKET_PRIORITIES);
+    if (body?.status !== undefined && !status) return err("Pick a valid status.", 400, "INVALID_STATUS");
+    if (body?.priority !== undefined && !priority) return err("Pick a valid priority.", 400, "INVALID_PRIORITY");
+    const assignedTo = typeof body?.assignedTo === "string" ? body.assignedTo.trim().slice(0, 120) : undefined;
+    const resolutionNotes =
+      typeof body?.resolutionNotes === "string" ? body.resolutionNotes.trim().slice(0, 2000) : undefined;
 
+    const wasClosed = CLOSED.has(ticket.status);
+    const nowClosed = status ? CLOSED.has(status) : wasClosed;
     const data: Record<string, unknown> = {};
-    if (status) {
+    if (status && status !== ticket.status) {
       data.status = status;
-      if (status === "RESOLVED" || status === "CLOSED") {
-        data.closedAt = new Date();
-        if (resolutionNotes) data.resolutionNotes = resolutionNotes;
-      } else {
-        data.closedAt = null;
-      }
+      // Resolved → Closed keeps the original close time; reopening clears it.
+      if (nowClosed && !wasClosed) data.closedAt = new Date();
+      if (!nowClosed) data.closedAt = null;
     }
     if (priority) data.priority = priority;
-    if (assignedTo !== undefined) data.assignedTo = assignedTo;
-    if (resolutionNotes !== undefined) data.resolutionNotes = resolutionNotes;
+    if (assignedTo !== undefined) data.assignedTo = assignedTo || null;
+    if (resolutionNotes !== undefined) data.resolutionNotes = resolutionNotes || null;
 
     const updated = await prisma.ticket.update({
       where: { ticketNumber },
@@ -260,7 +264,8 @@ export async function PATCH(
         },
       });
 
-      if (status === "RESOLVED" || status === "CLOSED") {
+      // One email when the ticket closes, not a second one for Resolved → Closed.
+      if (nowClosed && !wasClosed) {
         sendTicketClosedEmail({
           to: ticket.customerEmail,
           name: ticket.customerName,

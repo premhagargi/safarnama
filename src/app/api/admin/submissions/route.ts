@@ -12,23 +12,22 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin, parsePagination } from "@/lib/admin/guard";
+import { ok, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
     const sp = req.nextUrl.searchParams;
-    const page = Math.max(1, parseInt(sp.get("page") ?? "1"));
-    const limit = Math.min(200, Math.max(1, parseInt(sp.get("limit") ?? "50")));
+    // Bad or missing numbers fall back to defaults instead of turning into NaN.
+    const { page, limit } = parsePagination(sp, { limit: 50, maxLimit: 200 });
     const campaign = sp.get("campaign") ?? undefined;
     const q = sp.get("q")?.trim();
 

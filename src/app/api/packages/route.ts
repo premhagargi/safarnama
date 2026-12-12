@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, serverError } from "@/lib/api";
 import { allTrips } from "@/data/queries";
+import { releaseLapsedHolds } from "@/lib/seat-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export async function GET() {
       return ok([]);
     }
 
+    await releaseLapsedHolds(prisma);
     const packages = await prisma.package.findMany({
       where: { isActive: true },
       select: {

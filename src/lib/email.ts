@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { ticketTrackerPath } from "./ticket-access";
 import {
   button,
   codePlate,
@@ -56,13 +57,14 @@ export async function sendTicketConfirmationEmail({
   bookingNumber?: string | null;
   message: string;
 }) {
-  const trackerUrl = `${SITE_URL}/support/${encodeURIComponent(ticketNumber)}`;
+  // The link carries the ticket's own token so the guest can open the thread without signing in.
+  const trackerUrl = `${SITE_URL}${ticketTrackerPath(ticketNumber)}`;
   const transporter = getTransporter();
 
   console.log(`[Email] Ticket Confirmation dispatch -> ${to} (Ticket: ${ticketNumber})`);
 
   if (!transporter) {
-    console.log(`[Email] SMTP not configured; tracker URL: ${trackerUrl}`);
+    console.log(`[Email] SMTP not configured; ticket ${ticketNumber}`);
     return;
   }
 
@@ -144,7 +146,8 @@ export async function sendTicketAgentReplyEmail({
   agentName: string;
   replyMessage: string;
 }) {
-  const trackerUrl = `${SITE_URL}/support/${encodeURIComponent(ticketNumber)}`;
+  // The link carries the ticket's own token so the guest can open the thread without signing in.
+  const trackerUrl = `${SITE_URL}${ticketTrackerPath(ticketNumber)}`;
   const transporter = getTransporter();
 
   if (!transporter) return;
@@ -206,7 +209,8 @@ export async function sendTicketClosedEmail({
   subject: string;
   resolutionNotes?: string | null;
 }) {
-  const trackerUrl = `${SITE_URL}/support/${encodeURIComponent(ticketNumber)}`;
+  // The link carries the ticket's own token so the guest can open the thread without signing in.
+  const trackerUrl = `${SITE_URL}${ticketTrackerPath(ticketNumber)}`;
   const transporter = getTransporter();
 
   if (!transporter) return;

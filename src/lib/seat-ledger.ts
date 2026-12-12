@@ -212,3 +212,28 @@ export async function expireLapsedHolds(
   }
   return expired;
 }
+
+let lastFullSweep = 0;
+const FULL_SWEEP_EVERY_MS = 30_000;
+
+/**
+ * Inventory reads call this before showing or selling seats, so a lapsed hold
+ * returns its seats without a cron. It never throws: a failed sweep must not
+ * stop a guest from seeing a trip or booking one. Sweeps across all packages
+ * run at most every 30 seconds per server instance.
+ */
+export async function releaseLapsedHolds(
+  client: Parameters<typeof expireLapsedHolds>[0],
+  opts: { packageId?: string } = {}
+): Promise<void> {
+  if (!opts.packageId) {
+    const now = Date.now();
+    if (now - lastFullSweep < FULL_SWEEP_EVERY_MS) return;
+    lastFullSweep = now;
+  }
+  try {
+    await expireLapsedHolds(client, { packageId: opts.packageId, limit: opts.packageId ? 500 : 200 });
+  } catch (e) {
+    console.error("[seat-ledger] releasing lapsed holds failed", e);
+  }
+}

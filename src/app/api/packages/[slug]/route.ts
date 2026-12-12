@@ -6,6 +6,7 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, notFound, serverError } from "@/lib/api";
+import { releaseLapsedHolds } from "@/lib/seat-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export async function GET(
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
+    const held = await prisma.package.findUnique({ where: { slug }, select: { id: true, seatsOnHold: true } });
+    if (held && held.seatsOnHold > 0) await releaseLapsedHolds(prisma, { packageId: held.id });
     const pkg = await prisma.package.findUnique({
       where: { slug },
       select: {

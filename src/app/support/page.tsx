@@ -8,6 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
+import { rememberTicketToken } from "@/lib/ticket-token-client";
+import { useIntentKey } from "@/lib/use-intent-key";
 
 const CATEGORIES = [
   { value: "GENERAL_CONCIERGE", label: "General Concierge & Trip Inquiry" },
@@ -25,22 +27,6 @@ const PRIORITIES = [
   { value: "HIGH", label: "High · Trip starts within 7 days" },
   { value: "URGENT", label: "Urgent · Active travel emergency / transit delay" },
 ];
-
-interface TicketSummary {
-  ticketNumber: string;
-  subject: string;
-  category: string;
-  priority: string;
-  status: string;
-  bookingNumber: string | null;
-  createdAt: string;
-  lastMessage: {
-    senderRole: string;
-    senderName: string;
-    message: string;
-    createdAt: string;
-  } | null;
-}
 
 interface BookingStatusResult {
   bookingNumber: string;
@@ -133,8 +119,8 @@ function SupportContent() {
   const [lookupNumber, setLookupNumber] = useState("");
   const [lookupEmail, setLookupEmail] = useState("");
   const [searchingTickets, setSearchingTickets] = useState(false);
-  const [existingTickets, setExistingTickets] = useState<TicketSummary[] | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
+  const ticketIntent = useIntentKey();
 
   useEffect(() => {
     if (prefillBooking) {
@@ -150,18 +136,23 @@ function SupportContent() {
     setSubmitting(true);
 
     try {
-      const res = await api<{ ticketNumber: string }>("/api/support/tickets", {
-        body: {
-          customerName: customerName.trim(),
-          customerEmail: customerEmail.trim().toLowerCase(),
-          customerPhone: customerPhone.trim() || undefined,
-          bookingNumber: bookingNumber.trim() || undefined,
-          category,
-          priority,
-          subject: subject.trim(),
-          message: message.trim(),
-        },
+      const payload = {
+        customerName: customerName.trim(),
+        customerEmail: customerEmail.trim().toLowerCase(),
+        customerPhone: customerPhone.trim() || undefined,
+        bookingNumber: bookingNumber.trim() || undefined,
+        category,
+        priority,
+        subject: subject.trim(),
+        message: message.trim(),
+      };
+      // Same key on a retry, so a dropped connection never raises the ticket twice.
+      const res = await api<{ ticketNumber: string; accessToken?: string }>("/api/support/tickets", {
+        body: payload,
+        idempotencyKey: ticketIntent.keyFor(payload),
       });
+      ticketIntent.reset();
+      if (res.accessToken) rememberTicketToken(res.ticketNumber, res.accessToken);
 
       toast.success("Concierge Ticket Raised", {
         description: `Ticket #${res.ticketNumber} registered. Redirecting to your concierge thread...`,
@@ -253,30 +244,26 @@ function SupportContent() {
   // Lookup Existing Tickets
   async function handleLookupTickets(e: FormEvent) {
     e.preventDefault();
+    if (searchingTickets) return;
     setLookupError(null);
 
-    if (lookupNumber.trim()) {
-      router.push(`/support/${encodeURIComponent(lookupNumber.trim().toUpperCase())}`);
-      return;
-    }
-
-    if (!lookupEmail.trim()) {
-      setLookupError("Please enter your Ticket Reference or Email address.");
+    const ref = lookupNumber.trim().toUpperCase();
+    const email = lookupEmail.trim().toLowerCase();
+    if (!ref || !email) {
+      setLookupError("Enter the ticket reference and the email you raised it with.");
       return;
     }
 
     setSearchingTickets(true);
     try {
-      const res = await api<{ tickets: TicketSummary[] }>(
-        `/api/support/tickets?email=${encodeURIComponent(lookupEmail.trim().toLowerCase())}`
+      const res = await api<{ ticketNumber: string; accessToken: string }>(
+        `/api/support/tickets/${encodeURIComponent(ref)}/access`,
+        { body: { email } }
       );
-      setExistingTickets(res.tickets);
-      if (res.tickets.length === 0) {
-        setLookupError("No active tickets found for this email address.");
-      }
+      rememberTicketToken(res.ticketNumber, res.accessToken);
+      router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      setLookupError(err instanceof ApiError ? err.message : "Failed to search tickets.");
-    } finally {
+      setLookupError(err instanceof ApiError ? err.message : "We couldn't check that just now. Try again.");
       setSearchingTickets(false);
     }
   }
@@ -639,82 +626,56 @@ function SupportContent() {
               {activeTab === "track_ticket" && (
                 <div className="space-y-4">
                   <p className="text-[0.8125rem] text-ink-muted">
-                    Enter your Ticket Reference or Email to view conversation history.
+                    Both are in the email we sent when you raised the ticket. Its link also opens the thread directly.
                   </p>
 
-                  <form onSubmit={handleLookupTickets} className="grid gap-3">
+                  <form onSubmit={handleLookupTickets} className="grid gap-3" noValidate>
                     <div className="field">
-                      <label htmlFor="lk-num">Ticket Reference Number</label>
+                      <label htmlFor="lk-num">Ticket reference</label>
                       <input
                         id="lk-num"
-                        placeholder="e.g. OXD-TK-2026-10482"
+                        placeholder="OXD-TK-2026-104823"
                         value={lookupNumber}
                         onChange={(e) => setLookupNumber(e.target.value)}
+                        autoComplete="off"
                         className="font-[family-name:var(--font-mono)] uppercase"
                       />
                     </div>
 
-                    <div className="text-center text-[0.75rem] text-ink-muted uppercase tracking-wider">— or by email —</div>
-
                     <div className="field">
-                      <label htmlFor="lk-email">Your Account Email</label>
+                      <label htmlFor="lk-email">Email you raised it with</label>
                       <input
                         id="lk-email"
                         type="email"
-                        placeholder="e.g. vikram@example.com"
+                        inputMode="email"
+                        autoComplete="email"
                         value={lookupEmail}
                         onChange={(e) => setLookupEmail(e.target.value)}
                       />
                     </div>
 
-                    {lookupError && (
-                      <p className="text-[0.8125rem] text-terracotta">{lookupError}</p>
-                    )}
+                    <p role="alert" className="min-h-[1.25rem] text-[0.8125rem] text-terracotta">
+                      {lookupError}
+                    </p>
 
                     <button
                       type="submit"
                       disabled={searchingTickets}
-                      className="btn btn-ghost-paper w-full text-center flex items-center justify-center gap-2 mt-1 cursor-pointer"
+                      aria-busy={searchingTickets}
+                      className="btn btn-ghost-paper w-full text-center flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {searchingTickets && <Spinner size={14} />}
-                      <span>{searchingTickets ? "Searching…" : "Find Tickets →"}</span>
+                      <span>{searchingTickets ? "Opening…" : "Open ticket"}</span>
                     </button>
                   </form>
 
-                  {/* Found Tickets List */}
-                  {existingTickets && existingTickets.length > 0 && (
-                    <div className="mt-5 border-t border-paper-line pt-4 grid gap-2.5">
-                      <p className="t-meta text-ink-muted">Your Open Tickets ({existingTickets.length})</p>
-                      {existingTickets.map((t) => (
-                        <Link
-                          key={t.ticketNumber}
-                          href={`/support/${encodeURIComponent(t.ticketNumber)}`}
-                          className="block rounded-2xl border border-paper-line bg-paper-50 p-3.5 hover:bg-white transition-colors"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-[family-name:var(--font-mono)] text-[0.8125rem] font-semibold text-ink">
-                              {t.ticketNumber}
-                            </span>
-                            <span
-                              className={`text-[0.6875rem] font-semibold uppercase ${
-                                t.status === "OPEN"
-                                  ? "text-warn-paper"
-                                  : t.status === "RESOLVED" || t.status === "CLOSED"
-                                  ? "text-ok-paper"
-                                  : "text-brass"
-                              }`}
-                            >
-                              {t.status.replace(/_/g, " ")}
-                            </span>
-                          </div>
-                          <p className="text-[0.8125rem] font-medium text-ink truncate mt-1">{t.subject}</p>
-                          {t.bookingNumber && (
-                            <p className="text-[0.6875rem] text-ink-muted">Booking: {t.bookingNumber}</p>
-                          )}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    Signed in?{" "}
+                    <Link href="/account/support" className="underline underline-offset-2 hover:text-ink">
+                      All your tickets are in your account
+                    </Link>
+                    .
+                  </p>
                 </div>
               )}
             </div>

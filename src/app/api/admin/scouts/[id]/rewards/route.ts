@@ -16,8 +16,8 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { ok, err, notFound, serverError } from "@/lib/api";
 import type { RewardStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -28,9 +28,8 @@ export async function POST(
 ) {
   try {
     const { id: scoutId } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {

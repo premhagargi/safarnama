@@ -20,6 +20,7 @@ import { normalizePhoneNumber } from "@/lib/phone";
 import crypto from "crypto";
 import { signBookingToken } from "@/lib/booking-access";
 import { allTrips } from "@/data/queries";
+import { releaseLapsedHolds } from "@/lib/seat-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -96,8 +97,11 @@ export async function POST(req: NextRequest) {
         for (const dep of t.departures) {
           for (const o of dep.origins) {
             if (`${t.slug}--${dep.id}--${o.city}` === packageSlug) {
-              pkg = await prisma.package.create({
-                data: {
+              // upsert: two guests opening a new departure at once must not race to a 500.
+              pkg = await prisma.package.upsert({
+                where: { slug: packageSlug },
+                update: {},
+                create: {
                   slug: packageSlug,
                   name: `${t.name} · ${dep.start}`,
                   type: t.type === "tour" ? "TOUR" : "VACATION",
@@ -122,6 +126,11 @@ export async function POST(req: NextRequest) {
     }
 
     if (!pkg || !pkg.isActive) return notFound("Package not found");
+    if (pkg.seatsAvailable < travellers) {
+      // Seats held by guests who never paid go back before we say no.
+      await releaseLapsedHolds(prisma, { packageId: pkg.id });
+      pkg = (await prisma.package.findUnique({ where: { id: pkg.id } })) ?? pkg;
+    }
     if (pkg.seatsAvailable < travellers) {
       return err(
         `Only ${pkg.seatsAvailable} seat(s) available`,

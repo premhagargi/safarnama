@@ -6,7 +6,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +21,8 @@ function escapeCsv(val: unknown): string {
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth || (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN")) {
-      return new NextResponse("Unauthorized", { status: 401 });
-    }
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const prisma = getPrisma();
     if (!prisma) return new NextResponse("Database unavailable", { status: 503 });

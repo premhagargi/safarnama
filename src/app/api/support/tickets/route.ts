@@ -8,6 +8,10 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { getAuthFromRequest } from "@/lib/auth";
+import crypto from "crypto";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
+import { signTicketToken } from "@/lib/ticket-access";
 import { sendTicketConfirmationEmail } from "@/lib/email";
 import type { TicketCategory, TicketPriority } from "@prisma/client";
 
@@ -32,12 +36,14 @@ export async function POST(req: NextRequest) {
       return err("Name, email, subject, and message are required to raise a ticket", 400);
     }
 
-    const email = String(body.customerEmail).trim().toLowerCase();
-    const name = String(body.customerName).trim();
-    const phone = body.customerPhone ? String(body.customerPhone).trim() : null;
-    const subject = String(body.subject).trim();
+    const email = String(body.customerEmail).trim().toLowerCase().slice(0, 200);
+    const name = String(body.customerName).trim().slice(0, 120);
+    const phone = body.customerPhone ? String(body.customerPhone).trim().slice(0, 30) : null;
+    const subject = String(body.subject).trim().slice(0, 200);
     const message = String(body.message).trim();
-    const rawBooking = body.bookingNumber ? String(body.bookingNumber).trim() : null;
+    if (message.length > 5000) return err("Keep the message under 5,000 characters.", 400, "TOO_LONG");
+    if (!name || !subject || !message) return err("Name, email, subject, and message are required to raise a ticket", 400);
+    const rawBooking = body.bookingNumber ? String(body.bookingNumber).trim().toUpperCase().slice(0, 40) : null;
     const category: TicketCategory = VALID_CATEGORIES.includes(body.category)
       ? body.category
       : "GENERAL_CONCIERGE";
@@ -49,100 +55,121 @@ export async function POST(req: NextRequest) {
       return err("Please provide a valid email address", 400);
     }
 
+    const limit = checkRateLimit(`ticket-create:${getClientIp(req)}`, 10, 60 * 60_000);
+    if (!limit.allowed) {
+      return err("You've raised several tickets in a short time. Try again in a little while.", 429, "RATE_LIMITED");
+    }
+
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    // Optional user session check
-    const auth = getAuthFromRequest(req);
-    let userId: string | null = null;
-    if (auth?.sub) {
-      userId = auth.sub;
-    } else {
-      const existingUser = await prisma.user.findUnique({ where: { email } });
-      if (existingUser) userId = existingUser.id;
-    }
+    // A double tap or a retry after a dropped connection raises one ticket and sends one email.
+    return withIdempotency(
+      { prisma, scope: "ticket.create", key: readIdempotencyKey(req.headers), body: { email, subject, message, rawBooking } },
+      async () => {
+        // Optional user session check
+        const auth = getAuthFromRequest(req);
+        let userId: string | null = null;
+        if (auth?.sub) {
+          userId = auth.sub;
+        } else {
+          const existingUser = await prisma.user.findUnique({ where: { email } });
+          if (existingUser) userId = existingUser.id;
+        }
 
-    // Optional booking linkage check
-    let bookingId: string | null = null;
-    let matchedBookingNumber: string | null = null;
+        // Optional booking linkage check
+        let bookingId: string | null = null;
+        let matchedBookingNumber: string | null = null;
 
-    if (rawBooking) {
-      const b = await prisma.booking.findFirst({
-        where: {
-          OR: [
-            { bookingNumber: rawBooking },
-            { id: rawBooking },
-          ],
-        },
-        select: { id: true, bookingNumber: true },
-      });
-      if (b) {
-        bookingId = b.id;
-        matchedBookingNumber = b.bookingNumber;
-      } else {
-        matchedBookingNumber = rawBooking;
+        if (rawBooking) {
+          const b = await prisma.booking.findFirst({
+            where: { bookingNumber: rawBooking },
+            select: { id: true, bookingNumber: true, leadEmail: true, userId: true },
+          });
+          // Link the booking (and so show its details in the thread) only when it belongs to whoever is writing.
+          // Anyone else's booking number stays as plain text, so a ticket can't be used to read a stranger's booking.
+          if (b && (b.leadEmail.toLowerCase() === email || (auth?.sub && b.userId === auth.sub))) {
+            bookingId = b.id;
+            matchedBookingNumber = b.bookingNumber;
+          } else {
+            matchedBookingNumber = rawBooking;
+          }
+        }
+
+        // Human-readable reference (e.g. OXD-TK-2026-749120). Six random digits, retried on the rare clash.
+        let ticketNumber = "";
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const candidate = `OXD-TK-${new Date().getFullYear()}-${crypto.randomInt(100000, 1000000)}`;
+          const taken = await prisma.ticket.findUnique({ where: { ticketNumber: candidate }, select: { id: true } });
+          if (!taken) {
+            ticketNumber = candidate;
+            break;
+          }
+        }
+        if (!ticketNumber) return serverError("Couldn't create a ticket reference. Try again.");
+
+        // Atomically create Ticket and initial customer message
+        const ticket = await prisma.ticket.create({
+          data: {
+            ticketNumber,
+            userId: userId || undefined,
+            bookingId: bookingId || undefined,
+            bookingNumber: matchedBookingNumber,
+            customerName: name,
+            customerEmail: email,
+            customerPhone: phone,
+            subject,
+            category,
+            priority,
+            status: "OPEN",
+            messages: {
+              create: {
+                senderRole: "CUSTOMER",
+                senderName: name,
+                senderEmail: email,
+                message,
+                isInternalNote: false,
+              },
+            },
+          },
+          include: {
+            booking: {
+              select: {
+                bookingNumber: true,
+                package: { select: { name: true, destination: true } },
+              },
+            },
+          },
+        });
+
+        // Send confirmation email asynchronously
+        sendTicketConfirmationEmail({
+          to: email,
+          name,
+          ticketNumber,
+          subject,
+          category,
+          priority,
+          bookingNumber: matchedBookingNumber,
+          message,
+        }).catch((e) => console.warn("[tickets/POST] Confirmation email error:", e));
+
+        return ok(
+          {
+            ticketNumber: ticket.ticketNumber,
+            id: ticket.id,
+            status: ticket.status,
+            subject: ticket.subject,
+            category: ticket.category,
+            bookingNumber: ticket.bookingNumber,
+            createdAt: ticket.createdAt.toISOString(),
+            // Opens this one ticket's thread without signing in.
+            accessToken: signTicketToken(ticket.ticketNumber),
+          },
+          201
+        );
       }
-    }
-
-    // Generate unique human-readable ticket number (e.g. OXD-TK-2026-74912)
-    const randomSuffix = Math.floor(10000 + Math.random() * 90000);
-    const ticketNumber = `OXD-TK-2026-${randomSuffix}`;
-
-    // Atomically create Ticket and initial customer message
-    const ticket = await prisma.ticket.create({
-      data: {
-        ticketNumber,
-        userId: userId || undefined,
-        bookingId: bookingId || undefined,
-        bookingNumber: matchedBookingNumber,
-        customerName: name,
-        customerEmail: email,
-        customerPhone: phone,
-        subject,
-        category,
-        priority,
-        status: "OPEN",
-        messages: {
-          create: {
-            senderRole: "CUSTOMER",
-            senderName: name,
-            senderEmail: email,
-            message,
-            isInternalNote: false,
-          },
-        },
-      },
-      include: {
-        booking: {
-          select: {
-            bookingNumber: true,
-            package: { select: { name: true, destination: true } },
-          },
-        },
-      },
-    });
-
-    // Send confirmation email asynchronously
-    sendTicketConfirmationEmail({
-      to: email,
-      name,
-      ticketNumber,
-      subject,
-      category,
-      priority,
-      bookingNumber: matchedBookingNumber,
-      message,
-    }).catch((e) => console.warn("[tickets/POST] Confirmation email error:", e));
-
-    return ok({
-      ticketNumber: ticket.ticketNumber,
-      id: ticket.id,
-      status: ticket.status,
-      subject: ticket.subject,
-      category: ticket.category,
-      bookingNumber: ticket.bookingNumber,
-      createdAt: ticket.createdAt.toISOString(),
-    });
+    );
   } catch (e) {
     console.error("[support/tickets POST]", e);
     return serverError();
@@ -154,28 +181,15 @@ export async function GET(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    const sp = req.nextUrl.searchParams;
-    const email = sp.get("email")?.trim().toLowerCase();
-    const bookingNumber = sp.get("bookingNumber")?.trim();
-
+    // A guest's tickets hold their messages and booking details, so listing them needs a session.
+    // Guests open one ticket with its reference and email instead (POST .../access).
     const auth = getAuthFromRequest(req);
-    let userEmail = email;
-    if (!userEmail && auth?.sub) {
-      const u = await prisma.user.findUnique({ where: { id: auth.sub }, select: { email: true } });
-      if (u?.email) userEmail = u.email;
-    }
-
-    if (!userEmail && !bookingNumber) {
-      return err("Please specify an email or bookingNumber to query tickets", 400);
-    }
+    if (!auth?.sub) return err("Sign in to see all your tickets, or open one with its reference and email.", 401, "SIGN_IN_REQUIRED");
+    const user = await prisma.user.findUnique({ where: { id: auth.sub }, select: { id: true, email: true } });
+    if (!user) return err("Your session has ended. Sign in again.", 401, "SIGN_IN_REQUIRED");
 
     const tickets = await prisma.ticket.findMany({
-      where: {
-        OR: [
-          ...(userEmail ? [{ customerEmail: userEmail }] : []),
-          ...(bookingNumber ? [{ bookingNumber }] : []),
-        ],
-      },
+      where: { OR: [{ userId: user.id }, { customerEmail: { equals: user.email, mode: "insensitive" } }] },
       select: {
         ticketNumber: true,
         subject: true,

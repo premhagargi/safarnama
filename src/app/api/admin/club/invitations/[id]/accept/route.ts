@@ -8,9 +8,10 @@
  *   - Auto-dispatches the sharp, branded luxury confirmation email with the official logo
  */
 import { NextRequest } from "next/server";
+import crypto from "crypto";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { ok, err, notFound, serverError } from "@/lib/api";
 import { sendClubInvitationApprovedEmail } from "@/lib/email";
 import { normalizePhoneNumber } from "@/lib/phone";
 
@@ -22,9 +23,9 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
+    const auth = { sub: guard.admin.id, role: guard.admin.role };
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
@@ -35,20 +36,36 @@ export async function POST(
 
     if (!inquiry) return notFound("Invitation request not found");
 
-    const body = await req.json().catch(() => ({}));
+    const body = (await req.json().catch(() => ({}))) ?? {};
     const payload = (inquiry.payload as Record<string, unknown>) || {};
 
-    const targetEmail = (
-      body.email ||
+    const targetEmail = String(
+      (typeof body.email === "string" && body.email) ||
       inquiry.email ||
       (payload.email as string) ||
       ""
-    ).trim();
+    ).trim().toLowerCase();
+    if (targetEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      return err("That email address doesn't look right.", 400, "INVALID_EMAIL");
+    }
 
     const existingPass = payload.passSerial as string | undefined;
+    // Approving twice (double click, retry) must not email the guest a second pass.
+    if (inquiry.status === "APPROVED" && existingPass && body.resendEmail !== true) {
+      return ok({
+        success: true,
+        inquiryId: inquiry.id,
+        name: inquiry.name,
+        status: inquiry.status,
+        passSerial: existingPass,
+        emailSent: false,
+        alreadyApproved: true,
+        recipientEmail: inquiry.email,
+      });
+    }
+    // 6 random characters: the old 4-digit serials could collide after a few thousand members.
     const passSerial =
-      existingPass ||
-      `OXD-FC-${Math.floor(1000 + Math.random() * 9000)}`;
+      existingPass || `OXD-FC-${crypto.randomBytes(4).toString("hex").slice(0, 6).toUpperCase()}`;
 
     const updatedPayload = {
       ...payload,

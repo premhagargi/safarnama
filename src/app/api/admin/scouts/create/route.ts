@@ -12,8 +12,8 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, unauthorized, forbidden, serverError, generateReferralCode } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { ok, err, serverError, generateReferralCode } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -22,9 +22,8 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const body = await req.json().catch(() => null);
     if (!body?.email || !body?.name) {

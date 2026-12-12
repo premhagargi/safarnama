@@ -7,6 +7,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { sendTicketClosedEmail } from "@/lib/email";
+import { checkTicketAccess, TICKET_LOCKED_MESSAGE } from "@/lib/ticket-access";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,19 @@ export async function POST(
 
     const ticket = await prisma.ticket.findUnique({
       where: { ticketNumber },
-      select: { id: true, customerName: true, customerEmail: true, subject: true, status: true },
+      select: { id: true, ticketNumber: true, userId: true, customerName: true, customerEmail: true, subject: true, status: true, closedAt: true },
     });
 
-    if (!ticket) return err("Ticket not found", 404);
+    if (!ticket) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
+    if (!(await checkTicketAccess(req, prisma, ticket)).ok) return err(TICKET_LOCKED_MESSAGE, 403, "TICKET_LOCKED");
+    // Closing twice (double tap, retry) answers the same and sends one email.
+    if (ticket.status === "CLOSED") {
+      return ok({ ticketNumber, status: "CLOSED", closedAt: ticket.closedAt?.toISOString(), message: "Ticket closed successfully" });
+    }
 
-    const resolutionNotes = body.resolutionNotes || "Issue marked closed by user/concierge";
+    const resolutionNotes =
+      (typeof body?.resolutionNotes === "string" && body.resolutionNotes.trim().slice(0, 1000)) ||
+      "Issue marked closed by user/concierge";
 
     const updated = await prisma.ticket.update({
       where: { ticketNumber },

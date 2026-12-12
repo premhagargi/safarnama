@@ -6,11 +6,19 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin/guard";
+import { ok, err, notFound, serverError } from "@/lib/api";
 import type { RewardStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+/** Paid is final: money has left. Cancelled can be reopened as pending. */
+const REWARD_TRANSITIONS: Record<RewardStatus, RewardStatus[]> = {
+  PENDING: ["APPROVED", "PAID", "CANCELLED"],
+  APPROVED: ["PAID", "CANCELLED", "PENDING"],
+  PAID: [],
+  CANCELLED: ["PENDING"],
+};
 
 export async function PATCH(
   req: NextRequest,
@@ -18,9 +26,8 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
 
     const body = await req.json().catch(() => null);
     const validStatuses: RewardStatus[] = ["PENDING", "APPROVED", "PAID", "CANCELLED"];
@@ -36,14 +43,31 @@ export async function PATCH(
     });
     if (!existing) return notFound("Reward not found");
 
+    // Same status again (a double click or a retry) is a no-op, not an error.
+    if (existing.status === body.status) {
+      return ok({ rewardId: existing.id, status: existing.status, awardedAt: existing.awardedAt?.toISOString() ?? null });
+    }
+    if (!REWARD_TRANSITIONS[existing.status].includes(body.status)) {
+      return err(
+        existing.status === "PAID"
+          ? "This reward is already paid and can't be changed."
+          : `A ${existing.status.toLowerCase()} reward can't move to ${String(body.status).toLowerCase()}.`,
+        409,
+        "INVALID_TRANSITION"
+      );
+    }
+
     const now = new Date();
-    const updated = await prisma.scoutReward.update({
-      where: { id },
+    // Only move it if nobody else changed it since we read it.
+    const moved = await prisma.scoutReward.updateMany({
+      where: { id, status: existing.status },
       data: {
         status: body.status,
         ...(body.status === "PAID" && !existing.awardedAt ? { awardedAt: now } : {}),
       },
     });
+    if (moved.count !== 1) return err("Someone else just changed this reward. Reload and try again.", 409, "CONFLICT");
+    const updated = (await prisma.scoutReward.findUnique({ where: { id } }))!;
 
     return ok({
       rewardId: updated.id,

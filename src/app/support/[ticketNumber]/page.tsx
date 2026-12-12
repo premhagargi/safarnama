@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
+import { absorbTicketTokenFromUrl, rememberTicketToken, ticketHeaders } from "@/lib/ticket-token-client";
+import { useIntentKey } from "@/lib/use-intent-key";
 
 const QUICK_REPLIES = [
   "Could you share my invoice / GST receipt?",
@@ -80,16 +82,29 @@ export default function TicketChatPage({
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
   const chatBottomRef = useRef<HTMLDivElement>(null);
+  const replyIntent = useIntentKey();
+
+  // A ticket opens with its own link token, a session that owns it, or its email (see the gate below).
+  const [locked, setLocked] = useState(false);
+  const [gateEmail, setGateEmail] = useState("");
+  const [gateError, setGateError] = useState<string | null>(null);
+  const [unlocking, setUnlocking] = useState(false);
 
   // Fetch ticket details
   const fetchTicket = async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await api<TicketDetail>(`/api/support/tickets/${encodeURIComponent(ticketNumber)}`);
+      const res = await api<TicketDetail>(`/api/support/tickets/${encodeURIComponent(ticketNumber)}`, {
+        headers: ticketHeaders(ticketNumber),
+      });
       setTicket(res);
+      setLocked(false);
       setError(null);
     } catch (err) {
-      if (!silent) {
+      if (err instanceof ApiError && err.code === "TICKET_LOCKED") {
+        setLocked(true);
+        setTicket(null);
+      } else if (!silent) {
         setError(err instanceof ApiError ? err.message : "Ticket not found or network error.");
       }
     } finally {
@@ -98,6 +113,7 @@ export default function TicketChatPage({
   };
 
   useEffect(() => {
+    absorbTicketTokenFromUrl(ticketNumber);
     fetchTicket();
     // Poll for new messages every 15 seconds
     const interval = setInterval(() => {
@@ -120,15 +136,16 @@ export default function TicketChatPage({
 
     setSending(true);
     try {
+      const message = replyText.trim();
       const newMsg = await api<MessageItem>(
         `/api/support/tickets/${encodeURIComponent(ticketNumber)}/messages`,
         {
-          body: {
-            message: replyText.trim(),
-            senderName: ticket?.customerName,
-          },
+          body: { message },
+          headers: ticketHeaders(ticketNumber),
+          idempotencyKey: replyIntent.keyFor({ ticketNumber, message }),
         }
       );
+      replyIntent.reset();
 
       setTicket((prev) =>
         prev
@@ -159,6 +176,7 @@ export default function TicketChatPage({
     try {
       await api(`/api/support/tickets/${encodeURIComponent(ticketNumber)}/close`, {
         body: { resolutionNotes: "Closed by customer via chat interface" },
+        headers: ticketHeaders(ticketNumber),
       });
       setCloseModalOpen(false);
       toast.success("Ticket Closed", {
@@ -187,6 +205,70 @@ export default function TicketChatPage({
     return (
       <div className="surface-paper min-h-[80svh] py-16 text-center">
         <p className="text-ink-muted">Loading Concierge Conversation…</p>
+      </div>
+    );
+  }
+
+  async function handleUnlock(e: FormEvent) {
+    e.preventDefault();
+    if (unlocking) return;
+    const email = gateEmail.trim();
+    if (!email) {
+      setGateError("Enter the email you raised this ticket with.");
+      return;
+    }
+    setUnlocking(true);
+    setGateError(null);
+    try {
+      const res = await api<{ accessToken: string }>(
+        `/api/support/tickets/${encodeURIComponent(ticketNumber)}/access`,
+        { body: { email } }
+      );
+      rememberTicketToken(ticketNumber, res.accessToken);
+      await fetchTicket();
+    } catch (err) {
+      setGateError(err instanceof ApiError ? err.message : "We couldn't check that just now. Try again.");
+    } finally {
+      setUnlocking(false);
+    }
+  }
+
+  if (locked) {
+    return (
+      <div className="surface-paper min-h-[80svh] py-16">
+        <div className="wrap max-w-md grid gap-5">
+          <div className="grid gap-2">
+            <p className="t-meta text-ink-muted">Ticket {ticketNumber}</p>
+            <h1 className="t-display-m">Confirm it&apos;s you</h1>
+            <p className="text-ink-muted">
+              Enter the email you raised this ticket with. The link in our emails opens it straight away.
+            </p>
+          </div>
+          <form onSubmit={handleUnlock} className="grid gap-3" noValidate>
+            <div className="field">
+              <label htmlFor="gate-email">Email</label>
+              <input
+                id="gate-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={gateEmail}
+                onChange={(e) => setGateEmail(e.target.value)}
+                aria-invalid={gateError ? true : undefined}
+                aria-describedby="gate-error"
+              />
+            </div>
+            <p id="gate-error" role="alert" className="min-h-[1.25rem] text-[0.875rem] text-terracotta">
+              {gateError}
+            </p>
+            <button type="submit" className="btn btn-primary-paper justify-self-start" disabled={unlocking} aria-busy={unlocking}>
+              {unlocking ? "Checking…" : "Open ticket"}
+            </button>
+          </form>
+          <Link href="/support" className="link-arrow text-ink-muted hover:text-ink text-[0.875rem]">
+            Back to support
+          </Link>
+        </div>
       </div>
     );
   }

@@ -9,8 +9,9 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
+import { releaseLapsedHolds } from "@/lib/seat-ledger";
+import { requireAdmin, parsePagination } from "@/lib/admin/guard";
+import { ok, serverError } from "@/lib/api";
 import type { BookingStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -27,18 +28,20 @@ const VALID_BOOKING_STATUSES: BookingStatus[] = [
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
+    const auth = { sub: guard.admin.id, role: guard.admin.role };
 
     const isSuperAdmin = auth.role === "SUPER_ADMIN";
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
+    // Lapsed holds show as Expired with their seats returned, not as stale Pending rows.
+    await releaseLapsedHolds(prisma);
     const sp = req.nextUrl.searchParams;
-    const page = Math.max(1, parseInt(sp.get("page") ?? "1"));
-    const limit = Math.min(100, Math.max(1, parseInt(sp.get("limit") ?? "50")));
+    // Bad or missing numbers fall back to defaults instead of turning into NaN.
+    const { page, limit } = parsePagination(sp, { limit: 50, maxLimit: 100 });
     const rawStatus = (sp.get("status") || "").replace(/\/+$/, "").trim().toUpperCase() as BookingStatus;
     const status = VALID_BOOKING_STATUSES.includes(rawStatus) ? rawStatus : null;
     const packageSlug = sp.get("packageSlug") ?? undefined;
