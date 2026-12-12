@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
 import type { Photo } from "@/data/media";
 import { TripPhoto } from "./TripPhoto";
 
@@ -44,25 +45,25 @@ export function TripGallery({
     <>
       {/* Mobile */}
       <div className="relative px-5 lg:hidden">
-        <div
-          className={`no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-paper-100 ${MOBILE_FRAME}`}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setSlide(Math.round(el.scrollLeft / el.clientWidth));
-          }}
-        >
-          {usable.map((photo, i) => (
+        <PhotoStack
+          count={usable.length}
+          index={Math.min(slide, Math.max(0, usable.length - 1))}
+          onIndexChange={setSlide}
+          label={`${title} photos`}
+          onTap={(i) => setOpen(i)}
+          className={`bg-paper-100 ${MOBILE_FRAME}`}
+          slideClassName="rounded-3xl bg-paper-100"
+          renderSlide={(i, active) => (
             <button
-              key={photo.src}
               type="button"
-              onClick={() => setOpen(i)}
-              aria-label={`Open photo ${i + 1} of ${usable.length}: ${photo.alt}`}
-              className="relative h-full w-full flex-none snap-center cursor-pointer"
+              aria-label={`Open photo ${i + 1} of ${usable.length}: ${usable[i].alt}`}
+              tabIndex={active ? 0 : -1}
+              className="relative block h-full w-full cursor-pointer"
             >
-              <TripPhoto photo={photo} priority={i === 0} sizes="(min-width: 1024px) 1px, 100vw" onFail={onFail} />
+              <TripPhoto photo={usable[i]} priority={i === 0} eager sizes="(min-width: 1024px) 1px, 100vw" onFail={onFail} />
             </button>
-          ))}
-        </div>
+          )}
+        />
         {mobileControls ? (
           <div className="pointer-events-none absolute inset-x-8 top-3 flex items-center justify-between [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
             {mobileControls}
@@ -136,6 +137,7 @@ function Lightbox({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<PhotoStackHandle>(null);
   const touchX = useRef<number | null>(null);
   const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
   const panTouchRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
@@ -158,7 +160,8 @@ function Lightbox({
     setIsInteracting(false);
   }, []);
 
-  const step = useCallback((by: number) => setIndex((i) => Math.max(0, Math.min(last, i + by))), [last]);
+  // Arrows and keys move through the stack with the same animation as a swipe.
+  const step = useCallback((by: 1 | -1) => stackRef.current?.go(by), []);
   // Closing through the dialog (not by unmounting) returns focus to the opener.
   const close = () => {
     resetZoom();
@@ -288,13 +291,8 @@ function Lightbox({
     if (e.touches.length === 0) {
       panTouchRef.current = null;
       setIsInteracting(false);
-      if (scale <= 1 && touchX.current !== null) {
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        touchX.current = null;
-        if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
-      } else {
-        touchX.current = null;
-      }
+      // Swiping between photos is handled by the photo stack itself.
+      touchX.current = null;
     }
   };
 
@@ -332,24 +330,44 @@ function Lightbox({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div
-          onClick={handleDesktopZoomClick}
-          className={`relative h-full w-full ${
-            scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
-          } ${isInteracting ? "" : "transition-transform duration-200 ease-out"}`}
-          style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
-            transformOrigin: `${origin.x}% ${origin.y}%`,
-          }}
-        >
-          <TripPhoto
-            key={photos[index].src}
-            photo={photos[index]}
-            priority
-            sizes="100vw"
-            className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
-          />
-        </div>
+        <PhotoStack
+          ref={stackRef}
+          count={photos.length}
+          index={index}
+          onIndexChange={setIndex}
+          disabled={scale > 1}
+          label={`${title} photos`}
+          className="h-full w-full"
+          slideClassName="bg-night-900"
+          renderSlide={(i, active) =>
+            active ? (
+              <div
+                onClick={handleDesktopZoomClick}
+                className={`relative h-full w-full ${scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in"} ${
+                  isInteracting ? "" : "transition-transform duration-200 ease-out"
+                }`}
+                style={{
+                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+                  transformOrigin: `${origin.x}% ${origin.y}%`,
+                }}
+              >
+                <TripPhoto
+                  photo={photos[i]}
+                  priority
+                  sizes="100vw"
+                  className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
+                />
+              </div>
+            ) : (
+              <TripPhoto
+                photo={photos[i]}
+                eager
+                sizes="100vw"
+                className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
+              />
+            )
+          }
+        />
         {index > 0 ? (
           <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${arrow} left-3 lg:left-5`}>
             <Icon name="chevron" size={20} className="rotate-90" />

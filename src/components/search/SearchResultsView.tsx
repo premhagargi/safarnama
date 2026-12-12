@@ -557,7 +557,7 @@ export function SearchResultsView({
               </button>
             </div>
 
-            <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1">
+            <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pb-1">
               {featuredTrips.map((t, idx) => (
                 <li
                   key={t.slug}

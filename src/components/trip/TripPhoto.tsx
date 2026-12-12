@@ -10,12 +10,15 @@ export function TripPhoto({
   photo,
   sizes,
   priority = false,
+  eager = false,
   className = "absolute inset-0 h-full w-full object-cover",
   onFail,
 }: {
   photo: Photo;
   sizes: string;
   priority?: boolean;
+  /** Load now without raising the fetch priority, for a photo that is about to slide in. */
+  eager?: boolean;
   className?: string;
   onFail?: (src: string) => void;
 }) {
@@ -34,7 +37,7 @@ export function TripPhoto({
         src={photo.src}
         alt={photo.alt}
         sizes={sizes}
-        loading={priority ? "eager" : "lazy"}
+        loading={priority || eager ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         draggable={false}

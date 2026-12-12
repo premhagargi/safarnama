@@ -78,7 +78,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
         </div>
 
         {/* Manual Swipe on Mobile / Clean 4-Card Grid on Desktop */}
-        <ul className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+        <ul className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
           {trips.map((t) => (
             <li
               key={t.key}
