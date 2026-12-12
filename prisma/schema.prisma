@@ -690,3 +690,23 @@ model SavedTrip {
 }
 
 
+
+// ─────────────────────────────────────────────────────────────
+// Idempotency: one row per (scope, key). A retried write with the same
+// Idempotency-Key replays the first response instead of acting twice.
+// ─────────────────────────────────────────────────────────────
+model IdempotencyKey {
+  id             String   @id @default(cuid())
+  scope          String   // e.g. "admin.refund.create"
+  key            String   // client-generated, sent in the Idempotency-Key header
+  userId         String?
+  requestHash    String   // sha256 of the request body, so a reused key with a different body is refused
+  status         String   @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+}

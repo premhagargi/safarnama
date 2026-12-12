@@ -1,5 +1,11 @@
+import type { TicketSla } from "@/lib/admin/contracts";
+
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+
 export interface TicketMessage {
   id: string;
+  /** CUSTOMER | CONCIERGE | SYSTEM */
   senderRole: string;
   senderName: string;
   senderEmail?: string;
@@ -58,10 +64,11 @@ export interface DeepTicketDetail {
   customerPhone: string | null;
   subject: string;
   category: string;
-  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-  status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+  priority: TicketPriority;
+  status: TicketStatus;
   assignedTo: string | null;
   resolutionNotes: string | null;
+  sla?: TicketSla;
   closedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -74,14 +81,30 @@ export interface TicketSummaryItem {
   ticketNumber: string;
   customerName: string;
   customerEmail: string;
+  customerPhone: string | null;
   subject: string;
   category: string;
-  priority: string;
-  status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED" | "CLOSED";
+  priority: TicketPriority;
+  status: TicketStatus;
   bookingNumber: string | null;
   bookingTripName: string | null;
+  assignedTo: string | null;
   messageCount: number;
   createdAt: string;
+  updatedAt: string;
+  /** First-reply SLA, computed server-side. */
+  sla?: TicketSla;
+}
+
+/** GET /api/admin/tickets. `summary` is the SLA-aware queue summary; `stats` the older counters. */
+export interface TicketListResponse {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+  stats?: { open: number; urgent: number; inProgress: number; resolvedToday: number };
+  summary?: { awaitingReply: number; slaBreached: number; open?: number; urgent?: number };
+  tickets: TicketSummaryItem[];
 }
 
 export interface LookupResult {

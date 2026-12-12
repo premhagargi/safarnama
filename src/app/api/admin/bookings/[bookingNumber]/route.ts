@@ -6,6 +6,10 @@
  *   - Confirm booking manually (e.g. wire transfer / VIP comp)
  *   - Correct lead contact info (email/phone typos)
  *
+ * Status changes follow ADMIN_BOOKING_TRANSITIONS (409 otherwise) and move
+ * seats only through the seat ledger, so a cancel can never return seats twice.
+ * Send an Idempotency-Key header to make a retried click safe.
+ *
  * Body: {
  *   status?: "CONFIRMED" | "CANCELLED" | "COMPLETED",
  *   leadName?: string,
@@ -15,11 +19,13 @@
  * }
  */
 import { NextRequest } from "next/server";
-import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, notFound, unauthorized, forbidden, serverError } from "@/lib/api";
+import { ok, err, notFound, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
-import type { BookingStatus } from "@prisma/client";
+import type { BookingStatus, Prisma } from "@prisma/client";
+import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
+import { canAdminTransition } from "@/lib/booking-status";
+import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
+import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
@@ -28,13 +34,10 @@ export async function GET(
   { params }: { params: Promise<{ bookingNumber: string }> }
 ) {
   try {
+    const guard = await requireAdmin(req);
+    if (!guard.ok) return guard.response;
+    const { prisma } = guard;
     const { bookingNumber } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
-
-    const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
 
     const booking = await prisma.booking.findUnique({
       where: { bookingNumber },
@@ -116,206 +119,227 @@ export async function GET(
   }
 }
 
+const EDITABLE_STATUSES = ["CONFIRMED", "CANCELLED", "COMPLETED"] as const satisfies readonly BookingStatus[];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+class BookingRejected extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+type PatchInput = {
+  status?: (typeof EDITABLE_STATUSES)[number];
+  leadName?: string;
+  leadEmail?: string;
+  leadPhone?: string;
+  adminNotes?: string;
+};
+
+function parsePatch(body: Record<string, unknown>): PatchInput | string {
+  const input: PatchInput = {};
+  if (body.status !== undefined && body.status !== null && body.status !== "") {
+    const status = pickEnum(typeof body.status === "string" ? body.status : null, EDITABLE_STATUSES);
+    if (!status) return "Status must be CONFIRMED, CANCELLED or COMPLETED";
+    input.status = status;
+  }
+  if (body.leadName !== undefined) {
+    const name = typeof body.leadName === "string" ? body.leadName.trim() : "";
+    if (name.length < 2 || name.length > 120) return "Lead name must be 2 to 120 characters";
+    input.leadName = name;
+  }
+  if (body.leadEmail !== undefined) {
+    const email = typeof body.leadEmail === "string" ? body.leadEmail.trim().toLowerCase() : "";
+    if (!EMAIL_RE.test(email) || email.length > 254) return "Enter a valid email address";
+    input.leadEmail = email;
+  }
+  if (body.leadPhone !== undefined) {
+    const p = normalizePhoneNumber(typeof body.leadPhone === "string" ? body.leadPhone : "");
+    if (!p.isValid) return "Invalid phone format";
+    input.leadPhone = p.normalized;
+  }
+  if (body.adminNotes !== undefined) {
+    if (typeof body.adminNotes !== "string") return "Notes must be text";
+    input.adminNotes = body.adminNotes.slice(0, 2000);
+  }
+  if (Object.keys(input).length === 0) return "Nothing to update";
+  return input;
+}
+
+/** Apply a status change through the seat ledger. Returns nothing; throws BookingRejected. */
+async function applyStatus(
+  tx: Prisma.TransactionClient,
+  booking: { id: string; status: BookingStatus },
+  to: PatchInput["status"],
+  now: Date
+): Promise<void> {
+  if (!to || to === booking.status) return;
+  if (!canAdminTransition(booking.status, to)) {
+    throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be moved to ${to.toLowerCase()}`, 409);
+  }
+  if (to === "CANCELLED") {
+    await releaseBooking(tx, booking.id, "CANCELLED", now);
+    return;
+  }
+  if (to === "CONFIRMED") {
+    const res = await confirmBooking(tx, booking.id, now);
+    if (!res.confirmed) {
+      throw new BookingRejected(
+        res.reason === "seats_unavailable" ? "Not enough seats are left on this trip to confirm it" : "This booking can't be confirmed",
+        409
+      );
+    }
+    return;
+  }
+  // COMPLETED: the trip happened. Seats stay counted against the departure, as before.
+  const res = await tx.booking.updateMany({
+    where: { id: booking.id, status: booking.status },
+    data: { status: "COMPLETED" },
+  });
+  if (res.count !== 1) throw new LedgerConflictError("Booking changed while it was being updated. Reload and try again.");
+}
+
+async function saveNotes(
+  tx: Prisma.TransactionClient,
+  booking: { bookingNumber: string; leadName: string; leadEmail: string; leadPhone: string },
+  notes: string
+) {
+  const linked = await tx.inquiry.findFirst({
+    where: { OR: [{ subject: booking.bookingNumber }, { phone: booking.leadPhone, kind: "TRIP" }] },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  if (linked) {
+    await tx.inquiry.update({ where: { id: linked.id }, data: { adminNotes: notes } });
+    return;
+  }
+  await tx.inquiry.create({
+    data: {
+      kind: "TRIP",
+      name: booking.leadName,
+      email: booking.leadEmail,
+      phone: booking.leadPhone,
+      subject: booking.bookingNumber,
+      status: "CONTACTED",
+      adminNotes: notes,
+    },
+  });
+}
+
+function ledgerError(e: unknown, label: string) {
+  if (e instanceof BookingRejected) return err(e.message, e.status);
+  if (e instanceof LedgerConflictError) return err(e.message, 409);
+  console.error(label, e);
+  return serverError(publicErrorMessage(e, "Couldn't update the booking. Nothing was changed."));
+}
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ bookingNumber: string }> }
 ) {
-  try {
-    const { bookingNumber } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { prisma, admin } = guard;
+  const { bookingNumber } = await params;
 
-    const body = await req.json().catch(() => null);
-    if (!body) return err("Request body required");
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object") return err("Request body required");
 
-    const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
+  return withIdempotency(
+    {
+      prisma,
+      scope: `admin.booking.patch:${bookingNumber}`,
+      key: readIdempotencyKey(req.headers),
+      userId: admin.id,
+      body,
+      required: false,
+    },
+    async () => {
+      const input = parsePatch(body);
+      if (typeof input === "string") return err(input, 400);
 
-    const booking = await prisma.booking.findUnique({
-      where: { bookingNumber },
-      include: { package: true },
-    });
+      try {
+        const updated = await prisma.$transaction(
+          async (tx) => {
+            const booking = await tx.booking.findUnique({
+              where: { bookingNumber },
+              select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, leadPhone: true },
+            });
+            if (!booking) throw new BookingRejected("Booking not found", 404);
+            const now = new Date();
 
-    if (!booking) return notFound("Booking not found");
+            await applyStatus(tx, booking, input.status, now);
+            if (input.adminNotes !== undefined) await saveNotes(tx, booking, input.adminNotes);
 
-    const now = new Date();
-    const currentStatus = booking.status;
-    const newStatus: BookingStatus | undefined = body.status;
-
-    let normalizedPhone: string | undefined = undefined;
-    if (body.leadPhone) {
-      const p = normalizePhoneNumber(body.leadPhone);
-      if (!p.isValid) return err("Invalid phone format");
-      normalizedPhone = p.normalized;
-    }
-
-    // Execute within transaction to guarantee seat ledger consistency
-    const updated = await prisma.$transaction(async (tx) => {
-      // 1. Handle cancellation: release seats back to available pool
-      if (newStatus === "CANCELLED" && currentStatus !== "CANCELLED") {
-        if (currentStatus === "CONFIRMED") {
-          // Seat was locked — add back to available
-          await tx.package.update({
-            where: { id: booking.packageId },
-            data: { seatsAvailable: { increment: booking.travellers } },
-          });
-        } else if (currentStatus === "PENDING" || currentStatus === "PAYMENT_INITIATED") {
-          // Seat was on hold — release from hold back to available
-          await tx.package.update({
-            where: { id: booking.packageId },
-            data: {
-              seatsAvailable: { increment: booking.travellers },
-              seatsOnHold: { decrement: booking.travellers },
-            },
-          });
-        }
-      }
-
-      // 2. Handle manual confirmation: lock hold
-      if (newStatus === "CONFIRMED" && currentStatus !== "CONFIRMED") {
-        if (currentStatus === "PENDING" || currentStatus === "PAYMENT_INITIATED") {
-          await tx.package.update({
-            where: { id: booking.packageId },
-            data: { seatsOnHold: { decrement: booking.travellers } },
-          });
-        }
-      }
-
-      // 3. Update staff notes if provided
-      if (typeof body.adminNotes === "string") {
-        const linkedInquiry = await tx.inquiry.findFirst({
-          where: {
-            OR: [
-              { subject: bookingNumber },
-              { phone: booking.leadPhone, kind: "TRIP" },
-            ],
+            return tx.booking.update({
+              where: { id: booking.id },
+              data: {
+                ...(input.leadName ? { leadName: input.leadName } : {}),
+                ...(input.leadEmail ? { leadEmail: input.leadEmail } : {}),
+                ...(input.leadPhone ? { leadPhone: input.leadPhone } : {}),
+              },
+            });
           },
+          { maxWait: 10000, timeout: 25000 }
+        );
+
+        return ok({
+          bookingNumber: updated.bookingNumber,
+          status: updated.status,
+          leadName: updated.leadName,
+          leadEmail: updated.leadEmail,
+          leadPhone: updated.leadPhone,
+          totalAmount: Number(updated.totalAmount),
+          updatedAt: updated.updatedAt.toISOString(),
+          cancelledAt: updated.cancelledAt?.toISOString() ?? null,
+          confirmedAt: updated.confirmedAt?.toISOString() ?? null,
         });
-        if (linkedInquiry) {
-          await tx.inquiry.update({
-            where: { id: linkedInquiry.id },
-            data: { adminNotes: body.adminNotes.slice(0, 2000) },
-          });
-        } else {
-          await tx.inquiry.create({
-            data: {
-              kind: "TRIP",
-              name: booking.leadName,
-              email: booking.leadEmail,
-              phone: booking.leadPhone,
-              subject: bookingNumber,
-              status: "CONTACTED",
-              adminNotes: body.adminNotes.slice(0, 2000),
-            },
-          });
-        }
+      } catch (e) {
+        return ledgerError(e, "[admin/bookings/[bookingNumber] PATCH]");
       }
-
-      return tx.booking.update({
-        where: { bookingNumber },
-        data: {
-          ...(newStatus ? { status: newStatus } : {}),
-          ...(newStatus === "CONFIRMED" ? { confirmedAt: now } : {}),
-          ...(newStatus === "CANCELLED" ? { cancelledAt: now } : {}),
-          ...(body.leadName ? { leadName: body.leadName.trim() } : {}),
-          ...(body.leadEmail ? { leadEmail: body.leadEmail.trim().toLowerCase() } : {}),
-          ...(normalizedPhone ? { leadPhone: normalizedPhone } : {}),
-        },
-      });
-    }, {
-      maxWait: 10000,
-      timeout: 25000,
-    });
-
-    return ok({
-      bookingNumber: updated.bookingNumber,
-      status: updated.status,
-      leadName: updated.leadName,
-      leadEmail: updated.leadEmail,
-      leadPhone: updated.leadPhone,
-      totalAmount: Number(updated.totalAmount),
-      updatedAt: updated.updatedAt.toISOString(),
-      cancelledAt: updated.cancelledAt?.toISOString() ?? null,
-      confirmedAt: updated.confirmedAt?.toISOString() ?? null,
-    });
-  } catch (e) {
-    console.error("[admin/bookings/[bookingNumber] PATCH]", e);
-    return serverError();
-  }
+    }
+  );
 }
 
+/** Cancel a booking. Safe to repeat: an already-cancelled booking returns as is. */
 export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ bookingNumber: string }> }
 ) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { prisma } = guard;
+  const { bookingNumber } = await params;
+
   try {
-    const { bookingNumber } = await params;
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
-
-    const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
-
-    const booking = await prisma.booking.findUnique({
-      where: { bookingNumber },
-      include: { package: true },
-    });
-
-    if (!booking) return notFound("Booking not found");
-
-    const now = new Date();
-    const currentStatus = booking.status;
-
-    if (currentStatus === "CANCELLED") {
-      return ok({
-        success: true,
-        bookingNumber: booking.bookingNumber,
-        status: "CANCELLED",
-        cancelledAt: booking.cancelledAt?.toISOString() ?? now.toISOString(),
-      });
-    }
-
     const updated = await prisma.$transaction(
       async (tx) => {
-        if (currentStatus === "CONFIRMED") {
-          await tx.package.update({
-            where: { id: booking.packageId },
-            data: { seatsAvailable: { increment: booking.travellers } },
-          });
-        } else if (currentStatus === "PENDING" || currentStatus === "PAYMENT_INITIATED") {
-          await tx.package.update({
-            where: { id: booking.packageId },
-            data: {
-              seatsAvailable: { increment: booking.travellers },
-              seatsOnHold: { decrement: booking.travellers },
-            },
-          });
-        }
-
-        return tx.booking.update({
+        const booking = await tx.booking.findUnique({
           where: { bookingNumber },
-          data: {
-            status: "CANCELLED",
-            cancelledAt: now,
-          },
+          select: { id: true, status: true },
+        });
+        if (!booking) throw new BookingRejected("Booking not found", 404);
+        if (booking.status !== "CANCELLED") {
+          if (!canAdminTransition(booking.status, "CANCELLED")) {
+            throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be cancelled`, 409);
+          }
+          await releaseBooking(tx, booking.id, "CANCELLED");
+        }
+        return tx.booking.findUniqueOrThrow({
+          where: { id: booking.id },
+          select: { bookingNumber: true, status: true, cancelledAt: true, updatedAt: true },
         });
       },
-      {
-        maxWait: 10000,
-        timeout: 25000,
-      }
+      { maxWait: 10000, timeout: 25000 }
     );
 
     return ok({
       success: true,
       bookingNumber: updated.bookingNumber,
       status: updated.status,
-      cancelledAt: updated.cancelledAt?.toISOString() ?? now.toISOString(),
+      cancelledAt: (updated.cancelledAt ?? updated.updatedAt).toISOString(),
     });
   } catch (e) {
-    console.error("[admin/bookings/[bookingNumber] DELETE]", e);
-    return serverError();
+    return ledgerError(e, "[admin/bookings/[bookingNumber] DELETE]");
   }
 }

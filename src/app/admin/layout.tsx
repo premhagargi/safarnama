@@ -1,41 +1,46 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
-import { useSession, logout } from "@/lib/scout-session";
-import { CrmSidebar } from "@/components/admin/crm/CrmSidebar";
-import { CrmHeader } from "@/components/admin/crm/CrmHeader";
-import { CrmLogin } from "@/components/admin/crm/CrmLogin";
-import { QueryProvider } from "@/components/providers/QueryProvider";
-import { Spinner } from "@/components/ui/Spinner";
+import { Suspense, useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useSession, logout } from "@/lib/scout-session";
+import { QueryProvider } from "@/components/providers/QueryProvider";
+import { Sidebar } from "@/components/admin/shell/Sidebar";
+import { Header } from "@/components/admin/shell/Header";
+import { Login } from "@/components/admin/shell/Login";
+import { Spinner } from "@/components/admin/ui/Spinner";
+import { errorMessage } from "@/lib/admin/ui/errors";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+function FullScreenStatus({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#f6f5f3] font-[family-name:var(--font-sans)]"
+    >
+      <Spinner size={22} className="text-brand-crimson" />
+      <p className="text-[13px] text-stone-500">{label}</p>
+    </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
   const { me, refresh } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
-  // Still verifying authentication session
-  if (me === undefined) {
-    return (
-      <div className="oxd-admin min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3 font-[family-name:var(--font-sans)]">
-        <Spinner size={26} className="text-brand-crimson" />
-        <p className="text-xs font-medium text-slate-500">
-          Verifying session…
-        </p>
-      </div>
-    );
-  }
+  if (me === undefined) return <FullScreenStatus label="Checking your session…" />;
 
-  // Not logged in or lacking ADMIN permissions
   if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
-    return <CrmLogin signedInEmail={me?.email} onLoginSuccess={refresh} />;
+    return <Login signedInEmail={me?.email} onLoginSuccess={refresh} />;
   }
 
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
       await logout();
-      toast.success("Signed Out", { description: "Admin session ended securely." });
+      toast.success("Signed out");
+    } catch (err) {
+      toast.error("Sign-out failed", { description: errorMessage(err) });
     } finally {
       refresh();
       setSigningOut(false);
@@ -44,30 +49,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <QueryProvider>
-      <div className="oxd-admin flex min-h-screen bg-slate-50 text-slate-900 font-[family-name:var(--font-sans)]">
-        {/* Collapsible / Responsive Desktop & Mobile Sidebar */}
-        <CrmSidebar
+      <div className="oxd-admin flex min-h-dvh bg-[#f6f5f3] font-[family-name:var(--font-sans)] text-stone-900">
+        <a
+          href="#admin-main"
+          className="sr-only z-[80] rounded-lg bg-white px-3 py-2 text-[13px] font-medium shadow focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          Skip to content
+        </a>
+        <Sidebar
           isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
+          onClose={closeSidebar}
           adminEmail={me.email}
           adminRole={me.role}
           onSignOut={handleSignOut}
           isSigningOut={signingOut}
         />
-
-        {/* Main Content Area */}
-        <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-          <CrmHeader
-            onOpenSidebar={() => setSidebarOpen(true)}
-            onRefreshSession={refresh}
-          />
-
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header onOpenSidebar={() => setSidebarOpen(true)} />
+          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+            <div className="mx-auto max-w-[1400px] space-y-6">
               <Suspense
                 fallback={
-                  <div className="flex items-center justify-center py-20">
-                    <Spinner size={24} className="text-brand-crimson" />
+                  <div className="flex justify-center py-20">
+                    <Spinner size={22} className="text-brand-crimson" />
                   </div>
                 }
               >

@@ -135,38 +135,34 @@ export async function createRazorpayRefund(
   options: RazorpayRefundOptions
 ): Promise<RazorpayRefundResult> {
   const client = getRazorpay();
-  const speed = options.speed === "optimum" ? "optimum" : "normal";
+  const speed: "optimum" | "normal" = options.speed === "optimum" ? "optimum" : "normal";
   const amountPaise = options.amountRupees ? rupeesToPaise(options.amountRupees) : undefined;
 
-  const rzpOptions: any = {
+  const rzpOptions = {
     speed,
     ...(amountPaise ? { amount: amountPaise } : {}),
     ...(options.receipt ? { receipt: options.receipt.slice(0, 40) } : {}),
     ...(options.notes ? { notes: options.notes } : {}),
   };
 
-  // If live keys exist and are not placeholder dummies
-  const keyId = process.env.RAZORPAY_KEY_ID || "";
-  const isMock = !client || keyId.includes("dummy") || keyId === "rzp_test_placeholder";
-
-  if (!isMock) {
+  if (!canSimulateGateway()) {
+    if (!client) throw new Error("Payment gateway is not configured");
     try {
-      const response = await client.payments.refund(options.paymentId, rzpOptions);
-      return response as RazorpayRefundResult;
-    } catch (err: any) {
-      console.warn("[Razorpay:createRefund] Gateway notice:", err?.message || err?.statusCode);
-      // In development / test environments, or when testing with non-existent gateway payment IDs
-      if (
-        process.env.NODE_ENV !== "production" ||
-        err?.statusCode === 404 ||
-        options.paymentId.includes("mock") ||
-        options.paymentId.includes("seed") ||
-        options.paymentId.includes("0010")
-      ) {
-        console.info(`[Razorpay:createRefund] Simulating gateway refund for ${options.paymentId}`);
-      } else {
-        throw new Error(err?.error?.description || err?.message || "Failed to process refund with gateway");
-      }
+      return (await client.payments.refund(options.paymentId, rzpOptions)) as RazorpayRefundResult;
+    } catch (err: unknown) {
+      throw new Error(gatewayErrorMessage(err, "Failed to process refund with gateway"));
+    }
+  }
+
+  // Outside production: use the real test gateway when keys exist, else simulate.
+  if (client && !isPlaceholderKey()) {
+    try {
+      return (await client.payments.refund(options.paymentId, rzpOptions)) as RazorpayRefundResult;
+    } catch (err: unknown) {
+      console.info(
+        `[Razorpay:createRefund] Simulating refund for ${options.paymentId} after gateway notice:`,
+        gatewayErrorMessage(err, "unknown")
+      );
     }
   }
 
@@ -198,38 +194,56 @@ export async function createRazorpayRefund(
 /**
  * Fetch a specific refund by refundId (rfnd_...)
  */
-export async function fetchRazorpayRefund(refundId: string): Promise<any> {
+export async function fetchRazorpayRefund(refundId: string): Promise<RazorpayRefundResult> {
   const client = getRazorpay();
-  if (client && !process.env.RAZORPAY_KEY_ID?.includes("dummy")) {
+  if (!canSimulateGateway()) {
+    if (!client) throw new Error("Payment gateway is not configured");
     try {
-      return await client.refunds.fetch(refundId);
-    } catch (err: any) {
-      console.warn("[Razorpay:fetchRefund] Gateway notice:", err?.message || err?.statusCode);
-      if (
-        process.env.NODE_ENV !== "production" ||
-        err?.statusCode === 401 ||
-        err?.statusCode === 404 ||
-        refundId.includes("mock")
-      ) {
-        // Fall through to simulated sync
-      } else {
-        throw err;
-      }
+      return (await client.refunds.fetch(refundId)) as unknown as RazorpayRefundResult;
+    } catch (err: unknown) {
+      throw new Error(gatewayErrorMessage(err, "Failed to fetch refund from gateway"));
+    }
+  }
+  if (client && !isPlaceholderKey()) {
+    try {
+      return (await client.refunds.fetch(refundId)) as unknown as RazorpayRefundResult;
+    } catch (err: unknown) {
+      console.info("[Razorpay:fetchRefund] Simulating sync after gateway notice:", gatewayErrorMessage(err, "unknown"));
     }
   }
   return {
     id: refundId,
+    entity: "refund",
+    amount: 0,
+    currency: "INR",
+    payment_id: "",
+    created_at: Math.floor(Date.now() / 1000),
     status: "processed",
     speed_processed: "instant",
+    speed_requested: "optimum",
     acquirer_data: { arn: `ARN-SYNC-${Date.now()}` },
   };
 }
 
 /**
- * Generate sequential-style refund reference number: OXD-RF-2026-XXXXX
+ * Simulated gateway responses are allowed only outside production.
+ * In production every gateway failure must surface, never be faked as success.
  */
-export function generateRefundNumber(): string {
-  const year = new Date().getFullYear();
-  const rand = Math.floor(10000 + Math.random() * 90000);
-  return `OXD-RF-${year}-${rand}`;
+export function canSimulateGateway(): boolean {
+  return process.env.NODE_ENV !== "production";
 }
+
+function isPlaceholderKey(): boolean {
+  const keyId = process.env.RAZORPAY_KEY_ID || "";
+  return keyId.includes("dummy") || keyId === "rzp_test_placeholder";
+}
+
+function gatewayErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === "object") {
+    const e = err as { error?: { description?: string }; message?: string; statusCode?: number };
+    return e.error?.description || e.message || (e.statusCode ? `Gateway error ${e.statusCode}` : fallback);
+  }
+  return fallback;
+}
+
+export { generateRefundNumber } from "./refund-ledger";

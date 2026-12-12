@@ -1,425 +1,338 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
-import { Icon } from "@/components/ui/Icon";
-import { StatusBadge } from "@/components/admin/crm/StatusBadge";
-import type { BookingItem, RefundQuoteResponse, RefundSuccessResponse } from "./types";
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
+import { useIntentKey } from "@/lib/use-intent-key";
+import { holdsSeats } from "@/lib/booking-status";
+import { REFUND_REASONS, displayReasonLabel } from "@/lib/admin/status";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { formatInr, pluralize } from "@/lib/admin/ui/format";
+import { Modal } from "@/components/admin/ui/Modal";
+import { Button } from "@/components/admin/ui/Button";
+import { Callout } from "@/components/admin/ui/Callout";
+import { Field, Input, Select, Textarea } from "@/components/admin/ui/Field";
+import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
+import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { DetailList } from "@/components/admin/ui/DetailList";
+import { StatusBadge } from "@/components/admin/ui/Badge";
+import { checkRefundAmount } from "./refund-validation";
+import type { RefundPreview, RefundResult, RefundTarget } from "./types";
 
-interface RefundModalProps {
-  booking: BookingItem | null;
-  onClose: () => void;
-  onRefundCompleted: (newStatus: BookingItem["status"], summary: { amount: number; refundNumber?: string }) => Promise<void> | void;
-}
+type Scope = "full" | "partial";
+type Speed = "optimum" | "normal";
+
+const FORM_ID = "refund-form";
 
 export function RefundModal({
-  booking,
+  target,
   onClose,
-  onRefundCompleted,
-}: RefundModalProps) {
-  const [refundQuote, setRefundQuote] = useState<RefundQuoteResponse | null>(null);
-  const [isLoadingQuote, setIsLoadingQuote] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [refundError, setRefundError] = useState<string | null>(null);
-  const [refundSuccess, setRefundSuccess] = useState<RefundSuccessResponse | null>(null);
+  onCompleted,
+}: {
+  target: RefundTarget | null;
+  onClose: () => void;
+  onCompleted: (result: RefundResult) => Promise<void> | void;
+}) {
+  if (!target) return null;
+  // Keyed so every booking starts with a fresh form.
+  return <RefundDialog key={target.bookingNumber} target={target} onClose={onClose} onCompleted={onCompleted} />;
+}
 
-  const [refundType, setRefundType] = useState<"full" | "partial">("full");
-  const [refundAmountInput, setRefundAmountInput] = useState<string>("");
-  const [refundSpeed, setRefundSpeed] = useState<"normal" | "optimum">("optimum");
-  const [refundReason, setRefundReason] = useState<string>("GUEST_CANCELLATION");
-  const [customDeduction, setCustomDeduction] = useState<string>("0");
-  const [seatsToRestore, setSeatsToRestore] = useState<number>(1);
-  const [restoreSeatsChecked, setRestoreSeatsChecked] = useState<boolean>(true);
-  const [refundNotes, setRefundNotes] = useState<string>("");
+function RefundDialog({
+  target,
+  onClose,
+  onCompleted,
+}: {
+  target: RefundTarget;
+  onClose: () => void;
+  onCompleted: (result: RefundResult) => Promise<void> | void;
+}) {
+  const [scope, setScope] = useState<Scope>("full");
+  const [amountInput, setAmountInput] = useState("");
+  const [usedPolicyAmount, setUsedPolicyAmount] = useState(false);
+  const [dropouts, setDropouts] = useState(0);
+  const [speed, setSpeed] = useState<Speed>("optimum");
+  const [reason, setReason] = useState("GUEST_CANCELLATION");
+  const [notes, setNotes] = useState("");
+  const [touched, setTouched] = useState(false);
 
-  useEffect(() => {
-    if (!booking) return;
-    let active = true;
+  const preview = useQuery({
+    queryKey: ["admin", "refund-preview", target.bookingNumber],
+    queryFn: () =>
+      api<RefundPreview>("/api/admin/refunds/preview", {
+        body: { bookingNumber: target.bookingNumber, reason: "GUEST_CANCELLATION" },
+      }),
+    staleTime: 0,
+    gcTime: 0,
+  });
 
-    async function loadPreview() {
-      if (!booking) return;
-      setRefundError(null);
-      setRefundSuccess(null);
-      setRefundType("full");
-      setRefundAmountInput(String(booking.totalAmountInr));
-      setSeatsToRestore(booking.pax);
-      setRestoreSeatsChecked(true);
-      setRefundNotes("");
-      setIsLoadingQuote(true);
+  const intent = useIntentKey();
+  const submit = useMutation({
+    mutationFn: (body: Record<string, unknown>) =>
+      api<RefundResult>("/api/admin/refunds", { body, idempotencyKey: intent.keyFor(body), timeoutMs: 45000 }),
+    onSuccess: async (result) => {
+      intent.reset();
+      await onCompleted(result);
+    },
+    onError: (err) => toast.error("Refund not issued", { description: errorMessage(err) }),
+  });
 
-      try {
-        const res = await fetch("/api/admin/refunds/preview/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            bookingNumber: booking.bookingNumber,
-            reason: "GUEST_CANCELLATION",
-          }),
-        });
-        const json = await res.json();
-        const data = (json.data || json) as RefundQuoteResponse;
-        if (!active) return;
-        if (res.ok) {
-          setRefundQuote(data);
-          if (data.quote?.suggestedDeduction !== undefined) {
-            setCustomDeduction(String(data.quote.suggestedDeduction));
-          }
-        } else {
-          setRefundError(data.error || "Failed to calculate refund preview");
-        }
-      } catch (err: unknown) {
-        if (!active) return;
-        const msg = err instanceof Error ? err.message : "Failed to load refund preview";
-        setRefundError(msg);
-      } finally {
-        if (active) setIsLoadingQuote(false);
-      }
+  const remaining = preview.data?.payment.remainingRefundable ?? 0;
+  const quote = preview.data?.quote;
+  const stillHoldsSeats = holdsSeats(target.status);
+  const check = scope === "partial" ? checkRefundAmount(amountInput, remaining) : null;
+  const amount = scope === "full" ? remaining : check?.ok ? check.value : null;
+  // A "partial" amount that covers everything left is processed as a full refund.
+  const effectivelyFull = scope === "full" || (amount !== null && amount >= remaining);
+  const canDropTravellers = scope === "partial" && !effectivelyFull && stillHoldsSeats && target.travellers > 1;
+  const canSubmit = Boolean(preview.data) && remaining > 0 && amount !== null && !submit.isPending;
+
+  const applyPolicyAmount = () => {
+    if (!quote) return;
+    if (quote.finalRefundAmount >= remaining) {
+      setScope("full");
+      return;
     }
-
-    loadPreview();
-    return () => {
-      active = false;
-    };
-  }, [booking]);
-
-  if (!booking) return null;
-
-  const handleExecuteRefund = async () => {
-    setRefundError(null);
-    setIsSubmitting(true);
-
-    try {
-      const amount =
-        refundType === "full"
-          ? refundQuote?.payment?.remainingRefundable || booking.totalAmountInr
-          : Number(refundAmountInput);
-
-      const payload = {
-        bookingNumber: booking.bookingNumber,
-        amount,
-        speed: refundSpeed,
-        reason: refundReason,
-        deductionAmount: Number(customDeduction) || 0,
-        restoreSeats: restoreSeatsChecked,
-        seatsToRestore: restoreSeatsChecked ? seatsToRestore : 0,
-        adminNotes: refundNotes.trim() || undefined,
-        policyApplied: refundQuote?.quote?.tierLabel,
-      };
-
-      const res = await fetch("/api/admin/refunds/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const json = await res.json();
-      const data = (json.data || json) as RefundSuccessResponse;
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to process refund");
-      }
-
-      setRefundSuccess(data);
-      await onRefundCompleted(data.booking?.status || "REFUNDED", {
-        amount: data.refund?.amount || amount,
-        refundNumber: data.refund?.refundNumber,
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Refund failed";
-      setRefundError(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
+    setScope("partial");
+    setAmountInput(String(quote.finalRefundAmount));
+    setUsedPolicyAmount(true);
+    setTouched(false);
   };
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-    >
-      <div className="bg-white rounded-[var(--radius-modal)] shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Issue refund:{" "}
-              <span className="font-[family-name:var(--font-mono)]">{booking.bookingNumber}</span>
-            </h3>
-            <p className="text-xs text-slate-500">
-              Direct Razorpay API disbursement &amp; seat restoration
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close refund modal"
-            className="grid h-8 w-8 place-items-center rounded-[var(--radius-control)] text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-          >
-            <Icon name="close" size={16} strokeWidth={2} />
-          </button>
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setTouched(true);
+    if (!canSubmit || amount === null) return;
+    const releaseSeats = canDropTravellers ? dropouts : 0;
+    if (submit.isPending) return;
+    submit.mutate({
+      bookingNumber: target.bookingNumber,
+      amount,
+      speed,
+      reason,
+      deductionAmount: usedPolicyAmount && !effectivelyFull && quote ? quote.suggestedDeduction : 0,
+      travellersDroppingOut: releaseSeats,
+      adminNotes: notes.trim() || undefined,
+      policyApplied: quote?.tierLabel,
+    });
+  };
+
+  if (submit.data) {
+    const result = submit.data;
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        title="Refund issued"
+        description={`${target.guestName} · ${target.bookingNumber}`}
+        footer={
+          <Button variant="primary" onClick={onClose} data-autofocus>
+            Done
+          </Button>
+        }
+      >
+        <div aria-live="polite" className="space-y-4">
+          <Callout tone="success" title={`${formatInr(result.refund.amount)} is on its way to the guest`}>
+            {result.refund.arn
+              ? "The bank reference (ARN) is ready to share with the guest."
+              : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
+          </Callout>
+          <DetailList
+            items={[
+              { label: "Refund number", value: <span className="oxd-num">{result.refund.refundNumber}</span> },
+              { label: "Gateway reference", value: result.refund.gatewayRefundId ?? "Pending" },
+              { label: "Bank ARN", value: result.refund.arn ?? "Awaiting bank" },
+              { label: "Booking status", value: <StatusBadge status={result.booking.status} /> },
+              {
+                label: "Seats returned to inventory",
+                value: result.refund.seatsRestored > 0 ? pluralize(result.refund.seatsRestored, "seat") : "None",
+              },
+            ]}
+          />
         </div>
+      </Modal>
+    );
+  }
 
-        {/* Success State */}
-        {refundSuccess ? (
-          <div className="space-y-4 py-2">
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-[var(--radius-modal)] space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                <Icon name="checkCircle" size={18} strokeWidth={2} className="text-emerald-600" />
-                <span>Refund disbursed successfully</span>
-              </div>
-              <div className="text-xs text-emerald-900 space-y-1.5">
-                <p>
-                  Refund number:{" "}
-                  <span className="font-[family-name:var(--font-mono)] font-bold">
-                    {refundSuccess.refund?.refundNumber || "—"}
-                  </span>
-                </p>
-                <p>
-                  Gateway ID:{" "}
-                  <span className="font-[family-name:var(--font-mono)] font-bold">
-                    {refundSuccess.refund?.gatewayRefundId || "—"}
-                  </span>
-                </p>
-                <p>
-                  Amount:{" "}
-                  <span className="font-bold">
-                    ₹{refundSuccess.refund?.amount?.toLocaleString("en-IN")}
-                  </span>
-                </p>
-                <p>
-                  Bank ARN:{" "}
-                  <span className="font-[family-name:var(--font-mono)] font-bold">
-                    {refundSuccess.refund?.arn || "Pending acquirer issue"}
-                  </span>
-                </p>
-                <div className="flex items-center gap-2 pt-0.5">
-                  <span>Booking status:</span>
-                  {refundSuccess.booking?.status && (
-                    <StatusBadge status={refundSuccess.booking.status} />
-                  )}
-                </div>
-              </div>
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title="Issue refund"
+      description={`${target.guestName} · ${target.bookingNumber}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form={FORM_ID} variant="primary" loading={submit.isPending} disabled={!canSubmit}>
+            {amount !== null ? `Refund ${formatInr(amount)}` : "Refund"}
+          </Button>
+        </>
+      }
+    >
+      {preview.isLoading ? (
+        <div className="space-y-3" role="status" aria-label="Checking refundable balance">
+          <SkeletonLines lines={4} />
+        </div>
+      ) : preview.error || !preview.data || !quote ? (
+        <div className="space-y-3">
+          <Callout tone="danger" title="Can't refund this booking yet">
+            {errorMessage(preview.error, "The refundable balance couldn't be calculated.")}
+          </Callout>
+          <Button size="sm" icon="refresh" onClick={() => preview.refetch()}>
+            Check again
+          </Button>
+        </div>
+      ) : remaining <= 0 ? (
+        <Callout tone="info" title="Nothing left to refund">
+          Every captured payment on this booking has already been refunded.
+        </Callout>
+      ) : (
+        <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-5">
+          <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-xs text-stone-500">Still refundable</span>
+              <span className="oxd-num text-xl font-semibold text-stone-900">{formatInr(remaining)}</span>
             </div>
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 bg-brand-crimson text-white rounded-[var(--radius-control)] text-xs font-semibold hover:bg-brand-crimson-deep transition cursor-pointer"
-              >
-                Done
-              </button>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3 text-[13px]">
+              <div className="min-w-0">
+                <p className="font-medium text-stone-800">{quote.tierLabel}</p>
+                <p className="text-xs text-stone-500">
+                  Policy amount {formatInr(quote.finalRefundAmount)}
+                  {quote.suggestedDeduction > 0 && <> after a {formatInr(quote.suggestedDeduction)} fee</>}
+                  {quote.policyNotes && <> · {quote.policyNotes}</>}
+                </p>
+              </div>
+              <Button size="sm" onClick={applyPolicyAmount}>
+                Use policy amount
+              </Button>
             </div>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {/* Error Banner */}
-            {refundError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-[var(--radius-control)] text-xs text-red-800">
-                {refundError}
-              </div>
-            )}
 
-            {/* Loading Quote Skeleton */}
-            {isLoadingQuote ? (
-              <div className="p-6 text-center space-y-2">
-                <Spinner size={20} className="mx-auto text-brand-crimson" />
-                <p className="text-xs text-slate-500">
-                  Calculating cancellation policy &amp; gateway balance…
-                </p>
-              </div>
-            ) : (
-              <>
-                {/* Policy / Balance Notice */}
-                {refundQuote && (
-                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-[var(--radius-modal)] space-y-1.5 text-xs">
-                    <div className="flex justify-between font-medium">
-                      <span className="text-slate-500">Remaining refundable:</span>
-                      <span className="font-bold text-slate-900">
-                        ₹{refundQuote.payment?.remainingRefundable?.toLocaleString("en-IN")}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Policy tier:</span>
-                      <span className="text-brand-crimson font-semibold">
-                        {refundQuote.quote?.tierLabel}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-200">
-                      {refundQuote.quote?.policyNotes}
-                    </p>
-                  </div>
-                )}
+          <fieldset className="space-y-2">
+            <legend className="text-[13px] font-medium text-stone-800">What are you refunding?</legend>
+            <SegmentedControl
+              label="Refund scope"
+              value={scope}
+              onChange={(v) => {
+                setScope(v);
+                setTouched(false);
+              }}
+              options={[
+                { value: "full", label: "Full remaining balance" },
+                { value: "partial", label: "Part of it" },
+              ]}
+            />
+          </fieldset>
 
-                {/* Refund Type Selector */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Refund scope
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setRefundType("full")}
-                      className={`p-2.5 rounded-[var(--radius-control)] border text-xs font-medium text-left transition cursor-pointer ${
-                        refundType === "full"
-                          ? "border-emerald-600 bg-emerald-50/50 text-emerald-900 ring-1 ring-emerald-600"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span className="font-semibold block">Full cancellation</span>
-                      <span className="text-[11px] text-slate-500">
-                        Full remaining balance
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRefundType("partial")}
-                      className={`p-2.5 rounded-[var(--radius-control)] border text-xs font-medium text-left transition cursor-pointer ${
-                        refundType === "partial"
-                          ? "border-emerald-600 bg-emerald-50/50 text-emerald-900 ring-1 ring-emerald-600"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span className="font-semibold block">Partial reversal</span>
-                      <span className="text-[11px] text-slate-500">
-                        Custom amount or fee
-                      </span>
-                    </button>
-                  </div>
-                </div>
+          {scope === "partial" && (
+            <Field
+              label="Amount to refund (₹)"
+              hint={`Up to ${formatInr(remaining)}. Paise allowed, e.g. 12500.50.`}
+              error={touched && check && !check.ok ? check.error : null}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0"
+                  className="oxd-num"
+                  value={amountInput}
+                  onChange={(e) => {
+                    setAmountInput(e.target.value);
+                    setUsedPolicyAmount(false);
+                  }}
+                  onBlur={() => setTouched(true)}
+                />
+              )}
+            </Field>
+          )}
 
-                {/* Partial Amount Input */}
-                {refundType === "partial" && (
-                  <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1">
-                      Amount to disburse (INR)
-                    </label>
-                    <input
-                      type="number"
-                      value={refundAmountInput}
-                      onChange={(e) => setRefundAmountInput(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-[var(--radius-input)] text-xs font-semibold focus:outline-hidden focus:border-brand-crimson"
-                      placeholder="e.g. 50000"
-                    />
-                  </div>
-                )}
+          <SeatCopy
+            effectivelyFull={effectivelyFull}
+            partialChosen={scope === "partial"}
+            stillHoldsSeats={stillHoldsSeats}
+            travellers={target.travellers}
+          />
 
-                {/* Disbursement Speed */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Disbursement speed
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setRefundSpeed("optimum")}
-                      className={`p-2 rounded-[var(--radius-control)] border text-xs font-medium transition cursor-pointer ${
-                        refundSpeed === "optimum"
-                          ? "border-brand-crimson bg-brand-crimson/5 text-brand-crimson ring-1 ring-brand-crimson"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      Instant (UPI / IMPS)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRefundSpeed("normal")}
-                      className={`p-2 rounded-[var(--radius-control)] border text-xs font-medium transition cursor-pointer ${
-                        refundSpeed === "normal"
-                          ? "border-brand-crimson bg-brand-crimson/5 text-brand-crimson ring-1 ring-brand-crimson"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      Standard banking (5–7d)
-                    </button>
-                  </div>
-                </div>
+          {canDropTravellers && (
+            <Field
+              label="Travellers dropping out"
+              hint="Their seats go back on sale; the rest of the group stays booked."
+            >
+              {(control) => (
+                <Select {...control} value={String(dropouts)} onChange={(e) => setDropouts(Number(e.target.value))}>
+                  {Array.from({ length: target.travellers }, (_, n) => (
+                    <option key={n} value={n}>
+                      {n === 0 ? "None — everyone is still travelling" : pluralize(n, "traveller")}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
 
-                {/* Reason Dropdown */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Reason for cancellation
-                  </label>
-                  <select
-                    value={refundReason}
-                    onChange={(e) => setRefundReason(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-[var(--radius-input)] text-xs bg-white text-slate-900 focus:outline-hidden focus:border-brand-crimson"
-                  >
-                    <option value="GUEST_CANCELLATION">Guest Initiated Cancellation</option>
-                    <option value="EXPEDITION_RESCHEDULED">Expedition Rescheduled by Operator</option>
-                    <option value="FORCE_MAJEURE">Force Majeure / Weather Disruption</option>
-                    <option value="MEDICAL_EMERGENCY">Medical Emergency</option>
-                    <option value="SEAT_ADJUSTMENT">Seat Adjustment / Headcount Reduction</option>
-                    <option value="OPERATOR_GOODWILL">Operator Courtesy &amp; Service Recovery</option>
-                    <option value="DUPLICATE_PAYMENT">Duplicate Payment</option>
-                    <option value="OTHER">Other / Custom</option>
-                  </select>
-                </div>
-
-                {/* Seat Restoration */}
-                <div className="p-3 bg-slate-50 rounded-[var(--radius-control)] border border-slate-200 space-y-2">
-                  <label className="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={restoreSeatsChecked}
-                      onChange={(e) => setRestoreSeatsChecked(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-brand-crimson"
-                    />
-                    <span>Restore seats back to circuit inventory</span>
-                  </label>
-                  {restoreSeatsChecked && (
-                    <div className="flex items-center gap-2 pl-6">
-                      <span className="text-[11px] text-slate-500">Seats to restore:</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max={booking.pax || 12}
-                        value={seatsToRestore}
-                        onChange={(e) => setSeatsToRestore(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-16 px-2 py-1 text-xs border border-slate-300 rounded-[var(--radius-input)] bg-white"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Concierge Notes */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Internal notes / reason justification
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={refundNotes}
-                    onChange={(e) => setRefundNotes(e.target.value)}
-                    placeholder="Internal notes (optional)…"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-[var(--radius-input)] text-xs focus:outline-hidden focus:border-brand-crimson"
-                  />
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-3.5 py-2 border border-slate-200 rounded-[var(--radius-control)] text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={handleExecuteRefund}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand-crimson hover:bg-brand-crimson-deep text-white rounded-[var(--radius-control)] text-xs font-semibold transition shadow-xs disabled:opacity-50 cursor-pointer"
-                  >
-                    {isSubmitting && <Spinner size={13} className="text-white" />}
-                    <span>Issue refund</span>
-                  </button>
-                </div>
-              </>
-            )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Payout speed">
+              {(control) => (
+                <Select {...control} value={speed} onChange={(e) => setSpeed(e.target.value as Speed)}>
+                  <option value="optimum">Instant (UPI / IMPS)</option>
+                  <option value="normal">Standard (5–7 working days)</option>
+                </Select>
+              )}
+            </Field>
+            <Field label="Reason">
+              {(control) => (
+                <Select {...control} value={reason} onChange={(e) => setReason(e.target.value)}>
+                  {REFUND_REASONS.map((r) => (
+                    <option key={r} value={r}>
+                      {displayReasonLabel(r)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
           </div>
-        )}
-      </div>
-    </div>
+
+          <Field label="Internal note" optional hint="Visible to the team only.">
+            {(control) => (
+              <Textarea {...control} rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            )}
+          </Field>
+        </form>
+      )}
+    </Modal>
   );
+}
+
+/** Explains what happens to the booking's seats, matching how the API releases them. */
+function SeatCopy({
+  effectivelyFull,
+  partialChosen,
+  stillHoldsSeats,
+  travellers,
+}: {
+  effectivelyFull: boolean;
+  partialChosen: boolean;
+  stillHoldsSeats: boolean;
+  travellers: number;
+}) {
+  if (!stillHoldsSeats) {
+    return (
+      <Callout tone="info">This booking no longer holds seats, so inventory won&rsquo;t change.</Callout>
+    );
+  }
+  if (effectivelyFull) {
+    return (
+      <Callout tone="info">
+        {partialChosen && "This covers the full remaining balance, so it's processed as a full refund. "}
+        All {pluralize(travellers, "seat")} on this booking return to inventory automatically.
+      </Callout>
+    );
+  }
+  return null;
 }

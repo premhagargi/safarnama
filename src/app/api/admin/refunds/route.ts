@@ -1,26 +1,37 @@
 /**
- * GET /api/admin/refunds
- * POST /api/admin/refunds
+ * GET  /api/admin/refunds   List refunds (paginated, filterable).
+ * POST /api/admin/refunds   Issue a refund through Razorpay.
  *
- * Full-lifecycle refund management endpoint for ONE-X DESTINY CRM.
- * Integrates directly with Razorpay Refunds API (Normal & Instant speed),
- * updates payment ledger, booking status, and seat inventory.
+ * Money safety for POST:
+ *  1. Idempotency-Key is required: a double click or a retried request replays
+ *     the first answer instead of refunding twice.
+ *  2. Under a row lock on the payment, a PENDING refund is reserved before the
+ *     gateway is called, so two admins can never refund the same balance.
+ *  3. If the gateway refuses, the reservation is marked FAILED and the balance
+ *     is free again. If the gateway accepts, the row is finalised and the
+ *     payment/booking state is recomputed from the refund rows (seats return once).
  */
-
 import { NextRequest } from "next/server";
-import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
-import { ok, err, unauthorized, forbidden, serverError } from "@/lib/api";
+import type { Prisma, RefundReason, RefundStatus } from "@prisma/client";
+import { ok, err, serverError } from "@/lib/api";
+import { requireAdmin, parsePagination, pageMeta, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
+import { createRazorpayRefund } from "@/lib/razorpay";
 import {
-  createRazorpayRefund,
+  countedRefundPaise,
+  fromPaise,
   generateRefundNumber,
-  rupeesToPaise,
-} from "@/lib/razorpay";
-import type { RefundReason, RefundStatus } from "@prisma/client";
+  lockPayment,
+  parseRupeeAmount,
+  settlePaymentRefunds,
+  toPaise,
+  appendPaymentEvent,
+} from "@/lib/refund-ledger";
+import { LedgerConflictError, releaseTravellers } from "@/lib/seat-ledger";
+import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
-const VALID_REASONS: RefundReason[] = [
+const REASONS: readonly RefundReason[] = [
   "GUEST_CANCELLATION",
   "EXPEDITION_RESCHEDULED",
   "FORCE_MAJEURE",
@@ -30,27 +41,24 @@ const VALID_REASONS: RefundReason[] = [
   "DUPLICATE_PAYMENT",
   "OTHER",
 ];
+const STATUSES: readonly RefundStatus[] = ["PENDING", "PROCESSED", "FAILED"];
+const SPEEDS = ["normal", "optimum"] as const;
 
 export async function GET(req: NextRequest) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { prisma } = guard;
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
-
-    const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
-
     const sp = req.nextUrl.searchParams;
-    const page = Math.max(1, parseInt(sp.get("page") ?? "1", 10));
-    const limit = Math.min(100, Math.max(1, parseInt(sp.get("limit") ?? "25", 10)));
-    const status = sp.get("status") as RefundStatus | null;
-    const reason = sp.get("reason") as RefundReason | null;
-    const speed = sp.get("speed")?.trim();
-    const q = sp.get("q")?.trim();
+    const { page, limit, skip } = parsePagination(sp, { limit: 25, maxLimit: 100 });
+    const status = pickEnum(sp.get("status"), STATUSES);
+    const reason = pickEnum(sp.get("reason"), REASONS);
+    const speed = pickEnum(sp.get("speed"), SPEEDS);
+    const q = sp.get("q")?.trim().slice(0, 100);
 
-    const where: any = {
+    const where: Prisma.RefundWhereInput = {
       ...(status ? { status } : {}),
-      ...(reason && VALID_REASONS.includes(reason) ? { reason } : {}),
+      ...(reason ? { reason } : {}),
       ...(speed ? { speed } : {}),
       ...(q
         ? {
@@ -66,7 +74,7 @@ export async function GET(req: NextRequest) {
         : {}),
     };
 
-    const [total, refunds, agg] = await Promise.all([
+    const [total, refunds, processed, pending] = await Promise.all([
       prisma.refund.count({ where }),
       prisma.refund.findMany({
         where,
@@ -77,21 +85,14 @@ export async function GET(req: NextRequest) {
               leadName: true,
               leadEmail: true,
               leadPhone: true,
-              package: {
-                select: { name: true, slug: true, destination: true },
-              },
+              userId: true,
+              package: { select: { name: true, slug: true, destination: true } },
             },
           },
-          payment: {
-            select: {
-              amount: true,
-              gatewayPaymentId: true,
-              paymentMethod: true,
-            },
-          },
+          payment: { select: { amount: true, gatewayPaymentId: true, paymentMethod: true } },
         },
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * limit,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip,
         take: limit,
       }),
       prisma.refund.aggregate({
@@ -99,276 +100,286 @@ export async function GET(req: NextRequest) {
         _count: { id: true },
         where: { status: "PROCESSED" },
       }),
+      prisma.refund.aggregate({ _sum: { amount: true }, _count: { id: true }, where: { status: "PENDING" } }),
     ]);
 
-    const formatted = refunds.map((r) => ({
-      id: r.id,
-      refundNumber: r.refundNumber,
-      gatewayRefundId: r.gatewayRefundId,
-      bookingNumber: r.booking.bookingNumber,
-      leadName: r.booking.leadName,
-      leadEmail: r.booking.leadEmail,
-      packageName: r.booking.package.name,
-      destination: r.booking.package.destination,
-      amount: Number(r.amount),
-      deductionAmount: Number(r.deductionAmount),
-      originalPaymentAmount: Number(r.payment.amount),
-      gatewayPaymentId: r.payment.gatewayPaymentId,
-      paymentMethod: r.payment.paymentMethod,
-      currency: r.currency,
-      status: r.status,
-      speed: r.speed,
-      speedProcessed: r.speedProcessed,
-      arn: r.arn,
-      reason: r.reason,
-      customReason: r.customReason,
-      policyApplied: r.policyApplied,
-      seatsRestored: r.seatsRestored,
-      adminNotes: r.adminNotes,
-      createdAt: r.createdAt.toISOString(),
-      processedAt: r.processedAt?.toISOString() ?? null,
-    }));
-
     return ok({
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      ...pageMeta(total, page, limit),
       summary: {
-        totalRefundedAmount: Number(agg._sum.amount ?? 0),
-        totalDeductionsRetained: Number(agg._sum.deductionAmount ?? 0),
-        totalRefundsCount: agg._count.id,
+        totalRefundedAmount: Number(processed._sum.amount ?? 0),
+        totalDeductionsRetained: Number(processed._sum.deductionAmount ?? 0),
+        totalRefundsCount: processed._count.id,
+        pendingCount: pending._count.id,
+        pendingAmount: Number(pending._sum.amount ?? 0),
       },
-      refunds: formatted,
+      refunds: refunds.map((r) => ({
+        id: r.id,
+        refundNumber: r.refundNumber,
+        gatewayRefundId: r.gatewayRefundId,
+        bookingNumber: r.booking.bookingNumber,
+        customerId: r.booking.userId,
+        leadName: r.booking.leadName,
+        leadEmail: r.booking.leadEmail,
+        packageName: r.booking.package.name,
+        destination: r.booking.package.destination,
+        amount: Number(r.amount),
+        deductionAmount: Number(r.deductionAmount),
+        originalPaymentAmount: Number(r.payment.amount),
+        gatewayPaymentId: r.payment.gatewayPaymentId,
+        paymentMethod: r.payment.paymentMethod,
+        currency: r.currency,
+        status: r.status,
+        speed: r.speed,
+        speedProcessed: r.speedProcessed,
+        arn: r.arn,
+        reason: r.reason,
+        customReason: r.customReason,
+        policyApplied: r.policyApplied,
+        seatsRestored: r.seatsRestored,
+        adminNotes: r.adminNotes,
+        failureReason: r.failureReason,
+        createdAt: r.createdAt.toISOString(),
+        processedAt: r.processedAt?.toISOString() ?? null,
+      })),
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error("[admin/refunds GET]", e);
-    return serverError(e.message || "Failed to list refunds");
+    return serverError(publicErrorMessage(e, "Failed to list refunds"));
+  }
+}
+
+type RefundInput = {
+  bookingNumber?: string;
+  paymentId?: string;
+  amount?: number;
+  speed: "normal" | "optimum";
+  reason: RefundReason;
+  customReason: string | null;
+  policyApplied: string | null;
+  deductionAmount: number;
+  travellersDroppingOut: number;
+  adminNotes: string | null;
+};
+
+function parseInput(body: Record<string, unknown>): RefundInput | string {
+  const bookingNumber = typeof body.bookingNumber === "string" ? body.bookingNumber.trim() : undefined;
+  const paymentId = typeof body.paymentId === "string" ? body.paymentId.trim() : undefined;
+  if (!bookingNumber && !paymentId) return "Either bookingNumber or paymentId is required";
+
+  let amount: number | undefined;
+  if (body.amount !== undefined && body.amount !== null && body.amount !== "") {
+    const parsed = parseRupeeAmount(body.amount);
+    if (parsed === null) return "Refund amount must be a positive number with at most two decimals";
+    amount = parsed;
+  }
+
+  const deduction = body.deductionAmount === undefined ? 0 : Number(body.deductionAmount);
+  if (!Number.isFinite(deduction) || deduction < 0) return "Deduction must be zero or more";
+
+  // `seatsToRestore` is the older name the CRM used for travellers dropping out of a partial refund.
+  const rawDrop = body.travellersDroppingOut ?? (body.restoreSeats ? body.seatsToRestore : 0) ?? 0;
+  const drop = Number(rawDrop);
+  if (!Number.isInteger(drop) || drop < 0) return "Travellers dropping out must be a whole number";
+
+  const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  return {
+    bookingNumber,
+    paymentId,
+    amount,
+    speed: body.speed === "optimum" ? "optimum" : "normal",
+    reason: pickEnum(typeof body.reason === "string" ? body.reason : null, REASONS) ?? "OTHER",
+    customReason: str(body.customReason, 500),
+    policyApplied: str(body.policyApplied, 200),
+    deductionAmount: deduction,
+    travellersDroppingOut: drop,
+    adminNotes: str(body.adminNotes, 2000),
+  };
+}
+
+class RefundRejected extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
   }
 }
 
 export async function POST(req: NextRequest) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { prisma, admin } = guard;
+
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object") return err("Request body required");
+
+  return withIdempotency(
+    { prisma, scope: "admin.refund.create", key: readIdempotencyKey(req.headers), userId: admin.id, body, required: true },
+    () => issueRefund(prisma, admin.id, body)
+  );
+}
+
+async function issueRefund(
+  prisma: import("@prisma/client").PrismaClient,
+  adminId: string,
+  body: Record<string, unknown>
+) {
+  const input = parseInput(body);
+  if (typeof input === "string") return err(input, 400);
+
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return unauthorized();
-    if (auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") return forbidden();
+    // ── 1. Reserve under a payment row lock ─────────────────────────────
+    const reservation = await prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findFirst({
+        where: input.bookingNumber ? { bookingNumber: input.bookingNumber } : { payments: { some: { id: input.paymentId } } },
+        select: { id: true, bookingNumber: true, travellers: true, status: true },
+      });
+      if (!booking) throw new RefundRejected("Booking not found", 404);
 
-    const body = await req.json().catch(() => null);
-    if (!body) return err("Request body required");
-
-    const {
-      bookingNumber,
-      paymentId,
-      amount, // In INR (rupees)
-      speed = "normal", // "normal" or "optimum"
-      reason = "GUEST_CANCELLATION",
-      customReason,
-      policyApplied,
-      deductionAmount = 0,
-      restoreSeats = true,
-      seatsToRestore = 1,
-      adminNotes,
-    } = body;
-
-    if (!bookingNumber && !paymentId) {
-      return err("Either bookingNumber or paymentId is required");
-    }
-
-    const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
-
-    // 1. Locate Booking & Payment
-    const booking = await prisma.booking.findFirst({
-      where: bookingNumber
-        ? { bookingNumber }
-        : { payments: { some: { id: paymentId } } },
-      include: {
-        package: true,
-        payments: {
-          where: { status: { in: ["CAPTURED", "PARTIAL_REFUND"] } },
-          include: {
-            refunds: {
-              where: { status: { in: ["PROCESSED", "PENDING"] } },
-            },
-          },
-          orderBy: { createdAt: "desc" },
-        },
-      },
-    });
-
-    if (!booking) {
-      return err("Booking not found or has no captured payments to refund", 404);
-    }
-
-    const targetPayment = paymentId
-      ? booking.payments.find((p) => p.id === paymentId)
-      : booking.payments[0];
-
-    if (!targetPayment) {
-      return err("No captured payment found on this booking eligible for refund", 400);
-    }
-
-    const gatewayPaymentId = targetPayment.gatewayPaymentId;
-    if (!gatewayPaymentId) {
-      return err("Cannot refund payment: Missing gateway payment ID", 400);
-    }
-
-    // 2. Validate Amount
-    const paymentAmount = Number(targetPayment.amount);
-    const previouslyRefunded = targetPayment.refunds.reduce(
-      (sum, r) => sum + Number(r.amount),
-      0
-    );
-    const maxRefundable = Math.max(0, paymentAmount - previouslyRefunded);
-
-    if (maxRefundable <= 0) {
-      return err("This payment has already been completely refunded", 400);
-    }
-
-    const requestedAmount = typeof amount === "number" ? amount : maxRefundable;
-    if (requestedAmount <= 0) {
-      return err("Refund amount must be greater than zero", 400);
-    }
-
-    if (requestedAmount > maxRefundable) {
-      return err(
-        `Refund amount (₹${requestedAmount.toLocaleString("en-IN")}) exceeds remaining refundable balance of ₹${maxRefundable.toLocaleString("en-IN")}`,
-        400
-      );
-    }
-
-    const safeSeatsToRestore = restoreSeats
-      ? Math.min(booking.travellers, Math.max(0, Number(seatsToRestore) || 1))
-      : 0;
-
-    const refundNumber = generateRefundNumber();
-    const safeSpeed = speed === "optimum" ? "optimum" : "normal";
-
-    // 3. Invoke Razorpay Refund API
-    const rzpResult = await createRazorpayRefund({
-      paymentId: gatewayPaymentId,
-      amountRupees: requestedAmount,
-      speed: safeSpeed,
-      receipt: refundNumber,
-      notes: {
-        bookingNumber: booking.bookingNumber,
-        refundNumber,
-        reason: String(reason),
-        initiatedBy: auth.sub,
-      },
-    });
-
-    const isProcessed = rzpResult.status === "processed";
-    const now = new Date();
-
-    // 4. Atomic Database Updates in Transaction
-    const result = await prisma.$transaction(async (tx) => {
-      // Create Refund record
-      const refundRecord = await tx.refund.create({
-        data: {
-          refundNumber,
-          gatewayRefundId: rzpResult.id,
-          paymentId: targetPayment.id,
+      const payment = await tx.payment.findFirst({
+        where: {
           bookingId: booking.id,
-          amount: requestedAmount,
+          ...(input.paymentId ? { id: input.paymentId } : {}),
+          status: { in: ["CAPTURED", "PARTIAL_REFUND"] },
+        },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, amount: true, gatewayPaymentId: true },
+      });
+      if (!payment) throw new RefundRejected("No captured payment on this booking can be refunded", 400);
+      if (!payment.gatewayPaymentId) throw new RefundRejected("This payment has no gateway reference, so it can't be refunded online", 400);
+
+      await lockPayment(tx, payment.id);
+      const remainingPaise = toPaise(payment.amount) - (await countedRefundPaise(tx, payment.id));
+      if (remainingPaise <= 0) throw new RefundRejected("This payment has already been fully refunded", 409);
+
+      const amountPaise = input.amount !== undefined ? toPaise(input.amount) : remainingPaise;
+      if (amountPaise > remainingPaise) {
+        throw new RefundRejected(
+          `Refund of ₹${fromPaise(amountPaise).toLocaleString("en-IN")} is more than the ₹${fromPaise(remainingPaise).toLocaleString("en-IN")} left to refund`,
+          400
+        );
+      }
+      const isFull = amountPaise === remainingPaise;
+      if (isFull && input.travellersDroppingOut > 0) {
+        // A full refund ends the booking and returns all its seats; nothing extra to drop.
+        input.travellersDroppingOut = 0;
+      }
+      if (input.travellersDroppingOut >= booking.travellers) {
+        throw new RefundRejected("At least one traveller must stay on a partial refund. Refund the full amount to cancel.", 400);
+      }
+
+      const refund = await tx.refund.create({
+        data: {
+          refundNumber: generateRefundNumber(),
+          paymentId: payment.id,
+          bookingId: booking.id,
+          amount: fromPaise(amountPaise),
           currency: "INR",
-          status: isProcessed ? "PROCESSED" : "PENDING",
-          speed: safeSpeed,
-          speedProcessed: rzpResult.speed_processed || safeSpeed,
-          arn: rzpResult.acquirer_data?.arn ?? null,
-          reason: VALID_REASONS.includes(reason as RefundReason)
-            ? (reason as RefundReason)
-            : "OTHER",
-          customReason: customReason ? String(customReason).slice(0, 500) : null,
-          policyApplied: policyApplied ? String(policyApplied).slice(0, 200) : null,
-          deductionAmount: Number(deductionAmount) || 0,
-          seatsRestored: safeSeatsToRestore,
-          initiatedBy: auth.sub,
-          adminNotes: adminNotes ? String(adminNotes).slice(0, 2000) : null,
-          rawResponse: rzpResult as any,
-          processedAt: isProcessed ? now : null,
+          status: "PENDING",
+          speed: input.speed,
+          reason: input.reason,
+          customReason: input.customReason,
+          policyApplied: input.policyApplied,
+          deductionAmount: input.deductionAmount,
+          seatsRestored: 0,
+          initiatedBy: adminId,
+          adminNotes: input.adminNotes,
         },
       });
+      return { refund, booking, payment, amountPaise };
+    });
 
-      // Update Payment status & event log
-      const newTotalRefunded = previouslyRefunded + requestedAmount;
-      const isFullRefund = newTotalRefunded >= paymentAmount;
+    // ── 2. Call the gateway outside the transaction ─────────────────────
+    let gateway;
+    try {
+      gateway = await createRazorpayRefund({
+        paymentId: reservation.payment.gatewayPaymentId!,
+        amountRupees: fromPaise(reservation.amountPaise),
+        speed: input.speed,
+        receipt: reservation.refund.refundNumber,
+        notes: {
+          bookingNumber: reservation.booking.bookingNumber,
+          refundNumber: reservation.refund.refundNumber,
+          reason: input.reason,
+          initiatedBy: adminId,
+        },
+      });
+    } catch (gatewayError) {
+      const message = gatewayError instanceof Error && gatewayError.message ? gatewayError.message : "unknown gateway error";
+      await prisma.refund.update({
+        where: { id: reservation.refund.id },
+        data: { status: "FAILED", failureReason: message.slice(0, 500) },
+      });
+      return err(`The payment gateway refused the refund: ${message}. No money moved.`, 502);
+    }
 
-      const updatedPayment = await tx.payment.update({
-        where: { id: targetPayment.id },
+    // ── 3. Finalise and recompute state ─────────────────────────────────
+    const now = new Date();
+    const processed = gateway.status === "processed";
+    const result = await prisma.$transaction(async (tx) => {
+      await lockPayment(tx, reservation.payment.id);
+      const refund = await tx.refund.update({
+        where: { id: reservation.refund.id },
         data: {
-          status: isFullRefund ? "REFUNDED" : "PARTIAL_REFUND",
-          refundId: rzpResult.id,
-          refundedAt: isFullRefund ? now : targetPayment.refundedAt,
-          eventLog: [
-            ...((targetPayment.eventLog as object[]) ?? []),
-            {
-              event: "refund.issued",
-              refundNumber,
-              gatewayRefundId: rzpResult.id,
-              amount: requestedAmount,
-              speed: safeSpeed,
-              timestamp: now.toISOString(),
-              adminId: auth.sub,
-            },
-          ],
+          gatewayRefundId: gateway.id,
+          status: gateway.status === "failed" ? "FAILED" : processed ? "PROCESSED" : "PENDING",
+          speedProcessed: gateway.speed_processed ?? input.speed,
+          arn: gateway.acquirer_data?.arn ?? null,
+          rawResponse: gateway as unknown as Prisma.InputJsonObject,
+          processedAt: processed ? now : null,
         },
       });
 
-      // Update Booking status
-      let newBookingStatus = booking.status;
-      if (isFullRefund) {
-        newBookingStatus = "REFUNDED";
+      let seatsRestored = 0;
+      if (input.travellersDroppingOut > 0) {
+        seatsRestored = await releaseTravellers(tx, reservation.booking.id, input.travellersDroppingOut);
       }
+      const settled = await settlePaymentRefunds(tx, reservation.payment.id, now);
+      seatsRestored += settled.seatsReleased;
+      const finalRefund = seatsRestored
+        ? await tx.refund.update({ where: { id: refund.id }, data: { seatsRestored } })
+        : refund;
 
-      const updatedBooking = await tx.booking.update({
-        where: { id: booking.id },
-        data: {
-          status: newBookingStatus,
-          ...(newBookingStatus === "REFUNDED" ? { cancelledAt: now } : {}),
-        },
+      await appendPaymentEvent(tx, reservation.payment.id, {
+        event: "refund.issued",
+        refundNumber: refund.refundNumber,
+        gatewayRefundId: gateway.id,
+        amount: Number(refund.amount),
+        speed: input.speed,
+        adminId,
+        timestamp: now.toISOString(),
       });
 
-      // Restore seats to package if requested
-      if (safeSeatsToRestore > 0) {
-        await tx.package.update({
-          where: { id: booking.packageId },
-          data: {
-            seatsAvailable: { increment: safeSeatsToRestore },
-          },
-        });
-      }
-
-      return { refundRecord, updatedPayment, updatedBooking };
+      const booking = await tx.booking.findUniqueOrThrow({
+        where: { id: reservation.booking.id },
+        select: { bookingNumber: true, status: true, travellers: true },
+      });
+      const payment = await tx.payment.findUniqueOrThrow({
+        where: { id: reservation.payment.id },
+        select: { id: true, status: true, gatewayPaymentId: true },
+      });
+      return { refund: finalRefund, booking, payment };
     });
 
     return ok({
       refund: {
-        id: result.refundRecord.id,
-        refundNumber: result.refundRecord.refundNumber,
-        gatewayRefundId: result.refundRecord.gatewayRefundId,
-        amount: Number(result.refundRecord.amount),
-        currency: result.refundRecord.currency,
-        status: result.refundRecord.status,
-        speed: result.refundRecord.speed,
-        speedProcessed: result.refundRecord.speedProcessed,
-        arn: result.refundRecord.arn,
-        reason: result.refundRecord.reason,
-        seatsRestored: result.refundRecord.seatsRestored,
-        processedAt: result.refundRecord.processedAt?.toISOString() ?? null,
+        id: result.refund.id,
+        refundNumber: result.refund.refundNumber,
+        gatewayRefundId: result.refund.gatewayRefundId,
+        amount: Number(result.refund.amount),
+        currency: result.refund.currency,
+        status: result.refund.status,
+        speed: result.refund.speed,
+        speedProcessed: result.refund.speedProcessed,
+        arn: result.refund.arn,
+        reason: result.refund.reason,
+        seatsRestored: result.refund.seatsRestored,
+        processedAt: result.refund.processedAt?.toISOString() ?? null,
       },
-      payment: {
-        id: result.updatedPayment.id,
-        status: result.updatedPayment.status,
-        gatewayPaymentId: result.updatedPayment.gatewayPaymentId,
-      },
-      booking: {
-        bookingNumber: result.updatedBooking.bookingNumber,
-        status: result.updatedBooking.status,
-      },
+      payment: result.payment,
+      booking: result.booking,
     });
-  } catch (e: any) {
+  } catch (e) {
+    if (e instanceof RefundRejected) return err(e.message, e.status);
+    if (e instanceof LedgerConflictError) return err(e.message, 409);
     console.error("[admin/refunds POST]", e);
-    return serverError(e.message || "Failed to execute refund");
+    return serverError(publicErrorMessage(e, "Failed to issue refund"));
   }
 }

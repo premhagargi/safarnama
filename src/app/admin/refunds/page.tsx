@@ -1,582 +1,226 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
 import { adminQueryKeys, invalidateRefundDomain } from "@/lib/admin-query";
 import { useListFilters } from "@/lib/admin/use-list-filters";
-import { displayReasonLabel } from "@/lib/admin/status";
-import { CrmMetricCard } from "@/components/admin/crm/CrmMetricCard";
-import { CrmFilterBar, FilterOption } from "@/components/admin/crm/CrmFilterBar";
-import { CrmDataTable, Column } from "@/components/admin/crm/CrmDataTable";
-import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
-import { StatusBadge } from "@/components/admin/crm/StatusBadge";
-import { Spinner } from "@/components/ui/Spinner";
-import { Icon } from "@/components/ui/Icon";
-import { toast } from "sonner";
-
-interface RefundRecord {
-  id: string;
-  refundNumber: string;
-  gatewayRefundId: string | null;
-  bookingNumber: string;
-  leadName: string;
-  leadEmail: string;
-  packageName: string;
-  destination: string;
-  amount: number;
-  deductionAmount: number;
-  originalPaymentAmount: number;
-  gatewayPaymentId: string | null;
-  paymentMethod: string | null;
-  currency: string;
-  status: "PROCESSED" | "PENDING" | "FAILED";
-  speed: string;
-  speedProcessed: string | null;
-  arn: string | null;
-  reason: string;
-  customReason: string | null;
-  policyApplied: string | null;
-  seatsRestored: number;
-  adminNotes: string | null;
-  createdAt: string;
-  processedAt: string | null;
-}
+import { displayReasonLabel, getStatusMeta, REFUND_REASONS } from "@/lib/admin/status";
+import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { fetchPaymentHealth } from "@/lib/admin/ui/health";
+import { formatCount, formatInr, formatRelative } from "@/lib/admin/ui/format";
+import { useNow } from "@/lib/admin/ui/use-now";
+import { useOpenParam } from "@/lib/admin/ui/use-open-param";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DataTable, type Column } from "@/components/admin/ui/DataTable";
+import { ListToolbar } from "@/components/admin/ui/ListToolbar";
+import { EmptyState } from "@/components/admin/ui/EmptyState";
+import { StatusBadge } from "@/components/admin/ui/Badge";
+import { Button } from "@/components/admin/ui/Button";
+import { Stat } from "@/components/admin/ui/Stat";
+import { RefundDrawer } from "@/components/admin/refunds/RefundDrawer";
+import type { RefundListResponse, RefundRecord, RefundSyncResult } from "@/components/admin/refunds/types";
 
 export default function AdminRefundsPage() {
   const queryClient = useQueryClient();
-  const {
-    page,
-    pageSize,
-    searchInput,
-    debouncedSearch,
-    filters,
-    setSearchQuery,
-    setFilter,
-    setPage,
-    setPageSize,
-    resetFilters,
-  } = useListFilters({
-    defaultFilters: { status: "all", reason: "all", speed: "all" },
-  });
+  const now = useNow();
+  const list = useListFilters({ defaultFilters: { status: "all", reason: "all", speed: "all" } });
+  const [open, setOpen] = useOpenParam();
+  const { status, reason, speed } = list.filters;
 
-  const [selectedRefund, setSelectedRefund] = useState<RefundRecord | null>(null);
-  const [isSyncing, startSyncTransition] = useTransition();
-  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
-
-  const { data: gatewayHealth } = useQuery({
-    queryKey: ["admin", "payment-health"],
-    queryFn: async () => {
-      const res = await fetch("/api/health/payment");
-      const body = await res.json();
-      return { ok: res.ok, ...body } as {
-        ok: boolean;
-        mode?: string;
-        webhookSecretConfigured?: boolean;
-        reason?: string;
-      };
-    },
+  const health = useQuery({
+    queryKey: crmKeys.paymentHealth(),
+    queryFn: fetchPaymentHealth,
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
 
-  const { data: refundsResponse, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: adminQueryKeys.refunds({
-      page,
-      limit: pageSize,
-      status: filters.status !== "all" ? filters.status : undefined,
-      reason: filters.reason !== "all" ? filters.reason : undefined,
-      speed: filters.speed !== "all" ? filters.speed : undefined,
-      q: debouncedSearch || undefined,
+      page: list.page,
+      limit: list.pageSize,
+      status: status !== "all" ? status : undefined,
+      reason: reason !== "all" ? reason : undefined,
+      speed: speed !== "all" ? speed : undefined,
+      q: list.debouncedSearch || undefined,
     }),
-    queryFn: async () => {
-      const sp = new URLSearchParams();
-      sp.set("page", String(page));
-      sp.set("limit", String(pageSize));
-      if (filters.status !== "all") sp.set("status", filters.status);
-      if (filters.reason !== "all") sp.set("reason", filters.reason);
-      if (filters.speed !== "all") sp.set("speed", filters.speed);
-      if (debouncedSearch) sp.set("q", debouncedSearch);
-      const res = await fetch(`/api/admin/refunds/?${sp.toString()}`);
-      if (!res.ok) throw new Error("Failed to load refunds");
-      const json = await res.json();
-      return json.data || json;
+    queryFn: () => {
+      const sp = new URLSearchParams({ page: String(list.page), limit: String(list.pageSize) });
+      if (status !== "all") sp.set("status", status);
+      if (reason !== "all") sp.set("reason", reason);
+      if (speed !== "all") sp.set("speed", speed);
+      if (list.debouncedSearch) sp.set("q", list.debouncedSearch);
+      return api<RefundListResponse>(`/api/admin/refunds?${sp.toString()}`);
     },
     placeholderData: keepPreviousData,
   });
 
-  const refunds: RefundRecord[] = refundsResponse?.refunds || refundsResponse?.items || [];
-  const totalRecords = refundsResponse?.total ?? refunds.length;
-  const totalPages =
-    refundsResponse?.totalPages ?? refundsResponse?.pages ?? Math.max(1, Math.ceil(totalRecords / pageSize));
-  const summary = refundsResponse?.summary || {
-    totalRefundedAmount: 0,
-    totalDeductionsRetained: 0,
-    totalRefundsCount: 0,
-  };
+  const sync = useMutation({
+    mutationFn: (refund: RefundRecord) =>
+      api<RefundSyncResult>(`/api/admin/refunds/${encodeURIComponent(refund.id)}/sync`, { method: "POST" }),
+    onSuccess: async (res, refund) => {
+      toast.success(`${refund.refundNumber}: ${getStatusMeta(res.status).label.toLowerCase()}`, {
+        description: res.arn ? `Bank reference ${res.arn}` : "The bank hasn't assigned a reference yet.",
+      });
+      await Promise.all([invalidateRefundDomain(queryClient), invalidateCustomerViews(queryClient)]);
+    },
+    onError: (err) => toast.error("Couldn't refresh refund", { description: errorMessage(err) }),
+  });
 
-  const handleSyncGateway = (refundId: string) => {
-    setSyncFeedback(null);
-    startSyncTransition(async () => {
-      try {
-        const res = await fetch(`/api/admin/refunds/${refundId}/sync/`, {
-          method: "POST",
-        });
-        const json = await res.json();
-        const data = json.data || json;
-        if (res.ok) {
-          setSyncFeedback(`Reconciled: Status is ${data.status}, ARN: ${data.arn || "Pending bank issuance"}`);
-          await invalidateRefundDomain(queryClient);
-          if (selectedRefund && selectedRefund.id === refundId) {
-            setSelectedRefund((prev) =>
-              prev ? { ...prev, status: data.status, arn: data.arn } : null
-            );
-          }
-          toast.success("Gateway Status Reconciled", {
-            description: `Status: ${data.status} · Bank ARN: ${data.arn || "Pending bank issuance"}`,
-          });
-        } else {
-          setSyncFeedback(`Sync notice: ${data.error || "Unable to sync"}`);
-          toast.error("Gateway Sync Error", {
-            description: data.error || "Unable to sync with payment gateway.",
-          });
-        }
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Sync failed";
-        setSyncFeedback(`Error: ${msg}`);
-        toast.error("Sync Failed", { description: msg });
-      }
-    });
-  };
+  const summary = query.data?.summary;
+  const gateway = health.data;
+  const selected = open ? query.data?.refunds.find((r) => r.refundNumber === open) : undefined;
 
   const columns: Column<RefundRecord>[] = [
     {
-      key: "refundNumber",
-      header: "Refund #",
+      key: "refund",
+      header: "Refund",
       render: (r) => (
-        <div>
-          <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-slate-900">
-            {r.refundNumber}
-          </span>
-          <p className="text-[11px] text-slate-500 font-[family-name:var(--font-mono)] mt-0.5">
-            {r.gatewayRefundId || "Pending Gateway"}
+        <div className="min-w-0">
+          <p className="oxd-num font-medium text-stone-900">{r.refundNumber}</p>
+          <p className="truncate text-xs text-stone-500">
+            {r.leadName} · <span className="oxd-num">{r.bookingNumber}</span>
           </p>
         </div>
       ),
     },
-    {
-      key: "bookingNumber",
-      header: "Guest & booking",
-      render: (r) => (
-        <div>
-          <span className="text-xs font-medium text-slate-900 block">{r.leadName}</span>
-          <span className="text-[11px] text-slate-500">
-            <span className="font-[family-name:var(--font-mono)]">{r.bookingNumber}</span> · {r.destination}
-          </span>
-        </div>
-      ),
-    },
+    { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
     {
       key: "amount",
-      header: "Refund disbursed",
+      header: "Amount",
+      align: "right",
       render: (r) => (
         <div>
-          <span className="text-xs font-semibold text-emerald-700 block">
-            ₹{r.amount.toLocaleString("en-IN")}
-          </span>
-          {r.deductionAmount > 0 && (
-            <span className="text-[11px] text-slate-500 block">
-              Fee retained: ₹{r.deductionAmount.toLocaleString("en-IN")}
-            </span>
-          )}
+          <p className="oxd-num font-medium text-stone-900">{formatInr(r.amount)}</p>
+          {r.deductionAmount > 0 && <p className="oxd-num text-xs text-stone-500">{formatInr(r.deductionAmount)} kept</p>}
         </div>
       ),
     },
     {
       key: "arn",
-      header: "Bank ARN / reference",
+      header: "Bank reference",
+      hideBelow: "md",
+      render: (r) => (r.arn ? <span className="oxd-num text-stone-700">{r.arn}</span> : <span className="text-stone-400">Pending</span>),
+    },
+    { key: "reason", header: "Reason", hideBelow: "lg", render: (r) => <span className="text-stone-600">{displayReasonLabel(r.reason)}</span> },
+    {
+      key: "created",
+      header: "Issued",
+      align: "right",
+      hideBelow: "sm",
       render: (r) => (
-        <div>
-          {r.arn ? (
-            <span className="font-[family-name:var(--font-mono)] text-[11px] bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-[var(--radius-control)] border border-slate-200">
-              {r.arn}
-            </span>
-          ) : (
-            <span className="text-[11px] text-slate-400 italic">Awaiting Bank ARN</span>
-          )}
-        </div>
+        <time dateTime={r.createdAt} className="whitespace-nowrap text-stone-500">
+          {formatRelative(r.createdAt, now)}
+        </time>
       ),
-    },
-    {
-      key: "speed",
-      header: "Processing speed",
-      render: (r) => {
-        const isInstant = r.speed === "optimum" || r.speedProcessed === "instant";
-        return (
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-[var(--radius-control)] border ${
-              isInstant
-                ? "bg-amber-50 text-amber-800 border-amber-200"
-                : "bg-slate-100 text-slate-700 border-slate-200"
-            }`}
-          >
-            {isInstant && <Icon name="zap" size={11} strokeWidth={2} />}
-            <span>{isInstant ? "Instant (UPI/IMPS)" : "Standard (5–7d)"}</span>
-          </span>
-        );
-      },
-    },
-    {
-      key: "reason",
-      header: "Reason / policy",
-      render: (r) => (
-        <div>
-          <span className="text-xs text-slate-800 block truncate max-w-[160px]">
-            {displayReasonLabel(r.reason)}
-          </span>
-          {r.seatsRestored > 0 && (
-            <span className="text-[11px] text-emerald-700 font-medium">
-              +{r.seatsRestored} seat restored
-            </span>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (r) => <StatusBadge status={r.status} />,
-    },
-    {
-      key: "createdAt",
-      header: "Date issued",
-      render: (r) => (
-        <span className="text-xs text-slate-500 whitespace-nowrap">
-          {new Date(r.createdAt).toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
-        </span>
-      ),
-    },
-  ];
-
-  // CrmFilterBar owns the "All ..." sentinel option — do not duplicate it here
-  const filterOptions: FilterOption[] = [
-    {
-      key: "status",
-      label: "Status",
-      value: filters.status,
-      onChange: (val) => setFilter("status", val),
-      options: [
-        { label: "Processed", value: "PROCESSED" },
-        { label: "Pending", value: "PENDING" },
-        { label: "Failed", value: "FAILED" },
-      ],
-    },
-    {
-      key: "reason",
-      label: "Reason",
-      value: filters.reason,
-      onChange: (val) => setFilter("reason", val),
-      options: [
-        { label: "Guest Cancellation", value: "GUEST_CANCELLATION" },
-        { label: "Expedition Rescheduled", value: "EXPEDITION_RESCHEDULED" },
-        { label: "Force Majeure", value: "FORCE_MAJEURE" },
-        { label: "Medical Emergency", value: "MEDICAL_EMERGENCY" },
-        { label: "Seat Adjustment", value: "SEAT_ADJUSTMENT" },
-        { label: "Operator Goodwill", value: "OPERATOR_GOODWILL" },
-        { label: "Duplicate Payment", value: "DUPLICATE_PAYMENT" },
-      ],
-    },
-    {
-      key: "speed",
-      label: "Speed",
-      value: filters.speed,
-      onChange: (val) => setFilter("speed", val),
-      options: [
-        { label: "Instant (Optimum)", value: "optimum" },
-        { label: "Normal (5–7d)", value: "normal" },
-      ],
     },
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Refunds &amp; Reversals</h1>
-          <p className="text-xs text-slate-500">
-            End-to-end Razorpay payout tracking, instant reversals, bank ARN reconciliation, and seat recovery.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60 cursor-pointer"
-        >
-          {isFetching ? <Spinner size={13} className="text-slate-500" /> : null}
-          <span>{isFetching ? "Refreshing…" : "Refresh"}</span>
-        </button>
-      </div>
-
-      {/* KPI Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <CrmMetricCard
-          title="Total disbursed"
-          value={`₹${summary.totalRefundedAmount.toLocaleString("en-IN")}`}
-          subtext="Disbursed back to guest accounts"
-          icon={<Icon name="undo" size={20} strokeWidth={1.8} />}
-        />
-        <CrmMetricCard
-          title="Retained fees"
-          value={`₹${summary.totalDeductionsRetained.toLocaleString("en-IN")}`}
-          subtext="Retained per cancellation schedules"
-          icon={<Icon name="wallet" size={20} strokeWidth={1.8} />}
-        />
-        <CrmMetricCard
-          title="Total reversals"
-          value={String(summary.totalRefundsCount)}
-          subtext="Gateway transaction events"
-          icon={<Icon name="refresh" size={20} strokeWidth={1.8} />}
-        />
-        <CrmMetricCard
-          title="Gateway status"
-          value={
-            gatewayHealth === undefined
-              ? "Checking…"
-              : gatewayHealth.ok
-              ? "Razorpay Active"
-              : "Razorpay Down"
-          }
-          chip={
-            gatewayHealth?.ok
-              ? gatewayHealth.mode === "live"
-                ? "Live mode"
-                : "Test mode"
-              : undefined
-          }
-          subtext={
-            gatewayHealth === undefined
-              ? "Checking gateway connectivity…"
-              : gatewayHealth.ok
-              ? `Webhook ${gatewayHealth.webhookSecretConfigured ? "configured" : "not configured"}`
-              : gatewayHealth.reason || "Gateway unreachable"
-          }
-          icon={<Icon name="rupee" size={20} strokeWidth={1.8} />}
-        />
-      </div>
-
-      {/* Filter Toolbar */}
-      <CrmFilterBar
-        searchQuery={searchInput}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder="Search by refund #, booking #, guest name, ARN…"
-        filters={filterOptions}
-        onResetFilters={resetFilters}
+    <>
+      <PageHeader
+        title="Refunds"
+        description="Every refund with its bank reference. Issue new refunds from the booking so seats and policy are handled."
       />
 
-      {/* Refunds Data Table */}
-      <CrmDataTable
-        data={refunds}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Refunded in total" value={summary ? formatInr(summary.totalRefundedAmount) : "—"} icon="refunds" />
+        <Stat label="Fees retained" value={summary ? formatInr(summary.totalDeductionsRetained) : "—"} icon="invoice" />
+        <Stat label="Refunds issued" value={summary ? formatCount(summary.totalRefundsCount) : "—"} icon="checkCircle" />
+        <Stat
+          label="Payment gateway"
+          value={!gateway ? "—" : gateway.ok ? (gateway.mode === "live" ? "Live" : "Test mode") : "Down"}
+          tone={!gateway ? "neutral" : gateway.ok ? (gateway.mode === "live" ? "good" : "attention") : "critical"}
+          hint={
+            gateway &&
+            (gateway.ok ? `Webhook ${gateway.webhookSecretConfigured ? "configured" : "not configured"}` : gateway.reason)
+          }
+          icon="activity"
+        />
+      </div>
+
+      <DataTable
+        label="Refunds"
         columns={columns}
-        keyField="id"
-        isLoading={isLoading}
-        emptyMessage="No refunds on record matching the selected filters."
-        onRowClick={(r) => setSelectedRefund(r)}
-        serverPagination={{
-          page,
-          pageSize,
-          total: totalRecords,
-          totalPages,
-          onPageChange: setPage,
-          onPageSizeChange: setPageSize,
-        }}
+        rows={query.data?.refunds}
+        getRowKey={(r) => r.id}
+        isLoading={query.isLoading}
+        isFetching={query.isFetching}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        onRowClick={(r) => setOpen(r.refundNumber)}
+        rowLabel={(r) => `Open refund ${r.refundNumber}`}
+        rowClassName={(r) => (r.status === "FAILED" ? "bg-red-50/40" : undefined)}
+        toolbar={
+          <ListToolbar
+            search={list.searchInput}
+            onSearchChange={list.setSearchQuery}
+            searchPlaceholder="Refund or booking number, ARN, guest name or email"
+            searchLabel="Search refunds"
+            onReset={list.resetFilters}
+            filters={[
+              {
+                key: "status",
+                label: "Refund status",
+                value: status,
+                onChange: (v) => list.setFilter("status", v),
+                allLabel: "All statuses",
+                options: ["PENDING", "PROCESSED", "FAILED"].map((s) => ({ value: s, label: getStatusMeta(s).label })),
+              },
+              {
+                key: "reason",
+                label: "Reason",
+                value: reason,
+                onChange: (v) => list.setFilter("reason", v),
+                allLabel: "All reasons",
+                options: REFUND_REASONS.map((r) => ({ value: r, label: displayReasonLabel(r) })),
+              },
+              {
+                key: "speed",
+                label: "Speed",
+                value: speed,
+                onChange: (v) => list.setFilter("speed", v),
+                allLabel: "Any speed",
+                options: [
+                  { value: "optimum", label: "Instant" },
+                  { value: "normal", label: "Standard" },
+                ],
+              },
+            ]}
+          />
+        }
+        empty={
+          list.debouncedSearch || status !== "all" || reason !== "all" || speed !== "all" ? (
+            <EmptyState
+              icon="search"
+              title="No refunds match these filters"
+              action={<Button onClick={list.resetFilters}>Clear filters</Button>}
+            />
+          ) : (
+            <EmptyState icon="refunds" title="No refunds yet" description="Refunds issued from a booking appear here with their bank reference." />
+          )
+        }
+        pagination={
+          query.data && {
+            page: query.data.page,
+            pageSize: query.data.limit,
+            total: query.data.total,
+            totalPages: query.data.totalPages,
+            onPageChange: list.setPage,
+            onPageSizeChange: list.setPageSize,
+          }
+        }
       />
 
-      {/* Slide-over Refund Inspector */}
-      <CrmSlideOver
-        isOpen={Boolean(selectedRefund)}
-        onClose={() => {
-          setSelectedRefund(null);
-          setSyncFeedback(null);
-        }}
-        title={selectedRefund?.refundNumber || "Refund Details"}
-        subtitle={
-          selectedRefund
-            ? `Disbursed for booking ${selectedRefund.bookingNumber}`
-            : undefined
-        }
-        badge={selectedRefund?.status ? <StatusBadge status={selectedRefund.status} /> : undefined}
-        footer={
-          selectedRefund ? (
-            <div className="flex justify-between items-center w-full">
-              <button
-                type="button"
-                onClick={() => handleSyncGateway(selectedRefund.id)}
-                disabled={isSyncing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-control)] border border-slate-300 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition shadow-2xs cursor-pointer"
-              >
-                {isSyncing ? <Spinner size={13} className="text-slate-600" /> : null}
-                <span>Reconcile bank status (sync)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRefund(null)}
-                className="px-3.5 py-1.5 rounded-[var(--radius-control)] border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          ) : undefined
-        }
-      >
-        {selectedRefund && (
-          <div className="space-y-6">
-            {syncFeedback && (
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-[var(--radius-control)] text-xs text-slate-800">
-                {syncFeedback}
-              </div>
-            )}
-
-            {/* Financial Summary Card */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-[var(--radius-modal)] space-y-3">
-              <div className="flex justify-between items-baseline">
-                <span className="text-xs font-medium text-slate-500">
-                  Net disbursed
-                </span>
-                <span className="text-xl font-bold text-emerald-700">
-                  ₹{selectedRefund.amount.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="h-px bg-slate-200" />
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <span className="text-slate-500 block">Original payment</span>
-                  <span className="font-medium text-slate-900">
-                    ₹{selectedRefund.originalPaymentAmount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">Cancellation fee</span>
-                  <span className="font-medium text-slate-900">
-                    ₹{selectedRefund.deductionAmount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">Disbursement speed</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-slate-900">
-                    {selectedRefund.speed === "optimum" ? (
-                      <>
-                        <Icon name="zap" size={12} strokeWidth={2} className="text-amber-600" />
-                        <span>Instant payout</span>
-                      </>
-                    ) : (
-                      "Standard banking"
-                    )}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">Seats restored</span>
-                  <span className="font-medium text-emerald-700">
-                    +{selectedRefund.seatsRestored} to inventory
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Bank Tracking Details */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-semibold text-slate-600">
-                Bank &amp; gateway tracking
-              </h4>
-              <div className="p-3 bg-white border border-slate-200 rounded-[var(--radius-modal)] space-y-2 text-xs">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Razorpay Refund ID</span>
-                  <span className="font-[family-name:var(--font-mono)] font-medium text-slate-900">
-                    {selectedRefund.gatewayRefundId || "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Acquirer Reference (ARN)</span>
-                  <span className="font-[family-name:var(--font-mono)] font-semibold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded-[var(--radius-control)] border border-slate-200">
-                    {selectedRefund.arn || "Awaiting Bank ARN"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Gateway Payment ID</span>
-                  <span className="font-[family-name:var(--font-mono)] text-slate-700">
-                    {selectedRefund.gatewayPaymentId || "—"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Guest & Circuit Details */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-semibold text-slate-600">
-                Traveller &amp; itinerary
-              </h4>
-              <div className="p-3 bg-white border border-slate-200 rounded-[var(--radius-modal)] space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Lead traveller</span>
-                  <span className="font-medium text-slate-900">{selectedRefund.leadName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Email address</span>
-                  <span className="font-medium text-slate-900">{selectedRefund.leadEmail}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Booking reference</span>
-                  <span className="font-[family-name:var(--font-mono)] font-medium text-slate-900">
-                    {selectedRefund.bookingNumber}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Expedition circuit</span>
-                  <span className="font-medium text-slate-900">
-                    {selectedRefund.packageName} ({selectedRefund.destination})
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Audit & Notes */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-semibold text-slate-600">
-                Audit trail &amp; policy applied
-              </h4>
-              <div className="p-3 bg-white border border-slate-200 rounded-[var(--radius-modal)] space-y-2 text-xs">
-                <div>
-                  <span className="text-slate-500 block">Reason categorization</span>
-                  <span className="font-medium text-slate-900">
-                    {displayReasonLabel(selectedRefund.reason)}
-                  </span>
-                </div>
-                {selectedRefund.policyApplied && (
-                  <div>
-                    <span className="text-slate-500 block">Policy schedule</span>
-                    <span className="text-slate-700">{selectedRefund.policyApplied}</span>
-                  </div>
-                )}
-                {selectedRefund.adminNotes && (
-                  <div>
-                    <span className="text-slate-500 block">Concierge internal notes</span>
-                    <p className="mt-1 p-2 bg-slate-50 rounded-[var(--radius-control)] border border-slate-200 text-slate-800 text-[11px] leading-relaxed">
-                      {selectedRefund.adminNotes}
-                    </p>
-                  </div>
-                )}
-                <div className="text-[11px] text-slate-400 pt-1">
-                  Issued on {new Date(selectedRefund.createdAt).toLocaleString("en-IN")}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </CrmSlideOver>
-    </div>
+      <RefundDrawer
+        refundNumber={open}
+        refund={selected}
+        loading={query.isLoading}
+        syncing={sync.isPending}
+        onSync={(r) => sync.mutate(r)}
+        onClose={() => setOpen(null)}
+      />
+    </>
   );
 }

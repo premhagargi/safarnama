@@ -1,0 +1,62 @@
+import type { AdminIconName } from "@/components/admin/ui/Icon";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: AdminIconName;
+  /** Extra words the command palette matches on. */
+  keywords?: string;
+  /** Match only this exact path (for parents of other nav items). */
+  exact?: boolean;
+};
+
+export type NavGroup = { label: string; items: NavItem[] };
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Customer care",
+    items: [
+      { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard", keywords: "home overview health" },
+      { href: "/admin/customers", label: "Customers", icon: "customers", keywords: "guests travellers people" },
+      { href: "/admin/tickets", label: "Support desk", icon: "support", keywords: "tickets help sla reply" },
+      { href: "/admin/refunds", label: "Refunds", icon: "refunds", keywords: "reversals arn money back" },
+    ],
+  },
+  {
+    label: "Sales",
+    items: [
+      { href: "/admin/bookings", label: "Bookings", icon: "bookings", keywords: "orders reservations trips seats" },
+      { href: "/admin/inquiries", label: "Inquiries", icon: "inbox", keywords: "leads requests partner scout" },
+      { href: "/admin/leads", label: "Explorer profiles", icon: "pin", keywords: "submissions wishlist" },
+    ],
+  },
+  {
+    label: "Network",
+    items: [
+      { href: "/admin/scouts", label: "Scouts & partners", icon: "scouts", keywords: "referrals ambassadors points" },
+      { href: "/admin/members", label: "Club invitations", icon: "members", keywords: "club pass", exact: true },
+      { href: "/admin/members/lookup", label: "Member lookup", icon: "search", keywords: "phone verify member" },
+    ],
+  },
+  {
+    label: "System",
+    items: [{ href: "/admin/settings", label: "Settings", icon: "settings", keywords: "health database gateway" }],
+  },
+];
+
+export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+const strip = (path: string) => path.replace(/\/+$/, "") || "/";
+
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  const path = strip(pathname);
+  const href = strip(item.href);
+  if (path === href) return true;
+  if (href === "/admin/dashboard" && path === "/admin") return true;
+  return !item.exact && path.startsWith(`${href}/`);
+}
+
+/** The nav item for the current page, most specific first. */
+export function activeNavItem(pathname: string): NavItem | undefined {
+  return [...NAV_ITEMS].sort((a, b) => b.href.length - a.href.length).find((item) => isNavActive(item, pathname));
+}

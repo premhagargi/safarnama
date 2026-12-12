@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Icon } from "@/components/admin/ui/Icon";
+import { Badge, Kbd } from "@/components/admin/ui/Badge";
+import { Button, ButtonLink } from "@/components/admin/ui/Button";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { CommandPalette } from "./CommandPalette";
+import { activeNavItem } from "./nav";
+
+export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+  const pathname = usePathname() ?? "/admin";
+  const queryClient = useQueryClient();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const current = activeNavItem(pathname);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+    } catch (err) {
+      toast.error("Refresh failed", { description: errorMessage(err) });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-stone-200 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+      <Button variant="ghost" size="md" icon="menu" onClick={onOpenSidebar} aria-label="Open menu" className="lg:hidden" />
+
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
+        <span className="text-stone-500">Operations</span>
+        <Icon name="chevronRight" size={12} className="text-stone-300" />
+        <span className="truncate font-medium text-stone-900" aria-current="page">
+          {current?.label ?? "Dashboard"}
+        </span>
+      </nav>
+
+      {process.env.NODE_ENV !== "production" && (
+        <Badge tone="amber" dot className="hidden md:inline-flex">
+          Development
+        </Badge>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        aria-keyshortcuts="Meta+K Control+K"
+        className="ml-auto flex h-8 w-full max-w-72 cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[13px] text-stone-500 transition-colors hover:border-stone-300 hover:bg-white sm:w-72"
+      >
+        <Icon name="search" size={14} />
+        <span className="flex-1 truncate text-left">Search or jump to…</span>
+        <span className="hidden items-center gap-0.5 sm:inline-flex">
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </span>
+      </button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        icon="refresh"
+        loading={refreshing}
+        onClick={refresh}
+        aria-label="Refresh all data"
+        title="Refresh all data"
+      />
+      <ButtonLink href="/" external variant="ghost" size="sm" iconRight="external" className="hidden md:inline-flex">
+        View site
+      </ButtonLink>
+
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
+    </header>
+  );
+}

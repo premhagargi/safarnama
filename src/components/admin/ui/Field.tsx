@@ -1,0 +1,103 @@
+"use client";
+
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { cn } from "@/lib/admin/ui/cn";
+import { Icon } from "./Icon";
+
+export type FieldControlProps = {
+  id: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: true;
+};
+
+/**
+ * Label + control + hint/error, wired for screen readers.
+ * The control is rendered by `children`, which receives the ids to spread onto it.
+ */
+export function Field({
+  label,
+  hint,
+  error,
+  optional = false,
+  className,
+  children,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string | null;
+  optional?: boolean;
+  className?: string;
+  children: (control: FieldControlProps) => ReactNode;
+}) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-stone-800">
+        <span>{label}</span>
+        {optional && <span className="text-xs font-normal text-stone-400">Optional</span>}
+      </label>
+      {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
+      {error && (
+        <p id={errorId} className="text-xs font-medium text-red-700">
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p id={hintId} className="text-xs text-stone-500">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const CONTROL =
+  "w-full rounded-lg border border-stone-200 bg-white text-[13px] text-stone-900 shadow-[inset_0_1px_1px_rgb(28_25_23/0.03)] outline-none transition-[border-color,box-shadow] placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-crimson focus:ring-[3px] focus:ring-brand-crimson/15 disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-500/15";
+
+export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(CONTROL, "h-9 px-3", className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(CONTROL, "min-h-20 px-3 py-2 leading-relaxed", className)} {...props} />;
+}
+
+export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className={cn("relative", className)}>
+      <select className={cn(CONTROL, "h-9 cursor-pointer appearance-none pl-3 pr-8")} {...props}>
+        {children}
+      </select>
+      <Icon
+        name="chevronDown"
+        size={14}
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400"
+      />
+    </div>
+  );
+}
+
+export function Checkbox({
+  label,
+  description,
+  className,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label: ReactNode; description?: ReactNode }) {
+  return (
+    <label className={cn("flex cursor-pointer items-start gap-2.5 text-[13px]", className)}>
+      <input
+        type="checkbox"
+        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-300 accent-brand-crimson"
+        {...props}
+      />
+      <span className="min-w-0">
+        <span className="font-medium text-stone-800">{label}</span>
+        {description && <span className="mt-0.5 block text-xs text-stone-500">{description}</span>}
+      </span>
+    </label>
+  );
+}

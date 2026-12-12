@@ -17,6 +17,7 @@ import { getAuthFromRequest } from "@/lib/auth";
 import { ok, err, notFound, unauthorized, serverError } from "@/lib/api";
 
 import { hasBookingAccess } from "@/lib/booking-access";
+import { capturePayment } from "@/lib/payment-capture";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
@@ -68,53 +69,31 @@ export async function POST(req: NextRequest) {
       return err("Payment signature verification failed", 400, "SIGNATURE_INVALID");
     }
 
-    // ── Find the Payment row ───────────────────────────────
+    // ── Find the Payment row, and make sure it belongs to THIS booking ──
     const payment = await prisma.payment.findUnique({
       where: { gatewayOrderId: razorpay_order_id },
+      select: { id: true, bookingId: true },
     });
-    if (!payment) return notFound("Payment record not found");
+    if (!payment || payment.bookingId !== booking.id) return notFound("Payment record not found for this booking");
 
-    // ── Update payment + booking atomically ────────────────
-    const now = new Date();
-    await prisma.$transaction([
-      prisma.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: "CAPTURED",
-          gatewayPaymentId: razorpay_payment_id,
-          gatewaySignature: razorpay_signature,
-          eventLog: [
-            ...((payment.eventLog as object[]) ?? []),
-            {
-              event: "payment.captured",
-              timestamp: now.toISOString(),
-              source: "client_verify",
-              payload: { paymentId: razorpay_payment_id },
-            },
-          ],
-        },
-      }),
-      prisma.booking.update({
-        where: { id: booking.id },
-        data: {
-          status: "CONFIRMED",
-          confirmedAt: now,
-          // seatsAvailable already decremented on booking creation;
-          // just move count from onHold to confirmed
-          package: {
-            update: {
-              seatsOnHold: { decrement: booking.travellers },
-            },
-          },
-        },
-      }),
-    ]);
+    const outcome = await prisma.$transaction((tx) =>
+      capturePayment(tx, {
+        paymentRowId: payment.id,
+        gatewayPaymentId: String(razorpay_payment_id),
+        signature: String(razorpay_signature),
+        source: "client_verify",
+      })
+    );
 
-    return ok({
-      bookingNumber,
-      status: "CONFIRMED",
-      confirmedAt: now.toISOString(),
-    });
+    if (outcome.kind === "mismatch") return err(outcome.reason, 409, "PAYMENT_MISMATCH");
+    if (outcome.kind === "paid_without_seat") {
+      return err(
+        "Your payment went through, but the seats were released before it arrived. Our team will refund you in full.",
+        409,
+        "SEATS_RELEASED"
+      );
+    }
+    return ok({ bookingNumber, status: "CONFIRMED", alreadyConfirmed: outcome.alreadyConfirmed });
   } catch (e) {
     console.error("[payments/verify]", e);
     return serverError();

@@ -1,0 +1,23 @@
+import type { QueryClient } from "@tanstack/react-query";
+
+/**
+ * Keys for admin views that src/lib/admin-query.ts does not cover yet.
+ * All sit under ["admin", …] so `invalidateQueries({ queryKey: ["admin"] })` still reaches them.
+ */
+export const crmKeys = {
+  customers: (params: Record<string, string | number | undefined>) => ["admin", "customers", params] as const,
+  customer: (id: string) => ["admin", "customer", id] as const,
+  bookingDetail: (bookingNumber: string) => ["admin", "booking-detail", bookingNumber] as const,
+  ticketDetail: (ticketNumber: string) => ["admin", "ticket-detail", ticketNumber] as const,
+  invitations: (status: string) => ["admin", "club-invitations", status] as const,
+  paymentHealth: () => ["admin", "payment-health"] as const,
+  systemHealth: () => ["admin", "system-health"] as const,
+};
+
+/** Customer views aggregate bookings, tickets and refunds; refresh them after any of those change. */
+export async function invalidateCustomerViews(qc: QueryClient): Promise<void> {
+  await Promise.all([
+    qc.invalidateQueries({ queryKey: ["admin", "customers"] }),
+    qc.invalidateQueries({ queryKey: ["admin", "customer"] }),
+  ]);
+}

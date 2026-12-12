@@ -1,0 +1,165 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
+import { invalidateInquiryDomain } from "@/lib/admin-query";
+import { displayKindLabel, getStatusMeta } from "@/lib/admin/status";
+import { invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { formatDateTime, humanize, whatsappHref } from "@/lib/admin/ui/format";
+import { Drawer } from "@/components/admin/ui/Drawer";
+import { Button } from "@/components/admin/ui/Button";
+import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
+import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
+import { Field, Textarea } from "@/components/admin/ui/Field";
+import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { EmptyState } from "@/components/admin/ui/EmptyState";
+import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import { INQUIRY_STATUSES, inquiryInterest, type InquiryItem, type InquiryStatus } from "./types";
+
+type InquiryPatch = { status?: InquiryStatus; adminNotes?: string };
+
+function payloadValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.map(String).join(", ");
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+export function InquiryDrawer({
+  id,
+  inquiry,
+  loading,
+  onClose,
+}: {
+  id: string | null;
+  inquiry: InquiryItem | undefined;
+  loading: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Drawer
+      open={Boolean(id)}
+      onClose={onClose}
+      title={inquiry?.name ?? "Inquiry"}
+      badge={inquiry && <StatusBadge status={inquiry.status} />}
+      subtitle={inquiry ? `${displayKindLabel(inquiry.kind)} · received ${formatDateTime(inquiry.createdAt)}` : undefined}
+    >
+      {loading ? (
+        <SkeletonLines lines={6} />
+      ) : !inquiry ? (
+        <EmptyState icon="inbox" title="Inquiry not in this view" description="Clear the filters or search by the guest's name or email." />
+      ) : (
+        <InquiryBody key={inquiry.id} inquiry={inquiry} />
+      )}
+    </Drawer>
+  );
+}
+
+function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
+  const queryClient = useQueryClient();
+  const [notes, setNotes] = useState(inquiry.adminNotes ?? "");
+  const update = useMutation({
+    mutationFn: (patch: InquiryPatch) =>
+      api(`/api/admin/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "PATCH", body: patch }),
+    onSuccess: async (_res, patch) => {
+      toast.success(patch.status ? `Marked ${getStatusMeta(patch.status).label.toLowerCase()}` : "Note saved");
+      await Promise.all([invalidateInquiryDomain(queryClient), invalidateCustomerViews(queryClient)]);
+    },
+    onError: (err) => toast.error("Inquiry not updated", { description: errorMessage(err) }),
+  });
+
+  const payload = Object.entries(inquiry.payload ?? {});
+
+  return (
+    <div className="space-y-7">
+      <section>
+        <SectionTitle>Stage</SectionTitle>
+        <SegmentedControl
+          label="Inquiry stage"
+          options={INQUIRY_STATUSES.map((s) => ({ value: s, label: getStatusMeta(s).label }))}
+          value={inquiry.status}
+          onChange={(status) => update.mutate({ status })}
+          className="flex-wrap"
+        />
+      </section>
+
+      <section>
+        <SectionTitle action={inquiry.email && <CustomerLink email={inquiry.email} label="Customer profile" />}>Contact</SectionTitle>
+        <DetailList
+          items={[
+            { label: "Interested in", value: inquiryInterest(inquiry), wide: true },
+            {
+              label: "Phone",
+              value: inquiry.phone ? (
+                <span className="flex flex-wrap items-center gap-x-3">
+                  <a href={`tel:${inquiry.phone}`} className="oxd-num hover:underline">
+                    {inquiry.phone}
+                  </a>
+                  <a
+                    href={whatsappHref(inquiry.phone)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-emerald-700 hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                </span>
+              ) : (
+                "Not given"
+              ),
+            },
+            {
+              label: "Email",
+              value: inquiry.email ? (
+                <a href={`mailto:${inquiry.email}`} className="hover:underline">
+                  {inquiry.email}
+                </a>
+              ) : (
+                "Not given"
+              ),
+            },
+            ...(inquiry.referralCode
+              ? [{ label: "Referred by scout", value: <Badge tone="accent">{inquiry.referralCode}</Badge> }]
+              : []),
+          ]}
+        />
+      </section>
+
+      {payload.length > 0 && (
+        <section>
+          <SectionTitle>What they told us</SectionTitle>
+          <DetailList items={payload.map(([k, v]) => ({ label: humanize(k.replace(/([a-z])([A-Z])/g, "$1_$2")), value: payloadValue(v) }))} />
+        </section>
+      )}
+
+      <section>
+        <SectionTitle>Team notes</SectionTitle>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            update.mutate({ adminNotes: notes });
+          }}
+          className="space-y-2"
+        >
+          <Field label="Notes" hint="Call outcomes, follow-up dates. Only staff can see this.">
+            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />}
+          </Field>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              size="sm"
+              loading={update.isPending && update.variables?.adminNotes !== undefined}
+              disabled={notes === (inquiry.adminNotes ?? "")}
+            >
+              Save note
+            </Button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}

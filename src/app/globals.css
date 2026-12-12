@@ -156,6 +156,145 @@
   --breakpoint-2xl: 1536px;
 }
 
+/* ── .oxd-admin: Operations CRM design system ────────────────────────────
+ * Scoped to the admin shell only. Warm neutral surfaces, one crimson accent,
+ * crisp 1px borders, tabular numerals. Primitives live in
+ * src/components/admin/ui; this block only holds what utilities can't. */
+.oxd-admin {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1c1917;
+}
+.oxd-admin :focus-visible {
+  outline: 2px solid #b31e3c;
+  outline-offset: 2px;
+}
+/* Text fields show a ring + border from the Field primitive instead of an outline. */
+.oxd-admin :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+  outline: none;
+}
+.oxd-admin ::selection {
+  background: rgb(196 39 70 / 0.16);
+  color: #1c1917;
+}
+.oxd-admin .oxd-num {
+  font-variant-numeric: tabular-nums;
+}
+.oxd-admin .oxd-skeleton {
+  background: linear-gradient(90deg, #efedea 0%, #f7f6f4 50%, #efedea 100%);
+  background-size: 200% 100%;
+  animation: oxd-shimmer 1.4s ease-in-out infinite;
+}
+.oxd-admin .oxd-fade-in {
+  animation: oxd-fade-in 160ms var(--ease-standard) both;
+}
+.oxd-admin .oxd-drawer-in {
+  animation: oxd-drawer-in 220ms var(--ease-emphasis) both;
+}
+.oxd-admin .oxd-pop-in {
+  animation: oxd-pop-in 180ms var(--ease-emphasis) both;
+}
+@keyframes oxd-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes oxd-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes oxd-drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes oxd-pop-in {
+  from { transform: translateY(6px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxd-admin .oxd-skeleton,
+  .oxd-admin .oxd-fade-in,
+  .oxd-admin .oxd-drawer-in,
+  .oxd-admin .oxd-pop-in {
+    animation: none;
+  }
+}
+/* State transitions: icon ⇄ spinner ⇄ tick share one cell and cross-fade. */
+.oxd-admin .oxd-swap-cell {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+.oxd-admin .oxd-swap-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.oxd-admin .oxd-swap-cell > .oxd-swap,
+.oxd-admin .oxd-swap-overlay > .oxd-swap {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 140ms var(--ease-standard), transform 260ms var(--ease-emphasis);
+}
+.oxd-admin .oxd-swap[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.oxd-admin .oxd-nudge[data-on] {
+  animation: oxd-nudge 280ms var(--ease-standard) 80ms;
+}
+@keyframes oxd-nudge {
+  25% { transform: translateX(-2px); }
+  60% { transform: translateX(2px); }
+}
+.oxd-admin .oxd-label {
+  transition: opacity 140ms var(--ease-standard);
+}
+.oxd-admin .oxd-label-hidden {
+  opacity: 0;
+}
+.oxd-admin .oxd-check-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 320ms var(--ease-emphasis) 60ms;
+}
+.oxd-admin .oxd-check-path[data-drawn] {
+  stroke-dashoffset: 0;
+}
+.oxd-admin .oxd-spin {
+  animation: oxd-spin 700ms linear infinite;
+  transform-origin: center;
+}
+@keyframes oxd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxd-admin .oxd-swap,
+  .oxd-admin .oxd-label,
+  .oxd-admin .oxd-check-path {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .oxd-admin .oxd-nudge[data-on] {
+    animation: none;
+  }
+  .oxd-admin .oxd-spin {
+    animation: oxd-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes oxd-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* ── end .oxd-admin ──────────────────────────────────────────────────────── */
+
 /* ── Base ─────────────────────────────────────────────────── */
 @layer base {
   html {

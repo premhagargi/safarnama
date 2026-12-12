@@ -1,148 +1,288 @@
 "use client";
 
-import React from "react";
-import { CrmSlideOver } from "@/components/admin/crm/CrmSlideOver";
-import { StatusBadge } from "@/components/admin/crm/StatusBadge";
-import { Icon } from "@/components/ui/Icon";
-import { rupees } from "@/lib/format";
-import type { BookingItem } from "./types";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
+import { ADMIN_BOOKING_TRANSITIONS, isAwaitingPayment } from "@/lib/booking-status";
+import { crmKeys } from "@/lib/admin/ui/query-keys";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { formatDate, formatDateTime, formatDuration, formatInr, pluralize, whatsappHref } from "@/lib/admin/ui/format";
+import { useNow } from "@/lib/admin/ui/use-now";
+import { Drawer } from "@/components/admin/ui/Drawer";
+import { Button } from "@/components/admin/ui/Button";
+import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
+import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { Callout } from "@/components/admin/ui/Callout";
+import { Field, Textarea } from "@/components/admin/ui/Field";
+import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { ErrorState } from "@/components/admin/ui/EmptyState";
+import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import { transitionLabel, type StatusChange } from "./StatusChangeModal";
+import type { BookingDetail, RefundTarget } from "./types";
 
-interface BookingDrawerProps {
-  booking: BookingItem | null;
+const REFUNDABLE_PAYMENT = new Set(["CAPTURED", "PARTIAL_REFUND"]);
+
+type BookingDrawerProps = {
+  bookingNumber: string | null;
   onClose: () => void;
-  onOpenRefund: (booking: BookingItem) => void;
-  onOpenCancel: (booking: BookingItem) => void;
-}
+  onRequestStatus: (change: StatusChange) => void;
+  onRequestRefund: (target: RefundTarget) => void;
+};
 
-export function BookingDrawer({
-  booking,
-  onClose,
-  onOpenRefund,
-  onOpenCancel,
-}: BookingDrawerProps) {
-  const canModify =
-    booking && booking.status !== "CANCELLED" && booking.status !== "REFUNDED";
+export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onRequestRefund }: BookingDrawerProps) {
+  const detail = useQuery({
+    queryKey: crmKeys.bookingDetail(bookingNumber ?? ""),
+    queryFn: () => api<{ booking: BookingDetail }>(`/api/admin/bookings/${encodeURIComponent(bookingNumber ?? "")}`),
+    enabled: Boolean(bookingNumber),
+    select: (res) => res.booking,
+  });
+  const booking = detail.data;
+
+  const transitions = booking ? ADMIN_BOOKING_TRANSITIONS[booking.status] : [];
+  const canRefund = Boolean(booking?.payments.some((p) => REFUNDABLE_PAYMENT.has(p.status)));
+  const toChange = (to: StatusChange["to"]): StatusChange | null =>
+    booking
+      ? { bookingNumber: booking.bookingNumber, guestName: booking.leadName, travellers: booking.travellers, from: booking.status, to }
+      : null;
 
   return (
-    <CrmSlideOver
-      isOpen={Boolean(booking)}
+    <Drawer
+      open={Boolean(bookingNumber)}
       onClose={onClose}
-      title={booking?.bookingNumber || "Reservation"}
-      subtitle={
-        booking?.circuitSlug
-          ? `Circuit: ${booking.circuitSlug.replace(/-/g, " ")}`
-          : undefined
-      }
-      badge={booking?.status ? <StatusBadge status={booking.status} /> : undefined}
+      size="lg"
+      title={<span className="oxd-num">{bookingNumber}</span>}
+      badge={booking && <StatusBadge status={booking.status} />}
+      subtitle={booking ? `${booking.package.name} · ${booking.package.destination}` : undefined}
       footer={
-        canModify && booking ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenRefund(booking)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
-            >
-              <Icon name="undo" size={14} strokeWidth={2} />
-              <span>Issue Refund / Reversal</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenCancel(booking)}
-              className="rounded-[var(--radius-control)] border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
-            >
-              Cancel &amp; Restore Seats
-            </button>
-          </div>
-        ) : undefined
+        booking && (
+          <>
+            {transitions.includes("CANCELLED") && (
+              <Button variant="danger-soft" onClick={() => onRequestStatus(toChange("CANCELLED")!)}>
+                Cancel booking
+              </Button>
+            )}
+            {canRefund && (
+              <Button
+                variant="primary"
+                icon="refunds"
+                onClick={() =>
+                  onRequestRefund({
+                    bookingNumber: booking.bookingNumber,
+                    status: booking.status,
+                    travellers: booking.travellers,
+                    guestName: booking.leadName,
+                  })
+                }
+              >
+                Issue refund
+              </Button>
+            )}
+          </>
+        )
       }
     >
-      {booking && (
-        <div className="space-y-6 text-xs text-slate-700">
-          {/* Financial Summary */}
-          <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-slate-50 p-4">
-            <span className="text-xs font-medium text-slate-500 block mb-1">
-              Transaction total
-            </span>
-            <p className="text-2xl font-bold text-slate-900">
-              {rupees(booking.totalAmountInr)}
-            </p>
-            {booking.discountInr > 0 && (
-              <p className="text-xs text-emerald-700 mt-1">
-                Applied discount: {rupees(booking.discountInr)}
-              </p>
-            )}
-          </div>
-
-          {/* Guest Details */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold text-slate-500">
-              Guest information
-            </h4>
-            <div className="grid grid-cols-2 gap-4 rounded-[var(--radius-modal)] border border-slate-200 p-4">
-              <div>
-                <span className="text-[0.6875rem] text-slate-400 block">Lead guest</span>
-                <p className="font-semibold text-slate-900 text-sm mt-0.5">{booking.guestName}</p>
-              </div>
-              <div>
-                <span className="text-[0.6875rem] text-slate-400 block">Seat allocation</span>
-                <p className="font-semibold text-slate-900 text-sm mt-0.5">
-                  {booking.pax} {booking.pax === 1 ? "seat" : "seats"}
-                </p>
-              </div>
-              <div>
-                <span className="text-[0.6875rem] text-slate-400 block">Phone</span>
-                <p className="font-semibold text-slate-900 mt-0.5">{booking.guestPhone}</p>
-              </div>
-              <div>
-                <span className="text-[0.6875rem] text-slate-400 block">Email</span>
-                <p className="font-medium text-slate-900 mt-0.5 truncate">{booking.guestEmail}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Reconciliation Reference IDs */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold text-slate-500">
-              Payment &amp; ledger reconciliation
-            </h4>
-            <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-slate-50/50 p-4 space-y-2 text-xs">
-              <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                <span className="text-slate-500">Booking reference</span>
-                <span className="font-[family-name:var(--font-mono)] font-semibold text-slate-900">
-                  {booking.bookingNumber}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                <span className="text-slate-500">Razorpay Order ID</span>
-                <span className="font-[family-name:var(--font-mono)] font-semibold text-slate-900">
-                  {booking.orderId || "—"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                <span className="text-slate-500">Payment ID</span>
-                <span className="font-[family-name:var(--font-mono)] font-semibold text-slate-900">
-                  {booking.paymentId || "—"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Attributed scout</span>
-                <span className="font-semibold text-brand-crimson">
-                  {booking.scout ? (
-                    <>
-                      {booking.scout.name}{" "}
-                      <span className="font-[family-name:var(--font-mono)]">
-                        ({booking.scout.code})
-                      </span>
-                    </>
-                  ) : (
-                    "Direct Organic"
-                  )}
-                </span>
-              </div>
-            </div>
-          </div>
+      {detail.isLoading ? (
+        <div role="status" aria-label="Loading booking" className="space-y-6">
+          <SkeletonLines lines={3} />
+          <SkeletonLines lines={5} />
         </div>
+      ) : detail.error || !booking ? (
+        <ErrorState title="Couldn't load this booking" error={detail.error} onRetry={() => detail.refetch()} />
+      ) : (
+        <BookingBody
+          booking={booking}
+          onRequestStatus={(to) => onRequestStatus(toChange(to)!)}
+          transitions={transitions.filter((t) => t !== "CANCELLED")}
+        />
       )}
-    </CrmSlideOver>
+    </Drawer>
+  );
+}
+
+function BookingBody({
+  booking,
+  transitions,
+  onRequestStatus,
+}: {
+  booking: BookingDetail;
+  transitions: readonly StatusChange["to"][];
+  onRequestStatus: (to: StatusChange["to"]) => void;
+}) {
+  const now = useNow();
+  const paid = booking.payments
+    .filter((p) => REFUNDABLE_PAYMENT.has(p.status) || p.status === "REFUNDED")
+    .reduce((sum, p) => sum + p.amount, 0);
+  const holdLeft = booking.expiresAt && isAwaitingPayment(booking.status) ? new Date(booking.expiresAt).getTime() - now : null;
+
+  return (
+    <div className="space-y-7">
+      {holdLeft !== null && (
+        <Callout tone={holdLeft <= 3_600_000 ? "warning" : "info"} title="Seats are on hold awaiting payment">
+          {holdLeft > 0
+            ? `The hold lapses in ${formatDuration(holdLeft)}. A quick call or WhatsApp often saves the booking.`
+            : `The hold lapsed ${formatDuration(holdLeft)} ago.`}
+        </Callout>
+      )}
+
+      <div className="grid grid-cols-3 divide-x divide-stone-200 rounded-xl border border-stone-200">
+        {[
+          { label: "Trip value", value: formatInr(booking.totalAmount) },
+          { label: "Paid", value: formatInr(paid) },
+          { label: "Travellers", value: String(booking.travellers) },
+        ].map((item) => (
+          <div key={item.label} className="px-4 py-3">
+            <p className="text-xs text-stone-500">{item.label}</p>
+            <p className="oxd-num mt-0.5 text-lg font-semibold text-stone-900">{item.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <section>
+        <SectionTitle action={<CustomerLink email={booking.leadEmail} label="Customer profile" />}>Lead guest</SectionTitle>
+        <DetailList
+          items={[
+            { label: "Name", value: booking.leadName },
+            {
+              label: "Phone",
+              value: (
+                <span className="flex flex-wrap items-center gap-x-3">
+                  <a href={`tel:${booking.leadPhone}`} className="oxd-num hover:underline">
+                    {booking.leadPhone}
+                  </a>
+                  <a
+                    href={whatsappHref(booking.leadPhone)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-emerald-700 hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                </span>
+              ),
+            },
+            {
+              label: "Email",
+              value: (
+                <a href={`mailto:${booking.leadEmail}`} className="hover:underline">
+                  {booking.leadEmail}
+                </a>
+              ),
+              wide: true,
+            },
+          ]}
+        />
+      </section>
+
+      <section>
+        <SectionTitle>Status</SectionTitle>
+        {transitions.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {transitions.map((to) => (
+              <Button key={to} size="sm" onClick={() => onRequestStatus(to)}>
+                {transitionLabel(to)}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[13px] text-stone-500">
+            No manual status changes from here. Refund statuses are set by the refund flow.
+          </p>
+        )}
+      </section>
+
+      <section>
+        <SectionTitle>Trip</SectionTitle>
+        <DetailList
+          items={[
+            { label: "Package", value: booking.package.name },
+            { label: "Destination", value: booking.package.destination },
+            { label: "Duration", value: `${booking.package.durationDays}D / ${booking.package.durationNights}N` },
+            {
+              label: "Seats left on package",
+              value: `${booking.package.seatsAvailable} of ${booking.package.seatsTotal}`,
+            },
+            { label: "Booked", value: formatDateTime(booking.createdAt) },
+            {
+              label: booking.cancelledAt ? "Cancelled" : "Confirmed",
+              value: booking.cancelledAt
+                ? formatDate(booking.cancelledAt)
+                : booking.confirmedAt
+                  ? formatDate(booking.confirmedAt)
+                  : "—",
+            },
+            ...(booking.referralCode ? [{ label: "Scout referral", value: booking.referralCode }] : []),
+          ]}
+        />
+      </section>
+
+      <section>
+        <SectionTitle>Payments</SectionTitle>
+        {booking.payments.length === 0 ? (
+          <p className="text-[13px] text-stone-500">No payment attempts yet.</p>
+        ) : (
+          <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
+            {booking.payments.map((p) => (
+              <li key={p.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                <div className="min-w-0 text-xs text-stone-500">
+                  <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-stone-900">
+                    <span className="oxd-num">{formatInr(p.amount)}</span>
+                    <StatusBadge status={p.status} />
+                    {p.paymentMethod && <Badge>{p.paymentMethod.toUpperCase()}</Badge>}
+                  </p>
+                  <p className="mt-0.5 truncate">
+                    {formatDateTime(p.createdAt)}
+                    {p.gatewayPaymentId && <> · {p.gatewayPaymentId}</>}
+                  </p>
+                  {p.failureReason && <p className="mt-0.5 text-red-700">{p.failureReason}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <StaffNotes bookingNumber={booking.bookingNumber} initial={booking.adminNotes ?? ""} />
+
+      <p className="text-xs text-stone-400">{pluralize(booking.travellers, "traveller")} on this booking.</p>
+    </div>
+  );
+}
+
+function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial: string }) {
+  const queryClient = useQueryClient();
+  const [notes, setNotes] = useState(initial);
+  const save = useMutation({
+    mutationFn: () =>
+      api(`/api/admin/bookings/${encodeURIComponent(bookingNumber)}`, { method: "PATCH", body: { adminNotes: notes } }),
+    onSuccess: async () => {
+      toast.success("Note saved");
+      await queryClient.invalidateQueries({ queryKey: crmKeys.bookingDetail(bookingNumber) });
+    },
+    onError: (err) => toast.error("Note not saved", { description: errorMessage(err) }),
+  });
+
+  return (
+    <section>
+      <SectionTitle>Team notes</SectionTitle>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+        className="space-y-2"
+      >
+        <Field label="Notes for the team" hint="Dietary needs, special requests, call outcomes. Not shown to the guest.">
+          {(control) => (
+            <Textarea {...control} rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          )}
+        </Field>
+        <div className="flex justify-end">
+          <Button type="submit" size="sm" loading={save.isPending} disabled={notes === initial}>
+            Save note
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }

@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+import { displayReasonLabel } from "@/lib/admin/status";
+import { formatDateTime, formatInr, pluralize } from "@/lib/admin/ui/format";
+import { bookingHref } from "@/lib/admin/ui/record-links";
+import { Drawer } from "@/components/admin/ui/Drawer";
+import { Button } from "@/components/admin/ui/Button";
+import { StatusBadge } from "@/components/admin/ui/Badge";
+import { CopyButton } from "@/components/admin/ui/CopyButton";
+import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { Callout } from "@/components/admin/ui/Callout";
+import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { EmptyState } from "@/components/admin/ui/EmptyState";
+import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import type { RefundRecord } from "./types";
+
+/** Refund detail. Rows come from the list, so the drawer needs no fetch of its own. */
+export function RefundDrawer({
+  refundNumber,
+  refund,
+  loading,
+  syncing,
+  onSync,
+  onClose,
+}: {
+  refundNumber: string | null;
+  refund: RefundRecord | undefined;
+  loading: boolean;
+  syncing: boolean;
+  onSync: (refund: RefundRecord) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Drawer
+      open={Boolean(refundNumber)}
+      onClose={onClose}
+      title={<span className="oxd-num">{refundNumber}</span>}
+      badge={refund && <StatusBadge status={refund.status} />}
+      subtitle={refund ? `${refund.leadName} · ${refund.packageName}` : undefined}
+      footer={
+        refund &&
+        refund.gatewayRefundId && (
+          <Button icon="refresh" loading={syncing} onClick={() => onSync(refund)}>
+            Refresh from gateway
+          </Button>
+        )
+      }
+    >
+      {loading ? (
+        <SkeletonLines lines={6} />
+      ) : !refund ? (
+        <EmptyState icon="refunds" title="Refund not in this view" description="Clear the filters or search for the refund number." />
+      ) : (
+        <div className="space-y-7">
+          {refund.status === "FAILED" && (
+            <Callout tone="danger" title="The gateway rejected this refund">
+              No money moved. Check the payment in the gateway dashboard, then issue a new refund from the booking.
+            </Callout>
+          )}
+          {refund.status === "PENDING" && (
+            <Callout tone="info" title="With the bank">
+              {refund.speed === "optimum"
+                ? "Instant refunds usually land within minutes."
+                : "Standard refunds take 5–7 working days."}{" "}
+              Refresh to pull the latest status and bank reference.
+            </Callout>
+          )}
+
+          <div className="grid grid-cols-3 divide-x divide-stone-200 rounded-xl border border-stone-200">
+            {[
+              { label: "Refunded", value: formatInr(refund.amount) },
+              { label: "Original payment", value: formatInr(refund.originalPaymentAmount) },
+              { label: "Fee retained", value: formatInr(refund.deductionAmount) },
+            ].map((item) => (
+              <div key={item.label} className="px-4 py-3">
+                <p className="text-xs text-stone-500">{item.label}</p>
+                <p className="oxd-num mt-0.5 text-lg font-semibold text-stone-900">{item.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <section>
+            <SectionTitle>Bank reference</SectionTitle>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs text-stone-500">ARN — share with the guest so their bank can trace it</p>
+                <p className="oxd-num mt-0.5 truncate text-[15px] font-semibold text-stone-900">{refund.arn ?? "Not assigned yet"}</p>
+              </div>
+              {refund.arn && <CopyButton value={refund.arn} what="ARN" />}
+            </div>
+          </section>
+
+          <section>
+            <SectionTitle action={<CustomerLink email={refund.leadEmail} label="Customer profile" />}>Details</SectionTitle>
+            <DetailList
+              items={[
+                {
+                  label: "Booking",
+                  value: (
+                    <Link href={bookingHref(refund.bookingNumber)} className="oxd-num font-medium text-stone-900 hover:underline">
+                      {refund.bookingNumber}
+                    </Link>
+                  ),
+                },
+                { label: "Trip", value: `${refund.packageName} · ${refund.destination}` },
+                { label: "Reason", value: refund.customReason || displayReasonLabel(refund.reason) },
+                { label: "Speed", value: refund.speed === "optimum" ? "Instant" : "Standard (5–7 days)" },
+                {
+                  label: "Seats returned",
+                  value: refund.seatsRestored > 0 ? pluralize(refund.seatsRestored, "seat") : "None",
+                },
+                { label: "Issued", value: formatDateTime(refund.createdAt) },
+                { label: "Processed", value: refund.processedAt ? formatDateTime(refund.processedAt) : "—" },
+                { label: "Gateway refund id", value: <span className="oxd-num">{refund.gatewayRefundId ?? "—"}</span> },
+                { label: "Payment id", value: <span className="oxd-num">{refund.gatewayPaymentId ?? "—"}</span> },
+                ...(refund.policyApplied ? [{ label: "Policy applied", value: refund.policyApplied, wide: true }] : []),
+                ...(refund.adminNotes ? [{ label: "Team notes", value: refund.adminNotes, wide: true }] : []),
+              ]}
+            />
+          </section>
+        </div>
+      )}
+    </Drawer>
+  );
+}

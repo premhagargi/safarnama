@@ -1,50 +1,103 @@
-export interface BookingItem {
+import type { BookingStatus } from "@prisma/client";
+
+/** Row from GET /api/admin/bookings. Payment ids are null for non-super-admins. */
+export type BookingListItem = {
   id: string;
   bookingNumber: string;
   guestName: string;
   guestEmail: string;
   guestPhone: string;
   circuitSlug: string;
+  packageName: string;
   pax: number;
   totalAmountInr: number;
-  discountInr: number;
-  status:
-    | "PENDING"
-    | "PAYMENT_INITIATED"
-    | "CONFIRMED"
-    | "CANCELLED"
-    | "EXPIRED"
-    | "COMPLETED"
-    | "REFUNDED"
-    | "REFUND_PENDING";
+  status: BookingStatus;
   paymentId: string | null;
   orderId: string | null;
+  paymentMethod: string | null;
   createdAt: string;
-  guestToken?: string;
-  scout?: { name: string; code: string } | null;
-}
+  confirmedAt: string | null;
+  referralCode: string | null;
+  package: { slug: string; name: string; destination: string } | null;
+};
 
-export interface RefundQuoteResponse {
-  payment?: {
-    remainingRefundable?: number;
-  };
-  quote?: {
-    suggestedDeduction?: number;
-    tierLabel?: string;
-    policyNotes?: string;
-  };
-  error?: string;
-}
+export type BookingListResponse = {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+  bookings: BookingListItem[];
+};
 
-export interface RefundSuccessResponse {
-  refund?: {
-    refundNumber?: string;
-    gatewayRefundId?: string | null;
-    amount?: number;
-    arn?: string | null;
+export type BookingPayment = {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayPaymentId: string | null;
+  gatewayOrderId: string | null;
+  paymentMethod: string | null;
+  failureReason: string | null;
+  createdAt: string;
+};
+
+/** GET /api/admin/bookings/[bookingNumber] → { booking }. */
+export type BookingDetail = {
+  id: string;
+  bookingNumber: string;
+  status: BookingStatus;
+  travellers: number;
+  leadName: string;
+  leadEmail: string;
+  leadPhone: string;
+  totalAmount: number;
+  referralCode: string | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  expiresAt: string | null;
+  package: {
+    slug: string;
+    name: string;
+    destination: string;
+    durationDays: number;
+    durationNights: number;
+    seatsAvailable: number;
+    seatsTotal: number;
   };
-  booking?: {
-    status?: BookingItem["status"];
+  payments: BookingPayment[];
+  adminNotes: string | null;
+};
+
+/** What the refund modal needs to know about the booking. */
+export type RefundTarget = {
+  bookingNumber: string;
+  status: BookingStatus;
+  travellers: number;
+  guestName: string;
+};
+
+/** POST /api/admin/refunds/preview. */
+export type RefundPreview = {
+  payment: { remainingRefundable: number; previouslyRefunded: number; amount: number };
+  quote: {
+    tierLabel: string;
+    policyNotes: string;
+    suggestedDeduction: number;
+    finalRefundAmount: number;
+    isEligible: boolean;
   };
-  error?: string;
-}
+};
+
+/** POST /api/admin/refunds. */
+export type RefundResult = {
+  refund: {
+    refundNumber: string;
+    gatewayRefundId: string | null;
+    amount: number;
+    status: string;
+    arn: string | null;
+    seatsRestored: number;
+  };
+  booking: { bookingNumber: string; status: BookingStatus };
+};

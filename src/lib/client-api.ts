@@ -134,7 +134,15 @@ export async function fetchJsonWithTimeout<T = unknown>(
 
 export async function api<T = unknown>(
   path: string,
-  opts: { method?: string; body?: Json; headers?: Record<string, string>; signal?: AbortSignal; timeoutMs?: number } = {}
+  opts: {
+    method?: string;
+    body?: Json;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+    /** One key per user intent; re-send the same key when retrying (see useIntentKey). */
+    idempotencyKey?: string;
+  } = {}
 ): Promise<T> {
   const { signal, wasTimedOut, cleanup } = buildTimeoutSignal(opts.signal, opts.timeoutMs ?? 15000);
   let res: Response;
@@ -142,7 +150,11 @@ export async function api<T = unknown>(
     res = await fetch(slashed(path), {
       method: opts.method ?? (opts.body ? "POST" : "GET"),
       credentials: "include",
-      headers: { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...opts.headers },
+      headers: {
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
+        ...(opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}),
+        ...opts.headers,
+      },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
       signal,
       cache: "no-store",

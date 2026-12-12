@@ -1,0 +1,113 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { getStatusMeta } from "@/lib/admin/status";
+import { cn } from "@/lib/admin/ui/cn";
+import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
+import { Field, Select, Textarea } from "@/components/admin/ui/Field";
+import { Button } from "@/components/admin/ui/Button";
+import { Kbd } from "@/components/admin/ui/Badge";
+import type { TicketStatus } from "./types";
+
+type Mode = "reply" | "note";
+type After = "keep" | "WAITING_ON_CUSTOMER" | "RESOLVED";
+
+const MODES: Array<{ value: Mode; label: string }> = [
+  { value: "reply", label: "Reply to guest" },
+  { value: "note", label: "Internal note" },
+];
+
+/**
+ * Reply box. `draft`/`onDraftChange` are controlled so the drawer can insert text (e.g. refund ARN details).
+ */
+export function ReplyComposer({
+  ticketNumber,
+  customerName,
+  draft,
+  onDraftChange,
+  onSent,
+}: {
+  ticketNumber: string;
+  customerName: string;
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onSent: () => Promise<void>;
+}) {
+  const [mode, setMode] = useState<Mode>("reply");
+  const [after, setAfter] = useState<After>("WAITING_ON_CUSTOMER");
+  const isNote = mode === "note";
+
+  const send = useMutation({
+    mutationFn: () =>
+      api<{ ticketStatus?: TicketStatus }>(`/api/admin/tickets/${encodeURIComponent(ticketNumber)}/messages`, {
+        body: {
+          message: draft.trim(),
+          isInternalNote: isNote,
+          ...(!isNote && after !== "keep" ? { newStatus: after } : {}),
+        },
+      }),
+    onSuccess: async (res) => {
+      onDraftChange("");
+      toast.success(isNote ? "Note added" : `Reply sent to ${customerName}`, {
+        description: !isNote && res.ticketStatus ? `Ticket is now ${getStatusMeta(res.ticketStatus).label.toLowerCase()}.` : undefined,
+      });
+      await onSent();
+    },
+    onError: (err) => toast.error(isNote ? "Note not saved" : "Reply not sent", { description: errorMessage(err) }),
+  });
+
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (draft.trim() && !send.isPending) send.mutate();
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-2.5">
+      <SegmentedControl label="Message type" options={MODES} value={mode} onChange={setMode} />
+      <Field
+        label={isNote ? "Note for the team" : `Message to ${customerName}`}
+        hint={isNote ? "Only staff can see internal notes." : "The guest is emailed this reply."}
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            rows={4}
+            value={draft}
+            onChange={(e) => onDraftChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
+            }}
+            placeholder={isNote ? "What should the team know?" : "Write your reply…"}
+            className={cn(isNote && "border-amber-300 bg-amber-50/40")}
+          />
+        )}
+      </Field>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {!isNote ? (
+          <label className="flex items-center gap-2 text-xs text-stone-600">
+            Then set ticket to
+            <Select value={after} onChange={(e) => setAfter(e.target.value as After)} className="w-48">
+              <option value="WAITING_ON_CUSTOMER">Waiting on customer</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="keep">Leave status as is</option>
+            </Select>
+          </label>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-2">
+          <span className="hidden text-xs text-stone-400 sm:inline">
+            <Kbd>⌘</Kbd> <Kbd>Enter</Kbd>
+          </span>
+          <Button type="submit" variant="primary" icon={isNote ? "lock" : "message"} loading={send.isPending} disabled={!draft.trim()}>
+            {isNote ? "Save note" : "Send reply"}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

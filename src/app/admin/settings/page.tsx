@@ -1,152 +1,92 @@
 "use client";
 
-import React from "react";
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Spinner } from "@/components/ui/Spinner";
-import { StatusBadge } from "@/components/admin/crm/StatusBadge";
+import { crmKeys } from "@/lib/admin/ui/query-keys";
+import { fetchDbHealth, fetchPaymentHealth } from "@/lib/admin/ui/health";
+import { formatCount, formatDateTime } from "@/lib/admin/ui/format";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
+import { Badge } from "@/components/admin/ui/Badge";
+import { Button } from "@/components/admin/ui/Button";
+import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 
-interface DbHealth {
-  status: "ok" | "down";
-  latencyMs?: number;
-  counts?: { submissions: number; users: number; packages: number; bookings: number };
-  reason?: string;
+async function fetchSystemHealth() {
+  const [db, payment] = await Promise.all([fetchDbHealth(), fetchPaymentHealth()]);
+  return { db, payment, checkedAt: new Date().toISOString() };
 }
 
-interface PaymentHealth {
-  status: "ok" | "down";
-  mode?: "live" | "test" | "unknown";
-  webhookSecretConfigured?: boolean;
-  reason?: string;
-}
-
-interface HealthSnapshot {
-  dbHealth: DbHealth;
-  payHealth: PaymentHealth;
-  checkedAt: Date;
+function ServiceRow({ name, ok, detail }: { name: string; ok: boolean; detail: ReactNode }) {
+  return (
+    <li className="flex items-center justify-between gap-4 px-5 py-4">
+      <div className="min-w-0">
+        <p className="text-[13px] font-medium text-stone-900">{name}</p>
+        <p className="mt-0.5 text-xs text-stone-500">{detail}</p>
+      </div>
+      <Badge tone={ok ? "green" : "red"} dot>
+        {ok ? "Operational" : "Down"}
+      </Badge>
+    </li>
+  );
 }
 
 export default function AdminSettingsPage() {
-  const { data, isLoading, isFetching, refetch } = useQuery<HealthSnapshot>({
-    queryKey: ["admin", "system-health"],
-    queryFn: async () => {
-      try {
-        const [dbRes, payRes] = await Promise.all([
-          fetch("/api/health/db").then(async (r) => ({
-            ok: r.ok,
-            body: (await r.json()) as DbHealth,
-          })),
-          fetch("/api/health/payment").then(async (r) => ({
-            ok: r.ok,
-            body: (await r.json()) as PaymentHealth,
-          })),
-        ]);
-
-        return {
-          dbHealth: { ...dbRes.body, status: dbRes.ok ? "ok" : "down" },
-          payHealth: { ...payRes.body, status: payRes.ok ? "ok" : "down" },
-          checkedAt: new Date(),
-        };
-      } catch {
-        return {
-          dbHealth: { status: "down", reason: "Health check request failed" },
-          payHealth: { status: "down", reason: "Health check request failed" },
-          checkedAt: new Date(),
-        };
-      }
-    },
-  });
-
-  const dbHealth = data?.dbHealth ?? null;
-  const payHealth = data?.payHealth ?? null;
-  const checkedAt = data?.checkedAt ?? null;
+  const query = useQuery({ queryKey: crmKeys.systemHealth(), queryFn: fetchSystemHealth });
+  const data = query.data;
+  const paymentMode = data?.payment.mode === "live" ? "Live mode" : data?.payment.mode === "test" ? "Test mode" : "Mode unknown";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">System &amp; Operations Settings</h1>
-          <p className="text-xs text-slate-500">
-            Live infrastructure status, database health checks, and payment gateway connectivity.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs disabled:opacity-60 cursor-pointer"
-        >
-          {isFetching ? "Checking…" : "Re-check now"}
-        </button>
-      </div>
+    <>
+      <PageHeader title="Settings" description="Infrastructure status and how access to this console is protected." />
 
-      {/* Services Health */}
-      <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-slate-700">
-            Infrastructure health status
-          </h3>
-          {checkedAt && !isFetching && (
-            <span className="text-[0.6875rem] text-slate-400">
-              Checked {checkedAt.toLocaleTimeString()}
-            </span>
-          )}
-        </div>
-
-        {isLoading && !dbHealth ? (
-          <div className="flex items-center gap-2 py-4 text-xs text-slate-500">
-            <Spinner size={16} className="text-brand-crimson" />
-            <span>Pinging internal endpoints…</span>
-          </div>
+      <Card>
+        <CardHeader
+          title="Services"
+          description={data ? `Checked ${formatDateTime(data.checkedAt)}` : "Checking…"}
+          action={
+            <Button size="sm" icon="refresh" loading={query.isFetching} onClick={() => query.refetch()}>
+              Check again
+            </Button>
+          }
+        />
+        {!data ? (
+          <CardBody>
+            <SkeletonLines lines={4} />
+          </CardBody>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-[var(--radius-modal)] border border-slate-200 p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-slate-900">Prisma Database Ledger</p>
-                <p className="text-[0.6875rem] text-slate-500 mt-0.5">
-                  {dbHealth?.status === "ok"
-                    ? `${dbHealth.latencyMs}ms · ${dbHealth.counts?.bookings ?? 0} bookings, ${dbHealth.counts?.users ?? 0} users`
-                    : dbHealth?.reason ?? "Connection unavailable"}
-                </p>
-              </div>
-              <StatusBadge
-                status={dbHealth?.status === "ok" ? "APPROVED" : "FAILED"}
-                label={dbHealth?.status === "ok" ? "Operational" : "Down"}
-              />
-            </div>
-
-            <div className="rounded-[var(--radius-modal)] border border-slate-200 p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-slate-900">Razorpay Payment Engine</p>
-                <p className="text-[0.6875rem] text-slate-500 mt-0.5">
-                  {payHealth?.status === "ok"
-                    ? `${payHealth.mode === "live" ? "Live mode" : payHealth.mode === "test" ? "Test mode" : "Unknown mode"} · webhook ${payHealth.webhookSecretConfigured ? "configured" : "not configured"}`
-                    : payHealth?.reason ?? "Gateway unavailable"}
-                </p>
-              </div>
-              <StatusBadge
-                status={payHealth?.status === "ok" ? "APPROVED" : "FAILED"}
-                label={payHealth?.status === "ok" ? "Operational" : "Down"}
-              />
-            </div>
-          </div>
+          <ul className="divide-y divide-stone-100" aria-live="polite">
+            <ServiceRow
+              name="Database"
+              ok={data.db.ok}
+              detail={
+                data.db.ok
+                  ? `${data.db.latencyMs ?? "—"} ms · ${formatCount(data.db.counts?.bookings ?? 0)} bookings · ${formatCount(data.db.counts?.users ?? 0)} users`
+                  : data.db.reason ?? "Not responding"
+              }
+            />
+            <ServiceRow
+              name="Payment gateway (Razorpay)"
+              ok={data.payment.ok}
+              detail={
+                data.payment.ok
+                  ? `${paymentMode} · webhook ${data.payment.webhookSecretConfigured ? "configured" : "not configured"}`
+                  : data.payment.reason ?? "Not configured"
+              }
+            />
+          </ul>
         )}
-      </div>
+      </Card>
 
-      {/* Security Policies */}
-      <div className="rounded-[var(--radius-modal)] border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-        <h3 className="text-xs font-semibold text-slate-700">
-          Role-Based Access Control (RBAC)
-        </h3>
-        <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-          All administrative mutations require a verified{" "}
-          <code className="rounded-[var(--radius-control)] bg-slate-100 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-brand-crimson">
-            oxd_token
-          </code>{" "}
-          JWT cookie with{" "}
-          <code className="font-[family-name:var(--font-mono)] text-slate-800">ADMIN</code> or{" "}
-          <code className="font-[family-name:var(--font-mono)] text-slate-800">SUPER_ADMIN</code> roles. All CSV exports are sanitized against formula injection.
-        </p>
-      </div>
-    </div>
+      <Card>
+        <CardHeader title="Access control" />
+        <CardBody>
+          <p className="max-w-2xl text-[13px] leading-relaxed text-stone-600">
+            Every admin action requires a signed session cookie for an <strong className="font-medium text-stone-800">Admin</strong> or{" "}
+            <strong className="font-medium text-stone-800">Super admin</strong> account. Payment identifiers are only shown to super
+            admins, and CSV exports are sanitised so spreadsheet formulas can&apos;t run.
+          </p>
+        </CardBody>
+      </Card>
+    </>
   );
 }
