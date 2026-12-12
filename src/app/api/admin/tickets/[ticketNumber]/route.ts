@@ -9,6 +9,7 @@ import { getPrisma } from "@/lib/prisma";
 import { requireAdmin, pickEnum } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
 import { sendTicketClosedEmail } from "@/lib/email";
+import { afterResponse, notifyTicketClosed } from "@/lib/whatsapp/outbox";
 import type { TicketStatus, TicketPriority } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -273,6 +274,7 @@ export async function PATCH(
           subject: ticket.subject,
           resolutionNotes,
         }).catch(() => null);
+        afterResponse("ticket closed", () => notifyTicketClosed(prisma, ticket.id));
       }
     }
 

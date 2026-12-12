@@ -11,6 +11,7 @@
  * Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature, bookingNumber }
  */
 import { NextRequest } from "next/server";
+import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { getPrisma } from "@/lib/prisma";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 import { getAuthFromRequest } from "@/lib/auth";
@@ -92,6 +93,9 @@ export async function POST(req: NextRequest) {
         409,
         "SEATS_RELEASED"
       );
+    }
+    if (outcome.kind === "confirmed") {
+      afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, booking.id));
     }
     return ok({ bookingNumber, status: "CONFIRMED", alreadyConfirmed: outcome.alreadyConfirmed });
   } catch (e) {

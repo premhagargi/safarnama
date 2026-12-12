@@ -21,6 +21,8 @@ export const crmKeys = {
   itinerary: (id: string) => ["admin", "itinerary", id] as const,
   itineraryTrips: () => ["admin", "itinerary-trips"] as const,
   uploads: (purpose: string, page: number) => ["admin", "uploads", purpose, page] as const,
+  whatsappMessages: (params: Record<string, string | number | undefined>) => ["admin", "whatsapp", "messages", params] as const,
+  whatsappSetup: () => ["admin", "whatsapp", "setup"] as const,
 };
 
 /** Customer views aggregate bookings, tickets and refunds; refresh them after any of those change. */

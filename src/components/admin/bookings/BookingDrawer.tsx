@@ -18,6 +18,7 @@ import { Field, Textarea } from "@/components/admin/ui/Field";
 import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { transitionLabel, type StatusChange } from "./StatusChangeModal";
 import type { BookingDetail, RefundTarget } from "./types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
@@ -295,6 +296,8 @@ function BookingBody({
           </ul>
         )}
       </section>
+
+      <WhatsAppActivity bookingNumber={booking.bookingNumber} />
 
       <StaffNotes bookingNumber={booking.bookingNumber} initial={booking.adminNotes ?? ""} />
 

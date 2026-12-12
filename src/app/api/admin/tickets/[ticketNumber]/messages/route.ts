@@ -8,6 +8,7 @@ import { requireAdmin, pickEnum } from "@/lib/admin/guard";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { ok, err, serverError } from "@/lib/api";
 import { sendTicketAgentReplyEmail } from "@/lib/email";
+import { afterResponse, notifyTicketReply } from "@/lib/whatsapp/outbox";
 import type { TicketStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -94,6 +95,7 @@ export async function POST(
             agentName,
             replyMessage: message,
           }).catch((e) => console.warn("[admin/messages POST] email error:", e));
+          afterResponse("ticket reply", () => notifyTicketReply(prisma, ticket.id, msg.id));
         }
 
         return ok(

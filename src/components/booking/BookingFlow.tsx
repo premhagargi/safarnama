@@ -206,6 +206,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [paymentChoice, setPaymentChoice] = useState<"deposit" | "full">("deposit");
   const [ref, setRef] = useState("");
   const [termsConsent, setTermsConsent] = useState(false);
+  const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [phase, setPhase] = useState<"idle" | "reserving" | "paying" | "waiting">("idle");
   const [error, setError] = useState<string | null>(null);
   const idem = useRef<{ k: string; v: string } | null>(null);
@@ -395,6 +396,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           leadPhone: t1Phone.trim(),
           referralCode: ref.trim() || undefined,
           idempotencyKey: idem.current.v,
+          whatsappUpdates,
           manifest: manifestData,
           emergencyContact: null,
           dietary: "Standard",
@@ -766,6 +768,20 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   <option value="other">Other</option>
                 </select>
               </div>
+              <label className="check sm:col-span-2 cursor-pointer" htmlFor="t1-whatsapp">
+                <input
+                  id="t1-whatsapp"
+                  type="checkbox"
+                  checked={whatsappUpdates}
+                  onChange={(e) => setWhatsappUpdates(e.target.checked)}
+                />
+                <span>
+                  <span className="text-ink">Send updates about this booking to my phone on WhatsApp</span>
+                  <span className="mt-0.5 block text-[0.8125rem] text-ink-muted">
+                    Your confirmation, a nudge if a payment doesn&rsquo;t go through, and replies from our team. Reply STOP any time.
+                  </span>
+                </span>
+              </label>
             </div>
           </div>
 

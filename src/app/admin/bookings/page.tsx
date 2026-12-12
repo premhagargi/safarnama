@@ -66,6 +66,7 @@ export default function AdminBookingsPage() {
       invalidateBookingDomain(queryClient),
       invalidateCustomerViews(queryClient),
       queryClient.invalidateQueries({ queryKey: crmKeys.bookingDetail(bookingNumber) }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "whatsapp"] }),
     ]);
   };
 

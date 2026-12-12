@@ -14,6 +14,7 @@ import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Field, Select } from "@/components/admin/ui/Field";
 import { SectionTitle } from "@/components/admin/ui/DetailList";
+import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
@@ -44,6 +45,7 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
       queryClient.invalidateQueries({ queryKey: detailKey }),
       invalidateTicketDomain(queryClient),
       invalidateCustomerViews(queryClient),
+      queryClient.invalidateQueries({ queryKey: ["admin", "whatsapp"] }),
     ]);
   };
 
@@ -222,6 +224,8 @@ function TicketBody({
           This ticket is closed{ticket.resolutionNotes ? `: ${ticket.resolutionNotes}` : "."} Reopen it from Status to reply.
         </p>
       )}
+
+      <WhatsAppActivity ticketNumber={ticket.ticketNumber} />
     </div>
   );
 }

@@ -48,7 +48,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "System",
-    items: [{ href: "/admin/settings", label: "Settings", icon: "settings", keywords: "health database gateway" }],
+    items: [
+      { href: "/admin/whatsapp", label: "WhatsApp", icon: "message", keywords: "messages sms notifications templates meta reminders" },
+      { href: "/admin/settings", label: "Settings", icon: "settings", keywords: "health database gateway" },
+    ],
   },
 ];
 

@@ -21,6 +21,7 @@ import crypto from "crypto";
 import { signBookingToken } from "@/lib/booking-access";
 import { allTrips } from "@/data/queries";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
+import { recordOptIn } from "@/lib/whatsapp/outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
     }
 
     const phoneResult = normalizePhoneNumber(leadPhone);
+    const wantsWhatsApp = body.whatsappUpdates === true;
     if (!phoneResult.isValid) {
       return err("Please provide a valid phone number with country code");
     }
@@ -72,6 +74,9 @@ export async function POST(req: NextRequest) {
         },
       });
       if (existing) {
+        if (wantsWhatsApp) {
+          await recordOptIn(prisma, phoneResult.normalized, `booking:${existing.bookingNumber}`).catch(() => null);
+        }
         return ok(
           {
             bookingNumber: existing.bookingNumber,
@@ -207,6 +212,7 @@ export async function POST(req: NextRequest) {
             companyName: (body.companyName as string) ?? null,
             paymentChoice: (body.paymentChoice as string) ?? "full",
             payableAmount: (body.payableAmount as number) ?? totalAmount,
+            whatsappUpdates: wantsWhatsApp,
           },
         },
       });
@@ -216,6 +222,13 @@ export async function POST(req: NextRequest) {
       maxWait: 10000,
       timeout: 25000,
     });
+
+    if (wantsWhatsApp) {
+      // Its own table, so a missing table (before a db push) never blocks a booking.
+      await recordOptIn(prisma, phoneResult.normalized, `booking:${booking.bookingNumber}`).catch((e) =>
+        console.warn("[bookings POST] WhatsApp opt-in not recorded", e)
+      );
+    }
 
     return ok(
       {

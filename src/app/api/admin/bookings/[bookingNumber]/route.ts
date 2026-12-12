@@ -36,6 +36,7 @@ import type { BookingStatus, Prisma } from "@prisma/client";
 import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { canAdminTransition } from "@/lib/booking-status";
 import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
+import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { OFFLINE_METHOD_LABELS, offlineMethodFromTag, offlineMethodTag, parseReceivedMoney, type ReceivedMoney } from "@/lib/offline-payment";
@@ -454,6 +455,9 @@ export async function PATCH(
           { maxWait: 10000, timeout: 25000 }
         );
 
+        if (input.status === "CONFIRMED" && updated.status === "CONFIRMED") {
+          afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, updated.id));
+        }
         return ok({
           bookingNumber: updated.bookingNumber,
           status: updated.status,

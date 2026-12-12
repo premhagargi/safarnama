@@ -948,3 +948,72 @@ enum ItineraryStatus {
   DECLINED
   ARCHIVED
 }
+
+// ─────────────────────────────────────────────────────────
+// WHATSAPP (Meta Cloud API, approved templates only)
+// ─────────────────────────────────────────────────────────
+
+/// One WhatsApp message we sent, or decided not to send. `dedupeKey` makes
+/// every trigger idempotent: a second webhook or a double click finds the row
+/// that already exists instead of messaging the guest twice.
+model WhatsAppMessage {
+  id         String          @id @default(cuid())
+  dedupeKey  String          @unique
+  kind       WhatsAppKind
+  status     WhatsAppStatus  @default(QUEUED)
+  /// E.164 number, e.g. +919876543210
+  toPhone    String
+  template   String
+  language   String          @default("en")
+  /// Body parameters in order, as sent.
+  params     Json
+  bookingId  String?
+  ticketId   String?
+  /// Why it wasn't sent (SKIPPED) or why Meta refused it (FAILED), in plain words.
+  reason     String?
+  errorCode  String?
+  attempts   Int             @default(0)
+  waMessageId String?        @unique
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  readAt      DateTime?
+  failedAt    DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([bookingId, createdAt])
+  @@index([ticketId, createdAt])
+  @@index([status, createdAt])
+  @@index([kind, createdAt])
+}
+
+enum WhatsAppKind {
+  BOOKING_CONFIRMED
+  PAYMENT_REMINDER
+  TICKET_REPLY
+  TICKET_CLOSED
+  TEST
+}
+
+enum WhatsAppStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
+/// A guest's WhatsApp choice, kept per number (and in its own table so the
+/// Booking table never needs a migration for it). Ticking the box at checkout
+/// opts in; replying STOP opts out. We message a number only while
+/// optedInAt is set and later than any optedOutAt.
+model WhatsAppContact {
+  phone      String    @id // E.164
+  optedInAt  DateTime?
+  optedOutAt DateTime?
+  /// Where the opt-in came from, e.g. "booking:OXD-BK-2026-00012".
+  source     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
