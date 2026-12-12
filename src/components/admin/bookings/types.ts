@@ -67,6 +67,17 @@ export type BookingDetail = {
   };
   payments: BookingPayment[];
   adminNotes: string | null;
+  /** Cancelled, but the bank failed the refund, so the guest is still owed money. */
+  refundOwed: {
+    amount: number;
+    refundNumber: string;
+    refundAmount: number;
+    feeKept: number;
+    speed: string;
+    reason: string;
+    failureReason: string | null;
+    failedAt: string;
+  } | null;
 };
 
 /** What the refund modal needs to know about the booking. */
@@ -75,8 +86,13 @@ export type RefundTarget = {
   status: BookingStatus;
   travellers: number;
   guestName: string;
-  /** "cancel" ends the booking: refund under the policy and keep the rest as the fee. */
-  mode?: "refund" | "cancel";
+  /**
+   * "cancel" ends the booking: refund under the policy and keep the rest as the fee.
+   * "resend" sends a failed cancellation refund again; the booking stays cancelled.
+   */
+  mode?: "refund" | "cancel" | "resend";
+  /** For "resend": what the failed refund sent, used as the starting amount. */
+  resend?: { refundNumber: string; amount: number; speed: string; reason: string };
 };
 
 /** POST /api/admin/refunds/preview. */

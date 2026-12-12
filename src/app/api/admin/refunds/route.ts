@@ -23,6 +23,7 @@ import {
   lockPayment,
   parseRupeeAmount,
   settlePaymentRefunds,
+  failedCancellationRefund,
   toPaise,
   appendPaymentEvent,
 } from "@/lib/refund-ledger";
@@ -264,7 +265,9 @@ async function issueRefund(
       // cancellation nothing is kept: a partial refund leaves the rest paid.
       let deductionPaise = 0;
       if (input.cancelBooking) {
-        if (!["CONFIRMED", "REFUND_PENDING"].includes(booking.status)) {
+        // A cancelled booking whose refund failed can have the refund sent again.
+        const resend = booking.status === "CANCELLED" && (await failedCancellationRefund(tx, booking.id)) !== null;
+        if (!resend && !["CONFIRMED", "REFUND_PENDING"].includes(booking.status)) {
           throw new RefundRejected(`A ${booking.status.toLowerCase().replace("_", " ")} booking can't be cancelled from here`, 409);
         }
         deductionPaise = remainingPaise - amountPaise;

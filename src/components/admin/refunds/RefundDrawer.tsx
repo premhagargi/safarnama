@@ -59,7 +59,9 @@ export function RefundDrawer({
         <div className="space-y-7">
           {refund.status === "FAILED" && (
             <Callout tone="danger" title="The gateway rejected this refund">
-              No money moved. Check the payment in the gateway dashboard, then issue a new refund from the booking.
+              {refund.seatsRestored > 0
+                ? "No money moved, so the guest is still owed it. The trip stays cancelled and its seats are back on sale. Open the booking to send the refund again."
+                : "No money moved. Check the payment in the gateway dashboard, then issue a new refund from the booking."}
             </Callout>
           )}
           {refund.status === "PENDING" && (

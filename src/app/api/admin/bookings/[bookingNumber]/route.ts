@@ -30,7 +30,7 @@ import type { BookingStatus, Prisma } from "@prisma/client";
 import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { canAdminTransition } from "@/lib/booking-status";
 import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
-import { appendPaymentEvent, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
+import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +69,7 @@ export async function GET(
     });
 
     const payload = (inquiry?.payload as Record<string, unknown>) || {};
+    const owed = await failedCancellationRefund(prisma, booking.id);
 
     return ok({
       booking: {
@@ -107,6 +108,19 @@ export async function GET(
           failureReason: p.failureReason,
           createdAt: p.createdAt.toISOString(),
         })),
+        // Cancelled, but the bank failed the refund: the guest is still owed this.
+        refundOwed: owed
+          ? {
+              amount: fromPaise(owed.owedPaise),
+              refundNumber: owed.refund.refundNumber,
+              refundAmount: owed.refund.amount,
+              feeKept: owed.refund.deductionAmount,
+              speed: owed.refund.speed,
+              reason: owed.refund.reason,
+              failureReason: owed.refund.failureReason,
+              failedAt: owed.refund.failedAt.toISOString(),
+            }
+          : null,
         manifest: (payload.manifest as unknown[]) || [],
         emergencyContact: (payload.emergencyContact as Record<string, unknown>) || null,
         dietary: (payload.dietary as string) || null,

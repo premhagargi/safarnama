@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
           "Refund request approved by the expedition desk. Razorpay gateway transmission is currently in progress.";
       } else if (latestRefund.status === "FAILED") {
         bankGuidance =
-          "Gateway transfer failed to settle to the destination account. Concierge desk has been alerted for manual NEFT reconciliation.";
+          "Your bank couldn't accept this refund, so no money has moved yet. Our team can see this and will send it again. You don't need to do anything.";
       }
     }
 

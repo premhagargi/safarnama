@@ -49,14 +49,17 @@ function RefundDialog({
   onClose: () => void;
   onCompleted: (result: RefundResult) => Promise<void> | void;
 }) {
-  const cancelling = target.mode === "cancel";
+  // Resending a failed cancellation refund works like a cancellation: one
+  // amount back to the guest, the rest kept as the fee, and the booking ended.
+  const resend = target.mode === "resend" ? target.resend ?? null : null;
+  const cancelling = target.mode === "cancel" || resend !== null;
   const [scope, setScope] = useState<Scope>(cancelling ? "partial" : "full");
   // In cancel mode a null amount means "the policy amount", filled in once the quote loads.
-  const [amountInput, setAmountInput] = useState<string | null>(cancelling ? null : "");
+  const [amountInput, setAmountInput] = useState<string | null>(resend ? String(resend.amount) : cancelling ? null : "");
   const [noRefund, setNoRefund] = useState(false);
   const [dropouts, setDropouts] = useState(0);
-  const [speed, setSpeed] = useState<Speed>("optimum");
-  const [reason, setReason] = useState("GUEST_CANCELLATION");
+  const [speed, setSpeed] = useState<Speed>(resend?.speed === "normal" ? "normal" : "optimum");
+  const [reason, setReason] = useState(resend?.reason ?? "GUEST_CANCELLATION");
   const [notes, setNotes] = useState("");
   const [touched, setTouched] = useState(false);
 
@@ -117,7 +120,7 @@ function RefundDialog({
       speed,
       reason,
       travellersDroppingOut: releaseSeats,
-      adminNotes: notes.trim() || undefined,
+      adminNotes: notes.trim() || (resend ? `Sent again after ${resend.refundNumber} failed at the bank` : undefined),
       policyApplied: quote?.tierLabel,
       ...(cancelling ? { cancelBooking: true } : {}),
     });
@@ -129,11 +132,12 @@ function RefundDialog({
 
   if (submit.data) {
     const result = submit.data;
+    const failed = result.refund.status === "FAILED";
     return (
       <Modal
         open
         onClose={onClose}
-        title={cancelling ? "Booking cancelled" : "Refund issued"}
+        title={failed ? "Refund not sent" : resend ? "Refund sent again" : cancelling ? "Booking cancelled" : "Refund issued"}
         description={`${target.guestName} · ${target.bookingNumber}`}
         footer={
           <Button variant="primary" onClick={onClose} data-autofocus>
@@ -142,11 +146,21 @@ function RefundDialog({
         }
       >
         <div aria-live="polite" className="space-y-4">
-          <Callout tone="success" title={`${formatInr(result.refund.amount)} is on its way to the guest`}>
-            {result.refund.arn
-              ? "The bank reference (ARN) is ready to share with the guest."
-              : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
-          </Callout>
+          {failed ? (
+            <Callout tone="danger" title="The gateway refused this refund">
+              {result.booking.status === "CANCELLED"
+                ? "No money moved. The trip stays cancelled and the guest is still owed the refund."
+                : cancelling
+                  ? "No money moved and the booking is still confirmed. Try again, or cancel without a refund."
+                  : "No money moved. Check the payment in the gateway dashboard before trying again."}
+            </Callout>
+          ) : (
+            <Callout tone="success" title={`${formatInr(result.refund.amount)} is on its way to the guest`}>
+              {result.refund.arn
+                ? "The bank reference (ARN) is ready to share with the guest."
+                : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
+            </Callout>
+          )}
           <DetailList
             items={[
               { label: "Refund number", value: <span className="oxd-num">{result.refund.refundNumber}</span> },
@@ -174,21 +188,37 @@ function RefundDialog({
       open
       onClose={onClose}
       size="lg"
-      tone={cancelling ? "danger" : "default"}
-      title={cancelling ? "Cancel and refund" : "Issue refund"}
+      tone={cancelling && !resend ? "danger" : "default"}
+      title={resend ? "Send the refund again" : cancelling ? "Cancel and refund" : "Issue refund"}
       description={`${target.guestName} · ${target.bookingNumber}`}
       footer={
         <>
-          {cancelling && (
+          {cancelling && !resend && (
             <Button variant="ghost" className="mr-auto" onClick={() => setNoRefund(true)} disabled={submit.isPending || !preview.data}>
               Cancel without a refund
             </Button>
           )}
           <Button variant="ghost" onClick={onClose} disabled={submit.isPending}>
-            {cancelling ? "Keep booking" : "Close"}
+            {resend ? "Not now" : cancelling ? "Keep booking" : "Close"}
           </Button>
-          <Button type="submit" form={FORM_ID} variant={cancelling ? "danger" : "primary"} loading={submit.isPending} disabled={!canSubmit}>
-            {amount === null ? (cancelling ? "Cancel and refund" : "Refund") : cancelling ? `Cancel and refund ${formatInr(amount)}` : `Refund ${formatInr(amount)}`}
+          <Button
+            type="submit"
+            form={FORM_ID}
+            variant={cancelling && !resend ? "danger" : "primary"}
+            loading={submit.isPending}
+            disabled={!canSubmit}
+          >
+            {resend
+              ? amount === null
+                ? "Send again"
+                : `Send ${formatInr(amount)} again`
+              : amount === null
+                ? cancelling
+                  ? "Cancel and refund"
+                  : "Refund"
+                : cancelling
+                  ? `Cancel and refund ${formatInr(amount)}`
+                  : `Refund ${formatInr(amount)}`}
           </Button>
         </>
       }
@@ -212,6 +242,11 @@ function RefundDialog({
         </Callout>
       ) : (
         <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-5">
+          {resend && (
+            <Callout tone="info" title={`Refund ${resend.refundNumber} failed at the bank`}>
+              {`It tried to send ${formatInr(resend.amount)}. The trip stays cancelled whatever you send now.`}
+            </Callout>
+          )}
           <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-xs text-stone-500">Still refundable</span>
@@ -279,12 +314,13 @@ function RefundDialog({
             </Field>
           )}
 
-          {cancelling && quote.finalRefundAmount <= 0 && (
+          {cancelling && !resend && quote.finalRefundAmount <= 0 && (
             <Callout tone="warning" title="The policy gives nothing back now">
               Refund a goodwill amount, or cancel without a refund and note the policy as the reason.
             </Callout>
           )}
 
+          {!resend && (
           <SeatCopy
             cancelling={cancelling}
             effectivelyFull={effectivelyFull}
@@ -292,6 +328,7 @@ function RefundDialog({
             stillHoldsSeats={stillHoldsSeats}
             travellers={target.travellers}
           />
+          )}
 
           {canDropTravellers && (
             <Field
@@ -367,7 +404,7 @@ function SeatCopy({
       <Callout tone="info">
         {!cancelling && partialChosen && "This covers the full remaining balance, so it's processed as a full refund. "}
         The booking ends and its {pluralize(travellers, "seat")} go back on sale once the bank pays the refund out. If the
-        bank fails it, the guest keeps their place and you can refund again.
+        bank fails it, the trip stays cancelled, the seats go back on sale and you can send the refund again.
       </Callout>
     );
   }

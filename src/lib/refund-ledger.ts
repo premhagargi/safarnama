@@ -73,9 +73,12 @@ export type SettleResult = {
  *
  * Seats come back only once the bank has paid the whole amount out
  * (PROCESSED). While a full refund is still pending at the bank the booking
- * sits in REFUND_PENDING and keeps its seats, so a refund that later fails
- * leaves a paid guest with their place, not a trip that was sold on.
- * If the refund then fails, the booking goes back to CONFIRMED.
+ * sits in REFUND_PENDING and keeps its seats.
+ *
+ * If that refund fails, the cancellation still stands: the booking moves to
+ * CANCELLED, its seats go back on sale (credited to the failed refund, which
+ * marks it as the one still owed), and the guest's money shows as owed until
+ * the team sends the refund again. See failedCancellationRefund.
  */
 export async function settlePaymentRefunds(
   tx: Tx,
@@ -137,7 +140,30 @@ export async function settlePaymentRefunds(
       if (last) await tx.refund.update({ where: { id: last.id }, data: { seatsRestored: { increment: seatsReleased } } });
     }
   } else {
-    bookingStatus = await setRefundPending(tx, payment.bookingId, bookingEnds);
+    const booking = await tx.booking.findUnique({ where: { id: payment.bookingId }, select: { status: true } });
+    if (!bookingEnds && booking?.status === "REFUND_PENDING") {
+      // The refund that was ending this booking failed. The guest asked to
+      // cancel, so the trip stays cancelled and the money stays owed.
+      const res = await releaseBooking(tx, payment.bookingId, "CANCELLED", now);
+      bookingStatus = res.status;
+      seatsReleased = res.seatsReleased;
+      const failed = await tx.refund.findFirst({
+        where: { paymentId, status: "FAILED" },
+        orderBy: { updatedAt: "desc" },
+        select: { id: true, refundNumber: true },
+      });
+      if (failed && seatsReleased > 0) {
+        await tx.refund.update({ where: { id: failed.id }, data: { seatsRestored: { increment: seatsReleased } } });
+      }
+      await appendPaymentEvent(tx, payment.id, {
+        event: "refund.failed.booking_cancelled",
+        refundNumber: failed?.refundNumber ?? null,
+        seatsReleased,
+        timestamp: now.toISOString(),
+      });
+    } else {
+      bookingStatus = await setRefundPending(tx, payment.bookingId, bookingEnds);
+    }
   }
 
   return { paymentStatus, refundedPaise, fullyRefunded, fullyPaidOut, bookingStatus, seatsReleased };
@@ -172,4 +198,59 @@ export async function unsettledPaidPaise(tx: Tx, bookingId: string): Promise<num
     const settled = p.refunds.reduce((s, r) => s + toPaise(r.amount) + toPaise(r.deductionAmount), 0);
     return sum + Math.max(0, toPaise(p.amount) - settled);
   }, 0);
+}
+
+export type OwedRefund = {
+  /** Money paid in that no refund or kept fee covers yet, in paise. */
+  owedPaise: number;
+  refund: {
+    id: string;
+    refundNumber: string;
+    amount: number;
+    deductionAmount: number;
+    speed: string;
+    reason: string;
+    customReason: string | null;
+    policyApplied: string | null;
+    failureReason: string | null;
+    failedAt: Date;
+  };
+};
+
+/**
+ * A cancelled booking whose cancellation refund failed at the bank, so the
+ * guest is still owed money. The failed refund is the one that returned the
+ * booking's seats (seatsRestored > 0). Null once a new refund covers the money,
+ * and for bookings cancelled on purpose without a refund.
+ */
+export async function failedCancellationRefund(tx: Tx, bookingId: string): Promise<OwedRefund | null> {
+  const booking = await tx.booking.findUnique({ where: { id: bookingId }, select: { status: true } });
+  if (booking?.status !== "CANCELLED") return null;
+  const marker = await tx.refund.findFirst({
+    where: { bookingId, status: "FAILED", seatsRestored: { gt: 0 } },
+    select: { id: true },
+  });
+  if (!marker) return null;
+  // Show the latest failure: a resend can fail too.
+  const failed = await tx.refund.findFirstOrThrow({
+    where: { bookingId, status: "FAILED" },
+    orderBy: { updatedAt: "desc" },
+  });
+  const owedPaise = await unsettledPaidPaise(tx, bookingId);
+  if (owedPaise <= 0) return null;
+  return {
+    owedPaise,
+    refund: {
+      id: failed.id,
+      refundNumber: failed.refundNumber,
+      amount: Number(failed.amount),
+      deductionAmount: Number(failed.deductionAmount),
+      speed: failed.speed,
+      reason: failed.reason,
+      customReason: failed.customReason,
+      policyApplied: failed.policyApplied,
+      failureReason: failed.failureReason,
+      failedAt: failed.updatedAt,
+    },
+  };
 }

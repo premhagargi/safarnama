@@ -104,8 +104,10 @@ export async function releaseBooking(
 
 /**
  * Hold a booking in REFUND_PENDING while a full refund is with the bank, or
- * put it back to CONFIRMED when that refund no longer covers the payment
- * (it failed). Both states hold seats, so inventory never moves here.
+ * put it back to CONFIRMED when the refunds no longer cover the payment.
+ * (A failed cancellation refund is handled by settlePaymentRefunds, which
+ * cancels the booking instead.) Both states hold seats, so inventory never
+ * moves here.
  * Other statuses are left alone. Returns the booking's status afterwards.
  */
 export async function setRefundPending(tx: Tx, bookingId: string, pending: boolean): Promise<BookingStatus> {

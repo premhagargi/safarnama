@@ -76,10 +76,31 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
                   Cancel booking
                 </Button>
               ))}
-            {canRefund && (
-              <Button variant={transitions.includes("CANCELLED") ? "secondary" : "primary"} icon="refunds" onClick={() => onRequestRefund(refundTarget(booking))}>
-                {transitions.includes("CANCELLED") ? "Refund part" : "Issue refund"}
+            {booking.refundOwed ? (
+              <Button
+                variant="primary"
+                icon="refunds"
+                onClick={() =>
+                  onRequestRefund({
+                    ...refundTarget(booking),
+                    mode: "resend",
+                    resend: {
+                      refundNumber: booking.refundOwed!.refundNumber,
+                      amount: booking.refundOwed!.refundAmount,
+                      speed: booking.refundOwed!.speed,
+                      reason: booking.refundOwed!.reason,
+                    },
+                  })
+                }
+              >
+                Send the refund again
               </Button>
+            ) : (
+              canRefund && (
+                <Button variant={transitions.includes("CANCELLED") ? "secondary" : "primary"} icon="refunds" onClick={() => onRequestRefund(refundTarget(booking))}>
+                  {transitions.includes("CANCELLED") ? "Refund part" : "Issue refund"}
+                </Button>
+              )
             )}
           </>
         )
@@ -130,7 +151,15 @@ function BookingBody({
 
       {booking.status === "REFUND_PENDING" && (
         <Callout tone="info" title="The refund is with the bank">
-          {`The guest's ${pluralize(booking.travellers, "seat")} stay held until the bank pays the refund out. If the bank fails it, the booking goes back to confirmed and you can refund again.`}
+          {`The guest's ${pluralize(booking.travellers, "seat")} stay held until the bank pays the refund out. If the bank fails it, the trip stays cancelled, the seats go back on sale and you can send the refund again.`}
+        </Callout>
+      )}
+
+      {booking.refundOwed && (
+        <Callout tone="danger" title={`${formatInr(booking.refundOwed.amount)} is still owed to the guest`}>
+          {`The bank failed refund ${booking.refundOwed.refundNumber}${
+            booking.refundOwed.failureReason ? ` (${booking.refundOwed.failureReason})` : ""
+          }. The trip stays cancelled and its seats are back on sale. Send the refund again once you've checked the payment with the guest.`}
         </Callout>
       )}
 
