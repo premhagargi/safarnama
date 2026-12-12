@@ -339,34 +339,30 @@ function Lightbox({
           label={`${title} photos`}
           className="h-full w-full"
           slideClassName="bg-night-900"
-          renderSlide={(i, active) =>
-            active ? (
-              <div
-                onClick={handleDesktopZoomClick}
-                className={`relative h-full w-full ${scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in"} ${
-                  isInteracting ? "" : "transition-transform duration-200 ease-out"
-                }`}
-                style={{
-                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
-                  transformOrigin: `${origin.x}% ${origin.y}%`,
-                }}
-              >
-                <TripPhoto
-                  photo={photos[i]}
-                  priority
-                  sizes="100vw"
-                  className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
-                />
-              </div>
-            ) : (
+          renderSlide={(i, active) => (
+            // Every card keeps the same elements, so the photo is never remounted when it becomes the top card.
+            <div
+              onClick={active ? handleDesktopZoomClick : undefined}
+              className={`relative h-full w-full ${active ? (scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in") : ""} ${
+                active && !isInteracting ? "transition-transform duration-200 ease-out" : ""
+              }`}
+              style={
+                active
+                  ? {
+                      transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+                      transformOrigin: `${origin.x}% ${origin.y}%`,
+                    }
+                  : undefined
+              }
+            >
               <TripPhoto
                 photo={photos[i]}
                 eager
                 sizes="100vw"
                 className="absolute inset-0 h-full w-full object-contain px-2 lg:px-24"
               />
-            )
-          }
+            </div>
+          )}
         />
         {index > 0 ? (
           <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${arrow} left-3 lg:left-5`}>
