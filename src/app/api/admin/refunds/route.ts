@@ -29,6 +29,7 @@ import {
 } from "@/lib/refund-ledger";
 import { LedgerConflictError, releaseTravellers } from "@/lib/seat-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
+import { parsePaidBack, type PaidBack } from "@/lib/offline-payment";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ const REASONS: readonly RefundReason[] = [
   "OTHER",
 ];
 const STATUSES: readonly RefundStatus[] = ["PENDING", "PROCESSED", "FAILED"];
-const SPEEDS = ["normal", "optimum"] as const;
+const SPEEDS = ["normal", "optimum", "offline"] as const;
 
 export async function GET(req: NextRequest) {
   const guard = await requireAdmin(req);
@@ -162,6 +163,8 @@ type RefundInput = {
   adminNotes: string | null;
   /** End the booking: refund `amount` and keep the rest of the payment as the cancellation fee. */
   cancelBooking: boolean;
+  /** For a payment that came in outside the gateway: how the team paid the guest back. */
+  paidBack: PaidBack | null;
 };
 
 function parseInput(body: Record<string, unknown>): RefundInput | string {
@@ -184,6 +187,13 @@ function parseInput(body: Record<string, unknown>): RefundInput | string {
   const drop = Number(rawDrop);
   if (!Number.isInteger(drop) || drop < 0) return "Travellers dropping out must be a whole number";
 
+  let paidBack: PaidBack | null = null;
+  if (body.paidBack !== undefined && body.paidBack !== null) {
+    const parsed = parsePaidBack(body.paidBack);
+    if (typeof parsed === "string") return parsed;
+    paidBack = parsed;
+  }
+
   const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
   return {
     bookingNumber,
@@ -197,6 +207,7 @@ function parseInput(body: Record<string, unknown>): RefundInput | string {
     travellersDroppingOut: drop,
     adminNotes: str(body.adminNotes, 2000),
     cancelBooking: body.cancelBooking === true,
+    paidBack,
   };
 }
 
@@ -247,7 +258,15 @@ async function issueRefund(
         select: { id: true, amount: true, gatewayPaymentId: true },
       });
       if (!payment) throw new RefundRejected("No captured payment on this booking can be refunded", 400);
-      if (!payment.gatewayPaymentId) throw new RefundRejected("This payment has no gateway reference, so it can't be refunded online", 400);
+      // Money that came in outside the gateway goes back the same way: the team
+      // pays the guest, then records it here.
+      const offline = !payment.gatewayPaymentId;
+      if (offline && !input.paidBack) {
+        throw new RefundRejected(
+          "This payment came in outside the gateway, so it can't be refunded online. Pay the guest back yourself, then record how you did it.",
+          400
+        );
+      }
 
       await lockPayment(tx, payment.id);
       const remainingPaise = toPaise(payment.amount) - (await countedRefundPaise(tx, payment.id));
@@ -288,8 +307,16 @@ async function issueRefund(
           bookingId: booking.id,
           amount: fromPaise(amountPaise),
           currency: "INR",
-          status: "PENDING",
-          speed: input.speed,
+          status: offline ? "PROCESSED" : "PENDING",
+          speed: offline ? "offline" : input.speed,
+          ...(offline
+            ? {
+                speedProcessed: "offline",
+                arn: input.paidBack!.reference,
+                processedAt: new Date(),
+                rawResponse: { paidBack: input.paidBack!.method, reference: input.paidBack!.reference },
+              }
+            : {}),
           reason: input.reason,
           customReason: input.customReason,
           policyApplied: input.policyApplied,
@@ -299,8 +326,38 @@ async function issueRefund(
           adminNotes: input.adminNotes,
         },
       });
-      return { refund, booking, payment, amountPaise };
+      if (offline) {
+        // Already paid back: settle now, in the same transaction.
+        const now = new Date();
+        let seatsRestored = 0;
+        if (input.travellersDroppingOut > 0) seatsRestored = await releaseTravellers(tx, booking.id, input.travellersDroppingOut);
+        await settlePaymentRefunds(tx, payment.id, now);
+        const finalRefund = seatsRestored
+          ? await tx.refund.update({ where: { id: refund.id }, data: { seatsRestored: { increment: seatsRestored } } })
+          : await tx.refund.findUniqueOrThrow({ where: { id: refund.id } });
+        await appendPaymentEvent(tx, payment.id, {
+          event: "refund.paid_offline",
+          refundNumber: refund.refundNumber,
+          amount: fromPaise(amountPaise),
+          method: input.paidBack!.method,
+          reference: input.paidBack!.reference,
+          adminId,
+          timestamp: now.toISOString(),
+        });
+        const doneBooking = await tx.booking.findUniqueOrThrow({
+          where: { id: booking.id },
+          select: { bookingNumber: true, status: true, travellers: true },
+        });
+        const donePayment = await tx.payment.findUniqueOrThrow({
+          where: { id: payment.id },
+          select: { id: true, status: true, gatewayPaymentId: true },
+        });
+        return { kind: "paidBack" as const, done: { refund: finalRefund, booking: doneBooking, payment: donePayment } };
+      }
+
+      return { kind: "gateway" as const, refund, booking, payment, amountPaise };
     });
+    if (reservation.kind === "paidBack") return refundResponse(reservation.done);
 
     // ── 2. Call the gateway outside the transaction ─────────────────────
     let gateway;
@@ -374,6 +431,20 @@ async function issueRefund(
       return { refund: finalRefund, booking, payment };
     });
 
+    return refundResponse(result);
+  } catch (e) {
+    if (e instanceof RefundRejected) return err(e.message, e.status);
+    if (e instanceof LedgerConflictError) return err(e.message, 409);
+    console.error("[admin/refunds POST]", e);
+    return serverError(publicErrorMessage(e, "Failed to issue refund"));
+  }
+}
+
+function refundResponse(result: {
+  refund: Prisma.RefundGetPayload<object>;
+  payment: { id: string; status: string; gatewayPaymentId: string | null };
+  booking: { bookingNumber: string; status: string; travellers: number };
+}) {
     return ok({
       refund: {
         id: result.refund.id,
@@ -392,10 +463,4 @@ async function issueRefund(
       payment: result.payment,
       booking: result.booking,
     });
-  } catch (e) {
-    if (e instanceof RefundRejected) return err(e.message, e.status);
-    if (e instanceof LedgerConflictError) return err(e.message, 409);
-    console.error("[admin/refunds POST]", e);
-    return serverError(publicErrorMessage(e, "Failed to issue refund"));
-  }
 }

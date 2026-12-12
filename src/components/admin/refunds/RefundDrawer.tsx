@@ -90,7 +90,9 @@ export function RefundDrawer({
             <SectionTitle>Bank reference</SectionTitle>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
               <div className="min-w-0">
-                <p className="text-xs text-stone-500">ARN — share with the guest so their bank can trace it</p>
+                <p className="text-xs text-stone-500">
+                  {refund.speed === "offline" ? "Reference for the payment you sent back" : "ARN — share with the guest so their bank can trace it"}
+                </p>
                 <p className="oxd-num mt-0.5 truncate text-[15px] font-semibold text-stone-900">{refund.arn ?? "Not assigned yet"}</p>
               </div>
               {refund.arn && <CopyButton value={refund.arn} what="ARN" />}
@@ -111,7 +113,10 @@ export function RefundDrawer({
                 },
                 { label: "Trip", value: `${refund.packageName} · ${refund.destination}` },
                 { label: "Reason", value: refund.customReason || displayReasonLabel(refund.reason) },
-                { label: "Speed", value: refund.speed === "optimum" ? "Instant" : "Standard (5–7 days)" },
+                {
+                  label: "Speed",
+                  value: refund.speed === "offline" ? "Paid back by hand" : refund.speed === "optimum" ? "Instant" : "Standard (5–7 days)",
+                },
                 {
                   label: "Seats returned",
                   value: refund.seatsRestored > 0 ? pluralize(refund.seatsRestored, "seat") : "None",

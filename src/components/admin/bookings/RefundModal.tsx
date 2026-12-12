@@ -19,6 +19,7 @@ import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { DetailList } from "@/components/admin/ui/DetailList";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { checkRefundAmount } from "./refund-validation";
+import { OFFLINE_METHODS, OFFLINE_METHOD_LABELS, REFERENCE_REQUIRED, referenceLabel, type OfflineMethod } from "@/lib/offline-payment-labels";
 import type { RefundPreview, RefundResult, RefundTarget } from "./types";
 
 type Scope = "full" | "partial";
@@ -62,6 +63,9 @@ function RefundDialog({
   const [reason, setReason] = useState(resend?.reason ?? "GUEST_CANCELLATION");
   const [notes, setNotes] = useState("");
   const [touched, setTouched] = useState(false);
+  // For money that came in by hand: how the team paid the guest back.
+  const [backMethod, setBackMethod] = useState<OfflineMethod>("bank_transfer");
+  const [backRef, setBackRef] = useState("");
 
   const preview = useQuery({
     queryKey: ["admin", "refund-preview", target.bookingNumber],
@@ -85,6 +89,8 @@ function RefundDialog({
   });
 
   const remaining = preview.data?.payment.remainingRefundable ?? 0;
+  const offline = preview.data?.payment.offline ?? false;
+  const backRefMissing = offline && REFERENCE_REQUIRED.has(backMethod) && !backRef.trim();
   const quote = preview.data?.quote;
   const stillHoldsSeats = holdsSeats(target.status);
   const policyAmount = quote ? Math.max(0, Math.min(quote.finalRefundAmount, remaining)) : 0;
@@ -95,7 +101,7 @@ function RefundDialog({
   const effectivelyFull = scope === "full" || (amount !== null && amount >= remaining);
   const kept = cancelling && amount !== null ? Math.max(0, Math.round((remaining - amount) * 100) / 100) : 0;
   const canDropTravellers = !cancelling && scope === "partial" && !effectivelyFull && stillHoldsSeats && target.travellers > 1;
-  const canSubmit = Boolean(preview.data) && remaining > 0 && amount !== null && !submit.isPending;
+  const canSubmit = Boolean(preview.data) && remaining > 0 && amount !== null && !backRefMissing && !submit.isPending;
 
   const applyPolicyAmount = () => {
     if (!quote) return;
@@ -123,6 +129,7 @@ function RefundDialog({
       adminNotes: notes.trim() || (resend ? `Sent again after ${resend.refundNumber} failed at the bank` : undefined),
       policyApplied: quote?.tierLabel,
       ...(cancelling ? { cancelBooking: true } : {}),
+      ...(offline ? { paidBack: { method: backMethod, reference: backRef.trim() || undefined } } : {}),
     });
   };
 
@@ -133,6 +140,7 @@ function RefundDialog({
   if (submit.data) {
     const result = submit.data;
     const failed = result.refund.status === "FAILED";
+    const paidByHand = result.refund.speedProcessed === "offline";
     return (
       <Modal
         open
@@ -155,17 +163,26 @@ function RefundDialog({
                   : "No money moved. Check the payment in the gateway dashboard before trying again."}
             </Callout>
           ) : (
-            <Callout tone="success" title={`${formatInr(result.refund.amount)} is on its way to the guest`}>
-              {result.refund.arn
-                ? "The bank reference (ARN) is ready to share with the guest."
-                : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
+            <Callout
+              tone="success"
+              title={paidByHand ? `${formatInr(result.refund.amount)} recorded as paid back` : `${formatInr(result.refund.amount)} is on its way to the guest`}
+            >
+              {paidByHand
+                ? "The refund is complete on the booking."
+                : result.refund.arn
+                  ? "The bank reference (ARN) is ready to share with the guest."
+                  : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
             </Callout>
           )}
           <DetailList
             items={[
               { label: "Refund number", value: <span className="oxd-num">{result.refund.refundNumber}</span> },
-              { label: "Gateway reference", value: result.refund.gatewayRefundId ?? "Pending" },
-              { label: "Bank ARN", value: result.refund.arn ?? "Awaiting bank" },
+              ...(paidByHand
+                ? [{ label: "Your reference", value: result.refund.arn ?? "None given" }]
+                : [
+                    { label: "Gateway reference", value: result.refund.gatewayRefundId ?? "Pending" },
+                    { label: "Bank ARN", value: result.refund.arn ?? "Awaiting bank" },
+                  ]),
               { label: "Booking status", value: <StatusBadge status={result.booking.status} /> },
               {
                 label: "Seats returned to inventory",
@@ -216,9 +233,13 @@ function RefundDialog({
                 ? cancelling
                   ? "Cancel and refund"
                   : "Refund"
-                : cancelling
-                  ? `Cancel and refund ${formatInr(amount)}`
-                  : `Refund ${formatInr(amount)}`}
+                : offline
+                  ? cancelling
+                    ? `Cancel and record ${formatInr(amount)} paid back`
+                    : `Record ${formatInr(amount)} paid back`
+                  : cancelling
+                    ? `Cancel and refund ${formatInr(amount)}`
+                    : `Refund ${formatInr(amount)}`}
           </Button>
         </>
       }
@@ -242,6 +263,12 @@ function RefundDialog({
         </Callout>
       ) : (
         <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-5">
+          {offline && (
+            <Callout tone="info" title="This payment was recorded by hand">
+              It didn&rsquo;t come through the gateway, so it can&rsquo;t be refunded online. Pay the guest back yourself
+              first, then record how you did it here.
+            </Callout>
+          )}
           {resend && (
             <Callout tone="info" title={`Refund ${resend.refundNumber} failed at the bank`}>
               {`It tried to send ${formatInr(resend.amount)}. The trip stays cancelled whatever you send now.`}
@@ -322,6 +349,7 @@ function RefundDialog({
 
           {!resend && (
           <SeatCopy
+            paidByHand={offline}
             cancelling={cancelling}
             effectivelyFull={effectivelyFull}
             partialChosen={scope === "partial"}
@@ -347,7 +375,40 @@ function RefundDialog({
             </Field>
           )}
 
+          {offline && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="How you paid it back">
+                {(control) => (
+                  <Select {...control} value={backMethod} onChange={(e) => setBackMethod(e.target.value as OfflineMethod)}>
+                    {OFFLINE_METHODS.map((m) => (
+                      <option key={m} value={m}>
+                        {OFFLINE_METHOD_LABELS[m]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field
+                label={capitalise(referenceLabel(backMethod))}
+                optional={!REFERENCE_REQUIRED.has(backMethod)}
+                error={touched && backRefMissing ? `Add the ${referenceLabel(backMethod)} so the refund can be traced.` : null}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    autoComplete="off"
+                    maxLength={80}
+                    className="oxd-num"
+                    value={backRef}
+                    onChange={(e) => setBackRef(e.target.value)}
+                  />
+                )}
+              </Field>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
+            {!offline && (
             <Field label="Payout speed">
               {(control) => (
                 <Select {...control} value={speed} onChange={(e) => setSpeed(e.target.value as Speed)}>
@@ -356,6 +417,7 @@ function RefundDialog({
                 </Select>
               )}
             </Field>
+            )}
             <Field label="Reason">
               {(control) => (
                 <Select {...control} value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -382,12 +444,14 @@ function RefundDialog({
 
 /** Explains what happens to the booking's seats, matching how the API releases them. */
 function SeatCopy({
+  paidByHand,
   cancelling,
   effectivelyFull,
   partialChosen,
   stillHoldsSeats,
   travellers,
 }: {
+  paidByHand: boolean;
   cancelling: boolean;
   effectivelyFull: boolean;
   partialChosen: boolean;
@@ -397,6 +461,13 @@ function SeatCopy({
   if (!stillHoldsSeats) {
     return (
       <Callout tone="info">This booking no longer holds seats, so inventory won&rsquo;t change.</Callout>
+    );
+  }
+  if ((cancelling || effectivelyFull) && paidByHand) {
+    return (
+      <Callout tone="info">
+        The booking ends and its {pluralize(travellers, "seat")} go back on sale as soon as you record this.
+      </Callout>
     );
   }
   if (cancelling || effectivelyFull) {
@@ -497,3 +568,5 @@ function CancelWithoutRefund({
     </Modal>
   );
 }
+
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

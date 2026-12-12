@@ -8,7 +8,7 @@
 
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin/guard";
+import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
 import { calculateRefundQuote } from "@/lib/refund-policy";
 
@@ -110,11 +110,13 @@ export async function POST(req: NextRequest) {
         previouslyRefunded: totalPreviouslyRefunded,
         remainingRefundable,
         status: payment.status,
+        // Came in outside the gateway: the team pays it back and records how.
+        offline: !payment.gatewayPaymentId,
       },
       quote,
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error("[admin/refunds/preview]", e);
-    return serverError(e.message || "Failed to calculate refund preview");
+    return serverError(publicErrorMessage(e, "Failed to calculate refund preview"));
   }
 }

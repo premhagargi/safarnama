@@ -39,6 +39,8 @@ export type BookingPayment = {
   paymentMethod: string | null;
   failureReason: string | null;
   createdAt: string;
+  /** Set for money recorded by hand (bank transfer, UPI, cash, cheque). */
+  offline: { method: string; reference: string | null; receivedOn: string | null } | null;
 };
 
 /** GET /api/admin/bookings/[bookingNumber] → { booking }. */
@@ -97,7 +99,7 @@ export type RefundTarget = {
 
 /** POST /api/admin/refunds/preview. */
 export type RefundPreview = {
-  payment: { remainingRefundable: number; previouslyRefunded: number; amount: number };
+  payment: { remainingRefundable: number; previouslyRefunded: number; amount: number; offline: boolean };
   quote: {
     tierLabel: string;
     policyNotes: string;
@@ -116,6 +118,8 @@ export type RefundResult = {
     status: string;
     arn: string | null;
     seatsRestored: number;
+    /** "offline" when the team paid the guest back outside the gateway. */
+    speedProcessed: string | null;
   };
   booking: { bookingNumber: string; status: BookingStatus };
 };

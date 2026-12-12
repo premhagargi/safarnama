@@ -191,6 +191,7 @@ export default function AdminRefundsPage() {
                 options: [
                   { value: "optimum", label: "Instant" },
                   { value: "normal", label: "Standard" },
+                  { value: "offline", label: "Paid back by hand" },
                 ],
               },
             ]}

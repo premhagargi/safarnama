@@ -68,7 +68,8 @@ export type SettleResult = {
 
 /**
  * Recompute payment status from its refunds and move the booking to match.
- * Only refunds the gateway has accepted (they have a gateway id) count here;
+ * Only refunds the gateway has accepted (they have a gateway id), or that the
+ * team paid back outside the gateway (PROCESSED, no gateway id), count here;
  * bare reservations do not.
  *
  * Seats come back only once the bank has paid the whole amount out
@@ -95,7 +96,9 @@ export async function settlePaymentRefunds(
     where: {
       paymentId,
       status: { in: [...COUNTED_REFUND_STATUSES] },
-      gatewayRefundId: { not: null },
+      // Gateway refunds once the gateway has them; refunds the team paid back
+      // themselves are PROCESSED with no gateway id.
+      OR: [{ gatewayRefundId: { not: null } }, { status: "PROCESSED" }],
     },
     select: { id: true, amount: true, deductionAmount: true, status: true, processedAt: true, createdAt: true },
   });

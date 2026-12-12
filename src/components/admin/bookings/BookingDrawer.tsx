@@ -51,7 +51,16 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
   const canRefund = Boolean(booking?.payments.some((p) => REFUNDABLE_PAYMENT.has(p.status)));
   const toChange = (to: StatusChange["to"]): StatusChange | null =>
     booking
-      ? { bookingNumber: booking.bookingNumber, guestName: booking.leadName, travellers: booking.travellers, from: booking.status, to }
+      ? {
+          bookingNumber: booking.bookingNumber,
+          guestName: booking.leadName,
+          travellers: booking.travellers,
+          from: booking.status,
+          to,
+          // Confirming by hand with nothing captured: the money gets recorded first.
+          needsPayment: to === "CONFIRMED" && !canRefund,
+          amountDue: booking.totalAmount,
+        }
       : null;
 
   return (
@@ -266,11 +275,18 @@ function BookingBody({
                   <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-stone-900">
                     <span className="oxd-num">{formatInr(p.amount)}</span>
                     <StatusBadge status={p.status} />
-                    {p.paymentMethod && <Badge>{p.paymentMethod.toUpperCase()}</Badge>}
+                    {p.offline ? (
+                      <Badge>{p.offline.method}</Badge>
+                    ) : (
+                      p.paymentMethod && <Badge>{p.paymentMethod.toUpperCase()}</Badge>
+                    )}
                   </p>
                   <p className="mt-0.5 truncate">
-                    {formatDateTime(p.createdAt)}
+                    {p.offline
+                      ? `Recorded by hand${p.offline.receivedOn ? `, received ${formatDate(p.offline.receivedOn)}` : ""}`
+                      : formatDateTime(p.createdAt)}
                     {p.gatewayPaymentId && <> · {p.gatewayPaymentId}</>}
+                    {p.offline?.reference && <> · <span className="oxd-num">{p.offline.reference}</span></>}
                   </p>
                   {p.failureReason && <p className="mt-0.5 text-red-700">{p.failureReason}</p>}
                 </div>

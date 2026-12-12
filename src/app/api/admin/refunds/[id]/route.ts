@@ -6,7 +6,7 @@
 
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin/guard";
+import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, notFound, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -88,8 +88,8 @@ export async function GET(
         eventLog: refund.payment.eventLog,
       },
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error("[admin/refunds/[id] GET]", e);
-    return serverError(e.message || "Failed to fetch refund details");
+    return serverError(publicErrorMessage(e, "Failed to fetch refund details"));
   }
 }

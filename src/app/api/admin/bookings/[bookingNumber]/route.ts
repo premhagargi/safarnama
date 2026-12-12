@@ -16,8 +16,14 @@
  *   leadEmail?: string,
  *   leadPhone?: string,
  *   adminNotes?: string,
- *   noRefundReason?: string   // required to cancel a booking the guest has paid for
+ *   noRefundReason?: string,  // required to cancel a booking the guest has paid for
+ *   received?: { amount, method, reference?, receivedOn? },  // money paid outside the gateway
+ *   noPaymentReason?: string  // confirming with nothing paid (complimentary)
  * }
+ *
+ * Confirming a booking with no captured payment needs either `received`
+ * (recorded as a payment, so it can be refunded later) or `noPaymentReason`;
+ * otherwise 409 PAYMENT_REQUIRED.
  *
  * A paid booking is cancelled through a refund (POST /api/admin/refunds with
  * cancelBooking), so the guest's money is always decided. Cancelling one here
@@ -32,6 +38,7 @@ import { canAdminTransition } from "@/lib/booking-status";
 import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
 import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
+import { OFFLINE_METHOD_LABELS, offlineMethodFromTag, offlineMethodTag, parseReceivedMoney, type ReceivedMoney } from "@/lib/offline-payment";
 
 export const dynamic = "force-dynamic";
 
@@ -107,6 +114,7 @@ export async function GET(
           paymentMethod: p.paymentMethod,
           failureReason: p.failureReason,
           createdAt: p.createdAt.toISOString(),
+          ...offlineDetails(p.paymentMethod, p.eventLog),
         })),
         // Cancelled, but the bank failed the refund: the guest is still owed this.
         refundOwed: owed
@@ -138,6 +146,24 @@ export async function GET(
     return serverError();
   }
 }
+
+/** How an offline payment came in, read from its record. */
+function offlineDetails(method: string | null, eventLog: unknown) {
+  const m = offlineMethodFromTag(method);
+  if (!m) return { offline: null };
+  const entry = Array.isArray(eventLog)
+    ? (eventLog as Record<string, unknown>[]).find((e) => e && e.event === "payment.recorded_offline")
+    : undefined;
+  return {
+    offline: {
+      method: OFFLINE_METHOD_LABELS[m],
+      reference: typeof entry?.reference === "string" ? entry.reference : null,
+      receivedOn: typeof entry?.receivedOn === "string" ? entry.receivedOn : null,
+    },
+  };
+}
+
+const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
 const EDITABLE_STATUSES = ["CONFIRMED", "CANCELLED", "COMPLETED"] as const satisfies readonly BookingStatus[];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -198,6 +224,9 @@ type PatchInput = {
   leadPhone?: string;
   adminNotes?: string;
   noRefundReason?: string;
+  /** Raw `received` object; parsed against the booking's price once it is read. */
+  received?: unknown;
+  noPaymentReason?: string;
 };
 
 function parsePatch(body: Record<string, unknown>): PatchInput | string {
@@ -210,6 +239,11 @@ function parsePatch(body: Record<string, unknown>): PatchInput | string {
   const noRefund = readNoRefundReason(body.noRefundReason);
   if (noRefund === "invalid") return "Say in 5 to 500 characters why no money goes back";
   if (noRefund) input.noRefundReason = noRefund;
+  if (body.received !== undefined && body.received !== null) input.received = body.received;
+  const noPayment = readNoRefundReason(body.noPaymentReason);
+  if (noPayment === "invalid") return "Say in 5 to 500 characters why nothing was paid";
+  if (noPayment) input.noPaymentReason = noPayment;
+  if (input.received && input.noPaymentReason) return "Record the money received, or say why nothing was paid, not both";
   if (body.leadName !== undefined) {
     const name = typeof body.leadName === "string" ? body.leadName.trim() : "";
     if (name.length < 2 || name.length > 120) return "Lead name must be 2 to 120 characters";
@@ -236,10 +270,10 @@ function parsePatch(body: Record<string, unknown>): PatchInput | string {
 /** Apply a status change through the seat ledger. Returns nothing; throws BookingRejected. */
 async function applyStatus(
   tx: Prisma.TransactionClient,
-  booking: { id: string; status: BookingStatus },
+  booking: { id: string; status: BookingStatus; totalAmount: Prisma.Decimal },
   to: PatchInput["status"],
   now: Date,
-  cancel: { noRefundReason?: string; adminId: string }
+  cancel: { noRefundReason?: string; adminId: string; received?: unknown; noPaymentReason?: string }
 ): Promise<void> {
   if (!to || to === booking.status) return;
   if (!canAdminTransition(booking.status, to)) {
@@ -251,6 +285,7 @@ async function applyStatus(
     return;
   }
   if (to === "CONFIRMED") {
+    await recordMoneyIn(tx, booking, now, cancel);
     const res = await confirmBooking(tx, booking.id, now);
     if (!res.confirmed) {
       throw new BookingRejected(
@@ -266,6 +301,68 @@ async function applyStatus(
     data: { status: "COMPLETED" },
   });
   if (res.count !== 1) throw new LedgerConflictError("Booking changed while it was being updated. Reload and try again.");
+}
+
+/**
+ * Confirming by hand means the money arrived outside the gateway, or nothing
+ * was paid on purpose. Record which, so the booking's money always adds up and
+ * an offline payment can be refunded later.
+ */
+async function recordMoneyIn(
+  tx: Prisma.TransactionClient,
+  booking: { id: string; totalAmount: Prisma.Decimal },
+  now: Date,
+  opts: { adminId: string; received?: unknown; noPaymentReason?: string }
+): Promise<void> {
+  const captured = await tx.payment.count({ where: { bookingId: booking.id, status: { in: ["CAPTURED", "PARTIAL_REFUND"] } } });
+  if (captured > 0) return; // The gateway already has the money.
+  if (opts.noPaymentReason) {
+    await appendBookingNote(tx, booking.id, `Confirmed with nothing paid: ${opts.noPaymentReason}`, now);
+    return;
+  }
+  if (opts.received === undefined) {
+    throw new BookingRejected(
+      "No payment is recorded on this booking. Record the money the guest paid, or say why nothing was paid.",
+      409,
+      "PAYMENT_REQUIRED"
+    );
+  }
+  const money: ReceivedMoney | string = parseReceivedMoney(opts.received, Number(booking.totalAmount), todayIST());
+  if (typeof money === "string") throw new BookingRejected(money, 400);
+  await tx.payment.create({
+    data: {
+      bookingId: booking.id,
+      amount: money.amount,
+      currency: "INR",
+      status: "CAPTURED",
+      paymentMethod: offlineMethodTag(money.method),
+      eventLog: [
+        {
+          event: "payment.recorded_offline",
+          method: money.method,
+          reference: money.reference,
+          receivedOn: money.receivedOn,
+          adminId: opts.adminId,
+          timestamp: now.toISOString(),
+        },
+      ],
+    },
+  });
+}
+
+/** Add a dated line to the booking's staff notes without losing what's there. */
+async function appendBookingNote(tx: Prisma.TransactionClient, bookingId: string, line: string, now: Date) {
+  const b = await tx.booking.findUniqueOrThrow({
+    where: { id: bookingId },
+    select: { bookingNumber: true, leadName: true, leadEmail: true, leadPhone: true },
+  });
+  const linked = await tx.inquiry.findFirst({
+    where: { OR: [{ subject: b.bookingNumber }, { phone: b.leadPhone, kind: "TRIP" }] },
+    orderBy: { createdAt: "desc" },
+    select: { adminNotes: true },
+  });
+  const stamped = `${now.toISOString().slice(0, 10)}: ${line}`;
+  await saveNotes(tx, b, linked?.adminNotes ? `${linked.adminNotes}\n${stamped}` : stamped);
 }
 
 async function saveNotes(
@@ -332,12 +429,17 @@ export async function PATCH(
           async (tx) => {
             const booking = await tx.booking.findUnique({
               where: { bookingNumber },
-              select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, leadPhone: true },
+              select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, leadPhone: true, totalAmount: true },
             });
             if (!booking) throw new BookingRejected("Booking not found", 404);
             const now = new Date();
 
-            await applyStatus(tx, booking, input.status, now, { noRefundReason: input.noRefundReason, adminId: admin.id });
+            await applyStatus(tx, booking, input.status, now, {
+              noRefundReason: input.noRefundReason,
+              adminId: admin.id,
+              received: input.received,
+              noPaymentReason: input.noPaymentReason,
+            });
             if (input.adminNotes !== undefined) await saveNotes(tx, booking, input.adminNotes);
 
             return tx.booking.update({

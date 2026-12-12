@@ -21,7 +21,8 @@ import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { BookingDrawer } from "@/components/admin/bookings/BookingDrawer";
 import { RefundModal } from "@/components/admin/bookings/RefundModal";
-import { StatusChangeModal, transitionLabel, type StatusChange } from "@/components/admin/bookings/StatusChangeModal";
+import { StatusChangeModal, transitionLabel, type StatusChange, type StatusExtras } from "@/components/admin/bookings/StatusChangeModal";
+import { useIntentKey } from "@/lib/use-intent-key";
 import type { BookingListItem, BookingListResponse, RefundTarget } from "@/components/admin/bookings/types";
 
 const STATUSES: BookingStatus[] = [
@@ -68,18 +69,25 @@ export default function AdminBookingsPage() {
     ]);
   };
 
+  const statusIntent = useIntentKey();
   const changeStatus = useMutation({
-    mutationFn: (change: StatusChange) =>
-      api(`/api/admin/bookings/${encodeURIComponent(change.bookingNumber)}`, {
+    mutationFn: ({ change, extras }: { change: StatusChange; extras?: StatusExtras }) => {
+      const body = { status: change.to, ...extras };
+      return api(`/api/admin/bookings/${encodeURIComponent(change.bookingNumber)}`, {
         method: "PATCH",
-        body: { status: change.to },
-      }),
-    onSuccess: async (_data, change) => {
-      toast.success(`${change.bookingNumber}: ${getStatusMeta(change.to).label.toLowerCase()}`);
+        body,
+        idempotencyKey: statusIntent.keyFor({ bookingNumber: change.bookingNumber, ...body }),
+      });
+    },
+    onSuccess: async (_data, { change, extras }) => {
+      statusIntent.reset();
+      toast.success(`${change.bookingNumber}: ${getStatusMeta(change.to).label.toLowerCase()}`, {
+        description: extras?.received ? `${formatInr(extras.received.amount)} recorded as paid.` : undefined,
+      });
       setStatusChange(null);
       await refreshAfterChange(change.bookingNumber);
     },
-    onError: (err, change) => toast.error(`Couldn't ${transitionLabel(change.to).toLowerCase()}`, { description: errorMessage(err) }),
+    onError: (err, { change }) => toast.error(`Couldn't ${transitionLabel(change.to).toLowerCase()}`, { description: errorMessage(err) }),
   });
 
   const columns: Column<BookingListItem>[] = [
@@ -205,7 +213,7 @@ export default function AdminBookingsPage() {
       <StatusChangeModal
         change={statusChange}
         pending={changeStatus.isPending}
-        onConfirm={(change) => changeStatus.mutate(change)}
+        onConfirm={(change, extras) => changeStatus.mutate({ change, extras })}
         onClose={() => setStatusChange(null)}
       />
       <RefundModal
