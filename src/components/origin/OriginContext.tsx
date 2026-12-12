@@ -18,6 +18,8 @@ const KEY = "onex.origin";
 const MANUAL_KEY = "onex.origin.manual";
 const GEO_ASKED_KEY = "onex.geo_asked";
 const SESSION_CONFIRMED_KEY = "onex.geo_session_confirmed";
+/** Set once the Home page has run its automatic location check, so it runs once per visit, not on every return to Home. */
+const SESSION_AUTO_CHECKED_KEY = "onex.origin.autoChecked";
 const EVENT_KEY = "oxd-origin-change";
 
 const ORIGIN_COORDS: Record<OriginCity, { lat: number; lng: number }> = {
@@ -197,11 +199,17 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       manualRef.current = hasManual;
       geoAsked = window.localStorage.getItem(GEO_ASKED_KEY) === "1";
       confirmedThisSession = window.sessionStorage.getItem(SESSION_CONFIRMED_KEY) === "1";
+      if (window.sessionStorage.getItem(SESSION_AUTO_CHECKED_KEY) === "1") return;
     } catch {
       /* ignore */
     }
 
     if (hasManual) return;
+    try {
+      window.sessionStorage.setItem(SESSION_AUTO_CHECKED_KEY, "1");
+    } catch {
+      /* ignore */
+    }
 
     let cancelled = false;
     let permStatus: PermissionStatus | null = null;

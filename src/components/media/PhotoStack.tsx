@@ -128,6 +128,8 @@ export const PhotoStack = forwardRef<PhotoStackHandle, Props>(function PhotoStac
   useImperativeHandle(ref, () => ({ go: (direction) => !busy.current && settle(direction === 1 ? -1 : 1) }), [settle]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // A drag that ended with no click left behind must not eat the next real tap.
+    swallowClick.current = false;
     if (disabled || busy.current || count < 2) return;
     if (drag.current) {
       // A second finger: this is a pinch, not a swipe.

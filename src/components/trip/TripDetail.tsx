@@ -101,9 +101,9 @@ export function TripDetail({ trip }: { trip: Trip }) {
                   <h1 className="t-display-m text-ink lg:text-[4rem] lg:font-extrabold lg:leading-[1.04]">{trip.name}</h1>
                 </div>
 
-                <dl className="grid grid-cols-2 divide-x divide-paper-line border-y border-paper-line sm:grid-cols-3">
+                <dl className="grid grid-cols-2 border-y border-paper-line sm:grid-cols-3">
                   {facts.map(([label, value]) => (
-                    <div key={label} className="min-w-0 px-4 py-4 first:pl-0 last:hidden sm:px-5 sm:py-5 sm:last:block">
+                    <div key={label} className="min-w-0 border-l border-paper-line px-4 py-4 first:border-l-0 first:pl-0 last:hidden sm:px-5 sm:py-5 sm:last:block">
                       <dt className="t-meta text-ink-muted">{label}</dt>
                       <dd className="mt-1.5 text-[1.0625rem] font-bold text-ink">{value}</dd>
                     </div>

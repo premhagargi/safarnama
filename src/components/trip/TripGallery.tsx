@@ -315,6 +315,10 @@ function Lightbox({
         </p>
         <button
           type="button"
+          // A touch closes on lift, so a tap the browser drops as a click still closes the viewer.
+          onPointerUp={(e) => {
+            if (e.pointerType !== "mouse") close();
+          }}
           onClick={close}
           aria-label="Close photos"
           className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-night-line transition-colors hover:bg-night-800"
