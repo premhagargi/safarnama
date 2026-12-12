@@ -37,7 +37,11 @@ const DISPLAY = `'Cormorant Garamond', Georgia, 'Times New Roman', serif`;
 const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
 const MONO = `'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace`;
 
+/** Font stacks, for blocks built outside this file (the newsletter renderer). */
+export const emailFonts = { display: DISPLAY, sans: SANS, mono: MONO } as const;
+
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
+export const EMAIL_SITE_URL = SITE_URL;
 
 export function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -205,6 +209,8 @@ export interface EmailShellOptions {
   accentBand?: string;
   /** Replaces the default concierge sign-off line. */
   footerNote?: string;
+  /** Marketing mail only: adds the reason line and an unsubscribe link to the footer. */
+  unsubscribeUrl?: string;
 }
 
 const DARK_RULES = `
@@ -228,6 +234,7 @@ export function renderEmail({
   content,
   accentBand,
   footerNote,
+  unsubscribeUrl,
 }: EmailShellOptions): string {
   const logoUrl = `${SITE_URL}/brand/logo-dark.png`;
   // Pads the preview line so Gmail does not trail body copy after it.
@@ -302,7 +309,12 @@ ${accentBand ? `
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0;">
               <a href="${SITE_URL}" style="color:${palette.inkMuted};text-decoration:underline;">onexdestiny.com</a>
               &nbsp;&middot;&nbsp; Concierge +91 98765 43210
-            </p>
+            </p>${
+              unsubscribeUrl
+                ? `
+            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:10px 0 0 0;">You're getting this because you asked for letters from ONE X DESTINY. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`
+                : ""
+            }
           </td>
         </tr>
 

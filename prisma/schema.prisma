@@ -18,35 +18,35 @@ datasource db {
 /// Explorer form submission record.
 /// Primary storage model for Founding Explorer applications.
 model ExplorerSubmission {
-  id                     String    @id @default(cuid())
-  campaignId             String    @default("founding-explorer-2026")
+  id                     String   @id @default(cuid())
+  campaignId             String   @default("founding-explorer-2026")
   fullName               String
   gender                 String?
   email                  String
   rawPhone               String
-  normalizedPhone        String    // E.164 formatted: e.g. +919876543210
+  normalizedPhone        String // E.164 formatted: e.g. +919876543210
   dob                    String?
   lifeChapter            String?
   lifeChapterOther       String?
   dreamDestination       String?
   dreamDestinationCustom String?
-  wishlistDestinations   String[]  // Array of selected wishlist items
-  interests              String[]  // Array of selected interest categories
+  wishlistDestinations   String[] // Array of selected wishlist items
+  interests              String[] // Array of selected interest categories
   notes                  String?
-  revealedDestination    String?   // Name or slug of the revealed collectible destination
-  passSerial             String?   // Unique serial number for the digital pass (e.g. OXD-RJ-749182)
-  ipHash                 String?   // SHA-256 hash of client IP for spam protection
+  revealedDestination    String? // Name or slug of the revealed collectible destination
+  passSerial             String? // Unique serial number for the digital pass (e.g. OXD-RJ-749182)
+  ipHash                 String? // SHA-256 hash of client IP for spam protection
 
   // Referral tracking — which Scout referred this person
-  referralCode           String?
-  referralLink           ReferralLink? @relation(fields: [referralCode], references: [code])
+  referralCode String?
+  referralLink ReferralLink? @relation(fields: [referralCode], references: [code])
 
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Links to a full User account once they register
-  userId                 String?
-  user                   User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   // Enforce unique phone per campaign at the database level to prevent duplicate submissions
   @@unique([normalizedPhone, campaignId], name: "unique_phone_per_campaign")
@@ -63,22 +63,22 @@ model ExplorerSubmission {
 
 /// User accounts — Members, Scouts (interns), Curators, Admins, Super Admins.
 model User {
-  id              String               @id @default(cuid())
-  email           String               @unique
-  phone           String?              @unique
-  name            String?
-  passwordHash    String?              // bcrypt; null if SSO/magic-link only
-  role            UserRole             @default(MEMBER)
-  originCity      String?              // Home origin city, e.g. "mumbai", "delhi"
-  travelStyle     String?              // Preferred travel style
-  companyName     String?              // For B2B tax invoices
-  gstin           String?              // For B2B tax invoices
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
+  id           String   @id @default(cuid())
+  email        String   @unique
+  phone        String?  @unique
+  name         String?
+  passwordHash String? // bcrypt; null if SSO/magic-link only
+  role         UserRole @default(MEMBER)
+  originCity   String? // Home origin city, e.g. "mumbai", "delhi"
+  travelStyle  String? // Preferred travel style
+  companyName  String? // For B2B tax invoices
+  gstin        String? // For B2B tax invoices
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   submissions     ExplorerSubmission[]
   bookings        Booking[]
-  scout           Scout?               // One user may have one Scout profile
+  scout           Scout? // One user may have one Scout profile
   tickets         Ticket[]
   savedTravellers SavedTraveller[]
   savedTrips      SavedTrip[]
@@ -86,11 +86,11 @@ model User {
 }
 
 enum UserRole {
-  MEMBER       // General public / customer
-  SCOUT        // College intern — can refer, earns rewards
-  CURATOR      // Internal curator — can manage trip content
-  ADMIN        // Operational admin — can see bookings, submissions
-  SUPER_ADMIN  // Full access — seeded, no self-service creation
+  MEMBER // General public / customer
+  SCOUT // College intern — can refer, earns rewards
+  CURATOR // Internal curator — can manage trip content
+  ADMIN // Operational admin — can see bookings, submissions
+  SUPER_ADMIN // Full access — seeded, no self-service creation
 }
 
 // ─────────────────────────────────────────────────────────
@@ -100,41 +100,41 @@ enum UserRole {
 /// Scout profile for intern/college hire.
 /// A Scout is always backed by a User record with role=SCOUT.
 model Scout {
-  id              String           @id @default(cuid())
-  userId          String           @unique
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Onboarding
-  onboarding      ScoutOnboarding?
-  onboardedAt     DateTime?        // Set when questionnaire is completed
+  onboarding  ScoutOnboarding?
+  onboardedAt DateTime? // Set when questionnaire is completed
 
   // Referral
-  referralLink    ReferralLink?
+  referralLink ReferralLink?
 
   // Cohort / batch label for grouping interns
-  cohort          String?          // e.g. "2026-batch-1"
+  cohort String? // e.g. "2026-batch-1"
 
   // Flexible reward bag — type and amounts decided later
-  rewards         ScoutReward[]
+  rewards ScoutReward[]
 
   // Aggregate stats (denormalised for fast leaderboards)
-  totalReferrals  Int              @default(0)
-  totalConverted  Int              @default(0) // how many referrals actually submitted
+  totalReferrals Int @default(0)
+  totalConverted Int @default(0) // how many referrals actually submitted
 
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([cohort])
 }
 
 /// Questionnaire answers collected during Scout onboarding.
 model ScoutOnboarding {
-  id          String   @id @default(cuid())
-  scoutId     String   @unique
-  scout       Scout    @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+  id      String @id @default(cuid())
+  scoutId String @unique
+  scout   Scout  @relation(fields: [scoutId], references: [id], onDelete: Cascade)
 
   // Flexible JSONB field — question set can evolve without migrations
-  answers     Json     // { questionKey: answer, ... }
+  answers Json // { questionKey: answer, ... }
 
   submittedAt DateTime @default(now())
 }
@@ -142,41 +142,41 @@ model ScoutOnboarding {
 /// Flexible reward record for a Scout.
 /// Amount/type/conditions are all TBD — stored as JSONB.
 model ScoutReward {
-  id          String       @id @default(cuid())
-  scoutId     String
-  scout       Scout        @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+  id      String @id @default(cuid())
+  scoutId String
+  scout   Scout  @relation(fields: [scoutId], references: [id], onDelete: Cascade)
 
   // Flexible payload: { type: "cash"|"trip_credit"|"discount", amount: 500, notes: "...", ... }
-  data        Json
+  data Json
 
-  status      RewardStatus @default(PENDING)
-  awardedAt   DateTime?
-  createdAt   DateTime     @default(now())
+  status    RewardStatus @default(PENDING)
+  awardedAt DateTime?
+  createdAt DateTime     @default(now())
 
   @@index([scoutId])
 }
 
 enum RewardStatus {
-  PENDING    // Earned but not yet processed
-  APPROVED   // Admin approved
-  PAID       // Disbursed / credited
+  PENDING // Earned but not yet processed
+  APPROVED // Admin approved
+  PAID // Disbursed / credited
   CANCELLED
 }
 
 /// Unique referral link given to each Scout.
 model ReferralLink {
-  id           String               @id @default(cuid())
-  scoutId      String               @unique
-  scout        Scout                @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+  id      String @id @default(cuid())
+  scoutId String @unique
+  scout   Scout  @relation(fields: [scoutId], references: [id], onDelete: Cascade)
 
-  code         String               @unique // e.g. "SCOUT-ADITYA-7F2K"
-  clicks       Int                  @default(0)
-  
+  code   String @unique // e.g. "SCOUT-ADITYA-7F2K"
+  clicks Int    @default(0)
+
   // What unlocking via this link gives the referred person (JSONB — flexible)
-  unlockPayload Json?               // e.g. { type: "discount", percent: 10, message: "..." }
+  unlockPayload Json? // e.g. { type: "discount", percent: 10, message: "..." }
 
-  submissions  ExplorerSubmission[]
-  createdAt    DateTime             @default(now())
+  submissions ExplorerSubmission[]
+  createdAt   DateTime             @default(now())
 
   @@index([code])
 }
@@ -190,26 +190,26 @@ model ReferralLink {
 /// applications. `payload` holds the kind-specific fields so the form set
 /// can evolve without migrations.
 model Inquiry {
-  id              String        @id @default(cuid())
-  kind            InquiryKind
-  status          InquiryStatus @default(NEW)
+  id     String        @id @default(cuid())
+  kind   InquiryKind
+  status InquiryStatus @default(NEW)
 
   name            String
   email           String?
   phone           String?
-  normalizedPhone String?       // E.164, for matching leads across devices
+  normalizedPhone String? // E.164, for matching leads across devices
 
   /// Trip slug, destination slug or business name, depending on `kind`.
-  subject         String?
-  payload         Json?
+  subject String?
+  payload Json?
 
   /// Scout who owned this lead (30-day attribution, plan §5A).
-  referralCode    String?
-  ipHash          String?
-  adminNotes      String?
+  referralCode String?
+  ipHash       String?
+  adminNotes   String?
 
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([kind, status])
   @@index([createdAt])
@@ -218,10 +218,10 @@ model Inquiry {
 }
 
 enum InquiryKind {
-  LEAD      // saved details to unlock a trip, or "get first word"
-  TRIP      // a specific enquiry about a trip
-  PARTNER   // hotel / spa / transport / activity applying to be a partner
-  SCOUT     // college student applying to be a Scout
+  LEAD // saved details to unlock a trip, or "get first word"
+  TRIP // a specific enquiry about a trip
+  PARTNER // hotel / spa / transport / activity applying to be a partner
+  SCOUT // college student applying to be a Scout
 }
 
 enum InquiryStatus {
@@ -239,29 +239,29 @@ enum InquiryStatus {
 /// A curated travel package. Seeded from src/data/trips.ts.
 /// No CRUD — packages are hardcoded and managed via seed script.
 model Package {
-  id             String        @id @default(cuid())
-  slug           String        @unique  // matches Trip.slug in static data
+  id             String      @id @default(cuid())
+  slug           String      @unique // matches Trip.slug in static data
   name           String
-  type           PackageType   @default(TOUR)
-  destination    String        // e.g. "hyderabad"
+  type           PackageType @default(TOUR)
+  destination    String // e.g. "hyderabad"
   durationDays   Int
   durationNights Int
-  priceFrom      Decimal       @db.Decimal(10, 2)
+  priceFrom      Decimal     @db.Decimal(10, 2)
 
   // Seat management — updated atomically on booking/cancellation
   seatsTotal     Int
-  seatsAvailable Int           // CRITICAL: decremented on CONFIRMED booking
-  seatsOnHold    Int           @default(0) // pending payment
+  seatsAvailable Int // CRITICAL: decremented on CONFIRMED booking
+  seatsOnHold    Int @default(0) // pending payment
 
-  isActive       Boolean       @default(true)
-  provisional    Boolean       @default(true) // mirrors static data flag
+  isActive    Boolean @default(true)
+  provisional Boolean @default(true) // mirrors static data flag
 
   // Metadata for confirmation screens
-  shortDesc      String?
-  
-  bookings       Booking[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  shortDesc String?
+
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([slug])
   @@index([isActive])
@@ -278,40 +278,40 @@ enum PackageType {
 
 /// Member booking/reservation for a Package.
 model Booking {
-  id            String        @id @default(cuid())
-  bookingNumber String        @unique  // e.g. "OXD-BK-2026-00001"
+  id            String @id @default(cuid())
+  bookingNumber String @unique // e.g. "OXD-BK-2026-00001"
 
-  userId        String
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  packageId     String
-  package       Package       @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Restrict)
 
   // Traveller details
-  travellers    Int           @default(1)
-  leadName      String        // Primary traveller name
-  leadEmail     String
-  leadPhone     String        // E.164
+  travellers Int    @default(1)
+  leadName   String // Primary traveller name
+  leadEmail  String
+  leadPhone  String // E.164
 
-  status        BookingStatus @default(PENDING)
-  totalAmount   Decimal       @db.Decimal(10, 2)
+  status      BookingStatus @default(PENDING)
+  totalAmount Decimal       @db.Decimal(10, 2)
 
   // Referral attribution
-  referralCode  String?
+  referralCode String?
 
   // Idempotency — prevent duplicate booking submissions
-  idempotencyKey String?      @unique
+  idempotencyKey String? @unique
 
-  expiresAt     DateTime?     // If pending payment, booking hold expires
-  confirmedAt   DateTime?
-  cancelledAt   DateTime?
+  expiresAt   DateTime? // If pending payment, booking hold expires
+  confirmedAt DateTime?
+  cancelledAt DateTime?
 
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  payments      Payment[]
-  refunds       Refund[]
-  tickets       Ticket[]
+  payments Payment[]
+  refunds  Refund[]
+  tickets  Ticket[]
 
   @@index([userId])
   @@index([status])
@@ -320,14 +320,14 @@ model Booking {
 }
 
 enum BookingStatus {
-  PENDING          // Awaiting payment
+  PENDING // Awaiting payment
   PAYMENT_INITIATED // Order created at gateway
-  CONFIRMED        // Payment verified, seats locked
-  CANCELLED        // Cancelled (seats released)
-  EXPIRED          // Payment window lapsed (seats released)
-  COMPLETED        // Trip completed
-  REFUND_PENDING   // Refund requested
-  REFUNDED         // Refund processed
+  CONFIRMED // Payment verified, seats locked
+  CANCELLED // Cancelled (seats released)
+  EXPIRED // Payment window lapsed (seats released)
+  COMPLETED // Trip completed
+  REFUND_PENDING // Refund requested
+  REFUNDED // Refund processed
 }
 
 // ─────────────────────────────────────────────────────────
@@ -337,37 +337,37 @@ enum BookingStatus {
 /// Payment record per transaction attempt. One Booking may have multiple
 /// Payment rows (e.g. first attempt failed, retry succeeded).
 model Payment {
-  id               String        @id @default(cuid())
+  id String @id @default(cuid())
 
-  bookingId        String
-  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
-  amount           Decimal       @db.Decimal(10, 2)
-  currency         String        @default("INR")
-  status           PaymentStatus @default(INITIATED)
+  amount   Decimal       @db.Decimal(10, 2)
+  currency String        @default("INR")
+  status   PaymentStatus @default(INITIATED)
 
   // Gateway references
-  gatewayOrderId   String?       @unique  // Razorpay order_id
-  gatewayPaymentId String?       @unique  // Razorpay payment_id (after capture)
-  gatewaySignature String?       // For verification audit trail
+  gatewayOrderId   String? @unique // Razorpay order_id
+  gatewayPaymentId String? @unique // Razorpay payment_id (after capture)
+  gatewaySignature String? // For verification audit trail
 
-  paymentMethod    String?       // "upi", "card", "netbanking", etc.
+  paymentMethod String? // "upi", "card", "netbanking", etc.
 
   // Idempotency
-  idempotencyKey   String?       @unique
+  idempotencyKey String? @unique
 
   // Raw webhook / event log (JSONB) for full audit trail
   // Appended on every gateway event (created, authorized, captured, failed, refunded)
-  eventLog         Json?         // Array of { event, timestamp, payload }
+  eventLog Json? // Array of { event, timestamp, payload }
 
-  failureReason    String?
-  refundId         String?       // Gateway refund ID if REFUNDED
-  refundedAt       DateTime?
+  failureReason String?
+  refundId      String? // Gateway refund ID if REFUNDED
+  refundedAt    DateTime?
 
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  refunds          Refund[]
+  refunds Refund[]
 
   @@index([bookingId])
   @@index([gatewayOrderId])
@@ -375,13 +375,13 @@ model Payment {
 }
 
 enum PaymentStatus {
-  INITIATED    // Order created, user redirected
-  AUTHORIZED   // Authorized but not captured (rare for UPI)
-  CAPTURED     // Captured / SUCCESS
-  FAILED       // Gateway returned failure
-  REFUNDED     // Fully refunded
+  INITIATED // Order created, user redirected
+  AUTHORIZED // Authorized but not captured (rare for UPI)
+  CAPTURED // Captured / SUCCESS
+  FAILED // Gateway returned failure
+  REFUNDED // Fully refunded
   PARTIAL_REFUND // Partially refunded
-  DISPUTED     // Chargeback raised
+  DISPUTED // Chargeback raised
 }
 
 // ─────────────────────────────────────────────────────────
@@ -389,40 +389,40 @@ enum PaymentStatus {
 // ─────────────────────────────────────────────────────────
 
 model Refund {
-  id              String        @id @default(cuid())
-  refundNumber    String        @unique // e.g. "OXD-RF-2026-00001"
-  gatewayRefundId String?       @unique // "rfnd_..." from Razorpay
+  id              String  @id @default(cuid())
+  refundNumber    String  @unique // e.g. "OXD-RF-2026-00001"
+  gatewayRefundId String? @unique // "rfnd_..." from Razorpay
 
-  paymentId       String
-  payment         Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 
-  bookingId       String
-  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
-  amount          Decimal       @db.Decimal(10, 2)
-  currency        String        @default("INR")
-  status          RefundStatus  @default(PENDING) // PENDING, PROCESSED, FAILED
+  amount   Decimal      @db.Decimal(10, 2)
+  currency String       @default("INR")
+  status   RefundStatus @default(PENDING) // PENDING, PROCESSED, FAILED
 
-  speed           String        @default("normal") // "normal" or "optimum"
-  speedProcessed  String?       // "normal" or "instant"
+  speed          String  @default("normal") // "normal" or "optimum"
+  speedProcessed String? // "normal" or "instant"
 
-  arn             String?       // Acquirer Reference Number / UTR
-  reason          RefundReason  @default(GUEST_CANCELLATION)
-  customReason    String?
-  policyApplied   String?       // e.g. "Tier 1: 100% refund (30+ days notice)"
+  arn           String? // Acquirer Reference Number / UTR
+  reason        RefundReason @default(GUEST_CANCELLATION)
+  customReason  String?
+  policyApplied String? // e.g. "Tier 1: 100% refund (30+ days notice)"
 
-  deductionAmount Decimal       @default(0) @db.Decimal(10, 2)
-  seatsRestored   Int           @default(0)
+  deductionAmount Decimal @default(0) @db.Decimal(10, 2)
+  seatsRestored   Int     @default(0)
 
-  initiatedBy     String?       // Admin user ID or "ADMIN" / "WEBHOOK"
-  adminNotes      String?
+  initiatedBy String? // Admin user ID or "ADMIN" / "WEBHOOK"
+  adminNotes  String?
 
-  rawResponse     Json?         // Full gateway payload
-  failureReason   String?
+  rawResponse   Json? // Full gateway payload
+  failureReason String?
 
-  createdAt       DateTime      @default(now())
-  processedAt     DateTime?
-  updatedAt       DateTime      @updatedAt
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+  updatedAt   DateTime  @updatedAt
 
   @@index([paymentId])
   @@index([bookingId])
@@ -468,17 +468,17 @@ model Room {
 }
 
 model ChatSession {
-  id              String    @id @default(cuid())
-  token           String    @unique
+  id              String   @id @default(cuid())
+  token           String   @unique
   nickname        String
-  nicknameKey     String    @map("nickname_key")
-  roomId          String?   @map("room_id")
-  room            Room?     @relation(fields: [roomId], references: [id], onDelete: SetNull)
-  createdAt       DateTime  @default(now()) @map("created_at")
-  lastSeenAt      DateTime  @map("last_seen_at")
-  expiresAt       DateTime  @map("expires_at")
-  isSuspended     Boolean   @default(false) @map("is_suspended")
-  suspendedReason String?   @map("suspended_reason")
+  nicknameKey     String   @map("nickname_key")
+  roomId          String?  @map("room_id")
+  room            Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now()) @map("created_at")
+  lastSeenAt      DateTime @map("last_seen_at")
+  expiresAt       DateTime @map("expires_at")
+  isSuspended     Boolean  @default(false) @map("is_suspended")
+  suspendedReason String?  @map("suspended_reason")
 
   messages Message[]
   reports  Report[]
@@ -536,33 +536,33 @@ enum ReportStatus {
 /// A support ticket raised by a traveller or member.
 /// Linked directly to bookings and user accounts when available.
 model Ticket {
-  id              String         @id @default(cuid())
-  ticketNumber    String         @unique // e.g. "OXD-TK-2026-10482"
+  id           String @id @default(cuid())
+  ticketNumber String @unique // e.g. "OXD-TK-2026-10482"
 
-  userId          String?
-  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
-  bookingId       String?
-  booking         Booking?       @relation(fields: [bookingId], references: [id], onDelete: SetNull)
-  bookingNumber   String?        // Denormalized for fast indexed queries
+  bookingId     String?
+  booking       Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  bookingNumber String? // Denormalized for fast indexed queries
 
-  customerName    String
-  customerEmail   String
-  customerPhone   String?
+  customerName  String
+  customerEmail String
+  customerPhone String?
 
-  subject         String
-  category        TicketCategory @default(GENERAL_CONCIERGE)
-  priority        TicketPriority @default(MEDIUM)
-  status          TicketStatus   @default(OPEN)
+  subject  String
+  category TicketCategory @default(GENERAL_CONCIERGE)
+  priority TicketPriority @default(MEDIUM)
+  status   TicketStatus   @default(OPEN)
 
-  assignedTo      String?        // Concierge / Admin name or ID
+  assignedTo      String? // Concierge / Admin name or ID
   resolutionNotes String?
   closedAt        DateTime?
 
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  messages        TicketMessage[]
+  messages TicketMessage[]
 
   @@index([status])
   @@index([priority])
@@ -575,9 +575,9 @@ model Ticket {
 /// A threaded message inside a ticket.
 /// Supports both public traveller-visible messages and private internal staff notes.
 model TicketMessage {
-  id             String     @id @default(cuid())
-  ticketId       String
-  ticket         Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   senderRole     SenderRole @default(CUSTOMER) // CUSTOMER, CONCIERGE, SYSTEM
   senderName     String
@@ -585,7 +585,7 @@ model TicketMessage {
   message        String     @db.Text
   isInternalNote Boolean    @default(false)
 
-  createdAt      DateTime   @default(now())
+  createdAt DateTime @default(now())
 
   @@index([ticketId, createdAt])
 }
@@ -627,35 +627,35 @@ enum SenderRole {
 
 /// Co-traveller details saved by a customer for quick expedition booking.
 model SavedTraveller {
-  id           String   @id @default(cuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   fullName     String
-  gender       String?  // "MALE" | "FEMALE" | "OTHER"
-  dateOfBirth  String?  // "YYYY-MM-DD" or Age string
-  relationship String?  // "SELF" | "SPOUSE" | "CHILD" | "PARENT" | "FRIEND" | "COLLEAGUE" | "OTHER"
+  gender       String? // "MALE" | "FEMALE" | "OTHER"
+  dateOfBirth  String? // "YYYY-MM-DD" or Age string
+  relationship String? // "SELF" | "SPOUSE" | "CHILD" | "PARENT" | "FRIEND" | "COLLEAGUE" | "OTHER"
   phone        String?
   email        String?
-  dietary      String?  @default("Standard") // "Standard" | "Vegetarian" | "Vegan" | "Jain" | "Gluten-Free"
-  idType       String?  // "AADHAAR" | "PASSPORT" | "VOTER_ID" | "DRIVING_LICENSE"
+  dietary      String? @default("Standard") // "Standard" | "Vegetarian" | "Vegan" | "Jain" | "Gluten-Free"
+  idType       String? // "AADHAAR" | "PASSPORT" | "VOTER_ID" | "DRIVING_LICENSE"
   idNumber     String?
-  isLead       Boolean  @default(false)
+  isLead       Boolean @default(false)
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
 }
 
 /// Coupons and credits allocated to a customer (MakeMyTrip style wallet / vouchers).
 model UserCoupon {
-  id                    String    @id @default(cuid())
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  code                  String    // e.g. "BATCH001", "EXPLORER-2026"
-  title                 String    // e.g. "Founding Explorer Journey Credit"
+  code                  String // e.g. "BATCH001", "EXPLORER-2026"
+  title                 String // e.g. "Founding Explorer Journey Credit"
   description           String?
   discountType          String    @default("FLAT") // "FLAT" (in INR) or "PERCENT"
   discountValue         Decimal   @db.Decimal(10, 2) // e.g. 5000.00
@@ -666,8 +666,8 @@ model UserCoupon {
   redeemedAt            DateTime?
   redeemedBookingNumber String?
 
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([code])
@@ -675,12 +675,12 @@ model UserCoupon {
 
 /// Trips wishlisted / favourited by a customer.
 model SavedTrip {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  tripSlug  String
-  note      String?  // Optional personal planning note (e.g. "Winter with family")
+  tripSlug String
+  note     String? // Optional personal planning note (e.g. "Winter with family")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -689,18 +689,16 @@ model SavedTrip {
   @@index([userId])
 }
 
-
-
 // ─────────────────────────────────────────────────────────────
 // Idempotency: one row per (scope, key). A retried write with the same
 // Idempotency-Key replays the first response instead of acting twice.
 // ─────────────────────────────────────────────────────────────
 model IdempotencyKey {
   id             String   @id @default(cuid())
-  scope          String   // e.g. "admin.refund.create"
-  key            String   // client-generated, sent in the Idempotency-Key header
+  scope          String // e.g. "admin.refund.create"
+  key            String // client-generated, sent in the Idempotency-Key header
   userId         String?
-  requestHash    String   // sha256 of the request body, so a reused key with a different body is refused
+  requestHash    String // sha256 of the request body, so a reused key with a different body is refused
   status         String   @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
   responseStatus Int?
   responseBody   Json?
@@ -709,4 +707,176 @@ model IdempotencyKey {
 
   @@unique([scope, key])
   @@index([expiresAt])
+}
+
+// ─── Newsletters ────────────────────────────────────────────────────────────
+// A newsletter is a list of content blocks (see src/lib/newsletter/blocks.ts)
+// sent to people who asked for our email. Only EmailSubscriber rows with
+// status SUBSCRIBED are ever sent a campaign; booking alone is not consent.
+
+model Newsletter {
+  id             String            @id @default(cuid())
+  name           String // internal name, never shown to readers
+  subject        String            @default("")
+  preheader      String            @default("")
+  blocks         Json // NewsletterBlock[]
+  audience       String            @default("all") // segment key, see src/lib/newsletter/audience.ts
+  status         NewsletterStatus  @default(DRAFT)
+  /**
+   * Bumped on every save; a stale editor gets 409 instead of overwriting newer work.
+   */
+  version        Int               @default(1)
+  scheduledAt    DateTime?
+  sendStartedAt  DateTime?
+  sentAt         DateTime?
+  recipientCount Int               @default(0)
+  /**
+   * Mode the campaign went out in: sandbox | test | live.
+   */
+  sendMode       String?
+  createdById    String
+  updatedById    String?
+  archivedAt     DateTime?
+  /**
+   * Status before archiving, so unarchive puts it back where it was.
+   */
+  archivedFrom   NewsletterStatus?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  sends  NewsletterSend[]
+  events NewsletterEvent[]
+
+  @@index([status, updatedAt])
+  @@index([status, scheduledAt])
+}
+
+enum NewsletterStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  ARCHIVED
+}
+
+model NewsletterSend {
+  id             String               @id @default(cuid())
+  newsletterId   String
+  newsletter     Newsletter           @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  subscriberId   String?
+  email          String
+  kind           NewsletterSendKind   @default(CAMPAIGN)
+  /**
+   * "c:<newsletterId>:<email>" for campaigns, so nobody gets the same campaign twice.
+   */
+  dedupeKey      String               @unique
+  status         NewsletterSendStatus @default(QUEUED)
+  providerId     String?              @unique
+  error          String?
+  attempts       Int                  @default(0)
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  openedAt       DateTime?
+  clickedAt      DateTime?
+  bouncedAt      DateTime?
+  complainedAt   DateTime?
+  unsubscribedAt DateTime?
+  openCount      Int                  @default(0)
+  clickCount     Int                  @default(0)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  events NewsletterEvent[]
+
+  @@index([newsletterId, kind, status])
+  @@index([newsletterId, email])
+}
+
+enum NewsletterSendKind {
+  CAMPAIGN
+  TEST
+}
+
+enum NewsletterSendStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  DELAYED
+  BOUNCED
+  COMPLAINED
+  FAILED
+  SKIPPED
+}
+
+model NewsletterEvent {
+  id              String          @id @default(cuid())
+  newsletterId    String
+  newsletter      Newsletter      @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  sendId          String?
+  send            NewsletterSend? @relation(fields: [sendId], references: [id], onDelete: SetNull)
+  type            String // delivered | opened | clicked | bounced | complained | delayed | unsubscribed | sent
+  url             String?
+  /**
+   * Webhook message id (svix-id), so a redelivered webhook is counted once.
+   */
+  providerEventId String?         @unique
+  occurredAt      DateTime        @default(now())
+
+  @@index([newsletterId, type])
+  @@index([newsletterId, url])
+}
+
+model EmailSubscriber {
+  id               String           @id @default(cuid())
+  email            String           @unique
+  name             String?
+  userId           String?          @unique
+  status           SubscriberStatus @default(SUBSCRIBED)
+  /**
+   * Where consent came from: manual | import | signup | booking-optin.
+   */
+  source           String           @default("manual")
+  consentAt        DateTime?
+  consentNote      String?
+  unsubscribedAt   DateTime?
+  unsubscribeToken String           @unique
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status, createdAt])
+}
+
+enum SubscriberStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+}
+
+/// A file the team uploaded to Cloudflare R2 (newsletter images now; itinerary
+/// and review photos later). A row starts PENDING when the upload URL is
+/// issued and becomes READY once we've seen the object land with the size and
+/// type we signed for.
+model Asset {
+  id           String      @id @default(cuid())
+  purpose      String // newsletter | itinerary | review
+  key          String      @unique
+  url          String
+  contentType  String
+  size         Int
+  width        Int?
+  height       Int?
+  originalName String?
+  status       AssetStatus @default(PENDING)
+  uploadedById String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([purpose, status, createdAt])
+}
+
+enum AssetStatus {
+  PENDING
+  READY
 }

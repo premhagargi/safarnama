@@ -39,6 +39,13 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: "Marketing",
+    items: [
+      { href: "/admin/newsletters", label: "Newsletters", icon: "mail", keywords: "email campaign letters promotion send" },
+      { href: "/admin/newsletters/subscribers", label: "Subscribers", icon: "customers", keywords: "readers list audience unsubscribe" },
+    ],
+  },
+  {
     label: "System",
     items: [{ href: "/admin/settings", label: "Settings", icon: "settings", keywords: "health database gateway" }],
   },

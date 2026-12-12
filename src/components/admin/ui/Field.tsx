@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type Ref, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/admin/ui/cn";
 import { Icon } from "./Icon";
 
@@ -58,7 +58,7 @@ export function Field({
 const CONTROL =
   "w-full rounded-lg border border-stone-200 bg-white text-[13px] text-stone-900 shadow-[inset_0_1px_1px_rgb(28_25_23/0.03)] outline-none transition-[border-color,box-shadow] placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-crimson focus:ring-[3px] focus:ring-brand-crimson/15 disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-500/15";
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return <input className={cn(CONTROL, "h-9 px-3", className)} {...props} />;
 }
 

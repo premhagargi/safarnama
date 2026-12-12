@@ -39,6 +39,20 @@ const STATUS_MAP: Record<string, StatusMeta> = {
   PROCESSED: { label: "Processed", tone: "green" },
   FAILED: { label: "Failed", tone: "red" },
 
+  // Newsletters, their sends and subscribers
+  DRAFT: { label: "Draft", tone: "gray" },
+  SCHEDULED: { label: "Scheduled", tone: "blue" },
+  SENDING: { label: "Sending", tone: "blue" },
+  SENT: { label: "Sent", tone: "green" },
+  QUEUED: { label: "Queued", tone: "gray" },
+  DELIVERED: { label: "Delivered", tone: "green" },
+  DELAYED: { label: "Delayed", tone: "amber" },
+  BOUNCED: { label: "Bounced", tone: "red" },
+  COMPLAINED: { label: "Marked as spam", tone: "red" },
+  SKIPPED: { label: "Skipped", tone: "gray" },
+  SUBSCRIBED: { label: "Subscribed", tone: "green" },
+  UNSUBSCRIBED: { label: "Unsubscribed", tone: "gray" },
+
   // Tickets
   OPEN: { label: "Open", tone: "amber" },
   IN_PROGRESS: { label: "In progress", tone: "blue" },

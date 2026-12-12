@@ -8,7 +8,7 @@ import { cn } from "@/lib/admin/ui/cn";
 import { Icon } from "@/components/admin/ui/Icon";
 import { Button } from "@/components/admin/ui/Button";
 import { useOverview } from "@/components/admin/dashboard/use-overview";
-import { NAV_GROUPS, isNavActive } from "./nav";
+import { NAV_GROUPS, activeNavItem } from "./nav";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -32,6 +32,7 @@ function useQueueCounts(): Record<string, number> {
 
 export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isSigningOut }: SidebarProps) {
   const pathname = usePathname() ?? "/admin";
+  const current = activeNavItem(pathname);
   const counts = useQueueCounts();
   const roleLabel = adminRole === "SUPER_ADMIN" ? "Super admin" : "Admin";
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -84,7 +85,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
               <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500">{group.label}</p>
               <ul className="space-y-px">
                 {group.items.map((item) => {
-                  const active = isNavActive(item, pathname);
+                  const active = item.href === current?.href;
                   const count = counts[item.href];
                   return (
                     <li key={item.href}>
