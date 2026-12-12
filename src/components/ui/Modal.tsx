@@ -37,6 +37,12 @@ interface ModalProps {
   /** Optional z-index class (default: "z-[250]") */
   zIndexClassName?: string;
   closeAriaLabel?: string;
+  /**
+   * The body opens on a full-bleed photo. On phones the drag handle then floats
+   * over the photo instead of sitting on its own strip, so the picture runs
+   * right to the sheet's rounded top edge with no band of paper above it.
+   */
+  mediaTop?: boolean;
 }
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
@@ -65,6 +71,7 @@ export function Modal({
   footer,
   bodyClassName,
   zIndexClassName = "z-[250]",
+  mediaTop = false,
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
   const [rendered, setRendered] = useState(isOpen);
@@ -236,17 +243,27 @@ export function Modal({
         ref={panelRef}
         tabIndex={-1}
         data-closing={closing ? "true" : "false"}
-        className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-[32px] sm:rounded-[28px] border border-b-0 sm:border-b border-paper-line bg-paper-0 text-ink shadow-2xl outline-none`}
+        className={`oxd-modal-panel relative sm:my-auto flex flex-col w-full ${SIZE_CLASSES[size]} max-h-[88svh] sm:max-h-[90vh] overflow-hidden rounded-t-[32px] sm:rounded-[28px] border border-b-0 sm:border-b border-paper-line ${mediaTop && !hasHeader ? "max-sm:border-0" : ""} bg-paper-0 text-ink shadow-2xl outline-none`}
       >
         {/* Subtle mobile sheet drag-handle indicator (swipe down to dismiss) */}
         <div
-          className="flex justify-center pt-3 pb-1 sm:hidden shrink-0 touch-none"
+          className={
+            mediaTop && !hasHeader
+              ? "absolute inset-x-0 top-0 z-20 mx-auto flex w-28 justify-center pt-2.5 pb-3 sm:hidden touch-none"
+              : "flex justify-center pt-3 pb-1 sm:hidden shrink-0 touch-none"
+          }
           aria-hidden="true"
           onTouchStart={handleSheetTouchStart}
           onTouchMove={handleSheetTouchMove}
           onTouchEnd={handleSheetTouchEnd}
         >
-          <span className="h-1 w-10 rounded-full bg-paper-line" />
+          <span
+            className={
+              mediaTop && !hasHeader
+                ? "h-1 w-10 rounded-full bg-white/85 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.3)]"
+                : "h-1 w-10 rounded-full bg-paper-line"
+            }
+          />
         </div>
 
         {hasHeader ? (

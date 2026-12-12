@@ -72,6 +72,7 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
         size="reading"
         labelledBy="day-dialog-title"
         bodyClassName="p-0"
+        mediaTop={Boolean(photo)}
         footer={
           total > 1 ? (
             <div className="flex items-center justify-between gap-3">
