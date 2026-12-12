@@ -21,6 +21,7 @@ import { Button } from "@/components/admin/ui/Button";
 import { Stat } from "@/components/admin/ui/Stat";
 import { RefundDrawer } from "@/components/admin/refunds/RefundDrawer";
 import type { RefundListResponse, RefundRecord, RefundSyncResult } from "@/components/admin/refunds/types";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 export default function AdminRefundsPage() {
   const queryClient = useQueryClient();
@@ -56,6 +57,7 @@ export default function AdminRefundsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const syncFlash = useFeedbackFlash();
   const sync = useMutation({
     mutationFn: (refund: RefundRecord) =>
       api<RefundSyncResult>(`/api/admin/refunds/${encodeURIComponent(refund.id)}/sync`, { method: "POST" }),
@@ -64,8 +66,12 @@ export default function AdminRefundsPage() {
         description: res.arn ? `Bank reference ${res.arn}` : "The bank hasn't assigned a reference yet.",
       });
       await Promise.all([invalidateRefundDomain(queryClient), invalidateCustomerViews(queryClient)]);
+      syncFlash.succeed();
     },
-    onError: (err) => toast.error("Couldn't refresh refund", { description: errorMessage(err) }),
+    onError: (err) => {
+      syncFlash.fail();
+      toast.error("Couldn't refresh refund", { description: errorMessage(err) });
+    },
   });
 
   const summary = query.data?.summary;
@@ -218,6 +224,8 @@ export default function AdminRefundsPage() {
         refund={selected}
         loading={query.isLoading}
         syncing={sync.isPending}
+        syncDone={syncFlash.done}
+        syncFailed={syncFlash.failed}
         onSync={(r) => sync.mutate(r)}
         onClose={() => setOpen(null)}
       />

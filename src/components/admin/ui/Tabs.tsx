@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/admin/ui/cn";
+import { useSlidingIndicator } from "@/lib/admin/ui/use-sliding-indicator";
 
 export type TabItem<V extends string> = { value: V; label: string; count?: number };
 
@@ -22,6 +23,7 @@ export function Tabs<V extends string>({
   value: V;
   onChange: (value: V) => void;
 }) {
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>('[aria-selected="true"]', value);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = items.findIndex((i) => i.value === value);
     let next: number | null = null;
@@ -39,9 +41,15 @@ export function Tabs<V extends string>({
     <div
       role="tablist"
       aria-label={label}
+      ref={containerRef}
       onKeyDown={onKeyDown}
-      className="no-scrollbar flex gap-1 overflow-x-auto border-b border-stone-200"
+      className="no-scrollbar relative flex gap-1 overflow-x-auto border-b border-stone-200"
     >
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        className="oxd-indicator pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-brand-crimson opacity-0"
+      />
       {items.map((item) => {
         const selected = item.value === value;
         return (
@@ -57,7 +65,7 @@ export function Tabs<V extends string>({
             className={cn(
               "-mb-px inline-flex h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] font-medium transition-colors",
               selected
-                ? "border-brand-crimson text-stone-900"
+                ? "border-transparent text-stone-900"
                 : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-800"
             )}
           >
@@ -75,7 +83,9 @@ export function Tabs<V extends string>({
 export function TabPanel({ idBase, value, children }: { idBase: string; value: string; children: ReactNode }) {
   return (
     <div id={panelId(idBase, value)} role="tabpanel" aria-labelledby={tabId(idBase, value)} tabIndex={0} className="pt-4">
-      {children}
+      <div key={value} className="oxd-fade-in">
+        {children}
+      </div>
     </div>
   );
 }

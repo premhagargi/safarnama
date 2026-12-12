@@ -19,6 +19,7 @@ import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { INQUIRY_STATUSES, inquiryInterest, type InquiryItem, type InquiryStatus } from "./types";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 type InquiryPatch = { status?: InquiryStatus; adminNotes?: string };
 
@@ -62,14 +63,19 @@ export function InquiryDrawer({
 function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState(inquiry.adminNotes ?? "");
+  const noteFlash = useFeedbackFlash();
   const update = useMutation({
     mutationFn: (patch: InquiryPatch) =>
       api(`/api/admin/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "PATCH", body: patch }),
     onSuccess: async (_res, patch) => {
       toast.success(patch.status ? `Marked ${getStatusMeta(patch.status).label.toLowerCase()}` : "Note saved");
       await Promise.all([invalidateInquiryDomain(queryClient), invalidateCustomerViews(queryClient)]);
+      if (patch.adminNotes !== undefined) noteFlash.succeed();
     },
-    onError: (err) => toast.error("Inquiry not updated", { description: errorMessage(err) }),
+    onError: (err, patch) => {
+      if (patch.adminNotes !== undefined) noteFlash.fail();
+      toast.error("Inquiry not updated", { description: errorMessage(err) });
+    },
   });
 
   const payload = Object.entries(inquiry.payload ?? {});
@@ -153,7 +159,9 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
               type="submit"
               size="sm"
               loading={update.isPending && update.variables?.adminNotes !== undefined}
-              disabled={notes === (inquiry.adminNotes ?? "")}
+              done={noteFlash.done}
+              failed={noteFlash.failed}
+              disabled={notes === (inquiry.adminNotes ?? "") && !noteFlash.done}
             >
               Save note
             </Button>

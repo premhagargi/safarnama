@@ -12,6 +12,7 @@ import { Field, Select, Textarea } from "@/components/admin/ui/Field";
 import { Button } from "@/components/admin/ui/Button";
 import { Kbd } from "@/components/admin/ui/Badge";
 import type { TicketStatus } from "./types";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 type Mode = "reply" | "note";
 type After = "keep" | "WAITING_ON_CUSTOMER" | "RESOLVED";
@@ -41,6 +42,7 @@ export function ReplyComposer({
   const [after, setAfter] = useState<After>("WAITING_ON_CUSTOMER");
   const isNote = mode === "note";
 
+  const flash = useFeedbackFlash();
   const send = useMutation({
     mutationFn: () =>
       api<{ ticketStatus?: TicketStatus }>(`/api/admin/tickets/${encodeURIComponent(ticketNumber)}/messages`, {
@@ -56,8 +58,12 @@ export function ReplyComposer({
         description: !isNote && res.ticketStatus ? `Ticket is now ${getStatusMeta(res.ticketStatus).label.toLowerCase()}.` : undefined,
       });
       await onSent();
+      flash.succeed();
     },
-    onError: (err) => toast.error(isNote ? "Note not saved" : "Reply not sent", { description: errorMessage(err) }),
+    onError: (err) => {
+      flash.fail();
+      toast.error(isNote ? "Note not saved" : "Reply not sent", { description: errorMessage(err) });
+    },
   });
 
   const submit = (e?: FormEvent) => {
@@ -103,7 +109,7 @@ export function ReplyComposer({
           <span className="hidden text-xs text-stone-500 sm:inline">
             <Kbd>⌘</Kbd> <Kbd>Enter</Kbd>
           </span>
-          <Button type="submit" variant="primary" icon={isNote ? "lock" : "message"} loading={send.isPending} disabled={!draft.trim()}>
+          <Button type="submit" variant="primary" icon={isNote ? "lock" : "message"} loading={send.isPending} done={flash.done} failed={flash.failed} disabled={!draft.trim() && !flash.done}>
             {isNote ? "Save note" : "Send reply"}
           </Button>
         </div>

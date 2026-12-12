@@ -89,11 +89,12 @@ export function Checkbox({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label: ReactNode; description?: ReactNode }) {
   return (
     <label className={cn("flex cursor-pointer items-start gap-2.5 text-[13px]", className)}>
-      <input
-        type="checkbox"
-        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-300 accent-brand-crimson"
-        {...props}
-      />
+      <input type="checkbox" className="oxd-checkbox peer sr-only" {...props} />
+      <span aria-hidden="true" className="oxd-checkbox-box mt-0.5">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12.5 9.5 17 19 7.5" pathLength={1} className="oxd-check-path" />
+        </svg>
+      </span>
       <span className="min-w-0">
         <span className="font-medium text-stone-800">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-stone-500">{description}</span>}

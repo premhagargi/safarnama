@@ -10,6 +10,7 @@ import { bookingHref, refundHref } from "@/lib/admin/ui/record-links";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import type { TicketBooking, TicketRefund } from "./types";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 /** ARN summary a concierge can paste into a reply. */
 export function refundReplyText(customerName: string, refund: TicketRefund): string {
@@ -36,13 +37,18 @@ export function TicketBookingPanel({
   onRefundSynced: () => Promise<void>;
   onInsertRefund: (refund: TicketRefund) => void;
 }) {
+  const flash = useFeedbackFlash();
   const sync = useMutation({
     mutationFn: (refundId: string) => api(`/api/admin/refunds/${encodeURIComponent(refundId)}/sync`, { method: "POST" }),
     onSuccess: async () => {
       toast.success("Refund status refreshed from the gateway");
       await onRefundSynced();
+      flash.succeed();
     },
-    onError: (err) => toast.error("Couldn't refresh refund", { description: errorMessage(err) }),
+    onError: (err) => {
+      flash.fail();
+      toast.error("Couldn't refresh refund", { description: errorMessage(err) });
+    },
   });
 
   return (
@@ -86,6 +92,8 @@ export function TicketBookingPanel({
                   variant="ghost"
                   icon="refresh"
                   loading={sync.isPending && sync.variables === rf.id}
+                  done={flash.done && sync.variables === rf.id}
+                  failed={flash.failed && sync.variables === rf.id}
                   onClick={() => sync.mutate(rf.id)}
                 >
                   Refresh

@@ -21,6 +21,8 @@ export function RefundDrawer({
   refund,
   loading,
   syncing,
+  syncDone = false,
+  syncFailed = false,
   onSync,
   onClose,
 }: {
@@ -28,6 +30,8 @@ export function RefundDrawer({
   refund: RefundRecord | undefined;
   loading: boolean;
   syncing: boolean;
+  syncDone?: boolean;
+  syncFailed?: boolean;
   onSync: (refund: RefundRecord) => void;
   onClose: () => void;
 }) {
@@ -41,7 +45,7 @@ export function RefundDrawer({
       footer={
         refund &&
         refund.gatewayRefundId && (
-          <Button icon="refresh" loading={syncing} onClick={() => onSync(refund)}>
+          <Button icon="refresh" loading={syncing} done={syncDone} failed={syncFailed} onClick={() => onSync(refund)}>
             Refresh from gateway
           </Button>
         )

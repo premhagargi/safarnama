@@ -20,6 +20,7 @@ import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { transitionLabel, type StatusChange } from "./StatusChangeModal";
 import type { BookingDetail, RefundTarget } from "./types";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 const REFUNDABLE_PAYMENT = new Set(["CAPTURED", "PARTIAL_REFUND"]);
 
@@ -252,14 +253,19 @@ function BookingBody({
 function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial: string }) {
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState(initial);
+  const flash = useFeedbackFlash();
   const save = useMutation({
     mutationFn: () =>
       api(`/api/admin/bookings/${encodeURIComponent(bookingNumber)}`, { method: "PATCH", body: { adminNotes: notes } }),
     onSuccess: async () => {
       toast.success("Note saved");
       await queryClient.invalidateQueries({ queryKey: crmKeys.bookingDetail(bookingNumber) });
+      flash.succeed();
     },
-    onError: (err) => toast.error("Note not saved", { description: errorMessage(err) }),
+    onError: (err) => {
+      flash.fail();
+      toast.error("Note not saved", { description: errorMessage(err) });
+    },
   });
 
   return (
@@ -278,7 +284,7 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
           )}
         </Field>
         <div className="flex justify-end">
-          <Button type="submit" size="sm" loading={save.isPending} disabled={notes === initial}>
+          <Button type="submit" size="sm" loading={save.isPending} done={flash.done} failed={flash.failed} disabled={notes === initial && !flash.done}>
             Save note
           </Button>
         </div>

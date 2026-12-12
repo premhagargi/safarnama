@@ -10,12 +10,14 @@ import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { CommandPalette } from "./CommandPalette";
 import { activeNavItem } from "./nav";
+import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const pathname = usePathname() ?? "/admin";
   const queryClient = useQueryClient();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const flash = useFeedbackFlash(1000);
   const current = activeNavItem(pathname);
 
   useEffect(() => {
@@ -33,7 +35,9 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     setRefreshing(true);
     try {
       await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      flash.succeed();
     } catch (err) {
+      flash.fail();
       toast.error("Refresh failed", { description: errorMessage(err) });
     } finally {
       setRefreshing(false);
@@ -77,6 +81,8 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
         size="sm"
         icon="refresh"
         loading={refreshing}
+        done={flash.done}
+        failed={flash.failed}
         onClick={refresh}
         aria-label="Refresh all data"
         title="Refresh all data"

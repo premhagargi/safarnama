@@ -267,6 +267,36 @@
 .oxd-admin .oxd-check-path[data-drawn] {
   stroke-dashoffset: 0;
 }
+/* Sliding underline or pill behind the selected tab or segment. */
+.oxd-admin .oxd-indicator {
+  transition: transform 340ms var(--ease-spring), width 340ms var(--ease-spring), opacity 120ms var(--ease-standard);
+}
+/* Checkbox: the box fills, then the tick draws in; unticking reverses it. */
+.oxd-admin .oxd-checkbox-box {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 5px;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px #78716c;
+  transition: background-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+}
+.oxd-admin .oxd-checkbox:checked + .oxd-checkbox-box {
+  background: var(--color-brand-crimson, #c42746);
+  box-shadow: inset 0 0 0 1.5px var(--color-brand-crimson, #c42746);
+}
+.oxd-admin .oxd-checkbox:checked + .oxd-checkbox-box .oxd-check-path {
+  stroke-dashoffset: 0;
+}
+.oxd-admin .oxd-checkbox:focus-visible + .oxd-checkbox-box {
+  outline: 2px solid var(--color-brand-crimson, #c42746);
+  outline-offset: 2px;
+}
+.oxd-admin .oxd-checkbox:disabled + .oxd-checkbox-box {
+  box-shadow: inset 0 0 0 1.5px #d6d3d1;
+}
 .oxd-admin .oxd-spin {
   animation: oxd-spin 700ms linear infinite;
   transform-origin: center;
@@ -279,6 +309,8 @@
 @media (prefers-reduced-motion: reduce) {
   .oxd-admin .oxd-swap,
   .oxd-admin .oxd-label,
+  .oxd-admin .oxd-indicator,
+  .oxd-admin .oxd-checkbox-box,
   .oxd-admin .oxd-check-path {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;

@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/admin/ui/cn";
+import { useSlidingIndicator } from "@/lib/admin/ui/use-sliding-indicator";
 
 export type SegmentOption<V extends string> = { value: V; label: string; count?: number };
 
@@ -19,6 +20,7 @@ export function SegmentedControl<V extends string>({
   onChange: (value: V) => void;
   className?: string;
 }) {
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>('[aria-checked="true"]', value);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
@@ -34,9 +36,15 @@ export function SegmentedControl<V extends string>({
     <div
       role="radiogroup"
       aria-label={label}
+      ref={containerRef}
       onKeyDown={onKeyDown}
-      className={cn("inline-flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5", className)}
+      className={cn("relative inline-flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5", className)}
     >
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        className="oxd-indicator pointer-events-none absolute inset-y-0.5 left-0 rounded-md bg-white opacity-0 shadow-[0_1px_2px_rgb(28_25_23/0.08)] ring-1 ring-stone-200"
+      />
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -49,10 +57,8 @@ export function SegmentedControl<V extends string>({
             data-value={option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors",
-              selected
-                ? "bg-white text-stone-900 shadow-[0_1px_2px_rgb(28_25_23/0.08)] ring-1 ring-stone-200"
-                : "text-stone-600 hover:text-stone-900"
+              "relative z-[1] inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors",
+              selected ? "text-stone-900" : "text-stone-600 hover:text-stone-900"
             )}
           >
             {option.label}
