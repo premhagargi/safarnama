@@ -17,6 +17,9 @@ export const crmKeys = {
   newsletterReport: (id: string, params: Record<string, string | number | undefined>) => ["admin", "newsletter-report", id, params] as const,
   newsletterAudience: () => ["admin", "newsletter-audience"] as const,
   subscribers: (params: Record<string, string | number | undefined>) => ["admin", "subscribers", params] as const,
+  itineraries: (params: Record<string, string | number | undefined>) => ["admin", "itineraries", params] as const,
+  itinerary: (id: string) => ["admin", "itinerary", id] as const,
+  itineraryTrips: () => ["admin", "itinerary-trips"] as const,
   uploads: (purpose: string, page: number) => ["admin", "uploads", purpose, page] as const,
 };
 

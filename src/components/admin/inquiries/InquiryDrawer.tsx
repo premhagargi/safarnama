@@ -10,7 +10,7 @@ import { invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDateTime, humanize, whatsappHref } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
-import { Button } from "@/components/admin/ui/Button";
+import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
 import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
@@ -141,6 +141,16 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
           <DetailList items={payload.map(([k, v]) => ({ label: humanize(k.replace(/([a-z])([A-Z])/g, "$1_$2")), value: payloadValue(v) }))} />
         </section>
       )}
+
+      <section>
+        <SectionTitle>Itinerary</SectionTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[13px] text-stone-600">Plan their days and send a link they can accept.</p>
+          <ButtonLink href={`/admin/itineraries?inquiry=${encodeURIComponent(inquiry.id)}`} variant="secondary" size="sm" icon="route">
+            Build an itinerary
+          </ButtonLink>
+        </div>
+      </section>
 
       <section>
         <SectionTitle>Team notes</SectionTitle>

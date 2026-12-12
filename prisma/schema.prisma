@@ -880,3 +880,71 @@ enum AssetStatus {
   PENDING
   READY
 }
+
+// ─────────────────────────────────────────────────────────
+// ITINERARIES (proposals the team builds for one guest)
+// ─────────────────────────────────────────────────────────
+
+/// A day-by-day plan built for one guest or enquiry and shared by a private
+/// link. The guest reads it, then accepts it or asks for changes.
+model Itinerary {
+  id        String          @id @default(cuid())
+  reference String          @unique // e.g. "OXD-IT-2026-4K7Q2M"
+  title     String
+  status    ItineraryStatus @default(DRAFT)
+  /// Bumped on every save; a stale editor gets 409 instead of overwriting newer work.
+  version   Int             @default(1)
+
+  customerName  String  @default("")
+  customerEmail String  @default("")
+  customerPhone String  @default("")
+  userId        String?
+  inquiryId     String?
+  /// Trip slug the plan started from, if any.
+  basedOnTrip   String?
+
+  startDate  String? // YYYY-MM-DD, the guest's first day
+  travellers Int     @default(2)
+  intro      String  @default("")
+  /// ItineraryPlanDay[] (see src/lib/itinerary/days.ts)
+  days       Json
+  included   Json // string[]
+  excluded   Json // string[]
+  /// Total for the whole party in paise; null = price on request.
+  priceTotal Int?
+  priceNote  String  @default("")
+  validUntil String? // YYYY-MM-DD
+
+  /// Secret in the guest's link. Rotating it turns old links off.
+  shareToken String @unique
+  /// What the guest's link shows: a copy of the plan taken when it was last sent.
+  published  Json?
+
+  sentAt        DateTime?
+  firstViewedAt DateTime?
+  lastViewedAt  DateTime?
+  viewCount     Int       @default(0)
+  respondedAt   DateTime?
+  /// What the guest wrote when they accepted or asked for changes.
+  response      String?
+
+  createdById  String
+  updatedById  String?
+  archivedAt   DateTime?
+  archivedFrom ItineraryStatus?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([customerEmail])
+  @@index([inquiryId])
+}
+
+enum ItineraryStatus {
+  DRAFT
+  SENT
+  CHANGES_REQUESTED
+  ACCEPTED
+  DECLINED
+  ARCHIVED
+}

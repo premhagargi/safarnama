@@ -33,6 +33,8 @@ const STATUS_MAP: Record<string, StatusMeta> = {
   CONTACTED: { label: "Contacted", tone: "blue" },
   APPROVED: { label: "Approved", tone: "green" },
   DECLINED: { label: "Declined", tone: "red" },
+  CHANGES_REQUESTED: { label: "Changes asked", tone: "amber" },
+  ACCEPTED: { label: "Accepted", tone: "green" },
   ARCHIVED: { label: "Archived", tone: "gray" },
 
   // Refunds

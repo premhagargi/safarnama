@@ -380,3 +380,75 @@ export function renderOtpEmail(otp: string) {
 
   return { html, text };
 }
+
+/** True when the site can send email at all (SMTP is set up). */
+export function emailConfigured(): boolean {
+  return Boolean(SMTP_USER && SMTP_PASS);
+}
+
+/**
+ * Sends a guest the link to the itinerary the team built for them.
+ * Returns whether the mail went out, so the CRM can say so plainly.
+ */
+export async function sendItineraryEmail({
+  to,
+  name,
+  reference,
+  title,
+  sharePath,
+  startDate,
+  validUntil,
+}: {
+  to: string;
+  name: string;
+  reference: string;
+  title: string;
+  sharePath: string;
+  startDate: string | null;
+  validUntil: string | null;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  if (!transporter) return false;
+  const url = `${SITE_URL}${sharePath}`;
+  const when = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const first = name.trim().split(/\s+/)[0] || "there";
+
+  const html = renderEmail({
+    preheader: `Your day-by-day plan for ${title} is ready to read.`,
+    eyebrow: `Itinerary · ${reference}`,
+    title,
+    content: [
+      heading(escapeHtml(title)),
+      lede(`Hello ${escapeHtml(first)}, here is the plan we put together for you. Read it at your pace, then accept it or tell us what to change.`),
+      dataTable([
+        { label: "Reference", value: escapeHtml(reference), mono: true },
+        ...(startDate ? [{ label: "Starts", value: escapeHtml(when(startDate)) }] : []),
+        ...(validUntil ? [{ label: "Held until", value: escapeHtml(when(validUntil)) }] : []),
+      ]),
+      button(url, "Open your itinerary"),
+      note(`This link is only for you. ${CONCIERGE_HOURS}`),
+    ].join("\n"),
+  });
+
+  const text = plainText([
+    title,
+    ``,
+    `Hello ${first}, here is the plan we put together for you. Read it at your pace, then accept it or tell us what to change.`,
+    ``,
+    `Reference: ${reference}`,
+    startDate ? `Starts: ${when(startDate)}` : false,
+    validUntil ? `Held until: ${when(validUntil)}` : false,
+    ``,
+    `Open your itinerary: ${url}`,
+    ``,
+    `This link is only for you. ${CONCIERGE_HOURS}`,
+  ]);
+
+  try {
+    await transporter.sendMail({ from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`, to, subject: `Your itinerary: ${title}`, text, html });
+    return true;
+  } catch (err) {
+    console.warn("[Email] Failed to send itinerary email:", err);
+    return false;
+  }
+}

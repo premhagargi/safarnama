@@ -14,8 +14,6 @@ import { Input, Select } from "@/components/admin/ui/Field";
 import { Menu } from "@/components/admin/ui/Menu";
 import { Modal } from "@/components/admin/ui/Modal";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
-import { Icon } from "@/components/admin/ui/Icon";
-import { Spinner } from "@/components/admin/ui/Spinner";
 import { cn } from "@/lib/admin/ui/cn";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
@@ -29,7 +27,9 @@ import { PreviewPane } from "./PreviewPane";
 import { TestSendDialog } from "./TestSendDialog";
 import { ReviewSendDialog } from "./ReviewSendDialog";
 import { insertAt } from "./fields";
-import { useNewsletterDoc, type SaveState } from "./use-newsletter-doc";
+import { useNewsletterDoc } from "./use-newsletter-doc";
+import { SaveStatus } from "@/components/admin/ui/SaveStatus";
+import { Banner } from "@/components/admin/ui/Banner";
 
 type Pane = "write" | "preview";
 type Dialog = null | "test" | "review" | "delete";
@@ -371,53 +371,6 @@ function AudienceSelect({ value, onChange, disabled }: { value: string; onChange
       <p className="h-4 truncate text-xs text-stone-500">
         {info.isError ? "Couldn't load audience sizes." : current ? `${current.count.toLocaleString("en-IN")} subscribed · ${current.hint}` : ""}
       </p>
-    </div>
-  );
-}
-
-const SAVE_COPY: Record<SaveState, string> = {
-  saved: "Saved",
-  pending: "Editing",
-  saving: "Saving",
-  error: "Not saved",
-  conflict: "Not saved",
-  locked: "Locked",
-};
-
-/** Fixed width so the header never moves as the state changes. */
-function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
-  return (
-    <span className="inline-flex w-[6.5rem] items-center justify-end gap-1.5 text-xs text-stone-500" aria-live="polite">
-      {state === "saving" ? (
-        <Spinner size={12} />
-      ) : state === "saved" ? (
-        <Icon name="check" size={13} className="oxd-pop-in text-emerald-600" />
-      ) : state === "error" ? (
-        <Icon name="alert" size={13} className="text-red-600" />
-      ) : null}
-      {state === "error" ? (
-        <button type="button" onClick={onRetry} className="font-medium text-red-700 underline underline-offset-2">
-          Retry save
-        </button>
-      ) : (
-        <span>{SAVE_COPY[state]}</span>
-      )}
-    </span>
-  );
-}
-
-function Banner({ tone, icon, text, children }: { tone: "info" | "warning"; icon: "alertTriangle" | "lock" | "archive" | "calendar"; text: string; children?: React.ReactNode }) {
-  return (
-    <div
-      role={tone === "warning" ? "alert" : "status"}
-      className={cn(
-        "oxd-fade-in flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3.5 py-2.5 text-[13px]",
-        tone === "warning" ? "border-amber-200 bg-amber-50 text-amber-950" : "border-stone-200 bg-stone-50 text-stone-700"
-      )}
-    >
-      <Icon name={icon} size={16} className={tone === "warning" ? "text-amber-600" : "text-stone-500"} />
-      <p className="min-w-0 flex-1">{text}</p>
-      <div className="flex gap-2">{children}</div>
     </div>
   );
 }
