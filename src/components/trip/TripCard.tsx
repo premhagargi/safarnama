@@ -4,7 +4,6 @@ import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { Icon } from "@/components/ui/Icon";
-import { useFavourites } from "@/components/trip/FavouritesContext";
 import { getDestination } from "@/data/destinations";
 import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import type { Destination, OriginCity, Trip } from "@/data/types";
@@ -12,7 +11,6 @@ import { originName } from "@/data/origins";
 import { dateRangeTitle, rupees, year } from "@/lib/format";
 
 export interface EditorialTripCardProps {
-  slug: string;
   title: string;
   href: string;
   badge: string;
@@ -31,7 +29,6 @@ export interface EditorialTripCardProps {
  * /destinations/, and /account/saved/.
  */
 export function TripEditorialCard({
-  slug,
   title,
   href,
   badge,
@@ -43,12 +40,10 @@ export function TripEditorialCard({
   priority = false,
   sizes = "(min-width:1280px) 30vw, (min-width:640px) 46vw, 94vw",
 }: EditorialTripCardProps) {
-  const { isFavourite, toggleFavourite } = useFavourites();
-  const saved = isFavourite(slug);
 
   return (
     <article className="oxd-card oxd-card--interactive photo-zoom group relative flex h-full flex-col">
-      {/* Full-card accessible link overlay (sits above media & paper body, below the z-20 favourite button) */}
+      {/* Full-card accessible link overlay */}
       <Link
         href={href}
         aria-label={`Explore ${title}`}
@@ -76,29 +71,12 @@ export function TripEditorialCard({
           className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-night-900/92 via-night-900/45 to-transparent"
         />
 
-        {/* Top Bar: Frosted Type Badge + Persistent Favourite Toggle */}
+        {/* Top Bar: Type Badge */}
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full border border-white/25 bg-night-900/55 px-3 py-1 text-[0.6875rem] font-semibold tracking-wide text-ivory backdrop-blur-md">
             {badge}
           </span>
 
-          <button
-            type="button"
-            aria-label={saved ? `Remove ${title} from favourites` : `Save ${title} to favourites`}
-            aria-pressed={saved}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              void toggleFavourite(slug, title);
-            }}
-            className={`pointer-events-auto relative z-20 grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-md transition-colors cursor-pointer ${
-              saved
-                ? "border-crimson bg-crimson text-ivory"
-                : "border-white/25 bg-night-900/45 text-ivory hover:border-white/55 hover:bg-night-900/65"
-            }`}
-          >
-            <Icon name="heart" size={15} strokeWidth={2} filled={saved} />
-          </button>
         </div>
 
         {/* Bottom Overlay: Dates + Duration, Title */}
@@ -110,7 +88,6 @@ export function TripEditorialCard({
           <h3 className="font-[family-name:var(--font-display)] text-[1.35rem] sm:text-[1.48rem] font-normal leading-[1.12] tracking-[-0.01em] text-white line-clamp-2">
             {title}
           </h3>
-
         </div>
       </div>
 
@@ -179,7 +156,6 @@ export const TripCard = memo(function TripCard({
 
   return (
     <TripEditorialCard
-      slug={trip.slug}
       title={trip.name}
       href={href}
       badge={trip.type === "tour" ? "Small group tour" : "Stay-led vacation"}

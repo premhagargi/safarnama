@@ -58,7 +58,6 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
               className="snap-start shrink-0 w-[82vw] sm:w-[320px] lg:w-auto"
             >
               <TripEditorialCard
-                slug={t.slug}
                 title={t.tripName}
                 href={t.href}
                 badge={t.kind === "Tour" ? "Small group tour" : "Stay-led vacation"}

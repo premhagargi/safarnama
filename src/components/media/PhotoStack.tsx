@@ -72,22 +72,26 @@ export const PhotoStack = forwardRef<PhotoStackHandle, Props>(function PhotoStac
       const ms = animate && !reducedMotion() ? DURATION : 0;
       layers.current.forEach((el, i) => {
         const k = i - index;
-        let x = 0;
+        // Positions are a share of the card's own width (plus a fixed px park), so they stay right
+        // even when the frame is measured before it has a size, e.g. inside a dialog that is opening.
+        let f = 0;
+        let px = 0;
         let s = 1;
         let d = 0;
         if (k === 0) {
-          x = p > 0 ? p * w : 0;
+          f = p > 0 ? p : 0;
           s = p < 0 ? 1 + SINK * p : 1;
           d = p < 0 ? -p * DIM : 0;
         } else if (k === 1) {
           // Parked past the edge by its shadow's width, so no shadow shows at rest.
-          x = p < 0 ? (1 + p) * (w + PARK) : w + PARK;
+          f = p < 0 ? 1 + p : 1;
+          px = p < 0 ? (1 + p) * PARK : PARK;
         } else if (k === -1) {
           s = 1 - SINK + (p > 0 ? SINK * p : 0);
           d = p > 0 ? (1 - p) * DIM : DIM;
         }
         el.style.transition = ms ? `transform ${ms}ms ${EASE}` : "none";
-        el.style.transform = `translate3d(${x}px,0,0) scale(${s})`;
+        el.style.transform = `translate3d(calc(${f * 100}% + ${px}px),0,0) scale(${s})`;
         const dim = dims.current.get(i);
         if (dim) {
           dim.style.transition = ms ? `opacity ${ms}ms ${EASE}` : "none";
