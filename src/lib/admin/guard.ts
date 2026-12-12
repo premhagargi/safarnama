@@ -71,6 +71,10 @@ export function pickEnum<T extends string>(value: string | null | undefined, all
 
 /** Hide internal error text from clients in production. */
 export function publicErrorMessage(e: unknown, fallback: string): string {
+  // P2021: a table this screen needs isn't in the database yet.
+  if (typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2021") {
+    return "This part of the CRM needs a one-time database update (prisma db push) before it can be used.";
+  }
   if (process.env.NODE_ENV !== "production" && e instanceof Error && e.message) return e.message;
   return fallback;
 }

@@ -52,6 +52,13 @@ function isUniqueViolation(e: unknown): boolean {
   return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 }
 
+/** P2021: the table isn't in this database yet (schema not pushed). */
+export function isMissingTable(e: unknown): boolean {
+  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2021";
+}
+
+let warnedMissingTable = false;
+
 /**
  * Run `handler` at most once per (scope, key). The handler must return a
  * NextResponse whose body is JSON.
@@ -76,6 +83,16 @@ export async function withIdempotency(
       data: { scope, key, userId, requestHash, expiresAt: new Date(now.getTime() + TTL_MS) },
     });
   } catch (e) {
+    if (isMissingTable(e)) {
+      // The database hasn't had the IdempotencyKey table added yet. Bookings
+      // and payments must keep working, so run unguarded (the client still
+      // blocks double clicks) and say so loudly in the logs.
+      if (!warnedMissingTable) {
+        warnedMissingTable = true;
+        console.error("[idempotency] IdempotencyKey table is missing; run `prisma db push`. Requests run without replay protection until then.");
+      }
+      return handler();
+    }
     if (!isUniqueViolation(e)) throw e;
     const existing = await prisma.idempotencyKey.findUnique({ where: { scope_key: { scope, key } } });
     if (!existing) return err("Please retry the request", 409);
