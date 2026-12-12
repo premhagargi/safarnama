@@ -110,7 +110,16 @@ export function TripGallery({
       </div>
 
       {open !== null && usable.length > 0 ? (
-        <Lightbox photos={usable} title={title} start={Math.min(open, usable.length - 1)} onClose={() => setOpen(null)} />
+        <Lightbox
+          photos={usable}
+          title={title}
+          start={Math.min(open, usable.length - 1)}
+          onClose={(last) => {
+            // The photo on the page follows the one you closed full screen on.
+            setSlide(last);
+            setOpen(null);
+          }}
+        />
       ) : null}
     </>
   );
@@ -125,7 +134,7 @@ function Lightbox({
   photos: Photo[];
   title: string;
   start: number;
-  onClose: () => void;
+  onClose: (index: number) => void;
 }) {
   const [index, setIndex] = useState(start);
   const [prevIndex, setPrevIndex] = useState(start);
@@ -304,7 +313,7 @@ function Lightbox({
       ref={dialogRef}
       onClose={() => {
         resetZoom();
-        onClose();
+        onClose(index);
       }}
       aria-label={`${title} photos`}
       className="surface-night fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none grid-rows-[auto_minmax(0,1fr)_auto] border-0 p-0 open:grid"
