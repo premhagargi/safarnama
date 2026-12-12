@@ -327,7 +327,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                       <button type="button" onClick={() => toggle("trails", p.slug, 2)} aria-pressed={on} className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl border text-left transition-colors ${on ? "border-champagne" : "border-night-line hover:border-ivory/40"}`}>
                         {p.img ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${on ? "scale-105" : "opacity-80 group-hover:scale-105"}`} />
+                          <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${on ? "" : "opacity-80 group-hover:opacity-100"}`} />
                         ) : <span className="atmosphere absolute inset-0" />}
                         <span className="scrim-bottom absolute inset-0" />
                         <span className="absolute inset-x-3 bottom-3 grid gap-0.5">

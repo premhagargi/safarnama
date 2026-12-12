@@ -210,7 +210,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
 
       {/* ── Next destination ─────────────────────────────────── */}
       <Link href={`/destinations/${next.slug}/`} className="surface-night group relative block isolate overflow-hidden border-t border-night-line">
-        <Scene destination={next} sizes="100vw" decorative className="absolute inset-0 -z-20 opacity-70 transition-transform duration-[1600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105" />
+        <Scene destination={next} sizes="100vw" decorative className="absolute inset-0 -z-20 opacity-70" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-night-900/55" />
         <div className="wrap grid min-h-[44svh] content-center gap-4 py-20">
           <p className="t-meta text-champagne">Next · Destination {next.number}</p>

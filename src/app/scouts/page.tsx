@@ -129,9 +129,8 @@ export default function ScoutsPage() {
             <h2 data-reveal-item className="t-display-m">Six rules, <em className="font-normal italic">stated plainly.</em></h2>
           </Reveal>
           <ul className="grid border-t border-ink/80">
-            {RULES.map(([k, v], i) => (
-              <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[48px_190px_1fr] sm:items-baseline sm:gap-6">
-                <span className="t-meta text-brass">{String(i + 1).padStart(2, "0")}</span>
+            {RULES.map(([k, v]) => (
+              <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[190px_1fr] sm:items-baseline sm:gap-6">
                 <span className="t-heading-m">{k}</span>
                 <span className="text-ink-muted">{v}</span>
               </li>

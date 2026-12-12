@@ -20,7 +20,7 @@ import { originName } from "@/data/origins";
 import { allTrips, getTrip, isOwnWay, nextDeparture, tripPath } from "@/data/queries";
 import { STORIES } from "@/data/stories";
 import type { FaqItem } from "@/data/types";
-import { dateRange, dateRangeTitle, rupees, two, year } from "@/lib/format";
+import { dateRange, dateRangeTitle, rupees, year } from "@/lib/format";
 import { faqLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -278,9 +278,8 @@ export default function HomePage() {
             </h2>
           </Reveal>
           <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
-            {PROMISES.map(([k, v], i) => (
-              <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[56px_220px_1fr] sm:items-baseline sm:gap-6">
-                <span className="t-meta text-brass">{two(i + 1)}</span>
+            {PROMISES.map(([k, v]) => (
+              <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[220px_1fr] sm:items-baseline sm:gap-6">
                 <span className="t-heading-m">{k}</span>
                 <span className="text-ink-muted">{v}</span>
               </li>

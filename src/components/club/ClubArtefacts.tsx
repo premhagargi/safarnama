@@ -50,7 +50,7 @@ export function ClubArtefacts() {
                 </div>
 
                 <div className="mt-8 border-t border-paper-line pt-4">
-                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted/70">
+                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                     Standard Issue · Hand Crafted
                   </span>
                 </div>

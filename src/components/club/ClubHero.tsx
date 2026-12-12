@@ -70,18 +70,18 @@ export function ClubHero() {
             className="flex items-center gap-6 border-t border-paper-line pt-6 text-[0.8125rem] text-ink-muted"
           >
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">01</span>
-              <p className="text-[0.75rem]">Automatic at 1 Trip</p>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">1 trip</span>
+              <p className="text-[0.75rem]">and you’re a member</p>
             </div>
             <div className="h-4 w-px bg-paper-line" />
             <div>
               <span className="font-price font-semibold text-ink">₹5,000</span>
-              <p className="text-[0.75rem]">Journey Credit per Trip</p>
+              <p className="text-[0.75rem]">journey credit per trip</p>
             </div>
             <div className="h-4 w-px bg-paper-line" />
             <div>
               <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">8–12</span>
-              <p className="text-[0.75rem]">Max Cohort Size</p>
+              <p className="text-[0.75rem]">people per group, at most</p>
             </div>
           </div>
         </Reveal>

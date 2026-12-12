@@ -157,7 +157,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
       <button
         type="button"
         onClick={() => setDropdownOpen((prev) => !prev)}
-        className={`relative hidden h-9 w-9 shrink-0 lg:flex items-center justify-center rounded-full transition-transform duration-200 cursor-pointer border hover:scale-105 active:scale-95 shadow-xs ${
+        className={`relative hidden h-9 w-9 shrink-0 lg:flex items-center justify-center rounded-full transition-transform duration-200 cursor-pointer border active:scale-95 shadow-xs ${
           night
             ? "border-champagne/40 bg-night-800 text-ivory hover:border-champagne ring-1 ring-champagne/20"
             : "border-paper-line bg-paper-0 text-ink hover:border-brass/80 ring-1 ring-black/5"

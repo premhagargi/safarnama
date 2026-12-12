@@ -20,21 +20,16 @@ export function ClubPerks() {
 
         {/* 6-Grid Feature Cards */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {CLUB_PERKS.map((perk, idx) => (
+          {CLUB_PERKS.map((perk) => (
             <article
               key={perk.id}
               className="oxd-card oxd-card--interactive group relative flex flex-col"
             >
               <div className="oxd-card__surface flex flex-1 flex-col justify-between border border-paper-line/45 bg-paper-50/40 p-6 sm:p-7">
                 <div className="grid gap-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.14em] text-brass font-medium">
-                      {perk.tag}
-                    </span>
-                    <span className="font-[family-name:var(--font-mono)] text-[0.875rem] font-light text-ink-muted/50">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                  </div>
+                  <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.14em] text-brass font-medium">
+                    {perk.tag}
+                  </span>
 
                   <h3 className="font-[family-name:var(--font-display)] text-[1.25rem] sm:text-[1.35rem] font-medium leading-snug text-ink transition-colors group-hover:text-brass">
                     {perk.title}

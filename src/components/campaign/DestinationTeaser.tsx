@@ -42,7 +42,7 @@ export function DestinationTeaser() {
                   destination={dest}
                  
                   decorative
-                  className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="h-full w-full"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-night-800 via-transparent to-black/30" />
                 

@@ -15,7 +15,7 @@ const CALLOUTS = [
 
 /**
  * The card as a specification sheet: front and back with dimension lines
- * and numbered callouts. Paper surface — this is a decision-grade object.
+ * and plain callouts. Paper surface — this is a decision-grade object.
  */
 export function CardSpec({ withLink = true, idSuffix = "spec" }: { withLink?: boolean; idSuffix?: string }) {
   const dest = getDestination("spiti");
@@ -43,15 +43,14 @@ export function CardSpec({ withLink = true, idSuffix = "spec" }: { withLink?: bo
             }
             intro="One card per trip, numbered by destination. You only get it by going — no card for a trip you didn’t take."
           />
-          <ol className="grid gap-0 border-t border-paper-line">
-            {CALLOUTS.map((c, i) => (
-              <li key={c.k} className="grid grid-cols-[44px_88px_1fr] items-baseline gap-3 border-b border-paper-line py-3.5">
-                <span className="t-meta text-brass">{String(i + 1).padStart(2, "0")}</span>
+          <ul className="grid gap-0 border-t border-paper-line">
+            {CALLOUTS.map((c) => (
+              <li key={c.k} className="grid grid-cols-[88px_1fr] items-baseline gap-3 border-b border-paper-line py-3.5">
                 <span className="t-label">{c.k}</span>
                 <span className="text-[0.9375rem] text-ink-muted">{c.v}</span>
               </li>
             ))}
-          </ol>
+          </ul>
           {withLink ? (
             <Link href="/about/#the-card" className="link-arrow self-start">
               More about the card <Icon name="arrow" size={16} />

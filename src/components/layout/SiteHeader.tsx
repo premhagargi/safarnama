@@ -284,7 +284,6 @@ export function SiteHeader() {
                         aria-current={active ? "page" : undefined}
                         className="flex items-center gap-4 py-[1.1rem]"
                       >
-                        <span className="t-meta w-5 text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                         <span
                           className={`font-[family-name:var(--font-display)] text-[1.9rem] font-extralight leading-none ${
                             active ? "text-crimson" : "text-ink"

@@ -39,9 +39,8 @@ export default function PartnersPage() {
         <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <SectionHead label="Who we work with" title={<>Five kinds of partner</>} />
           <ul className="grid border-t border-paper-line">
-            {CATEGORIES.map(([k, v], i) => (
-              <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[48px_160px_1fr] sm:items-baseline sm:gap-6">
-                <span className="t-meta text-brass">{String(i + 1).padStart(2, "0")}</span>
+            {CATEGORIES.map(([k, v]) => (
+              <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-6">
                 <span className="t-heading-m">{k}</span>
                 <span className="text-ink-muted">{v}</span>
               </li>
