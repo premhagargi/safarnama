@@ -35,7 +35,6 @@ export const metadata = pageMetadata({
 /* ── What we do: the four things, in plain words ──────────────────── */
 const DOORS: Door[] = [
   {
-    number: "01",
     title: "Tours",
     href: "/tours/",
     line: "Hosted group trips on fixed dates. Small groups, one host the whole way.",
@@ -44,7 +43,6 @@ const DOORS: Door[] = [
     cta: "See tours",
   },
   {
-    number: "02",
     title: "Vacations",
     href: "/vacations/",
     line: "Stay in one great place at your own pace, with just your group.",
@@ -53,7 +51,6 @@ const DOORS: Door[] = [
     cta: "See vacations",
   },
   {
-    number: "03",
     title: "Events",
     href: "/events/",
     line: "Dinners and meetups in your city, between trips.",
@@ -62,7 +59,6 @@ const DOORS: Door[] = [
     cta: "See events",
   },
   {
-    number: "04",
     title: "The Club",
     href: "/club/",
     line: "Perks that start with your first trip — credit, early dates, a members' card.",
