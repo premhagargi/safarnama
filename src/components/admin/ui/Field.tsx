@@ -38,7 +38,7 @@ export function Field({
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-stone-800">
         <span>{label}</span>
-        {optional && <span className="text-xs font-normal text-stone-400">Optional</span>}
+        {optional && <span className="text-xs font-normal text-stone-500">Optional</span>}
       </label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {error && (
@@ -75,7 +75,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
       <Icon
         name="chevronDown"
         size={14}
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400"
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500"
       />
     </div>
   );

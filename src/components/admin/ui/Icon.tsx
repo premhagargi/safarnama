@@ -1,52 +1,115 @@
-import { ICON_PATHS, type AdminIconName, type IconNode } from "./icon-paths";
+import { useId, type ReactElement, type SVGProps } from "react";
+import {
+  ICON_FILLED,
+  ICON_PATHS,
+  opticalStroke,
+  type AdminIconName,
+  type FilledIconName,
+  type IconNode,
+} from "./icon-paths";
 
 export type { AdminIconName };
 
-/**
- * Optical stroke: thin strokes fade out at small sizes and look heavy at large
- * ones, so the pen gets a little bolder as the icon gets smaller.
- */
-function opticalStroke(size: number): number {
-  if (size <= 12) return 2.1;
-  if (size <= 14) return 1.95;
-  if (size <= 18) return 1.8;
-  return 1.65;
-}
+type ShapeProps = SVGProps<SVGPathElement & SVGCircleElement & SVGRectElement>;
 
-function renderNode(node: IconNode, i: number) {
-  if ("p" in node) return <path key={i} d={node.p} />;
-  if ("c" in node) return <circle key={i} cx={node.c[0]} cy={node.c[1]} r={node.c[2]} />;
+function shape(node: IconNode, key: string, props: ShapeProps): ReactElement {
+  if ("p" in node) return <path key={key} d={node.p} {...props} />;
+  if ("c" in node) return <circle key={key} cx={node.c[0]} cy={node.c[1]} r={node.c[2]} {...props} />;
   const [x, y, width, height, rx] = node.r;
-  return <rect key={i} x={x} y={y} width={width} height={height} rx={rx} />;
+  return <rect key={key} x={x} y={y} width={width} height={height} rx={rx} {...props} />;
 }
 
-/** The CRM's in-house icon set. Decorative by default; give meaning with text, not icons alone. */
+function penProps(node: IconNode, stroke: number, color: string): ShapeProps {
+  return {
+    fill: "none",
+    stroke: color,
+    strokeWidth: node.w ?? stroke,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeDasharray: "dash" in node ? node.dash : undefined,
+  };
+}
+
+/** Ink for a drawn node. Knocks and holes are cut out of everything drawn before them. */
+function inkProps(node: IconNode, stroke: number): ShapeProps {
+  if (node.m === "fill") return { fill: "currentColor", stroke: "none" };
+  return penProps(node, stroke, "currentColor");
+}
+
+/** Black in a mask erases. Masks don't inherit the svg's caps, so they are set here. */
+function eraseProps(node: IconNode, stroke: number): ShapeProps {
+  if (node.m === "hole") return { fill: "#000", stroke: "none" };
+  return penProps(node, stroke, "#000");
+}
+
+function hasCut(nodes: readonly IconNode[]): boolean {
+  return nodes.some((n) => n.m === "knock" || n.m === "hole");
+}
+
+function renderNodes(nodes: readonly IconNode[], stroke: number, idBase: string) {
+  if (!hasCut(nodes)) return { defs: [], body: nodes.map((n, i) => shape(n, `n${i}`, inkProps(n, stroke))) };
+
+  const defs: ReactElement[] = [];
+  let body: ReactElement[] = [];
+  nodes.forEach((node, i) => {
+    if (node.m !== "knock" && node.m !== "hole") {
+      body.push(shape(node, `n${i}`, inkProps(node, stroke)));
+      return;
+    }
+    const id = `${idBase}-${i}`;
+    defs.push(
+      <mask key={id} id={id} maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28">
+        <rect x="-2" y="-2" width="28" height="28" fill="#fff" />
+        {shape(node, "cut", eraseProps(node, stroke))}
+      </mask>,
+    );
+    body = [
+      <g key={id} mask={`url(#${id})`}>
+        {body}
+      </g>,
+    ];
+  });
+  return { defs, body };
+}
+
+function isFilledName(name: AdminIconName): name is AdminIconName & FilledIconName {
+  return name in ICON_FILLED;
+}
+
+/**
+ * The CRM's in-house icon set. Decorative by default; give meaning with text, not icons alone.
+ * `filled` switches to the solid variant for selected and active states, where one exists.
+ */
 export function Icon({
   name,
   size = 16,
   className,
   strokeWidth,
+  filled = false,
 }: {
   name: AdminIconName;
   size?: number;
   className?: string;
   strokeWidth?: number;
+  filled?: boolean;
 }) {
+  const idBase = `oxi${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const nodes: readonly IconNode[] =
+    filled && isFilledName(name) ? ICON_FILLED[name] : ICON_PATHS[name];
+  const { defs, body } = renderNodes(nodes, strokeWidth ?? opticalStroke(size), idBase);
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth ?? opticalStroke(size)}
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       aria-hidden="true"
       focusable="false"
     >
-      {ICON_PATHS[name].map(renderNode)}
+      {defs.length > 0 && <defs>{defs}</defs>}
+      {body}
     </svg>
   );
 }

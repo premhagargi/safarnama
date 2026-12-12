@@ -75,7 +75,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         className="oxd-pop-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_24px_64px_rgb(28_25_23/0.25)]"
       >
         <div className="flex items-center gap-2.5 border-b border-stone-200 px-4">
-          <Icon name="search" size={16} className="text-stone-400" />
+          <Icon name="search" size={16} className="text-stone-500" />
           <input
             data-autofocus
             role="combobox"
@@ -111,9 +111,9 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   index === activeIndex ? "bg-stone-100 text-stone-900" : "text-stone-700"
                 )}
               >
-                <Icon name={command.icon} size={16} className="text-stone-400" />
+                <Icon name={command.icon} size={16} className="text-stone-500" />
                 <span className="flex-1 truncate">{command.label}</span>
-                <span className="text-xs text-stone-400">{command.hint}</span>
+                <span className="text-xs text-stone-500">{command.hint}</span>
               </li>
             ))
           )}

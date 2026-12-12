@@ -101,7 +101,7 @@ export default function AdminRefundsPage() {
       key: "arn",
       header: "Bank reference",
       hideBelow: "md",
-      render: (r) => (r.arn ? <span className="oxd-num text-stone-700">{r.arn}</span> : <span className="text-stone-400">Pending</span>),
+      render: (r) => (r.arn ? <span className="oxd-num text-stone-700">{r.arn}</span> : <span className="text-stone-500">Pending</span>),
     },
     { key: "reason", header: "Reason", hideBelow: "lg", render: (r) => <span className="text-stone-600">{displayReasonLabel(r.reason)}</span> },
     {

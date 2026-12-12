@@ -20,7 +20,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
         <p className="mt-1 max-w-sm text-[13px] text-stone-500">
           Nothing was changed. Try again, or go back to the dashboard.
         </p>
-        {error.digest && <p className="mt-2 text-xs text-stone-400">Reference {error.digest}</p>}
+        {error.digest && <p className="mt-2 text-xs text-stone-500">Reference {error.digest}</p>}
         <div className="mt-5 flex gap-2">
           <Button variant="primary" icon="refresh" onClick={reset}>
             Try again

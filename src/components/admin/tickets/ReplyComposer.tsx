@@ -100,7 +100,7 @@ export function ReplyComposer({
           <span />
         )}
         <div className="flex items-center gap-2">
-          <span className="hidden text-xs text-stone-400 sm:inline">
+          <span className="hidden text-xs text-stone-500 sm:inline">
             <Kbd>⌘</Kbd> <Kbd>Enter</Kbd>
           </span>
           <Button type="submit" variant="primary" icon={isNote ? "lock" : "message"} loading={send.isPending} disabled={!draft.trim()}>

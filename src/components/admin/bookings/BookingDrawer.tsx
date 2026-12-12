@@ -244,7 +244,7 @@ function BookingBody({
 
       <StaffNotes bookingNumber={booking.bookingNumber} initial={booking.adminNotes ?? ""} />
 
-      <p className="text-xs text-stone-400">{pluralize(booking.travellers, "traveller")} on this booking.</p>
+      <p className="text-xs text-stone-500">{pluralize(booking.travellers, "traveller")} on this booking.</p>
     </div>
   );
 }

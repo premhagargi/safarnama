@@ -30,7 +30,7 @@ export function CustomerTimeline({ events }: { events: CustomerTimelineEvent[] }
           <>
             <p className="text-[13px] font-medium text-stone-900">{event.title}</p>
             {event.detail && <p className="mt-0.5 text-[13px] text-stone-600">{event.detail}</p>}
-            <p className="mt-1 text-xs text-stone-400">
+            <p className="mt-1 text-xs text-stone-500">
               {kind.label} · <time dateTime={event.at}>{formatDateTime(event.at)}</time>
             </p>
           </>

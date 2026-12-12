@@ -78,7 +78,7 @@ export default function AdminExplorerProfilesPage() {
       key: "pass",
       header: "Pass",
       hideBelow: "lg",
-      render: (p) => (p.passSerial ? <Badge tone="green">Issued</Badge> : <span className="text-stone-400">—</span>),
+      render: (p) => (p.passSerial ? <Badge tone="green">Issued</Badge> : <span className="text-stone-500">—</span>),
     },
     {
       key: "created",

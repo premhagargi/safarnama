@@ -81,7 +81,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
         <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 pb-4 pt-2">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-stone-400">{group.label}</p>
+              <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500">{group.label}</p>
               <ul className="space-y-px">
                 {group.items.map((item) => {
                   const active = isNavActive(item, pathname);
@@ -102,7 +102,8 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
                         <Icon
                           name={item.icon}
                           size={16}
-                          className={active ? "text-brand-crimson" : "text-stone-400 group-hover:text-stone-600"}
+                          filled={active}
+                          className={active ? "text-brand-crimson" : "text-stone-500 group-hover:text-stone-700"}
                         />
                         <span className="flex-1 truncate">{item.label}</span>
                         {count !== undefined && count > 0 && (

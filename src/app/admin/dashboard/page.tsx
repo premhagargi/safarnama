@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useOverview, type OverviewData } from "@/components/admin/dashboard/use-overview";
-import { ServiceHealthRow } from "@/components/admin/dashboard/ServiceHealthRow";
+import { WaitingPanel } from "@/components/admin/dashboard/WaitingPanel";
 import { PipelineBar } from "@/components/admin/dashboard/PipelineBar";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
-import { Stat } from "@/components/admin/ui/Stat";
+import { Figures } from "@/components/admin/ui/Figures";
 import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { Skeleton, LoadingStatus } from "@/components/admin/ui/Skeleton";
@@ -19,15 +19,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        description="Who is waiting on us first, then how the business is doing."
-        actions={
-          <ButtonLink href="/admin/tickets?view=needs_reply" variant="primary" icon="support">
-            Open support queue
-          </ButtonLink>
-        }
-      />
+      <PageHeader title="Dashboard" description="Who is waiting on us first, then how the business is doing." />
       {isLoading ? (
         <DashboardSkeleton />
       ) : error || !data ? (
@@ -43,19 +35,11 @@ export default function AdminDashboardPage() {
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <LoadingStatus label="Loading dashboard" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-[104px] rounded-xl" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-[104px] rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-[212px] rounded-xl" />
+      <Skeleton className="h-[166px] rounded-xl lg:h-[90px]" />
+      <Skeleton className="h-40 rounded-xl" />
     </div>
   );
 }
@@ -70,41 +54,40 @@ function DashboardContent({ data }: { data: OverviewData }) {
 
   return (
     <div className="space-y-8">
-      {data.service && <ServiceHealthRow service={data.service} />}
+      {data.service && <WaitingPanel service={data.service} />}
 
       <section aria-labelledby="business-title" className="space-y-3">
         <h2 id="business-title" className="text-[13px] font-semibold text-stone-900">
           Business
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat
-            label="Confirmed booking value"
-            value={formatInr(data.financials?.grossRevenueInr ?? 0)}
-            hint={pluralize(bookings?.confirmed ?? 0, "confirmed booking")}
-            icon="bookings"
-            href="/admin/bookings?status=CONFIRMED"
-          />
-          <Stat
-            label="Seats sold"
-            value={`${capacity?.loadFactorPct ?? 0}%`}
-            hint={`${formatCount(capacity?.seatsOccupied ?? 0)} of ${formatCount(capacity?.totalSeats ?? 0)} · ${formatCount(capacity?.seatsHeld ?? 0)} on hold`}
-            icon="plane"
-          />
-          <Stat
-            label="Inquiries"
-            value={formatCount(inquiries?.total ?? 0)}
-            hint={`${formatCount(inquiries?.lead ?? 0)} leads · ${formatCount(inquiries?.trip ?? 0)} trip requests`}
-            icon="inbox"
-            href="/admin/inquiries"
-          />
-          <Stat
-            label="Scout network"
-            value={formatCount(scouts?.total ?? 0)}
-            hint={`${formatCount(scouts?.activeReferrals ?? 0)} referrals · ${formatCount(scouts?.paidRewardsCount ?? 0)} rewards paid`}
-            icon="scouts"
-            href="/admin/scouts"
-          />
-        </div>
+        <Figures
+          label="Business figures"
+          items={[
+            {
+              label: "Confirmed booking value",
+              value: formatInr(data.financials?.grossRevenueInr ?? 0),
+              hint: pluralize(bookings?.confirmed ?? 0, "confirmed booking"),
+              href: "/admin/bookings?status=CONFIRMED",
+            },
+            {
+              label: "Seats sold",
+              value: `${capacity?.loadFactorPct ?? 0}%`,
+              hint: `${formatCount(capacity?.seatsOccupied ?? 0)} of ${formatCount(capacity?.totalSeats ?? 0)}, ${formatCount(capacity?.seatsHeld ?? 0)} on hold`,
+            },
+            {
+              label: "Inquiries",
+              value: formatCount(inquiries?.total ?? 0),
+              hint: `${pluralize(inquiries?.lead ?? 0, "lead")}, ${pluralize(inquiries?.trip ?? 0, "trip request")}`,
+              href: "/admin/inquiries",
+            },
+            {
+              label: "Scouts",
+              value: formatCount(scouts?.total ?? 0),
+              hint: `${pluralize(scouts?.activeReferrals ?? 0, "referral")}, ${pluralize(scouts?.paidRewardsCount ?? 0, "reward")} paid`,
+              href: "/admin/scouts",
+            },
+          ]}
+        />
       </section>
 
       <Card aria-labelledby="pipeline-title">
@@ -181,7 +164,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <Badge>{displayKindLabel(inq.kind)}</Badge>
-                      <span className="text-xs text-stone-400">{formatShortDate(inq.createdAt)}</span>
+                      <span className="text-xs text-stone-500">{formatShortDate(inq.createdAt)}</span>
                     </div>
                   </Link>
                 </li>

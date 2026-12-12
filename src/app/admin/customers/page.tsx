@@ -17,7 +17,6 @@ import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
-import { CustomerAvatar } from "@/components/admin/customers/CustomerAvatar";
 
 type Segment = "all" | "attention" | "upcoming";
 
@@ -60,7 +59,6 @@ export default function AdminCustomersPage() {
       header: "Customer",
       render: (c) => (
         <div className="flex min-w-0 items-center gap-3">
-          <CustomerAvatar name={c.name} email={c.email} />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate font-medium text-stone-900">
               {c.name ?? "Unnamed guest"}
@@ -98,7 +96,7 @@ export default function AdminCustomersPage() {
       hideBelow: "md",
       render: (c) =>
         c.openTickets + c.pendingRefunds === 0 ? (
-          <span className="text-stone-400">None</span>
+          <span className="text-stone-500">None</span>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {c.openTickets > 0 && <Badge tone="amber">{pluralize(c.openTickets, "ticket")}</Badge>}

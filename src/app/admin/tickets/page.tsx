@@ -101,7 +101,7 @@ export default function AdminTicketsPage() {
         <div className="flex flex-col items-start gap-1">
           <SlaPill sla={t.sla} />
           <WaitingSince since={t.sla?.waitingOnTeamSince ?? null} />
-          {!t.sla && <span className="text-stone-400">—</span>}
+          {!t.sla && <span className="text-stone-500">—</span>}
         </div>
       ),
     },
@@ -128,7 +128,7 @@ export default function AdminTicketsPage() {
             {t.bookingTripName && <p className="truncate text-xs text-stone-500">{t.bookingTripName}</p>}
           </div>
         ) : (
-          <span className="text-stone-400">—</span>
+          <span className="text-stone-500">—</span>
         ),
     },
     {

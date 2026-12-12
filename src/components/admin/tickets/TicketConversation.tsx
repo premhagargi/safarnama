@@ -22,7 +22,7 @@ export function TicketConversation({ messages, customerName }: { messages: Ticke
             <li key={msg.id} className="flex items-center gap-2 px-1 text-xs text-stone-500">
               <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
               <span>{msg.message}</span>
-              <time dateTime={msg.createdAt} className="text-stone-400">
+              <time dateTime={msg.createdAt} className="text-stone-500">
                 {formatDateTime(msg.createdAt)}
               </time>
               <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
@@ -47,7 +47,7 @@ export function TicketConversation({ messages, customerName }: { messages: Ticke
                   {msg.isInternalNote && <Icon name="lock" size={12} />}
                   {msg.isInternalNote ? `Internal note · ${msg.senderName || "Team"}` : senderLabel(msg, customerName)}
                 </span>
-                <time dateTime={msg.createdAt} className="shrink-0 text-stone-400">
+                <time dateTime={msg.createdAt} className="shrink-0 text-stone-500">
                   {formatDateTime(msg.createdAt)}
                 </time>
               </header>

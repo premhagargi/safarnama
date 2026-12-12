@@ -51,7 +51,7 @@ export default function AdminScoutsPage() {
       hideBelow: "sm",
       render: (s) =>
         s.referralCode === "—" ? (
-          <span className="text-stone-400">None</span>
+          <span className="text-stone-500">None</span>
         ) : (
           <span className="flex items-center gap-1">
             <span className="oxd-num font-medium text-stone-800">{s.referralCode}</span>

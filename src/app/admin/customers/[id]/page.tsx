@@ -8,16 +8,14 @@ import { api } from "@/lib/client-api";
 import type { CustomerDetailResponse } from "@/lib/admin/contracts";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { isNotFound } from "@/lib/admin/ui/errors";
-import { formatCount, formatDate, formatInr, humanize, whatsappHref } from "@/lib/admin/ui/format";
+import { formatCount, formatDate, formatInr, humanize, pluralize, whatsappHref } from "@/lib/admin/ui/format";
 import { Card } from "@/components/admin/ui/Card";
-import { Stat } from "@/components/admin/ui/Stat";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Icon } from "@/components/admin/ui/Icon";
 import { Tabs, TabPanel } from "@/components/admin/ui/Tabs";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { Skeleton, LoadingStatus } from "@/components/admin/ui/Skeleton";
-import { CustomerAvatar } from "@/components/admin/customers/CustomerAvatar";
 import { CustomerTimeline } from "@/components/admin/customers/CustomerTimeline";
 import {
   CustomerInquiries,
@@ -51,11 +49,7 @@ export default function CustomerDetailPage() {
         <LoadingStatus label="Loading customer" />
         <BackLink />
         <Skeleton className="h-28 rounded-xl" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
-        </div>
+        <Skeleton className="h-6 w-2/3 rounded-md" />
         <Skeleton className="h-80 rounded-xl" />
       </div>
     );
@@ -96,23 +90,22 @@ function CustomerProfile({ data }: { data: CustomerDetailResponse }) {
       <Card>
         <div className="flex flex-col gap-5 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
-            <CustomerAvatar name={customer.name} email={customer.email} size="lg" />
             <div className="min-w-0">
               <h1 className="truncate text-xl font-semibold tracking-tight text-stone-900">{displayName}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-stone-600">
                 <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 hover:text-brand-crimson-deep hover:underline">
-                  <Icon name="mail" size={13} className="text-stone-400" />
+                  <Icon name="mail" size={13} className="text-stone-500" />
                   {customer.email}
                 </a>
                 {customer.phone && (
                   <a href={`tel:${customer.phone}`} className="oxd-num inline-flex items-center gap-1 hover:text-brand-crimson-deep hover:underline">
-                    <Icon name="phone" size={13} className="text-stone-400" />
+                    <Icon name="phone" size={13} className="text-stone-500" />
                     {customer.phone}
                   </a>
                 )}
                 {customer.originCity && (
                   <span className="inline-flex items-center gap-1">
-                    <Icon name="pin" size={13} className="text-stone-400" />
+                    <Icon name="pin" size={13} className="text-stone-500" />
                     {customer.originCity}
                   </span>
                 )}
@@ -146,18 +139,9 @@ function CustomerProfile({ data }: { data: CustomerDetailResponse }) {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Bookings" value={formatCount(stats.bookings)} icon="bookings" />
-        <Stat label="Upcoming trips" value={formatCount(stats.upcomingTrips)} icon="plane" tone={stats.upcomingTrips > 0 ? "good" : "neutral"} />
-        <Stat label="Lifetime value" value={formatInr(stats.lifetimeValue)} hint="Paid minus refunds" icon="invoice" />
-        <Stat label="Refunded" value={formatInr(stats.totalRefunded)} icon="refunds" />
-        <Stat
-          label="Open tickets"
-          value={formatCount(stats.openTickets)}
-          icon="support"
-          tone={stats.openTickets > 0 ? "attention" : "good"}
-        />
-      </div>
+      <p className="min-h-6 px-1 text-[14px] leading-6 text-stone-700">
+        <TripSummary stats={stats} />
+      </p>
 
       <section aria-label="Customer records">
         <Tabs
@@ -182,5 +166,24 @@ function CustomerProfile({ data }: { data: CustomerDetailResponse }) {
         </TabPanel>
       </section>
     </div>
+  );
+}
+
+/** The customer's numbers as one plain sentence, e.g. "3 bookings, 1 trip coming up. ₹1,20,000 paid after refunds." */
+function TripSummary({ stats }: { stats: CustomerDetailResponse["stats"] }) {
+  const upcoming =
+    stats.upcomingTrips > 0 ? `, ${pluralize(stats.upcomingTrips, "trip")} coming up` : ", no trip coming up";
+  return (
+    <>
+      <span className="oxd-num font-semibold text-stone-900">{pluralize(stats.bookings, "booking")}</span>
+      {upcoming}.{" "}
+      <span className="oxd-num font-semibold text-stone-900">{formatInr(stats.lifetimeValue)}</span> paid after refunds
+      {stats.totalRefunded > 0 && (
+        <>
+          , <span className="oxd-num">{formatInr(stats.totalRefunded)}</span> refunded
+        </>
+      )}
+      .
+    </>
   );
 }

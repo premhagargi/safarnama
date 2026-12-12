@@ -30,7 +30,7 @@ export function Stat({ label, value, hint, icon, tone = "neutral", href, actionL
     <>
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-stone-500">{label}</p>
-        {icon && <Icon name={icon} size={16} className="text-stone-400" />}
+        {icon && <Icon name={icon} size={16} className="text-stone-500" />}
       </div>
       <p className={cn("oxd-num mt-2 text-2xl font-semibold tracking-tight", TONE_VALUE[tone])}>{value}</p>
       {(hint || href) && (

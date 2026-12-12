@@ -104,7 +104,7 @@ export function DataTable<T>({
                   key={col.key}
                   scope="col"
                   className={cn(
-                    "sticky top-0 z-10 whitespace-nowrap border-b border-stone-200 bg-stone-50/95 px-4 py-2.5 text-xs font-medium text-stone-500 backdrop-blur-sm first:pl-4 sm:first:pl-5",
+                    "sticky top-0 z-10 whitespace-nowrap border-b border-stone-200 bg-stone-50 px-4 py-2.5 text-xs font-medium text-stone-500 first:pl-4 sm:first:pl-5",
                     col.align === "right" && "text-right",
                     col.hideBelow && HIDE[col.hideBelow]
                   )}

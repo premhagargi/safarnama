@@ -40,7 +40,7 @@ export function SearchInput({
 
   return (
     <div className={cn("relative min-w-0", className)}>
-      <Icon name="search" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+      <Icon name="search" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
       <input
         ref={ref}
         type="search"
@@ -65,7 +65,7 @@ export function SearchInput({
             ref.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+          className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-700"
         >
           <Icon name="close" size={13} />
         </button>
