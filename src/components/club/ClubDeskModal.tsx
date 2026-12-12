@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
-import { ApiError, fetchJsonWithTimeout } from "@/lib/client-api";
+import { ApiError, fetchJsonWithTimeout, submitInquiry } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { useSession } from "@/lib/scout-session";
 
@@ -136,9 +136,7 @@ export function ClubDeskModal() {
     setJoinError(null);
 
     try {
-      await fetchJsonWithTimeout("/api/inquiries/", {
-        method: "POST",
-        body: {
+      await submitInquiry({
           kind: "LEAD",
           name: name.trim(),
           phone: phone.trim(),
@@ -151,17 +149,16 @@ export function ClubDeskModal() {
             whatsapp: phone.trim(),
             email: email.trim() || undefined,
           },
-        },
       });
 
       setJoinSuccess(true);
-      toast.success("Invitation Request Received", {
-        description: "Our membership desk will review your details and dispatch your pass.",
+      toast.success("Invitation request received", {
+        description: "We'll message you on WhatsApp about next steps.",
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
       setJoinError(msg);
-      toast.error("Application Notice", {
+      toast.error("Request not sent", {
         description: msg,
       });
     } finally {
@@ -183,11 +180,11 @@ export function ClubDeskModal() {
       });
       setLookupResult(data);
       if (data.found) {
-        toast.success("Membership Verified", {
+        toast.success("Membership verified", {
           description: data.statusLabel || "Active club membership on record.",
         });
       } else {
-        toast.info("No Active Membership Record", {
+        toast.info("No membership found", {
           description: "Request an invitation below to join Founding Cohort Batch Nº 001.",
         });
       }
@@ -200,7 +197,7 @@ export function ClubDeskModal() {
         found: false,
         error: fallbackErr,
       });
-      toast.error("Directory Lookup Failed", {
+      toast.error("Couldn't check membership", {
         description: fallbackErr,
       });
     } finally {
@@ -271,22 +268,19 @@ export function ClubDeskModal() {
 
               <div className="grid gap-1">
                 <h3 className="t-title text-ink">
-                  Request Received
+                  Request received
                 </h3>
                 <p className="t-body-sm text-ink-soft max-w-sm mx-auto">
-                  Thank you, <strong className="text-ink">{name}</strong>. We have received your inquiry. Our membership team will contact you on WhatsApp with next steps.
+                  Thank you, <strong className="text-ink">{name}</strong>. We've got your request and will message you on WhatsApp about next steps.
                 </p>
               </div>
 
               <div className="mx-auto rounded-2xl border border-paper-line bg-paper-50 p-4 text-left max-w-sm w-full">
                 <p className="t-meta text-ink-muted">
-                  Reference
-                </p>
-                <p className="font-mono text-base font-bold text-ink mt-0.5">
-                  OXD-REQ-{Math.floor(1000 + Math.random() * 9000)}
+                  What you sent
                 </p>
                 <p className="mt-1 t-body-sm text-ink-soft">
-                  City: {city.toUpperCase()} · Destination: {wishlist}
+                  {city ? <>City: {city} · </> : null}Wishlist: {wishlist || "Not given"}
                 </p>
               </div>
 

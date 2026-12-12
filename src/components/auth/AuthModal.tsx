@@ -144,7 +144,7 @@ export function AuthForm({
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       const msg = "Please enter a valid email address.";
       setError(msg);
-      toast.error("Invalid Email", { description: msg });
+      toast.error("Invalid email", { description: msg });
       return;
     }
 
@@ -161,11 +161,11 @@ export function AuthForm({
       setOtpCode("");
       setResendSeconds(30);
       setStep("otp");
-      toast.success("Verification Code Sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
+      toast.success("Verification code sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
     } catch (err: unknown) {
       const msg = err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.";
       setError(msg);
-      toast.error("Failed to Send Code", { description: msg });
+      toast.error("Failed to send code", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -178,7 +178,7 @@ export function AuthForm({
       if (cleanOtp.length < 6) {
         const msg = "Please enter the complete 6-digit verification code.";
         setError(msg);
-        toast.error("Invalid Code", { description: msg });
+        toast.error("Invalid code", { description: msg });
         return;
       }
       if (verifyingRef.current) return;
@@ -194,7 +194,7 @@ export function AuthForm({
           },
         });
 
-        toast.success("Authenticated Successfully", { description: `Signed in as ${userRes.email}` });
+        toast.success("You're signed in", { description: `Signed in as ${userRes.email}` });
 
         const hasProperName = userRes.name && userRes.name !== userRes.email.split("@")[0];
         if (!hasProperName) {
@@ -206,7 +206,7 @@ export function AuthForm({
       } catch (err: unknown) {
         const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
         setError(msg);
-        toast.error("Verification Failed", { description: msg });
+        toast.error("Verification failed", { description: msg });
       } finally {
         verifyingRef.current = false;
         setBusy(false);
@@ -238,7 +238,7 @@ export function AuthForm({
         },
       });
 
-      toast.success("Profile Updated", { description: `Welcome to the cohort, ${newName.trim()}!` });
+      toast.success("Profile updated", { description: `Welcome to the cohort, ${newName.trim()}!` });
 
       if (authenticatedUser) {
         finalizeAuthentication({
@@ -279,7 +279,7 @@ export function AuthForm({
         body: { email: identifier, password: password.trim() },
       });
 
-      toast.success("Signed In", { description: "Welcome back." });
+      toast.success("Signed in", { description: "Welcome back." });
       finalizeAuthentication(userRes);
     } catch (err: unknown) {
       const msg =
@@ -289,7 +289,7 @@ export function AuthForm({
           ? err.message
           : "Authentication failed. Please check your credentials.";
       setError(msg);
-      toast.error("Sign In Failed", { description: msg });
+      toast.error("Sign in failed", { description: msg });
     } finally {
       setBusy(false);
     }

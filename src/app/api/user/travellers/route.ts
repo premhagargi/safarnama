@@ -3,6 +3,7 @@
  *
  * Manages customer saved co-travellers (MakeMyTrip / airline style).
  */
+import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { NextRequest } from "next/server";
 import { getAuthFromRequest } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
@@ -57,31 +58,37 @@ export async function POST(req: NextRequest) {
     const idNumber = body.idNumber ? String(body.idNumber).trim() : null;
     const isLead = Boolean(body.isLead);
 
-    // If marked as lead, unmark any previous lead traveller for this user
-    if (isLead) {
-      await prisma.savedTraveller.updateMany({
-        where: { userId: auth.sub, isLead: true },
-        data: { isLead: false },
-      });
-    }
+    // A double click or a retry with the same key adds one traveller, not two.
+    return await withIdempotency(
+      { prisma, scope: "user.traveller.create", key: readIdempotencyKey(req.headers), userId: auth.sub, body },
+      async () => {
+        // If marked as lead, unmark any previous lead traveller for this user
+        if (isLead) {
+          await prisma.savedTraveller.updateMany({
+            where: { userId: auth.sub, isLead: true },
+            data: { isLead: false },
+          });
+        }
 
-    const traveller = await prisma.savedTraveller.create({
-      data: {
-        userId: auth.sub,
-        fullName,
-        gender,
-        dateOfBirth,
-        relationship,
-        phone,
-        email,
-        dietary,
-        idType,
-        idNumber,
-        isLead,
-      },
-    });
+        const traveller = await prisma.savedTraveller.create({
+          data: {
+            userId: auth.sub,
+            fullName,
+            gender,
+            dateOfBirth,
+            relationship,
+            phone,
+            email,
+            dietary,
+            idType,
+            idNumber,
+            isLead,
+          },
+        });
 
-    return ok({ traveller }, 201);
+        return ok({ traveller }, 201);
+      }
+    );
   } catch (e) {
     console.error("[user/travellers:POST]", e);
     return serverError();

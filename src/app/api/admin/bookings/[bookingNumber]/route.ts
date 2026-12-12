@@ -67,12 +67,8 @@ export async function GET(
 
     // Look up linked compliance manifest inquiry
     const inquiry = await prisma.inquiry.findFirst({
-      where: {
-        OR: [
-          { subject: bookingNumber },
-          { phone: booking.leadPhone, kind: "TRIP" },
-        ],
-      },
+      // Only this booking's own record: matching by phone showed another booking's travellers.
+      where: { subject: bookingNumber, kind: "TRIP" },
       orderBy: { createdAt: "desc" },
     });
 
@@ -358,7 +354,7 @@ async function appendBookingNote(tx: Prisma.TransactionClient, bookingId: string
     select: { bookingNumber: true, leadName: true, leadEmail: true, leadPhone: true },
   });
   const linked = await tx.inquiry.findFirst({
-    where: { OR: [{ subject: b.bookingNumber }, { phone: b.leadPhone, kind: "TRIP" }] },
+    where: { subject: b.bookingNumber, kind: "TRIP" },
     orderBy: { createdAt: "desc" },
     select: { adminNotes: true },
   });
@@ -372,7 +368,7 @@ async function saveNotes(
   notes: string
 ) {
   const linked = await tx.inquiry.findFirst({
-    where: { OR: [{ subject: booking.bookingNumber }, { phone: booking.leadPhone, kind: "TRIP" }] },
+    where: { subject: booking.bookingNumber, kind: "TRIP" },
     orderBy: { createdAt: "desc" },
     select: { id: true },
   });
@@ -419,7 +415,8 @@ export async function PATCH(
       key: readIdempotencyKey(req.headers),
       userId: admin.id,
       body,
-      required: false,
+      // A status change can record money or move seats, so a retried click must carry a key.
+      required: body.status !== undefined && body.status !== null && body.status !== "",
     },
     async () => {
       const input = parsePatch(body);

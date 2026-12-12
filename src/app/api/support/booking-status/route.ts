@@ -108,19 +108,21 @@ export async function POST(req: NextRequest) {
     let bankGuidance: string | null = null;
 
     if (latestRefund) {
-      if (latestRefund.status === "PROCESSED") {
+      if (latestRefund.status === "PROCESSED" && !latestRefund.gatewayRefundId) {
+        // Paid back by the team directly (bank transfer, UPI, cash), not through the card network.
+        bankGuidance = "We've paid this refund back to you directly. If you can't find it, reply to your confirmation email and we'll send the payment details.";
+      } else if (latestRefund.status === "PROCESSED") {
         if (latestRefund.speed === "optimum") {
           bankGuidance = latestRefund.arn
-            ? `Instant IMPS/UPI disbursement completed. Bank ARN: ${latestRefund.arn}. If not credited within 2 hours, share this ARN with your bank.`
-            : "Instant disbursement initiated with the payment gateway. Funds reflect within 1–2 hours.";
+            ? `Your instant refund has been sent. If it isn't in your account within 2 hours, give your bank this reference: ${latestRefund.arn}.`
+            : "Your instant refund has been sent. It usually reaches your account within 1 to 2 hours.";
         } else {
           bankGuidance = latestRefund.arn
-            ? `Disbursed to your issuing bank via standard NEFT/clearing. Bank ARN: ${latestRefund.arn}. Normal bank settlement timeline is 3–5 working days.`
-            : "Standard refund initiated with gateway. Bank clearance typically takes 3–5 business days.";
+            ? `Your refund has been sent to your bank. It usually arrives in 3 to 5 working days. If it doesn't, give your bank this reference: ${latestRefund.arn}.`
+            : "Your refund has been sent to your bank. It usually arrives in 3 to 5 working days.";
         }
       } else if (latestRefund.status === "PENDING") {
-        bankGuidance =
-          "Refund request approved by the expedition desk. Razorpay gateway transmission is currently in progress.";
+        bankGuidance = "We've approved your refund and are sending it to your bank now.";
       } else if (latestRefund.status === "FAILED") {
         bankGuidance =
           "Your bank couldn't accept this refund, so no money has moved yet. Our team can see this and will send it again. You don't need to do anything.";

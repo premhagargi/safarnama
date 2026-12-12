@@ -30,12 +30,12 @@ export function ScoutApply() {
         payload: { college: g("college"), year: g("year"), city: g("city"), instagram: g("instagram") || undefined, why: g("why") || undefined },
       });
       setState("sent");
-      toast.success("Application Submitted", { description: "We review every application and will send your access code." });
+      toast.success("Application submitted", { description: "We review every application and will send your access code." });
     } catch (err) {
       setState("idle");
       const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
       setError(msg);
-      toast.error("Application Failed", { description: msg });
+      toast.error("Application failed", { description: msg });
     }
   }
 
@@ -65,7 +65,7 @@ export function ScoutApply() {
         <div className="field"><label htmlFor={`${uid}-i`}>Instagram <span className="font-normal normal-case tracking-normal opacity-60">(optional)</span></label><input id={`${uid}-i`} name="instagram" placeholder="@handle" /></div>
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-w`}>Why you? <span className="font-normal normal-case tracking-normal opacity-60">(optional, a couple of lines)</span></label><textarea id={`${uid}-w`} name="why" rows={3} maxLength={1200} /></div>
       </div>
-      {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
+      {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
       <button type="submit" disabled={state === "sending"} className="btn btn-crimson justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
     </form>
   );

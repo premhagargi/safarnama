@@ -38,12 +38,12 @@ export function ScoutEnter() {
     try {
       const u = await api<{ role: string }>("/api/auth/login", { body: { email: String(f.get("email") ?? ""), password: String(f.get("password") ?? "") } });
       const m = await api<{ scout: { onboardedAt: string | null } | null }>("/api/auth/me").catch(() => null);
-      toast.success("Welcome Back", { description: "Scout credentials verified." });
+      toast.success("Welcome back", { description: "Scout credentials verified." });
       go(u.role, !!m?.scout?.onboardedAt);
     } catch (err) {
       const msg = err instanceof ApiError && err.status === 401 ? "That email and password don't match. Check the temporary password the team sent you." : err instanceof ApiError ? err.message : "Something went wrong.";
       setError(msg);
-      toast.error("Sign In Failed", { description: msg });
+      toast.error("Sign in failed", { description: msg });
       setBusy(false);
     }
   }
@@ -59,7 +59,7 @@ export function ScoutEnter() {
         <form onSubmit={onSubmit} className="grid gap-5">
           <div className="field"><label htmlFor="e-email">Email</label><input id="e-email" name="email" type="email" autoComplete="email" required /></div>
           <div className="field"><label htmlFor="e-pw">Password</label><input id="e-pw" name="password" type="password" autoComplete="current-password" required /></div>
-          {error ? <p role="alert" className="border-l-2 border-crimson pl-3 text-[0.9375rem] text-crimson-deep">{error}</p> : null}
+          {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
           <button type="submit" disabled={busy} className="btn btn-crimson">{busy ? "Checking…" : "Sign in"}</button>
         </form>
         <p className="text-[0.875rem] text-ink-muted">

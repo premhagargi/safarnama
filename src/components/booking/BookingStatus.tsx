@@ -107,15 +107,15 @@ export function BookingStatus() {
             <div className="grid gap-2 sm:grid-cols-3 rounded-3xl border border-paper-line bg-paper-0 p-4 text-xs">
               <div className="flex items-center gap-2 font-semibold text-ok-paper">
                 <span className="h-2 w-2 rounded-full bg-ok-paper" />
-                <span>1. Payment authorized</span>
+                <span>Payment received</span>
               </div>
               <div className="flex items-center gap-2 font-semibold text-brass">
                 <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
-                <span>2. Verifying with gateway</span>
+                <span>Checking it with your bank</span>
               </div>
               <div className="flex items-center gap-2 text-ink-muted">
                 <span className="h-2 w-2 rounded-full bg-paper-line" />
-                <span>3. Issuing pass &amp; voucher</span>
+                <span>Confirming your seats</span>
               </div>
             </div>
           </>
@@ -152,7 +152,7 @@ export function BookingStatus() {
                   if (navigator?.clipboard) {
                     navigator.clipboard.writeText(booking.bookingNumber);
                     setCopied(true);
-                    toast.success("Booking Reference Copied", { description: booking.bookingNumber });
+                    toast.success("Booking reference copied", { description: booking.bookingNumber });
                     setTimeout(() => setCopied(false), 1800);
                   }
                 }}
@@ -177,7 +177,7 @@ export function BookingStatus() {
 
       <div className="flex flex-wrap gap-3">
         <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-primary-paper">
-          Concierge Support &amp; Chat →
+          Message the team
         </Link>
         <button
           type="button"
@@ -187,7 +187,7 @@ export function BookingStatus() {
               navigator.share({ title: booking.package.name, text: shareText, url: window.location.href }).catch(() => null);
             } else if (navigator.clipboard) {
               navigator.clipboard.writeText(window.location.href);
-              toast.success("Booking Link Copied");
+              toast.success("Booking link copied");
             }
           }}
           className="btn btn-ghost-paper cursor-pointer"

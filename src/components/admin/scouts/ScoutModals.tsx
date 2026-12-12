@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/client-api";
+import { useIntentKey } from "@/lib/use-intent-key";
 import { invalidateScoutDomain } from "@/lib/admin-query";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatCount } from "@/lib/admin/ui/format";
@@ -127,17 +128,17 @@ function AwardPointsDialog({ scout, onClose }: { scout: ScoutItem; onClose: () =
   const amount = Number(points);
   const invalid = !Number.isInteger(amount) || amount <= 0;
 
+  const intent = useIntentKey();
   const award = useMutation({
-    mutationFn: () =>
-      api(`/api/admin/scouts/${encodeURIComponent(scout.id)}/rewards`, {
-        body: {
-          points: amount,
-          reason: reason.trim(),
-          data: { type: "POINTS", amount, title: reason.trim() || "Points awarded", notes: reason.trim() },
-          status: "APPROVED",
-        },
-      }),
+    mutationFn: () => {
+      const body = {
+        data: { type: "POINTS", amount, title: reason.trim() || "Points awarded", notes: reason.trim() },
+        status: "APPROVED",
+      };
+      return api(`/api/admin/scouts/${encodeURIComponent(scout.id)}/rewards`, { body, idempotencyKey: intent.keyFor(body) });
+    },
     onSuccess: async () => {
+      intent.reset();
       toast.success(`${formatCount(amount)} points awarded to ${scout.name}`);
       onClose();
       await invalidateScoutDomain(queryClient);

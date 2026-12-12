@@ -11,8 +11,15 @@ import { toast } from "sonner";
 import { rememberTicketToken } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
 
+/** The team's real number for travellers on a trip, e.g. "+91 80 1234 5678". Unset hides the on-trip card. */
+const SUPPORT_PHONE = (() => {
+  const raw = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
+  const digits = raw?.replace(/\D/g, "") ?? "";
+  return raw && digits.length >= 10 ? { display: raw, digits } : null;
+})();
+
 const CATEGORIES = [
-  { value: "GENERAL_CONCIERGE", label: "General Concierge & Trip Inquiry" },
+  { value: "GENERAL_CONCIERGE", label: "A question about a trip" },
   { value: "BOOKING_MODIFICATION", label: "Booking Modification (Dates, Guests, Rooms)" },
   { value: "TRANSIT_AND_PICKUP", label: "Transit & Pickup (Delays, Flights, Transfers)" },
   { value: "STAY_AND_HOTEL", label: "Stay & Hotel (Room preferences, Check-in, Meals)" },
@@ -79,7 +86,7 @@ interface BookingStatusResult {
 
 export default function SupportPage() {
   return (
-    <Suspense fallback={<div className="wrap py-16 text-center text-ink-muted">Loading Concierge Hub…</div>}>
+    <Suspense fallback={<div className="wrap py-16 text-center text-ink-muted">Loading help…</div>}>
       <SupportContent />
     </Suspense>
   );
@@ -154,14 +161,14 @@ function SupportContent() {
       ticketIntent.reset();
       if (res.accessToken) rememberTicketToken(res.ticketNumber, res.accessToken);
 
-      toast.success("Concierge Ticket Raised", {
-        description: `Ticket #${res.ticketNumber} registered. Redirecting to your concierge thread...`,
+      toast.success("Your message is with the team", {
+        description: `Ticket ${res.ticketNumber}. Opening your conversation now.`,
       });
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Unable to submit ticket. Please check your network connection.";
       setSubmitError(msg);
-      toast.error("Ticket Submission Failed", { description: msg });
+      toast.error("Message not sent", { description: msg });
       setSubmitting(false);
     }
   }
@@ -178,14 +185,14 @@ function SupportContent() {
     if (!ref) {
       const msg = "Please enter your Booking Reference (e.g. OXD-BK-2026-00001).";
       setBookingError(msg);
-      toast.error("Missing Reference", { description: msg });
+      toast.error("Missing reference", { description: msg });
       return;
     }
 
     if (!contact) {
       const msg = "Please provide your registered Email or Mobile number for verification.";
       setBookingError(msg);
-      toast.error("Missing Contact", { description: msg });
+      toast.error("Missing contact", { description: msg });
       return;
     }
 
@@ -198,7 +205,7 @@ function SupportContent() {
         },
       });
       setBookingResult(res.booking);
-      toast.success("Reservation Verified", {
+      toast.success("Reservation verified", {
         description: `Booking #${res.booking.bookingNumber} · Status: ${res.booking.status}`,
       });
     } catch (err) {
@@ -207,7 +214,7 @@ function SupportContent() {
           ? err.message
           : "We could not verify this reservation. Please verify your reference number and contact information.";
       setBookingError(msg);
-      toast.error("Reservation Not Found", { description: msg });
+      toast.error("Reservation not found", { description: msg });
     } finally {
       setCheckingBooking(false);
     }
@@ -218,7 +225,7 @@ function SupportContent() {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(arn);
       setCopiedArn(true);
-      toast.success("Bank ARN Reference Copied", { description: arn });
+      toast.success("Bank reference copied", { description: arn });
       setTimeout(() => setCopiedArn(false), 3000);
     }
   };
@@ -232,7 +239,7 @@ function SupportContent() {
       setCategory("CANCELLATION_REFUND");
       setSubject(`Inquiry regarding Refund for Booking ${bk.bookingNumber}`);
       setMessage(
-        `Hello Concierge,\n\nI am inquiring regarding the refund status for my booking ${bk.bookingNumber} (${bk.package.name}).\nRefund Reference: ${bk.refund.refundNumber}\nAmount: ₹${bk.refund.amount.toLocaleString("en-IN")}\nBank ARN: ${bk.refund.arn || "Pending"}\n\nPlease advise.`
+        `Hi,\n\nI'd like an update on the refund for my booking ${bk.bookingNumber} (${bk.package.name}).\nRefund Reference: ${bk.refund.refundNumber}\nAmount: ₹${bk.refund.amount.toLocaleString("en-IN")}\nBank reference: ${bk.refund.arn || "not issued yet"}\n\nThank you.`
       );
     } else {
       setCategory("BOOKING_MODIFICATION");
@@ -273,12 +280,12 @@ function SupportContent() {
       <div className="wrap max-w-5xl grid gap-14">
         {/* Header */}
         <div className="grid gap-3 border-b border-paper-line pb-8">
-          <p className="t-meta text-brass">ONE-X Concierge · Help &amp; Live Verification</p>
+          <p className="t-meta text-brass">Help</p>
           <h1 className="t-display-l">
-            Support &amp; <em className="font-normal italic">live help.</em>
+            Ask us <em className="font-normal italic">anything.</em>
           </h1>
           <p className="max-w-2xl text-[1.0625rem] text-ink-muted">
-            Check the real-time settlement status of your booking and refund, or raise a private ticket to chat directly with our concierge specialist.
+            Check where your booking or refund stands, or send the team a message. Your conversation stays private to you.
           </p>
         </div>
 
@@ -287,7 +294,7 @@ function SupportContent() {
           {/* ── Left Column: Raise a Ticket Form ──────────────────────── */}
           <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-xs">
             <div className="border-b border-paper-line pb-4 mb-6">
-              <h2 className="t-heading-m">Raise a Concierge Ticket</h2>
+              <h2 className="t-heading-m">Send the team a message</h2>
               <p className="text-[0.875rem] text-ink-muted mt-1">
                 You will receive an immediate confirmation email and a private chat thread.
               </p>
@@ -387,7 +394,7 @@ function SupportContent() {
                 <input
                   id="t-sub"
                   required
-                  placeholder="e.g. Inquiring regarding refund settlement status"
+                  placeholder="e.g. When will my refund arrive?"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                 />
@@ -400,7 +407,7 @@ function SupportContent() {
                   id="t-msg"
                   required
                   rows={5}
-                  placeholder="Please describe your question or issue in detail so our concierge can assist promptly…"
+                  placeholder="Tell us what you need. Include dates or names if they help."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   className="leading-relaxed"
@@ -413,11 +420,11 @@ function SupportContent() {
                 className="btn btn-primary-paper w-full text-center mt-2 flex items-center justify-center gap-2"
               >
                 {submitting && <Spinner size={16} />}
-                <span>{submitting ? "Opening Ticket…" : "Submit Ticket & Open Chat →"}</span>
+                <span>{submitting ? "Sending…" : "Send message"}</span>
               </button>
 
               <p className="text-[0.75rem] text-ink-muted text-center">
-                Average concierge response time: within 3 hours. Live chat stays active until resolved.
+                Our replies appear in your conversation, and you can write back there.
               </p>
             </form>
           </div>
@@ -456,7 +463,7 @@ function SupportContent() {
               {activeTab === "booking_status" && (
                 <div className="space-y-4">
                   <p className="text-[0.8125rem] text-ink-muted">
-                    Check payment receipts, cancellation timelines, and bank ARN settlement references.
+                    See your payment, any cancellation and where your refund is.
                   </p>
 
                   <form onSubmit={handleCheckBookingStatus} className="grid gap-3">
@@ -580,11 +587,11 @@ function SupportContent() {
                           {/* Bank ARN Box */}
                           <div className="rounded-2xl border border-purple-200 bg-white p-2.5 space-y-1.5">
                             <span className="text-[0.6875rem] text-purple-800 font-semibold block uppercase tracking-wider">
-                              Acquiring Reference Number (Bank ARN)
+                              Bank reference for your refund
                             </span>
                             <div className="flex items-center justify-between">
                               <span className="font-mono text-xs font-bold text-ink">
-                                {bookingResult.refund.arn || "Generating ARN with Gateway"}
+                                {bookingResult.refund.arn || "Not issued yet"}
                               </span>
                               {bookingResult.refund.arn && (
                                 <button
@@ -592,7 +599,7 @@ function SupportContent() {
                                   onClick={() => handleCopyArn(bookingResult.refund?.arn || "")}
                                   className="text-[0.6875rem] font-semibold text-brass hover:underline cursor-pointer"
                                 >
-                                  {copiedArn ? "✓ Copied" : "Copy ARN"}
+                                  {copiedArn ? "Copied" : "Copy reference"}
                                 </button>
                               )}
                             </div>
@@ -615,7 +622,7 @@ function SupportContent() {
                         onClick={() => handlePrefillTicketFromBooking(bookingResult)}
                         className="w-full text-center text-[0.75rem] font-semibold text-brass hover:underline pt-1 cursor-pointer"
                       >
-                        Need concierge help with this reservation? →
+                        Ask the team about this booking
                       </button>
                     </div>
                   )}
@@ -680,43 +687,39 @@ function SupportContent() {
               )}
             </div>
 
-            {/* Emergency Hotline Card */}
-            <div className="rounded-3xl border border-paper-line bg-night-900 text-ivory p-6 shadow-xs">
-              <div className="flex items-center gap-2 text-brass text-[0.75rem] uppercase tracking-wider font-semibold mb-2">
-                <span className="h-2 w-2 rounded-full bg-brass animate-pulse" />
-                <span>On-Trip Duty Host</span>
+            {/* On-trip help: shown only once the real number is set (NEXT_PUBLIC_SUPPORT_PHONE). */}
+            {SUPPORT_PHONE ? (
+              <div className="rounded-3xl border border-paper-line bg-night-900 text-ivory p-6 shadow-xs">
+                <h3 className="text-[1.25rem] font-medium text-ivory leading-tight">Travelling right now?</h3>
+                <p className="text-[0.8125rem] text-ivory-muted mt-2 leading-relaxed">
+                  For a missed transfer, a delay or a medical problem on your trip, call or message the team directly.
+                </p>
+                <div className="mt-4 grid gap-2">
+                  <a
+                    href={`tel:+${SUPPORT_PHONE.digits}`}
+                    className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
+                  >
+                    <span>Call</span>
+                    <span className="tnum text-brass">{SUPPORT_PHONE.display}</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${SUPPORT_PHONE.digits}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
+                  >
+                    <span>WhatsApp</span>
+                    <span className="text-ok-night">Open chat</span>
+                  </a>
+                </div>
               </div>
-              <h3 className="text-[1.25rem] font-medium text-ivory leading-tight">
-                Immediate Travel Assistance
-              </h3>
-              <p className="text-[0.8125rem] text-ivory-muted mt-2 leading-relaxed">
-                If you are currently traveling and facing a transit disruption, airport transfer delay, or medical emergency, reach our 24/7 host desk directly:
-              </p>
-              <div className="mt-4 grid gap-2">
-                <a
-                  href="tel:+919876543210"
-                  className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
-                >
-                  <span>Concierge Hotline</span>
-                  <span className="font-[family-name:var(--font-mono)] text-brass">+91 98765 43210</span>
-                </a>
-                <a
-                  href="https://wa.me/919876543210"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
-                >
-                  <span>WhatsApp Priority Desk</span>
-                  <span className="text-ok-night">Chat Now →</span>
-                </a>
-              </div>
-            </div>
+            ) : null}
 
             {/* FAQs Link */}
             <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 text-center">
-              <p className="text-[0.875rem] text-ink-muted mb-2">Need quick answers on policies?</p>
+              <p className="text-[0.875rem] text-ink-muted mb-2">Questions about cancellations or payments?</p>
               <Link href="/help" className="link-arrow !text-[0.8125rem]">
-                Browse Frequently Asked Questions <Icon name="arrow" size={14} />
+                Read the answers to common questions <Icon name="arrow" size={14} />
               </Link>
             </div>
           </div>

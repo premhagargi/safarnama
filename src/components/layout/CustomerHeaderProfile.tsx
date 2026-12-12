@@ -84,12 +84,12 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     setIsSigningOut(true);
     try {
       await logout();
-      toast.success("Signed Out", { description: "Session ended securely." });
+      toast.success("Signed out", { description: "Session ended securely." });
       setDropdownOpen(false);
       refresh();
       router.push("/");
     } catch {
-      toast.error("Sign Out Failed");
+      toast.error("Sign out failed");
     } finally {
       setIsSigningOut(false);
     }
@@ -133,7 +133,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
           onSuccess={() => {
             refresh();
             setAuthModalOpen(false);
-            toast.success("Welcome Back", { description: "Your account is active." });
+            toast.success("Welcome back", { description: "Your account is active." });
           }}
         />
       </>

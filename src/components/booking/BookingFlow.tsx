@@ -33,6 +33,7 @@ export interface BookableTrip {
   days: number;
   nights: number;
   own: boolean;
+  groupSize: string;
   departures: BookableDeparture[];
 }
 
@@ -441,7 +442,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             setPhase("idle");
             const msg = "Payment wasn't completed. Your seats stay held for 15 minutes; click Pay again to continue.";
             setError(msg);
-            toast.info("Payment Window Suspended", {
+            toast.info("Payment window closed", {
               description: "Your seats remain locked for 15 minutes. Tap Pay again whenever you are ready.",
             });
           },
@@ -453,12 +454,12 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               body: { ...r, bookingNumber: b.bookingNumber },
               headers: authHeader,
             });
-            toast.success("Payment Received & Confirmed", {
+            toast.success("Payment received, booking confirmed", {
               description: "Your expedition card and reservation have been confirmed.",
             });
           } catch {
             /* Webhook will reconcile */
-            toast.info("Verifying Payment with Bank", {
+            toast.info("Checking your payment", {
               description: "Your transaction is being verified with the bank gateway.",
             });
           }
@@ -475,7 +476,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         setPhase("idle");
         const msg = r.error?.description ?? "Payment failed. Please retry with UPI, card, or netbanking.";
         setError(msg);
-        toast.error("Payment Transaction Incomplete", {
+        toast.error("Payment didn't go through", {
           description: msg,
         });
       });
@@ -485,11 +486,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       const msg =
         err instanceof ApiError
           ? /gateway not configured/i.test(err.message)
-            ? "Online payment gateway is in test mode. Your seats are held for 15 minutes. Please contact our concierge."
+            ? "Online payment isn't switched on yet. Your seats are held for 15 minutes. Message the team to pay another way."
             : err.message
           : "Something went wrong. Please try again.";
       setError(msg);
-      toast.error("Reservation Notice", {
+      toast.error("Booking not held", {
         description: msg,
       });
     }
@@ -987,7 +988,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   type="button"
                   onClick={() => {
                     setRefApplied(true);
-                    toast.success("Code Attached", { description: `${ref.trim()} will be recorded on this booking.` });
+                    toast.success("Code added", { description: `${ref.trim()} will be recorded on this booking.` });
                   }}
                   className={`h-11 shrink-0 rounded-full px-4 t-label transition-colors cursor-pointer ${
                     refApplied
@@ -1144,7 +1145,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </div>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />
-              <span>Small cohort guaranteed (max 8–12 travellers)</span>
+              <span>{trip.own ? trip.groupSize : `Group of ${trip.groupSize}`}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />

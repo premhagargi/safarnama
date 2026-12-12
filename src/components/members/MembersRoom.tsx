@@ -87,7 +87,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     if (!identifier || !password) {
       const msg = "Please enter your email or phone and password.";
       setError(msg);
-      toast.error("Missing Credentials", { description: msg });
+      toast.error("Missing credentials", { description: msg });
       return;
     }
 
@@ -97,7 +97,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       await api("/api/auth/login", {
         body: { email: identifier, password },
       });
-      toast.success("Welcome Back", { description: "You are signed in to the Members' Room." });
+      toast.success("Welcome back", { description: "You are signed in to the Members' Room." });
       onSignedIn();
     } catch (err) {
       const msg =
@@ -107,7 +107,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
           ? err.message
           : "Could not connect to the Members' Room.";
       setError(msg);
-      toast.error("Sign In Failed", { description: msg });
+      toast.error("Sign in failed", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -124,13 +124,13 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     if (!name || !email) {
       const msg = "Please provide your name and email.";
       setError(msg);
-      toast.error("Incomplete Details", { description: msg });
+      toast.error("Incomplete details", { description: msg });
       return;
     }
     if (password.length < 6) {
       const msg = "Password must be at least 6 characters.";
       setError(msg);
-      toast.error("Password Too Short", { description: msg });
+      toast.error("Password too short", { description: msg });
       return;
     }
 
@@ -140,18 +140,18 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       await api("/api/auth/register", {
         body: { name, email, phone, password },
       });
-      toast.success("Account Created", { description: "Welcome to ONE-X DESTINY." });
+      toast.success("Account created", { description: "Welcome to ONE-X DESTINY." });
       onSignedIn();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setTab("in");
         const msg = "You already have an account. Please sign in.";
         setError(msg);
-        toast.info("Account Exists", { description: msg });
+        toast.info("Account exists", { description: msg });
       } else {
         const msg = err instanceof ApiError ? err.message : "Something went wrong.";
         setError(msg);
-        toast.error("Registration Failed", { description: msg });
+        toast.error("Registration failed", { description: msg });
       }
     } finally {
       setBusy(false);
@@ -426,7 +426,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
     setSigningOut(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
-      toast.success("Signed Out", { description: "Session ended." });
+      toast.success("Signed out", { description: "Session ended." });
     } finally {
       onSignedOut();
       setSigningOut(false);
@@ -490,7 +490,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
                   onClick={() => {
                     if (navigator?.clipboard) {
                       navigator.clipboard.writeText(standing.memberNumber || "");
-                      toast.success("Member Number Copied", { description: standing.memberNumber });
+                      toast.success("Member number copied", { description: standing.memberNumber });
                     }
                   }}
                   className="rounded-full border border-champagne/30 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] text-champagne/80 hover:text-champagne hover:border-champagne transition-colors cursor-pointer"
@@ -548,7 +548,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
         {[
           { href: "/events/", title: "Events & Dinners", desc: "Reserve seats for upcoming city gatherings." },
           { href: "/tours/", title: "Tours & Vacations", desc: "Private departures and early season booking." },
-          { href: "/support/", title: "Concierge & Support", desc: "Direct route assistance and booking queries." },
+          { href: "/support/", title: "Help", desc: "Questions about a booking, a payment or a trip." },
           isAdmin
             ? { href: "/admin/", title: "Admin Portal", desc: "Bookings, inquiries and Scout network." }
             : me.scout

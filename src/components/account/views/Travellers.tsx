@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { api, ApiError } from "@/lib/client-api";
+import { useIntentKey } from "@/lib/use-intent-key";
 import { useTravellers } from "../data";
 import type { SavedTravellerItem } from "../types";
 import { EmptyState, fieldClass, LoadError, Loading, PageTitle } from "../ui";
@@ -57,11 +58,14 @@ export function Travellers() {
     setDraft({ ...BLANK, relationship: first ? "SELF" : "FRIEND", isLead: first });
   };
 
+  const intent = useIntentKey();
+
   const run = async (request: () => Promise<unknown>, done: string) => {
     setBusy(true);
     try {
       await request();
       toast.success(done);
+      intent.reset();
       setDraft(null);
       await refetch();
     } catch (e) {
@@ -88,7 +92,10 @@ export function Travellers() {
       idNumber: idNumber || null,
     };
     void run(
-      () => api(id ? `/api/user/travellers/${id}` : "/api/user/travellers", { method: id ? "PATCH" : "POST", body }),
+      () =>
+        id
+          ? api(`/api/user/travellers/${id}`, { method: "PATCH", body })
+          : api("/api/user/travellers", { method: "POST", body, idempotencyKey: intent.keyFor(body) }),
       id ? "Traveller updated" : "Traveller added",
     );
   };

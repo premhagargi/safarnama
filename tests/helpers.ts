@@ -9,6 +9,8 @@ export function createMockRequest(
     token?: { sub: string; role: string; scoutId?: string };
     rawCookie?: string;
     searchParams?: Record<string, string>;
+    /** Writes carry a fresh key by default, as the real clients send one. Pass null to send none. */
+    idempotencyKey?: string | null;
   } = {}
 ): NextRequest {
   const url = new URL(`http://localhost:3000${path}`);
@@ -20,6 +22,12 @@ export function createMockRequest(
 
   const headers = new Headers();
   headers.set("content-type", "application/json");
+  const method = options.method || "GET";
+  const key =
+    options.idempotencyKey === undefined
+      ? method === "GET" ? null : `test-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+      : options.idempotencyKey;
+  if (key) headers.set("idempotency-key", key);
 
   if (options.token) {
     const jwt = signToken(options.token);

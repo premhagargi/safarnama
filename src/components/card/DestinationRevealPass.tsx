@@ -74,13 +74,13 @@ export default function DestinationRevealPass({
       link.click();
 
       setDownloadSuccess(true);
-      toast.success("Destination Pass Downloaded", { description: "High-resolution collectible pass saved to device." });
+      toast.success("Destination pass downloaded", { description: "High-resolution collectible pass saved to device." });
       setTimeout(() => setDownloadSuccess(false), 4500);
     } catch (err: any) {
       console.error("Card download export failed:", err);
       const msg = "Unable to generate image directly. You can take a screenshot or retry.";
       setDownloadError(msg);
-      toast.error("Download Failed", { description: msg });
+      toast.error("Download failed", { description: msg });
     } finally {
       setIsDownloading(false);
     }

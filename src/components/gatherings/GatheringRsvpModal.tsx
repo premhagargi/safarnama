@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useId } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import { ORIGINS } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
@@ -44,6 +44,9 @@ export function GatheringRsvpModal({
   const [notes, setNotes] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // One reference per request: a retry or double click reuses it, so the
+  // server sees the same request and records one seat request.
+  const referenceRef = useRef<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<{
     reference: string;
@@ -81,20 +84,21 @@ export function GatheringRsvpModal({
     if (trimmedName.length < 2) {
       const msg = "Please enter your full name.";
       setErrorMessage(msg);
-      toast.error("Invalid Name", { description: msg });
+      toast.error("Invalid name", { description: msg });
       return;
     }
 
     if (!trimmedPhone || trimmedPhone.length < 8) {
       const msg = "Please enter a valid phone number with country code (e.g. +91 98765 43210).";
       setErrorMessage(msg);
-      toast.error("Invalid Phone", { description: msg });
+      toast.error("Invalid phone", { description: msg });
       return;
     }
 
     setIsSubmitting(true);
     const chosen = options.find((o) => o.slug === gathering) || { title: gathering, slug: gathering };
-    const referenceCode = `RSVP-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+    referenceRef.current ??= `RSVP-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+    const referenceCode = referenceRef.current;
 
     try {
       await submitInquiry({
@@ -121,20 +125,21 @@ export function GatheringRsvpModal({
         name: trimmedName,
         party: party === "1" ? "1 seat" : "2 seats",
       });
-      toast.success("RSVP Confirmed", { description: `Seat request received for ${chosen.title}` });
+      toast.success("Seat request sent", { description: `We'll confirm your place at ${chosen.title} on WhatsApp.` });
     } catch (err) {
       const msg =
         err instanceof ApiError
           ? err.message
           : "Unable to submit your request. Please check your connection and try again.";
       setErrorMessage(msg);
-      toast.error("RSVP Submission Failed", { description: msg });
+      toast.error("RSVP not sent", { description: msg });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleResetAndClose = () => {
+    referenceRef.current = null;
     setSuccessData(null);
     setErrorMessage(null);
     setName("");

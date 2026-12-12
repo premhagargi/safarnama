@@ -18,6 +18,7 @@ import crypto from "crypto";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
+import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
@@ -118,49 +119,56 @@ export async function POST(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
-    // ── Scout attribution (only if the code is real) ───────
-    let referralCode: string | null = null;
-    let scoutId: string | null = null;
-    const rawRef = clip(body.referralCode, 64);
-    if (rawRef) {
-      const link = await prisma.referralLink.findUnique({
-        where: { code: rawRef },
-        select: { code: true, scoutId: true },
-      });
-      if (link) {
-        referralCode = link.code;
-        scoutId = link.scoutId;
+    // A double click or a retry with the same key lands as one enquiry and
+    // counts one scout conversion.
+    return await withIdempotency(
+      { prisma, scope: "inquiry.create", key: readIdempotencyKey(req.headers), body },
+      async () => {
+        // ── Scout attribution (only if the code is real) ───────
+        let referralCode: string | null = null;
+        let scoutId: string | null = null;
+        const rawRef = clip(body.referralCode, 64);
+        if (rawRef) {
+          const link = await prisma.referralLink.findUnique({
+            where: { code: rawRef },
+            select: { code: true, scoutId: true },
+          });
+          if (link) {
+            referralCode = link.code;
+            scoutId = link.scoutId;
+          }
+        }
+
+        const subject =
+          clip(body.subject, 160) ||
+          (kind === "PARTNER" ? String(payload.businessName ?? "") : String(payload.tripSlug ?? "")) ||
+          null;
+
+        const row = await prisma.inquiry.create({
+          data: {
+            kind,
+            name,
+            email: email || null,
+            phone: rawPhone || null,
+            normalizedPhone,
+            subject,
+            payload: payload as object,
+            referralCode,
+            ipHash,
+          },
+          select: { id: true, createdAt: true },
+        });
+
+        // A saved lead credited to a Scout counts as a conversion (plan §5A).
+        if (scoutId && kind === "LEAD") {
+          prisma.scout
+            .update({ where: { id: scoutId }, data: { totalConverted: { increment: 1 } } })
+            .catch((e: unknown) => console.warn("[inquiries] scout counter failed:", e));
+        }
+
+        return ok({ id: row.id, receivedAt: row.createdAt.toISOString() }, 201);
       }
-    }
-
-    const subject =
-      clip(body.subject, 160) ||
-      (kind === "PARTNER" ? String(payload.businessName ?? "") : String(payload.tripSlug ?? "")) ||
-      null;
-
-    const row = await prisma.inquiry.create({
-      data: {
-        kind,
-        name,
-        email: email || null,
-        phone: rawPhone || null,
-        normalizedPhone,
-        subject,
-        payload: payload as object,
-        referralCode,
-        ipHash,
-      },
-      select: { id: true, createdAt: true },
-    });
-
-    // A saved lead credited to a Scout counts as a conversion (plan §5A).
-    if (scoutId && kind === "LEAD") {
-      prisma.scout
-        .update({ where: { id: scoutId }, data: { totalConverted: { increment: 1 } } })
-        .catch((e: unknown) => console.warn("[inquiries] scout counter failed:", e));
-    }
-
-    return ok({ id: row.id, receivedAt: row.createdAt.toISOString() }, 201);
+    );
   } catch (e) {
     console.error("[inquiries POST]", e);
     return serverError();

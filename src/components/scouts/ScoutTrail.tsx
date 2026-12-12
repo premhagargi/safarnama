@@ -198,17 +198,17 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
       });
       await refresh();
       setStage("done");
-      toast.success("Passport Stamped", { description: "Onboarding complete. Welcome to the Scouts." });
+      toast.success("Passport stamped", { description: "Onboarding complete. Welcome to the Scouts." });
     } catch (e) {
       // Already onboarded elsewhere: that's still a success for the Scout.
       if (e instanceof ApiError && e.code === "ALREADY_ONBOARDED") {
         await refresh();
         setStage("done");
-        toast.success("Welcome Back", { description: "Your Scout passport is active." });
+        toast.success("Welcome back", { description: "Your Scout passport is active." });
       } else {
         const msg = e instanceof ApiError ? e.message : "Something went wrong. Please try again.";
         setError(msg);
-        toast.error("Onboarding Failed", { description: msg });
+        toast.error("Onboarding failed", { description: msg });
       }
     } finally {
       setBusy(false);
@@ -402,7 +402,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                   })}
                 </ul>
                 {picked !== null && (
-                  <div className="grid gap-4 border-l-2 border-champagne pl-4">
+                  <div className="grid gap-4 rounded-2xl bg-night-800 p-4">
                     <p className="text-[0.9375rem] leading-relaxed text-ivory/90">
                       <strong className="font-semibold text-champagne">{picked === q.answer ? "Yes. " : "Not quite. "}</strong>
                       {q.why}
@@ -440,7 +440,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
               <div className="grid gap-5 sm:max-w-sm" data-in>
                 <Field id="sign" label="Sign with your full name"><input id="sign" value={a.pledgedAs} onChange={(e) => set("pledgedAs", e.target.value)} autoComplete="name" /></Field>
               </div>
-              {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
+              {error ? <p role="alert" className="text-[0.9375rem] text-champagne">{error}</p> : null}
             </>
           )}
 

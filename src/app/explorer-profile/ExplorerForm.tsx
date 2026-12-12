@@ -452,7 +452,7 @@ export default function ExplorerForm() {
       } else if (newErrors.interests) {
         document.getElementById("card-interests")?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      toast.error("Required Information Missing", {
+      toast.error("Required information missing", {
         description: "Please complete the highlighted profile fields.",
       });
       return;
@@ -502,7 +502,7 @@ export default function ExplorerForm() {
         setRevealedDestination(randomDest);
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        toast.success("Founding Explorer Profile Saved", {
+        toast.success("Your explorer profile is saved", {
           description: "Welcome to Batch Nº 001. Your metal membership card pass has been issued.",
         });
       } else {
@@ -511,11 +511,11 @@ export default function ExplorerForm() {
           setPhoneDuplicateError(duplicateMsg);
           document.getElementById("exp-whatsapp")?.focus();
           document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          toast.error("Duplicate Phone Number", { description: duplicateMsg });
+          toast.error("Duplicate phone number", { description: duplicateMsg });
         } else {
           const errMsg = json.error || "Unable to send your profile. Please check your network and retry.";
           setErrorMessage(errMsg);
-          toast.error("Submission Notice", { description: errMsg });
+          toast.error("Profile not saved", { description: errMsg });
         }
       }
     } catch (err: unknown) {
@@ -524,7 +524,7 @@ export default function ExplorerForm() {
         ? "Submission took too long. Please check your connection and try again."
         : "Network connection interrupted. Please try clicking submit again.";
       setErrorMessage(netMsg);
-      toast.error("Connection Error", { description: netMsg });
+      toast.error("Connection error", { description: netMsg });
     } finally {
       setIsSubmitting(false);
     }

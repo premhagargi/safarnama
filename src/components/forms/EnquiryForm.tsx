@@ -79,12 +79,12 @@ export function EnquiryForm({
         },
       });
       setState("sent");
-      toast.success("Enquiry Received", { description: "Our concierge team will reach out to you shortly." });
+      toast.success("Thanks, we have your enquiry", { description: "The team will get back to you by email or phone." });
     } catch (err) {
       setState("idle");
       const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
       setError(msg);
-      toast.error("Submission Failed", { description: msg });
+      toast.error("Submission failed", { description: msg });
     }
   }
 

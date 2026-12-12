@@ -42,12 +42,12 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
         },
       });
       setState("sent");
-      toast.success("Application Submitted", { description: "We will review your application and reply within seven business days." });
+      toast.success("Application submitted", { description: "We will review your application and reply within seven business days." });
     } catch (err) {
       setState("idle");
       const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
       setError(msg);
-      toast.error("Application Failed", { description: msg });
+      toast.error("Application failed", { description: msg });
     }
   }
 

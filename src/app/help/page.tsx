@@ -53,7 +53,7 @@ export default function HelpPage() {
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link href="/support/" className="btn btn-primary-paper">
-                  Raise a Concierge Ticket →
+                  Message the team
                 </Link>
                 <Link href="/enquire/" className="btn btn-ghost-paper">
                   General Enquiry

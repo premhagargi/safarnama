@@ -35,6 +35,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     days: trip.days,
     nights: trip.nights,
     own: isOwnWay(trip),
+    groupSize: trip.groupSize,
     departures: trip.departures.map((d) => ({
       id: d.id,
       start: d.start,

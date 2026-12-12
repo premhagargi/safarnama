@@ -38,7 +38,7 @@ const DOORS: Door[] = [
     title: "Tours",
     href: "/tours/",
     line: "Hosted group trips on fixed dates. Small groups, one host the whole way.",
-    meta: "Fixed dates · 10–20 people",
+    meta: "Fixed dates · 8–16 people",
     image: "/media/home/peaks-above-cloud",
     cta: "See tours",
   },

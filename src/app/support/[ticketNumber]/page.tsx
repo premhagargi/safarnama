@@ -13,7 +13,7 @@ import { useIntentKey } from "@/lib/use-intent-key";
 const QUICK_REPLIES = [
   "Could you share my invoice / GST receipt?",
   "Can our team call me back on WhatsApp?",
-  "Please share an update on refund ARN settlement.",
+  "Can you update me on my refund?",
 ];
 
 interface MessageItem {
@@ -157,13 +157,13 @@ export default function TicketChatPage({
           : null
       );
       setReplyText("");
-      toast.success("Message Delivered to Concierge", {
+      toast.success("Message sent", {
         description: "Your operations host has received your update.",
       });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Failed to deliver message.";
       setActionMsg(msg);
-      toast.error("Message Failed", { description: msg });
+      toast.error("Message failed", { description: msg });
       setTimeout(() => setActionMsg(null), 4000);
     } finally {
       setSending(false);
@@ -179,14 +179,14 @@ export default function TicketChatPage({
         headers: ticketHeaders(ticketNumber),
       });
       setCloseModalOpen(false);
-      toast.success("Ticket Closed", {
+      toast.success("Ticket closed", {
         description: "Your inquiry has been marked as resolved. Thank you.",
       });
       fetchTicket();
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Failed to close ticket.";
       setActionMsg(msg);
-      toast.error("Action Failed", { description: msg });
+      toast.error("That didn't work", { description: msg });
     } finally {
       setClosing(false);
     }
@@ -204,7 +204,7 @@ export default function TicketChatPage({
   if (loading) {
     return (
       <div className="surface-paper min-h-[80svh] py-16 text-center">
-        <p className="text-ink-muted">Loading Concierge Conversation…</p>
+        <p className="text-ink-muted">Loading your conversation…</p>
       </div>
     );
   }
@@ -309,7 +309,7 @@ export default function TicketChatPage({
                 if (navigator?.clipboard) {
                   navigator.clipboard.writeText(ticket.ticketNumber);
                   setCopiedKey("ticket");
-                  toast.success("Ticket Number Copied", { description: ticket.ticketNumber });
+                  toast.success("Ticket number copied", { description: ticket.ticketNumber });
                   setTimeout(() => setCopiedKey((c) => (c === "ticket" ? null : c)), 1800);
                 }
               }}
@@ -347,7 +347,7 @@ export default function TicketChatPage({
               <h1 className="t-heading-m text-ink leading-snug">{ticket.subject}</h1>
               <p className="text-[0.8125rem] text-ink-muted">
                 Opened by <strong>{ticket.customerName}</strong> on {formatTime(ticket.createdAt)}
-                {ticket.assignedTo ? ` · Concierge Lead: ${ticket.assignedTo}` : " · Assigned to the support desk"}
+                {ticket.assignedTo ? ` · Handled by ${ticket.assignedTo}` : ""}
               </p>
             </div>
 
@@ -417,7 +417,7 @@ export default function TicketChatPage({
                     </div>
                     <p className="text-purple-950/75 text-[0.75rem]">
                       Speed: {ticket.booking.refund.speed === "optimum" ? "⚡ Instant Payout" : "Standard Banking"} ·
-                      Bank ARN: <strong className="font-mono text-ink">{ticket.booking.refund.arn || "Awaiting Gateway ARN"}</strong>
+                      Bank reference: <strong className="font-mono text-ink">{ticket.booking.refund.arn || "Not issued yet"}</strong>
                     </p>
                   </div>
                   {ticket.booking.refund.arn && (
@@ -426,8 +426,8 @@ export default function TicketChatPage({
                       onClick={() => {
                         navigator.clipboard?.writeText(ticket.booking?.refund?.arn || "");
                         setCopiedKey("arn");
-                        setActionMsg("Bank ARN copied to clipboard!");
-                        toast.success("Bank ARN Copied", { description: ticket.booking?.refund?.arn || "" });
+                        setActionMsg("Bank reference copied");
+                        toast.success("Bank reference copied", { description: ticket.booking?.refund?.arn || "" });
                         setTimeout(() => {
                           setActionMsg(null);
                           setCopiedKey((c) => (c === "arn" ? null : c));
@@ -439,7 +439,7 @@ export default function TicketChatPage({
                           : "border-purple-300 bg-white text-purple-900 hover:bg-purple-100/50"
                       }`}
                     >
-                      {copiedKey === "arn" ? "✓ Copied ARN" : "Copy Bank ARN"}
+                      {copiedKey === "arn" ? "Copied" : "Copy bank reference"}
                     </button>
                   )}
                 </div>
@@ -476,7 +476,7 @@ export default function TicketChatPage({
                     </span>
                     {!isCustomer && (
                       <span className="rounded bg-brass/10 border border-brass/20 px-1.5 py-0.2 text-[0.625rem] font-semibold text-brass uppercase">
-                        Concierge
+                        Team
                       </span>
                     )}
                     <span>·</span>
@@ -541,7 +541,7 @@ export default function TicketChatPage({
                 <textarea
                   rows={3}
                   required
-                  placeholder="Type your reply to the concierge specialist…"
+                  placeholder="Write a reply…"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   className="w-full resize-none rounded-3xl border border-paper-line bg-white p-4 text-[0.9375rem] leading-relaxed text-ink focus:border-ink focus:outline-none"

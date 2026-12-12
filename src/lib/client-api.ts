@@ -196,7 +196,26 @@ export function submitInquiry(input: {
   /** Honeypot — must stay empty. */
   company_website?: string;
 }) {
-  return api<{ id: string }>("/api/inquiries", { body: input });
+  return api<{ id: string }>("/api/inquiries", { body: input, idempotencyKey: inquiryKeyFor(input) });
+}
+
+/**
+ * The same form contents always reuse one key for this page visit, so a double
+ * click, a retry after a timeout, or sending the identical form twice lands as
+ * one enquiry. Changing any field makes a new key.
+ */
+const inquiryKeys = new Map<string, string>();
+export function inquiryKeyFor(body: unknown): string {
+  const fingerprint = JSON.stringify(body ?? null);
+  let key = inquiryKeys.get(fingerprint);
+  if (!key) {
+    key =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    inquiryKeys.set(fingerprint, key);
+  }
+  return key;
 }
 
 /* ── Scout referral memory (plan §5A: remembered for 30 days) ───────────── */

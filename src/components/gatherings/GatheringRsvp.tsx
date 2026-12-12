@@ -54,12 +54,12 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
     const email = String(f.get("email") || "").trim();
     if (name.length < 2) {
       setError("Please tell us your name.");
-      toast.error("Invalid Name", { description: "Please tell us your name." });
+      toast.error("Invalid name", { description: "Please tell us your name." });
       return;
     }
     if (!phone) {
       setError("A phone number (with country code) lets us confirm your seat.");
-      toast.error("Invalid Phone", { description: "A phone number (with country code) lets us confirm your seat." });
+      toast.error("Invalid phone", { description: "A phone number (with country code) lets us confirm your seat." });
       return;
     }
     const chosen = options.find((o) => o.slug === gathering);
@@ -84,11 +84,11 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
         },
       });
       setState("sent");
-      toast.success("RSVP Received", { description: "Your name is on the list. We'll reach out to confirm." });
+      toast.success("RSVP received", { description: "Your name is on the list. We'll reach out to confirm." });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
       setError(msg);
-      toast.error("RSVP Failed", { description: msg });
+      toast.error("RSVP not sent", { description: msg });
       setState("idle");
     }
   }
