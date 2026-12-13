@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
 import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { SampleBookingsCard } from "@/components/admin/settings/SampleBookingsCard";
 
 async function fetchSystemHealth() {
   const [db, payment] = await Promise.all([fetchDbHealth(), fetchPaymentHealth()]);
@@ -76,6 +77,8 @@ export default function AdminSettingsPage() {
           </ul>
         )}
       </Card>
+
+      <SampleBookingsCard />
 
       <Card>
         <CardHeader title="Access control" />
