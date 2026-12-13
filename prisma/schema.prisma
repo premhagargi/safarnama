@@ -957,22 +957,22 @@ enum ItineraryStatus {
 /// every trigger idempotent: a second webhook or a double click finds the row
 /// that already exists instead of messaging the guest twice.
 model WhatsAppMessage {
-  id         String          @id @default(cuid())
-  dedupeKey  String          @unique
-  kind       WhatsAppKind
-  status     WhatsAppStatus  @default(QUEUED)
+  id          String         @id @default(cuid())
+  dedupeKey   String         @unique
+  kind        WhatsAppKind
+  status      WhatsAppStatus @default(QUEUED)
   /// E.164 number, e.g. +919876543210
-  toPhone    String
-  template   String
-  language   String          @default("en")
+  toPhone     String
+  template    String
+  language    String         @default("en")
   /// Body parameters in order, as sent.
-  params     Json
-  bookingId  String?
-  ticketId   String?
+  params      Json
+  bookingId   String?
+  ticketId    String?
   /// Why it wasn't sent (SKIPPED) or why Meta refused it (FAILED), in plain words.
-  reason     String?
-  errorCode  String?
-  attempts   Int             @default(0)
+  reason      String?
+  errorCode   String?
+  attempts    Int            @default(0)
   waMessageId String?        @unique
   sentAt      DateTime?
   deliveredAt DateTime?
@@ -1016,4 +1016,39 @@ model WhatsAppContact {
   source     String?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────
+// INVOICES
+// ─────────────────────────────────────────────────────────
+
+/// One issued document per booking and kind. The snapshot freezes what was
+/// billed (seller, buyer, lines, tax), so a later change to the company's
+/// details or the trip never rewrites an invoice already issued. No foreign
+/// key to Booking on purpose: issued invoices are kept even if a booking row
+/// is removed.
+model Invoice {
+  id            String   @id @default(cuid())
+  /// e.g. "OXD/26-27/00001" (at most 16 characters, as GST rules ask)
+  invoiceNumber String   @unique
+  /// TAX_INVOICE when the company's GSTIN is set, otherwise RECEIPT
+  kind          String
+  bookingId     String
+  bookingNumber String
+  /// Indian financial year label, e.g. "26-27"
+  financialYear String
+  sequence      Int
+  issuedAt      DateTime @default(now())
+  snapshot      Json
+  createdAt     DateTime @default(now())
+
+  @@unique([bookingId, kind])
+  @@index([bookingNumber])
+}
+
+/// Hands out consecutive numbers per series ("TAX_INVOICE:26-27").
+model InvoiceCounter {
+  series    String   @id
+  last      Int      @default(0)
+  updatedAt DateTime @updatedAt
 }

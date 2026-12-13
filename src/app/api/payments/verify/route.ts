@@ -12,6 +12,7 @@
  */
 import { NextRequest } from "next/server";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
+import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { getPrisma } from "@/lib/prisma";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 import { getAuthFromRequest } from "@/lib/auth";
@@ -96,6 +97,7 @@ export async function POST(req: NextRequest) {
     }
     if (outcome.kind === "confirmed") {
       afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, booking.id));
+      afterResponse("invoice", () => issueInvoiceFor(prisma, booking.id));
     }
     return ok({ bookingNumber, status: "CONFIRMED", alreadyConfirmed: outcome.alreadyConfirmed });
   } catch (e) {

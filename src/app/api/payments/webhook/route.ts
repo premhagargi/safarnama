@@ -19,6 +19,7 @@ import type { Prisma } from "@prisma/client";
 import { rupeesToPaise, verifyWebhookSignature } from "@/lib/razorpay";
 import { capturePayment } from "@/lib/payment-capture";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
+import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { appendPaymentEvent, generateRefundNumber, lockPayment, settlePaymentRefunds } from "@/lib/refund-ledger";
 
 export const dynamic = "force-dynamic";
@@ -141,6 +142,7 @@ async function handlePaymentCaptured(
   // Same dedupe key as the client's verify call, so the guest hears once.
   const { bookingId } = await prisma.payment.findUniqueOrThrow({ where: { id: payment.id }, select: { bookingId: true } });
   afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, bookingId));
+  afterResponse("invoice", () => issueInvoiceFor(prisma, bookingId));
 }
 
 /**

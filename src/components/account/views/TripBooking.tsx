@@ -48,6 +48,8 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
   const { trip, departure, origin } = tripFor(booking);
   const status = bookingStatus(booking);
   const payment = booking.payments[0];
+  // Money came in at some point, so there is something to bill.
+  const paid = booking.payments.some((p) => ["CAPTURED", "REFUNDED", "PARTIAL_REFUND"].includes(p.status));
   const travellers = booking.manifest.length ? booking.manifest : [{ fullName: booking.leadName, isLead: true }];
 
   return (
@@ -82,9 +84,12 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
         <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
           Get help
         </Link>
-        <button type="button" onClick={() => window.print()} className="btn btn-ghost-paper">
-          Print receipt
-        </button>
+        {paid ? (
+          <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">
+            <Icon name="file" size={18} />
+            Invoice
+          </Link>
+        ) : null}
       </div>
 
       <Block title="Booking">

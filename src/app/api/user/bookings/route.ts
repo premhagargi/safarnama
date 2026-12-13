@@ -81,6 +81,7 @@ export async function GET(req: NextRequest) {
     const inquiries = await prisma.inquiry.findMany({
       where: {
         subject: { in: bookingNumbers },
+        kind: "TRIP",
       },
       select: {
         subject: true,
