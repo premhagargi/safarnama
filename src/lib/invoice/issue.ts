@@ -233,6 +233,10 @@ export function buildSnapshot(args: {
   };
 }
 
+/** Bookings made by scripts/seed-invoice-demo.ts. */
+export const DEMO_BOOKING_PREFIX = "OXD-BK-DEMO-";
+export const isDemoBooking = (bookingNumber: string) => bookingNumber.startsWith(DEMO_BOOKING_PREFIX);
+
 /** "OXD/26-27/0001"; GST allows at most 16 characters. */
 export function invoiceNumber(prefix: string, kind: InvoiceKind, fy: string, seq: number): string {
   const head = kind === "RECEIPT" ? `${prefix}R` : prefix;
@@ -280,7 +284,10 @@ export async function getOrIssueInvoice(db: Db, booking: InvoiceBooking, now = n
 
   const details = await checkoutDetails(db, booking.bookingNumber);
   const fy = financialYear(now);
-  const series = `${want}:${fy}`;
+  // Sample bookings get their own series, so they never take a real invoice number.
+  const demo = isDemoBooking(booking.bookingNumber);
+  const prefix = demo ? "DEMO" : seller.prefix;
+  const series = demo ? `${want}:DEMO:${fy}` : `${want}:${fy}`;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -290,7 +297,7 @@ export async function getOrIssueInvoice(db: Db, booking: InvoiceBooking, now = n
           create: { series, last: 1 },
           update: { last: { increment: 1 } },
         });
-        const number = invoiceNumber(seller.prefix, want, fy, counter.last);
+        const number = invoiceNumber(prefix, want, fy, counter.last);
         const snap = buildSnapshot({ kind: want, number, issuedAt: now, booking, details, seller });
         await tx.invoice.create({
           data: {
