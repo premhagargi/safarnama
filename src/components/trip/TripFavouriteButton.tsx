@@ -1,7 +1,7 @@
 "use client";
 
 import { useFavourites } from "@/components/trip/FavouritesContext";
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 
 export function TripFavouriteButton({
   tripSlug,
@@ -33,12 +33,7 @@ export function TripFavouriteButton({
             }`
       }
     >
-      <Icon
-        name="heart"
-        size={variant === "circle" ? 18 : 15}
-        strokeWidth={2}
-        filled={saved}
-      />
+      <HouseIcon name="saved" size={variant === "circle" ? 18 : 16} filled={saved} />
       {variant !== "circle" ? <span>{saved ? "Saved" : "Save"}</span> : null}
     </button>
   );
