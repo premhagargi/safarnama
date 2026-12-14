@@ -68,7 +68,7 @@ export function Saved() {
       {loading && entries.length === 0 ? (
         <Loading />
       ) : entries.length === 0 ? (
-        <EmptyState icon="heart" title="Nothing saved yet" text="Tap the heart on any trip to keep it here and compare later.">
+        <EmptyState icon="saved" title="Nothing saved yet" text="Tap the heart on any trip to keep it here and compare later.">
           <Link href="/tours/" className="btn btn-crimson">Browse tours</Link>
           <Link href="/vacations/" className="btn btn-ghost-paper">Browse vacations</Link>
         </EmptyState>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { HouseIcon, type HouseIconName } from "@/components/ui/house-icons/HouseIcon";
 import { Spinner } from "@/components/ui/Spinner";
 
 export const fieldClass =
@@ -40,14 +40,14 @@ export function RowList({ children }: { children: ReactNode }) {
 }
 
 /** A tappable full-width row: icon, label, optional value, chevron. */
-export function LinkRow({ href, icon, label, value }: { href: string; icon: IconName; label: string; value?: ReactNode }) {
+export function LinkRow({ href, icon, label, value }: { href: string; icon: HouseIconName; label: string; value?: ReactNode }) {
   return (
     <li>
       <Link href={href} className="flex min-h-14 items-center gap-4 py-3 text-ink active:bg-paper-100">
-        <Icon name={icon} size={22} className="shrink-0" />
+        <HouseIcon name={icon} size={22} className="shrink-0" />
         <span className="min-w-0 flex-1 text-base">{label}</span>
         {value ? <span className="text-sm text-ink-muted">{value}</span> : null}
-        <Icon name="chevron" size={18} className="-rotate-90 shrink-0 text-ink-muted" />
+        <HouseIcon name="chevronRight" size={18} className="shrink-0 text-ink-muted" />
       </Link>
     </li>
   );
@@ -81,10 +81,10 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: ReactNode }) {
+export function EmptyState({ icon, title, text, children }: { icon: HouseIconName; title: string; text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-3xl border border-paper-line bg-paper-0 px-6 py-12 text-center">
-      <Icon name={icon} size={32} className="text-crimson" />
+      <HouseIcon name={icon} size={32} className="text-crimson" />
       <h2 className="mt-4 font-[family-name:var(--font-sans)] text-lg font-semibold text-ink">{title}</h2>
       <p className="mt-1 max-w-sm text-sm text-ink-muted">{text}</p>
       {children ? <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div> : null}

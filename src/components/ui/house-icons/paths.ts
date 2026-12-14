@@ -1,5 +1,6 @@
 /**
- * ONE-X Destiny CRM icon set, drawn in-house (no icon library).
+ * ONE-X Destiny icon set, drawn in-house (no icon library). Used by the CRM
+ * and the guest account area.
  *
  * Grid: 24 × 24 with a live area of 3–21.
  * Keylines, so different shapes carry the same visual weight:
@@ -217,6 +218,27 @@ export const ICON_PATHS = {
     { r: [16.5, 13, 4.25, 6.5, 2.125] },
     { p: "M18.75 19.5a2.5 2.5 0 0 1-2.5 2h-2.75" },
   ],
+  // Guest account: saved trips are kept like pages in a travel journal, so a ribbon, not a heart
+  saved: [{ p: "M5.75 5.75A2.75 2.75 0 0 1 8.5 3h7a2.75 2.75 0 0 1 2.75 2.75V20.5L12 16.25 5.75 20.5Z" }],
+  wallet: [
+    { r: [3, 6.5, 18, 13.5, 3] },
+    { p: "M21 11h-3.5a2.25 2.25 0 0 0 0 4.5H21" },
+    { p: "M17.6 13.25h.01" },
+    { p: "M6.5 6.5l8.55-2.45a1.75 1.75 0 0 1 2.2 1.68v.77" },
+  ],
+  help: [{ c: [12, 12, 9] }, { p: "M9.65 9.6a2.45 2.45 0 0 1 4.75.85c0 1.7-2.4 2.15-2.4 3.8" }, { p: "M12 16.9v.1" }],
+  document: [
+    { p: "M13.75 3H7.75A2.75 2.75 0 0 0 5 5.75v12.5A2.75 2.75 0 0 0 7.75 21h8.5A2.75 2.75 0 0 0 19 18.25V8.25Z" },
+    { p: "M13.75 3v3.5a1.75 1.75 0 0 0 1.75 1.75H19" },
+    { p: "M8.75 12.75h6.5" },
+    { p: "M8.75 16.25h4" },
+  ],
+  print: [
+    { p: "M7 16.75H5.75A2.75 2.75 0 0 1 3 14v-3a2.75 2.75 0 0 1 2.75-2.75h12.5A2.75 2.75 0 0 1 21 11v3a2.75 2.75 0 0 1-2.75 2.75H17" },
+    { p: "M7 8.25V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3.25" },
+    { r: [7, 13.25, 10, 7.75, 1.5] },
+    { p: "M17.25 11.25h.01" },
+  ],
 
   // People
   user: [{ c: [12, 7.75, 3.75] }, { p: "M4.75 20.25c.55-3.6 3.5-6 7.25-6s6.7 2.4 7.25 6" }],
@@ -343,6 +365,22 @@ export const ICON_FILLED = {
     },
     { p: "M14.5 8.25v7.5", m: "knock", w: 1.75, dash: "0 2.5" },
   ],
+  saved: [
+    { p: "M5.75 5.75A2.75 2.75 0 0 1 8.5 3h7a2.75 2.75 0 0 1 2.75 2.75V20.5L12 16.25 5.75 20.5Z", m: "fill" },
+    { p: "M5.75 5.75A2.75 2.75 0 0 1 8.5 3h7a2.75 2.75 0 0 1 2.75 2.75V20.5L12 16.25 5.75 20.5Z" },
+  ],
+  wallet: [
+    { r: [3, 6.5, 18, 13.5, 3], m: "fill" },
+    { r: [3, 6.5, 18, 13.5, 3] },
+    { p: "M6.5 6.5l8.55-2.45a1.75 1.75 0 0 1 2.2 1.68v.77" },
+    { p: "M21.5 11h-4a2.25 2.25 0 0 0 0 4.5h4", m: "knock", w: 1.75 },
+    { p: "M17.6 13.25h.01", m: "knock", w: 2.4 },
+  ],
+  help: [
+    { c: [12, 12, 9.5], m: "fill" },
+    { p: "M9.65 9.6a2.45 2.45 0 0 1 4.75.85c0 1.7-2.4 2.15-2.4 3.8", m: "knock", w: 2 },
+    { p: "M12 16.9v.1", m: "knock", w: 2.4 },
+  ],
   pin: [
     { p: "M12 21.25s-6.75-5.85-6.75-11.5a6.75 6.75 0 0 1 13.5 0c0 5.65-6.75 11.5-6.75 11.5Z", m: "fill" },
     { p: "M12 21.25s-6.75-5.85-6.75-11.5a6.75 6.75 0 0 1 13.5 0c0 5.65-6.75 11.5-6.75 11.5Z" },
@@ -389,7 +427,7 @@ export const ICON_FILLED = {
   ],
 } as const satisfies Partial<Record<keyof typeof ICON_PATHS, readonly IconNode[]>>;
 
-export type AdminIconName = keyof typeof ICON_PATHS;
+export type HouseIconName = keyof typeof ICON_PATHS;
 export type FilledIconName = keyof typeof ICON_FILLED;
 
 /**

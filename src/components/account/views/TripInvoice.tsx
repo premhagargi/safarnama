@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
 import { api, ApiError } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import type { InvoiceParty, InvoiceView } from "@/lib/invoice/types";
@@ -317,7 +317,7 @@ export function TripInvoice({ bookingNumber }: { bookingNumber: string }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink">
-          <Icon name="arrow" size={16} className="rotate-180" />
+          <Icon name="arrowLeft" size={16} />
           Back to booking
         </Link>
         <button type="button" onClick={() => window.print()} disabled={!data} className="btn btn-crimson disabled:opacity-50">
@@ -331,11 +331,11 @@ export function TripInvoice({ bookingNumber }: { bookingNumber: string }) {
       ) : isPending ? (
         <SheetSkeleton />
       ) : notPaid ? (
-        <EmptyState icon="file" title="No invoice yet" text="Your invoice appears here as soon as your payment is received.">
+        <EmptyState icon="invoice" title="No invoice yet" text="Your invoice appears here as soon as your payment is received.">
           <Link href={back} className="btn btn-ghost-paper">Back to booking</Link>
         </EmptyState>
       ) : notFound ? (
-        <EmptyState icon="file" title="Booking not found" text="This booking is not on your account.">
+        <EmptyState icon="document" title="Booking not found" text="This booking is not on your account.">
           <Link href="/account/trips/" className="btn btn-crimson">See your trips</Link>
         </EmptyState>
       ) : isError ? (

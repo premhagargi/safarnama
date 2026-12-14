@@ -52,7 +52,7 @@ export function Trips() {
       ) : isError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : bookings.length === 0 ? (
-        <EmptyState icon="calendar" title="No trips booked yet" text="When you book a trip, its dates, travellers and receipt appear here.">
+        <EmptyState icon="ticket" title="No trips booked yet" text="When you book a trip, its dates, travellers and receipt appear here.">
           <Link href="/tours/" className="btn btn-crimson">Browse tours</Link>
           <Link href="/vacations/" className="btn btn-ghost-paper">Browse vacations</Link>
         </EmptyState>

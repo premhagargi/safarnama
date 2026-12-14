@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Scene } from "@/components/art/Scene";
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { tripPath } from "@/data/queries";
@@ -39,7 +39,7 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
   const booking = bookings.find((b) => b.bookingNumber === bookingNumber);
   if (!booking) {
     return (
-      <EmptyState icon="file" title="Booking not found" text="This booking is not on your account.">
+      <EmptyState icon="document" title="Booking not found" text="This booking is not on your account.">
         <Link href="/account/trips/" className="btn btn-crimson">See your trips</Link>
       </EmptyState>
     );
@@ -86,7 +86,7 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
         </Link>
         {paid ? (
           <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">
-            <Icon name="file" size={18} />
+            <Icon name="invoice" size={18} />
             Invoice
           </Link>
         ) : null}

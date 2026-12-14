@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSession, logout } from "@/lib/scout-session";
 import { ACCOUNT_SECTIONS } from "@/components/account/sections";
 import { AuthModal } from "@/components/auth/AuthModal";
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
 import { toast } from "sonner";
 
 interface CustomerHeaderProfileProps {
@@ -123,7 +123,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
           }`}
           aria-label="Sign In or Access Account"
         >
-          <Icon name="user" size={14} strokeWidth={2} className="shrink-0" />
+          <Icon name="user" size={14} className="shrink-0" />
           <span>Sign In</span>
         </button>
 
@@ -200,7 +200,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
                 onClick={() => setDropdownOpen(false)}
                 className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-100 hover:text-ink transition-colors"
               >
-                <Icon name={item.icon} size={16} strokeWidth={1.9} className="text-ink-muted" />
+                <Icon name={item.icon} size={16} className="text-ink-muted" />
                 <span>{item.label}</span>
               </Link>
             ))}
@@ -211,7 +211,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
                 onClick={() => setDropdownOpen(false)}
                 className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-crimson bg-crimson/5 hover:bg-crimson/10 transition-colors mt-1"
               >
-                <Icon name="dashboard" size={16} strokeWidth={1.9} className="text-crimson" />
+                <Icon name="dashboard" size={16} className="text-crimson" />
                 <span>Operations Admin →</span>
               </Link>
             )}
@@ -225,7 +225,7 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               disabled={isSigningOut}
               className="w-full flex items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-semibold text-crimson hover:bg-crimson/5 transition-colors cursor-pointer text-left"
             >
-              <Icon name="logout" size={16} strokeWidth={1.9} />
+              <Icon name="logout" size={16} />
               <span>{isSigningOut ? "Signing out…" : "Sign out"}</span>
             </button>
           </div>

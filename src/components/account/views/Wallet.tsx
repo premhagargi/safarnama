@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
 import { rupees } from "@/lib/format";
 import { useWallet } from "../data";
 import { copy, formatDate, LoadError, Loading, PageTitle, SectionTitle } from "../ui";

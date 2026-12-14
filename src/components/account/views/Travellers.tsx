@@ -140,7 +140,7 @@ export function Travellers() {
       ) : isError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : travellers.length === 0 ? (
-        <EmptyState icon="users" title="No travellers yet" text="Add yourself first, then anyone you travel with.">
+        <EmptyState icon="customers" title="No travellers yet" text="Add yourself first, then anyone you travel with.">
           <button type="button" onClick={add} className="btn btn-crimson">Add traveller</button>
         </EmptyState>
       ) : (

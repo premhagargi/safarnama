@@ -5,16 +5,16 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { AuthForm } from "@/components/auth/AuthModal";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { HouseIcon, type HouseIconName } from "@/components/ui/house-icons/HouseIcon";
 import { useSession } from "@/lib/scout-session";
 import { ACCOUNT_SECTIONS } from "./sections";
 import { Loading } from "./ui";
 
 /** Phone tab bar: the four places people go back and forth between. */
-const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Explore", icon: "search" },
-  { href: "/account/saved/", label: "Saved", icon: "heart" },
-  { href: "/account/trips/", label: "Trips", icon: "calendar" },
+const TABS: { href: string; label: string; icon: HouseIconName }[] = [
+  { href: "/", label: "Explore", icon: "compass" },
+  { href: "/account/saved/", label: "Saved", icon: "saved" },
+  { href: "/account/trips/", label: "Trips", icon: "ticket" },
   { href: "/account/", label: "Account", icon: "user" },
 ];
 
@@ -41,7 +41,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </div>
           {!isHome ? (
             <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
-              <Icon name="arrowLeft" size={22} />
+              <HouseIcon name="arrowLeft" size={22} />
             </Link>
           ) : null}
           <Link href="/" className="btn btn-ghost-paper">
@@ -65,7 +65,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           <div className="grid items-start gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
             <nav aria-label="Account" className="sticky top-24 hidden lg:block print:hidden">
               <ul className="grid gap-1">
-                {[{ href: "/account/", label: "Overview", icon: "dashboard" as IconName }, ...ACCOUNT_SECTIONS].map((s) => {
+                {[{ href: "/account/", label: "Overview", icon: "dashboard" as HouseIconName }, ...ACCOUNT_SECTIONS].map((s) => {
                   const active = s.href === "/account/" ? isHome : path.startsWith(s.href);
                   return (
                     <li key={s.href}>
@@ -76,7 +76,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                           active ? "bg-night-900 text-ivory" : "text-ink-soft hover:bg-paper-100"
                         }`}
                       >
-                        <Icon name={s.icon} size={18} />
+                        <HouseIcon name={s.icon} size={18} filled={active} />
                         {s.label}
                       </Link>
                     </li>
@@ -102,10 +102,10 @@ export function AccountShell({ children }: { children: ReactNode }) {
                   href={t.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold ${
-                    active ? "text-crimson" : "text-ink-muted"
+                    active ? "text-ink" : "text-ink-muted"
                   }`}
                 >
-                  <Icon name={t.icon} size={24} strokeWidth={active ? 2 : 1.6} />
+                  <HouseIcon name={t.icon} size={24} filled={active} />
                   {t.label}
                 </Link>
               </li>

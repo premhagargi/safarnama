@@ -16,7 +16,7 @@ export function Support() {
         ) : isError ? (
           <LoadError onRetry={() => void refetch()} />
         ) : tickets.length === 0 ? (
-          <EmptyState icon="chat" title="No requests yet" text="Ask us about a booking, dates or anything else.">
+          <EmptyState icon="message" title="No requests yet" text="Ask us about a booking, dates or anything else.">
             <Link href="/support/" className="btn btn-crimson">Contact support</Link>
           </EmptyState>
         ) : (
@@ -42,8 +42,8 @@ export function Support() {
           </section>
         )}
         <RowList>
-          <LinkRow href="/help/" icon="alert" label="Help centre" />
-          <LinkRow href="/policies/cancellation/" icon="file" label="Cancellation policy" />
+          <LinkRow href="/help/" icon="help" label="Help centre" />
+          <LinkRow href="/policies/cancellation/" icon="document" label="Cancellation policy" />
         </RowList>
       </div>
     </>
