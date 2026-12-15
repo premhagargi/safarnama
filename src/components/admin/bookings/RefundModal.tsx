@@ -15,12 +15,12 @@ import { Button } from "@/components/admin/ui/Button";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Input, Select, Textarea } from "@/components/admin/ui/Field";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { DetailList } from "@/components/admin/ui/DetailList";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { checkRefundAmount } from "./refund-validation";
 import { OFFLINE_METHODS, OFFLINE_METHOD_LABELS, REFERENCE_REQUIRED, referenceLabel, type OfflineMethod } from "@/lib/offline-payment-labels";
 import type { RefundPreview, RefundResult, RefundTarget } from "./types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type Scope = "full" | "partial";
 type Speed = "optimum" | "normal";
@@ -245,9 +245,7 @@ function RefundDialog({
       }
     >
       {preview.isLoading ? (
-        <div className="space-y-3" role="status" aria-label="Checking refundable balance">
-          <SkeletonLines lines={4} />
-        </div>
+        <LoadingArea label="Checking refundable balance" className="min-h-32" />
       ) : preview.error || !preview.data || !quote ? (
         <div className="space-y-3">
           <Callout tone="danger" title="Can't refund this booking yet">

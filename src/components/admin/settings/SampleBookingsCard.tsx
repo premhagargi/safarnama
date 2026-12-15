@@ -13,7 +13,7 @@ import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Field, Input } from "@/components/admin/ui/Field";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Modal } from "@/components/admin/ui/Modal";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type Summary = { count: number; email: string | null };
 type Line = { bookingNumber: string; trip: string | null; status: string; paid: number; total: number; result: string };
@@ -104,7 +104,7 @@ export function SampleBookingsCard() {
             </button>
           </Callout>
         ) : !data ? (
-          <SkeletonLines lines={3} />
+          <LoadingArea label="Checking sample bookings" className="min-h-24" />
         ) : data.count > 0 ? (
           <div className="space-y-4">
             <p className="max-w-2xl text-[13px] leading-relaxed text-stone-700">

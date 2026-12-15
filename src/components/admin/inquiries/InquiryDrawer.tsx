@@ -15,11 +15,11 @@ import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
 import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { Field, Textarea } from "@/components/admin/ui/Field";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { INQUIRY_STATUSES, inquiryInterest, type InquiryItem, type InquiryStatus } from "./types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type InquiryPatch = { status?: InquiryStatus; adminNotes?: string };
 
@@ -50,7 +50,7 @@ export function InquiryDrawer({
       subtitle={inquiry ? `${displayKindLabel(inquiry.kind)} · received ${formatDateTime(inquiry.createdAt)}` : undefined}
     >
       {loading ? (
-        <SkeletonLines lines={6} />
+        <LoadingArea label="Loading inquiry" className="min-h-64" />
       ) : !inquiry ? (
         <EmptyState icon="inbox" title="Inquiry not in this view" description="Clear the filters or search by the guest's name or email." />
       ) : (

@@ -7,11 +7,11 @@ import { isNotFound } from "@/lib/admin/ui/errors";
 import { Card } from "@/components/admin/ui/Card";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
-import { Skeleton, LoadingStatus } from "@/components/admin/ui/Skeleton";
 import { newsletterApi } from "@/components/admin/newsletters/api";
 import { NewsletterEditor } from "@/components/admin/newsletters/editor/NewsletterEditor";
 import { NewsletterReport } from "@/components/admin/newsletters/NewsletterReport";
 import type { NewsletterDetail } from "@/components/admin/newsletters/types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 const sentOut = (n: NewsletterDetail) => n.status === "SENT" || n.status === "SENDING" || n.archivedFrom === "SENT" || n.archivedFrom === "SENDING";
 
@@ -30,20 +30,7 @@ export default function NewsletterPage() {
 
   if (query.isLoading) {
     return (
-      <div className="grid gap-5">
-        <LoadingStatus label="Loading newsletter" />
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-8 rounded-md" />
-          <Skeleton className="h-7 w-64 rounded-md" />
-        </div>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
-          <div className="grid gap-4">
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-[28rem] rounded-xl" />
-          </div>
-          <Skeleton className="hidden h-[36rem] rounded-xl lg:block" />
-        </div>
-      </div>
+      <LoadingArea label="Loading newsletter" className="min-h-[24rem]" />
     );
   }
 

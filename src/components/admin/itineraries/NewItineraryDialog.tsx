@@ -97,8 +97,8 @@ export function NewItineraryDialog({ open, onClose, inquiryId }: { open: boolean
               hint={!tripError && chosen ? `${chosen.days} days in ${chosen.destination}. Its days, stays and inclusions come across.` : undefined}
             >
               {(c) => (
-                <Select {...c} value={trip} onChange={(e) => setTrip(e.target.value)} disabled={trips.isLoading}>
-                  <option value="">{trips.isLoading ? "Loading trips…" : "Choose a trip"}</option>
+                <Select {...c} value={trip} onChange={(e) => setTrip(e.target.value)} loading={trips.isLoading}>
+                  <option value="">Choose a trip</option>
                   {trips.data?.trips.map((t) => (
                     <option key={t.slug} value={t.slug}>
                       {t.name} · {t.days} days

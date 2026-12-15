@@ -3,6 +3,7 @@
 import { useId, type InputHTMLAttributes, type Ref, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/admin/ui/cn";
 import { Icon } from "./Icon";
+import { Spinner } from "./Spinner";
 
 export type FieldControlProps = {
   id: string;
@@ -66,17 +67,33 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea className={cn(CONTROL, "min-h-20 px-3 py-2 leading-relaxed", className)} {...props} />;
 }
 
-export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+/** A native select. While its options load (`loading`), it is disabled and the spinner sits where the arrow goes. */
+export function Select({
+  className,
+  children,
+  loading = false,
+  disabled,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & { loading?: boolean }) {
   return (
     <div className={cn("relative", className)}>
-      <select className={cn(CONTROL, "h-9 cursor-pointer appearance-none pl-3 pr-8")} {...props}>
+      <select
+        className={cn(CONTROL, "h-9 cursor-pointer appearance-none pl-3 pr-8")}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        {...props}
+      >
         {children}
       </select>
-      <Icon
-        name="chevronDown"
-        size={14}
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500"
-      />
+      {loading ? (
+        <Spinner size={14} className="pointer-events-none absolute right-2.5 top-1/2 -mt-[7px] text-brand-crimson" />
+      ) : (
+        <Icon
+          name="chevronDown"
+          size={14}
+          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500"
+        />
+      )}
     </div>
   );
 }

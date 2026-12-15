@@ -15,7 +15,6 @@ import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Field, Select } from "@/components/admin/ui/Field";
 import { SectionTitle } from "@/components/admin/ui/DetailList";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { SlaPill, WaitingSince } from "./SlaPill";
@@ -23,6 +22,7 @@ import { TicketConversation } from "./TicketConversation";
 import { ReplyComposer } from "./ReplyComposer";
 import { TicketBookingPanel, refundReplyText } from "./TicketBookingPanel";
 import type { DeepTicketDetail, TicketPriority, TicketStatus } from "./types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 const STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"];
 const PRIORITIES: TicketPriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW"];
@@ -88,10 +88,7 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
       }
     >
       {detail.isLoading ? (
-        <div role="status" aria-label="Loading ticket" className="space-y-6">
-          <SkeletonLines lines={3} />
-          <SkeletonLines lines={6} />
-        </div>
+        <LoadingArea label="Loading ticket" className="min-h-64" />
       ) : detail.error || !ticket ? (
         <ErrorState title="Couldn't load this ticket" error={detail.error} onRetry={() => detail.refetch()} />
       ) : (

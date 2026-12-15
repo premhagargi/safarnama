@@ -14,7 +14,6 @@ import { Select } from "@/components/admin/ui/Field";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Icon } from "@/components/admin/ui/Icon";
-import { Skeleton } from "@/components/admin/ui/Skeleton";
 import { cn } from "@/lib/admin/ui/cn";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
@@ -23,6 +22,7 @@ import { useIntentKey } from "@/lib/use-intent-key";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { newsletterApi } from "../api";
 import { MODE_COPY, type NewsletterDetail, type ReadinessIssue } from "../types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type When = "now" | "later";
 
@@ -156,8 +156,8 @@ export function ReviewSendDialog({
 
         <section className="grid gap-1.5">
           <h3 className="text-xs font-medium text-stone-600">To</h3>
-          <Select aria-label="Audience" value={audience} onChange={(e) => onAudience(e.target.value)}>
-            {(info.data?.audiences ?? [{ key: audience, label: "Loading…", hint: "", count: 0 }]).map((a) => (
+          <Select aria-label="Audience" value={audience} onChange={(e) => onAudience(e.target.value)} loading={info.isPending}>
+            {(info.data?.audiences ?? [{ key: audience, label: "", hint: "", count: 0 }]).map((a) => (
               <option key={a.key} value={a.key}>
                 {a.label}
                 {info.data ? ` · ${formatCount(a.count)}` : ""}
@@ -172,10 +172,7 @@ export function ReviewSendDialog({
           {checkError ? (
             <Callout tone="danger">{checkError}</Callout>
           ) : !checked || count === undefined ? (
-            <div className="grid gap-2">
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-5 w-2/3" />
-            </div>
+            <LoadingArea label="Checking the newsletter" className="min-h-12" />
           ) : (
             <ul className="grid gap-1.5 text-[13px]">
               <Check ok={count > 0} text={count > 0 ? `${formatCount(count)} subscribed ${count === 1 ? "reader" : "readers"} in this audience` : "Nobody in this audience has subscribed yet"} />

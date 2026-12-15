@@ -17,10 +17,10 @@ import { StatusBadge } from "@/components/admin/ui/Badge";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { Callout } from "@/components/admin/ui/Callout";
-import { Skeleton } from "@/components/admin/ui/Skeleton";
 import { newsletterApi } from "./api";
 import { PreviewPane } from "./editor/PreviewPane";
 import { MODE_COPY, pct, type NewsletterDetail, type ReportRecipient, type ReportResponse } from "./types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type View = "activity" | "readers" | "email";
 
@@ -93,21 +93,19 @@ export function NewsletterReport({ detail }: { detail: NewsletterDetail }) {
 
       {report.isError && !r ? (
         <ErrorState title="Couldn't load the report" error={report.error} onRetry={() => void report.refetch()} />
+      ) : !s ? (
+        <LoadingArea label="Loading results" className="min-h-32 rounded-xl border border-stone-200 bg-white" />
       ) : (
         <Figures
           label="Results"
           className="lg:grid-cols-5"
-          items={
-            s
-              ? [
-                  { label: "Delivered", value: formatCount(s.delivered), hint: `${pct(s.delivered, s.recipients)} of ${formatCount(s.recipients)}` },
-                  { label: "Opened", value: pct(s.opened, s.delivered), hint: `${formatCount(s.opened)} people` },
-                  { label: "Clicked", value: pct(s.clicked, s.delivered), hint: `${formatCount(s.clicked)} people` },
-                  { label: "Bounced", value: formatCount(s.bounced), hint: s.failed ? `${formatCount(s.failed)} failed to send` : "Addresses that didn't take it" },
-                  { label: "Unsubscribed", value: formatCount(s.unsubscribed), hint: s.complained ? `${formatCount(s.complained)} marked it as spam` : pct(s.unsubscribed, s.delivered) },
-                ]
-              : ["Delivered", "Opened", "Clicked", "Bounced", "Unsubscribed"].map((label) => ({ label, value: <Skeleton className="h-6 w-16" />, hint: <Skeleton className="mt-1 h-3 w-20" /> }))
-          }
+          items={[
+              { label: "Delivered", value: formatCount(s.delivered), hint: `${pct(s.delivered, s.recipients)} of ${formatCount(s.recipients)}` },
+              { label: "Opened", value: pct(s.opened, s.delivered), hint: `${formatCount(s.opened)} people` },
+              { label: "Clicked", value: pct(s.clicked, s.delivered), hint: `${formatCount(s.clicked)} people` },
+              { label: "Bounced", value: formatCount(s.bounced), hint: s.failed ? `${formatCount(s.failed)} failed to send` : "Addresses that didn't take it" },
+              { label: "Unsubscribed", value: formatCount(s.unsubscribed), hint: s.complained ? `${formatCount(s.complained)} marked it as spam` : pct(s.unsubscribed, s.delivered) },
+            ]}
         />
       )}
 
@@ -197,10 +195,7 @@ function SendProgress({ progress }: { progress: { total: number; sent: number; f
 function Activity({ report }: { report: ReportResponse | undefined }) {
   if (!report) {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Skeleton className="h-64 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </div>
+      <LoadingArea label="Loading activity" className="min-h-64" />
     );
   }
   return (

@@ -7,7 +7,6 @@ import { Modal } from "@/components/admin/ui/Modal";
 import { Button } from "@/components/admin/ui/Button";
 import { Tabs, TabPanel } from "@/components/admin/ui/Tabs";
 import { Callout } from "@/components/admin/ui/Callout";
-import { Skeleton } from "@/components/admin/ui/Skeleton";
 import { Icon } from "@/components/admin/ui/Icon";
 import { cn } from "@/lib/admin/ui/cn";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
@@ -17,6 +16,7 @@ import { isSafeImage } from "@/lib/newsletter/blocks";
 import { useImageUpload } from "@/lib/storage/use-image-upload";
 import { uploadApi } from "../api";
 import { LinkInput } from "./fields";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 export type PickedImage = { src: string; alt: string };
 type Tab = "upload" | "library" | "site" | "link";
@@ -161,13 +161,15 @@ function LibraryPane({ ready, onPick }: { ready: boolean; onPick: (img: PickedIm
   const items = q.data?.items;
   return (
     <div className="grid gap-3">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {!items
-          ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="aspect-[3/2] rounded-lg" />)
-          : items.map((a) => (
-              <PhotoTile key={a.id} src={a.url} label={a.name ?? "Uploaded photo"} onClick={() => onPick({ src: a.url, alt: "" })} />
-            ))}
-      </div>
+      {!items ? (
+        <LoadingArea label="Loading your photos" className="min-h-48" />
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {items.map((a) => (
+            <PhotoTile key={a.id} src={a.url} label={a.name ?? "Uploaded photo"} onClick={() => onPick({ src: a.url, alt: "" })} />
+          ))}
+        </div>
+      )}
       {items && items.length === 0 && <p className="py-10 text-center text-[13px] text-stone-500">Photos you upload show here so you can use them again.</p>}
       {q.data && q.data.pagination.totalPages > 1 && (
         <div className="flex items-center justify-end gap-2">

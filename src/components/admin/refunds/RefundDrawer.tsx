@@ -10,10 +10,10 @@ import { StatusBadge } from "@/components/admin/ui/Badge";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
 import { Callout } from "@/components/admin/ui/Callout";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import type { RefundRecord } from "./types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 /** Refund detail. Rows come from the list, so the drawer needs no fetch of its own. */
 export function RefundDrawer({
@@ -52,7 +52,7 @@ export function RefundDrawer({
       }
     >
       {loading ? (
-        <SkeletonLines lines={6} />
+        <LoadingArea label="Loading refund" className="min-h-64" />
       ) : !refund ? (
         <EmptyState icon="refunds" title="Refund not in this view" description="Clear the filters or search for the refund number." />
       ) : (

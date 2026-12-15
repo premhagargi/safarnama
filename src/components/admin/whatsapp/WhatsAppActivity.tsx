@@ -10,8 +10,8 @@ import { formatDateTime } from "@/lib/admin/ui/format";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
 import { SectionTitle } from "@/components/admin/ui/DetailList";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { WA_STATUS, lastEvent, type WhatsAppList, type WhatsAppMessageView } from "./types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 /**
  * WhatsApp messages for one booking or one ticket, newest first, with
@@ -33,7 +33,7 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
       <SectionTitle>WhatsApp</SectionTitle>
       {query.isPending ? (
         <div className="rounded-xl border border-stone-200 px-4 py-3">
-          <SkeletonLines lines={2} />
+          <LoadingArea label="Loading WhatsApp messages" className="min-h-10" />
         </div>
       ) : query.isError ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 px-4 py-3">

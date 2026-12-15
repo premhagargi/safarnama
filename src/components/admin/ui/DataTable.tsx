@@ -3,7 +3,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/admin/ui/cn";
 import { formatCount } from "@/lib/admin/ui/format";
-import { Skeleton, LoadingStatus } from "./Skeleton";
+import { LoadingArea, Spinner } from "./Spinner";
 import { ErrorState } from "./EmptyState";
 import { Button } from "./Button";
 import { Select } from "./Field";
@@ -89,13 +89,9 @@ export function DataTable<T>({
       className="relative min-w-0 overflow-clip rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       {toolbar}
-      {isFetching && !isLoading && (
-        <div className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden" aria-hidden="true">
-          <div className="oxd-skeleton h-full w-full !bg-[linear-gradient(90deg,transparent,#c42746,transparent)]" />
-        </div>
-      )}
       {/* The page scrolls, not a box inside it: a fixed-height box cut the list and its page controls off on shorter screens.
           Sideways scrolling stays for narrow screens; the page controls stick to the bottom of the window (below). */}
+      <div className="relative">
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
           <caption className="sr-only">{label}</caption>
@@ -118,18 +114,11 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({ length: 6 }, (_, r) => (
-                <tr key={r}>
-                  {columns.map((col, c) => (
-                    <td
-                      key={col.key}
-                      className={cn("border-b border-stone-100 px-4 py-4 sm:first:pl-5", col.hideBelow && HIDE[col.hideBelow])}
-                    >
-                      <Skeleton className={cn("h-3.5", c === 0 ? "w-28" : "w-20", col.align === "right" && "ml-auto")} />
-                    </td>
-                  ))}
-                </tr>
-              ))
+              <tr>
+                <td colSpan={columns.length}>
+                  <LoadingArea label={`Loading ${label.toLowerCase()}`} className="min-h-72" />
+                </td>
+              </tr>
             ) : showError ? (
               <tr>
                 <td colSpan={columns.length}>
@@ -176,7 +165,15 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {isLoading && <LoadingStatus label={`Loading ${label.toLowerCase()}`} />}
+      {isFetching && !isLoading && hasRows && (
+        // A refresh or a new page/filter: the rows already shown stay put under a light veil with the spinner,
+        // which fades in only if the fetch takes longer than a moment, so quick refreshes don't flicker.
+        <div role="status" className="oxd-appear-late absolute inset-0 z-20 flex items-start justify-center bg-white/60 pt-20">
+          <Spinner size={26} className="text-brand-crimson" />
+          <span className="sr-only">Updating {label.toLowerCase()}</span>
+        </div>
+      )}
+      </div>
       {pagination && hasRows && <PaginationBar {...pagination} shown={rows!.length} />}
     </section>
   );

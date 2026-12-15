@@ -10,9 +10,9 @@ import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Figures } from "@/components/admin/ui/Figures";
 import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
-import { Skeleton, LoadingStatus } from "@/components/admin/ui/Skeleton";
 import { displayKindLabel } from "@/lib/admin/status";
 import { formatCount, formatInr, formatShortDate, humanize, pluralize } from "@/lib/admin/ui/format";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 export default function AdminDashboardPage() {
   const { data, isLoading, error, refetch } = useOverview();
@@ -21,7 +21,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader title="Dashboard" description="Who is waiting on us first, then how the business is doing." />
       {isLoading ? (
-        <DashboardSkeleton />
+        <LoadingArea label="Loading dashboard" className="min-h-[24rem]" />
       ) : error || !data ? (
         <Card>
           <ErrorState title="Couldn't load the dashboard" error={error} onRetry={() => refetch()} />
@@ -30,17 +30,6 @@ export default function AdminDashboardPage() {
         <DashboardContent data={data} />
       )}
     </>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-8">
-      <LoadingStatus label="Loading dashboard" />
-      <Skeleton className="h-[212px] rounded-xl" />
-      <Skeleton className="h-[166px] rounded-xl lg:h-[90px]" />
-      <Skeleton className="h-40 rounded-xl" />
-    </div>
   );
 }
 

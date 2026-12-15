@@ -15,13 +15,13 @@ import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
 import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Textarea } from "@/components/admin/ui/Field";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { transitionLabel, type StatusChange } from "./StatusChangeModal";
 import type { BookingDetail, RefundTarget } from "./types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 const REFUNDABLE_PAYMENT = new Set(["CAPTURED", "PARTIAL_REFUND"]);
 
@@ -117,10 +117,7 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
       }
     >
       {detail.isLoading ? (
-        <div role="status" aria-label="Loading booking" className="space-y-6">
-          <SkeletonLines lines={3} />
-          <SkeletonLines lines={5} />
-        </div>
+        <LoadingArea label="Loading booking" className="min-h-64" />
       ) : detail.error || !booking ? (
         <ErrorState title="Couldn't load this booking" error={detail.error} onRetry={() => detail.refetch()} />
       ) : (

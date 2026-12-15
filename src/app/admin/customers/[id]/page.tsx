@@ -15,8 +15,8 @@ import { Badge } from "@/components/admin/ui/Badge";
 import { Icon } from "@/components/admin/ui/Icon";
 import { Tabs, TabPanel } from "@/components/admin/ui/Tabs";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
-import { Skeleton, LoadingStatus } from "@/components/admin/ui/Skeleton";
 import { CustomerTimeline } from "@/components/admin/customers/CustomerTimeline";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 import {
   CustomerInquiries,
   CustomerRefunds,
@@ -46,11 +46,8 @@ export default function CustomerDetailPage() {
   if (query.isLoading) {
     return (
       <div className="space-y-6">
-        <LoadingStatus label="Loading customer" />
         <BackLink />
-        <Skeleton className="h-28 rounded-xl" />
-        <Skeleton className="h-6 w-2/3 rounded-md" />
-        <Skeleton className="h-80 rounded-xl" />
+        <LoadingArea label="Loading customer" className="min-h-[24rem]" />
       </div>
     );
   }

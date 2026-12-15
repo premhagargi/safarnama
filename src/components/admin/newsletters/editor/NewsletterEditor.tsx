@@ -361,8 +361,8 @@ function AudienceSelect({ value, onChange, disabled }: { value: string; onChange
   const current = info.data?.audiences.find((a) => a.key === value);
   return (
     <div className="grid gap-1">
-      <Select id="nl-audience" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-        {(info.data?.audiences ?? [{ key: value, label: "Loading…", hint: "", count: 0 }]).map((a) => (
+      <Select id="nl-audience" value={value} disabled={disabled} loading={info.isPending} onChange={(e) => onChange(e.target.value)}>
+        {(info.data?.audiences ?? [{ key: value, label: "", hint: "", count: 0 }]).map((a) => (
           <option key={a.key} value={a.key}>
             {a.label}
           </option>

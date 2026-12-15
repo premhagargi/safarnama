@@ -364,7 +364,7 @@ html:has(.oxd-admin)::-webkit-scrollbar-button,
   box-shadow: inset 0 0 0 1.5px #d6d3d1;
 }
 .oxd-admin .oxd-spin {
-  animation: oxd-spin 700ms linear infinite;
+  animation: oxd-spin 1s linear infinite;
   transform-origin: center;
 }
 @keyframes oxd-spin {
@@ -386,6 +386,14 @@ html:has(.oxd-admin)::-webkit-scrollbar-button,
   }
   .oxd-admin .oxd-spin {
     animation: oxd-pulse 1.2s ease-in-out infinite;
+  }
+}
+.oxd-admin .oxd-appear-late {
+  animation: oxd-appear 160ms ease-out 200ms both;
+}
+@keyframes oxd-appear {
+  from {
+    opacity: 0;
   }
 }
 @keyframes oxd-pulse {

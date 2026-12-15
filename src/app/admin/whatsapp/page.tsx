@@ -20,8 +20,8 @@ import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { Field, Select } from "@/components/admin/ui/Field";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { WA_STATUS, lastEvent, type WhatsAppList, type WhatsAppMessageView } from "@/components/admin/whatsapp/types";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 type Setup = {
   mode: "sandbox" | "test" | "live";
@@ -68,7 +68,7 @@ export default function WhatsAppPage() {
       {setup.isPending ? (
         <Card>
           <CardBody>
-            <SkeletonLines lines={4} />
+            <LoadingArea label="Checking WhatsApp setup" className="min-h-28" />
           </CardBody>
         </Card>
       ) : setup.isError ? (

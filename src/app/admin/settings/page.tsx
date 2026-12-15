@@ -9,8 +9,8 @@ import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
-import { SkeletonLines } from "@/components/admin/ui/Skeleton";
 import { SampleBookingsCard } from "@/components/admin/settings/SampleBookingsCard";
+import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 async function fetchSystemHealth() {
   const [db, payment] = await Promise.all([fetchDbHealth(), fetchPaymentHealth()]);
@@ -52,7 +52,7 @@ export default function AdminSettingsPage() {
         />
         {!data ? (
           <CardBody>
-            <SkeletonLines lines={4} />
+            <LoadingArea label="Loading team" className="min-h-28" />
           </CardBody>
         ) : (
           <ul className="divide-y divide-stone-100" aria-live="polite">
