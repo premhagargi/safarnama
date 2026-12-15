@@ -84,15 +84,17 @@ export function Login({ signedInEmail, onLoginSuccess }: { signedInEmail?: strin
                   onChange={(e) => setPassword(e.target.value)}
                   className="pr-10"
                 />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={showPassword ? "eyeOff" : "eye"}
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  className="absolute right-1 top-1/2 -translate-y-1/2"
-                />
+                {/* Button's own classes set position: relative, so the wrapper does the placing. */}
+                <span className="absolute inset-y-0 right-1 flex items-center">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={showPassword ? "eyeOff" : "eye"}
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                  />
+                </span>
               </div>
             )}
           </Field>

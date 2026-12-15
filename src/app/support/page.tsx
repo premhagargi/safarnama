@@ -98,6 +98,8 @@ function SupportContent() {
 
   // Prefill booking if arriving from /booking or email
   const prefillBooking = searchParams.get("booking") || "";
+  // "Ask to cancel" on a booking opens the ticket form ready for a cancellation.
+  const wantsCancel = searchParams.get("topic") === "cancel" && Boolean(prefillBooking);
 
   // Right column active tool tab
   const [activeTab, setActiveTab] = useState<"booking_status" | "track_ticket">("booking_status");
@@ -107,9 +109,9 @@ function SupportContent() {
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [bookingNumber, setBookingNumber] = useState(prefillBooking);
-  const [category, setCategory] = useState("GENERAL_CONCIERGE");
+  const [category, setCategory] = useState(wantsCancel ? "CANCELLATION_REFUND" : "GENERAL_CONCIERGE");
   const [priority, setPriority] = useState("MEDIUM");
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(wantsCancel ? `Cancel booking ${prefillBooking}` : "");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

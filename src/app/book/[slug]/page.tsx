@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BookingFlow, type BookableTrip } from "@/components/booking/BookingFlow";
 import { BookingPageSkeleton } from "@/components/ui/PageSkeletons";
@@ -10,6 +11,8 @@ import { originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
 
 export const dynamicParams = false;
+// Rebuilt hourly so departures drop off the form once they have started.
+export const revalidate = 3600;
 export function generateStaticParams() {
   return allTrips().map((t) => ({ slug: t.slug }));
 }
@@ -25,6 +28,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const trip = allTrips().find((t) => t.slug === slug);
   if (!trip) notFound();
   const dest = getDestination(trip.destination);
+  // A departure that has started can't be booked; dates are India time.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const upcoming = trip.departures.filter((d) => d.start > today);
 
   // Only what the booking form needs: the browser never receives the itinerary.
   const bookable: BookableTrip = {
@@ -36,7 +42,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     nights: trip.nights,
     own: isOwnWay(trip),
     groupSize: trip.groupSize,
-    departures: trip.departures.map((d) => ({
+    departures: upcoming.map((d) => ({
       id: d.id,
       start: d.start,
       end: d.end,
@@ -60,9 +66,21 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         </div>
         <div className="relative">
           <SkeletonGate variant="booking" />
-          <Suspense fallback={<BookingPageSkeleton />}>
-            <BookingFlow trip={bookable} />
-          </Suspense>
+          {upcoming.length ? (
+            <Suspense fallback={<BookingPageSkeleton />}>
+              <BookingFlow trip={bookable} />
+            </Suspense>
+          ) : (
+            <div className="grid max-w-xl justify-items-start gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+              <h2 className="text-[1.25rem] font-semibold text-ink">No dates open for this trip right now</h2>
+              <p className="text-ink-muted">
+                The last departure has gone. Tell us when you&rsquo;d like to travel and we&rsquo;ll let you know as soon as the next date opens.
+              </p>
+              <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-crimson">
+                Ask about the next dates
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </section>

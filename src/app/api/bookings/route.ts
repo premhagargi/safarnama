@@ -132,6 +132,11 @@ export async function POST(req: NextRequest) {
     }
 
     if (!pkg || !pkg.isActive) return notFound("Package not found");
+    // The slug carries the departure date (trip--YYYY-MM-DD--city); a trip that has started can't be booked.
+    const depDate = /(\d{4}-\d{2}-\d{2})--[^/]*$/.exec(packageSlug)?.[1];
+    if (depDate && depDate <= new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })) {
+      return err("This departure has already left. Please choose another date.", 409, "DEPARTURE_PASSED");
+    }
     if (pkg.seatsAvailable < travellers) {
       // Seats held by guests who never paid go back before we say no.
       await releaseLapsedHolds(prisma, { packageId: pkg.id });

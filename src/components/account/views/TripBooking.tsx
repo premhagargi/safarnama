@@ -11,6 +11,16 @@ import type { OriginCity } from "@/data/types";
 import { dateRangeTitle, rupees, year } from "@/lib/format";
 import { bookingStatus, tripFor, useBookings } from "../data";
 import { Badge, copy, EmptyState, formatDate, LoadError, Loading, SectionTitle } from "../ui";
+import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
+
+/** "offline_cash" reads as "Cash, paid to our team"; gateway methods ("upi", "card") read as themselves. */
+function methodLabel(m: string): string {
+  if (m.startsWith("offline_")) {
+    const label = OFFLINE_METHOD_LABELS[m.slice(8) as OfflineMethod];
+    return label ? `${label}, paid to our team` : "Paid to our team";
+  }
+  return m === "upi" ? "UPI" : m.charAt(0).toUpperCase() + m.slice(1);
+}
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -84,6 +94,11 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
         <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
           Get help
         </Link>
+        {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) ? (
+          <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&topic=cancel`} className="btn btn-ghost-paper">
+            Ask to cancel
+          </Link>
+        ) : null}
         {paid ? (
           <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">
             <Icon name="invoice" size={18} />
@@ -138,7 +153,7 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
           <Line label="Total, taxes included">
             <span className="font-price text-base">{rupees(booking.totalAmount)}</span>
           </Line>
-          {payment?.paymentMethod ? <Line label="Method">{payment.paymentMethod}</Line> : null}
+          {payment?.paymentMethod ? <Line label="Method">{methodLabel(payment.paymentMethod)}</Line> : null}
           {payment?.gatewayPaymentId ? <Line label="Payment reference">{payment.gatewayPaymentId}</Line> : null}
           {booking.gstin ? (
             <Line label="GST invoice">

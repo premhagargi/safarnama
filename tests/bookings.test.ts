@@ -16,7 +16,7 @@ describe("Bookings & Seat Allocation Engine", () => {
             in: [
               "spiti-high-desert-circuit--spi-2027-06-12--delhi",
               "jaisalmer-desert-nights--jsm-2027-01-15--delhi",
-              "varanasi-river-and-ritual--vns-2026-12-18--delhi",
+              "varanasi-river-and-ritual--vns-2027-02-05--delhi",
             ],
           },
         },
@@ -117,7 +117,7 @@ describe("Bookings & Seat Allocation Engine", () => {
   });
 
   it("handles idempotency keys to prevent duplicate booking charges", async () => {
-    const slug = "varanasi-river-and-ritual--vns-2026-12-18--delhi";
+    const slug = "varanasi-river-and-ritual--vns-2027-02-05--delhi";
     const iKey = `idempotency_test_${Date.now()}`;
 
     const body = {

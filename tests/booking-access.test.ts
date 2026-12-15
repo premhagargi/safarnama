@@ -9,7 +9,7 @@ import { POST as verifyPayment } from "@/app/api/payments/verify/route";
 import { BOOKING_TOKEN_HEADER, signBookingToken, verifyBookingToken } from "@/lib/booking-access";
 import { createMockRequest } from "./helpers";
 
-const SLUG = "jaisalmer-desert-nights--jsm-2026-12-04--delhi";
+const SLUG = "spiti-high-desert-circuit--spi-2027-06-12--delhi";
 const phone = () => `+9198${Math.floor(10000000 + Math.random() * 89999999)}`;
 
 async function guestBooking(name = "Guest Buyer") {
