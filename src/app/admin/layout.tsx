@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/client-api";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Sidebar } from "@/components/admin/shell/Sidebar";
@@ -27,6 +27,11 @@ function FullScreenStatus({ label }: { label: string }) {
 type TeamMember = { id: string; email: string; name: string | null; role: "ADMIN" | "SUPER_ADMIN" };
 
 const SESSION_KEY = ["admin-session"] as const;
+
+function dropEverythingButSession(queryClient: QueryClient) {
+  queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== SESSION_KEY[0] });
+  queryClient.getMutationCache().clear();
+}
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
@@ -74,8 +79,10 @@ function AdminShell({ children }: { children: ReactNode }) {
     return (
       <Login
         onLoginSuccess={(member) => {
-          // Nothing cached under a previous sign-in carries over.
-          queryClient.clear();
+          // Nothing cached under a previous sign-in carries over. The session entry
+          // itself must stay in the cache: this screen is subscribed to it, and
+          // updating it in place is what swaps the sign-in for the dashboard.
+          dropEverythingButSession(queryClient);
           queryClient.setQueryData(SESSION_KEY, member);
         }}
       />
@@ -86,7 +93,7 @@ function AdminShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await api("/api/admin/auth/logout", { method: "POST" });
-      queryClient.clear();
+      dropEverythingButSession(queryClient);
       queryClient.setQueryData(SESSION_KEY, null);
       toast.success("Signed out");
     } catch (err) {
