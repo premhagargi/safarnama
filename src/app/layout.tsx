@@ -20,6 +20,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { GlobalToaster } from "@/components/providers/GlobalToaster";
+import { THEME_BOOT_SCRIPT } from "@/lib/admin/ui/theme-boot";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -55,7 +56,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={dmSans.variable}>
+    // suppressHydrationWarning: the CRM theme script below sets data-oxd-theme on <html> before React loads.
+    <html lang="en-IN" className={dmSans.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a
           href="#main"

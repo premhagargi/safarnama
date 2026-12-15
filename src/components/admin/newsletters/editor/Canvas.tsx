@@ -264,8 +264,8 @@ export function Canvas({
                 tabIndex={b.type === "divider" ? 0 : -1}
                 className={cn(
                   "relative rounded-lg px-3 py-2 outline-none transition-[box-shadow,background-color] duration-quick sm:pl-9",
-                  "focus-within:bg-white focus-within:shadow-[0_0_0_1px_rgb(214_211_209)] hover:shadow-[0_0_0_1px_rgb(231_229_228)]",
-                  "group-data-[dragging=true]/block:bg-white group-data-[dragging=true]/block:shadow-[0_12px_32px_-8px_rgb(28_25_23/0.25),0_0_0_1px_rgb(214_211_209)]",
+                  "focus-within:bg-white focus-within:shadow-[0_0_0_1px_var(--color-stone-300)] hover:shadow-[0_0_0_1px_var(--color-stone-200)]",
+                  "group-data-[dragging=true]/block:bg-white group-data-[dragging=true]/block:shadow-[0_12px_32px_-8px_rgb(28_25_23/0.25),0_0_0_1px_var(--color-stone-300)]",
                   issue && "shadow-[0_0_0_1.5px_rgb(220_38_38)]"
                 )}
               >

@@ -12,11 +12,11 @@ const BASE =
   "relative inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-[background-color,box-shadow,color] duration-quick select-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand-crimson text-white shadow-[0_1px_2px_rgb(120_20_40/0.25)] hover:bg-brand-crimson-deep",
+  primary: "bg-brand-crimson text-on-brand shadow-[0_1px_2px_rgb(120_20_40/0.25)] hover:bg-brand-crimson-deep",
   secondary:
     "bg-white text-stone-800 ring-1 ring-inset ring-stone-200 shadow-[0_1px_1px_rgb(28_25_23/0.04)] hover:bg-stone-50 hover:ring-stone-300",
   ghost: "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
-  danger: "bg-red-600 text-white shadow-[0_1px_2px_rgb(127_29_29/0.25)] hover:bg-red-700",
+  danger: "bg-red-600 text-on-brand shadow-[0_1px_2px_rgb(127_29_29/0.25)] hover:bg-red-700",
   "danger-soft": "bg-white text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50",
 };
 

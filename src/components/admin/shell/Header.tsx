@@ -11,6 +11,8 @@ import { errorMessage } from "@/lib/admin/ui/errors";
 import { CommandPalette } from "./CommandPalette";
 import { activeNavItem } from "./nav";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
+import { setCrmTheme, useCrmTheme } from "@/lib/admin/ui/theme";
+import { cn } from "@/lib/admin/ui/cn";
 
 export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const pathname = usePathname() ?? "/admin";
@@ -87,11 +89,39 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
         aria-label="Refresh all data"
         title="Refresh all data"
       />
+      <ThemeToggle />
       <ButtonLink href="/" external variant="ghost" size="sm" iconRight="external" className="hidden md:inline-flex">
         View site
       </ButtonLink>
 
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </header>
+  );
+}
+
+/** Sun in dark mode (tap for light), moon in light mode (tap for dark). The icons cross-fade and turn a little. */
+function ThemeToggle() {
+  const theme = useCrmTheme();
+  const dark = theme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <button
+      type="button"
+      onClick={() => setCrmTheme(dark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+      className="relative grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+    >
+      <Icon
+        name="moon"
+        size={16}
+        className={cn("absolute transition-[opacity,transform] duration-200 ease-out", dark ? "-rotate-45 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100")}
+      />
+      <Icon
+        name="sun"
+        size={16}
+        className={cn("absolute transition-[opacity,transform] duration-200 ease-out", dark ? "rotate-0 scale-100 opacity-100" : "rotate-45 scale-75 opacity-0")}
+      />
+    </button>
   );
 }

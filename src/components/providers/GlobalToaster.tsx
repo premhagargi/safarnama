@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
+import { useCrmTheme } from "@/lib/admin/ui/theme";
 
 const SANS_STACK =
   "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
@@ -15,6 +16,7 @@ const SANS_STACK =
 export function GlobalToaster() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const crmTheme = useCrmTheme();
 
   if (isAdmin) {
     return (
@@ -23,7 +25,7 @@ export function GlobalToaster() {
         richColors
         closeButton
         expand={false}
-        theme="light"
+        theme={crmTheme}
         toastOptions={{
           style: {
             fontFamily: SANS_STACK,

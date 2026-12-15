@@ -54,7 +54,7 @@ export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember)
   }
 
   return (
-    <div className="oxd-admin flex min-h-dvh items-center justify-center bg-[#f6f5f3] p-4 font-[family-name:var(--font-sans)]">
+    <div className="oxd-admin flex min-h-dvh items-center justify-center bg-crm-canvas p-4 font-[family-name:var(--font-sans)]">
       <main className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_8px_32px_rgb(28_25_23/0.08)] sm:p-8">
         <div className="mb-6 text-center">
           <div className="mb-4 inline-flex">

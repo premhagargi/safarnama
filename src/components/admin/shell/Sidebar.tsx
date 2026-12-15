@@ -67,7 +67,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
           if (isOpen && start !== null && end !== undefined && start - end > 60) onClose();
         }}
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-stone-200 bg-[#fbfaf9] transition-[transform,visibility] duration-base ease-emphasis lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-stone-200 bg-crm-rail transition-[transform,visibility] duration-base ease-emphasis lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:translate-x-0",
           isOpen ? "visible translate-x-0 shadow-2xl" : "invisible -translate-x-full"
         )}
       >

@@ -16,7 +16,7 @@ function FullScreenStatus({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#f6f5f3] font-[family-name:var(--font-sans)]"
+      className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-crm-canvas font-[family-name:var(--font-sans)]"
     >
       <Spinner size={22} className="text-brand-crimson" />
       <p className="text-[13px] text-stone-500">{label}</p>
@@ -64,7 +64,7 @@ function AdminShell({ children }: { children: ReactNode }) {
 
   if (session.isError) {
     return (
-      <div role="alert" className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#f6f5f3] p-4 text-center font-[family-name:var(--font-sans)]">
+      <div role="alert" className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-crm-canvas p-4 text-center font-[family-name:var(--font-sans)]">
         <p className="text-[14px] font-medium text-stone-900">We couldn&rsquo;t check your session.</p>
         <p className="text-[13px] text-stone-600">{errorMessage(session.error)}</p>
         <Button variant="secondary" loading={session.isFetching} onClick={() => session.refetch()}>
@@ -105,7 +105,7 @@ function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="oxd-admin flex min-h-dvh bg-[#f6f5f3] font-[family-name:var(--font-sans)] text-stone-900">
+      <div className="oxd-admin flex min-h-dvh bg-crm-canvas font-[family-name:var(--font-sans)] text-stone-900">
         <a
           href="#admin-main"
           className="sr-only z-[80] rounded-lg bg-white px-3 py-2 text-[13px] font-medium shadow focus:not-sr-only focus:fixed focus:left-3 focus:top-3"

@@ -207,7 +207,7 @@ export function ButtonEditor({ block, onChange }: EditorProps<ButtonBlock>) {
       <span
         className={cn(
           "inline-flex h-11 max-w-full items-center rounded-full px-6 text-[14px] font-semibold",
-          block.tone === "solid" ? "bg-[#c42746] text-white" : "border-[1.5px] border-[#c42746] text-[#a51f3a]"
+          block.tone === "solid" ? "bg-[#c42746] text-on-brand" : "border-[1.5px] border-[#c42746] text-[#a51f3a]"
         )}
       >
         <input
@@ -219,7 +219,7 @@ export function ButtonEditor({ block, onChange }: EditorProps<ButtonBlock>) {
           onChange={(e) => onChange({ label: e.target.value })}
           className={cn(
             "max-w-full bg-transparent text-center outline-none",
-            block.tone === "solid" ? "placeholder:text-white/60" : "placeholder:text-[#c42746]/50"
+            block.tone === "solid" ? "placeholder:text-on-brand/60" : "placeholder:text-[#c42746]/50"
           )}
         />
       </span>
