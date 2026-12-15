@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
+import { refreshSession } from "@/lib/scout-session";
 
 export interface AuthUser {
   id: string;
@@ -115,6 +116,9 @@ export function AuthForm({
 
   const finalizeAuthentication = useCallback(
     (user: AuthUser) => {
+      // Every sign-in updates the site-wide session, so the header and any
+      // open form (like the booking page) switch to signed in straight away.
+      void refreshSession(true);
       if (onSuccess) {
         onSuccess(user);
       }
@@ -247,6 +251,7 @@ export function AuthForm({
           phone: newPhone.trim() || authenticatedUser.phone,
         });
       } else {
+        void refreshSession(true);
         onClose?.();
         router.refresh();
       }

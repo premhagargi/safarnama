@@ -7,7 +7,8 @@ import { ApiError, api, getReferral } from "@/lib/client-api";
 import { dateRange, rupees, year } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
-import { AuthModal, type AuthUser } from "@/components/auth/AuthModal";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { logout, refreshSession, useSession } from "@/lib/scout-session";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
 
@@ -105,8 +106,10 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const { origin } = useOrigin();
 
   // ── Authentication Gate State ──────────────────────────────────────────────
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  // The site-wide session is the one source of truth, so signing in from the
+  // header, from this page's own sign-in, or in another tab all show here.
+  const { me, refresh: refreshMe } = useSession();
+  const user = me ?? null;
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   // ── 15-Minute Seat Hold Countdown Timer (synced to real server expiresAt once held) ──
@@ -214,23 +217,41 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
   const [savedTravellers, setSavedTravellers] = useState<SavedTravellerOption[]>([]);
 
-  // Load current session (and saved co-travellers for 1-click fill) without ambushing with AuthModal on mount
+  // Whenever someone signs in (here, from the header, or in another tab),
+  // fill Traveller 1 from their account and load their saved co-travellers.
+  // Only empty fields are filled, so nothing they typed is overwritten.
+  const meId = me?.id ?? null;
+  const meName = me?.name ?? "";
+  const meEmail = me?.email ?? "";
+  const mePhone = me?.phone ?? "";
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (meId && filledFor !== meId) {
+    // Adjusting state while rendering, once per signed-in account.
+    setFilledFor(meId);
+    if (meName) setT1Name((p) => p.trim() || meName);
+    if (meEmail) setT1Email((p) => p.trim() || meEmail);
+    if (mePhone) setT1Phone((p) => p.trim() || mePhone);
+  }
   useEffect(() => {
-    api<AuthUser>("/api/auth/me")
-      .then((u) => {
-        setUser(u);
-        if (u.name) setT1Name(u.name);
-        if (u.email) setT1Email(u.email);
-        if (u.phone) setT1Phone(u.phone);
-        return api<{ travellers: SavedTravellerOption[] }>("/api/user/travellers").catch(() => null);
-      })
+    if (!meId) return;
+    let off = false;
+    api<{ travellers: SavedTravellerOption[] }>("/api/user/travellers")
       .then((res) => {
-        if (res?.travellers?.length) setSavedTravellers(res.travellers);
+        if (!off) setSavedTravellers(res?.travellers ?? []);
       })
-      .catch(() => {
-        setUser(null);
-      })
-      .finally(() => setCheckingAuth(false));
+      .catch(() => null);
+    return () => {
+      off = true;
+    };
+  }, [meId]);
+
+  // Signed in or out in another tab: check again when this tab comes back.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshSession(true);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   // Sync default origin from OriginContext when no ?from= query param was given
@@ -563,8 +584,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <button
                   type="button"
                   onClick={async () => {
-                    await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => null);
-                    setUser(null);
+                    await logout().catch(() => null);
                   }}
                   className="underline text-[0.75rem] text-ink hover:text-brass"
                 >
@@ -671,7 +691,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
               <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller 1 (You)</h4>
               <div className="flex flex-wrap items-center gap-1.5">
-                {savedTravellers.slice(0, 3).map((st) => (
+                {(user ? savedTravellers : []).slice(0, 3).map((st) => (
                   <button
                     key={st.id}
                     type="button"
@@ -792,7 +812,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
                 <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller {idx + 2}</h4>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {savedTravellers.slice(0, 4).map((st) => (
+                  {(user ? savedTravellers : []).slice(0, 4).map((st) => (
                     <button
                       key={st.id}
                       type="button"
@@ -1223,11 +1243,9 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         defaultEmail={t1Email}
         defaultName={t1Name}
         defaultPhone={t1Phone}
-        onSuccess={(authenticatedUser) => {
-          setUser(authenticatedUser);
-          if (authenticatedUser.name) setT1Name(authenticatedUser.name);
-          if (authenticatedUser.email) setT1Email(authenticatedUser.email);
-          if (authenticatedUser.phone) setT1Phone(authenticatedUser.phone);
+        onSuccess={() => {
+          // Updates the shared session, which fills the form and the header.
+          void refreshMe();
           setAuthModalOpen(false);
         }}
       />
