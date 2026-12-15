@@ -183,3 +183,46 @@ describe("Seats on a refunded booking", () => {
     expect(await statusOf(b.bookingId)).toBe("CONFIRMED");
   });
 });
+
+describe("A demo refund that was cut short", () => {
+  it("frees its money after a couple of minutes, so the refund can be sent again and completes", async () => {
+    const { POST: refundRoute } = await import("@/app/api/admin/refunds/route");
+    const b = await paidBooking();
+    // Make the payment a demo payment, then leave a half-done reservation on it, three minutes old.
+    await prisma().payment.update({ where: { id: b.paymentId }, data: { gatewayPaymentId: `pay_demo_${b.bookingNumber}` } });
+    const stuck = await prisma().refund.create({
+      data: {
+        refundNumber: `OXD-RF-T-${Date.now()}-stuck`,
+        paymentId: b.paymentId,
+        bookingId: b.bookingId,
+        amount: 9000,
+        deductionAmount: 1000,
+        status: "PENDING",
+        createdAt: new Date(Date.now() - 3 * 60_000),
+      },
+    });
+
+    const res = await refundRoute(
+      createMockRequest("/api/admin/refunds", {
+        method: "POST",
+        token: admin,
+        body: { bookingNumber: b.bookingNumber, amount: 9000, cancelBooking: true, reason: "GUEST_CANCELLATION" },
+      })
+    );
+    expect(res.status).toBe(200);
+    const data = (await res.json()).data;
+    expect(data.refund.status).toBe("PROCESSED");
+    expect((await prisma().refund.findUniqueOrThrow({ where: { id: stuck.id } })).status).toBe("FAILED");
+    expect(await statusOf(b.bookingId)).toBe("REFUNDED");
+  });
+
+  it("is left alone while it may still be running", async () => {
+    const { releaseStaleDemoReservations } = await import("@/lib/refund-ledger");
+    const b = await paidBooking();
+    await prisma().payment.update({ where: { id: b.paymentId }, data: { gatewayPaymentId: `pay_demo_${b.bookingNumber}` } });
+    await prisma().refund.create({
+      data: { refundNumber: `OXD-RF-T-${Date.now()}-fresh`, paymentId: b.paymentId, bookingId: b.bookingId, amount: 9000, status: "PENDING" },
+    });
+    expect(await releaseStaleDemoReservations(prisma(), { paymentId: b.paymentId })).toBe(0);
+  });
+});

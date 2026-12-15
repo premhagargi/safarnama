@@ -12,8 +12,36 @@
 import crypto from "crypto";
 import type { Prisma, PaymentStatus } from "@prisma/client";
 import { releaseBooking, setRefundPending } from "./seat-ledger";
+import { DEMO_PAYMENT_PREFIX } from "./razorpay";
 
 type Tx = Prisma.TransactionClient;
+
+/** How long a demo refund may sit half-done before its reservation is released. */
+const STALE_DEMO_RESERVATION_MS = 2 * 60_000;
+
+/**
+ * Demo refunds never leave the app, so one still PENDING with no gateway id a
+ * couple of minutes after it started was cut short before it finished (a slow
+ * database, a timeout) and nothing moved. Mark it FAILED so its money counts as
+ * refundable again. Refunds of real gateway payments are never touched here:
+ * the gateway may hold one we didn't record, and the sync route settles those.
+ */
+export async function releaseStaleDemoReservations(
+  db: Pick<Tx, "refund">,
+  where: Prisma.RefundWhereInput = {}
+): Promise<number> {
+  const { count } = await db.refund.updateMany({
+    where: {
+      ...where,
+      status: "PENDING",
+      gatewayRefundId: null,
+      createdAt: { lt: new Date(Date.now() - STALE_DEMO_RESERVATION_MS) },
+      payment: { gatewayPaymentId: { startsWith: DEMO_PAYMENT_PREFIX } },
+    },
+    data: { status: "FAILED", failureReason: "Didn't finish, so nothing was refunded. You can refund this money again." },
+  });
+  return count;
+}
 
 export const COUNTED_REFUND_STATUSES = ["PENDING", "PROCESSED"] as const;
 

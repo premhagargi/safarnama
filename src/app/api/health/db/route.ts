@@ -21,6 +21,11 @@ export async function GET() {
     const start = Date.now();
     await prisma.$queryRaw`SELECT 1`;
     const latencyMs = Date.now() - start;
+    // A second query on the now-open connection: the plain round trip to the
+    // database, without connecting. Tells a far-away database from a slow connect.
+    const again = Date.now();
+    await prisma.$queryRaw`SELECT 1`;
+    const roundTripMs = Date.now() - again;
 
     // Count key tables to prove schema is migrated
     const [submissions, users, packages, bookings] = await Promise.all([
@@ -33,6 +38,9 @@ export async function GET() {
     return NextResponse.json({
       status: "ok",
       latencyMs,
+      roundTripMs,
+      // Where this function ran (Vercel sets it), to compare with the database's region.
+      functionRegion: process.env.VERCEL_REGION ?? null,
       counts: { submissions, users, packages, bookings },
       timestamp: new Date().toISOString(),
     });

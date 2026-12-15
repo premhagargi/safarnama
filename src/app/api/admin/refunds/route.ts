@@ -26,6 +26,7 @@ import {
   failedCancellationRefund,
   toPaise,
   appendPaymentEvent,
+  releaseStaleDemoReservations,
 } from "@/lib/refund-ledger";
 import { LedgerConflictError, releaseTravellers } from "@/lib/seat-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
@@ -269,6 +270,7 @@ async function issueRefund(
       }
 
       await lockPayment(tx, payment.id);
+      await releaseStaleDemoReservations(tx, { paymentId: payment.id });
       const remainingPaise = toPaise(payment.amount) - (await countedRefundPaise(tx, payment.id));
       if (remainingPaise <= 0) throw new RefundRejected("This payment has already been fully refunded", 409);
 

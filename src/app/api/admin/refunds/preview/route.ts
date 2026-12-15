@@ -11,6 +11,7 @@ import { getPrisma } from "@/lib/prisma";
 import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
 import { calculateRefundQuote } from "@/lib/refund-policy";
+import { releaseStaleDemoReservations } from "@/lib/refund-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,11 @@ export async function POST(req: NextRequest) {
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
+
+    // A demo refund that was cut short still holds its money; free it first.
+    await releaseStaleDemoReservations(prisma, {
+      booking: bookingNumber ? { bookingNumber } : { payments: { some: { id: paymentId } } },
+    });
 
     // Fetch booking and payment details
     const booking = await prisma.booking.findFirst({
