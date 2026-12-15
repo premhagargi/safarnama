@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLivePackages } from "@/lib/use-live-packages";
 import { useOrigin } from "@/components/origin/OriginContext";
@@ -190,7 +190,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
   const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
   const { liveBySlug, loading: liveLoading, error: liveError, retry: retryLive } = useLivePackages(450);
   const own = isOwnWay(trip);
-  const upcoming = upcomingDepartures(trip);
+  const upcoming = useMemo(() => upcomingDepartures(trip), [trip]);
   const next = nextDeparture(trip, own ? undefined : origin) ?? nextDeparture(trip);
   const basePrice = priceFrom(trip, own ? undefined : origin);
 
@@ -207,10 +207,10 @@ export function BookingPanel({ trip }: { trip: Trip }) {
       setTravellers(gParam);
     }
     const depParam = sp.get("dep");
-    if (depParam && trip.departures.some((d) => d.id === depParam)) {
+    if (depParam && upcoming.some((d) => d.id === depParam)) {
       setSelectedDepId(depParam);
     }
-  }, [trip.departures]);
+  }, [upcoming]);
 
   const selectedDep = trip.departures.find((d) => d.id === selectedDepId) ?? next?.departure ?? trip.departures[0];
   const selectedOriginObj = selectedDep?.origins.find((o) => o.city === origin) ?? selectedDep?.origins[0];
@@ -304,7 +304,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
         <div className="oxd-collapse" data-open={editingDate ? "true" : "false"} aria-hidden={!editingDate}>
           <div className="oxd-collapse__inner">
             <div className="grid gap-1.5 border-t border-paper-line bg-paper-50/70 p-3">
-              {(upcoming.length ? upcoming : trip.departures).map((dep) => {
+              {upcoming.map((dep) => {
                 const o = dep.origins.find((x) => x.city === origin) ?? dep.origins[0];
                 const isSelected = dep.id === activeDepId;
                 const full = o ? o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 : false;

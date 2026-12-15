@@ -23,6 +23,10 @@ import { GlobalToaster } from "@/components/providers/GlobalToaster";
 import { THEME_BOOT_SCRIPT } from "@/lib/admin/ui/theme-boot";
 import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
 
+// Trip dates and "From" prices are worked out against today's date when a page is built,
+// so pages are rebuilt hourly in the background and a departure drops off the day it leaves.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s · ${SITE.name}` },

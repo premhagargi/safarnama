@@ -18,7 +18,7 @@ import { getDestination } from "@/data/destinations";
 import { GATHERINGS } from "@/data/gatherings";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { originName } from "@/data/origins";
-import { allTrips, getTrip, isOwnWay, nextDeparture, tripPath } from "@/data/queries";
+import { allTrips, getTrip, isOwnWay, nextDeparture, todayInIndia, tripPath } from "@/data/queries";
 import { STORIES } from "@/data/stories";
 import type { FaqItem } from "@/data/types";
 import { dateRange, dateRangeTitle, rupees, year } from "@/lib/format";
@@ -94,12 +94,12 @@ const HOME_FAQ: FaqItem[] = [
 
 /** Next departure per trip, soonest first — the static base for the live ledger. */
 function seasonRows(limit = 8): UpcomingTripCardData[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInIndia();
   const rows: (UpcomingTripCardData & { sort: string })[] = [];
   for (const t of allTrips()) {
     const dep = [...t.departures]
       .sort((a, b) => a.start.localeCompare(b.start))
-      .find((d) => d.start >= today && d.origins.some((o) => o.status === "open" || o.status === "confirmed"));
+      .find((d) => d.start > today && d.origins.some((o) => o.status === "open" || o.status === "confirmed"));
     if (!dep) continue;
     const d = getDestination(t.destination);
     const open = dep.origins.filter((o) => o.status === "open" || o.status === "confirmed");

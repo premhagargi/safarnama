@@ -15,6 +15,7 @@ import {
   departureMonths,
   nextDeparture,
   priceFrom,
+  upcomingDepartures,
 } from "@/data/queries";
 import type { OriginCity, Trip } from "@/data/types";
 import { monthLabel, monthShort, shortDate } from "@/lib/format";
@@ -338,7 +339,7 @@ export function SearchResultsView({
     const sp = new URLSearchParams();
     if (totalGuests !== 2) sp.set("guests", String(totalGuests));
     const depMatch = month !== "all"
-      ? t.departures.find((d) => d.start.startsWith(month))
+      ? upcomingDepartures(t, activeOrigin).find((d) => d.start.startsWith(month))
       : nextDeparture(t, activeOrigin)?.departure;
     if (depMatch) sp.set("dep", depMatch.id);
     const str = sp.toString();
