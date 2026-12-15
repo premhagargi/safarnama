@@ -18,6 +18,8 @@ const TABS: { href: string; label: string; icon: HouseIconName }[] = [
   { href: "/account/", label: "Account", icon: "user" },
 ];
 
+const tabClass = "flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold";
+
 const withSlash = (path: string) => (path.endsWith("/") ? path : `${path}/`);
 
 /**
@@ -34,7 +36,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-svh bg-paper-50 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
-      <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 print:hidden">
+      {/* Padded by the top safe area so, when the site runs full screen on a phone,
+          nothing here sits under the status bar where taps don't reach the page. */}
+      <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 pt-[env(safe-area-inset-top)] print:hidden">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-4 lg:px-8">
           <div className={isHome ? "" : "hidden lg:block"}>
             <Logo tone="paper" size="sm" priority />
@@ -44,9 +48,13 @@ export function AccountShell({ children }: { children: ReactNode }) {
               <HouseIcon name="arrowLeft" size={22} />
             </Link>
           ) : null}
-          <Link href="/" className="btn btn-ghost-paper">
+          {/* A plain link on purpose: leaving the account area always does a full,
+              fresh load of the home page, so the tap works whatever state the
+              account screen is in. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" className="btn btn-ghost-paper relative z-10 touch-manipulation">
             Back to home
-          </Link>
+          </a>
         </div>
       </header>
 
@@ -98,16 +106,23 @@ export function AccountShell({ children }: { children: ReactNode }) {
             const active = t.href === activeTab;
             return (
               <li key={t.href}>
-                <Link
-                  href={t.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold ${
-                    active ? "text-ink" : "text-ink-muted"
-                  }`}
-                >
-                  <HouseIcon name={t.icon} size={24} filled={active} />
-                  {t.label}
-                </Link>
+                {t.href === "/" ? (
+                  // Explore leaves the account area: a plain link, like "Back to home".
+                  // eslint-disable-next-line @next/next/no-html-link-for-pages
+                  <a href="/" className={`${tabClass} touch-manipulation text-ink-muted`}>
+                    <HouseIcon name={t.icon} size={24} />
+                    {t.label}
+                  </a>
+                ) : (
+                  <Link
+                    href={t.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`${tabClass} ${active ? "text-ink" : "text-ink-muted"}`}
+                  >
+                    <HouseIcon name={t.icon} size={24} filled={active} />
+                    {t.label}
+                  </Link>
+                )}
               </li>
             );
           })}
