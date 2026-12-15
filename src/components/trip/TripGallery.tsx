@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
 import type { Photo } from "@/data/media";
+import { gsap } from "@/lib/gsap";
 import { TripPhoto } from "./TripPhoto";
 
 /** Tile spans on the 4 × 2 desktop grid, keyed by how many photos are shown. */
@@ -15,6 +16,46 @@ const LAYOUTS: Record<number, string[]> = {
 };
 
 const MOBILE_FRAME = "h-[min(88vw,420px)] rounded-3xl";
+
+/**
+ * As the page scrolls past the photos: on wide screens the cover photo drifts
+ * and pulls back inside its tile, on phones the photo frame eases back a
+ * little. Transforms only, scrubbed to the scroll; off for reduced motion.
+ */
+function useGalleryScroll(
+  mobileRef: React.RefObject<HTMLDivElement | null>,
+  gridRef: React.RefObject<HTMLDivElement | null>
+) {
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
+      const grid = gridRef.current;
+      const cover = grid?.querySelector<HTMLElement>("button:first-child img");
+      if (!grid || !cover) return;
+      gsap.fromTo(
+        cover,
+        { yPercent: 0, scale: 1.12 },
+        {
+          yPercent: 8,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: grid, start: "top 30%", end: "bottom top", scrub: 0.5 },
+        }
+      );
+    });
+    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
+      const frame = mobileRef.current;
+      if (!frame) return;
+      gsap.to(frame, {
+        scale: 0.92,
+        opacity: 0.55,
+        ease: "none",
+        scrollTrigger: { trigger: frame, start: "top 15%", end: "bottom top", scrub: 0.4 },
+      });
+    });
+    return () => mm.revert();
+  }, [mobileRef, gridRef]);
+}
 
 /**
  * Desktop: one large photo, two small, one wide, with "Show all".
@@ -37,6 +78,10 @@ export function TripGallery({
     setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
   }, []);
 
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  useGalleryScroll(mobileRef, gridRef);
+
   const usable = photos.filter((p) => !failed.includes(p.src));
   const tiles = usable.slice(0, 4);
   const spans = LAYOUTS[tiles.length];
@@ -44,7 +89,7 @@ export function TripGallery({
   return (
     <>
       {/* Mobile */}
-      <div className="relative px-5 lg:hidden">
+      <div ref={mobileRef} className="relative origin-top px-5 lg:hidden">
         <PhotoStack
           count={usable.length}
           index={Math.min(slide, Math.max(0, usable.length - 1))}
@@ -82,7 +127,7 @@ export function TripGallery({
 
       {/* Desktop */}
       <div className="relative hidden lg:block">
-        <div className="grid h-[440px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[28px]">
+        <div ref={gridRef} className="gallery-in grid h-[440px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[28px]">
           {spans
             ? tiles.map((photo, i) => (
                 <button

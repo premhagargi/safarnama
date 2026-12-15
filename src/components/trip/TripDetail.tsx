@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/scroll/primitives";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
@@ -22,9 +23,11 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <h2 id={`${id}-h`} className="t-heading-l text-ink">
-        {title}
-      </h2>
+      <Reveal>
+        <h2 id={`${id}-h`} data-reveal-item data-split className="t-heading-l text-ink">
+          {title}
+        </h2>
+      </Reveal>
       {children}
     </section>
   );

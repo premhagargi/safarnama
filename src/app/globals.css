@@ -1563,3 +1563,26 @@
   .join-line { --p: 1 !important; }
   .join-step[data-on="false"] { opacity: 1; }
 }
+
+/* Trip page: day-by-day line (--p set by script) */
+.itinerary-line__drawn { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
+.itinerary-day__dot { transition: background-color 300ms var(--ease-standard); }
+.itinerary-day__dot > span { transition: transform 360ms var(--ease-emphasis); }
+.itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: scale(0); }
+.itinerary-day[data-on="false"] .itinerary-day__dot { border-color: var(--color-paper-line); }
+
+/* Trip page: the photo grid opens out on arrival and the smaller tiles
+   follow (clip only, so nothing moves the layout). */
+.gallery-in { animation: gallery-settle 1200ms var(--ease-emphasis) both; }
+@keyframes gallery-settle { from { clip-path: inset(5% 4% 5% 4% round 40px); } to { clip-path: inset(0 0 0 0 round 28px); } }
+.gallery-in > :not(:first-child) { animation: tile-open 900ms var(--ease-emphasis) both; }
+.gallery-in > :nth-child(2) { animation-delay: 120ms; }
+.gallery-in > :nth-child(3) { animation-delay: 200ms; }
+.gallery-in > :nth-child(4) { animation-delay: 280ms; }
+@keyframes tile-open { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .itinerary-line__drawn { --p: 1 !important; }
+  .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: none; }
+  .gallery-in, .gallery-in > * { animation: none; }
+}

@@ -8,63 +8,157 @@ import type { Photo } from "@/data/media";
 import { originName } from "@/data/origins";
 import { originsForTrip } from "@/data/queries";
 import type { ItineraryDay, OriginCity, Trip } from "@/data/types";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { TripPhoto } from "./TripPhoto";
 
 /** Stops previewed on a day card before "See all". */
 const PREVIEW = 4;
 
-/** Day-by-day cards; each opens that day's full timeline in a dialog. */
+/**
+ * Day by day, read as a journey: the days run down a line that draws itself
+ * as you scroll, and each day's dot fills when the line reaches it. On wide
+ * screens the photo beside the list follows the day in the middle of the
+ * screen; on phones each day carries its own photo. Each day still opens its
+ * full timeline in a dialog. Reduced motion: everything shown, nothing moves.
+ */
 export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] }) {
   const [day, setDay] = useState(0);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const total = trip.itinerary.length;
   // `day` is kept while closing so the dialog's exit animation has content.
   const current = trip.itinerary[day];
-  const photo = photos.length ? photos[day % photos.length] : null;
+  const photoFor = (i: number) => (photos.length ? photos[i % photos.length] : null);
+  const photo = photoFor(day);
 
   useEffect(() => {
     topRef.current?.parentElement?.scrollTo({ top: 0 });
   }, [day]);
 
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const mm = gsap.matchMedia(list);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const items = Array.from(list.querySelectorAll<HTMLElement>("[data-day]"));
+      const line = ScrollTrigger.create({
+        trigger: list,
+        start: "top 62%",
+        end: "bottom 62%",
+        onUpdate: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
+        onRefresh: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
+      });
+      const dots = items.map((item) =>
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top+=28 62%",
+          onEnter: () => (item.dataset.on = "true"),
+          onLeaveBack: () => (item.dataset.on = "false"),
+          onRefresh: (self) => (item.dataset.on = String(self.progress > 0 || self.isActive)),
+        })
+      );
+      return () => {
+        line.kill();
+        dots.forEach((d) => d.kill());
+        list.style.removeProperty("--p");
+        items.forEach((item) => delete item.dataset.on);
+      };
+    });
+    mm.add("(min-width: 1024px)", () => {
+      list.querySelectorAll<HTMLElement>("[data-day]").forEach((item, i) => {
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 55%",
+          end: "bottom 55%",
+          onToggle: (self) => self.isActive && setActive(i),
+        });
+      });
+    });
+    return () => mm.revert();
+  }, [total]);
+
   return (
     <>
-      <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:px-0 lg:grid-cols-3">
-        {trip.itinerary.map((d, i) => (
-          <li
-            key={d.day}
-            className="relative flex w-[80%] flex-none snap-start flex-col gap-3 rounded-3xl border border-paper-line bg-paper-0 p-5 transition-colors hover:border-ink/35 sm:w-auto"
-          >
-            <p className="t-meta text-ink-muted">Day {d.day}</p>
-            <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-tight text-ink">{d.title}</h3>
-            <ul className="grid gap-3 text-[0.9375rem] leading-snug">
-              {d.rows.slice(0, PREVIEW).map((r) => (
-                <li key={r.time + r.title} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2.5">
-                  <span className="tnum font-semibold text-ink-muted">{r.time}</span>
-                  <span className={r.kind === "experience" ? "font-bold text-ink" : "text-ink-soft"}>
-                    {r.title}
-                    {r.kind === "experience" ? (
-                      <Icon name="star" size={11} filled className="ml-1 inline-block align-baseline text-crimson" />
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => {
-                setDay(i);
-                setOpen(true);
-              }}
-              aria-haspopup="dialog"
-              className="mt-auto inline-flex cursor-pointer items-center gap-2 self-start pt-2 t-body-sm font-bold text-ink after:absolute after:inset-0 after:rounded-3xl"
-            >
-              See all {d.rows.length} stops <Icon name="arrow" size={14} />
-              <span className="sr-only">for day {d.day}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
+        <ol ref={listRef} className="itinerary-line relative grid gap-5 pl-9">
+          <span aria-hidden className="absolute bottom-8 left-[11px] top-7 w-px bg-paper-line" />
+          <span aria-hidden className="itinerary-line__drawn absolute bottom-8 left-[10.5px] top-7 w-[2px] bg-crimson" />
+          {trip.itinerary.map((d, i) => {
+            const strip = photoFor(i);
+            return (
+              <li key={d.day} data-day className="itinerary-day relative">
+                <span aria-hidden className="itinerary-day__dot absolute -left-9 top-[18px] grid h-[23px] w-[23px] place-items-center rounded-full border-2 border-crimson bg-paper-50">
+                  <span className="h-2 w-2 rounded-full bg-crimson" />
+                </span>
+                <div className="relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-paper-line bg-paper-0 transition-colors hover:border-ink/35">
+                  {strip ? (
+                    <div className="relative aspect-[5/2] bg-paper-100 lg:hidden">
+                      <TripPhoto photo={strip} sizes="100vw" />
+                    </div>
+                  ) : null}
+                  <div className="grid gap-3 p-5">
+                    <p className="t-meta text-ink-muted">Day {d.day}</p>
+                    <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-tight text-ink">{d.title}</h3>
+                    <ul className="grid gap-3 text-[0.9375rem] leading-snug">
+                      {d.rows.slice(0, PREVIEW).map((r) => (
+                        <li key={r.time + r.title} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2.5">
+                          <span className="tnum font-semibold text-ink-muted">{r.time}</span>
+                          <span className={r.kind === "experience" ? "font-bold text-ink" : "text-ink-soft"}>
+                            {r.title}
+                            {r.kind === "experience" ? (
+                              <Icon name="star" size={11} filled className="ml-1 inline-block align-baseline text-crimson" />
+                            ) : null}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDay(i);
+                        setOpen(true);
+                      }}
+                      aria-haspopup="dialog"
+                      className="mt-1 inline-flex cursor-pointer items-center gap-2 self-start pt-1 t-body-sm font-bold text-ink after:absolute after:inset-0 after:rounded-3xl"
+                    >
+                      See all {d.rows.length} stops <Icon name="arrow" size={14} />
+                      <span className="sr-only">for day {d.day}</span>
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Wide screens: the photo for the day in the middle of the screen */}
+        {photos.length ? (
+          <div className="relative hidden lg:block">
+            <div className="sticky top-28">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[24px] bg-paper-100">
+                {trip.itinerary.map((d, i) => {
+                  const p = photoFor(i);
+                  return p ? (
+                    <div
+                      key={d.day}
+                      aria-hidden
+                      className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                      style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
+                    >
+                      <TripPhoto photo={p} sizes="380px" />
+                    </div>
+                  ) : null;
+                })}
+                <p className="tnum absolute bottom-4 left-4 rounded-full bg-night-900/75 px-3.5 py-1.5 t-body-sm font-semibold text-ivory">
+                  Day {trip.itinerary[active]?.day ?? 1} of {total}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
 
       <Modal
         isOpen={open}
