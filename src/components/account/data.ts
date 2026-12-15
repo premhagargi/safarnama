@@ -8,6 +8,7 @@ import { api } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { allTrips } from "@/data/queries";
 import type { CustomerBooking, CustomerTicket, SavedTravellerItem, WalletData } from "./types";
+import { isReservation } from "@/lib/payments-mode";
 
 export function useBookings() {
   const { me } = useSession();
@@ -101,4 +102,5 @@ const STATUS: Record<CustomerBooking["status"], { label: string; tone: "ok" | "w
   REFUNDED: { label: "Refunded", tone: "off" },
 };
 
-export const bookingStatus = (booking: CustomerBooking) => STATUS[booking.status];
+export const bookingStatus = (booking: CustomerBooking) =>
+  isReservation(booking) ? { label: "Reserved, payment due", tone: "warn" as const } : STATUS[booking.status];

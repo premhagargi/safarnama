@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { logout, refreshSession, useSession } from "@/lib/scout-session";
+import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
 
@@ -433,6 +434,18 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       } catch {
         /* storage unavailable */
       }
+      if (!PAYMENTS_ENABLED) {
+        // Reserved with no payment step: the team takes payment and confirms it in the CRM.
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        setPhase("waiting");
+        toast.success("Seats reserved", { description: `Booking ${b.bookingNumber}` });
+        router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
+        return;
+      }
       if (b.expiresAt) {
         setHoldExpiresAt(b.expiresAt);
       }
@@ -532,7 +545,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           {[
             { id: "bf-step-1", no: "01", label: "Dates & City", done: Boolean(chosen) },
             { id: "bf-step-2", no: "02", label: "Travellers", done: travellersReady },
-            { id: "bf-step-3", no: "03", label: "Stay & Pay", done: termsConsent },
+            { id: "bf-step-3", no: "03", label: PAYMENTS_ENABLED ? "Stay & Pay" : "Stay & Reserve", done: termsConsent },
           ].map((st) => (
             <a
               key={st.id}
@@ -571,7 +584,13 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               </span>
             ) : (
               <span className="font-medium text-ink-soft">
-                Seats lock for <strong className="text-ink">15 minutes</strong> once you proceed to payment
+                {PAYMENTS_ENABLED ? (
+                  <>
+                    Seats lock for <strong className="text-ink">15 minutes</strong> once you proceed to payment
+                  </>
+                ) : (
+                  <>No payment today. Our team confirms your seats and how to pay.</>
+                )}
               </span>
             )}
           </div>
@@ -928,6 +947,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         </fieldset>
 
         {/* ── 4. Payment Choice ────────────────────────────────── */}
+        {PAYMENTS_ENABLED ? (
         <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Payment Structure</legend>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -983,6 +1003,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </label>
           </div>
         </fieldset>
+        ) : null}
 
         {/* ── Referral Voucher & Cancellation Terms ────────────── */}
         <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
@@ -1068,7 +1089,13 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               disabled={busy || notBookable || !chosen}
               className="btn btn-crimson text-center py-3.5 text-[1rem]"
             >
-              {phase === "reserving"
+              {!PAYMENTS_ENABLED
+                ? phase !== "idle"
+                  ? "Reserving your seats…"
+                  : !user
+                  ? "Sign in to reserve"
+                  : `Reserve ${t} ${t === 1 ? "seat" : "seats"}`
+                : phase === "reserving"
                 ? "Holding your seats…"
                 : phase === "paying"
                 ? "Opening Razorpay Gateway…"
@@ -1080,10 +1107,16 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
             </button>
           )}
 
-          <p className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
-            <Icon name="lock" size={14} className="text-brass" />
-            256-bit encrypted checkout via Razorpay (UPI, Credit/Debit cards, Netbanking).
-          </p>
+          {PAYMENTS_ENABLED ? (
+            <p className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
+              <Icon name="lock" size={14} className="text-brass" />
+              256-bit encrypted checkout via Razorpay (UPI, Credit/Debit cards, Netbanking).
+            </p>
+          ) : (
+            <p className="text-[0.8125rem] text-ink-muted">
+              Nothing is charged now. You&rsquo;ll see this booking in your account straight away.
+            </p>
+          )}
         </div>
       </form>
 
@@ -1142,14 +1175,21 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <dd className="font-price font-bold text-ink">{rupees(total)}</dd>
               </div>
 
+              {PAYMENTS_ENABLED ? (
               <div className="flex justify-between gap-4 border border-brass/25 bg-brass/5 p-3 rounded-2xl text-[1rem]">
                 <dt className="font-bold text-brass">
                   {paymentChoice === "deposit" ? "Due Today (25% Deposit)" : "Payable Today (100%)"}
                 </dt>
                 <dd className="font-price font-bold text-brass">{rupees(payableAmount)}</dd>
               </div>
+              ) : (
+              <div className="flex justify-between gap-4 border border-brass/25 bg-brass/5 p-3 rounded-2xl text-[1rem]">
+                <dt className="font-bold text-brass">Due today</dt>
+                <dd className="font-price font-bold text-brass">{rupees(0)}</dd>
+              </div>
+              )}
 
-              {paymentChoice === "deposit" && (
+              {PAYMENTS_ENABLED && paymentChoice === "deposit" && (
                 <div className="flex justify-between gap-4 text-[0.8125rem] text-ink-muted px-1">
                   <dt>Remaining Balance</dt>
                   <dd className="font-price font-semibold text-right">{rupees(balanceAmount)}</dd>
@@ -1196,7 +1236,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     <span className="font-price font-semibold">+{rupees(singleSupplement)}</span>
                   </div>
                 ) : null}
-                {paymentChoice === "deposit" ? (
+                {PAYMENTS_ENABLED && paymentChoice === "deposit" ? (
                   <div className="flex justify-between text-ink-muted">
                     <span>Remaining balance (due 21d prior)</span>
                     <span className="font-price">{rupees(balanceAmount)}</span>
@@ -1213,9 +1253,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               className="min-w-0 flex-1 text-left cursor-pointer"
             >
               <p className="font-price truncate text-[1.125rem] font-bold leading-tight text-ink">
-                <span key={payableAmount} className="oxd-price-tick">{rupees(payableAmount)}</span>
+                <span key={PAYMENTS_ENABLED ? payableAmount : total} className="oxd-price-tick">
+                  {rupees(PAYMENTS_ENABLED ? payableAmount : total)}
+                </span>
                 <span className="ml-1 text-[0.6875rem] font-medium text-brass">
-                  {paymentChoice === "deposit" ? "25% deposit" : "full fare"}
+                  {!PAYMENTS_ENABLED ? "total, pay later" : paymentChoice === "deposit" ? "25% deposit" : "full fare"}
                 </span>
               </p>
               <p className="mt-1 flex items-center gap-1 text-[0.8125rem] text-ink-muted underline underline-offset-2">
@@ -1229,7 +1271,17 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               onClick={() => formRef.current?.requestSubmit()}
               className="inline-flex h-12 min-w-[8.5rem] shrink-0 items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
-              {phase !== "idle" ? "Processing…" : !user ? "Sign in & Pay" : "Pay Now"}
+              {phase !== "idle"
+                ? PAYMENTS_ENABLED
+                  ? "Processing…"
+                  : "Reserving…"
+                : !user
+                ? PAYMENTS_ENABLED
+                  ? "Sign in & Pay"
+                  : "Sign in & Reserve"
+                : PAYMENTS_ENABLED
+                ? "Pay Now"
+                : "Reserve"}
             </button>
           </div>
         </div>

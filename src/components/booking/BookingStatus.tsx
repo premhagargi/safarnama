@@ -8,6 +8,7 @@ import { rupees } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { toast } from "sonner";
+import { isReservation } from "@/lib/payments-mode";
 
 interface Booking {
   bookingNumber: string;
@@ -55,7 +56,7 @@ export function BookingStatus() {
         if (stop) return;
         setBooking(b);
         setErr(null);
-        const settled = ["CONFIRMED", "CANCELLED", "EXPIRED", "REFUNDED", "COMPLETED"].includes(b.status);
+        const settled = ["CONFIRMED", "CANCELLED", "EXPIRED", "REFUNDED", "COMPLETED"].includes(b.status) || isReservation(b);
         const elapsed = Date.now() - started;
         setWaited(elapsed);
         if (!settled && elapsed < POLL_FOR) setTimeout(load, POLL_MS);
@@ -87,7 +88,8 @@ export function BookingStatus() {
 
   const confirmed = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
   const pending = ["PENDING", "PAYMENT_INITIATED"].includes(booking.status);
-  const stillWaiting = pending && waited < POLL_FOR;
+  const reserved = isReservation(booking);
+  const stillWaiting = pending && !reserved && waited < POLL_FOR;
 
   return (
     <div className="grid gap-10">
@@ -98,6 +100,14 @@ export function BookingStatus() {
             <h1 className="t-display-m">You&rsquo;re <em className="font-normal italic">booked.</em></h1>
             <p className="measure text-[1.0625rem] text-ink-muted">
               Payment verified. A confirmation will follow on the email and phone you gave us, with pickup details closer to the date.
+            </p>
+          </>
+        ) : reserved ? (
+          <>
+            <Icon name="check" size={28} className="text-ok-paper" />
+            <h1 className="t-display-m">Your seats are <em className="font-normal italic">reserved.</em></h1>
+            <p className="measure text-[1.0625rem] text-ink-muted">
+              Nothing has been charged. Our team will be in touch on the email and phone you gave us to confirm your seats and take payment.
             </p>
           </>
         ) : stillWaiting ? (
@@ -139,7 +149,7 @@ export function BookingStatus() {
       <dl className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
         <div className="sm:col-span-2 pb-3 mb-1 border-b border-paper-line flex items-center justify-between">
           <Logo tone="paper" size="sm" asLink={false} />
-          <span className="t-meta text-brass">Verified Booking</span>
+          <span className="t-meta text-brass">{reserved ? "Reservation" : "Verified Booking"}</span>
         </div>
         <Row
           k="Booking number"
@@ -172,7 +182,7 @@ export function BookingStatus() {
         <Row k="Lead traveller" v={booking.leadName} />
         <Row k="Travellers" v={String(booking.travellers)} />
         <Row k="Total" v={<span className="font-price font-semibold">{rupees(booking.totalAmount)}</span>} />
-        <Row k="Status" v={booking.status.replace("_", " ")} />
+        <Row k="Status" v={reserved ? "Reserved, payment due" : booking.status.replace("_", " ")} />
       </dl>
 
       <div className="flex flex-wrap gap-3">

@@ -12,6 +12,7 @@
  * For now: allows unauthenticated booking (guest) — userId is optional until we add login gate.
  */
 import { NextRequest } from "next/server";
+import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { getAuthFromRequest } from "@/lib/auth";
@@ -152,7 +153,8 @@ export async function POST(req: NextRequest) {
     const iKey = idempotencyKey || crypto.randomUUID();
     const bookingSuffix = crypto.randomInt(100000, 1000000).toString();
     const bookingNumber = `OXD-BK-${new Date().getFullYear()}-${bookingSuffix}`;
-    const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
+    // With online payment off, a reservation has no timer: it waits for the team.
+    const expiresAt = PAYMENTS_ENABLED ? new Date(Date.now() + HOLD_MINUTES * 60 * 1000) : null;
 
     const booking = await prisma!.$transaction(async (tx) => {
       // Re-check seats inside the transaction to prevent race conditions
@@ -236,7 +238,7 @@ export async function POST(req: NextRequest) {
         status: booking.status,
         totalAmount: Number(booking.totalAmount),
         currency: "INR",
-        expiresAt: booking.expiresAt?.toISOString(),
+        expiresAt: booking.expiresAt?.toISOString() ?? null,
         packageName: pkg.name,
         travellers,
         // Lets a guest pay for exactly this booking — see lib/booking-access.ts
