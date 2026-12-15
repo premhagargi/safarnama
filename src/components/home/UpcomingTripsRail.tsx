@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { Reveal } from "@/components/scroll/primitives";
 import { TripEditorialCard } from "@/components/trip/TripCard";
@@ -30,12 +30,19 @@ export interface UpcomingTripCardData {
  * each photo drifting inside its card for depth. Phones keep the native swipe,
  * and the cards slide in from the right as the rail comes up the screen.
  * Reduced motion: a plain rail.
+ *
+ * The pin goes on an inner wrapper, never on the section React owns, and the
+ * effect is a layout effect so GSAP takes its pin spacer out before React
+ * removes the page. Pinning the section itself made React fail to remove it
+ * when you left the home page by a link, which crashed the next page.
  */
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 function useRailScroll(count: number) {
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const el = section.current;
     const list = track.current;
     if (!el || !list) return;
@@ -86,11 +93,11 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
   const { section, track } = useRailScroll(trips.length);
   return (
     <section
-      ref={section}
       className="surface-paper relative z-10 isolate overflow-x-clip pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-24 lg:pb-16 border-b border-paper-line"
       aria-labelledby="trips-rail-h"
     >
-      <div className="wrap grid gap-8 lg:gap-10">
+      <div ref={section} className="surface-paper">
+        <div className="wrap grid gap-8 lg:gap-10">
         {/* Header bar */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal className="grid gap-2">
@@ -146,6 +153,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
             See all upcoming departures <Icon name="arrow" size={16} />
           </Link>
         </div>
+      </div>
       </div>
     </section>
   );
