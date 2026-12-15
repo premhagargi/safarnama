@@ -188,6 +188,11 @@
   outline: 2px solid #b31e3c;
   outline-offset: 2px;
 }
+/* Panels and regions that only take focus from script (dialogs, main) show no ring:
+   a ring there reads as a red stripe down the drawer's edge. */
+.oxd-admin [tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 /* CRM scrollbars: one slim, quiet style for the page, the menu, tables, drawers and pop-ups.
  * WebKit/Blink get a rounded thumb that darkens on hover and no arrow buttons;
