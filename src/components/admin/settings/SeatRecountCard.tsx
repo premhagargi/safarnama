@@ -23,7 +23,7 @@ const SHOWN = 5;
 
 /**
  * Checks each departure's free and held seat counters against its bookings and
- * repairs them on one press. Super admins only; for anyone else the card doesn't render.
+ * repairs them on one press. Any CRM account can use it; it only rewrites counters to match bookings.
  */
 export function SeatRecountCard() {
   const qc = useQueryClient();

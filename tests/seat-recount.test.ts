@@ -31,7 +31,7 @@ describe("Seat recount route", () => {
     await getPrisma()?.package.deleteMany({ where: { slug } });
   });
 
-  it("lists a departure whose counters are off, for super admins only", async () => {
+  it("lists a departure whose counters are off, for the team only", async () => {
     await getPrisma()!.package.create({
       data: {
         slug,
@@ -52,8 +52,10 @@ describe("Seat recount route", () => {
     const line = data.lines.find((l: { slug: string }) => l.slug === slug);
     expect(line).toMatchObject({ now: { available: -3, onHold: -1 }, should: { available: 0, onHold: 0 } });
 
-    const denied = await checkRoute(createMockRequest("/api/admin/seat-recount", { token: { sub: "a", role: "ADMIN" } }));
-    expect(denied.status).toBe(403);
+    const admin = await checkRoute(createMockRequest("/api/admin/seat-recount", { token: { sub: "a", role: "ADMIN" } }));
+    expect(admin.status).toBe(200);
+    const guest = await checkRoute(createMockRequest("/api/admin/seat-recount", { token: { sub: "guest_1", role: "USER" } }));
+    expect([401, 403]).toContain(guest.status);
   });
 
   it("won't fix without an idempotency key", async () => {

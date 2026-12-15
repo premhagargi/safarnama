@@ -4,7 +4,7 @@
  * GET   → { count, lines }            packages whose counters are off (read only)
  * POST                                rewrites those counters; needs an Idempotency-Key
  *
- * Super admins only. See src/lib/seat-recount.ts for the rule.
+ * Admins and super admins. See src/lib/seat-recount.ts for the rule.
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
-  const guard = await requireAdmin(req, { superAdminOnly: true });
+  const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const prisma = getPrisma();
   if (!prisma) return serverError("Database not configured");
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAdmin(req, { superAdminOnly: true });
+  const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const prisma = getPrisma();
   if (!prisma) return serverError("Database not configured");
