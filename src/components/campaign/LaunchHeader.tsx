@@ -25,7 +25,7 @@ export function LaunchHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[border-color,background-color] duration-300 ${
+      className={`sticky top-0 z-50 transition-[border-color,background-color] duration-base ${
         scrolled
           ? "border-b border-night-line bg-night-900"
           : "border-b border-transparent bg-night-900"

@@ -206,7 +206,7 @@ export function Modal({
     const dy = dragOffsetYRef.current;
     dragStartYRef.current = null;
     dragOffsetYRef.current = 0;
-    panelRef.current.style.transition = "transform 240ms cubic-bezier(0.16, 1, 0.3, 1)";
+    panelRef.current.style.transition = "transform var(--transition-duration-base) var(--ease-emphasis)";
     if (dy > 90 && !busyRef.current) {
       panelRef.current.style.transform = "";
       panelRef.current.style.transition = "";

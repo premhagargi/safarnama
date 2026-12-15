@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, type ReactNode, type ElementType } from "react";
 import { gsap, SplitText } from "@/lib/gsap";
+import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
 const reduced = () =>
   typeof window !== "undefined" &&
@@ -87,10 +88,10 @@ export function Reveal({
             { yPercent: 110 },
             {
               yPercent: 0,
-              duration: 0.95,
+              duration: DURATION.scene,
               delay: delay + n * 0.1,
-              stagger: 0.045,
-              ease: "expo.out",
+              stagger: STAGGER.words,
+              ease: EASE.emphasis,
               onComplete: () => split.revert(),
             }
           );
@@ -102,10 +103,10 @@ export function Reveal({
             {
               y: 0,
               opacity: 1,
-              duration: 0.8,
+              duration: DURATION.slow,
               delay: delay + (headlines.length ? 0.18 : 0),
               stagger,
-              ease: "expo.out",
+              ease: EASE.emphasis,
               clearProps: "transform,opacity",
             }
           );
@@ -155,7 +156,7 @@ export function MaskReveal({
           gsap.fromTo(
             inner,
             { scale: 1.08 },
-            { scale: 1, duration: 1.15, ease: "expo.out", clearProps: "transform" }
+            { scale: 1, duration: DURATION.scene, ease: EASE.emphasis, clearProps: "transform" }
           );
         }
       });
@@ -263,10 +264,10 @@ export function LineRise({
           { yPercent: 100 },
           {
             yPercent: 0,
-            duration: 0.9,
+            duration: DURATION.slow,
             delay,
-            stagger: 0.07,
-            ease: "expo.out",
+            stagger: STAGGER.items,
+            ease: EASE.emphasis,
             clearProps: "transform",
           }
         );

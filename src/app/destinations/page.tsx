@@ -63,7 +63,7 @@ export default function DestinationsPage() {
                         </p>
                         <p data-reveal-item className="flex items-center gap-3 text-[0.9375rem] font-semibold">
                           {trips.length} {trips.length === 1 ? "trip" : "trips"}
-                          <Icon name="arrow" size={18} className="transition-transform duration-500 group-hover:translate-x-1.5" />
+                          <Icon name="arrow" size={18} className="transition-transform duration-slow group-hover:translate-x-1.5" />
                         </p>
                       </Reveal>
                     </div>

@@ -402,7 +402,7 @@ function Lightbox({
             <div
               onClick={active ? handleDesktopZoomClick : undefined}
               className={`relative h-full w-full ${active ? (scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in") : ""} ${
-                active && !isInteracting ? "transition-transform duration-200 ease-out" : ""
+                active && !isInteracting ? "transition-transform duration-quick ease-standard" : ""
               }`}
               style={
                 active

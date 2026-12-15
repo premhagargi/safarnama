@@ -236,7 +236,7 @@ export function ClubDeskModal() {
         <button
           type="button"
           onClick={() => setTab("join")}
-          className={`flex-1 rounded-full py-2 t-label transition-all duration-150 cursor-pointer ${
+          className={`flex-1 rounded-full py-2 t-label transition-all duration-quick cursor-pointer ${
             tab === "join"
               ? "bg-paper-0 text-ink shadow-xs border border-paper-line"
               : "text-ink-muted hover:text-ink"
@@ -247,7 +247,7 @@ export function ClubDeskModal() {
         <button
           type="button"
           onClick={() => setTab("status")}
-          className={`flex-1 rounded-full py-2 t-label transition-all duration-150 cursor-pointer ${
+          className={`flex-1 rounded-full py-2 t-label transition-all duration-quick cursor-pointer ${
             tab === "status"
               ? "bg-paper-0 text-ink shadow-xs border border-paper-line"
               : "text-ink-muted hover:text-ink"

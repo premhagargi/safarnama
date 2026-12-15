@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { gsap } from "@/lib/gsap";
+import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
 /**
  * Global viewport reveal orchestrator using native IntersectionObserver so
@@ -39,20 +40,20 @@ export function GsapObserver() {
           gsap.fromTo(
             el,
             { y: 18, opacity: 0.01 },
-            { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity" }
+            { y: 0, opacity: 1, duration: DURATION.slow, ease: EASE.standard, clearProps: "transform,opacity" }
           );
         } else if (el.classList.contains("gsap-reveal")) {
           gsap.fromTo(
             el,
             { scale: 1.03, opacity: 0.85 },
-            { scale: 1, opacity: 1, duration: 0.85, ease: "power3.out", clearProps: "transform,opacity,clipPath" }
+            { scale: 1, opacity: 1, duration: DURATION.slow, ease: EASE.standard, clearProps: "transform,opacity,clipPath" }
           );
         } else if (el.classList.contains("gsap-draw")) {
           const shapes = el.querySelectorAll<SVGGeometryElement>("path, polyline, line");
           shapes.forEach((shape) => {
             const len = shape.getTotalLength ? shape.getTotalLength() : 640;
             gsap.set(shape, { strokeDasharray: len, strokeDashoffset: len });
-            gsap.to(shape, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" });
+            gsap.to(shape, { strokeDashoffset: 0, duration: DURATION.scene, ease: EASE.inOut });
           });
         } else if (el.classList.contains("gsap-stagger")) {
           const children = Array.from(el.children) as HTMLElement[];
@@ -63,8 +64,8 @@ export function GsapObserver() {
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.6,
-                stagger: 0.06,
+                duration: DURATION.slow,
+                stagger: STAGGER.items,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
               }

@@ -187,7 +187,7 @@ function SendProgress({ progress }: { progress: { total: number; sent: number; f
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-        <div className="h-full origin-left rounded-full bg-stone-900 transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)]" style={{ transform: `scaleX(${share})` }} />
+        <div className="h-full origin-left rounded-full bg-stone-900 transition-transform duration-slow ease-standard" style={{ transform: `scaleX(${share})` }} />
       </div>
       <p className="text-xs text-stone-500">You can leave this page. Sending carries on, and the numbers here update as it goes.</p>
     </section>

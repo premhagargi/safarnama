@@ -170,7 +170,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             setTab("in");
             setError(null);
           }}
-          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-quick ${
             tab === "in"
               ? "bg-night-800 text-ivory shadow-xs border border-white/10"
               : "text-ivory-muted hover:text-ivory"
@@ -186,7 +186,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             setTab("join");
             setError(null);
           }}
-          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+          className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-quick ${
             tab === "join"
               ? "bg-night-800 text-ivory shadow-xs border border-white/10"
               : "text-ivory-muted hover:text-ivory"

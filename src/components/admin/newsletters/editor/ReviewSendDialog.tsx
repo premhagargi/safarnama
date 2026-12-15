@@ -209,7 +209,7 @@ export function ReviewSendDialog({
               { value: "later", label: "Schedule" },
             ]}
           />
-          <div className={cn("grid gap-1 transition-opacity duration-150", when === "later" ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={when !== "later"}>
+          <div className={cn("grid gap-1 transition-opacity duration-quick", when === "later" ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={when !== "later"}>
             <div className="flex items-center gap-2">
               <input
                 type="datetime-local"

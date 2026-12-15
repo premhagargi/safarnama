@@ -144,7 +144,7 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
                     <div
                       key={d.day}
                       aria-hidden
-                      className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                      className="absolute inset-0 transition-[opacity,transform] duration-slow ease-emphasis motion-reduce:transition-none"
                       style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
                     >
                       <TripPhoto photo={p} sizes="380px" />

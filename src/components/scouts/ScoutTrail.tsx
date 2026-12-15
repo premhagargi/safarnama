@@ -9,6 +9,7 @@ import { useSession } from "@/lib/scout-session";
 import { ORIGINS } from "@/data/origins";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
+import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
 export interface TrailPlace {
   slug: string;
@@ -132,7 +133,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
   // Each stage enters with a little life.
   useEffect(() => {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo(root.current.querySelectorAll("[data-in]"), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.07, ease: "expo.out" });
+    gsap.fromTo(root.current.querySelectorAll("[data-in]"), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: DURATION.slow, stagger: STAGGER.items, ease: EASE.emphasis });
   }, [stage, quizAt]);
 
   // The finale: stamps thud onto the passport, one after another, with ink and a little shake.
@@ -154,10 +155,10 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
           const r = el.getBoundingClientRect();
           burst(host, r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2, color);
         })
-        .fromTo(root.current, { x: -4, y: 2 }, { x: 0, y: 0, duration: 0.3, ease: "elastic.out(1.2, 0.3)" }, "<")
+        .fromTo(root.current, { x: -4, y: 2 }, { x: 0, y: 0, duration: DURATION.base, ease: EASE.standard }, "<")
         .to({}, { duration: 0.22 });
     });
-    tl.fromTo("[data-done-in]", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.12, ease: "expo.out" });
+    tl.fromTo("[data-done-in]", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: DURATION.scene, stagger: STAGGER.items, ease: EASE.emphasis });
     return () => { tl.kill(); };
   }, [stage]);
 
@@ -246,7 +247,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
         <div className="wrap flex items-center gap-5 py-4">
           <span className="t-meta text-champagne">{level}</span>
           <span className="relative block h-1.5 flex-1 bg-night-line" role="progressbar" aria-valuemin={0} aria-valuemax={maxXp} aria-valuenow={xp} aria-label="Experience points">
-            <span className="absolute inset-y-0 left-0 block bg-champagne transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ width: `${(xp / maxXp) * 100}%` }} />
+            <span className="absolute inset-y-0 left-0 block bg-champagne transition-[width] duration-slow ease-emphasis" style={{ width: `${(xp / maxXp) * 100}%` }} />
           </span>
           <span className="relative tnum t-meta w-20 text-right text-ivory">
             {xp} XP
@@ -327,7 +328,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
                       <button type="button" onClick={() => toggle("trails", p.slug, 2)} aria-pressed={on} className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl border text-left transition-colors ${on ? "border-champagne" : "border-night-line hover:border-ivory/40"}`}>
                         {p.img ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${on ? "" : "opacity-80 group-hover:opacity-100"}`} />
+                          <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-slow ${on ? "" : "opacity-80 group-hover:opacity-100"}`} />
                         ) : <span className="atmosphere absolute inset-0" />}
                         <span className="scrim-bottom absolute inset-0" />
                         <span className="absolute inset-x-3 bottom-3 grid gap-0.5">
@@ -527,7 +528,7 @@ function burst(host: HTMLElement, x: number, y: number, color: string) {
     host.appendChild(dot);
     const a = (i / 12) * Math.PI * 2 + gsap.utils.random(-0.3, 0.3);
     const d = gsap.utils.random(50, 120);
-    gsap.to(dot, { x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 0, scale: 0.2, duration: 0.8, ease: "power3.out", onComplete: () => dot.remove() });
+    gsap.to(dot, { x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 0, scale: 0.2, duration: DURATION.slow, ease: EASE.standard, onComplete: () => dot.remove() });
   }
 }
 

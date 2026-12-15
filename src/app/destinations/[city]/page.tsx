@@ -215,7 +215,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
         <div className="wrap grid min-h-[44svh] content-center gap-4 py-20">
           <p className="t-meta text-champagne">Next · Destination {next.number}</p>
           <p className="t-display-l flex items-center gap-6">
-            {next.city} <Icon name="arrow" size={40} className="transition-transform duration-500 group-hover:translate-x-3" />
+            {next.city} <Icon name="arrow" size={40} className="transition-transform duration-slow group-hover:translate-x-3" />
           </p>
         </div>
       </Link>

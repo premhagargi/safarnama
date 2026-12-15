@@ -30,7 +30,7 @@ export function QrInvitation({ variant = "standalone", className = "" }: QrInvit
   return (
     <div
       id="priority-invitation"
-      className={`relative mx-auto w-full max-w-[380px] transition-all duration-300 ${className}`}
+      className={`relative mx-auto w-full max-w-[380px] transition-all duration-base ${className}`}
     >
       {/* Outer ambient glow */}
       <div

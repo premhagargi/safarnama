@@ -87,7 +87,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                     >
                       {d.title}
                     </span>
-                    <Icon name="chevronRight" size={18} className="shrink-0 text-ink-muted transition-transform duration-200 group-active:translate-x-0.5 lg:hidden" />
+                    <Icon name="chevronRight" size={18} className="shrink-0 text-ink-muted transition-transform duration-quick group-active:translate-x-0.5 lg:hidden" />
                   </span>
                   <span className={`text-[0.9375rem] leading-snug text-ink-soft lg:max-w-[44ch] lg:leading-relaxed lg:transition-colors ${on ? "" : "lg:text-ink-muted"}`}>
                     {d.line}
@@ -98,7 +98,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 {/* Desktop: the way in shows on the row you're on */}
                 <span
                   aria-hidden
-                  className={`hidden items-center gap-2 text-[0.9375rem] font-medium text-crimson transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:inline-flex ${
+                  className={`hidden items-center gap-2 text-[0.9375rem] font-medium text-crimson transition-[opacity,transform] duration-base ease-standard lg:inline-flex ${
                     on ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                   }`}
                 >
@@ -119,7 +119,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               <div
                 key={d.href}
                 aria-hidden
-                className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                className="absolute inset-0 transition-[opacity,transform] duration-slow ease-emphasis motion-reduce:transition-none"
                 style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

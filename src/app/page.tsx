@@ -203,7 +203,7 @@ export default function HomePage() {
                       <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ink">{g.title}</span>
                       <span className="text-[0.9rem] text-ink-muted">{g.line}</span>
                     </span>
-                    <Icon name="arrow" size={16} className="text-crimson transition-transform duration-300 group-hover:translate-x-1" />
+                    <Icon name="arrow" size={16} className="text-crimson transition-transform duration-base group-hover:translate-x-1" />
                   </Link>
                 </li>
               ))}

@@ -104,7 +104,7 @@ export function ImageEditor({
       >
         {shownSrc ? (
           // eslint-disable-next-line @next/next/no-img-element -- arbitrary CDN and site URLs; sized by the fixed box
-          <img src={shownSrc} alt={block.alt} className={cn("h-full w-full object-contain transition-opacity duration-200", busy && "opacity-60")} />
+          <img src={shownSrc} alt={block.alt} className={cn("h-full w-full object-contain transition-opacity duration-quick", busy && "opacity-60")} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <Icon name="photos" size={28} className="text-stone-400" />
@@ -121,7 +121,7 @@ export function ImageEditor({
           <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-white/90 px-3 py-2" aria-live="polite">
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-200">
               <div
-                className="h-full rounded-full bg-stone-900 transition-[width] duration-200"
+                className="h-full rounded-full bg-stone-900 transition-[width] duration-quick"
                 style={{ width: `${Math.round((s.phase === "uploading" ? s.progress : s.phase === "finishing" ? 1 : 0.02) * 100)}%` }}
               />
             </div>
@@ -150,7 +150,7 @@ export function ImageEditor({
         )}
 
         {block.src && !busy && s.phase !== "error" && (
-          <div className="absolute right-2 top-2 flex gap-1.5 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/img:opacity-100">
+          <div className="absolute right-2 top-2 flex gap-1.5 opacity-0 transition-opacity duration-quick focus-within:opacity-100 group-hover/img:opacity-100">
             <Button size="sm" variant="secondary" icon="photos" onClick={onPick}>
               Replace
             </Button>

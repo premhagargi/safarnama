@@ -72,7 +72,7 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
                 onClick={() => setChoice(t.key)}
                 onDoubleClick={create}
                 className={cn(
-                  "rounded-lg px-3 py-2.5 text-left transition-colors duration-150",
+                  "rounded-lg px-3 py-2.5 text-left transition-colors duration-quick",
                   on ? "bg-stone-900 text-white" : "text-stone-800 hover:bg-stone-100"
                 )}
               >

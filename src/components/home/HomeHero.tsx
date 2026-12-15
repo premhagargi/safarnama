@@ -19,7 +19,7 @@ function ArrowUpRightCircle({ variant = "crimson" }: { variant?: "crimson" | "iv
   return (
     <span
       aria-hidden="true"
-      className={`grid h-7 w-7 place-items-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+      className={`grid h-7 w-7 place-items-center rounded-full transition-transform duration-quick group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
         variant === "crimson" ? "bg-crimson text-ivory" : "bg-ivory text-night-900"
       }`}
     >
@@ -121,14 +121,14 @@ export function HomeHero() {
           >
             <Link
               href="/tours/"
-              className="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pl-6 pr-2.5 text-sm font-semibold text-night-900 shadow-[0_12px_32px_rgba(39,38,45,0.32)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-paper-0 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pl-6 pr-2.5 text-sm font-semibold text-night-900 shadow-[0_12px_32px_rgba(39,38,45,0.32)] transition-transform duration-quick hover:-translate-y-0.5 hover:bg-paper-0 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <span>Browse tours</span>
               <ArrowUpRightCircle variant="crimson" />
             </Link>
             <Link
               href="/club/"
-              className="group inline-flex items-center gap-3 rounded-full border border-ivory/45 bg-night-900/35 py-2 pl-6 pr-2.5 text-sm font-semibold text-ivory backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-ivory/75 hover:bg-night-900/55 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
+              className="group inline-flex items-center gap-3 rounded-full border border-ivory/45 bg-night-900/35 py-2 pl-6 pr-2.5 text-sm font-semibold text-ivory backdrop-blur-md transition-all duration-quick hover:-translate-y-0.5 hover:border-ivory/75 hover:bg-night-900/55 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
             >
               <span>Join the club</span>
               <ArrowUpRightCircle variant="ivory" />

@@ -35,7 +35,7 @@ export function Logo({
         width={2000}
         height={750}
         loading={priority ? "eager" : "lazy"}
-        className={`${sizeClasses} object-contain transition-opacity duration-200 select-none`}
+        className={`${sizeClasses} object-contain transition-opacity duration-quick select-none`}
         style={{ aspectRatio: "2000 / 750" }}
       />
     </span>

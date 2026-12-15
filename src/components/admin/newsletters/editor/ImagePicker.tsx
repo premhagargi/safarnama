@@ -121,7 +121,7 @@ function UploadPane({ ready, onPick }: { ready: boolean; onPick: (img: PickedIma
         {busy && (
           <>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-200">
-              <div className="h-full rounded-full bg-stone-900 transition-[width] duration-200" style={{ width: `${Math.max(2, progress * 100)}%` }} />
+              <div className="h-full rounded-full bg-stone-900 transition-[width] duration-quick" style={{ width: `${Math.max(2, progress * 100)}%` }} />
             </div>
             <Button size="sm" variant="ghost" onClick={upload.cancel}>
               Cancel
@@ -250,7 +250,7 @@ function PhotoTile({ src, label, onClick }: { src: string; label: string; onClic
       className="group relative aspect-[3/2] overflow-hidden rounded-lg bg-stone-100 outline-none ring-stone-900 ring-offset-2 focus-visible:ring-2"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- picker thumbnails */}
-      <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-opacity duration-150 group-hover:opacity-85" />
+      <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-opacity duration-quick group-hover:opacity-85" />
     </button>
   );
 }

@@ -97,9 +97,9 @@ export function ClubHero() {
               transform: isHovered
                 ? `rotateX(${coords.rx}deg) rotateY(${coords.ry}deg) scale3d(1.02, 1.02, 1.02)`
                 : "rotateX(6deg) rotateY(-8deg)",
-              transition: isHovered ? "transform 0.1s ease-out" : "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+              transition: isHovered ? "transform 0.1s ease-out" : "transform 0.6s var(--ease-emphasis)",
             }}
-            className="group relative aspect-[1.58/1] w-full rounded-3xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-7 shadow-2xl transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(199,168,107,0.18)]"
+            className="group relative aspect-[1.58/1] w-full rounded-3xl border border-champagne/40 bg-gradient-to-br from-[#2a241b] via-[#1a1712] to-[#0f0d0a] p-7 shadow-2xl transition-shadow duration-slow hover:shadow-[0_20px_50px_rgba(199,168,107,0.18)]"
           >
             {/* Dynamic Milled Brass Sheen Overlay */}
             {isHovered && (

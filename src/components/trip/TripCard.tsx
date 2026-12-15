@@ -108,7 +108,7 @@ export function TripEditorialCard({
 
           <span
             aria-hidden="true"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-paper-line bg-paper-50 px-3.5 py-2 text-xs font-semibold text-ink transition-all duration-200 group-hover:border-crimson group-hover:bg-crimson group-hover:text-ivory"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-paper-line bg-paper-50 px-3.5 py-2 text-xs font-semibold text-ink transition-all duration-quick group-hover:border-crimson group-hover:bg-crimson group-hover:text-ivory"
           >
             <span>Explore</span>
             <Icon name="arrow" size={13} />

@@ -263,7 +263,7 @@ export function Canvas({
               <div
                 tabIndex={b.type === "divider" ? 0 : -1}
                 className={cn(
-                  "relative rounded-lg px-3 py-2 outline-none transition-[box-shadow,background-color] duration-150 sm:pl-9",
+                  "relative rounded-lg px-3 py-2 outline-none transition-[box-shadow,background-color] duration-quick sm:pl-9",
                   "focus-within:bg-white focus-within:shadow-[0_0_0_1px_rgb(214_211_209)] hover:shadow-[0_0_0_1px_rgb(231_229_228)]",
                   "group-data-[dragging=true]/block:bg-white group-data-[dragging=true]/block:shadow-[0_12px_32px_-8px_rgb(28_25_23/0.25),0_0_0_1px_rgb(214_211_209)]",
                   issue && "shadow-[0_0_0_1.5px_rgb(220_38_38)]"
@@ -284,7 +284,7 @@ export function Canvas({
                         move(i, e.key === "ArrowUp" ? i - 1 : i + 1, true);
                       }
                     }}
-                    className="absolute left-1 top-2 hidden h-7 w-6 cursor-grab touch-none place-items-center rounded text-stone-500 opacity-0 transition-opacity duration-150 hover:bg-stone-100 hover:text-stone-700 focus-visible:opacity-100 active:cursor-grabbing group-focus-within/block:opacity-100 group-hover/block:opacity-100 sm:grid"
+                    className="absolute left-1 top-2 hidden h-7 w-6 cursor-grab touch-none place-items-center rounded text-stone-500 opacity-0 transition-opacity duration-quick hover:bg-stone-100 hover:text-stone-700 focus-visible:opacity-100 active:cursor-grabbing group-focus-within/block:opacity-100 group-hover/block:opacity-100 sm:grid"
                   >
                     <Icon name="grip" size={16} />
                   </button>
@@ -373,7 +373,7 @@ function Toolbar({ children }: { children: ReactNode }) {
       role="toolbar"
       aria-label="Block tools"
       onMouseDown={(e) => e.preventDefault()}
-      className="pointer-events-none absolute -top-4 right-2 z-10 flex items-center gap-0.5 rounded-lg border border-stone-200 bg-white p-0.5 opacity-0 shadow-sm transition-opacity duration-150 group-focus-within/block:pointer-events-auto group-focus-within/block:opacity-100 [@media(hover:hover)]:group-hover/block:pointer-events-auto [@media(hover:hover)]:group-hover/block:opacity-100"
+      className="pointer-events-none absolute -top-4 right-2 z-10 flex items-center gap-0.5 rounded-lg border border-stone-200 bg-white p-0.5 opacity-0 shadow-sm transition-opacity duration-quick group-focus-within/block:pointer-events-auto group-focus-within/block:opacity-100 [@media(hover:hover)]:group-hover/block:pointer-events-auto [@media(hover:hover)]:group-hover/block:opacity-100"
     >
       {children}
     </div>
@@ -459,7 +459,7 @@ function InsertGap({ open, onOpen, onClose, onAdd, disabled }: { open: boolean; 
         aria-label="Add a block here"
         aria-expanded={open}
         onClick={open ? onClose : onOpen}
-        className="absolute left-1/2 top-1/2 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-stone-300 bg-white text-stone-600 opacity-0 shadow-sm transition-opacity duration-150 focus-visible:opacity-100 [@media(hover:hover)]:group-hover/gap:opacity-100 aria-expanded:opacity-100"
+        className="absolute left-1/2 top-1/2 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-stone-300 bg-white text-stone-600 opacity-0 shadow-sm transition-opacity duration-quick focus-visible:opacity-100 [@media(hover:hover)]:group-hover/gap:opacity-100 aria-expanded:opacity-100"
       >
         <Icon name="plus" size={12} />
       </button>

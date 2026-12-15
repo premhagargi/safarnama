@@ -190,7 +190,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
             <h2 id="pass-h" className="t-heading-l">A free trip, earned seat by seat.</h2>
             <p className="measure text-ink-muted">Enough travelled seats in a season earn a trip of your own. You&rsquo;re at <strong className="tnum text-ink">{bm.travelledSeats}</strong> of {bm.passSeatsNeeded}.</p>
             <span className="relative block h-2 bg-paper-100" role="progressbar" aria-valuemin={0} aria-valuemax={bm.passSeatsNeeded} aria-valuenow={bm.travelledSeats} aria-label="Progress to Scout Pass">
-              <span className="absolute inset-y-0 left-0 block bg-brass transition-[width] duration-1000" style={{ width: `${bm.passProgress * 100}%` }} />
+              <span className="absolute inset-y-0 left-0 block bg-brass transition-[width] duration-slow" style={{ width: `${bm.passProgress * 100}%` }} />
             </span>
           </section>
         ) : null}

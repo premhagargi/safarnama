@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { api, rememberReferral } from "@/lib/client-api";
 import { toast } from "sonner";
+import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
 interface Unlock {
   code: string;
@@ -72,7 +73,7 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
   useEffect(() => {
     if (state !== "valid") return;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.fromTo("[data-ref-in]", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.12, ease: "expo.out" });
+      gsap.fromTo("[data-ref-in]", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: DURATION.scene, stagger: STAGGER.items, ease: EASE.emphasis });
     }
   }, [state]);
 

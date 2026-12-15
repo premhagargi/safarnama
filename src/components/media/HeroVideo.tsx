@@ -68,7 +68,7 @@ export function HeroVideo({ src, poster, className = "" }: { src: string; poster
   return (
     <video
       ref={ref}
-      className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+      className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-slow ${
         playing ? "opacity-100" : "opacity-0"
       } ${className}`}
       src={armed ? src : undefined}

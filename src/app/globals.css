@@ -138,13 +138,6 @@
   --radius-modal: 28px;
   --radius-control: 9999px;
   --radius-input: 24px;
-}
-
-/* Preserve sharper radius tokens if any legacy admin view renders under .oxd-admin */
-.oxd-admin {
-  --radius-modal: 12px;
-  --radius-control: 8px;
-  --radius-input: 8px;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
@@ -156,6 +149,26 @@
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
+
+  /* One set of motion timings for the whole site. Durations by role:
+     quick = a tap or hover answering (colour, small icon moves);
+     base  = something opening or moving into place (panels, menus, tabs);
+     slow  = photos settling (crossfades, reveals);
+     scene = a page's opening moment (hero words, the trip photos).
+     Each becomes a utility: duration-quick, ease-emphasis, and so on. */
+  --transition-duration-quick: 160ms;
+  --transition-duration-base: 280ms;
+  --transition-duration-slow: 700ms;
+  --transition-duration-scene: 1100ms;
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Preserve sharper radius tokens if any legacy admin view renders under .oxd-admin */
+.oxd-admin {
+  --radius-modal: 12px;
+  --radius-control: 8px;
+  --radius-input: 8px;
 }
 
 /* ── .oxd-admin: Operations CRM design system ────────────────────────────
@@ -188,13 +201,13 @@
   animation: oxd-shimmer 1.4s ease-in-out infinite;
 }
 .oxd-admin .oxd-fade-in {
-  animation: oxd-fade-in 160ms var(--ease-standard) both;
+  animation: oxd-fade-in var(--transition-duration-quick) var(--ease-standard) both;
 }
 .oxd-admin .oxd-drawer-in {
-  animation: oxd-drawer-in 220ms var(--ease-emphasis) both;
+  animation: oxd-drawer-in var(--transition-duration-base) var(--ease-emphasis) both;
 }
 .oxd-admin .oxd-pop-in {
-  animation: oxd-pop-in 180ms var(--ease-emphasis) both;
+  animation: oxd-pop-in var(--transition-duration-quick) var(--ease-emphasis) both;
 }
 @keyframes oxd-shimmer {
   from { background-position: 200% 0; }
@@ -240,21 +253,21 @@
   place-items: center;
   opacity: 0;
   transform: scale(0.6);
-  transition: opacity 140ms var(--ease-standard), transform 320ms var(--ease-spring);
+  transition: opacity var(--transition-duration-quick) var(--ease-standard), transform var(--transition-duration-base) var(--ease-spring);
 }
 .oxd-admin .oxd-swap[data-on] {
   opacity: 1;
   transform: none;
 }
 .oxd-admin .oxd-nudge[data-on] {
-  animation: oxd-nudge 280ms var(--ease-standard) 80ms;
+  animation: oxd-nudge var(--transition-duration-base) var(--ease-standard) 80ms;
 }
 @keyframes oxd-nudge {
   25% { transform: translateX(-2px); }
   60% { transform: translateX(2px); }
 }
 .oxd-admin .oxd-label {
-  transition: opacity 140ms var(--ease-standard);
+  transition: opacity var(--transition-duration-quick) var(--ease-standard);
 }
 .oxd-admin .oxd-label-hidden {
   opacity: 0;
@@ -262,14 +275,14 @@
 .oxd-admin .oxd-check-path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 320ms var(--ease-emphasis) 60ms;
+  transition: stroke-dashoffset var(--transition-duration-base) var(--ease-emphasis) 60ms;
 }
 .oxd-admin .oxd-check-path[data-drawn] {
   stroke-dashoffset: 0;
 }
 /* Sliding underline or pill behind the selected tab or segment. */
 .oxd-admin .oxd-indicator {
-  transition: transform 340ms var(--ease-spring), width 340ms var(--ease-spring), opacity 120ms var(--ease-standard);
+  transition: transform var(--transition-duration-base) var(--ease-spring), width var(--transition-duration-base) var(--ease-spring), opacity var(--transition-duration-quick) var(--ease-standard);
 }
 /* Checkbox: the box fills, then the tick draws in; unticking reverses it. */
 .oxd-admin .oxd-checkbox-box {
@@ -281,7 +294,7 @@
   border-radius: 5px;
   color: #fff;
   box-shadow: inset 0 0 0 1.5px #78716c;
-  transition: background-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+  transition: background-color var(--transition-duration-quick) var(--ease-standard), box-shadow var(--transition-duration-quick) var(--ease-standard);
 }
 .oxd-admin .oxd-checkbox:checked + .oxd-checkbox-box {
   background: var(--color-brand-crimson, #c42746);
@@ -580,8 +593,8 @@
     0 4px 16px -4px rgb(39 38 45 / 0.08),
     0 1px 4px rgb(39 38 45 / 0.04);
   transition:
-    box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms var(--ease-standard);
+    box-shadow var(--transition-duration-base) var(--ease-emphasis),
+    border-color var(--transition-duration-base) var(--ease-standard);
 }
 /* The card never moves under the pointer: a lift or a press-shrink shifts the
    click target, so a click that starts on the edge can end outside it and never
@@ -600,7 +613,7 @@
 .oxd-card__media {
   position: relative;
   overflow: hidden;
-  transition: opacity 120ms var(--ease-standard);
+  transition: opacity var(--transition-duration-quick) var(--ease-standard);
   border-radius: 18px;
   background-color: var(--color-paper-100);
 }
@@ -624,11 +637,11 @@
   text-transform: uppercase;
   border: 1px solid transparent;
   transition:
-    background-color 240ms var(--ease-standard),
-    color 240ms var(--ease-standard),
-    border-color 240ms var(--ease-standard),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--transition-duration-base) var(--ease-standard),
+    color var(--transition-duration-base) var(--ease-standard),
+    border-color var(--transition-duration-base) var(--ease-standard),
+    box-shadow var(--transition-duration-base) var(--ease-emphasis),
+    transform var(--transition-duration-base) var(--ease-emphasis);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -667,10 +680,10 @@
   text-transform: uppercase;
   border-bottom: 1px solid currentColor;
   padding-bottom: 3px;
-  transition: gap 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms var(--ease-standard);
+  transition: gap var(--transition-duration-base) var(--ease-emphasis), opacity var(--transition-duration-quick) var(--ease-standard);
 }
 .link-arrow svg {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--transition-duration-base) var(--ease-emphasis);
 }
 @media (hover: hover) and (pointer: fine) {
   .link-arrow:hover { gap: 13px; }
@@ -689,7 +702,7 @@
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: border-color 160ms, background-color 160ms, color 160ms, transform 120ms var(--ease-standard);
+  transition: border-color var(--transition-duration-quick), background-color var(--transition-duration-quick), color var(--transition-duration-quick), transform var(--transition-duration-quick) var(--ease-standard);
 }
 .chip:active {
   transform: scale(0.97);
@@ -748,7 +761,7 @@
   border: 1px solid var(--color-paper-line);
   background: var(--color-paper-0);
   color: var(--color-ink);
-  transition: border-color 160ms;
+  transition: border-color var(--transition-duration-quick);
 }
 .field input:focus,
 .field select:focus,
@@ -822,7 +835,7 @@
   height: 100%;
 }
 .zoom-on-hover .art > svg {
-  transition: transform 480ms var(--ease-standard);
+  transition: transform var(--transition-duration-slow) var(--ease-standard);
 }
 .zoom-on-hover:hover .art > svg {
   transform: scale(1.03);
@@ -896,18 +909,18 @@
 }
 
 [data-hero-bg] {
-  animation: heroBgIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroBgIn var(--transition-duration-slow) var(--ease-emphasis) both;
   will-change: transform, opacity;
 }
 
 [data-hero-line],
 .hero-line > span {
-  animation: heroRiseIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  animation: heroRiseIn var(--transition-duration-slow) var(--ease-emphasis) 0.05s both;
   will-change: transform, opacity;
 }
 
 [data-hero-fade] {
-  animation: heroFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: heroFadeIn var(--transition-duration-slow) var(--ease-emphasis) 0.12s both;
   will-change: transform, opacity;
 }
 
@@ -942,7 +955,7 @@
   aspect-ratio: 63 / 88;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -18deg));
-  transition: transform 600ms var(--ease-emphasis);
+  transition: transform var(--transition-duration-slow) var(--ease-emphasis);
   will-change: transform;
 }
 .card3d.is-idle {
@@ -980,7 +993,7 @@
   pointer-events: none;
   mix-blend-mode: soft-light;
   opacity: 0;
-  transition: opacity 500ms var(--ease-standard);
+  transition: opacity var(--transition-duration-slow) var(--ease-standard);
   background: linear-gradient(
     115deg,
     transparent calc(var(--sx, 50%) - 28%),
@@ -1071,7 +1084,7 @@
   cursor: pointer;
 }
 .acc summary .acc-icon {
-  transition: transform 240ms var(--ease-standard);
+  transition: transform var(--transition-duration-base) var(--ease-standard);
 }
 .acc[open] summary .acc-icon {
   transform: rotate(45deg);
@@ -1095,7 +1108,7 @@
 @keyframes hero-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
 .hero-progress { width: 0; animation: hero-progress var(--hold, 6500ms) linear forwards; }
 @keyframes hero-progress { to { width: 100%; } }
-.hero-copy > * { animation: hero-rise 1300ms var(--ease-emphasis) both; animation-delay: calc(250ms + var(--d, 0ms)); }
+.hero-copy > * { animation: hero-rise var(--transition-duration-scene) var(--ease-emphasis) both; animation-delay: calc(250ms + var(--d, 0ms)); }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 .hero-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -1105,8 +1118,8 @@
 }
 
 /* ── Mobile menu: panel fades in, items rise in sequence ─── */
-.mobile-menu { animation: mm-panel 420ms var(--ease-emphasis) both; }
-.mm-in { animation: mm-rise 700ms var(--ease-emphasis) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
+.mobile-menu { animation: mm-panel var(--transition-duration-base) var(--ease-emphasis) both; }
+.mm-in { animation: mm-rise var(--transition-duration-slow) var(--ease-emphasis) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
 @keyframes mm-panel { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -1200,7 +1213,7 @@
 
   /* ── Cursor-aware cards ─────────────────────────────────────── */
   .lift {
-    transition: transform 700ms var(--ease-emphasis), box-shadow 700ms var(--ease-emphasis);
+    transition: transform var(--transition-duration-slow) var(--ease-emphasis), box-shadow var(--transition-duration-slow) var(--ease-emphasis);
   }
   .lift:hover {
     transform: translateY(-6px);
@@ -1288,7 +1301,7 @@
   z-index: 35;
   background: var(--color-ink);
   color: var(--color-ivory);
-  transition: transform 400ms var(--ease-standard);
+  transition: transform var(--transition-duration-base) var(--ease-standard);
 }
 
 /* ── DM Sans Font for Sonner Toasts (previous Inter stack preserved as comments) ── */
@@ -1428,31 +1441,31 @@
 }
 
 .oxd-modal-backdrop {
-  animation: oxdBackdropIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: oxdBackdropIn var(--transition-duration-base) var(--ease-emphasis) both;
   will-change: opacity;
 }
 .oxd-modal-backdrop[data-closing="true"] {
-  animation: oxdBackdropOut 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: oxdBackdropOut var(--transition-duration-base) cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .oxd-modal-panel {
-  animation: oxdSheetIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: oxdSheetIn var(--transition-duration-base) var(--ease-emphasis) both;
   will-change: transform, opacity;
 }
 .oxd-modal-panel[data-closing="true"] {
   animation:
-    oxdSheetSlideOut 540ms cubic-bezier(0.35, 0, 0.7, 0.85) both,
-    oxdFadeOutQuick 380ms cubic-bezier(0.35, 0, 0.85, 0.7) both;
+    oxdSheetSlideOut var(--transition-duration-base) cubic-bezier(0.35, 0, 0.7, 0.85) both,
+    oxdFadeOutQuick var(--transition-duration-base) cubic-bezier(0.35, 0, 0.85, 0.7) both;
 }
 
 @media (min-width: 640px) {
   .oxd-modal-panel {
-    animation: oxdDialogIn 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: oxdDialogIn var(--transition-duration-base) var(--ease-emphasis) both;
   }
   .oxd-modal-panel[data-closing="true"] {
     animation:
-      oxdDialogSlideOut 460ms cubic-bezier(0.35, 0, 0.7, 0.85) both,
-      oxdFadeOutQuick 320ms cubic-bezier(0.35, 0, 0.85, 0.7) both;
+      oxdDialogSlideOut var(--transition-duration-base) cubic-bezier(0.35, 0, 0.7, 0.85) both,
+      oxdFadeOutQuick var(--transition-duration-base) cubic-bezier(0.35, 0, 0.85, 0.7) both;
   }
 }
 
@@ -1467,7 +1480,7 @@
 .oxd-collapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 280ms var(--ease-emphasis), opacity 220ms var(--ease-standard);
+  transition: grid-template-rows var(--transition-duration-base) var(--ease-emphasis), opacity var(--transition-duration-base) var(--ease-standard);
   opacity: 0;
 }
 .oxd-collapse[data-open="true"] {
@@ -1476,7 +1489,7 @@
 }
 /* Phone checkout bar: slides away while the checkout's own Pay button is on screen. */
 .oxd-paybar {
-  transition: transform 300ms var(--ease-emphasis), opacity 200ms var(--ease-standard);
+  transition: transform var(--transition-duration-base) var(--ease-emphasis), opacity var(--transition-duration-quick) var(--ease-standard);
 }
 .oxd-paybar[data-away="true"] {
   transform: translateY(calc(100% + 12px));
@@ -1484,7 +1497,7 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .oxd-paybar { transition: opacity 120ms linear; }
+  .oxd-paybar { transition: opacity var(--transition-duration-quick) linear; }
   .oxd-paybar[data-away="true"] { transform: none; }
 }
 .oxd-collapse__inner {
@@ -1497,7 +1510,7 @@
   100% { opacity: 1; transform: translateY(0); }
 }
 .oxd-price-tick {
-  animation: oxdPriceTick 220ms var(--ease-emphasis) both;
+  animation: oxdPriceTick var(--transition-duration-base) var(--ease-emphasis) both;
 }
 
 @keyframes oxdShimmer {
@@ -1527,7 +1540,7 @@
 }
 .mask-line > * {
   display: block;
-  animation: mask-line-rise 1100ms var(--ease-emphasis) both;
+  animation: mask-line-rise var(--transition-duration-scene) var(--ease-emphasis) both;
 }
 @keyframes mask-line-rise {
   from { transform: translateY(108%); }
@@ -1548,7 +1561,7 @@
 @media (min-width: 768px) {
   .join-line { transform: scaleX(var(--p, 1)); }
 }
-.join-step { transition: opacity 420ms var(--ease-standard); }
+.join-step { transition: opacity var(--transition-duration-base) var(--ease-standard); }
 .join-step[data-on="false"] { opacity: 0.4; }
 
 /* Upcoming trips: the rail scrolls itself sideways while pinned. */
@@ -1566,16 +1579,16 @@
 
 /* Trip page: day-by-day line (--p set by script) */
 .itinerary-line__drawn { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
-.itinerary-day__dot { transition: background-color 300ms var(--ease-standard); }
-.itinerary-day__dot > span { transition: transform 360ms var(--ease-emphasis); }
+.itinerary-day__dot { transition: background-color var(--transition-duration-base) var(--ease-standard); }
+.itinerary-day__dot > span { transition: transform var(--transition-duration-base) var(--ease-emphasis); }
 .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: scale(0); }
 .itinerary-day[data-on="false"] .itinerary-day__dot { border-color: var(--color-paper-line); }
 
 /* Trip page: the photo grid opens out on arrival and the smaller tiles
    follow (clip only, so nothing moves the layout). */
-.gallery-in { animation: gallery-settle 1200ms var(--ease-emphasis) both; }
+.gallery-in { animation: gallery-settle var(--transition-duration-scene) var(--ease-emphasis) both; }
 @keyframes gallery-settle { from { clip-path: inset(5% 4% 5% 4% round 40px); } to { clip-path: inset(0 0 0 0 round 28px); } }
-.gallery-in > :not(:first-child) { animation: tile-open 900ms var(--ease-emphasis) both; }
+.gallery-in > :not(:first-child) { animation: tile-open var(--transition-duration-slow) var(--ease-emphasis) both; }
 .gallery-in > :nth-child(2) { animation-delay: 120ms; }
 .gallery-in > :nth-child(3) { animation-delay: 200ms; }
 .gallery-in > :nth-child(4) { animation-delay: 280ms; }

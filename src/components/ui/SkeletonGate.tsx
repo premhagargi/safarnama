@@ -87,7 +87,7 @@ function SkeletonGateInner({
   return (
     <div
       aria-hidden="true"
-      className={`${className} transition-opacity duration-200 pointer-events-none ${
+      className={`${className} transition-opacity duration-quick pointer-events-none ${
         phase === "fading" ? "opacity-0" : "opacity-100"
       }`}
     >

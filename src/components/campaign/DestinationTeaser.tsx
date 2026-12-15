@@ -34,7 +34,7 @@ export function DestinationTeaser() {
           {DESTINATIONS.map((dest) => (
             <article
               key={dest.slug}
-              className="group relative overflow-hidden rounded-3xl border border-night-line bg-night-800 transition-all duration-300 hover:border-champagne/50 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+              className="group relative overflow-hidden rounded-3xl border border-night-line bg-night-800 transition-all duration-base hover:border-champagne/50 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
             >
               {/* Art Stage */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-night-900">

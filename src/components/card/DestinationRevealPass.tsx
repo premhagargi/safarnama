@@ -108,7 +108,7 @@ export default function DestinationRevealPass({
         .reveal-header-zone {
           text-align: center;
           margin-bottom: 24px;
-          animation: revealFadeDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: revealFadeDown 0.8s var(--ease-emphasis) forwards;
         }
 
         .reveal-badge {
@@ -189,7 +189,7 @@ export default function DestinationRevealPass({
             0 25px 60px -12px rgba(6, 34, 56, 0.45),
             0 12px 28px -6px rgba(11, 10, 8, 0.35),
             0 0 0 1px rgba(199, 168, 107, 0.35);
-          animation: revealCardEntrance 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: revealCardEntrance 1.1s var(--ease-emphasis) forwards;
           transform-origin: center bottom;
           display: flex;
           flex-direction: column;
@@ -252,7 +252,7 @@ export default function DestinationRevealPass({
           object-fit: cover;
           object-position: center;
           transform: scale(1.04);
-          transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+          transition: transform 1.2s var(--ease-emphasis), opacity 0.6s ease;
           opacity: 0.88;
         }
 
@@ -468,7 +468,7 @@ export default function DestinationRevealPass({
           flex-direction: column;
           align-items: center;
           gap: 12px;
-          animation: revealFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+          animation: revealFadeUp 0.9s var(--ease-emphasis) 0.3s forwards;
           opacity: 0;
         }
 
@@ -491,7 +491,7 @@ export default function DestinationRevealPass({
           box-shadow:
             0 10px 25px rgba(199, 168, 107, 0.35),
             0 2px 6px rgba(0, 0, 0, 0.12);
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: all 0.25s var(--ease-emphasis);
         }
 
         .reveal-btn-download:hover:not(:disabled) {

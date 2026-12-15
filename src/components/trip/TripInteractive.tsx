@@ -296,7 +296,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
           <Icon
             name="chevron"
             size={16}
-            className={`shrink-0 text-ink-muted transition-transform duration-200 ${editingDate ? "rotate-180" : ""}`}
+            className={`shrink-0 text-ink-muted transition-transform duration-quick ${editingDate ? "rotate-180" : ""}`}
           />
         </button>
 

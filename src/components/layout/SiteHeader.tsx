@@ -164,7 +164,7 @@ export function SiteHeader() {
   const linkTone = (active: boolean) =>
     night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active ? "text-ink" : "text-ink-muted hover:text-ink";
   const underline = (active: boolean) =>
-    `absolute inset-x-2 xl:inset-x-3 bottom-2 h-px origin-left transition-transform duration-500 ${
+    `absolute inset-x-2 xl:inset-x-3 bottom-2 h-px origin-left transition-transform duration-slow ${
       night ? "bg-champagne" : "bg-ink"
     } ${active ? "scale-x-100" : "scale-x-0"}`;
 
@@ -182,7 +182,7 @@ export function SiteHeader() {
     <>
       <header
         data-hidden={hidden && !menuOpen}
-        className={`z-50 transition-[transform,background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`z-50 transition-[transform,background-color,border-color,color] duration-slow ease-emphasis ${
           hideMobileHeader ? "hidden lg:block " : ""
         }${
           overlay ? "fixed inset-x-0 top-0" : "sticky top-0"
@@ -197,7 +197,7 @@ export function SiteHeader() {
         {/* Legibility scrim over photography — taller than the bar, so it has no visible edge. */}
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-night-900/60 via-night-900/20 to-transparent transition-opacity duration-500 ${
+          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-night-900/60 via-night-900/20 to-transparent transition-opacity duration-slow ${
             isTransparent ? "opacity-100" : "opacity-0"
           }`}
         />
