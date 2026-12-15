@@ -186,7 +186,11 @@ export function BookingStatus() {
       </dl>
 
       <div className="flex flex-wrap gap-3">
-        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-primary-paper">
+        {/* The trip's own page in the account: invoice, travellers, cancel requests. It asks the guest to sign in if they aren't. */}
+        <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/`} className="btn btn-primary-paper">
+          View booking
+        </Link>
+        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
           Message the team
         </Link>
         <button
