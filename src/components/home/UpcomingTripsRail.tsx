@@ -27,9 +27,12 @@ export interface UpcomingTripCardData {
 
 /**
  * Desktop: the section holds still and the scroll moves the trips sideways,
- * each photo drifting inside its card for depth. Phones keep the native swipe,
- * and the cards slide in from the right as the rail comes up the screen.
- * Reduced motion: a plain rail.
+ * each photo drifting inside its card for depth. Phones and tablets keep the
+ * plain native swipe with snapping: moving the cards while the page scrolls
+ * fought the swipe, so nothing animates them there. Reduced motion: a plain rail.
+ *
+ * The rail is a grid item with min-width 0, so when it stops clipping during
+ * the pin it never widens the grid (that pushed "See all" off the screen).
  *
  * The pin goes on an inner wrapper, never on the section React owns, and the
  * effect is a layout effect so GSAP takes its pin spacer out before React
@@ -49,7 +52,11 @@ function useRailScroll(count: number) {
     const mm = gsap.matchMedia(el);
 
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const distance = () => list.scrollWidth - list.clientWidth;
+      // Measured from the last card, so it stays right when the rail stops clipping.
+      const distance = () => {
+        const last = list.lastElementChild as HTMLElement | null;
+        return last ? Math.max(0, last.offsetLeft + last.offsetWidth - list.clientWidth) : 0;
+      };
       if (distance() < 24) return;
       list.setAttribute("data-pinned", "");
       const photos = list.querySelectorAll<HTMLElement>(".oxd-card__media img");
@@ -68,21 +75,6 @@ function useRailScroll(count: number) {
       return () => list.removeAttribute("data-pinned");
     });
 
-    mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-      const cards = list.querySelectorAll<HTMLElement>(":scope > li");
-      gsap.fromTo(
-        cards,
-        { x: (i: number) => 70 + i * 50, opacity: 0.4 },
-        {
-          x: 0,
-          opacity: 1,
-          ease: "none",
-          stagger: 0.08,
-          scrollTrigger: { trigger: list, start: "top 98%", end: "top 45%", scrub: 0.5 },
-        }
-      );
-    });
-
     return () => mm.revert();
   }, [count]);
 
@@ -97,7 +89,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
       aria-labelledby="trips-rail-h"
     >
       <div ref={section} className="surface-paper">
-        <div className="wrap grid gap-8 lg:gap-10">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 lg:gap-10">
         {/* Header bar */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal className="grid gap-2">
@@ -119,10 +111,10 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
           </div>
         </div>
 
-        {/* Manual Swipe on Mobile / Clean 4-Card Grid on Desktop */}
+        {/* Swipe on phones and tablets; the pinned scroll moves it on desktop */}
         <ul
           ref={track}
-          className="trips-track no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:snap-none lg:gap-6 lg:px-0 lg:py-0"
+          className="trips-track no-scrollbar relative flex min-w-0 gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:snap-none lg:gap-6 lg:px-0 lg:py-0"
         >
           {trips.map((t) => (
             <li
