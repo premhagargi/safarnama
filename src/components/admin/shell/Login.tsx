@@ -16,7 +16,19 @@ export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember)
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Set when a plain form post came back from the server (see /api/admin/auth/login).
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const outcome = new URLSearchParams(window.location.search).get("signin");
+    if (outcome) window.history.replaceState(null, "", window.location.pathname);
+    return outcome === "failed"
+      ? "That email and password don't match an admin account."
+      : outcome === "missing"
+      ? "Enter your email and password."
+      : outcome === "busy"
+      ? "Too many sign-in attempts. Wait a few minutes and try again."
+      : null;
+  });
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,12 +68,13 @@ export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember)
           {error && <Callout tone="danger">{error}</Callout>}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+        <form method="post" action="/api/admin/auth/login/" onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
           <Field label="Email">
             {(control) => (
               <Input
                 {...control}
                 type="email"
+                name="email"
                 autoComplete="email"
                 required
                 value={email}
@@ -75,6 +88,7 @@ export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember)
                 <Input
                   {...control}
                   type={showPassword ? "text" : "password"}
+                  name="password"
                   autoComplete="current-password"
                   required
                   value={password}
