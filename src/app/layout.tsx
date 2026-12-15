@@ -21,6 +21,7 @@ import { organizationLd, robots, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { GlobalToaster } from "@/components/providers/GlobalToaster";
 import { THEME_BOOT_SCRIPT } from "@/lib/admin/ui/theme-boot";
+import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -60,6 +61,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={dmSans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PHOTO_FADE_SCRIPT }} />
+        <noscript>
+          <style>{`img.oxd-photo{opacity:1}`}</style>
+        </noscript>
       </head>
       <body>
         <a

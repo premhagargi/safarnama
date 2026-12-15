@@ -338,6 +338,13 @@ html.oxd-theme-switching .oxd-admin * {
   }
 }
 
+/* Trip photos: hidden until the whole picture is decoded, then a slow, plain fade (photo-boot.ts sets the attribute). */
+img.oxd-photo { opacity: 0; transition: opacity var(--transition-duration-slow) var(--ease-standard); }
+img.oxd-photo[data-loaded] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  img.oxd-photo { transition: none; }
+}
+
 /* Strips that scroll sideways on purpose (tabs, filter chips) keep their hidden bar. */
 /* Pieces drawn twice, one per theme (the wordmark), swap without waiting for JS. */
 .oxd-admin .oxd-only-dark { display: none; }

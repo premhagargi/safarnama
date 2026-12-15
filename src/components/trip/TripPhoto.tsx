@@ -1,10 +1,12 @@
 "use client";
 
 import { variants, type Photo } from "@/data/media";
+import { PHOTO_ATTR } from "@/lib/photo-boot";
 
 /**
  * One trip photograph as a responsive <picture> (AVIF → WebP → original).
  * Fills its positioned parent unless a className says otherwise.
+ * It fades in once fully loaded (see photo-boot.ts and .oxd-photo in globals.css).
  */
 export function TripPhoto({
   photo,
@@ -32,7 +34,10 @@ export function TripPhoto({
       <img
         // A server-rendered image can fail before React attaches onError.
         ref={(img) => {
-          if (img?.complete && img.naturalWidth === 0 && img.currentSrc) onFail?.(photo.src);
+          if (!img?.complete) return;
+          if (img.naturalWidth === 0 && img.currentSrc) onFail?.(photo.src);
+          // Already loaded before this element was watched: show it without a fade.
+          else if (img.naturalWidth > 0) img.setAttribute(PHOTO_ATTR, "");
         }}
         src={photo.src}
         alt={photo.alt}
@@ -41,8 +46,10 @@ export function TripPhoto({
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         draggable={false}
+        // The head script may mark it loaded before React hydrates.
+        suppressHydrationWarning
         onError={() => onFail?.(photo.src)}
-        className={className}
+        className={`oxd-photo ${className}`}
       />
     </picture>
   );
