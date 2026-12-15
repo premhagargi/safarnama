@@ -86,7 +86,7 @@ export function DataTable<T>({
   return (
     <section
       aria-label={label}
-      className="relative min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
+      className="relative min-w-0 overflow-clip rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       {toolbar}
       {isFetching && !isLoading && (
@@ -94,7 +94,9 @@ export function DataTable<T>({
           <div className="oxd-skeleton h-full w-full !bg-[linear-gradient(90deg,transparent,#c42746,transparent)]" />
         </div>
       )}
-      <div className="overflow-auto lg:max-h-[calc(100dvh-17rem)]">
+      {/* The page scrolls, not a box inside it: a fixed-height box cut the list and its page controls off on shorter screens.
+          Sideways scrolling stays for narrow screens; the page controls stick to the bottom of the window (below). */}
+      <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
           <caption className="sr-only">{label}</caption>
           <thead>
@@ -104,7 +106,7 @@ export function DataTable<T>({
                   key={col.key}
                   scope="col"
                   className={cn(
-                    "sticky top-0 z-10 whitespace-nowrap border-b border-stone-200 bg-stone-50 px-4 py-2.5 text-xs font-medium text-stone-500 first:pl-4 sm:first:pl-5",
+                    "whitespace-nowrap border-b border-stone-200 bg-stone-50 px-4 py-2.5 text-xs font-medium text-stone-500 first:pl-4 sm:first:pl-5",
                     col.align === "right" && "text-right",
                     col.hideBelow && HIDE[col.hideBelow]
                   )}
@@ -196,7 +198,7 @@ function PaginationBar({
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 px-4 py-2.5 text-[13px] text-stone-500 sm:px-5"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-white px-4 py-2.5 text-[13px] text-stone-500 sm:sticky sm:bottom-0 sm:z-10 sm:px-5"
     >
       <p className="oxd-num" aria-live="polite">
         <span className="font-medium text-stone-800">
@@ -210,7 +212,7 @@ function PaginationBar({
             aria-label="Rows per page"
             value={String(pageSize)}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="w-[5.5rem]"
+            className="w-[7.5rem]"
           >
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size}>

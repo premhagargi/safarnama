@@ -122,8 +122,8 @@ function AdminShell({ children }: { children: ReactNode }) {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <Header onOpenSidebar={() => setSidebarOpen(true)} />
-          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
-            <div className="mx-auto max-w-[1400px] space-y-6">
+          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 pb-8 pt-5 outline-none sm:px-6 lg:px-8 lg:pt-6">
+            <div className="mx-auto max-w-[1400px] space-y-5">
               <Suspense
                 fallback={
                   <div className="flex justify-center py-20">
