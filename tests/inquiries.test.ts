@@ -56,7 +56,7 @@ describe("Inquiries: the intake behind every public form", () => {
 
   it("keeps the admin inbox behind admin auth", async () => {
     expect((await listInquiries(createMockRequest("/api/admin/inquiries"))).status).toBe(401);
-    expect((await listInquiries(createMockRequest("/api/admin/inquiries", { token: { sub: "u", role: "SCOUT" } }))).status).toBe(403);
+    expect((await listInquiries(createMockRequest("/api/admin/inquiries", { token: { sub: "u", role: "SCOUT" } }))).status).toBe(401);
 
     const ok = await listInquiries(createMockRequest("/api/admin/inquiries", { token: { sub: "a", role: "ADMIN" } }));
     expect(ok.status).toBe(200);

@@ -7,7 +7,7 @@
  */
 import type { NextRequest, NextResponse } from "next/server";
 import type { PrismaClient, UserRole } from "@prisma/client";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAdminAuthFromRequest } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { forbidden, serverError, unauthorized, type ApiError } from "@/lib/api";
 
@@ -26,7 +26,7 @@ export async function requireAdmin(
   req: NextRequest,
   opts: { superAdminOnly?: boolean } = {}
 ): Promise<GuardResult> {
-  const auth = getAuthFromRequest(req);
+  const auth = getAdminAuthFromRequest(req);
   if (!auth) return { ok: false, response: unauthorized() };
   // Cheap reject before touching the database.
   if (!ADMIN_ROLES.includes(auth.role as UserRole)) return { ok: false, response: forbidden() };

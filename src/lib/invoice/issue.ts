@@ -60,6 +60,7 @@ const ONLINE_METHODS: Record<string, string> = {
   wallet: "Wallet",
   emi: "EMI",
   paylater: "Pay later",
+  demo: "Online payment (demo)",
 };
 
 function methodLabel(tag: string | null): string {

@@ -12,6 +12,10 @@ import { dateRangeTitle, rupees, year } from "@/lib/format";
 import { bookingStatus, tripFor, useBookings } from "../data";
 import { Badge, copy, EmptyState, formatDate, LoadError, Loading, SectionTitle } from "../ui";
 import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api, ApiError } from "@/lib/client-api";
+import { PAYMENTS_ENABLED, isReservation } from "@/lib/payments-mode";
 
 /** "offline_cash" reads as "Cash, paid to our team"; gateway methods ("upi", "card") read as themselves. */
 function methodLabel(m: string): string {
@@ -19,6 +23,7 @@ function methodLabel(m: string): string {
     const label = OFFLINE_METHOD_LABELS[m.slice(8) as OfflineMethod];
     return label ? `${label}, paid to our team` : "Paid to our team";
   }
+  if (m === "demo") return "Online payment (demo)";
   return m === "upi" ? "UPI" : m.charAt(0).toUpperCase() + m.slice(1);
 }
 
@@ -90,6 +95,9 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
       </header>
 
       <div className="flex flex-wrap gap-3 print:hidden">
+        {!PAYMENTS_ENABLED && isReservation(booking) ? (
+          <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
+        ) : null}
         {trip ? <Link href={tripPath(trip)} className="btn btn-crimson">View itinerary</Link> : null}
         <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
           Get help
@@ -171,5 +179,29 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
         </dl>
       </Block>
     </article>
+  );
+}
+
+/** Demo checkout for a booking that was saved without payment. Pays in full; no money moves. */
+function PayNow({ bookingNumber, amount }: { bookingNumber: string; amount: number }) {
+  const qc = useQueryClient();
+  const pay = useMutation({
+    mutationFn: () => api("/api/payments/demo", { body: { bookingNumber, paymentChoice: "full" } }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["customer", "bookings"] });
+      toast.success("Payment received, booking confirmed", { description: `Booking ${bookingNumber}` });
+    },
+    onError: (e) => toast.error("Payment didn't finish", { description: e instanceof ApiError ? e.message : "Please try again." }),
+  });
+  return (
+    <button
+      type="button"
+      onClick={() => pay.mutate()}
+      disabled={pay.isPending}
+      aria-busy={pay.isPending}
+      className="btn btn-crimson min-w-[10rem] justify-center"
+    >
+      {pay.isPending ? "Processing payment…" : `Pay ${rupees(amount)}`}
+    </button>
   );
 }

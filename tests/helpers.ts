@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { signToken, COOKIE_NAME } from "@/lib/auth";
+import { signToken, signAdminToken, isTeamRole, ADMIN_COOKIE_NAME, COOKIE_NAME } from "@/lib/auth";
 
 export function createMockRequest(
   path: string,
@@ -30,8 +30,13 @@ export function createMockRequest(
   if (key) headers.set("idempotency-key", key);
 
   if (options.token) {
-    const jwt = signToken(options.token);
-    headers.set("cookie", `${COOKIE_NAME}=${jwt}`);
+    // Team roles sign in to the CRM with their own cookie; everyone else uses the site session.
+    headers.set(
+      "cookie",
+      isTeamRole(options.token.role)
+        ? `${ADMIN_COOKIE_NAME}=${signAdminToken(options.token)}`
+        : `${COOKIE_NAME}=${signToken(options.token)}`
+    );
   } else if (options.rawCookie) {
     headers.set("cookie", options.rawCookie);
   }

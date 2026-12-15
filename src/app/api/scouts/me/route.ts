@@ -11,14 +11,14 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAdminAuthFromRequest, getAuthFromRequest } from "@/lib/auth";
 import { ok, unauthorized, forbidden, notFound, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
+    const auth = getAuthFromRequest(req) ?? getAdminAuthFromRequest(req);
     if (!auth) return unauthorized();
 
     const isAdmin = auth.role === "ADMIN" || auth.role === "SUPER_ADMIN";

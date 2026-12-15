@@ -13,7 +13,7 @@
 import jwt from "jsonwebtoken";
 import type { NextRequest } from "next/server";
 import type { PrismaClient } from "@prisma/client";
-import { getAuthFromRequest, getJwtSecret } from "./auth";
+import { getAdminAuthFromRequest, getAuthFromRequest, getJwtSecret } from "./auth";
 
 export const TICKET_TOKEN_HEADER = "x-ticket-token";
 /** Long enough that a link in an old email still opens the thread. */
@@ -43,13 +43,18 @@ export async function checkTicketAccess(
   const token = req.headers.get(TICKET_TOKEN_HEADER);
   if (token && verifyTicketToken(token, ticket.ticketNumber)) return { ok: true, asAdmin: false };
 
+  const team = getAdminAuthFromRequest(req);
+  if (team) {
+    const member = await prisma.user.findUnique({ where: { id: team.sub }, select: { role: true } });
+    if (member && (member.role === "ADMIN" || member.role === "SUPER_ADMIN")) return { ok: true, asAdmin: true };
+  }
+
   const auth = getAuthFromRequest(req);
   if (!auth) return { ok: false, signedIn: false };
   if (ticket.userId && auth.sub === ticket.userId) return { ok: true, asAdmin: false };
 
   const user = await prisma.user.findUnique({ where: { id: auth.sub }, select: { email: true, role: true } });
   if (!user) return { ok: false, signedIn: false };
-  if (user.role === "ADMIN" || user.role === "SUPER_ADMIN") return { ok: true, asAdmin: true };
   if (user.email.toLowerCase() === ticket.customerEmail.toLowerCase()) return { ok: true, asAdmin: false };
   return { ok: false, signedIn: true };
 }

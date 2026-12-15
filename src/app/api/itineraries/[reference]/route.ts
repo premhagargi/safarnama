@@ -5,7 +5,7 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAdminAuthFromRequest } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { findShared, readGuestToken } from "@/lib/itinerary/public";
 import { toPublic } from "@/lib/itinerary/server";
@@ -23,8 +23,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     const row = await findShared(prisma, decodeURIComponent(reference), readGuestToken(req));
     if (!row) return err("This link doesn't open an itinerary. Ask the team for a fresh one.", 404, "NOT_FOUND");
 
-    const viewer = getAuthFromRequest(req);
-    const isTeam = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
+    const isTeam = !!getAdminAuthFromRequest(req);
     if (!isTeam) {
       const now = new Date();
       await prisma.itinerary.update({

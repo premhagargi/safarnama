@@ -3,7 +3,7 @@
  * Returns current authenticated user profile.
  */
 import { NextRequest } from "next/server";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAuthFromRequest, isTeamRole } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { ok, unauthorized, serverError } from "@/lib/api";
 
@@ -44,6 +44,8 @@ export async function GET(req: NextRequest) {
     });
 
     if (!user) return unauthorized("User not found");
+    // A team account never has a customer session, even if its role changed after sign-in.
+    if (isTeamRole(user.role)) return unauthorized();
 
     return ok(user);
   } catch (e) {

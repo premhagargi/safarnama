@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { signToken, verifyToken, buildAuthCookie, buildLogoutCookie, COOKIE_NAME } from "@/lib/auth";
+import { signToken, signAdminToken, verifyToken, buildAuthCookie, buildLogoutCookie, COOKIE_NAME, ADMIN_COOKIE_NAME } from "@/lib/auth";
+import { POST as adminLogin } from "@/app/api/admin/auth/login/route";
+import { GET as adminMe } from "@/app/api/admin/auth/me/route";
 import { POST as loginRoute } from "@/app/api/auth/login/route";
 import { GET as meRoute } from "@/app/api/auth/me/route";
 import { POST as logoutRoute } from "@/app/api/auth/logout/route";
@@ -58,46 +60,43 @@ describe("Authentication & Authorization System", () => {
     expect(json.code).toBe("INVALID_CREDENTIALS");
   });
 
-  it("successfully authenticates seeded SUPER_ADMIN and sets auth cookie", async () => {
-    const req = createMockRequest("/api/auth/login", {
-      method: "POST",
-      body: { email: "admin@onexdestiny.com", password: "changeme-in-production" },
-    });
-    const res = await loginRoute(req);
-    const json = await res.json();
+  it("keeps team accounts out of the site sign-in and lets them into the CRM sign-in only", async () => {
+    const creds = { email: "admin@onexdestiny.com", password: "changeme-in-production" };
+    const site = await loginRoute(createMockRequest("/api/auth/login", { method: "POST", body: creds }));
+    expect(site.status).toBe(403);
+    expect((await site.json()).code).toBe("TEAM_ACCOUNT");
+    expect(site.headers.get("Set-Cookie")).toBeNull();
 
-    expect(res.status).toBe(200);
-    expect(json.success).toBe(true);
+    const crm = await adminLogin(createMockRequest("/api/admin/auth/login", { method: "POST", body: creds }));
+    const json = await crm.json();
+    expect(crm.status).toBe(200);
     expect(json.data.role).toBe("SUPER_ADMIN");
-    expect(res.headers.get("Set-Cookie")).toContain(COOKIE_NAME);
+    const cookie = crm.headers.get("Set-Cookie") ?? "";
+    expect(cookie).toContain(`${ADMIN_COOKIE_NAME}=`);
+    expect(cookie).not.toContain(`${COOKIE_NAME}=`);
+
+    const token = /oxd_admin=([^;]+)/.exec(cookie)![1];
+    const me = await adminMe(createMockRequest("/api/admin/auth/me", { rawCookie: `${ADMIN_COOKIE_NAME}=${token}` }));
+    expect(me.status).toBe(200);
+    expect((await me.json()).data.email).toBe("admin@onexdestiny.com");
   });
 
-  it("guards /api/auth/me against unauthenticated calls and allows valid sessions", async () => {
-    // Unauthenticated
-    const anonReq = createMockRequest("/api/auth/me");
-    const anonRes = await meRoute(anonReq);
-    expect(anonRes.status).toBe(401);
+  it("never lets a customer session into the CRM", async () => {
+    // A member's site session, even a forged one claiming a team role, opens nothing in the CRM.
+    const member = await adminMe(createMockRequest("/api/admin/auth/me", { rawCookie: `${COOKIE_NAME}=${signToken({ sub: "m1", role: "MEMBER" })}` }));
+    expect(member.status).toBe(401);
+    const claimed = await adminMe(createMockRequest("/api/admin/auth/me", { rawCookie: `${COOKIE_NAME}=${signToken({ sub: "m1", role: "SUPER_ADMIN" })}` }));
+    expect(claimed.status).toBe(401);
+    // A non-team account gets the same answer as a wrong password at the CRM sign-in.
+    const res = await adminLogin(createMockRequest("/api/admin/auth/login", { method: "POST", body: { email: "nobody@example.com", password: "whatever-123" } }));
+    expect(res.status).toBe(401);
+  });
 
-    // Authenticated
-    const authReq = createMockRequest("/api/auth/me", {
-      token: { sub: "admin@onexdestiny.com", role: "SUPER_ADMIN" },
-    });
-    // In our seed, find admin ID
-    const loginReq = createMockRequest("/api/auth/login", {
-      method: "POST",
-      body: { email: "admin@onexdestiny.com", password: "changeme-in-production" },
-    });
-    const loginRes = await loginRoute(loginReq);
-    const adminUser = (await loginRes.json()).data;
-
-    const authedMeReq = createMockRequest("/api/auth/me", {
-      token: { sub: adminUser.id, role: "SUPER_ADMIN" },
-    });
-    const authedMeRes = await meRoute(authedMeReq);
-    const authedJson = await authedMeRes.json();
-
-    expect(authedMeRes.status).toBe(200);
-    expect(authedJson.data.email).toBe("admin@onexdestiny.com");
+  it("never shows a team account as a customer on the site", async () => {
+    const asTeam = await meRoute(createMockRequest("/api/auth/me", { rawCookie: `${COOKIE_NAME}=${signToken({ sub: "a1", role: "SUPER_ADMIN" })}` }));
+    expect(asTeam.status).toBe(401);
+    const crmTokenOnSite = await meRoute(createMockRequest("/api/auth/me", { rawCookie: `${COOKIE_NAME}=${signAdminToken({ sub: "a1", role: "ADMIN" })}` }));
+    expect(crmTokenOnSite.status).toBe(401);
   });
 
   it("clears auth cookie on logout", async () => {

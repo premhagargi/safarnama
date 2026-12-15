@@ -11,7 +11,7 @@ describe("Admin & Executive Reporting Suite", () => {
       token: { sub: "member_1", role: "MEMBER" },
     });
     const res = await getOverviewRoute(memberReq);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
   });
 
   it("calculates accurate capacity load factors and financial metrics", async () => {

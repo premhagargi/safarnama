@@ -3,12 +3,12 @@
  *
  * Body: { email: string; password: string }
  * Issues a signed JWT httpOnly cookie (oxd_token) on success.
- * Used by Admins, Super Admins, and Scouts.
+ * Used by members and scouts. Team accounts use /api/admin/auth/login.
  */
 import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { getPrisma } from "@/lib/prisma";
-import { signToken, buildAuthCookie } from "@/lib/auth";
+import { signToken, buildAuthCookie, isTeamRole } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -52,6 +52,11 @@ export async function POST(req: NextRequest) {
     const passwordOk = await bcrypt.compare(body.password, user.passwordHash);
     if (!passwordOk) {
       return err("Invalid credentials", 401, "INVALID_CREDENTIALS");
+    }
+
+    // Team accounts sign in to the CRM only. The site's sign-in never hands out a team role.
+    if (isTeamRole(user.role)) {
+      return err("This is a team account. Sign in to the CRM at /admin instead.", 403, "TEAM_ACCOUNT");
     }
 
     const token = signToken({

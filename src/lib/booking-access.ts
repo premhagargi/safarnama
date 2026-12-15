@@ -17,7 +17,7 @@
  */
 import jwt from "jsonwebtoken";
 import type { NextRequest } from "next/server";
-import { getAuthFromRequest, getJwtSecret } from "./auth";
+import { getAdminAuthFromRequest, getAuthFromRequest, getJwtSecret } from "./auth";
 
 export const BOOKING_TOKEN_HEADER = "x-booking-token";
 const TTL = "6h";
@@ -40,11 +40,10 @@ export function hasBookingAccess(
   req: NextRequest,
   booking: { bookingNumber: string; userId: string }
 ): boolean {
+  // The team opening a guest page from the CRM carries the CRM cookie, not a customer session.
+  if (getAdminAuthFromRequest(req)) return true;
   const auth = getAuthFromRequest(req);
-  if (auth) {
-    const isAdmin = auth.role === "ADMIN" || auth.role === "SUPER_ADMIN";
-    if (isAdmin || auth.sub === booking.userId) return true;
-  }
+  if (auth && auth.sub === booking.userId) return true;
   const token = req.headers.get(BOOKING_TOKEN_HEADER);
   return !!token && verifyBookingToken(token, booking.bookingNumber);
 }

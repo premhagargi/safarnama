@@ -27,6 +27,7 @@ export type JwtPayload = {
   sub: string;       // userId
   role: string;      // UserRole
   scoutId?: string;  // present if role === SCOUT
+  scope?: string;    // "admin" on CRM tokens only
   iat?: number;
   exp?: number;
 };
@@ -56,7 +57,61 @@ export function getAuthFromRequest(req: NextRequest): JwtPayload | null {
     }
   }
   if (!token) return null;
-  return verifyToken(token);
+  const payload = verifyToken(token);
+  // The customer session never carries a team role. Team sign-ins live in their own cookie.
+  if (!payload || payload.scope === ADMIN_SCOPE || isTeamRole(payload.role)) return null;
+  return payload;
+}
+
+/* ─── CRM (team) session ───────────────────────────────────────────────────
+ * The CRM has its own cookie and its own token scope, so a customer sign-in can
+ * never open it and a team sign-in never shows up as a customer on the site.
+ */
+export const ADMIN_COOKIE_NAME = "oxd_admin";
+export const ADMIN_SCOPE = "admin";
+
+export function isTeamRole(role: string | undefined | null): boolean {
+  return role === "ADMIN" || role === "SUPER_ADMIN";
+}
+
+export function signAdminToken(payload: { sub: string; role: string }): string {
+  return jwt.sign({ ...payload, scope: ADMIN_SCOPE }, getJwtSecret(), { expiresIn: TOKEN_EXPIRY });
+}
+
+/** A team token: valid signature, admin scope and a team role. Anything else is null. */
+export function verifyAdminToken(token: string | undefined | null): JwtPayload | null {
+  if (!token) return null;
+  const payload = verifyToken(token);
+  return payload && payload.scope === ADMIN_SCOPE && isTeamRole(payload.role) ? payload : null;
+}
+
+/** The CRM session, from the admin cookie or (for scripts) an admin-scoped Bearer token. */
+export function getAdminAuthFromRequest(req: NextRequest): JwtPayload | null {
+  const cookie = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  if (cookie) return verifyAdminToken(cookie);
+  const authHeader = req.headers.get("authorization");
+  return authHeader?.startsWith("Bearer ") ? verifyAdminToken(authHeader.slice(7).trim()) : null;
+}
+
+function adminCookie(value: string, maxAge: number): string {
+  return [
+    `${ADMIN_COOKIE_NAME}=${value}`,
+    `Max-Age=${maxAge}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    process.env.NODE_ENV === "production" ? "Secure" : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
+}
+
+export function buildAdminCookie(token: string): string {
+  return adminCookie(token, 7 * 24 * 60 * 60);
+}
+
+export function buildAdminLogoutCookie(): string {
+  return adminCookie("", 0);
 }
 
 /** Build the Set-Cookie header string for issuing the auth token */

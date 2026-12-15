@@ -9,7 +9,7 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAdminAuthFromRequest, getAuthFromRequest } from "@/lib/auth";
 import { ok, unauthorized, forbidden, serverError } from "@/lib/api";
 import { computePoints, maskName, POINTS, type PointedBooking } from "@/lib/scout-points";
 
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
+    const auth = getAuthFromRequest(req) ?? getAdminAuthFromRequest(req);
     if (!auth) return unauthorized();
     const isAdmin = auth.role === "ADMIN" || auth.role === "SUPER_ADMIN";
     if (auth.role !== "SCOUT" && !isAdmin) return forbidden();

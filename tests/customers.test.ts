@@ -33,7 +33,7 @@ beforeAll(async () => {
 describe("Admin customers", () => {
   it("is admin only", async () => {
     const res = await listCustomers(createMockRequest("/api/admin/customers", { token: { sub: "member_1", role: "MEMBER" } }));
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
   });
 
   it("lists with the standard page envelope and finds by email", async () => {

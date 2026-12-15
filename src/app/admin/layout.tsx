@@ -2,12 +2,14 @@
 
 import { Suspense, useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useSession, logout } from "@/lib/scout-session";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError, api } from "@/lib/client-api";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Sidebar } from "@/components/admin/shell/Sidebar";
 import { Header } from "@/components/admin/shell/Header";
 import { Login } from "@/components/admin/shell/Login";
 import { Spinner } from "@/components/admin/ui/Spinner";
+import { Button } from "@/components/admin/ui/Button";
 import { errorMessage } from "@/lib/admin/ui/errors";
 
 function FullScreenStatus({ label }: { label: string }) {
@@ -22,33 +24,80 @@ function FullScreenStatus({ label }: { label: string }) {
   );
 }
 
+type TeamMember = { id: string; email: string; name: string | null; role: "ADMIN" | "SUPER_ADMIN" };
+
+const SESSION_KEY = ["admin-session"] as const;
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { me, refresh } = useSession();
+  return (
+    <QueryProvider>
+      <AdminShell>{children}</AdminShell>
+    </QueryProvider>
+  );
+}
+
+/** The CRM's own session. A customer sign-in on the site is never read here. */
+function AdminShell({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const session = useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: async () => {
+      try {
+        return await api<TeamMember>("/api/admin/auth/me");
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
+        throw e;
+      }
+    },
+    staleTime: 5 * 60 * 1000,
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
-  if (me === undefined) return <FullScreenStatus label="Checking your session…" />;
+  if (session.isPending) return <FullScreenStatus label="Checking your session…" />;
 
-  if (!me || (me.role !== "ADMIN" && me.role !== "SUPER_ADMIN")) {
-    return <Login signedInEmail={me?.email} onLoginSuccess={refresh} />;
+  if (session.isError) {
+    return (
+      <div role="alert" className="oxd-admin flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#f6f5f3] p-4 text-center font-[family-name:var(--font-sans)]">
+        <p className="text-[14px] font-medium text-stone-900">We couldn&rsquo;t check your session.</p>
+        <p className="text-[13px] text-stone-600">{errorMessage(session.error)}</p>
+        <Button variant="secondary" loading={session.isFetching} onClick={() => session.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  const me = session.data;
+  if (!me) {
+    return (
+      <Login
+        onLoginSuccess={(member) => {
+          // Nothing cached under a previous sign-in carries over.
+          queryClient.clear();
+          queryClient.setQueryData(SESSION_KEY, member);
+        }}
+      />
+    );
   }
 
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      await logout();
+      await api("/api/admin/auth/logout", { method: "POST" });
+      queryClient.clear();
+      queryClient.setQueryData(SESSION_KEY, null);
       toast.success("Signed out");
     } catch (err) {
       toast.error("Sign-out failed", { description: errorMessage(err) });
     } finally {
-      refresh();
       setSigningOut(false);
     }
   };
 
   return (
-    <QueryProvider>
+    <>
       <div className="oxd-admin flex min-h-dvh bg-[#f6f5f3] font-[family-name:var(--font-sans)] text-stone-900">
         <a
           href="#admin-main"
@@ -81,6 +130,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
-    </QueryProvider>
+    </>
   );
 }

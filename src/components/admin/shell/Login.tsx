@@ -9,7 +9,9 @@ import { Button } from "@/components/admin/ui/Button";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Input } from "@/components/admin/ui/Field";
 
-export function Login({ signedInEmail, onLoginSuccess }: { signedInEmail?: string; onLoginSuccess: () => void }) {
+type TeamMember = { id: string; email: string; name: string | null; role: "ADMIN" | "SUPER_ADMIN" };
+
+export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,9 +27,9 @@ export function Login({ signedInEmail, onLoginSuccess }: { signedInEmail?: strin
     setBusy(true);
     setError(null);
     try {
-      await api("/api/auth/login", { body: { email: email.trim(), password } });
+      const member = await api<TeamMember>("/api/admin/auth/login", { body: { email: email.trim(), password } });
       toast.success("Signed in");
-      onLoginSuccess();
+      onLoginSuccess(member);
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
@@ -47,15 +49,10 @@ export function Login({ signedInEmail, onLoginSuccess }: { signedInEmail?: strin
             <Logo tone="paper" size="md" asLink={false} />
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-stone-900">Operations sign in</h1>
-          <p className="mt-1 text-[13px] text-stone-500">Use your administrator account.</p>
+          <p className="mt-1 text-[13px] text-stone-600">For the One X Destiny team. Your traveller account doesn&rsquo;t work here.</p>
         </div>
 
         <div className="space-y-3" aria-live="polite">
-          {signedInEmail && (
-            <Callout tone="warning">
-              <strong>{signedInEmail}</strong> doesn&rsquo;t have admin access. Sign in with an admin account.
-            </Callout>
-          )}
           {error && <Callout tone="danger">{error}</Callout>}
         </div>
 

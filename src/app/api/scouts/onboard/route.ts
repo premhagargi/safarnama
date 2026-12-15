@@ -9,14 +9,14 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthFromRequest } from "@/lib/auth";
+import { getAdminAuthFromRequest, getAuthFromRequest } from "@/lib/auth";
 import { ok, err, unauthorized, forbidden, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = getAuthFromRequest(req);
+    const auth = getAuthFromRequest(req) ?? getAdminAuthFromRequest(req);
     if (!auth) return unauthorized();
     if (auth.role !== "SCOUT" && auth.role !== "ADMIN" && auth.role !== "SUPER_ADMIN") {
       return forbidden("Only Scouts can submit onboarding");

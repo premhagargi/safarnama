@@ -145,6 +145,9 @@ export async function createRazorpayRefund(
     ...(options.notes ? { notes: options.notes } : {}),
   };
 
+  // Demo payments never touched Razorpay, so their refunds complete here, in any environment.
+  if (isDemoPaymentId(options.paymentId)) return simulatedRefund(options, speed, amountPaise, "rfnd_demo_");
+
   if (!canSimulateGateway()) {
     if (!client) throw new Error("Payment gateway is not configured");
     try {
@@ -166,10 +169,18 @@ export async function createRazorpayRefund(
     }
   }
 
-  // Simulated execution for development, CI, & tests
+  return simulatedRefund(options, speed, amountPaise, "rfnd_");
+}
+
+function simulatedRefund(
+  options: RazorpayRefundOptions,
+  speed: "optimum" | "normal",
+  amountPaise: number | undefined,
+  idPrefix: string
+): RazorpayRefundResult {
   const simulatedPaise = amountPaise || 50000;
   const mockArn = `ARN${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
-  const mockRfndId = `rfnd_${crypto.randomBytes(7).toString("hex")}`;
+  const mockRfndId = `${idPrefix}${crypto.randomBytes(7).toString("hex")}`;
 
   return {
     id: mockRfndId,
@@ -196,7 +207,7 @@ export async function createRazorpayRefund(
  */
 export async function fetchRazorpayRefund(refundId: string): Promise<RazorpayRefundResult> {
   const client = getRazorpay();
-  if (!canSimulateGateway()) {
+  if (!canSimulateGateway() && !refundId.startsWith("rfnd_demo_")) {
     if (!client) throw new Error("Payment gateway is not configured");
     try {
       return (await client.refunds.fetch(refundId)) as unknown as RazorpayRefundResult;
@@ -204,7 +215,7 @@ export async function fetchRazorpayRefund(refundId: string): Promise<RazorpayRef
       throw new Error(gatewayErrorMessage(err, "Failed to fetch refund from gateway"));
     }
   }
-  if (client && !isPlaceholderKey()) {
+  if (client && !isPlaceholderKey() && !refundId.startsWith("rfnd_demo_")) {
     try {
       return (await client.refunds.fetch(refundId)) as unknown as RazorpayRefundResult;
     } catch (err: unknown) {
@@ -223,6 +234,13 @@ export async function fetchRazorpayRefund(refundId: string): Promise<RazorpayRef
     speed_requested: "optimum",
     acquirer_data: { arn: `ARN-SYNC-${Date.now()}` },
   };
+}
+
+/** Payment ids made by the demo checkout (no money moved). Razorpay's own ids never start this way. */
+export const DEMO_PAYMENT_PREFIX = "pay_demo_";
+export const DEMO_ORDER_PREFIX = "order_demo_";
+export function isDemoPaymentId(id: string | null | undefined): boolean {
+  return !!id && id.startsWith(DEMO_PAYMENT_PREFIX);
 }
 
 /**

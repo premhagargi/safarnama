@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { signToken, COOKIE_NAME } from "@/lib/auth";
+import { signAdminToken, ADMIN_COOKIE_NAME } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { parseBlocks, readinessIssues, mergeTags } from "@/lib/newsletter/blocks";
 import { renderNewsletter, inlineHtml } from "@/lib/newsletter/render";
@@ -25,7 +25,7 @@ const key = () => `nltest-${Date.now()}-${keyN++}`;
 
 function req(path: string, opts: { method?: string; body?: unknown; idem?: string; admin?: boolean; headers?: Record<string, string> } = {}) {
   const headers = new Headers({ "content-type": "application/json", ...opts.headers });
-  if (opts.admin !== false) headers.set("cookie", `${COOKIE_NAME}=${signToken({ sub: "admin_1", role: "SUPER_ADMIN" })}`);
+  if (opts.admin !== false) headers.set("cookie", `${ADMIN_COOKIE_NAME}=${signAdminToken({ sub: "admin_1", role: "SUPER_ADMIN" })}`);
   if (opts.idem) headers.set("idempotency-key", opts.idem);
   return new NextRequest(new URL(`http://localhost:3000${path}`), {
     method: opts.method ?? "GET",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
-import { COOKIE_NAME, verifyToken } from "@/lib/auth";
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
 import { findShared } from "@/lib/itinerary/public";
 import { toPublic } from "@/lib/itinerary/server";
 import { GuestItinerary } from "@/components/itinerary/GuestItinerary";
@@ -23,8 +23,7 @@ export default async function ItineraryPage({ params, searchParams }: Props) {
 
   // The team opening the link from the CRM isn't the guest reading it.
   const jar = await cookies();
-  const viewer = jar.get(COOKIE_NAME)?.value ? verifyToken(jar.get(COOKIE_NAME)!.value) : null;
-  if (viewer?.role !== "ADMIN" && viewer?.role !== "SUPER_ADMIN") {
+  if (!verifyAdminToken(jar.get(ADMIN_COOKIE_NAME)?.value)) {
     const now = new Date();
     await prisma.itinerary
       .update({ where: { id: row.id }, data: { viewCount: { increment: 1 }, lastViewedAt: now, ...(row.firstViewedAt ? {} : { firstViewedAt: now }) } })
