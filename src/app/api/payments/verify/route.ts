@@ -21,6 +21,8 @@ import { ok, err, notFound, unauthorized, serverError } from "@/lib/api";
 import { hasBookingAccess } from "@/lib/booking-access";
 import { capturePayment } from "@/lib/payment-capture";
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {

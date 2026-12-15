@@ -14,6 +14,8 @@ import { calculateRefundQuote } from "@/lib/refund-policy";
 import { releaseStaleDemoReservations } from "@/lib/refund-ledger";
 
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {

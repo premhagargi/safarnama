@@ -22,6 +22,8 @@ import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   if (PAYMENTS_ENABLED) return err("Demo payments are off while live payments are switched on.", 404, "NOT_FOUND");

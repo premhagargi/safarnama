@@ -33,6 +33,8 @@ import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { parsePaidBack, type PaidBack } from "@/lib/offline-payment";
 
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 const REASONS: readonly RefundReason[] = [
   "GUEST_CANCELLATION",

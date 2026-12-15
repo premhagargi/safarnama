@@ -20,6 +20,8 @@ import crypto from "crypto";
 
 import { hasBookingAccess } from "@/lib/booking-access";
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {

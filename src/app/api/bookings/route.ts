@@ -25,6 +25,8 @@ import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { recordOptIn } from "@/lib/whatsapp/outbox";
 
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 // Booking hold expires in 15 minutes if payment not initiated
 const HOLD_MINUTES = 15;

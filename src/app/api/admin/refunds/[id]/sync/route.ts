@@ -13,6 +13,8 @@ import { fetchRazorpayRefund } from "@/lib/razorpay";
 import { lockPayment, settlePaymentRefunds } from "@/lib/refund-ledger";
 
 export const dynamic = "force-dynamic";
+// Many database round trips; on a far-away database they need more than the default time.
+export const maxDuration = 60;
 
 function mapStatus(gateway: string | undefined): RefundStatus {
   if (gateway === "processed") return "PROCESSED";
