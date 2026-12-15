@@ -9,7 +9,8 @@ import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
 import { Photo } from "@/components/media/Photo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SignInTrigger } from "@/components/layout/CustomerHeaderProfile";
-import { MaskReveal, Reveal } from "@/components/scroll/primitives";
+import { Reveal, ScrubOpen } from "@/components/scroll/primitives";
+import { JoinSteps } from "@/components/home/JoinSteps";
 import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
@@ -127,7 +128,7 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
 }
 
 export default function HomePage() {
-  const season = seasonRows(4);
+  const season = seasonRows(8);
 
   const sample = getTrip("spiti-high-desert-circuit");
   const sampleDest = getDestination(sample.destination);
@@ -159,7 +160,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid max-w-3xl gap-5">
               <p data-reveal-item className="t-meta text-crimson">What we do</p>
-              <h2 data-reveal-item id="society-h" className="t-display-l text-ink">
+              <h2 data-reveal-item data-split id="society-h" className="t-display-l text-ink">
                 Four ways to <em className="italic text-crimson">travel with us.</em>
               </h2>
             </Reveal>
@@ -175,16 +176,18 @@ export default function HomePage() {
       <section className="surface-paper bg-paper-100/45 relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="gather-h">
         <div className="grid lg:min-h-[88svh] lg:grid-cols-2">
           <div className="relative min-h-[58svh] lg:min-h-0">
-            <MaskReveal className="absolute inset-0 overflow-hidden">
-              <Photo src="/media/home/campfire-circle" sizes="(min-width:1024px) 50vw, 100vw" position="55% 60%" />
-            </MaskReveal>
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
-            <p className="t-meta absolute bottom-6 left-5 text-ivory/90 md:left-8">A fire on every tour</p>
+            <ScrubOpen className="absolute inset-0 overflow-hidden">
+              <div className="absolute inset-0">
+                <Photo src="/media/home/campfire-circle" sizes="(min-width:1024px) 50vw, 100vw" position="55% 60%" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
+                <p className="t-meta absolute bottom-6 left-5 text-ivory/90 md:left-8">A fire on every tour</p>
+              </div>
+            </ScrubOpen>
           </div>
           <div className="wrap grid content-center gap-10 py-16 lg:px-16 lg:py-24 xl:px-20">
             <Reveal className="grid gap-5">
               <p data-reveal-item className="t-meta text-crimson">Events</p>
-              <h2 data-reveal-item id="gather-h" className="t-display-l text-ink">
+              <h2 data-reveal-item data-split id="gather-h" className="t-display-l text-ink">
                 Between trips, <em className="italic text-crimson">we keep a table.</em>
               </h2>
               <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
@@ -217,21 +220,11 @@ export default function HomePage() {
         <div className="wrap grid gap-14">
           <Reveal className="grid max-w-3xl gap-5">
             <p data-reveal-item className="t-meta text-crimson">Joining</p>
-            <h2 data-reveal-item id="way-h" className="t-display-l text-ink">
+            <h2 data-reveal-item data-split id="way-h" className="t-display-l text-ink">
               The club is <em className="italic text-crimson">earned, not bought.</em>
             </h2>
           </Reveal>
-          <Reveal as="ol" stagger={0.12} className="grid gap-6 md:grid-cols-3">
-            {WAY_IN.map((w) => (
-              <li key={w.step} data-reveal-item className="oxd-card flex">
-                <div className="oxd-card__surface grid flex-1 content-start gap-4 border border-paper-line/45 bg-paper-50/45 p-6 lg:p-8">
-                  <span className="font-[family-name:var(--font-display)] text-[3.5rem] font-extralight italic leading-none text-crimson">{w.step}</span>
-                  <span className="t-heading-l text-ink">{w.title}</span>
-                  <p className="text-[0.975rem] leading-relaxed text-ink-muted">{w.line}</p>
-                </div>
-              </li>
-            ))}
-          </Reveal>
+          <JoinSteps steps={WAY_IN} />
           <div className="flex flex-wrap gap-3">
             <Link href="/club/#join" className="btn btn-crimson">Join the club</Link>
             <SignInTrigger className="btn btn-ghost-paper">Already travelled? Sign in</SignInTrigger>
@@ -244,7 +237,7 @@ export default function HomePage() {
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,380px)] lg:gap-24">
           <Reveal className="grid gap-6">
             <p data-reveal-item className="t-meta text-crimson">At the end</p>
-            <h2 data-reveal-item id="card-h" className="t-display-l text-ink">
+            <h2 data-reveal-item data-split id="card-h" className="t-display-l text-ink">
               A card with <em className="italic text-crimson">your name on it.</em>
             </h2>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
@@ -259,6 +252,8 @@ export default function HomePage() {
           </Reveal>
           <div className="mx-auto w-full max-w-[340px] lg:max-w-none">
             <Card3D
+              scrollTurn
+              tone="paper"
               label={`The Destination ${sampleDest.number} card, ${sampleDest.city}`}
               front={<CardFront data={card} idSuffix="home" />}
               back={<CardBack data={card} />}
@@ -272,7 +267,7 @@ export default function HomePage() {
         <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-brass">What you get</p>
-            <h2 data-reveal-item id="why-h" className="t-display-m">
+            <h2 data-reveal-item data-split id="why-h" className="t-display-m">
               What you can <em className="font-normal italic">count on.</em>
             </h2>
           </Reveal>
@@ -293,7 +288,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal className="grid gap-5">
               <p data-reveal-item className="t-meta text-brass">Stories</p>
-              <h2 data-reveal-item id="stories-h" className="t-display-m">
+              <h2 data-reveal-item data-split id="stories-h" className="t-display-m">
                 Read before <em className="font-normal italic">you go.</em>
               </h2>
             </Reveal>
@@ -301,9 +296,12 @@ export default function HomePage() {
               All stories <Icon name="arrow" size={16} />
             </Link>
           </div>
-          <div className="grid gap-12 md:grid-cols-3">
-            {STORIES.slice(0, 3).map((s) => (
-              <StoryCard key={s.slug} story={s} />
+          {/* Phones: the stories stack, each sliding up over the last. */}
+          <div className="grid gap-6 md:grid-cols-3 md:gap-12">
+            {STORIES.slice(0, 3).map((s, i) => (
+              <div key={s.slug} className="sticky self-start md:static" style={{ top: `${84 + i * 14}px` }}>
+                <StoryCard story={s} />
+              </div>
             ))}
           </div>
         </div>
@@ -314,7 +312,7 @@ export default function HomePage() {
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-brass">Before you ask</p>
-            <h2 data-reveal-item id="faq-h" className="t-display-m">
+            <h2 data-reveal-item data-split id="faq-h" className="t-display-m">
               Common <em className="font-normal italic">questions.</em>
             </h2>
             <p data-reveal-item className="text-ink-muted">
@@ -331,7 +329,7 @@ export default function HomePage() {
         <div className="wrap section grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
           <Reveal className="grid gap-6">
             <p data-reveal-item className="t-meta text-crimson">Ask us</p>
-            <h2 data-reveal-item id="enquire-h" className="t-display-l text-ink">
+            <h2 data-reveal-item data-split id="enquire-h" className="t-display-l text-ink">
               Not sure <em className="italic text-crimson">where to go?</em>
             </h2>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">

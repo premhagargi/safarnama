@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { Icon } from "@/components/ui/Icon";
 
 export type Door = {
@@ -17,14 +18,42 @@ export type Door = {
  * The four things we do, as one quiet list.
  * Phones: each row is a photo and its words side by side, so all four fit
  * in about one screen. Desktop: the list on the left; the photo beside it
- * follows whichever row you point at or tab to.
+ * follows whichever row you point at or tab to, or the row passing the
+ * middle of the screen. Each title fills with ink as it scrolls up.
  */
 export function SocietyIndex({ doors }: { doors: Door[] }) {
   const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const mm = gsap.matchMedia(list);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      list.querySelectorAll<HTMLElement>("[data-door-title]").forEach((title) => {
+        gsap.fromTo(
+          title,
+          { "--fill": "0%" },
+          { "--fill": "100%", ease: "none", scrollTrigger: { trigger: title, start: "top 90%", end: "top 52%", scrub: 0.4 } }
+        );
+      });
+    });
+    mm.add("(min-width: 1024px)", () => {
+      list.querySelectorAll<HTMLElement>(":scope > li").forEach((row, i) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: "top 55%",
+          end: "bottom 55%",
+          onToggle: (self) => self.isActive && setActive(i),
+        });
+      });
+    });
+    return () => mm.revert();
+  }, [doors.length]);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-      <ul className="grid">
+      <ul ref={listRef} className="grid">
         {doors.map((d, i) => {
           const on = active === i;
           return (
@@ -53,9 +82,8 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 <span className="grid min-w-0 gap-1.5 lg:gap-2">
                   <span className="flex items-center justify-between gap-3 lg:block">
                     <span
-                      className={`font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-[1.05] text-ink transition-colors duration-300 sm:text-[2rem] lg:text-[clamp(2.4rem,3.6vw,3.25rem)] lg:font-extralight ${
-                        on ? "lg:text-ink" : "lg:text-ink/50 lg:group-hover:text-ink"
-                      }`}
+                      data-door-title
+                      className="text-fill font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-[1.05] sm:text-[2rem] lg:text-[clamp(2.4rem,3.6vw,3.25rem)] lg:font-extralight"
                     >
                       {d.title}
                     </span>
@@ -91,8 +119,8 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
               <div
                 key={d.href}
                 aria-hidden
-                className="absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
-                style={{ opacity: active === i ? 1 : 0 }}
+                className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

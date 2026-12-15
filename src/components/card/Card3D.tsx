@@ -1,15 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { gsap } from "@/lib/gsap";
 import { Icon } from "@/components/ui/Icon";
 
 /**
  * The hero object: the Destination Card in CSS 3D. Idles gently, tilts toward
  * the pointer on desktop, flips on tap. Faces are server-rendered and passed
  * in, so this component only owns transforms. Reduced motion: static tilt.
+ *
+ * `scrollTurn`: the card starts showing its back and turns to face you as it
+ * scrolls up the screen. `tone` sets the flip button for a dark or light page.
  */
-export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNode; label: string }) {
+export function Card3D({
+  front,
+  back,
+  label,
+  scrollTurn = false,
+  tone = "night",
+}: {
+  front: ReactNode;
+  back: ReactNode;
+  label: string;
+  scrollTurn?: boolean;
+  tone?: "night" | "paper";
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const turnRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -25,6 +42,25 @@ export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNo
       /* older browsers: keep motion defaults */
     }
   }, []);
+
+  useEffect(() => {
+    const el = turnRef.current;
+    if (!scrollTurn || !el || reduced) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { rotateY: -165, rotateX: 8, y: 40 },
+        {
+          rotateY: 0,
+          rotateX: 0,
+          y: 0,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.7 },
+        }
+      );
+    }, el);
+    return () => ctx.revert();
+  }, [scrollTurn, reduced]);
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
     if (reduced || flipped || e.pointerType !== "mouse") return;
@@ -55,13 +91,15 @@ export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNo
   return (
     <div className="grid justify-items-center gap-5">
       <div className="card3d-stage relative w-full" onPointerMove={onMove} onPointerLeave={onLeave}>
-        <div ref={ref} className={`card3d ${idle ? "is-idle" : ""} ${interacting ? "is-active" : ""} ${flipped ? "is-flipped" : ""}`}>
-          <div className="card3d__edge" />
-          <div className="card3d__face shadow-[0_40px_80px_rgb(0_0_0/0.55)]">
-            {front}
-            <div className="card3d__sheen" />
+        <div ref={turnRef} className="card3d-turn">
+          <div ref={ref} className={`card3d ${idle ? "is-idle" : ""} ${interacting ? "is-active" : ""} ${flipped ? "is-flipped" : ""}`}>
+            <div className="card3d__edge" />
+            <div className="card3d__face shadow-[0_40px_80px_rgb(0_0_0/0.55)]">
+              {front}
+              <div className="card3d__sheen" />
+            </div>
+            <div className="card3d__face card3d__face--back shadow-[0_40px_80px_rgb(0_0_0/0.55)]">{back}</div>
           </div>
-          <div className="card3d__face card3d__face--back shadow-[0_40px_80px_rgb(0_0_0/0.55)]">{back}</div>
         </div>
         <div className="card-shadow" aria-hidden />
       </div>
@@ -69,7 +107,9 @@ export function Card3D({ front, back, label }: { front: ReactNode; back: ReactNo
         type="button"
         onClick={() => setFlipped((f) => !f)}
         aria-pressed={flipped}
-        className="inline-flex min-h-11 items-center gap-2 px-3 text-ivory-muted transition-colors hover:text-ivory"
+        className={`inline-flex min-h-11 items-center gap-2 px-3 transition-colors ${
+          tone === "paper" ? "text-ink-muted hover:text-ink" : "text-ivory-muted hover:text-ivory"
+        }`}
       >
         <Icon name="flip" size={16} />
         <span className="t-meta">{flipped ? "Show the front" : `Turn over ${label}`}</span>

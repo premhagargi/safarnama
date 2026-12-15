@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { Reveal } from "@/components/scroll/primitives";
 import { TripEditorialCard } from "@/components/trip/TripCard";
 import { Icon } from "@/components/ui/Icon";
 import type { Destination } from "@/data/types";
@@ -22,23 +25,82 @@ export interface UpcomingTripCardData {
   provisional: boolean;
 }
 
+/**
+ * Desktop: the section holds still and the scroll moves the trips sideways,
+ * each photo drifting inside its card for depth. Phones keep the native swipe,
+ * and the cards slide in from the right as the rail comes up the screen.
+ * Reduced motion: a plain rail.
+ */
+function useRailScroll(count: number) {
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const el = section.current;
+    const list = track.current;
+    if (!el || !list) return;
+    const mm = gsap.matchMedia(el);
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const distance = () => list.scrollWidth - list.clientWidth;
+      if (distance() < 24) return;
+      list.setAttribute("data-pinned", "");
+      const photos = list.querySelectorAll<HTMLElement>(".oxd-card__media img");
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: el,
+          start: "center center",
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to(list, { x: () => -distance() }, 0).fromTo(photos, { xPercent: -6, scale: 1.18 }, { xPercent: 6, scale: 1.18 }, 0);
+      return () => list.removeAttribute("data-pinned");
+    });
+
+    mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+      const cards = list.querySelectorAll<HTMLElement>(":scope > li");
+      gsap.fromTo(
+        cards,
+        { x: (i: number) => 70 + i * 50, opacity: 0.4 },
+        {
+          x: 0,
+          opacity: 1,
+          ease: "none",
+          stagger: 0.08,
+          scrollTrigger: { trigger: list, start: "top 98%", end: "top 45%", scrub: 0.5 },
+        }
+      );
+    });
+
+    return () => mm.revert();
+  }, [count]);
+
+  return { section, track };
+}
+
 export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) {
+  const { section, track } = useRailScroll(trips.length);
   return (
     <section
-      className="surface-paper relative z-10 isolate pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 border-b border-paper-line"
+      ref={section}
+      className="surface-paper relative z-10 isolate overflow-x-clip pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-24 lg:pb-16 border-b border-paper-line"
       aria-labelledby="trips-rail-h"
     >
       <div className="wrap grid gap-8 lg:gap-10">
         {/* Header bar */}
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="grid gap-2">
-            <h2 id="trips-rail-h" className="t-display-m max-w-3xl leading-[1.08] text-2xl sm:text-3xl lg:text-4xl text-ink">
+          <Reveal className="grid gap-2">
+            <h2 data-reveal-item data-split id="trips-rail-h" className="t-display-m max-w-3xl leading-[1.08] text-2xl sm:text-3xl lg:text-4xl text-ink">
               Upcoming trips, <em className="italic text-crimson">on fixed dates.</em>
             </h2>
-            <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-ink-muted">
+            <p data-reveal-item className="max-w-2xl text-xs sm:text-sm leading-relaxed text-ink-muted">
               Small groups that travel together. Open a trip to see the seats still free.
             </p>
-          </div>
+          </Reveal>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/tours/" className="btn btn-ghost-paper text-xs">
@@ -51,11 +113,14 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
         </div>
 
         {/* Manual Swipe on Mobile / Clean 4-Card Grid on Desktop */}
-        <ul className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:py-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+        <ul
+          ref={track}
+          className="trips-track no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:snap-none lg:gap-6 lg:px-0 lg:py-0"
+        >
           {trips.map((t) => (
             <li
               key={t.key}
-              className="snap-start shrink-0 w-[82vw] sm:w-[320px] lg:w-auto"
+              className="snap-start shrink-0 w-[82vw] sm:w-[320px] lg:w-[clamp(300px,23.5vw,380px)]"
             >
               <TripEditorialCard
                 title={t.tripName}
@@ -66,7 +131,7 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
                 days={t.days}
                 originsLine={t.cities}
                 price={t.price}
-                sizes="(min-width:1024px) 24vw, 82vw"
+                sizes="(min-width:1024px) 380px, 82vw"
               />
             </li>
           ))}

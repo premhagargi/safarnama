@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, type ReactNode, type ElementType } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, SplitText } from "@/lib/gsap";
 
 const reduced = () =>
   typeof window !== "undefined" &&
@@ -76,19 +76,40 @@ export function Reveal({
     const ctx = gsap.context(() => {}, el);
     const disconnect = observeOnce(el, () => {
       ctx.add(() => {
-        gsap.fromTo(
-          items,
-          { y, opacity: 0.01 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            delay,
-            stagger,
-            ease: "expo.out",
-            clearProps: "transform,opacity",
-          }
-        );
+        // Headlines marked data-split rise word by word out of a mask;
+        // everything else gets the plain rise.
+        const headlines = items.filter((i) => i.hasAttribute("data-split"));
+        const rest = items.filter((i) => !i.hasAttribute("data-split"));
+        headlines.forEach((h, n) => {
+          const split = SplitText.create(h, { type: "words", mask: "words", aria: "auto" });
+          gsap.fromTo(
+            split.words,
+            { yPercent: 110 },
+            {
+              yPercent: 0,
+              duration: 0.95,
+              delay: delay + n * 0.1,
+              stagger: 0.045,
+              ease: "expo.out",
+              onComplete: () => split.revert(),
+            }
+          );
+        });
+        if (rest.length) {
+          gsap.fromTo(
+            rest,
+            { y, opacity: 0.01 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.8,
+              delay: delay + (headlines.length ? 0.18 : 0),
+              stagger,
+              ease: "expo.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
       });
     });
 
@@ -257,6 +278,37 @@ export function LineRise({
       ctx.revert();
     };
   }, [delay, trigger]);
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────────
+   ScrubOpen — a photo that opens from a thin strip to its full
+   frame as it scrolls into view, tied to the scroll position.
+   The first child is the image layer; it settles from a slight
+   zoom at the same time. Reduced motion: shown open.
+   ────────────────────────────────────────────────────────────── */
+export function ScrubOpen({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced()) return;
+    const inner = el.firstElementChild as HTMLElement | null;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.6 },
+      });
+      tl.fromTo(el, { clipPath: "inset(40% 6% 40% 6% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, 0);
+      if (inner) tl.fromTo(inner, { scale: 1.3 }, { scale: 1 }, 0);
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   return (
     <div ref={ref} className={className}>

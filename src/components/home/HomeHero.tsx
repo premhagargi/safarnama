@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
 import { Icon } from "@/components/ui/Icon";
 import { HeroSearchBar } from "./HeroSearchBar";
 
@@ -26,16 +28,49 @@ function ArrowUpRightCircle({ variant = "crimson" }: { variant?: "crimson" | "iv
   );
 }
 
+/**
+ * As the page scrolls away from the opener, the photo pulls back into a
+ * rounded frame and sinks slower than the page, and the words lift off, so
+ * the next section reads as sliding over it. Tied to the scroll position;
+ * nothing moves with reduced motion.
+ */
+function useHeroScroll() {
+  const section = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
+      });
+      tl.fromTo(frame.current, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(7% 4% 14% 4% round 32px)" }, 0)
+        .fromTo(photo.current, { yPercent: 0, scale: 1.04 }, { yPercent: 14, scale: 1.14 }, 0)
+        .fromTo(copy.current, { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: "power1.in" }, 0);
+    }, el);
+    return () => ctx.revert();
+  }, []);
+
+  return { section, frame, photo, copy };
+}
+
 export function HomeHero() {
+  const { section, frame, photo, copy } = useHeroScroll();
   return (
     <section
+      ref={section}
       aria-label="ONE-X-DESTINY — a members' travel club"
       className="surface-night relative z-20 isolate flex min-h-[82svh] md:min-h-[84svh] items-center justify-center overflow-x-clip bg-night-900"
     >
       {/* Clear, Natural Travel Landscape Hero Photo */}
-      <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
+      <div ref={frame} aria-hidden className="absolute inset-0 -z-20 overflow-hidden will-change-[clip-path]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={photo}
           src={HERO_PHOTO.src}
           alt=""
           loading="eager"
@@ -58,14 +93,19 @@ export function HomeHero() {
 
       {/* Centered Hero Copy */}
       <div className="wrap relative z-10 flex flex-col items-center text-center pt-20 pb-28 md:pt-28 md:pb-24 lg:pb-28">
-        <div className="hero-copy flex max-w-3xl flex-col items-center gap-4 sm:gap-5">
+        <div ref={copy} className="hero-copy flex max-w-3xl flex-col items-center gap-4 sm:gap-5">
           <h1
-            className="font-[family-name:var(--font-display)] text-[clamp(2.2rem,4.5vw,3.65rem)] font-bold leading-[1.08] tracking-[-0.02em] text-ivory drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
+            className="hero-title font-[family-name:var(--font-display)] text-[clamp(2.2rem,4.5vw,3.65rem)] font-bold leading-[1.08] tracking-[-0.02em] text-ivory drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
             style={{ ["--d" as string]: "0ms" }}
           >
-            Some places you visit.
-            <br />
-            <em className="font-normal italic text-ivory/95">Some you&rsquo;re let into.</em>
+            <span className="mask-line">
+              <span style={{ animationDelay: "120ms" }}>Some places you visit.</span>
+            </span>
+            <span className="mask-line">
+              <em className="font-normal italic text-ivory/95" style={{ animationDelay: "260ms" }}>
+                Some you&rsquo;re let into.
+              </em>
+            </span>
           </h1>
 
           <p
