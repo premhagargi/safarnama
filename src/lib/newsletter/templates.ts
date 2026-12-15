@@ -62,7 +62,7 @@ export const TEMPLATES: NewsletterTemplate[] = [
       { id: id(), type: "trip", slug: "rann-salt-and-craft", note: "" },
       { id: id(), type: "trip", slug: "varanasi-river-and-ritual", note: "" },
       { id: id(), type: "divider" },
-      { id: id(), type: "text", text: "See you out there,\nThe ONE X DESTINY team" },
+      { id: id(), type: "text", text: "See you out there,\nThe One X Destiny team" },
     ],
   },
   {

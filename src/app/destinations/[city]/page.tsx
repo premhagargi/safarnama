@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const trips = tripsForDestination(d.slug);
   return pageMetadata({
     title: `${d.city}, ${d.region} — Tours and Vacations`,
-    description: `${d.headline} ${trips.length} ONEX ${trips.length === 1 ? "trip" : "trips"} to ${d.city}, ${d.region}, with fixed dates and a Host on the ground.`,
+    description: `${d.headline} ${trips.length} One X Destiny ${trips.length === 1 ? "trip" : "trips"} to ${d.city}, ${d.region}, with fixed dates and a Host on the ground.`,
     path: `/destinations/${d.slug}/`,
     image: destinationOgImage(d),
   });

@@ -63,7 +63,7 @@ export function HomeHero() {
   return (
     <section
       ref={section}
-      aria-label="ONE-X-DESTINY — a members' travel club"
+      aria-label="One X Destiny — a members' travel club"
       className="surface-night relative z-20 isolate flex min-h-[82svh] md:min-h-[84svh] items-center justify-center overflow-x-clip bg-night-900"
     >
       {/* Clear, Natural Travel Landscape Hero Photo */}

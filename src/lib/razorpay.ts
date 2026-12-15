@@ -1,5 +1,5 @@
 /**
- * Razorpay client singleton & Refund Engine for ONE-X-DESTINY.
+ * Razorpay client singleton & Refund Engine for One X Destiny.
  *
  * Uses official `razorpay` npm package.
  * Env vars required:

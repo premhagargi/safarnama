@@ -185,14 +185,14 @@ export function renderNewsletter(n: RenderInput, options: RenderOptions): { subj
   const html = renderEmail({
     preheader: mergeTags(n.preheader || "", o.reader ?? {}),
     eyebrow: eyebrowFor(o.now),
-    title: subject || "ONE X DESTINY",
+    title: subject || "One X Destiny",
     content,
     unsubscribeUrl: o.unsubscribeUrl,
   });
   const text = plainText([
     ...n.blocks.map((b) => blockText(b, o)),
     "",
-    "ONE X DESTINY · Curated expeditions and private club travel",
+    "One X Destiny · Curated expeditions and private club travel",
     `Unsubscribe: ${o.unsubscribeUrl}`,
   ]);
   return { subject, html, text };

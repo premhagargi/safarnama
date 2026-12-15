@@ -20,7 +20,7 @@ export const ORIGINS: Origin[] = [
     slug: "bengaluru",
     name: "Bengaluru",
     intro:
-      "Where ONEX is based. Every destination has a Bengaluru departure; the long-haul ones fly up the night before and start the next morning.",
+      "Where One X Destiny is based. Every destination has a Bengaluru departure; the long-haul ones fly up the night before and start the next morning.",
     fallback: "delhi",
   },
   {

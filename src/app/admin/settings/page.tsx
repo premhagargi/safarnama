@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
 import { SampleBookingsCard } from "@/components/admin/settings/SampleBookingsCard";
+import { SeatRecountCard } from "@/components/admin/settings/SeatRecountCard";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 async function fetchSystemHealth() {
@@ -77,6 +78,8 @@ export default function AdminSettingsPage() {
           </ul>
         )}
       </Card>
+
+      <SeatRecountCard />
 
       <SampleBookingsCard />
 

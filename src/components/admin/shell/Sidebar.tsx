@@ -75,7 +75,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
           <Link href="/admin/dashboard" className="flex items-center gap-2 rounded-md" onClick={onClose}>
             <Logo tone="paper" size="sm" asLink={false} priority className="oxd-only-light" />
             <Logo tone="night" size="sm" asLink={false} priority className="oxd-only-dark" />
-            <span className="sr-only">ONE-X DESTINY operations</span>
+            <span className="sr-only">One X Destiny operations</span>
           </Link>
           <Button ref={closeRef} variant="ghost" size="md" icon="close" onClick={onClose} aria-label="Close menu" className="lg:hidden" />
         </div>

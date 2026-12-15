@@ -32,7 +32,7 @@ export const CLUB_PERKS: ClubPerk[] = [
     title: "Unlisted & Small-Batch Departures",
     summary: "7-day priority window on seasonal circuits before they are listed publicly.",
     detail:
-      "When we open high-altitude Spiti pass crossings before the snows, full-moon night walks on the White Rann, or root-bridge walks in the Meghalaya mist, Member seats open 7 days ahead of public listing. Group cohorts are strictly capped at 8 to 12 travellers.",
+      "When we open high-altitude Spiti pass crossings before the snows, full-moon night walks on the White Rann, or root-bridge walks in the Meghalaya mist, Member seats open 7 days ahead of public listing. Groups are capped at 20 travellers.",
     icon: "compass",
   },
   {
@@ -68,7 +68,7 @@ export const CLUB_PERKS: ClubPerk[] = [
     title: "The Travel Ledger (₹5,000 Credit)",
     summary: "₹5,000 credit automatically applied toward every subsequent journey.",
     detail:
-      "Every time you complete an ONEX journey, ₹5,000 is credited to your member ledger toward your next adventure. Plus, you receive one Companion Invitation per season offering ₹2,500 welcome credit for a travel partner.",
+      "Every time you complete a One X Destiny journey, ₹5,000 is credited to your member ledger toward your next adventure. Plus, you receive one Companion Invitation per season offering ₹2,500 welcome credit for a travel partner.",
     icon: "coins",
   },
   {
@@ -109,7 +109,7 @@ export const CLUB_TIERS: ClubTier[] = [
       "₹5,000 Travel Ledger credit on every subsequent journey",
       "Direct WhatsApp line to named Expedition Designer",
       "Zero-fee date shifting up to 21 days prior to departure",
-      "Small-batch cohort placement (8–12 travellers max)",
+      "Small groups, 20 travellers at most",
     ],
   },
   {
@@ -144,7 +144,7 @@ export const CLUB_ARTEFACTS: ClubArtefact[] = [
     title: "The Destination Card Folio",
     material: "Hand-bound bookcloth & debossed gold foil",
     description:
-      "A tailored archival slipcase crafted in Delhi to house the physical numbered cards handed to you at the end of every completed ONEX tour or vacation.",
+      "A tailored archival slipcase crafted in Delhi to house the physical numbered cards handed to you at the end of every completed One X Destiny tour or vacation.",
   },
   {
     id: "field-journal",
@@ -159,11 +159,11 @@ export const CLUB_ARTEFACTS: ClubArtefact[] = [
 export const CLUB_FAQS = [
   {
     q: "Is there an annual membership fee?",
-    a: "No. The ONEX Club has no annual dues or subscription costs. Membership is earned by travelling with us, or extended by invitation to our founding cohort. We believe loyalty should be celebrated, not rented.",
+    a: "No. The One X Destiny Club has no annual dues or subscription costs. Membership is earned by travelling with us, or extended by invitation to our founding cohort. We believe loyalty should be celebrated, not rented.",
   },
   {
     q: "How do I become a Member?",
-    a: "You automatically become a Member the moment you complete your first Tour or Vacation with ONEX. If you haven't travelled with us yet, you can request an invitation below to join Founding Cohort Batch Nº 001 for early booking privileges.",
+    a: "You automatically become a Member the moment you complete your first Tour or Vacation with One X Destiny. If you haven't travelled with us yet, you can request an invitation below to join Founding Cohort Batch Nº 001 for early booking privileges.",
   },
   {
     q: "How does the ₹5,000 Travel Ledger credit work?",
@@ -178,7 +178,7 @@ export const CLUB_FAQS = [
     a: "If your schedule shifts, you can change your departure date to any future available date for the same circuit up to 21 days before departure without any penalty or administrative charge.",
   },
   {
-    q: "What if I have already travelled with ONEX before?",
+    q: "What if I have already travelled with One X Destiny before?",
     a: "Use the 'Check Member Status' tab on this page with the phone number you booked under. The system will look up your record, display your Member ID, active tier, and available journey credits immediately.",
   },
 ];

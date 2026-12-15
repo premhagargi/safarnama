@@ -36,7 +36,7 @@ export async function GET(
 
     return ok({
       code: link.code,
-      referredBy: link.scout.user.name ?? "A ONE-X-DESTINY Scout",
+      referredBy: link.scout.user.name ?? "A One X Destiny Scout",
       unlockPayload: link.unlockPayload ?? null,
     });
   } catch (e) {

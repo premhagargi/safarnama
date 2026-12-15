@@ -96,7 +96,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
   const share = async (url: string) => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "ONE-X-DESTINY", text: "Six places across India, taken slowly. Have a look:", url });
+        await navigator.share({ title: "One X Destiny", text: "Six places across India, taken slowly. Have a look:", url });
         return;
       } catch {
         /* cancelled */

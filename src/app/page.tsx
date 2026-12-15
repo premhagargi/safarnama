@@ -28,7 +28,7 @@ import { SITE } from "@/lib/site";
 export const metadata = pageMetadata({
   title: `${SITE.name} — A members' travel club`,
   description:
-    "ONE-X-DESTINY is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
+    "One X Destiny is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
   path: "/",
   absoluteTitle: true,
 });
@@ -39,7 +39,7 @@ const DOORS: Door[] = [
     title: "Tours",
     href: "/tours/",
     line: "Hosted group trips on fixed dates. Small groups, one host the whole way.",
-    meta: "Fixed dates · 8–16 people",
+    meta: "Fixed dates · 20 people at most",
     image: "/media/home/peaks-above-cloud",
     cta: "See tours",
   },
@@ -79,7 +79,7 @@ const WAY_IN = [
 const PROMISES = [
   ["Fixed dates", "Every trip has a date, a group size and a minimum — all shown up front."],
   ["A host throughout", "One person with you from the first day to the last."],
-  ["Small groups", "Tours run with 10 to 20 people. Vacations are just your group."],
+  ["Small groups", "Tours run with 20 people at most, often fewer. Vacations are just your group."],
   ["Honest pricing", "The price on the page is the price. No fake countdowns."],
 ];
 
@@ -197,8 +197,8 @@ export default function HomePage() {
             <Reveal as="ul" stagger={0.1} className="grid border-t border-paper-line">
               {GATHERINGS.slice(0, 3).map((g) => (
                 <li key={g.slug} data-reveal-item className="border-b border-paper-line">
-                  <Link href={`/events/#rsvp-${g.slug}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
-                    <span className="t-meta text-crimson">{g.number}</span>
+                  <Link href={`/events/#rsvp-${g.slug}`} className="group grid grid-cols-[7rem_1fr_auto] items-baseline gap-4 py-5">
+                    <span className="t-meta text-crimson">{g.kicker.split(" · ")[0]}</span>
                     <span className="grid gap-1">
                       <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ink">{g.title}</span>
                       <span className="text-[0.9rem] text-ink-muted">{g.line}</span>

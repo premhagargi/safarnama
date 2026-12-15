@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Help & FAQ — booking, solo travel and the card",
-  description: "How ONEX Tours and Vacations work: the difference between them, solo travel, payment, minimum group sizes, the Host and the Destination Card.",
+  description: "How One X Destiny Tours and Vacations work: the difference between them, solo travel, payment, minimum group sizes, the Host and the Destination Card.",
   path: "/help/",
 });
 

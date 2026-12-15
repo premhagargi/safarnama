@@ -16,7 +16,7 @@ export function ClubFaq() {
             <em className="font-normal italic">no fine print.</em>
           </h2>
           <p data-reveal-item className="measure text-[1.0625rem] text-ink-muted">
-            Everything you need to know about joining The ONEX Club, how journey credits are applied, and companion privileges.
+            Everything you need to know about joining The One X Destiny Club, how journey credits are applied, and companion privileges.
           </p>
         </Reveal>
 

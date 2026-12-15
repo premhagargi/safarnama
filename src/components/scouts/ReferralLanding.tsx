@@ -91,7 +91,7 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
               {info.referredBy} thought <em className="font-normal italic text-crimson">of you.</em>
             </h1>
             <p data-ref-in className="text-[1.0625rem] leading-relaxed text-ink-soft">
-              {info.referredBy} is a ONE-X Scout, and sent you here because they think you would love where we go: curated journeys across India, taken slowly.
+              {info.referredBy} is a One X Destiny Scout, and sent you here because they think you would love where we go: curated journeys across India, taken slowly.
             </p>
             {perk ? (
               <p data-ref-in className="frame w-full rounded-3xl border border-paper-line bg-paper-0 p-5 text-[0.9375rem] text-ink">

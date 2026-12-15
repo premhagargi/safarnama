@@ -1,5 +1,5 @@
 /**
- * Browser-side client for the ONE-X-DESTINY API.
+ * Browser-side client for the One X Destiny API.
  *
  * Every route answers `{ success: true, data }` or `{ success: false, error, code }`
  * (see src/lib/api.ts). This unwraps that envelope, sends the httpOnly auth

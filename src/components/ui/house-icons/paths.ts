@@ -1,5 +1,5 @@
 /**
- * ONE-X Destiny icon set, drawn in-house (no icon library). Used by the CRM
+ * One X Destiny icon set, drawn in-house (no icon library). Used by the CRM
  * and the guest account area.
  *
  * Grid: 24 × 24 with a live area of 3–21.

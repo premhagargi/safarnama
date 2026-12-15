@@ -49,11 +49,18 @@ export function originRow(t: Trip, d: Departure, city: OriginCity): DepartureOri
   return d.origins.find((o) => o.city === city);
 }
 
+/** Today in India as YYYY-MM-DD. Trip dates are India dates. */
+export function todayInIndia(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+/**
+ * Departures a guest can still book, soonest first. One that starts today has already left,
+ * the same rule the bookings API enforces, so the page never offers a date checkout refuses.
+ */
 export function upcomingDepartures(t: Trip, city?: OriginCity): Departure[] {
-  const today = new Date().toISOString().slice(0, 10);
-  const sorted = [...t.departures].sort((a, b) => a.start.localeCompare(b.start));
-  const future = sorted.filter((d) => d.start >= today);
-  const list = future.length > 0 ? future : sorted;
+  const today = todayInIndia();
+  const list = t.departures.filter((d) => d.start > today).sort((a, b) => a.start.localeCompare(b.start));
   if (!city) return list;
   return list.filter((d) => !!originRow(t, d, city));
 }
@@ -73,9 +80,11 @@ export function nextDeparture(t: Trip, city?: OriginCity): NextDeparture | null 
   return null;
 }
 
+/** Lowest per-person price across the dates a guest can still book (all dates when none are open). */
 export function priceFrom(t: Trip, city?: OriginCity): number {
   const prices: number[] = [];
-  t.departures.forEach((d) =>
+  const upcoming = upcomingDepartures(t);
+  (upcoming.length > 0 ? upcoming : t.departures).forEach((d) =>
     d.origins.forEach((o) => {
       if (!city || isOwnWay(t) || o.city === city) prices.push(o.pricePerPerson);
     })

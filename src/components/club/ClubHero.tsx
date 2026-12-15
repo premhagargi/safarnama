@@ -39,12 +39,12 @@ export function ClubHero() {
           <div data-reveal-item className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-crimson animate-pulse" />
             <p className="t-meta tracking-[0.16em] text-crimson uppercase">
-              The ONEX Club · Private Membership
+              The One X Destiny Club · Private Membership
             </p>
           </div>
 
           <h1 data-reveal-item className="t-display-l leading-[1.08] text-ink">
-            The ONEX Club. <br />
+            The One X Destiny Club. <br />
             <em className="font-normal italic text-crimson">Membership earned on the road.</em>
           </h1>
 
@@ -53,7 +53,7 @@ export function ClubHero() {
             className="measure text-[1.0625rem] leading-relaxed text-ink-soft"
           >
             Private access for deliberate travellers. Priority booking on hosted group departures,
-            ₹5,000 credit per journey, and intimate cohorts strictly capped at 8–12.
+            ₹5,000 credit per journey, and small groups of 20 at most.
           </p>
 
           <div data-reveal-item className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:items-center">
@@ -80,7 +80,7 @@ export function ClubHero() {
             </div>
             <div className="h-4 w-px bg-paper-line" />
             <div>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">8–12</span>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-ink">20</span>
               <p className="text-[0.75rem]">people per group, at most</p>
             </div>
           </div>

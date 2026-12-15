@@ -8,7 +8,7 @@ interface LogoProps {
   priority?: boolean;
 }
 
-/** Official brand logo: ONE-X-DESTINY wordmark */
+/** Official brand logo: One X Destiny wordmark */
 export function Logo({
   tone = "night",
   asLink = true,
@@ -31,7 +31,7 @@ export function Logo({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoSrc}
-        alt="ONEX DESTINY"
+        alt="One X Destiny"
         width={2000}
         height={750}
         loading={priority ? "eager" : "lazy"}
@@ -46,7 +46,7 @@ export function Logo({
     <Link
       href="/"
       className="inline-flex min-h-11 items-center shrink-0 transition-opacity hover:opacity-85"
-      aria-label="ONEX DESTINY — home"
+      aria-label="One X Destiny — home"
     >
       {mark}
     </Link>
@@ -70,7 +70,7 @@ export function BrandIcon({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={iconSrc}
-      alt="ONEX icon"
+      alt="One X Destiny icon"
       width={1088}
       height={672}
       style={{

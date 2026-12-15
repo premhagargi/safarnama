@@ -12,7 +12,7 @@ import { toast } from "sonner";
  *
  * Synchronized two-way with the authenticated user's profile (originCity),
  * persisted in localStorage ("onex.origin"), and supports browser geolocation
- * auto-detection (with user permission) to pick the closest ONEX hub.
+ * auto-detection (with user permission) to pick the closest One X Destiny hub.
  */
 const KEY = "onex.origin";
 const MANUAL_KEY = "onex.origin.manual";
@@ -138,7 +138,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
             setDetecting(false);
             if (shouldToast) {
               toast.success(`Location set to ${originName(closest)}`, {
-                description: "Detected nearest ONEX departure hub.",
+                description: "Detected nearest One X Destiny departure hub.",
               });
             }
             resolve(closest);

@@ -22,9 +22,9 @@ export function ClubManifesto() {
             room overlooking the air conditioning unit.
           </p>
           <p data-reveal-item>
-            <strong>The ONEX Club is the opposite of that.</strong> It exists for one reason: to protect the
+            <strong>The One X Destiny Club is the opposite of that.</strong> It exists for one reason: to protect the
             quality of our departures for the people who actually care about how they travel. We cap every
-            hosted cohort at 8 to 12 travellers so you never feel like a tour group. We book our friends into the
+            hosted group at 20 travellers, often fewer, so you never feel like a tour bus. We book our friends into the
             highest category suites in boutique havelis before the internet finds them. And we give you a direct,
             unmediated line to the person who designed your route.
           </p>
@@ -34,7 +34,7 @@ export function ClubManifesto() {
               the town wakes up, with a host who knows which stone carver signed the doorway.&rdquo;
             </p>
             <p className="not-italic font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-wider text-champagne">
-              — The ONEX way
+              — The One X Destiny way
             </p>
           </div>
         </Reveal>

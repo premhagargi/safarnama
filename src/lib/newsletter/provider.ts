@@ -20,7 +20,7 @@ export function sendMode(): SendMode {
 }
 
 export function fromAddress(): string {
-  return process.env.NEWSLETTER_FROM || "ONE X DESTINY <onboarding@resend.dev>";
+  return process.env.NEWSLETTER_FROM || "One X Destiny <onboarding@resend.dev>";
 }
 
 function testInboxes(): Set<string> {

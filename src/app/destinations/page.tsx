@@ -12,7 +12,7 @@ import { itemListLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Destinations — Spiti, Jaisalmer, Udaipur, Varanasi, Kutch, Meghalaya",
   description:
-    "Every place ONEX travels to, numbered: Spiti Valley, Jaisalmer, Udaipur, Varanasi, the Rann of Kutch and Meghalaya, with Tours and Vacations from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata.",
+    "Every place One X Destiny travels to, numbered: Spiti Valley, Jaisalmer, Udaipur, Varanasi, the Rann of Kutch and Meghalaya, with Tours and Vacations from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata.",
   path: "/destinations/",
 });
 
@@ -74,7 +74,7 @@ export default function DestinationsPage() {
           </ol>
         </div>
       </section>
-      <JsonLd data={itemListLd("ONEX destinations", dests.map((d) => ({ name: d.city, url: `/destinations/${d.slug}/` })))} />
+      <JsonLd data={itemListLd("One X Destiny destinations", dests.map((d) => ({ name: d.city, url: `/destinations/${d.slug}/` })))} />
     </>
   );
 }

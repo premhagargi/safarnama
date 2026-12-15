@@ -27,7 +27,7 @@ const TRIP_TYPE_OPTIONS: TripTypeOption[] = [
   {
     id: "tour",
     label: "Guided Group Tour",
-    subtitle: "Hosted fixed-date tours · 8–16 travellers",
+    subtitle: "Hosted fixed-date tours · 20 travellers at most",
   },
   {
     id: "vacation",

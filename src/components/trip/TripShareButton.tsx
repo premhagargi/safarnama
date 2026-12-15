@@ -50,7 +50,7 @@ export function TripShareButton({
       .filter(Boolean)
       .join(" · ");
 
-    const shareTitle = `${trip.name} · ONE-X-DESTINY`;
+    const shareTitle = `${trip.name} · One X Destiny`;
     const whatsappText = `${shortSummary}\n${liveUrl}`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

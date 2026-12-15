@@ -8,16 +8,16 @@ import type { FaqItem } from "@/data/types";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "ONEX Scouts — a travel internship for students",
+  title: "One X Destiny Scouts — a travel internship for students",
   description:
-    "Become an ONEX Scout: share trips you believe in with a personal link and QR code, earn points only for real travelled seats, and earn trips and a verifiable certificate. Never cash.",
+    "Become a One X Destiny Scout: share trips you believe in with a personal link and QR code, earn points only for real travelled seats, and earn trips and a verifiable certificate. Never cash.",
   path: "/scouts/",
 });
 
 const STEPS = [
-  ["Share", "Send your link or show your QR code, for ONEX in general or for one trip."],
+  ["Share", "Send your link or show your QR code, for One X Destiny in general or for one trip."],
   ["They look", "If they save their details, they're your lead for 30 days, on any device."],
-  ["They book", "On the ONEX site. You're credited automatically when their payment is verified."],
+  ["They book", "On the One X Destiny site. You're credited automatically when their payment is verified."],
   ["They travel", "When they complete the trip, your points become final."],
 ];
 
@@ -27,7 +27,7 @@ const RULES = [
   ["A board that motivates", "You see the top 10, your own row, and the gap to the person above you. Nobody sees anyone else's rewards."],
   ["Travel, not cash", "Enough travelled seats earn a free trip, a Scout Pass. Each season ends with a certificate anyone can verify."],
   ["Privacy", "You see first names of people you brought, never their full details, and you can't export them."],
-  ["No money through you", "Every booking is paid on the ONEX website. You never collect payment from anyone."],
+  ["No money through you", "Every booking is paid on the One X Destiny website. You never collect payment from anyone."],
 ];
 
 const POINTS = [
@@ -55,7 +55,7 @@ export default function ScoutsPage() {
       <section className="surface-paper relative isolate overflow-hidden border-b border-paper-line">
         <div className="wrap grid gap-14 py-16 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-24">
           <Reveal className="grid gap-7">
-            <p data-reveal-item className="t-meta text-crimson">ONEX Scouts · For college students</p>
+            <p data-reveal-item className="t-meta text-crimson">One X Destiny Scouts · For college students</p>
             <h1 data-reveal-item className="t-display-l text-ink">
               Share trips you believe in. <em className="font-normal italic text-crimson">Earn trips of your own.</em>
             </h1>

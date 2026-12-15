@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 
 /**
- * Enterprise query key hierarchy for ONE-X-DESTINY Operations.
+ * Enterprise query key hierarchy for One X Destiny Operations.
  * Scoped invalidation ensures sub-second updates across related boards.
  */
 export const adminQueryKeys = {

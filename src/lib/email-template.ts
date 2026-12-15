@@ -1,5 +1,5 @@
 /**
- * ONEX Destiny — transactional email design system.
+ * One X Destiny — transactional email design system.
  *
  * One shell, shared by every outbound email. Built on the brand's Paper
  * surface (globals.css `@theme`): square corners, hairline rules, a serif
@@ -283,7 +283,7 @@ export function renderEmail({
 
         <tr>
           <td bgcolor="${palette.cream}" style="background:${palette.cream};border:1px solid ${palette.paperLine};border-bottom:0;padding:26px 40px;" class="oxd-pad">
-            <img src="${logoUrl}" alt="ONE X DESTINY" width="146" height="55" style="display:block;width:146px;height:55px;" />
+            <img src="${logoUrl}" alt="One X Destiny" width="146" height="55" style="display:block;width:146px;height:55px;" />
           </td>
         </tr>
 ${accentBand ? `
@@ -304,7 +304,7 @@ ${accentBand ? `
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0 0 5px 0;">${
               footerNote
                 ? escapeHtml(footerNote)
-                : `ONE X DESTINY &middot; Curated expeditions and private club travel`
+                : `One X Destiny &middot; Curated expeditions and private club travel`
             }</p>
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0;">
               <a href="${SITE_URL}" style="color:${palette.inkMuted};text-decoration:underline;">onexdestiny.com</a>
@@ -312,7 +312,7 @@ ${accentBand ? `
             </p>${
               unsubscribeUrl
                 ? `
-            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:10px 0 0 0;">You're getting this because you asked for letters from ONE X DESTINY. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`
+            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:10px 0 0 0;">You're getting this because you asked for letters from One X Destiny. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`
                 : ""
             }
           </td>

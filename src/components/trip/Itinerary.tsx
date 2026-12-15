@@ -123,7 +123,8 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
                       aria-haspopup="dialog"
                       className="mt-1 inline-flex cursor-pointer items-center gap-2 self-start pt-1 t-body-sm font-bold text-ink after:absolute after:inset-0 after:rounded-3xl"
                     >
-                      See all {d.rows.length} stops <Icon name="arrow" size={14} />
+                      {/* The dialog adds photos and details, so it is worth opening even when every stop already shows. */}
+                      {d.rows.length > PREVIEW ? `See all ${d.rows.length} stops` : "See the day in full"} <Icon name="arrow" size={14} />
                       <span className="sr-only">for day {d.day}</span>
                     </button>
                   </div>

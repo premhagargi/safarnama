@@ -246,7 +246,7 @@ export async function POST(req: NextRequest) {
         notes ? section("Notes", escapeMultiline(notes)) : "",
         note(`Submitted ${esc(timestamp)} IST.`),
       ].join("\n"),
-      footerNote: "ONE X DESTINY · Internal dispatch",
+      footerNote: "One X Destiny · Internal dispatch",
     });
 
     const textContent = plainText([
@@ -273,7 +273,7 @@ export async function POST(req: NextRequest) {
       if (!SMTP_CONFIG.auth.user || !SMTP_CONFIG.auth.pass) throw new Error("SMTP not configured (set SMTP_USER / SMTP_PASS)");
       const transporter = nodemailer.createTransport(SMTP_CONFIG);
       const emailPromise = transporter.sendMail({
-        from: `"ONE X DESTINY" <${SMTP_CONFIG.auth.user}>`,
+        from: `"One X Destiny" <${SMTP_CONFIG.auth.user}>`,
         to: RECIPIENT_EMAIL,
         replyTo: email,
         subject: `New explorer profile: ${fullName} (${normalizedPhone || email})`,

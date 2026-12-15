@@ -7,9 +7,9 @@ import { DESTINATIONS } from "@/data/destinations";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Partner with ONEX — stays, food and experiences",
+  title: "Partner with One X Destiny — stays, food and experiences",
   description:
-    "Run a hotel, homestay, spa, restaurant, transport service or activity in or near Spiti, Rajasthan, Varanasi, Kutch or Meghalaya? Tell us about it. Approved partners appear in ONEX itineraries.",
+    "Run a hotel, homestay, spa, restaurant, transport service or activity in or near Spiti, Rajasthan, Varanasi, Kutch or Meghalaya? Tell us about it. Approved partners appear in One X Destiny itineraries.",
   path: "/partners/",
 });
 
@@ -61,7 +61,7 @@ export default function PartnersPage() {
             {[
               ["Sign up", "A short form: who you are, what you do, where."],
               ["Review", "The team checks your business and may ask for more detail or a visit."],
-              ["Approved", "You become an ONEX partner for stays, meals, transport or activities."],
+              ["Approved", "You become a One X Destiny partner for stays, meals, transport or activities."],
               ["In the itinerary", "We attach you to the trips that fit — and photograph you properly."],
             ].map(([k, v], i) => (
               <li key={k} className="grid content-start gap-3 bg-paper-0 p-6">
@@ -75,7 +75,7 @@ export default function PartnersPage() {
             {[
               "We photograph or grade every image ourselves, so you look as good as you are.",
               "Partners aren’t listed publicly — guests meet you as part of the trip.",
-              "Guests pay ONEX. Commercial terms are agreed with you directly.",
+              "Guests pay One X Destiny. Commercial terms are agreed with you directly.",
             ].map((x) => (
               <li key={x} className="flex gap-3 text-ink-soft">
                 <Icon name="check" size={18} className="mt-0.5 flex-none text-crimson" />

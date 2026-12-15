@@ -150,7 +150,7 @@ export function EventsClientView() {
                     </div>
                   </div>
                   <Reveal className={`grid content-center gap-5 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-                    <p data-reveal-item className="t-meta text-crimson">{g.number} · {g.kicker}</p>
+                    <p data-reveal-item className="t-meta text-crimson">{g.kicker}</p>
                     <h3 data-reveal-item className="t-display-m text-ink">{g.title}</h3>
                     <p data-reveal-item className="font-[family-name:var(--font-display)] text-[1.35rem] font-extralight leading-snug text-ink-soft">
                       {g.line}

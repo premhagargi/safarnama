@@ -16,7 +16,7 @@ export default function NotFound() {
           href="/"
           className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-[0.2em] text-ink transition-colors hover:text-crimson"
         >
-          ONE-X-DESTINY
+          One X Destiny
         </Link>
         <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">
           Status 404 · Not Found
@@ -85,7 +85,7 @@ export default function NotFound() {
       {/* Bottom Footer Line */}
       <footer className="wrap border-t border-paper-line py-6 text-center sm:flex sm:items-center sm:justify-between sm:text-left">
         <span className="font-[family-name:var(--font-mono)] text-[0.6875rem] text-ink-muted">
-          ONEX Destiny · Curated journeys across India &amp; beyond
+          One X Destiny · Curated journeys across India &amp; beyond
         </span>
         <span className="mt-2 block font-[family-name:var(--font-mono)] text-[0.6875rem] text-ink-muted sm:mt-0">
           Ref: 00.0000° N, 00.0000° E

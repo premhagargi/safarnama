@@ -69,7 +69,7 @@ export default function DestinationRevealPass({
         .slice(0, 24);
 
       const link = document.createElement("a");
-      link.download = `ONEX-DESTINY-${destination.name.replace(/\s+/g, "_")}-${sanitizedName}.png`;
+      link.download = `One-X-Destiny-${destination.name.replace(/\s+/g, "_")}-${sanitizedName}.png`;
       link.href = dataUrl;
       link.click();
 
@@ -90,7 +90,7 @@ export default function DestinationRevealPass({
     <div className="reveal-container">
       <style dangerouslySetInnerHTML={{ __html: `
         /* ================================================================
-           ONE-X-DESTINY · PREMIUM DESTINATION REVEAL PASS
+           One X Destiny · PREMIUM DESTINATION REVEAL PASS
            Editorial luxury aesthetic, gold foil accents, collectible card
            ================================================================ */
 
@@ -670,7 +670,7 @@ export default function DestinationRevealPass({
             <div className="reveal-top-bar">
               <div className="reveal-brand-tag">
                 <span>✦</span>
-                <span>ONE-X-DESTINY</span>
+                <span>One X Destiny</span>
               </div>
               <div className="reveal-edition-tag">
                 <div>COLLECTIBLE PASS</div>
@@ -706,7 +706,7 @@ export default function DestinationRevealPass({
               <div className="reveal-seal" title="Authenticated Founding Pass">
                 <span className="reveal-seal-star">✦</span>
                 <span className="reveal-seal-inner">
-                  ONE-X<br />
+                  ONE X<br />
                   PASS<br />
                   {issueDate.slice(-4)}
                 </span>

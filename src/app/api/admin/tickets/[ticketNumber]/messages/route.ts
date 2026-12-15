@@ -61,7 +61,7 @@ export async function POST(
 
         if (!ticket) return err("Ticket not found", 404);
 
-        const agentName = admin.name || admin.email.split("@")[0] || "ONE-X Concierge";
+        const agentName = admin.name || admin.email.split("@")[0] || "One X Destiny Concierge";
 
         const msg = await prisma.ticketMessage.create({
           data: {

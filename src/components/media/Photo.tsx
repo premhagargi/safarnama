@@ -29,7 +29,7 @@ export function Photo({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      className={`h-full w-full object-cover ${className}`}
+      className={`oxd-photo h-full w-full object-cover ${className}`}
       style={position ? { objectPosition: position } : undefined}
     />
   );

@@ -1,5 +1,5 @@
 /**
- * Shared API response helpers for ONE-X-DESTINY route handlers.
+ * Shared API response helpers for One X Destiny route handlers.
  */
 
 import { NextResponse } from "next/server";

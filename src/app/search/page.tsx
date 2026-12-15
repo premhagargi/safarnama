@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Search trips — Tours & Vacations",
   description:
-    "Search ONEX hosted small-group tours and stay-led vacations by destination, travel dates, party size, and trip type.",
+    "Search One X Destiny hosted small-group tours and stay-led vacations by destination, travel dates, party size, and trip type.",
   path: "/search/",
 });
 

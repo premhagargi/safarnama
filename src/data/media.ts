@@ -291,3 +291,30 @@ export function thumb(slug: string, orientation: "landscape" | "portrait" = "por
   const widths = (manifest as Record<string, number[]>)[src] ?? [];
   return widths.includes(width) ? src.replace(/\.(jpe?g|png)$/i, `-${width}.webp`) : src;
 }
+
+const MATCH_STOP = new Set("the and of in on at to with by for from your our day night walk tour trail".split(" "));
+const matchWords = (s: string) =>
+  s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !MATCH_STOP.has(w));
+
+/**
+ * A photo for each highlight, chosen by the words its caption shares with the highlight,
+ * never the same photo twice. Returns null unless every highlight has its own fitting photo,
+ * so a row never mixes a matching picture with an unrelated one.
+ */
+export function photosForHighlights(items: { name: string; line: string }[], photos: Photo[]): Photo[] | null {
+  const used = new Set<string>();
+  const picked: Photo[] = [];
+  for (const item of items) {
+    const want = new Set(matchWords(`${item.name} ${item.line}`));
+    let best: { photo: Photo; score: number } | null = null;
+    for (const photo of photos) {
+      if (used.has(photo.src)) continue;
+      const score = matchWords(photo.alt).filter((w) => want.has(w)).length;
+      if (score > 0 && (!best || score > best.score)) best = { photo, score };
+    }
+    if (!best) return null;
+    used.add(best.photo.src);
+    picked.push(best.photo);
+  }
+  return picked;
+}

@@ -13,7 +13,7 @@ import { MobileBookingBar, ReadMore, StartsFrom, TripDates, TripPriceCard } from
 import { TripShareButton } from "./TripShareButton";
 import { TripFavouriteButton } from "./TripFavouriteButton";
 import { getDestination } from "@/data/destinations";
-import { photosFor } from "@/data/media";
+import { photosFor, photosForHighlights } from "@/data/media";
 import { relatedTripsFor, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { tripLd } from "@/lib/seo";
@@ -43,6 +43,8 @@ export function TripDetail({ trip }: { trip: Trip }) {
   const related = relatedTripsFor(trip, 4);
   const [lead, ...more] = trip.why;
   const highlights = trip.experiences.slice(0, 3);
+  // Pictures only when each highlight has one that shows it; otherwise the cards carry their one-line story.
+  const highlightPhotos = photosForHighlights(highlights, photos);
   const tags = [`${trip.pace} pace`, trip.groupSize, ...trip.bestFor.split(",").map((t) => capitalise(t.trim()))];
 
   const included: { title: string; items: string[]; text: string; muted?: boolean }[] = [
@@ -145,17 +147,18 @@ export function TripDetail({ trip }: { trip: Trip }) {
                 <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
                   {highlights.map((e, i) => (
                     <li key={e.name} className="w-[72%] flex-none snap-start overflow-hidden rounded-3xl border border-paper-line bg-paper-0 sm:w-auto">
-                      {photos.length ? (
+                      {highlightPhotos ? (
                         <div className="relative aspect-[2.15/1] bg-paper-100">
                           <TripPhoto
-                            photo={photos[(i + 1) % photos.length]}
+                            photo={highlightPhotos[i]}
                             sizes="(min-width: 1024px) 250px, (min-width: 640px) 33vw, 100vw"
                           />
                         </div>
                       ) : null}
-                      <div className="grid gap-0.5 p-3.5">
+                      <div className={`grid gap-0.5 ${highlightPhotos ? "p-3.5" : "gap-1.5 p-5"}`}>
                         <p className="tnum text-[0.8125rem] font-semibold text-ink-muted">{e.when}</p>
                         <h3 className="t-body font-bold text-ink">{e.name}</h3>
+                        {highlightPhotos ? null : <p className="t-body-sm text-ink-soft">{e.line}</p>}
                       </div>
                     </li>
                   ))}

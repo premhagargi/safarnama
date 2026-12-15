@@ -196,7 +196,7 @@ export function BookingStatus() {
         <button
           type="button"
           onClick={() => {
-            const shareText = `Booked ${booking.package.name} (${booking.package.durationDays}D/${booking.package.durationNights}N) with ONE-X-DESTINY · Ref ${booking.bookingNumber}`;
+            const shareText = `Booked ${booking.package.name} (${booking.package.durationDays}D/${booking.package.durationNights}N) with One X Destiny · Ref ${booking.bookingNumber}`;
             if (navigator.share) {
               navigator.share({ title: booking.package.name, text: shareText, url: window.location.href }).catch(() => null);
             } else if (navigator.clipboard) {

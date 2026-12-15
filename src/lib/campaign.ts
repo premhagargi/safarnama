@@ -1,5 +1,5 @@
 /**
- * ONEX DESTINY — Launch Campaign Configuration
+ * One X Destiny — Launch Campaign Configuration
  *
  * This file governs the exclusive launch campaign phase on the main branch.
  * When the actual square QR code image and Google Form link are provided,

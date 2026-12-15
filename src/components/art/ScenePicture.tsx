@@ -79,7 +79,7 @@ export const ScenePicture = memo(function ScenePicture({
         decoding="async"
         draggable={false}
         onError={() => setFailed(true)}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="oxd-photo absolute inset-0 h-full w-full object-cover"
         style={focal ? { objectPosition: focal } : undefined}
       />
     </picture>

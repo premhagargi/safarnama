@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
         const { html, text } = renderOtpEmail(otp);
 
         await transporter.sendMail({
-          from: `"ONE X DESTINY" <${SMTP_USER}>`,
+          from: `"One X Destiny" <${SMTP_USER}>`,
           to: email,
           subject: `${otp} is your verification code`,
           text,

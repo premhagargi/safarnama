@@ -23,7 +23,7 @@ export default async function UnsubscribePage({
           href="/"
           className="font-[family-name:var(--font-mono)] text-[0.75rem] uppercase tracking-[0.2em] text-ink transition-colors hover:text-crimson"
         >
-          ONE-X-DESTINY
+          One X Destiny
         </Link>
       </header>
       <section className="wrap my-auto py-16">

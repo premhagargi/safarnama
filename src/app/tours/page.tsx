@@ -41,7 +41,7 @@ export default function ToursPage() {
       </section>
       <JsonLd
         data={itemListLd(
-          "ONEX Tours — hosted group trips",
+          "One X Destiny Tours — hosted group trips",
           trips.map((t) => ({ name: t.name, url: tripPath(t) }))
         )}
       />

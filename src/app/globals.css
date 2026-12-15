@@ -338,21 +338,23 @@ html.oxd-theme-switching .oxd-admin * {
   }
 }
 
-/* Trip photos: hidden until the whole picture is decoded (photo-boot.ts sets data-loaded), then they
-   fade up on an even, unhurried curve while settling from a hair larger, so nothing snaps into place. */
+/* Site photos: hidden until the whole picture is decoded (photo-boot.ts sets data-loaded), then they
+   fade up on an even, unhurried curve while settling from a hair larger, so nothing snaps into place.
+   Uses the separate `scale` property, never `transform`, so scroll effects that move these photos with
+   GSAP (gallery cover, trip rail) keep their own transform and are never slowed by this transition. */
 img.oxd-photo {
   opacity: 0;
-  transform: scale(1.04);
+  scale: 1.04;
   transition:
     opacity 900ms cubic-bezier(0.33, 1, 0.68, 1),
-    transform var(--transition-duration-scene) cubic-bezier(0.22, 1, 0.36, 1);
+    scale var(--transition-duration-scene) cubic-bezier(0.22, 1, 0.36, 1);
 }
-img.oxd-photo[data-loaded] { opacity: 1; transform: none; }
+img.oxd-photo[data-loaded] { opacity: 1; scale: 1; }
 /* The gallery's opening waits for its first photo, so the frame opens onto the picture, not an empty tile. */
 .gallery-in:has(> :first-child img.oxd-photo:not([data-loaded])),
 .gallery-in:has(> :first-child img.oxd-photo:not([data-loaded])) > * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  img.oxd-photo { transition: none; transform: none; }
+  img.oxd-photo { transition: none; scale: 1; }
 }
 
 /* Strips that scroll sideways on purpose (tabs, filter chips) keep their hidden bar. */

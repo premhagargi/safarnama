@@ -41,7 +41,7 @@ export function SiteFooter() {
               ))}
             </nav>
             <nav aria-label="Company" className={col}>
-              <h2 className={head}>ONEX</h2>
+              <h2 className={head}>Company</h2>
               {[MEMBERS_NAV, ...SECONDARY_NAV.slice(0, 2), SECONDARY_NAV[4], SECONDARY_NAV[5]].map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
@@ -64,7 +64,7 @@ export function SiteFooter() {
         </Meridian>
 
         <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ink-muted md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} ONE-X-DESTINY. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} One X Destiny. All rights reserved.</p>
           <p className="t-meta">Hosted small-group journeys</p>
         </div>
       </div>

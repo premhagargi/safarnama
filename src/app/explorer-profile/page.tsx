@@ -2,11 +2,11 @@ import { Metadata } from "next";
 import ExplorerForm from "./ExplorerForm";
 
 export const metadata: Metadata = {
-  title: "Explorer Profile · Your Next Great Story Starts Here ✨ | ONE-X-DESTINY",
+  title: "Explorer Profile · Your Next Great Story Starts Here ✨ | One X Destiny",
   description:
     "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and discover your explorer personality! Early access Batch Nº 001.",
   keywords: [
-    "ONE-X-DESTINY",
+    "One X Destiny",
     "Explorer Profile",
     "Luxury travel",
     "Founding Explorer",
@@ -16,9 +16,9 @@ export const metadata: Metadata = {
     "Private invitations",
     "Experience collector",
   ],
-  authors: [{ name: "ONE-X-DESTINY" }],
-  creator: "ONE-X-DESTINY",
-  publisher: "ONE-X-DESTINY",
+  authors: [{ name: "One X Destiny" }],
+  creator: "One X Destiny",
+  publisher: "One X Destiny",
   robots: {
     index: true,
     follow: true,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: "https://onexdestiny.com/explorer-profile/",
-    siteName: "ONE-X-DESTINY",
+    siteName: "One X Destiny",
     title: "Explorer Profile · Your Next Great Story Starts Here ✨",
     description:
       "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: "https://onexdestiny.com/travel-v2.png",
         width: 1200,
         height: 630,
-        alt: "ONE-X-DESTINY Explorer Profile",
+        alt: "One X Destiny Explorer Profile",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Explorer Profile · Your Next Great Story Starts Here ✨",
     description:
-      "We're building something exclusive for people who want more than ordinary trips. Unlock priority invitations with ONE-X-DESTINY.",
+      "We're building something exclusive for people who want more than ordinary trips. Unlock priority invitations with One X Destiny.",
     images: ["https://onexdestiny.com/travel-v2.png"],
   },
 };
@@ -65,7 +65,7 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://onexdestiny.com/explorer-profile/#webpage",
       "url": "https://onexdestiny.com/explorer-profile/",
-      "name": "Explorer Profile · Your Next Great Story Starts Here ✨ | ONE-X-DESTINY",
+      "name": "Explorer Profile · Your Next Great Story Starts Here ✨ | One X Destiny",
       "description":
         "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
       "breadcrumb": {
@@ -94,7 +94,7 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": "https://onexdestiny.com/#organization",
-      "name": "ONE-X-DESTINY",
+      "name": "One X Destiny",
       "url": "https://onexdestiny.com/",
       "logo": "https://onexdestiny.com/travel-v2.png"
     }

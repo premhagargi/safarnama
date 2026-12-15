@@ -119,7 +119,7 @@ export async function sendTicketConfirmationEmail({
 
   try {
     await transporter.sendMail({
-      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
+      from: `"One X Destiny Concierge" <${SMTP_USER}>`,
       to,
       subject: `Ticket ${ticketNumber} is open: ${subject}`,
       text,
@@ -184,7 +184,7 @@ export async function sendTicketAgentReplyEmail({
 
   try {
     await transporter.sendMail({
-      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
+      from: `"One X Destiny Concierge" <${SMTP_USER}>`,
       to,
       subject: `${agentName} replied on ticket ${ticketNumber}: ${subject}`,
       text,
@@ -257,7 +257,7 @@ export async function sendTicketClosedEmail({
 
   try {
     await transporter.sendMail({
-      from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`,
+      from: `"One X Destiny Concierge" <${SMTP_USER}>`,
       to,
       subject: `Ticket ${ticketNumber} resolved: ${subject}`,
       text,
@@ -314,7 +314,7 @@ export async function sendClubInvitationApprovedEmail({
         `Keep your pass number to hand when you speak to the concierge. Membership is held in your name and is not transferable.`
       ),
     ].join("\n"),
-    footerNote: "ONE X DESTINY · Private club travel",
+    footerNote: "One X Destiny · Private club travel",
   });
 
   const text = plainText([
@@ -337,7 +337,7 @@ export async function sendClubInvitationApprovedEmail({
 
   try {
     await transporter.sendMail({
-      from: `"ONE X DESTINY Private Club" <${SMTP_USER}>`,
+      from: `"One X Destiny Private Club" <${SMTP_USER}>`,
       to,
       subject: `Your membership is confirmed (Pass ${passNumber})`,
       text,
@@ -445,7 +445,7 @@ export async function sendItineraryEmail({
   ]);
 
   try {
-    await transporter.sendMail({ from: `"ONE X DESTINY Concierge" <${SMTP_USER}>`, to, subject: `Your itinerary: ${title}`, text, html });
+    await transporter.sendMail({ from: `"One X Destiny Concierge" <${SMTP_USER}>`, to, subject: `Your itinerary: ${title}`, text, html });
     return true;
   } catch (err) {
     console.warn("[Email] Failed to send itinerary email:", err);

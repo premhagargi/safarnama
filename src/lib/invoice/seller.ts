@@ -4,7 +4,7 @@
  * GSTIN, legal name and address are all set; otherwise the document is a
  * payment receipt with no tax lines.
  *
- *   COMPANY_LEGAL_NAME   Registered name, e.g. "Onex Destiny Travels Private Limited"
+ *   COMPANY_LEGAL_NAME   Registered name, e.g. "One X Destiny Travels Private Limited"
  *   COMPANY_ADDRESS      Registered address; separate lines with "|"
  *   COMPANY_GSTIN        15-character GSTIN (its first two digits give the state)
  *   COMPANY_PAN          Optional

@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
         id: "wel-cred-001",
         date: user.createdAt.toISOString(),
         title: "Inaugural Journey Welcome Credit",
-        description: "Credited upon joining ONE-X DESTINY cohort",
+        description: "Credited upon joining One X Destiny cohort",
         amount: 5000,
         type: "CREDIT",
         status: "AVAILABLE",
@@ -112,7 +112,7 @@ export async function GET(req: NextRequest) {
       {
         code: "BATCH001",
         title: "Founding Explorer Journey Credit",
-        description: "₹5,000 flat concession on hosted expeditions strictly capped at 8–12 guests.",
+        description: "₹5,000 off a hosted small-group tour.",
         discountType: "FLAT",
         discountValue: 5000,
         minOrderValue: 40000,

@@ -46,7 +46,7 @@ export function PreviewPane({ doc, className, frameClassName }: { doc: Doc; clas
       {/* How it sits in an inbox list: sender, subject, preview text. */}
       <div className="mb-3 rounded-lg border border-stone-200 bg-white px-3 py-2.5">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="truncate text-[13px] font-semibold text-stone-900">ONE X DESTINY</p>
+          <p className="truncate text-[13px] font-semibold text-stone-900">One X Destiny</p>
           <p className="shrink-0 text-[11px] text-stone-500">9:41 AM</p>
         </div>
         <p className={cn("truncate text-[13px]", subject ? "font-medium text-stone-900" : "italic text-stone-500")}>{subject || "No subject yet"}</p>

@@ -33,7 +33,7 @@ const QUIZ = [
   },
   {
     q: "A friend would rather hand you cash and have you “book it for them”. Okay?",
-    options: ["Fine, it's a friend", "Never. Everyone pays ONEX on the website", "Only for small trips"],
+    options: ["Fine, it's a friend", "Never. Everyone pays One X Destiny on the website", "Only for small trips"],
     answer: 1,
     why: "No money ever passes through a Scout. Every booking is paid on the site, which is exactly what keeps you safe.",
   },
@@ -62,7 +62,7 @@ const CHANNELS = ["WhatsApp groups", "Instagram", "College clubs", "Friends & fa
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate", "Recently graduated"];
 
 const PLEDGES = [
-  "I will never take money from anyone. Every booking is paid on the ONE-X website.",
+  "I will never take money from anyone. Every booking is paid on the One X Destiny website.",
   "I will only say true things about trips: no invented scarcity, no fake discounts.",
   "I will respect people's privacy and never share anyone's details.",
 ];
@@ -511,7 +511,7 @@ function InkStamp({ label, no, color, size = 132, rotate = 0 }: { label: string;
         <circle cx="100" cy="100" r="84" strokeWidth="1.6" />
         <circle cx="100" cy="100" r="52" strokeWidth="1.4" strokeDasharray="2 5" />
         <text fill={color} stroke="none" fontFamily="var(--font-mono)" fontSize="14.5" fontWeight="600">
-          <textPath href={`#${id}-ring`} textLength="448" lengthAdjust="spacing">{`${label.toUpperCase()} · ONE-X-DESTINY · `}</textPath>
+          <textPath href={`#${id}-ring`} textLength="448" lengthAdjust="spacing">{`${label.toUpperCase()} · One X Destiny · `}</textPath>
         </text>
         <text x="100" y="118" textAnchor="middle" fill={color} stroke="none" fontFamily="var(--font-display)" fontSize="58" fontWeight="200">{no}</text>
       </g>

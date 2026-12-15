@@ -140,7 +140,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       await api("/api/auth/register", {
         body: { name, email, phone, password },
       });
-      toast.success("Account created", { description: "Welcome to ONE-X DESTINY." });
+      toast.success("Account created", { description: "Welcome to One X Destiny." });
       onSignedIn();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {

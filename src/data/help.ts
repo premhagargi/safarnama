@@ -27,7 +27,7 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
   {
     group: "On the trip",
     items: [
-      { q: "Who is the Host?", a: "A named ONEX person on the ground for every departure. They check everyone in, run the day, handle problems and hand over your card on the last evening." },
+      { q: "Who is the Host?", a: "A named One X Destiny person on the ground for every departure. They check everyone in, run the day, handle problems and hand over your card on the last evening." },
       { q: "What do I need to bring?", a: "ID details are requested three days before departure. A packing list arrives with your pickup reminder." },
       { q: "What about food restrictions?", a: "Tell us at booking. Vegetarian, Jain and common allergy needs are handled on every trip." },
     ],
@@ -43,9 +43,9 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
   {
     group: "Scouts and partners",
     items: [
-      { q: "What is a Scout?", a: "A college intern who shares ONEX trips with a personal link or QR code. Scouts earn points only for paid and travelled seats, and their rewards are trips and certificates, not cash." },
+      { q: "What is a Scout?", a: "A college intern who shares One X Destiny trips with a personal link or QR code. Scouts earn points only for paid and travelled seats, and their rewards are trips and certificates, not cash." },
       { q: "If a Scout sent me, do I pay them?", a: "Never. Every booking is paid on this website. No money ever passes through a Scout." },
-      { q: "I run a hotel or experience. How do I work with ONEX?", a: "Sign up on the Partners page. We review every application and only approved partners appear in itineraries." },
+      { q: "I run a hotel or experience. How do I work with One X Destiny?", a: "Sign up on the Partners page. We review every application and only approved partners appear in itineraries." },
     ],
   },
 ];

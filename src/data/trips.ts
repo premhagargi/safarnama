@@ -1,5 +1,5 @@
 /**
- * TRIPS — the curated ONEX collection.
+ * TRIPS — the curated One X Destiny collection.
  *
  * ⚠ DRAFT CONTENT. Every price, date, seat count, stay name, transit time and
  * itinerary row below was written as a realistic *draft* so the site could be
@@ -177,7 +177,7 @@ export const TRIPS: Trip[] = [
       "All meals as listed",
       "All Experiences, permits and monastery donations",
       "Oxygen cylinder and pulse oximeter in every vehicle",
-      "An ONEX Host throughout, trained in altitude first aid",
+      "A One X Destiny Host throughout, trained in altitude first aid",
       "Your numbered Destination Card",
     ],
     excluded: ["Alcohol", ...STANDARD_EXCLUDED],
@@ -354,7 +354,7 @@ export const TRIPS: Trip[] = [
       "5 nights, twin share",
       "Meals as listed",
       "All Experiences, entries and the Manganiyar evening",
-      "An ONEX Host throughout",
+      "A One X Destiny Host throughout",
       "Your numbered Destination Card",
     ],
     excluded: ["Camel rides beyond the included hour", "Lunches on free days", ...STANDARD_EXCLUDED],
@@ -528,7 +528,7 @@ export const TRIPS: Trip[] = [
       "5 nights, twin share, river-facing",
       "Meals as listed",
       "All Experiences, boats, entries and guides",
-      "An ONEX Host throughout",
+      "A One X Destiny Host throughout",
       "Your numbered Destination Card",
     ],
     excluded: ["Lunches", "Alcohol", ...STANDARD_EXCLUDED],
@@ -700,7 +700,7 @@ export const TRIPS: Trip[] = [
       "5 nights, twin share",
       "All meals",
       "All Experiences and workshop visits, arranged as guest introductions",
-      "An ONEX Host throughout",
+      "A One X Destiny Host throughout",
       "Your numbered Destination Card",
     ],
     excluded: ["Anything you buy at the workshops", ...STANDARD_EXCLUDED],
@@ -1270,7 +1270,7 @@ export const TRIPS: Trip[] = [
     days: 6,
     nights: 5,
     pace: "Moderate",
-    groupSize: "8–12 travellers",
+    groupSize: "8–10 travellers",
     bestFor: "Island lovers, food explorers, photographers",
     why: [
       "Most Thailand group packages shuffle 40 travellers between crowded tour buses and buffet halls. This journey is designed around dawn longtail crossings, quiet coastal villas, and historic night street food in Bangkok.",
@@ -1407,7 +1407,7 @@ export const TRIPS: Trip[] = [
     days: 5,
     nights: 4,
     pace: "Moderate",
-    groupSize: "8–12 travellers",
+    groupSize: "8–10 travellers",
     bestFor: "Architecture enthusiasts, couples, luxury weekenders",
     why: [
       "A sophisticated encounter with the Emirates: avoid crowded tour buses to experience private desert astronomy camps, heritage dhow crossings on Dubai Creek, and architectural walks.",
@@ -1533,7 +1533,7 @@ export const TRIPS: Trip[] = [
     days: 6,
     nights: 5,
     pace: "Moderate",
-    groupSize: "8–12 travellers",
+    groupSize: "8–10 travellers",
     bestFor: "Families, rainforest lovers, culinary explorers",
     why: [
       "A seamless blend of high-energy capital city living and tranquil island biodiversity. Discover colonial Chinatown and the Petronas heights before flying to the pristine geo-forests of Langkawi.",
@@ -1657,7 +1657,7 @@ export const TRIPS: Trip[] = [
     days: 5,
     nights: 4,
     pace: "Moderate",
-    groupSize: "8–12 travellers",
+    groupSize: "8–10 travellers",
     bestFor: "Architecture lovers, foodies, urban walkers",
     why: [
       "A hyper-curated Singapore journey exploring the contrast between Victorian colonial heritage, Michelin hawker culture, and futuristic bio-domes.",
@@ -1773,7 +1773,7 @@ export const TRIPS: Trip[] = [
     days: 7,
     nights: 6,
     pace: "Moderate",
-    groupSize: "8–12 travellers",
+    groupSize: "8–10 travellers",
     bestFor: "Culture lovers, landscape photographers, foodies",
     why: [
       "A sensory exploration of northern and central Vietnam: French colonial villas, world-renowned egg coffee, an overnight heritage wooden junk boat in Ha Long Bay, and lantern-lit ancient streets in Hoi An.",

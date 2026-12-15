@@ -19,7 +19,7 @@ export default function GlobalError({
         <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-5 py-16">
           <div className="w-full rounded-[28px] border border-[#e3dcd0] bg-white p-8 shadow-lg">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c42746]">
-              ONE-X-DESTINY · Recovery
+              One X Destiny · Recovery
             </p>
             <h1 className="mt-3 text-2xl font-light text-[#27262d]">
               Something went off-route.

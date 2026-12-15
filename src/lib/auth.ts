@@ -1,5 +1,5 @@
 /**
- * JWT authentication utilities for ONE-X-DESTINY backend.
+ * JWT authentication utilities for One X Destiny backend.
  *
  * - Tokens are issued as httpOnly cookies (name: "oxd_token")
  * - Signed with JWT_SECRET env var

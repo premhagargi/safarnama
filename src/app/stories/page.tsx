@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Stories — travel writing from South India",
-  description: "Reported stories and photo essays from the places ONEX travels to. Each one tied to a trip you can take.",
+  description: "Reported stories and photo essays from the places One X Destiny travels to. Each one tied to a trip you can take.",
   path: "/stories/",
 });
 

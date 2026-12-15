@@ -12,8 +12,8 @@ export const INDEXABLE = true;
 export const PREVIEW_NOTICE = false;
 
 export const SITE = {
-  name: "ONE-X-DESTINY",
-  shortName: "ONE-X",
+  name: "One X Destiny",
+  shortName: "One X Destiny",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com",
   locale: "en_IN",
   tagline: "Places worth keeping.",

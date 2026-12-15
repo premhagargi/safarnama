@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Privacy policy",
-  description: "What ONEX collects, why, how long it keeps it, and how to download or delete your data.",
+  description: "What One X Destiny collects, why, how long it keeps it, and how to download or delete your data.",
   path: "/privacy/",
 });
 

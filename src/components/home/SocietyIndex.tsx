@@ -75,7 +75,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                     height={600}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="oxd-photo absolute inset-0 h-full w-full object-cover"
                   />
                 </span>
 
@@ -130,7 +130,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="oxd-photo h-full w-full object-cover"
                 />
               </div>
             ))}

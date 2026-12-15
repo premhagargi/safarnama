@@ -9,7 +9,7 @@ import { CAMPAIGN_CONFIG } from "@/lib/campaign";
  *
  * Replaces conventional multi-page navigation menus during the launch phase.
  * Presents exclusively:
- * - Brand wordmark (ONEX DESTINY)
+ * - Brand wordmark (One X Destiny)
  * - Exclusive access / Coming soon status badge
  * - Smooth scroll call-to-action to the Priority Invitation
  */

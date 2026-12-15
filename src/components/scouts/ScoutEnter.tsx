@@ -54,7 +54,7 @@ export function ScoutEnter() {
         <div className="grid gap-4">
           <p className="t-meta text-crimson">{params.get("next") === "trail" ? "Sign in to continue" : "Scouts"}</p>
           <h1 className="t-display-m text-ink">Enter the <em className="font-normal italic text-crimson">trail.</em></h1>
-          <p className="text-ink-muted">Use the email and temporary password the ONE-X team sent you.</p>
+          <p className="text-ink-muted">Use the email and temporary password the One X Destiny team sent you.</p>
         </div>
         <form onSubmit={onSubmit} className="grid gap-5">
           <div className="field"><label htmlFor="e-email">Email</label><input id="e-email" name="email" type="email" autoComplete="email" required /></div>

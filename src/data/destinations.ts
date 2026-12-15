@@ -1,5 +1,5 @@
 /**
- * DESTINATIONS — the curated ONEX collection across the Himalaya, the Thar,
+ * DESTINATIONS — the curated One X Destiny collection across the Himalaya, the Thar,
  * the Ganga plain, the Rann and the Northeast.
  *
  * Six places, deliberately far apart in climate and character, so the

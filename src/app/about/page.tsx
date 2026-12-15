@@ -8,9 +8,9 @@ import { pageMetadata } from "@/lib/seo";
 import { INDEXABLE } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "About ONE-X — how our trips and cards work",
+  title: "About One X Destiny — how our trips and cards work",
   description:
-    "ONE-X-DESTINY runs curated Tours and Vacations across India. How a trip works, who the Host is, why every trip ends with a numbered card, and the honesty rules the site runs on.",
+    "One X Destiny runs curated Tours and Vacations across India. How a trip works, who the Host is, why every trip ends with a numbered card, and the honesty rules the site runs on.",
   path: "/about/",
 });
 
@@ -28,13 +28,13 @@ export default function AboutPage() {
     <>
       <PageHero
         crumbs={[{ name: "About", href: "/about/" }]}
-        label="About ONE-X-DESTINY"
+        label="About One X Destiny"
         title={
           <>
             The trip is the product. <em className="font-normal italic text-crimson">The rest is service.</em>
           </>
         }
-        intro="ONE-X-DESTINY runs curated Tours and Vacations across India, from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
+        intro="One X Destiny runs curated Tours and Vacations across India, from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
       />
 
       {/* How a trip works */}
@@ -118,7 +118,7 @@ export default function AboutPage() {
             <ul className="grid gap-4 border-t border-paper-line pt-6">
               {[
                 ["Itineraries", "Curated routes, boutique stays, hand-picked regional dining and confirmed transit from your city."],
-                ["Illustrations", "Custom engraved destination artwork created exclusively for ONE-X-DESTINY."],
+                ["Illustrations", "Custom engraved destination artwork created exclusively for One X Destiny."],
                 ["Hosting", "One dedicated Host with you from assembly to the final dinner."],
                 ["Destination Card", "A physical foiled and numbered card handed to you in person at the end of every trip."],
               ].map(([k, v]) => (

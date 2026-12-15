@@ -1,5 +1,5 @@
 /**
- * STORIES — editorial pieces for ONEX DESTINY destinations.
+ * STORIES — editorial pieces for One X Destiny destinations.
  *
  * ⚠ DRAFTS. These are written in an editorial voice but are not reported
  * first-hand: scenes, people and quotes are illustrative. Replace each with
@@ -16,7 +16,7 @@ export const STORIES: Story[] = [
     relatedTrip: "spiti-high-desert-circuit",
     readMinutes: 7,
     published: "2026-10-18",
-    author: "ONEX Stories",
+    author: "One X Destiny Stories",
     body: [
       { type: "p", text: "There is a standard Spiti itinerary, and you have probably seen a version of it. Day one, Delhi to Shimla. Day two, Shimla to Kalpa. Day three, Kalpa to Kaza. By the evening of the third day you are sleeping at 3,800 metres, having been at 300 metres seventy-two hours earlier. It is a gain of three and a half kilometres in three days, most of it sitting down." },
       { type: "p", text: "The body does not like this. What it does about it is predictable and well documented: a headache that paracetamol does not touch, no appetite, broken sleep, and a flat, grey mood that travellers almost always blame on themselves rather than on the altitude. Mild acute mountain sickness is not dangerous in most people. It is, however, extremely good at ruining a holiday." },
@@ -41,7 +41,7 @@ export const STORIES: Story[] = [
     relatedTrip: "varanasi-river-and-ritual",
     readMinutes: 6,
     published: "2026-10-04",
-    author: "ONEX Stories",
+    author: "One X Destiny Stories",
     body: [
       { type: "p", text: "At twenty past five in the morning, the river at Assi is the colour of wet slate and there is almost no one on the steps. A man is doing surya namaskar at the top of the ghat. Two boys are bailing out a rowboat with a cut-down oil can. Somebody upstream is already singing, badly and with total confidence, and the sound carries a surprising distance across flat water." },
       { type: "p", text: "Ninety minutes later the same stretch will have four hundred people on it and a line of motorboats running tourists past the burning ghats with a commentary. Both of these are Varanasi. Only one of them is worth getting on a train for." },
@@ -65,7 +65,7 @@ export const STORIES: Story[] = [
     relatedTrip: "rann-salt-and-craft",
     readMinutes: 5,
     published: "2026-09-26",
-    author: "ONEX Stories",
+    author: "One X Destiny Stories",
     body: [
       { type: "p", text: "The courtyard at Ajrakhpur is about the size of a tennis court and most of it is taken up with cloth. Lengths of cotton are pegged out flat in the sun, each one a slightly different stage of the same journey: washed, mordanted, printed, resisted, dyed, printed again, washed again. The man explaining this is the ninth generation of his family to do it, and he is apologetic that we have arrived on a slow day." },
       { type: "p", text: "Ajrakh is a resist print. That means the pattern is not applied to the cloth so much as protected from what happens next: a paste of lime and gum arabic is stamped on with a carved wooden block, the cloth goes into the indigo, and the covered parts stay the colour they were. Do that in the right order with the right blocks and you get the geometric double-sided print that Kutch has been exporting for four hundred years." },

@@ -479,7 +479,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: "ONE-X-DESTINY",
+        name: "One X Destiny",
         description: `${trip.name} (${paymentChoice === "deposit" ? "25% Deposit" : "Full Payment"})`,
         order_id: order.orderId,
         prefill: order.prefill,

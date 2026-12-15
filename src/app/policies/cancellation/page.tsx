@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Cancellation and refund policy",
-  description: "How cancellations, refunds, under-minimum departures and changes work for ONEX Tours and Vacations.",
+  description: "How cancellations, refunds, under-minimum departures and changes work for One X Destiny Tours and Vacations.",
   path: "/policies/cancellation/",
 });
 
@@ -45,7 +45,7 @@ export default function Page() {
         },
         {
           h: "If a departure doesn’t reach its minimum",
-          p: <p>Seven days before departure, an under-minimum city is either moved onto another city’s transit at ONEX’s cost, or cancelled with a full refund and first pick of the next date.</p>,
+          p: <p>Seven days before departure, an under-minimum city is either moved onto another city’s transit at One X Destiny’s cost, or cancelled with a full refund and first pick of the next date.</p>,
         },
         { h: "If we have to change something", p: <p>How itinerary changes, substitutions and force majeure are handled. {TBC}.</p> },
         { h: "Changing travellers or dates", p: <p>Whether and how a booking can be transferred or moved. {TBC}.</p> },
