@@ -338,11 +338,21 @@ html.oxd-theme-switching .oxd-admin * {
   }
 }
 
-/* Trip photos: hidden until the whole picture is decoded, then a slow, plain fade (photo-boot.ts sets the attribute). */
-img.oxd-photo { opacity: 0; transition: opacity var(--transition-duration-slow) var(--ease-standard); }
-img.oxd-photo[data-loaded] { opacity: 1; }
+/* Trip photos: hidden until the whole picture is decoded (photo-boot.ts sets data-loaded), then they
+   fade up on an even, unhurried curve while settling from a hair larger, so nothing snaps into place. */
+img.oxd-photo {
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 900ms cubic-bezier(0.33, 1, 0.68, 1),
+    transform var(--transition-duration-scene) cubic-bezier(0.22, 1, 0.36, 1);
+}
+img.oxd-photo[data-loaded] { opacity: 1; transform: none; }
+/* The gallery's opening waits for its first photo, so the frame opens onto the picture, not an empty tile. */
+.gallery-in:has(> :first-child img.oxd-photo:not([data-loaded])),
+.gallery-in:has(> :first-child img.oxd-photo:not([data-loaded])) > * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  img.oxd-photo { transition: none; }
+  img.oxd-photo { transition: none; transform: none; }
 }
 
 /* Strips that scroll sideways on purpose (tabs, filter chips) keep their hidden bar. */

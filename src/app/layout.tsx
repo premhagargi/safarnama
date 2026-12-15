@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: PHOTO_FADE_SCRIPT }} />
         <noscript>
-          <style>{`img.oxd-photo{opacity:1}`}</style>
+          <style>{`img.oxd-photo{opacity:1;transform:none}.gallery-in,.gallery-in>*{animation-play-state:running!important}`}</style>
         </noscript>
       </head>
       <body>
