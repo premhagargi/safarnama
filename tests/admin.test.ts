@@ -33,7 +33,12 @@ describe("Admin & Executive Reporting Suite", () => {
     // Capacity logic check
     const cap = data.capacity;
     expect(cap.totalSeats).toBeGreaterThan(0);
-    expect(cap.seatsOccupied).toBe(cap.totalSeats - cap.seatsAvailable);
+    // Sold and held come from bookings, so they can never go negative.
+    expect(cap.seatsOccupied).toBeGreaterThanOrEqual(0);
+    expect(cap.seatsHeld).toBeGreaterThanOrEqual(0);
+    expect(cap.seatsAvailable).toBe(
+      Math.max(0, cap.totalSeats - cap.seatsOccupied - cap.seatsHeld)
+    );
     expect(cap.capacityFilledPercent).toBeGreaterThanOrEqual(0);
     expect(cap.capacityFilledPercent).toBeLessThanOrEqual(100);
   });

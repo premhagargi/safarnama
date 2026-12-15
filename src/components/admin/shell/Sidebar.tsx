@@ -52,7 +52,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
   return (
     <>
       {isOpen && (
-        <div className="oxd-fade-in fixed inset-0 z-40 bg-stone-950/30 lg:hidden" onClick={onClose} aria-hidden="true" />
+        <div className="oxd-fade-in fixed inset-0 z-40 bg-crm-scrim/30 lg:hidden" onClick={onClose} aria-hidden="true" />
       )}
       <aside
         aria-label="Admin navigation"
@@ -73,7 +73,8 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
       >
         <div className="flex h-14 items-center justify-between gap-2 px-4">
           <Link href="/admin/dashboard" className="flex items-center gap-2 rounded-md" onClick={onClose}>
-            <Logo tone="paper" size="sm" asLink={false} />
+            <Logo tone="paper" size="sm" asLink={false} priority className="oxd-only-light" />
+            <Logo tone="night" size="sm" asLink={false} priority className="oxd-only-dark" />
             <span className="sr-only">ONE-X DESTINY operations</span>
           </Link>
           <Button ref={closeRef} variant="ghost" size="md" icon="close" onClick={onClose} aria-label="Close menu" className="lg:hidden" />

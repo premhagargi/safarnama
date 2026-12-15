@@ -58,7 +58,8 @@ export function Login({ onLoginSuccess }: { onLoginSuccess: (member: TeamMember)
       <main className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_8px_32px_rgb(28_25_23/0.08)] sm:p-8">
         <div className="mb-6 text-center">
           <div className="mb-4 inline-flex">
-            <Logo tone="paper" size="md" asLink={false} />
+            <Logo tone="paper" size="md" asLink={false} priority className="oxd-only-light" />
+            <Logo tone="night" size="md" asLink={false} priority className="oxd-only-dark" />
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-stone-900">Operations sign in</h1>
           <p className="mt-1 text-[13px] text-stone-600">For the One X Destiny team. Your traveller account doesn&rsquo;t work here.</p>

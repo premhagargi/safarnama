@@ -74,6 +74,7 @@ export async function GET(req: NextRequest) {
       prisma.package.findMany({
         where: { isActive: true },
         select: {
+          id: true,
           slug: true,
           name: true,
           seatsTotal: true,
@@ -157,9 +158,27 @@ export async function GET(req: NextRequest) {
 
     // Calculate inventory metrics
     const totalInventorySeats = packages.reduce((acc, p) => acc + p.seatsTotal, 0);
-    const availableInventorySeats = packages.reduce((acc, p) => acc + p.seatsAvailable, 0);
-    const seatsOnHoldTotal = packages.reduce((acc, p) => acc + (p.seatsOnHold ?? 0), 0);
-    const seatsSold = totalInventorySeats - availableInventorySeats;
+    // Count sold and held seats from the bookings themselves. The package
+    // counters can drift (old test runs, manual edits), and a drifted counter
+    // must never show the team a negative number.
+    const activeIds = packages.map((p) => p.id);
+    const seatSums = activeIds.length
+      ? await prisma.booking.groupBy({
+          by: ["status"],
+          where: {
+            packageId: { in: activeIds },
+            status: { in: ["CONFIRMED", "COMPLETED", "REFUND_PENDING", "PENDING", "PAYMENT_INITIATED"] },
+          },
+          _sum: { travellers: true },
+        })
+      : [];
+    const sumFor = (statuses: string[]) =>
+      seatSums
+        .filter((r) => statuses.includes(r.status))
+        .reduce((acc, r) => acc + (r._sum.travellers ?? 0), 0);
+    const seatsSold = Math.min(sumFor(["CONFIRMED", "COMPLETED", "REFUND_PENDING"]), totalInventorySeats);
+    const seatsOnHoldTotal = sumFor(["PENDING", "PAYMENT_INITIATED"]);
+    const availableInventorySeats = Math.max(0, totalInventorySeats - seatsSold - seatsOnHoldTotal);
     const capacityFilledPercent =
       totalInventorySeats > 0 ? Math.round((seatsSold / totalInventorySeats) * 100) : 0;
 
@@ -232,11 +251,11 @@ export async function GET(req: NextRequest) {
           name: p.name,
           seatsTotal: p.seatsTotal,
           seatsAvailable: p.seatsAvailable,
-          seatsSold: p.seatsTotal - p.seatsAvailable,
-          seatsOnHold: p.seatsOnHold,
+          seatsSold: Math.max(0, p.seatsTotal - p.seatsAvailable),
+          seatsOnHold: Math.max(0, p.seatsOnHold),
           percentFilled:
             p.seatsTotal > 0
-              ? Math.round(((p.seatsTotal - p.seatsAvailable) / p.seatsTotal) * 100)
+              ? Math.max(0, Math.round(((p.seatsTotal - p.seatsAvailable) / p.seatsTotal) * 100))
               : 0,
         })),
       },

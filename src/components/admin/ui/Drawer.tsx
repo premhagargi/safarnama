@@ -38,7 +38,7 @@ export function Drawer({
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="oxd-fade-in absolute inset-0 bg-stone-950/25" onClick={onClose} aria-hidden="true" />
+      <div className="oxd-fade-in absolute inset-0 bg-crm-scrim/25" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"

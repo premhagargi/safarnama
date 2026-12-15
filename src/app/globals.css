@@ -88,6 +88,7 @@
   --color-on-brand: #ffffff;
   --color-crm-canvas: #f6f5f3;
   --color-crm-rail: #fbfaf9;
+  --color-crm-scrim: #0c0a09;
   --color-brand-crimson-deep: #b31e3c;
   --color-brand-charcoal: #3f3d45;
   --color-brand-charcoal-deep: #27262d;
@@ -251,6 +252,7 @@ html[data-oxd-theme="dark"] .oxd-admin {
   --color-crm-canvas: oklch(15.5% 0.004 56);
   --color-crm-rail: oklch(17.5% 0.004 56);
   --color-white: oklch(20% 0.005 56);
+  --color-crm-scrim: #000000;
   --color-stone-50: oklch(23% 0.005 56);
   --color-stone-100: oklch(25.5% 0.006 56);
   --color-stone-200: oklch(30% 0.007 56);
@@ -332,6 +334,11 @@ html.oxd-theme-switching .oxd-admin * {
 }
 
 /* Strips that scroll sideways on purpose (tabs, filter chips) keep their hidden bar. */
+/* Pieces drawn twice, one per theme (the wordmark), swap without waiting for JS. */
+.oxd-admin .oxd-only-dark { display: none; }
+html[data-oxd-theme="dark"] .oxd-admin .oxd-only-dark { display: inline-flex; }
+html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
+
 .oxd-admin .no-scrollbar {
   scrollbar-width: none;
 }

@@ -30,7 +30,7 @@ export function Modal({ open, onClose, title, description, footer, size = "md", 
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <div className="oxd-fade-in absolute inset-0 bg-stone-950/30" onClick={onClose} aria-hidden="true" />
+      <div className="oxd-fade-in absolute inset-0 bg-crm-scrim/30" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
