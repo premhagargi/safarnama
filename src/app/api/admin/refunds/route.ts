@@ -252,6 +252,14 @@ async function issueRefund(
         select: { id: true, bookingNumber: true, travellers: true, status: true },
       });
       if (!booking) throw new RefundRejected("Booking not found", 404);
+      // A finished booking can't take another refund, even when a fee kept on
+      // cancellation leaves its payment part-refunded.
+      if (!input.cancelBooking && booking.status === "REFUNDED") {
+        throw new RefundRejected("This booking has already been refunded", 409);
+      }
+      if (!input.cancelBooking && booking.status === "REFUND_PENDING") {
+        throw new RefundRejected("A refund for this booking is already with the bank", 409);
+      }
 
       const payment = await tx.payment.findFirst({
         where: {

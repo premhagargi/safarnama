@@ -44,7 +44,8 @@ export function RefundDrawer({
       subtitle={refund ? `${refund.leadName} · ${refund.packageName}` : undefined}
       footer={
         refund &&
-        refund.gatewayRefundId && (
+        refund.gatewayRefundId &&
+        !refund.gatewayRefundId.startsWith("rfnd_demo_") && (
           <Button icon="refresh" loading={syncing} done={syncDone} failed={syncFailed} onClick={() => onSync(refund)}>
             Refresh from gateway
           </Button>
@@ -86,6 +87,11 @@ export function RefundDrawer({
             ))}
           </div>
 
+          {refund.gatewayRefundId?.startsWith("rfnd_demo_") ? (
+            <DrawerSection title="Bank reference">
+              <p className="text-sm text-stone-600">Recorded in demo mode. No money moved, so there's no bank reference to share.</p>
+            </DrawerSection>
+          ) : (
           <DrawerSection title="Bank reference">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -97,6 +103,7 @@ export function RefundDrawer({
               {refund.arn && <CopyButton value={refund.arn} what="ARN" />}
             </div>
           </DrawerSection>
+          )}
 
           <DrawerSection title="Details" action={<CustomerLink email={refund.leadEmail} label="Customer profile" />}>
             <DetailList

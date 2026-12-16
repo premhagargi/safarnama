@@ -8,7 +8,7 @@ import { dateRange, rupees, year } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/brand/Logo";
 import { AuthModal } from "@/components/auth/AuthModal";
-import { logout, refreshSession, useSession } from "@/lib/scout-session";
+import { refreshSession, useSession } from "@/lib/scout-session";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
@@ -608,35 +608,19 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3">
-            {user ? (
-              <>
-                <span className="text-ink-muted">
-                  Signed in as <strong className="text-ink">{user.name || user.email}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await logout().catch(() => null);
-                  }}
-                  className="underline text-[0.75rem] text-ink hover:text-brass"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <span className="text-ink-muted">Not signed in</span>
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="font-medium text-xs text-brass underline hover:text-ink"
-                >
-                  Sign in to link reservation
-                </button>
-              </>
-            )}
-          </div>
+          {/* Signed-in guests already have the account menu; only guests need the prompt. */}
+          {!user && (
+            <div className="flex items-center gap-3">
+              <span className="text-ink-muted">Not signed in</span>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="font-medium text-xs text-brass underline hover:text-ink"
+              >
+                Sign in to link reservation
+              </button>
+            </div>
+          )}
         </div>
 
         {error && (

@@ -24,6 +24,9 @@ import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 const REFUNDABLE_PAYMENT = new Set(["CAPTURED", "PARTIAL_REFUND"]);
+// Bookings whose money is already settled: refunded, with the bank, or cancelled.
+// A cancelled booking whose refund failed has its own "Send the refund again".
+const MONEY_SETTLED = new Set(["REFUNDED", "REFUND_PENDING", "CANCELLED", "EXPIRED"]);
 
 type BookingDrawerProps = {
   bookingNumber: string | null;
@@ -49,7 +52,10 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
   const booking = detail.data;
 
   const transitions = booking ? ADMIN_BOOKING_TRANSITIONS[booking.status] : [];
-  const canRefund = Boolean(booking?.payments.some((p) => REFUNDABLE_PAYMENT.has(p.status)));
+  const hasPaidMoney = Boolean(booking?.payments.some((p) => REFUNDABLE_PAYMENT.has(p.status)));
+  // A cancellation that kept a fee leaves the payment part-refunded, but the
+  // booking is finished, so there's nothing left to refund from here.
+  const canRefund = hasPaidMoney && !MONEY_SETTLED.has(booking!.status);
   const toChange = (to: StatusChange["to"]): StatusChange | null =>
     booking
       ? {
@@ -59,7 +65,7 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
           from: booking.status,
           to,
           // Confirming by hand with nothing captured: the money gets recorded first.
-          needsPayment: to === "CONFIRMED" && !canRefund,
+          needsPayment: to === "CONFIRMED" && !hasPaidMoney,
           amountDue: booking.totalAmount,
         }
       : null;
@@ -174,7 +180,9 @@ function BookingBody({
         {[
           { label: "Trip value", value: formatInr(booking.totalAmount) },
           { label: "Paid", value: formatInr(paid) },
-          { label: "Travellers", value: String(booking.travellers) },
+          booking.refundedAmount > 0
+            ? { label: "Refunded", value: formatInr(booking.refundedAmount) }
+            : { label: "Travellers", value: String(booking.travellers) },
         ].map((item) => (
           <div key={item.label} className="px-4 py-3">
             <p className="text-xs text-stone-500">{item.label}</p>

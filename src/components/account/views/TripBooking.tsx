@@ -99,11 +99,11 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
           <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
         ) : null}
         {trip ? <Link href={tripPath(trip)} className="btn btn-crimson">View itinerary</Link> : null}
-        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
+        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&from=trip`} className="btn btn-ghost-paper">
           Get help
         </Link>
         {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) ? (
-          <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&topic=cancel`} className="btn btn-ghost-paper">
+          <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&topic=cancel&from=trip`} className="btn btn-ghost-paper">
             Ask to cancel
           </Link>
         ) : null}
@@ -161,6 +161,11 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
           <Line label="Total, taxes included">
             <span className="font-price text-base">{rupees(booking.totalAmount)}</span>
           </Line>
+          {booking.paidAmount > 0 ? (
+            <Line label={booking.paidAmount < booking.totalAmount && booking.refundedAmount === 0 ? "Paid so far" : "Paid"}>
+              <span className="font-price">{rupees(booking.paidAmount)}</span>
+            </Line>
+          ) : null}
           {payment?.paymentMethod ? <Line label="Method">{methodLabel(payment.paymentMethod)}</Line> : null}
           {payment?.gatewayPaymentId ? <Line label="Payment reference">{payment.gatewayPaymentId}</Line> : null}
           {booking.gstin ? (
@@ -170,10 +175,17 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
               {booking.gstin}
             </Line>
           ) : null}
-          {booking.latestRefund ? (
-            <Line label={`Refund (${booking.latestRefund.status.toLowerCase()})`}>
-              <span className="font-price">{rupees(booking.latestRefund.amount)}</span>
-              {booking.latestRefund.arn ? <span className="block text-xs">Bank reference {booking.latestRefund.arn}</span> : null}
+          {booking.refundedAmount > 0 ? (
+            <Line label="Refunded">
+              <span className="font-price">{rupees(booking.refundedAmount)}</span>
+              {booking.latestRefund?.status === "PROCESSED" && booking.latestRefund.arn ? (
+                <span className="block text-xs">Bank reference {booking.latestRefund.arn}</span>
+              ) : null}
+            </Line>
+          ) : null}
+          {booking.pendingRefundAmount > 0 ? (
+            <Line label="Refund on its way">
+              <span className="font-price">{rupees(booking.pendingRefundAmount)}</span>
             </Line>
           ) : null}
         </dl>

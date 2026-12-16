@@ -103,14 +103,12 @@ function RefundDialog({
   const canDropTravellers = !cancelling && scope === "partial" && !effectivelyFull && stillHoldsSeats && target.travellers > 1;
   const canSubmit = Boolean(preview.data) && remaining > 0 && amount !== null && !backRefMissing && !submit.isPending;
 
-  const applyPolicyAmount = () => {
-    if (!quote) return;
-    if (!cancelling && quote.finalRefundAmount >= remaining) {
-      setScope("full");
-      return;
-    }
-    setScope("partial");
-    setAmountInput(policyAmount > 0 ? String(policyAmount) : "");
+  // The cancellation policy only applies when the booking is being cancelled.
+  // The amount starts at the policy amount; this puts it back after an edit.
+  const showPolicy = cancelling && !resend;
+  const offPolicy = showPolicy && scope === "partial" && amountText !== (policyAmount > 0 ? String(policyAmount) : "");
+  const resetToPolicy = () => {
+    setAmountInput(null);
     setTouched(false);
   };
 
@@ -127,7 +125,7 @@ function RefundDialog({
       reason,
       travellersDroppingOut: releaseSeats,
       adminNotes: notes.trim() || (resend ? `Sent again after ${resend.refundNumber} failed at the bank` : undefined),
-      policyApplied: quote?.tierLabel,
+      policyApplied: showPolicy ? quote?.tierLabel : undefined,
       ...(cancelling ? { cancelBooking: true } : {}),
       ...(offline ? { paidBack: { method: backMethod, reference: backRef.trim() || undefined } } : {}),
     });
@@ -141,6 +139,7 @@ function RefundDialog({
     const result = submit.data;
     const failed = result.refund.status === "FAILED";
     const paidByHand = result.refund.speedProcessed === "offline";
+    const demo = Boolean(result.refund.gatewayRefundId?.startsWith("rfnd_demo_"));
     return (
       <Modal
         open
@@ -169,7 +168,9 @@ function RefundDialog({
             >
               {paidByHand
                 ? "The refund is complete on the booking."
-                : result.refund.arn
+                : demo
+                  ? "Recorded in demo mode. No money moved, so there's no bank reference."
+                  : result.refund.arn
                   ? "The bank reference (ARN) is ready to share with the guest."
                   : "The bank reference (ARN) usually arrives within a day; sync it from Refunds."}
             </Callout>
@@ -179,7 +180,9 @@ function RefundDialog({
               { label: "Refund number", value: <span className="oxd-num">{result.refund.refundNumber}</span> },
               ...(paidByHand
                 ? [{ label: "Your reference", value: result.refund.arn ?? "None given" }]
-                : [
+                : demo
+                  ? []
+                  : [
                     { label: "Gateway reference", value: result.refund.gatewayRefundId ?? "Pending" },
                     { label: "Bank ARN", value: result.refund.arn ?? "Awaiting bank" },
                   ]),
@@ -277,19 +280,23 @@ function RefundDialog({
               <span className="text-xs text-stone-500">Still refundable</span>
               <span className="oxd-num text-xl font-semibold text-stone-900">{formatInr(remaining)}</span>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3 text-[13px]">
-              <div className="min-w-0">
-                <p className="font-medium text-stone-800">{quote.tierLabel}</p>
-                <p className="text-xs text-stone-500">
-                  Policy amount {formatInr(quote.finalRefundAmount)}
-                  {quote.suggestedDeduction > 0 && <> after a {formatInr(quote.suggestedDeduction)} fee</>}
-                  {quote.policyNotes && <> · {quote.policyNotes}</>}
-                </p>
+            {showPolicy && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3 text-[13px]">
+                <div className="min-w-0">
+                  <p className="font-medium text-stone-800">{quote.tierLabel}</p>
+                  <p className="text-xs text-stone-500">
+                    {`The cancellation policy gives back ${formatInr(policyAmount)}`}
+                    {remaining - policyAmount > 0 && ` and keeps ${formatInr(Math.round((remaining - policyAmount) * 100) / 100)}`}
+                    .
+                  </p>
+                </div>
+                {offPolicy && (
+                  <Button size="sm" onClick={resetToPolicy}>
+                    Back to {formatInr(policyAmount)}
+                  </Button>
+                )}
               </div>
-              <Button size="sm" onClick={applyPolicyAmount}>
-                Use policy amount
-              </Button>
-            </div>
+            )}
           </div>
 
           {!cancelling && (

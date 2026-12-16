@@ -69,6 +69,8 @@ export type BookingDetail = {
   };
   payments: BookingPayment[];
   adminNotes: string | null;
+  /** Total of refunds the bank has paid out. */
+  refundedAmount: number;
   /** Cancelled, but the bank failed the refund, so the guest is still owed money. */
   refundOwed: {
     amount: number;

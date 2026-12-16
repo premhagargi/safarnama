@@ -181,6 +181,8 @@ function simulatedRefund(
   const simulatedPaise = amountPaise || 50000;
   const mockArn = `ARN${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
   const mockRfndId = `${idPrefix}${crypto.randomBytes(7).toString("hex")}`;
+  // A demo refund moves no money, so no bank ever gives it a reference.
+  const demo = idPrefix === "rfnd_demo_";
 
   return {
     id: mockRfndId,
@@ -190,11 +192,13 @@ function simulatedRefund(
     payment_id: options.paymentId,
     notes: options.notes,
     receipt: options.receipt,
-    acquirer_data: {
-      arn: mockArn,
-      rrn: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
-      utr: `UTR-${mockArn}`,
-    },
+    acquirer_data: demo
+      ? {}
+      : {
+          arn: mockArn,
+          rrn: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
+          utr: `UTR-${mockArn}`,
+        },
     created_at: Math.floor(Date.now() / 1000),
     status: "processed",
     speed_processed: speed === "optimum" ? "instant" : "normal",

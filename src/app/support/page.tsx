@@ -100,6 +100,15 @@ function SupportContent() {
   const prefillBooking = searchParams.get("booking") || "";
   // "Ask to cancel" on a booking opens the ticket form ready for a cancellation.
   const wantsCancel = searchParams.get("topic") === "cancel" && Boolean(prefillBooking);
+  // Came here from a booking: offer the way back to it.
+  const cameFrom = searchParams.get("from");
+  const backLink = /^[A-Z0-9-]{6,40}$/.test(prefillBooking)
+    ? cameFrom === "trip"
+      ? { href: `/account/trips/${prefillBooking}/`, label: "Back to your trip" }
+      : cameFrom === "booking"
+        ? { href: `/booking/?n=${prefillBooking}`, label: "Back to your booking" }
+        : null
+    : null;
 
   // Right column active tool tab
   const [activeTab, setActiveTab] = useState<"booking_status" | "track_ticket">("booking_status");
@@ -282,6 +291,12 @@ function SupportContent() {
       <div className="wrap max-w-5xl grid gap-14">
         {/* Header */}
         <div className="grid gap-3 border-b border-paper-line pb-8">
+          {backLink && (
+            <Link href={backLink.href} className="-mt-2 mb-2 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-ink hover:text-brass">
+              <Icon name="arrowLeft" size={16} />
+              {backLink.label}
+            </Link>
+          )}
           <p className="t-meta text-brass">Help</p>
           <h1 className="t-display-l">
             Ask us <em className="font-normal italic">anything.</em>

@@ -32,6 +32,9 @@ export interface CustomerBooking {
     gatewayPaymentId: string | null;
     createdAt: string;
   }>;
+  paidAmount: number;
+  refundedAmount: number;
+  pendingRefundAmount: number;
   latestRefund: {
     id: string;
     refundNumber: string;

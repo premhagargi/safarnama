@@ -108,8 +108,13 @@ export async function POST(req: NextRequest) {
     const latestRefund = booking.refunds[0] || null;
     let bankGuidance: string | null = null;
 
+    // A demo refund moved no money, so there's no bank step and no bank reference.
+    const demoRefund = Boolean(latestRefund?.gatewayRefundId?.startsWith("rfnd_demo_"));
+
     if (latestRefund) {
-      if (latestRefund.status === "PROCESSED" && !latestRefund.gatewayRefundId) {
+      if (latestRefund.status === "PROCESSED" && demoRefund) {
+        bankGuidance = "This refund was recorded in demo mode, so no money moved.";
+      } else if (latestRefund.status === "PROCESSED" && !latestRefund.gatewayRefundId) {
         // Paid back by the team directly (bank transfer, UPI, cash), not through the card network.
         bankGuidance = "We've paid this refund back to you directly. If you can't find it, reply to your confirmation email and we'll send the payment details.";
       } else if (latestRefund.status === "PROCESSED") {
@@ -164,7 +169,7 @@ export async function POST(req: NextRequest) {
               amount: Number(latestRefund.amount),
               deductionAmount: Number(latestRefund.deductionAmount),
               speed: latestRefund.speed,
-              arn: latestRefund.arn,
+              arn: demoRefund ? null : latestRefund.arn,
               reason: latestRefund.reason,
               policyApplied: latestRefund.policyApplied,
               bankGuidance,

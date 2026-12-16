@@ -190,7 +190,7 @@ export function BookingStatus() {
         <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/`} className="btn btn-primary-paper">
           View booking
         </Link>
-        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}`} className="btn btn-ghost-paper">
+        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&from=booking`} className="btn btn-ghost-paper">
           Message the team
         </Link>
         <button

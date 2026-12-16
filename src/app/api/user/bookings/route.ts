@@ -66,11 +66,11 @@ export async function GET(req: NextRequest) {
             amount: true,
             status: true,
             arn: true,
+            gatewayRefundId: true,
             createdAt: true,
             processedAt: true,
           },
           orderBy: { createdAt: "desc" },
-          take: 1,
         },
       },
       orderBy: { createdAt: "desc" },
@@ -126,10 +126,20 @@ export async function GET(req: NextRequest) {
           amount: Number(p.amount),
           createdAt: p.createdAt.toISOString(),
         })),
+        // What the guest has paid and had back, across every payment and refund.
+        paidAmount: b.payments
+          .filter((p) => ["CAPTURED", "PARTIAL_REFUND", "REFUNDED"].includes(p.status))
+          .reduce((sum, p) => sum + Number(p.amount), 0),
+        refundedAmount: b.refunds.filter((r) => r.status === "PROCESSED").reduce((sum, r) => sum + Number(r.amount), 0),
+        pendingRefundAmount: b.refunds.filter((r) => r.status === "PENDING").reduce((sum, r) => sum + Number(r.amount), 0),
         latestRefund: b.refunds[0]
           ? {
-              ...b.refunds[0],
+              id: b.refunds[0].id,
+              refundNumber: b.refunds[0].refundNumber,
               amount: Number(b.refunds[0].amount),
+              status: b.refunds[0].status,
+              // A demo refund moved no money, so it has no bank reference to show.
+              arn: b.refunds[0].gatewayRefundId?.startsWith("rfnd_demo_") ? null : b.refunds[0].arn,
               createdAt: b.refunds[0].createdAt.toISOString(),
               processedAt: b.refunds[0].processedAt?.toISOString() ?? null,
             }

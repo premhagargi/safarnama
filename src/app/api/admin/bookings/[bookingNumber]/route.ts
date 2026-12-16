@@ -78,6 +78,10 @@ export async function GET(
 
     const payload = (inquiry?.payload as Record<string, unknown>) || {};
     const owed = await failedCancellationRefund(prisma, booking.id);
+    const refunded = await prisma.refund.aggregate({
+      where: { bookingId: booking.id, status: "PROCESSED" },
+      _sum: { amount: true },
+    });
 
     return ok({
       booking: {
@@ -117,6 +121,8 @@ export async function GET(
           createdAt: p.createdAt.toISOString(),
           ...offlineDetails(p.paymentMethod, p.eventLog),
         })),
+        // Money that has gone back to the guest.
+        refundedAmount: Number(refunded._sum.amount ?? 0),
         // Cancelled, but the bank failed the refund: the guest is still owed this.
         refundOwed: owed
           ? {

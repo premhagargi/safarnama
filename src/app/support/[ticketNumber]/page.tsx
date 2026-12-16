@@ -383,9 +383,12 @@ export default function TicketChatPage({
               <div className="flex flex-wrap items-center justify-between gap-3 bg-paper-50/60 p-3.5 rounded-2xl">
                 <div className="flex items-center gap-3">
                   <span className="font-semibold text-ink">Linked trip:</span>
-                  <span className="font-[family-name:var(--font-mono)] text-brass font-medium">
+                  <Link
+                    href={`/account/trips/${encodeURIComponent(ticket.booking.bookingNumber)}/`}
+                    className="font-[family-name:var(--font-mono)] text-brass font-medium underline-offset-2 hover:underline"
+                  >
                     {ticket.booking.bookingNumber}
-                  </span>
+                  </Link>
                   {ticket.booking.packageName && (
                     <span className="text-ink-muted">· {ticket.booking.packageName}</span>
                   )}
