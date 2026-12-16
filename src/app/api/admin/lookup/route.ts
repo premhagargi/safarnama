@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +116,7 @@ export async function GET(req: NextRequest) {
             leadName: true,
             leadEmail: true,
             status: true,
-            package: { select: { name: true, destination: true } },
+            package: { select: { name: true, slug: true, destination: true } },
           },
         },
       },
@@ -190,7 +191,7 @@ export async function GET(req: NextRequest) {
         bookingNumber: r.booking.bookingNumber,
         leadName: r.booking.leadName,
         leadEmail: r.booking.leadEmail,
-        tripName: r.booking.package.name,
+        tripName: packageLabel(r.booking.package),
         createdAt: r.createdAt.toISOString(),
       })),
       tickets: tickets.map((t) => ({

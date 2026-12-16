@@ -41,6 +41,7 @@ import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { OFFLINE_METHOD_LABELS, offlineMethodFromTag, offlineMethodTag, parseReceivedMoney, type ReceivedMoney } from "@/lib/offline-payment";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -96,7 +97,7 @@ export async function GET(
         package: {
           id: booking.package.id,
           slug: booking.package.slug,
-          name: booking.package.name,
+          name: packageLabel(booking.package),
           destination: booking.package.destination,
           durationDays: booking.package.durationDays,
           durationNights: booking.package.durationNights,

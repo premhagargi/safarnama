@@ -31,6 +31,7 @@ import {
 import { LedgerConflictError, releaseTravellers } from "@/lib/seat-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { parsePaidBack, type PaidBack } from "@/lib/offline-payment";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
   if (!guard.ok) return guard.response;
   const { prisma } = guard;
   try {
+    await releaseStaleDemoReservations(prisma);
     const sp = req.nextUrl.searchParams;
     const { page, limit, skip } = parsePagination(sp, { limit: 25, maxLimit: 100 });
     const status = pickEnum(sp.get("status"), STATUSES);
@@ -125,7 +127,7 @@ export async function GET(req: NextRequest) {
         customerId: r.booking.userId,
         leadName: r.booking.leadName,
         leadEmail: r.booking.leadEmail,
-        packageName: r.booking.package.name,
+        packageName: packageLabel(r.booking.package),
         destination: r.booking.package.destination,
         amount: Number(r.amount),
         deductionAmount: Number(r.deductionAmount),

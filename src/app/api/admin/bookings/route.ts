@@ -13,6 +13,7 @@ import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { requireAdmin, parsePagination } from "@/lib/admin/guard";
 import { ok, serverError } from "@/lib/api";
 import type { BookingStatus } from "@prisma/client";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +114,7 @@ export async function GET(req: NextRequest) {
         leadEmail: b.leadEmail,
         leadPhone: b.leadPhone,
         circuitSlug: b.package?.slug ?? "—",
-        packageName: b.package?.name ?? b.package?.slug ?? "—",
+        packageName: packageLabel(b.package),
         pax: b.travellers,
         travellers: b.travellers,
         totalAmountInr: Number(b.totalAmount),
@@ -126,7 +127,7 @@ export async function GET(req: NextRequest) {
         createdAt: b.createdAt instanceof Date ? b.createdAt.toISOString() : String(b.createdAt),
         confirmedAt: b.confirmedAt instanceof Date ? b.confirmedAt.toISOString() : b.confirmedAt ? String(b.confirmedAt) : null,
         referralCode: b.referralCode ?? null,
-        package: b.package,
+        package: b.package ? { ...b.package, name: packageLabel(b.package) } : null,
         payments: (b as any).payments ?? [],
       };
     });

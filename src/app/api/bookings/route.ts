@@ -21,6 +21,7 @@ import { normalizePhoneNumber } from "@/lib/phone";
 import crypto from "crypto";
 import { signBookingToken } from "@/lib/booking-access";
 import { allTrips } from "@/data/queries";
+import { departureLabel } from "@/lib/departure-label";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { recordOptIn } from "@/lib/whatsapp/outbox";
 
@@ -111,7 +112,7 @@ export async function POST(req: NextRequest) {
                 update: {},
                 create: {
                   slug: packageSlug,
-                  name: `${t.name} · ${dep.start}`,
+                  name: departureLabel(packageSlug) ?? `${t.name} · ${dep.start}`,
                   type: t.type === "tour" ? "TOUR" : "VACATION",
                   destination: t.destination,
                   durationDays: t.days,

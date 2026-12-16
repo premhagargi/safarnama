@@ -11,6 +11,7 @@ import { ok, err, serverError } from "@/lib/api";
 import { sendTicketClosedEmail } from "@/lib/email";
 import { afterResponse, notifyTicketClosed } from "@/lib/whatsapp/outbox";
 import type { TicketStatus, TicketPriority } from "@prisma/client";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 
@@ -146,7 +147,7 @@ export async function GET(
               leadPhone: ticket.booking.leadPhone,
               totalAmount: Number(ticket.booking.totalAmount),
               referralCode: ticket.booking.referralCode,
-              packageName: ticket.booking.package.name,
+              packageName: packageLabel(ticket.booking.package),
               destination: ticket.booking.package.destination,
               duration: `${ticket.booking.package.durationDays}D / ${ticket.booking.package.durationNights}N`,
               createdAt: ticket.booking.createdAt.toISOString(),

@@ -10,7 +10,17 @@ export type OverviewData = {
   service?: ServiceHealth;
   financials?: {
     grossRevenueInr?: number;
-    bookings?: { confirmed?: number; pending?: number; paymentInitiated?: number; cancelled?: number; total?: number };
+    bookings?: {
+      confirmed?: number;
+      pending?: number;
+      paymentInitiated?: number;
+      cancelled?: number;
+      completed?: number;
+      refundPending?: number;
+      refunded?: number;
+      expired?: number;
+      total?: number;
+    };
     refunds?: { totalRefundedInr?: number; count?: number };
   };
   capacity?: {
@@ -29,6 +39,7 @@ export type OverviewData = {
       bookingNumber: string;
       guestName: string;
       circuitSlug: string;
+      packageName?: string;
       pax: number;
       totalAmountInr: number;
       status: string;

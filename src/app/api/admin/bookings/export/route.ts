@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/guard";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
       return [
         escapeCsv(b.bookingNumber),
         escapeCsv(b.status),
-        escapeCsv(b.package.name),
+        escapeCsv(packageLabel(b.package)),
         escapeCsv(b.package.destination),
         escapeCsv(b.travellers),
         escapeCsv(Number(b.totalAmount)),

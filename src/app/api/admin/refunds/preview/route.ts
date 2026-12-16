@@ -12,6 +12,7 @@ import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
 import { calculateRefundQuote } from "@/lib/refund-policy";
 import { releaseStaleDemoReservations } from "@/lib/refund-ledger";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
         status: booking.status,
         totalAmount: Number(booking.totalAmount),
         travellers: booking.travellers,
-        packageName: booking.package.name,
+        packageName: packageLabel(booking.package),
       },
       payment: {
         id: payment.id,

@@ -14,6 +14,8 @@ import { requireAdmin } from "@/lib/admin/guard";
 import { computeServiceHealth } from "@/lib/admin/service-health";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { ok, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
+import { releaseStaleDemoReservations } from "@/lib/refund-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,9 @@ export async function GET(req: NextRequest) {
     if (!prisma) return serverError("Database not configured");
 
     await releaseLapsedHolds(prisma);
+    // A demo refund cut short (slow database, timeout) would otherwise sit in
+    // "with the bank" and the Refunds badge for ever; nothing moved, so free it.
+    await releaseStaleDemoReservations(prisma);
     const now = new Date();
     const service = await computeServiceHealth(prisma, now);
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -135,6 +140,7 @@ export async function GET(req: NextRequest) {
           package: {
             select: {
               slug: true,
+              name: true,
             },
           },
         },
@@ -218,6 +224,10 @@ export async function GET(req: NextRequest) {
           pending: bookingStatusMap["PENDING"] ?? 0,
           paymentInitiated: bookingStatusMap["PAYMENT_INITIATED"] ?? 0,
           cancelled: bookingStatusMap["CANCELLED"] ?? 0,
+          completed: bookingStatusMap["COMPLETED"] ?? 0,
+          refundPending: bookingStatusMap["REFUND_PENDING"] ?? 0,
+          refunded: bookingStatusMap["REFUNDED"] ?? 0,
+          expired: bookingStatusMap["EXPIRED"] ?? 0,
           total: Object.values(bookingStatusMap).reduce((a, b) => a + b, 0),
         },
         refunds: {
@@ -283,6 +293,7 @@ export async function GET(req: NextRequest) {
           bookingNumber: b.bookingNumber,
           guestName: b.leadName,
           circuitSlug: b.package?.slug ?? "—",
+          packageName: packageLabel(b.package),
           pax: b.travellers,
           totalAmountInr: Number(b.totalAmount),
           status: b.status,

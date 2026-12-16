@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, notFound, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,7 @@ export async function GET(
         status: refund.booking.status,
         totalAmount: Number(refund.booking.totalAmount),
         travellers: refund.booking.travellers,
-        packageName: refund.booking.package.name,
+        packageName: packageLabel(refund.booking.package),
         destination: refund.booking.package.destination,
       },
       payment: {

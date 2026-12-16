@@ -89,9 +89,13 @@ function DashboardContent({ data }: { data: OverviewData }) {
           <PipelineBar
             segments={[
               { label: "Confirmed", value: bookings?.confirmed ?? 0, color: "bg-emerald-500", href: "/admin/bookings?status=CONFIRMED" },
+              { label: "Completed", value: bookings?.completed ?? 0, color: "bg-emerald-800", href: "/admin/bookings?status=COMPLETED" },
               { label: "Payment processing", value: bookings?.paymentInitiated ?? 0, color: "bg-sky-500", href: "/admin/bookings?status=PAYMENT_INITIATED" },
               { label: "Awaiting payment", value: bookings?.pending ?? 0, color: "bg-amber-500", href: "/admin/bookings?status=PENDING" },
+              { label: "Refund pending", value: bookings?.refundPending ?? 0, color: "bg-orange-500", href: "/admin/bookings?status=REFUND_PENDING" },
+              { label: "Refunded", value: bookings?.refunded ?? 0, color: "bg-stone-600", href: "/admin/bookings?status=REFUNDED" },
               { label: "Cancelled", value: bookings?.cancelled ?? 0, color: "bg-stone-400", href: "/admin/bookings?status=CANCELLED" },
+              { label: "Expired", value: bookings?.expired ?? 0, color: "bg-stone-300", href: "/admin/bookings?status=EXPIRED" },
             ]}
           />
         </CardBody>
@@ -117,7 +121,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium text-stone-900">{b.guestName}</p>
                       <p className="truncate text-xs text-stone-500">
-                        <span className="oxd-num">{b.bookingNumber}</span> · {humanize(b.circuitSlug)} · {pluralize(b.pax, "seat")}
+                        <span className="oxd-num">{b.bookingNumber}</span> · {b.packageName ?? humanize(b.circuitSlug)} · {pluralize(b.pax, "seat")}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
