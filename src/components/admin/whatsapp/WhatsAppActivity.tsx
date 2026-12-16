@@ -9,7 +9,7 @@ import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDateTime } from "@/lib/admin/ui/format";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
-import { SectionTitle } from "@/components/admin/ui/DetailList";
+import { DrawerSection } from "@/components/admin/ui/DetailList";
 import { WA_STATUS, lastEvent, type WhatsAppList, type WhatsAppMessageView } from "./types";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
@@ -29,14 +29,13 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
   const subject = bookingNumber ? "booking" : "request";
 
   return (
-    <section>
-      <SectionTitle>WhatsApp</SectionTitle>
+    <DrawerSection title="WhatsApp" flush={!query.isPending && !query.isError && query.data.messages.length > 0}>
       {query.isPending ? (
-        <div className="rounded-xl border border-stone-200 px-4 py-3">
+        <div>
           <LoadingArea label="Loading WhatsApp messages" className="min-h-10" />
         </div>
       ) : query.isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] text-stone-600">{errorMessage(query.error)}</p>
           <Button size="sm" icon="refresh" loading={query.isFetching} onClick={() => query.refetch()}>
             Try again
@@ -47,13 +46,13 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
           Nothing sent on WhatsApp for this {subject}. Guests get updates here only if they ticked the WhatsApp box when booking.
         </p>
       ) : (
-        <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
+        <ul className="divide-y divide-stone-100">
           {query.data.messages.map((m) => (
             <MessageRow key={m.id} m={m} />
           ))}
         </ul>
       )}
-    </section>
+    </DrawerSection>
   );
 }
 

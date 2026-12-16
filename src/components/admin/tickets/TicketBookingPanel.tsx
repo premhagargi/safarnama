@@ -52,7 +52,7 @@ export function TicketBookingPanel({
   });
 
   return (
-    <div className="rounded-xl border border-stone-200">
+    <div>
       <div className="flex items-start justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
@@ -69,7 +69,7 @@ export function TicketBookingPanel({
         <span className="oxd-num shrink-0 text-[13px] font-semibold text-stone-900">{formatInr(booking.totalAmount)}</span>
       </div>
       {booking.refunds.length > 0 && (
-        <ul className="divide-y divide-stone-100 border-t border-stone-200">
+        <ul className="divide-y divide-stone-100 border-t border-stone-100">
           {booking.refunds.map((rf) => (
             <li key={rf.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0 text-xs text-stone-500">

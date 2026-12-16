@@ -12,7 +12,7 @@ import { formatDateTime, humanize, whatsappHref } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
-import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { Field, Textarea } from "@/components/admin/ui/Field";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
@@ -81,9 +81,8 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
   const payload = Object.entries(inquiry.payload ?? {});
 
   return (
-    <div className="space-y-7">
-      <section>
-        <SectionTitle>Stage</SectionTitle>
+    <div className="space-y-3">
+      <DrawerSection title="Stage">
         <SegmentedControl
           label="Inquiry stage"
           options={INQUIRY_STATUSES.map((s) => ({ value: s, label: getStatusMeta(s).label }))}
@@ -91,10 +90,9 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
           onChange={(status) => update.mutate({ status })}
           className="flex-wrap"
         />
-      </section>
+      </DrawerSection>
 
-      <section>
-        <SectionTitle action={inquiry.email && <CustomerLink email={inquiry.email} label="Customer profile" />}>Contact</SectionTitle>
+      <DrawerSection title="Contact" action={inquiry.email && <CustomerLink email={inquiry.email} label="Customer profile" />}>
         <DetailList
           items={[
             { label: "Interested in", value: inquiryInterest(inquiry), wide: true },
@@ -133,27 +131,24 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
               : []),
           ]}
         />
-      </section>
+      </DrawerSection>
 
       {payload.length > 0 && (
-        <section>
-          <SectionTitle>What they told us</SectionTitle>
+        <DrawerSection title="What they told us">
           <DetailList items={payload.map(([k, v]) => ({ label: humanize(k.replace(/([a-z])([A-Z])/g, "$1_$2")), value: payloadValue(v) }))} />
-        </section>
+        </DrawerSection>
       )}
 
-      <section>
-        <SectionTitle>Itinerary</SectionTitle>
+      <DrawerSection title="Itinerary">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[13px] text-stone-600">Plan their days and send a link they can accept.</p>
           <ButtonLink href={`/admin/itineraries?inquiry=${encodeURIComponent(inquiry.id)}`} variant="secondary" size="sm" icon="route">
             Build an itinerary
           </ButtonLink>
         </div>
-      </section>
+      </DrawerSection>
 
-      <section>
-        <SectionTitle>Team notes</SectionTitle>
+      <DrawerSection title="Team notes">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -177,7 +172,7 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
             </Button>
           </div>
         </form>
-      </section>
+      </DrawerSection>
     </div>
   );
 }

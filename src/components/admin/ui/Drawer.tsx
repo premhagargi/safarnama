@@ -66,7 +66,7 @@ export function Drawer({
             <Button variant="ghost" size="sm" icon="close" onClick={onClose} aria-label="Close panel" />
           </div>
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto bg-stone-50 px-4 py-4 sm:px-5">{children}</div>
         {footer && (
           <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-200 bg-stone-50/70 px-5 py-3">
             {footer}

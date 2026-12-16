@@ -5,7 +5,7 @@ import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
-import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import type { ClubInvitation } from "./types";
 
@@ -43,7 +43,7 @@ export function InvitationDrawer({
       }
     >
       {invitation && (
-        <div className="space-y-7">
+        <div className="space-y-3">
           {invitation.passSerial && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <div>
@@ -53,10 +53,7 @@ export function InvitationDrawer({
               <CopyButton value={invitation.passSerial} what="Pass number" />
             </div>
           )}
-          <section>
-            <SectionTitle action={invitation.email && <CustomerLink email={invitation.email} label="Customer profile" />}>
-              Contact
-            </SectionTitle>
+          <DrawerSection title="Contact" action={invitation.email && <CustomerLink email={invitation.email} label="Customer profile" />}>
             <DetailList
               items={[
                 {
@@ -86,9 +83,8 @@ export function InvitationDrawer({
                 },
               ]}
             />
-          </section>
-          <section>
-            <SectionTitle>About them</SectionTitle>
+          </DrawerSection>
+          <DrawerSection title="About them">
             <DetailList
               items={[
                 { label: "Wants to go", value: invitation.wishlist || "—" },
@@ -98,7 +94,7 @@ export function InvitationDrawer({
                 ...(invitation.adminNotes ? [{ label: "Team notes", value: invitation.adminNotes, wide: true }] : []),
               ]}
             />
-          </section>
+          </DrawerSection>
         </div>
       )}
     </Drawer>

@@ -13,7 +13,7 @@ import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Field, Select } from "@/components/admin/ui/Field";
-import { SectionTitle } from "@/components/admin/ui/DetailList";
+import { DrawerSection } from "@/components/admin/ui/DetailList";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
@@ -118,96 +118,92 @@ function TicketBody({
   const [draft, setDraft] = useState("");
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-3">
       {ticket.sla && (ticket.sla.state !== "none" || ticket.sla.waitingOnTeamSince) && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5">
           <SlaPill sla={ticket.sla} />
           <WaitingSince since={ticket.sla.waitingOnTeamSince} />
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <div className="min-w-0">
-          <SectionTitle>Customer</SectionTitle>
-          <p className="text-[13px] font-medium text-stone-900">{ticket.customerName}</p>
-          <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-stone-600">
-            <a href={`mailto:${ticket.customerEmail}`} className="hover:underline">
-              {ticket.customerEmail}
-            </a>
-            {ticket.customerPhone && (
-              <>
-                <a href={`tel:${ticket.customerPhone}`} className="oxd-num hover:underline">
-                  {ticket.customerPhone}
-                </a>
-                <a
-                  href={whatsappHref(ticket.customerPhone)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-medium text-emerald-700 hover:underline"
+      <DrawerSection title="Customer" action={<CustomerLink email={ticket.customerEmail} />}>
+        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-stone-900">{ticket.customerName}</p>
+            <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-stone-600">
+              <a href={`mailto:${ticket.customerEmail}`} className="hover:underline">
+                {ticket.customerEmail}
+              </a>
+              {ticket.customerPhone && (
+                <>
+                  <a href={`tel:${ticket.customerPhone}`} className="oxd-num hover:underline">
+                    {ticket.customerPhone}
+                  </a>
+                  <a
+                    href={whatsappHref(ticket.customerPhone)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-emerald-700 hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                </>
+              )}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:w-72">
+            <Field label="Priority">
+              {(control) => (
+                <Select
+                  {...control}
+                  value={ticket.priority}
+                  disabled={updating}
+                  onChange={(e) => onUpdate({ priority: e.target.value as TicketPriority })}
                 >
-                  WhatsApp
-                </a>
-              </>
-            )}
-          </p>
-          <div className="mt-2">
-            <CustomerLink email={ticket.customerEmail} />
+                  {PRIORITIES.map((p) => (
+                    <option key={p} value={p}>
+                      {getStatusMeta(p).label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label="Status">
+              {(control) => (
+                <Select
+                  {...control}
+                  value={ticket.status}
+                  disabled={updating}
+                  onChange={(e) => onUpdate({ status: e.target.value as TicketStatus })}
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {getStatusMeta(s).label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:w-72">
-          <Field label="Priority">
-            {(control) => (
-              <Select
-                {...control}
-                value={ticket.priority}
-                disabled={updating}
-                onChange={(e) => onUpdate({ priority: e.target.value as TicketPriority })}
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {getStatusMeta(p).label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label="Status">
-            {(control) => (
-              <Select
-                {...control}
-                value={ticket.status}
-                disabled={updating}
-                onChange={(e) => onUpdate({ status: e.target.value as TicketStatus })}
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {getStatusMeta(s).label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </div>
-      </section>
+      </DrawerSection>
 
       {ticket.booking && (
-        <section>
-          <SectionTitle>Linked booking</SectionTitle>
+        <DrawerSection title="Linked booking" flush>
           <TicketBookingPanel
             booking={ticket.booking}
             onRefundSynced={onChanged}
             onInsertRefund={(rf) => setDraft(refundReplyText(ticket.customerName, rf))}
           />
-        </section>
+        </DrawerSection>
       )}
 
-      <section aria-label="Conversation">
-        <SectionTitle>Conversation</SectionTitle>
+      <DrawerSection title="Conversation" aria-label="Conversation">
         <TicketConversation messages={ticket.messages} customerName={ticket.customerName} />
-      </section>
+      </DrawerSection>
 
       {ticket.status !== "CLOSED" ? (
-        <section className="border-t border-stone-200 pt-5">
+        <DrawerSection title="Reply">
           <ReplyComposer
             ticketNumber={ticket.ticketNumber}
             customerName={ticket.customerName}
@@ -215,9 +211,9 @@ function TicketBody({
             onDraftChange={setDraft}
             onSent={onChanged}
           />
-        </section>
+        </DrawerSection>
       ) : (
-        <p className="rounded-xl bg-stone-50 px-4 py-3 text-[13px] text-stone-500">
+        <p className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-[13px] text-stone-500">
           This ticket is closed{ticket.resolutionNotes ? `: ${ticket.resolutionNotes}` : "."} Reopen it from Status to reply.
         </p>
       )}

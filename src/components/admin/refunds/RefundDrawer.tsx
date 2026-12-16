@@ -8,7 +8,7 @@ import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
-import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { Callout } from "@/components/admin/ui/Callout";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
@@ -56,7 +56,7 @@ export function RefundDrawer({
       ) : !refund ? (
         <EmptyState icon="refunds" title="Refund not in this view" description="Clear the filters or search for the refund number." />
       ) : (
-        <div className="space-y-7">
+        <div className="space-y-3">
           {refund.status === "FAILED" && (
             <Callout tone="danger" title="The gateway rejected this refund">
               {refund.seatsRestored > 0
@@ -73,7 +73,7 @@ export function RefundDrawer({
             </Callout>
           )}
 
-          <div className="grid grid-cols-3 divide-x divide-stone-200 rounded-xl border border-stone-200">
+          <div className="grid grid-cols-3 divide-x divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
             {[
               { label: "Refunded", value: formatInr(refund.amount) },
               { label: "Original payment", value: formatInr(refund.originalPaymentAmount) },
@@ -86,9 +86,8 @@ export function RefundDrawer({
             ))}
           </div>
 
-          <section>
-            <SectionTitle>Bank reference</SectionTitle>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+          <DrawerSection title="Bank reference">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs text-stone-500">
                   {refund.speed === "offline" ? "Reference for the payment you sent back" : "ARN — share with the guest so their bank can trace it"}
@@ -97,10 +96,9 @@ export function RefundDrawer({
               </div>
               {refund.arn && <CopyButton value={refund.arn} what="ARN" />}
             </div>
-          </section>
+          </DrawerSection>
 
-          <section>
-            <SectionTitle action={<CustomerLink email={refund.leadEmail} label="Customer profile" />}>Details</SectionTitle>
+          <DrawerSection title="Details" action={<CustomerLink email={refund.leadEmail} label="Customer profile" />}>
             <DetailList
               items={[
                 {
@@ -129,7 +127,7 @@ export function RefundDrawer({
                 ...(refund.adminNotes ? [{ label: "Team notes", value: refund.adminNotes, wide: true }] : []),
               ]}
             />
-          </section>
+          </DrawerSection>
         </div>
       )}
     </Drawer>

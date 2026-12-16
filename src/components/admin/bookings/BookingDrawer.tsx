@@ -12,7 +12,7 @@ import { useNow } from "@/lib/admin/ui/use-now";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
-import { DetailList, SectionTitle } from "@/components/admin/ui/DetailList";
+import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Textarea } from "@/components/admin/ui/Field";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
@@ -71,7 +71,7 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
       size="lg"
       title={<span className="oxd-num">{bookingNumber}</span>}
       badge={booking && <StatusBadge status={booking.status} />}
-      subtitle={booking ? `${booking.package.name} · ${booking.package.destination}` : undefined}
+      subtitle={booking ? booking.package.name : undefined}
       footer={
         booking && (
           <>
@@ -147,7 +147,7 @@ function BookingBody({
   const holdLeft = booking.expiresAt && isAwaitingPayment(booking.status) ? new Date(booking.expiresAt).getTime() - now : null;
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-3">
       {holdLeft !== null && (
         <Callout tone={holdLeft <= 3_600_000 ? "warning" : "info"} title="Seats are on hold awaiting payment">
           {holdLeft > 0
@@ -170,7 +170,7 @@ function BookingBody({
         </Callout>
       )}
 
-      <div className="grid grid-cols-3 divide-x divide-stone-200 rounded-xl border border-stone-200">
+      <div className="grid grid-cols-3 divide-x divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
         {[
           { label: "Trip value", value: formatInr(booking.totalAmount) },
           { label: "Paid", value: formatInr(paid) },
@@ -183,8 +183,7 @@ function BookingBody({
         ))}
       </div>
 
-      <section>
-        <SectionTitle action={<CustomerLink email={booking.leadEmail} label="Customer profile" />}>Lead guest</SectionTitle>
+      <DrawerSection title="Lead guest" action={<CustomerLink email={booking.leadEmail} label="Customer profile" />}>
         <DetailList
           items={[
             { label: "Name", value: booking.leadName },
@@ -217,10 +216,9 @@ function BookingBody({
             },
           ]}
         />
-      </section>
+      </DrawerSection>
 
-      <section>
-        <SectionTitle>Status</SectionTitle>
+      <DrawerSection title="Status">
         {transitions.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {transitions.map((to) => (
@@ -234,14 +232,13 @@ function BookingBody({
             No manual status changes from here. Refund statuses are set by the refund flow.
           </p>
         )}
-      </section>
+      </DrawerSection>
 
-      <section>
-        <SectionTitle>Trip</SectionTitle>
+      <DrawerSection title="Trip">
         <DetailList
           items={[
             { label: "Package", value: booking.package.name },
-            { label: "Destination", value: booking.package.destination },
+            { label: "Destination", value: <span className="capitalize">{booking.package.destination}</span> },
             { label: "Duration", value: `${booking.package.durationDays}D / ${booking.package.durationNights}N` },
             {
               label: "Seats left on package",
@@ -259,14 +256,13 @@ function BookingBody({
             ...(booking.referralCode ? [{ label: "Scout referral", value: booking.referralCode }] : []),
           ]}
         />
-      </section>
+      </DrawerSection>
 
-      <section>
-        <SectionTitle>Payments</SectionTitle>
+      <DrawerSection title="Payments" flush={booking.payments.length > 0}>
         {booking.payments.length === 0 ? (
           <p className="text-[13px] text-stone-500">No payment attempts yet.</p>
         ) : (
-          <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
+          <ul className="divide-y divide-stone-100">
             {booking.payments.map((p) => (
               <li key={p.id} className="flex items-start justify-between gap-3 px-4 py-3">
                 <div className="min-w-0 text-xs text-stone-500">
@@ -292,13 +288,12 @@ function BookingBody({
             ))}
           </ul>
         )}
-      </section>
+      </DrawerSection>
 
       <WhatsAppActivity bookingNumber={booking.bookingNumber} />
 
       <StaffNotes bookingNumber={booking.bookingNumber} initial={booking.adminNotes ?? ""} />
 
-      <p className="text-xs text-stone-500">{pluralize(booking.travellers, "traveller")} on this booking.</p>
     </div>
   );
 }
@@ -322,8 +317,7 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
   });
 
   return (
-    <section>
-      <SectionTitle>Team notes</SectionTitle>
+    <DrawerSection title="Team notes">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -342,6 +336,6 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
           </Button>
         </div>
       </form>
-    </section>
+    </DrawerSection>
   );
 }
