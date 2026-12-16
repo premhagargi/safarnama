@@ -7,6 +7,7 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -138,7 +139,7 @@ export async function POST(req: NextRequest) {
         leadEmail: booking.leadEmail,
         createdAt: booking.createdAt.toISOString(),
         package: {
-          name: booking.package.name,
+          name: packageLabel(booking.package),
           destination: booking.package.destination,
           duration: `${booking.package.durationDays}D / ${booking.package.durationNights}N`,
           slug: booking.package.slug,

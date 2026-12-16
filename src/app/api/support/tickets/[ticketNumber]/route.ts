@@ -7,6 +7,7 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
 import { sendTicketClosedEmail } from "@/lib/email";
 import { checkTicketAccess, TICKET_LOCKED_MESSAGE } from "@/lib/ticket-access";
 
@@ -99,7 +100,7 @@ export async function GET(
             status: ticket.booking.status,
             travellers: ticket.booking.travellers,
             totalAmount: Number(ticket.booking.totalAmount),
-            packageName: ticket.booking.package.name,
+            packageName: packageLabel(ticket.booking.package),
             destination: ticket.booking.package.destination,
             duration: `${ticket.booking.package.durationDays}D / ${ticket.booking.package.durationNights}N`,
             refund: ticket.booking.refunds[0]

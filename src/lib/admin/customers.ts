@@ -15,6 +15,7 @@ import type {
 import { computeTicketSla } from "./sla";
 import { bookingHref, refundHref, ticketHref } from "./ui/record-links";
 import { allTrips } from "@/data/queries";
+import { packageLabel } from "@/lib/departure-label";
 
 export const CUSTOMER_ROLES = ["MEMBER", "SCOUT"] as const;
 export const CUSTOMER_SEGMENTS = ["all", "attention", "upcoming"] as const;
@@ -345,7 +346,7 @@ export async function getCustomerDetail(
     if (isUpcomingTrip(b, today)) upcoming += 1;
 
     const href = bookingHref(b.bookingNumber);
-    const tripName = b.package?.name ?? "Trip";
+    const tripName = b.package ? packageLabel(b.package) : "Trip";
     timeline.push({ at: b.createdAt.toISOString(), kind: "booking", title: `Booked ${tripName}`, detail: b.bookingNumber, href });
     if (b.cancelledAt) {
       timeline.push({ at: b.cancelledAt.toISOString(), kind: "booking", title: `Cancelled ${tripName}`, detail: b.bookingNumber, href });

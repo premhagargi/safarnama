@@ -86,7 +86,7 @@ export default function AdminTicketsPage() {
       key: "ticket",
       header: "Ticket",
       render: (t) => (
-        <div className="min-w-0 max-w-md">
+        <div className="min-w-0 max-w-sm">
           <p className="truncate font-medium text-stone-900">{t.subject}</p>
           <p className="truncate text-xs text-stone-500">
             <span className="oxd-num">{t.ticketNumber}</span> · {t.customerName} · {displayCategoryLabel(t.category)}
@@ -123,7 +123,7 @@ export default function AdminTicketsPage() {
       hideBelow: "lg",
       render: (t) =>
         t.bookingNumber ? (
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-60">
             <p className="oxd-num text-stone-700">{t.bookingNumber}</p>
             {t.bookingTripName && <p className="truncate text-xs text-stone-500">{t.bookingTripName}</p>}
           </div>

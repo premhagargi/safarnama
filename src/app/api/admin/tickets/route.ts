@@ -17,6 +17,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin, parsePagination } from "@/lib/admin/guard";
 import { ok, serverError } from "@/lib/api";
+import { packageLabel } from "@/lib/departure-label";
 import type { TicketStatus, TicketPriority, TicketCategory } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
           booking: {
             select: {
               bookingNumber: true,
-              package: { select: { name: true, destination: true } },
+              package: { select: { slug: true, name: true, destination: true } },
             },
           },
           messages: {
@@ -93,9 +94,15 @@ export async function GET(req: NextRequest) {
             select: { messages: true },
           },
         },
+        // Open work first (Postgres sorts enums in declaration order:
+        // OPEN, IN_PROGRESS, WAITING_ON_CUSTOMER, RESOLVED, CLOSED), then the
+        // most urgent, then the latest. A closed urgent ticket no longer sits
+        // above a guest who is still waiting.
         orderBy: [
+          { status: "asc" },
           { priority: "desc" },
           { updatedAt: "desc" },
+          { id: "asc" },
         ],
         skip: (page - 1) * limit,
         take: limit,
@@ -133,7 +140,7 @@ export async function GET(req: NextRequest) {
         priority: t.priority,
         status: t.status,
         bookingNumber: t.bookingNumber,
-        bookingTripName: t.booking?.package?.name ?? null,
+        bookingTripName: t.booking?.package ? packageLabel(t.booking.package) : null,
         assignedTo: t.assignedTo,
         messageCount: t._count.messages,
         createdAt: t.createdAt.toISOString(),
