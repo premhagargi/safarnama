@@ -331,7 +331,19 @@ html[data-oxd-theme="dark"] .oxd-admin .bg-red-600 {
 html[data-oxd-theme="dark"] .oxd-admin .hover\:bg-red-700:hover {
   background-color: oklch(50.5% 0.213 27.518);
 }
-/* A short, calm cross-fade while switching, never on first load. */
+/* Theme switch: one calm cross-fade of the whole screen (theme.ts), never on first load. */
+html.oxd-theme-instant .oxd-admin,
+html.oxd-theme-instant .oxd-admin *,
+html.oxd-theme-instant .oxd-admin *::before,
+html.oxd-theme-instant .oxd-admin *::after {
+  transition: none !important;
+}
+html.oxd-theme-instant::view-transition-old(root),
+html.oxd-theme-instant::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+/* Fallback for browsers without View Transitions: a short per-element fade. */
 html.oxd-theme-switching .oxd-admin,
 html.oxd-theme-switching .oxd-admin * {
   transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, fill 220ms ease !important;

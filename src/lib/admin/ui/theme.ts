@@ -27,14 +27,33 @@ function saved(): CrmTheme | null {
   }
 }
 
+function set(theme: CrmTheme) {
+  document.documentElement.setAttribute(ATTR, theme);
+  listeners.forEach((l) => l());
+}
+
+/**
+ * Switching cross-fades a picture of the whole screen (View Transitions), so every
+ * surface, border and icon changes in one step. Fading element by element let some
+ * parts finish early, which showed as dark lines over a light page for a moment.
+ * Browsers without View Transitions fall back to the per-element fade.
+ */
 function apply(theme: CrmTheme, animate: boolean) {
   const root = document.documentElement;
-  if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    root.classList.add("oxd-theme-switching");
-    window.setTimeout(() => root.classList.remove("oxd-theme-switching"), 260);
+  if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    set(theme);
+    return;
   }
-  root.setAttribute(ATTR, theme);
-  listeners.forEach((l) => l());
+  if (typeof document.startViewTransition === "function") {
+    // Element transitions off while the snapshots are taken, so the new picture holds final colours.
+    root.classList.add("oxd-theme-instant");
+    const t = document.startViewTransition(() => set(theme));
+    t.finished.finally(() => root.classList.remove("oxd-theme-instant"));
+    return;
+  }
+  root.classList.add("oxd-theme-switching");
+  window.setTimeout(() => root.classList.remove("oxd-theme-switching"), 260);
+  set(theme);
 }
 
 export function setCrmTheme(theme: CrmTheme) {
