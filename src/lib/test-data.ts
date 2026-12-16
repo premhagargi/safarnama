@@ -1,13 +1,16 @@
 /**
- * Test data clean-up: removes bookings, tickets and customer accounts that
- * automated test runs left on made-up addresses (…@test.com, …@example.com and
- * the reserved .test / .invalid / .example / .localhost / .local domains).
+ * Demo clean-up: removes the bookings and tickets that test runs and seed
+ * scripts left behind, keeping everything on the addresses the team picks.
  *
- * Anything on a real address stays, so bookings and tickets that a person made
- * through the site keep working from both the guest side and the CRM.
+ * Every booking (by lead email) and ticket (by customer email) is grouped by
+ * address. The team ticks the addresses to keep; the rest go, with their
+ * payments, refunds, invoices and messages. Addresses only a test run would use
+ * (…@test.com, …@example.com, the reserved .test/.invalid/.example/.localhost/.local
+ * domains) start unticked; every other address starts ticked.
+ *
  * Sample bookings (OXD-BK-DEMO-) have their own card and are left alone here.
  */
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import { SAMPLE_PREFIX } from "./sample-bookings";
 import { fixSeatDrift } from "./seat-recount";
 
@@ -16,105 +19,72 @@ const TEST_TLDS = [".test", ".invalid", ".example", ".localhost", ".local"];
 
 /** True for an address that only a test run would use. */
 export function isTestEmail(email: string | null | undefined): boolean {
-  const e = (email ?? "").trim().toLowerCase();
+  const e = norm(email);
   if (!e.includes("@")) return false;
   return TEST_DOMAINS.some((d) => e.endsWith(d)) || TEST_TLDS.some((t) => e.endsWith(t));
 }
 
-function emailMatches(field: string): Prisma.BookingWhereInput[] {
-  return [...TEST_DOMAINS, ...TEST_TLDS].map((suffix) => ({ [field]: { endsWith: suffix, mode: "insensitive" } }));
+function norm(email: string | null | undefined): string {
+  return (email ?? "").trim().toLowerCase();
 }
 
-const testBookingWhere: Prisma.BookingWhereInput = {
-  bookingNumber: { not: { startsWith: SAMPLE_PREFIX } },
-  OR: [...emailMatches("leadEmail"), { user: { OR: emailMatches("email") as Prisma.UserWhereInput[] } }],
+export type AddressLine = {
+  email: string;
+  name: string;
+  bookings: number;
+  tickets: number;
+  /** Looks like a made-up test address. */
+  test: boolean;
 };
 
-function testTicketWhere(bookingIds: string[]): Prisma.TicketWhereInput {
-  return {
-    OR: [...(emailMatches("customerEmail") as Prisma.TicketWhereInput[]), { bookingId: { in: bookingIds } }],
-  };
+export type TestDataPreview = { addresses: AddressLine[]; totals: { bookings: number; tickets: number } };
+
+async function loadRows(prisma: PrismaClient) {
+  const [bookings, tickets] = await Promise.all([
+    prisma.booking.findMany({
+      where: { bookingNumber: { not: { startsWith: SAMPLE_PREFIX } } },
+      select: { id: true, userId: true, leadEmail: true, leadName: true },
+    }),
+    prisma.ticket.findMany({ select: { id: true, bookingId: true, customerEmail: true, customerName: true } }),
+  ]);
+  return { bookings, tickets };
 }
-
-/** Customer accounts on test addresses with nothing real attached. Team and scout accounts never go. */
-function testUserWhere(): Prisma.UserWhereInput {
-  return {
-    role: "MEMBER",
-    scout: null,
-    OR: emailMatches("email") as Prisma.UserWhereInput[],
-  };
-}
-
-export type KeptBooking = { bookingNumber: string; name: string; email: string; status: string; trip: string };
-export type KeptTicket = { ticketNumber: string; name: string; email: string; status: string; subject: string };
-
-export type TestDataPreview = {
-  remove: { bookings: number; payments: number; refunds: number; tickets: number; accounts: number };
-  keep: { bookings: number; tickets: number; bookingList: KeptBooking[]; ticketList: KeptTicket[] };
-};
-
-const LIST = 12;
 
 export async function previewTestData(prisma: PrismaClient): Promise<TestDataPreview> {
-  const bookings = await prisma.booking.findMany({ where: testBookingWhere, select: { id: true } });
-  const ids = bookings.map((b) => b.id);
-  const ticketWhere = testTicketWhere(ids);
-  const keepBookingWhere: Prisma.BookingWhereInput = { id: { notIn: ids }, bookingNumber: { not: { startsWith: SAMPLE_PREFIX } } };
-  const keepTicketWhere: Prisma.TicketWhereInput = { NOT: ticketWhere };
-
-  const [payments, refunds, tickets, accounts, keepBookings, keepTickets, bookingList, ticketList] = await Promise.all([
-    prisma.payment.count({ where: { bookingId: { in: ids } } }),
-    prisma.refund.count({ where: { bookingId: { in: ids } } }),
-    prisma.ticket.count({ where: ticketWhere }),
-    prisma.user.count({ where: testUserWhere() }),
-    prisma.booking.count({ where: keepBookingWhere }),
-    prisma.ticket.count({ where: keepTicketWhere }),
-    prisma.booking.findMany({
-      where: keepBookingWhere,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: LIST,
-      select: { bookingNumber: true, leadName: true, leadEmail: true, status: true, package: { select: { name: true } } },
-    }),
-    prisma.ticket.findMany({
-      where: keepTicketWhere,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: LIST,
-      select: { ticketNumber: true, customerName: true, customerEmail: true, status: true, subject: true },
-    }),
-  ]);
-
-  return {
-    remove: { bookings: ids.length, payments, refunds, tickets, accounts },
-    keep: {
-      bookings: keepBookings,
-      tickets: keepTickets,
-      bookingList: bookingList.map((b) => ({
-        bookingNumber: b.bookingNumber,
-        name: b.leadName,
-        email: b.leadEmail,
-        status: b.status,
-        trip: b.package.name,
-      })),
-      ticketList: ticketList.map((t) => ({
-        ticketNumber: t.ticketNumber,
-        name: t.customerName,
-        email: t.customerEmail,
-        status: t.status,
-        subject: t.subject,
-      })),
-    },
+  const { bookings, tickets } = await loadRows(prisma);
+  const map = new Map<string, AddressLine>();
+  const line = (email: string, name: string) => {
+    const key = norm(email);
+    let l = map.get(key);
+    if (!l) {
+      l = { email: key, name: name.trim(), bookings: 0, tickets: 0, test: isTestEmail(key) };
+      map.set(key, l);
+    }
+    return l;
   };
+  for (const b of bookings) line(b.leadEmail, b.leadName).bookings++;
+  for (const t of tickets) line(t.customerEmail, t.customerName).tickets++;
+
+  const addresses = [...map.values()].sort(
+    (a, b) => Number(a.test) - Number(b.test) || b.bookings + b.tickets - (a.bookings + a.tickets) || a.email.localeCompare(b.email),
+  );
+  return { addresses, totals: { bookings: bookings.length, tickets: tickets.length } };
 }
 
 /**
- * Deletes the test bookings with their payments, refunds, invoices and tickets,
- * then the test customer accounts, then puts the seat counters back in line.
+ * Deletes every booking and ticket not on a kept address, with their payments,
+ * refunds, invoices and WhatsApp messages; then the customer accounts those
+ * bookings belonged to, when nothing else is left on them; then fixes seat counts.
  */
-export async function removeTestData(prisma: PrismaClient) {
-  const bookings = await prisma.booking.findMany({ where: testBookingWhere, select: { id: true } });
-  const ids = bookings.map((b) => b.id);
-  const tickets = await prisma.ticket.findMany({ where: testTicketWhere(ids), select: { id: true } });
-  const ticketIds = tickets.map((t) => t.id);
+export async function removeTestData(prisma: PrismaClient, keepEmails: string[]) {
+  const keep = new Set(keepEmails.map(norm).filter(Boolean));
+  const { bookings, tickets } = await loadRows(prisma);
+
+  const goBookings = bookings.filter((b) => !keep.has(norm(b.leadEmail)));
+  const ids = goBookings.map((b) => b.id);
+  const idSet = new Set(ids);
+  const ticketIds = tickets.filter((t) => !keep.has(norm(t.customerEmail)) || (t.bookingId && idSet.has(t.bookingId))).map((t) => t.id);
+  const userIds = [...new Set(goBookings.map((b) => b.userId))];
 
   // These tables may not exist yet before the database update.
   await prisma.whatsAppMessage
@@ -126,8 +96,14 @@ export async function removeTestData(prisma: PrismaClient) {
   const refunds = await prisma.refund.deleteMany({ where: { bookingId: { in: ids } } });
   const payments = await prisma.payment.deleteMany({ where: { bookingId: { in: ids } } });
   const removedBookings = await prisma.booking.deleteMany({ where: { id: { in: ids } } });
-  // Only accounts left with no bookings; a test address with a real booking on it would have gone above.
-  const accounts = await prisma.user.deleteMany({ where: { ...testUserWhere(), bookings: { none: {} } } });
+
+  // Customer accounts only: never a team or scout login, never a kept address, never one with a booking left.
+  const candidates = await prisma.user.findMany({
+    where: { id: { in: userIds }, role: "MEMBER", scout: null, bookings: { none: {} } },
+    select: { id: true, email: true },
+  });
+  const accountIds = candidates.filter((u) => !keep.has(norm(u.email))).map((u) => u.id);
+  const accounts = await prisma.user.deleteMany({ where: { id: { in: accountIds } } });
 
   const seats = await fixSeatDrift(prisma).catch((e) => {
     console.error("[test-data] seat recount after clean-up failed", e);

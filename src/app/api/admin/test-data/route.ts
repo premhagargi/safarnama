@@ -1,15 +1,16 @@
 /**
  * Test data clean-up.
  *
- * GET    → what would be removed and what stays (read only)
- * DELETE   removes the bookings, tickets and accounts on test addresses; needs an Idempotency-Key
+ * GET    → every address with its bookings and tickets (read only)
+ * DELETE { keep: string[] }   removes the bookings and tickets on every other address;
+ *                             needs an Idempotency-Key and at least one address to keep
  *
- * Super admins only. See src/lib/test-data.ts for which addresses count as test ones.
+ * Super admins only. See src/lib/test-data.ts.
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/guard";
-import { ok, serverError } from "@/lib/api";
+import { ok, err, serverError } from "@/lib/api";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { previewTestData, removeTestData } from "@/lib/test-data";
 
@@ -35,11 +36,17 @@ export async function DELETE(req: NextRequest) {
   const prisma = getPrisma();
   if (!prisma) return serverError("Database not configured");
 
+  const body = (await req.json().catch(() => null)) as { keep?: unknown } | null;
+  const keep = Array.isArray(body?.keep)
+    ? [...new Set(body.keep.filter((e): e is string => typeof e === "string").map((e) => e.trim().toLowerCase()).filter(Boolean))].slice(0, 500)
+    : [];
+  if (keep.length === 0) return err("Pick at least one address to keep", 422, "NOTHING_KEPT");
+
   return withIdempotency(
-    { prisma, scope: "admin.test-data.remove", key: readIdempotencyKey(req.headers), userId: guard.admin.id, body: {}, required: true },
+    { prisma, scope: "admin.test-data.remove", key: readIdempotencyKey(req.headers), userId: guard.admin.id, body: { keep: [...keep].sort() }, required: true },
     async () => {
       try {
-        const removed = await removeTestData(prisma);
+        const removed = await removeTestData(prisma, keep);
         console.info(`[test-data] ${guard.admin.id} removed`, removed);
         return ok({ removed, ...(await previewTestData(prisma)) });
       } catch (e) {
