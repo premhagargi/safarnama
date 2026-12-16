@@ -205,6 +205,14 @@ export async function GET(
 const TICKET_STATUSES: readonly TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"];
 const TICKET_PRIORITIES: readonly TicketPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
 const CLOSED = new Set<string>(["RESOLVED", "CLOSED"]);
+/** The line both sides see in the conversation when the team changes the status. */
+const STATUS_WORDS: Record<string, string> = {
+  OPEN: "The team reopened this request",
+  IN_PROGRESS: "The team is working on this",
+  WAITING_ON_CUSTOMER: "The team is waiting for your reply",
+  RESOLVED: "The team marked this resolved",
+  CLOSED: "The team closed this request",
+};
 
 export async function PATCH(
   req: NextRequest,
@@ -259,8 +267,8 @@ export async function PATCH(
           ticketId: ticket.id,
           senderRole: "SYSTEM",
           senderName: "Concierge Operations",
-          message: `Ticket status updated to ${status.replace(/_/g, " ")}${
-            resolutionNotes ? ` (${resolutionNotes})` : ""
+          message: `${STATUS_WORDS[status] ?? `Status changed to ${status.replace(/_/g, " ").toLowerCase()}`}${
+            resolutionNotes ? `: ${resolutionNotes}` : ""
           }`,
           isInternalNote: false,
         },

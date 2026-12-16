@@ -4,6 +4,14 @@ import Link from "next/link";
 import { useTickets } from "../data";
 import { Badge, EmptyState, formatDate, LinkRow, LoadError, Loading, PageTitle, RowList, SectionTitle } from "../ui";
 
+const STATUS_LABEL: Record<string, string> = {
+  OPEN: "Open",
+  IN_PROGRESS: "In progress",
+  WAITING_ON_CUSTOMER: "Waiting for you",
+  RESOLVED: "Resolved",
+  CLOSED: "Closed",
+};
+
 export function Support() {
   const { data: tickets, isPending, isError, refetch } = useTickets();
 
@@ -26,8 +34,8 @@ export function Support() {
               {tickets.map((t) => (
                 <li key={t.id}>
                   <Link href={`/support/${encodeURIComponent(t.ticketNumber)}/`} className="grid justify-items-start gap-1 rounded-3xl border border-paper-line bg-paper-0 p-5">
-                    <Badge tone={t.status === "OPEN" || t.status === "IN_PROGRESS" ? "warn" : "ok"}>
-                      {t.status.replace("_", " ").toLowerCase()}
+                    <Badge tone={t.status === "RESOLVED" || t.status === "CLOSED" ? "ok" : "warn"}>
+                      {STATUS_LABEL[t.status] ?? t.status.replace(/_/g, " ").toLowerCase()}
                     </Badge>
                     <span className="font-semibold">{t.subject}</span>
                     {t.lastMessage ? <span className="line-clamp-1 text-sm text-ink-muted">{t.lastMessage.message}</span> : null}

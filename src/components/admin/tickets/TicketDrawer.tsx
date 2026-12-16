@@ -80,7 +80,7 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
           <Button
             icon="checkCircle"
             loading={update.isPending && update.variables?.status === "CLOSED"}
-            onClick={() => update.mutate({ status: "CLOSED", resolutionNotes: "Closed by the operations team" })}
+            onClick={() => update.mutate({ status: "CLOSED" })}
           >
             Close ticket
           </Button>

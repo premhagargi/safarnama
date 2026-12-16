@@ -52,7 +52,8 @@ export async function GET(req: NextRequest) {
             message: true,
             createdAt: true,
           },
-          where: { isInternalNote: false },
+          // The preview shows the last thing a person wrote, not a status-change line.
+          where: { isInternalNote: false, senderRole: { not: "SYSTEM" } },
           orderBy: { createdAt: "desc" },
           take: 1,
         },
