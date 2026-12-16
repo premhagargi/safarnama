@@ -55,7 +55,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
   if (remainingRefundable <= 0) {
     return {
       tier: "TIER_NON_REFUNDABLE",
-      tierLabel: "Fully Refunded",
+      tierLabel: "Already refunded in full",
       daysToDeparture: null,
       grossAmount: 0,
       suggestedDeduction: 0,
@@ -80,7 +80,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
     const net = Math.max(0, safeAmount - safeDeduction);
     return {
       tier: "ADMIN_CUSTOM",
-      tierLabel: "Administrative Custom Override",
+      tierLabel: "Amount set by the team",
       daysToDeparture: null,
       grossAmount: safeAmount,
       suggestedDeduction: safeDeduction,
@@ -100,7 +100,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
   ) {
     return {
       tier: "SPECIAL_WAIVER",
-      tierLabel: "Special Circumstance / 100% Operator Waiver",
+      tierLabel: "Full refund, no fee kept",
       daysToDeparture: null,
       grossAmount: proportionalPaid,
       suggestedDeduction: 0,
@@ -128,7 +128,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
     const finalAmount = Math.max(0, proportionalPaid - adminFee);
     return {
       tier: "TIER_FULL_30_DAYS",
-      tierLabel: "Notice 30+ Days Prior: 100% Refund (minus processing)",
+      tierLabel: "30 or more days before departure: full refund less a small fee",
       daysToDeparture,
       grossAmount: proportionalPaid,
       suggestedDeduction: adminFee,
@@ -148,7 +148,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
     const deduction = gross - finalAmount;
     return {
       tier: "TIER_PARTIAL_75",
-      tierLabel: "Notice 20–29 Days Prior: 75% Refund",
+      tierLabel: "20 to 29 days before departure: 75% back",
       daysToDeparture,
       grossAmount: gross,
       suggestedDeduction: deduction,
@@ -168,7 +168,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
     const deduction = gross - finalAmount;
     return {
       tier: "TIER_PARTIAL_50",
-      tierLabel: "Notice 10–19 Days Prior: 50% Refund",
+      tierLabel: "10 to 19 days before departure: 50% back",
       daysToDeparture,
       grossAmount: gross,
       suggestedDeduction: deduction,
@@ -183,7 +183,7 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
   // Less than 10 days
   return {
     tier: "TIER_NON_REFUNDABLE",
-    tierLabel: "Notice < 10 Days Prior: Non-Refundable",
+    tierLabel: "Under 10 days before departure: no refund",
     daysToDeparture,
     grossAmount: proportionalPaid,
     suggestedDeduction: proportionalPaid,

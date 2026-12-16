@@ -479,8 +479,9 @@ function SeatCopy({
     return (
       <Callout tone="info">
         {!cancelling && partialChosen && "This covers the full remaining balance, so it's processed as a full refund. "}
-        The booking ends and its {pluralize(travellers, "seat")} go back on sale once the bank pays the refund out. If the
-        bank fails it, the trip stays cancelled, the seats go back on sale and you can send the refund again.
+        The booking ends and {travellers === 1 ? "its seat goes" : `its ${pluralize(travellers, "seat")} go`} back on sale once the
+        bank pays the refund out. If the bank fails it, the trip stays cancelled, the {travellers === 1 ? "seat goes" : "seats go"} back on
+        sale and you can send the refund again.
       </Callout>
     );
   }

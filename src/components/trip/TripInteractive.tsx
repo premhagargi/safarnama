@@ -49,6 +49,13 @@ function departureFor(
   return { departure, o, seats, full, label: `${dateRange(departure.start, departure.end)} ${year(departure.start)}` };
 }
 
+/** Holds the space of "10 seats left" until the live count arrives, so the number never jumps. */
+function SeatsPending() {
+  return (
+    <span aria-label="Checking seats" className="inline-block h-[0.9em] w-[6.5em] translate-y-[0.1em] animate-pulse rounded bg-paper-line motion-reduce:animate-none" />
+  );
+}
+
 const moreDates = (n: number) => `${n} more ${n === 1 ? "date" : "dates"}`;
 
 /** The trip's "Starts from" fact, following the header's city picker. */
@@ -146,7 +153,7 @@ export function TripDates({ trip }: { trip: Trip }) {
           <span className="tnum font-bold text-ink">{label}</span>
           <span className="t-body-sm text-ink-muted">
             {trip.days} days · {own ? "Own way" : `From ${originName(o.city)}`} ·{" "}
-            {full ? "Full, join the waitlist" : `${seats} seats left`}
+            {full ? "Full, join the waitlist" : liveBySlug ? `${seats} seats left` : <SeatsPending />}
           </span>
         </span>
         <span className="font-price flex-none font-bold text-ink">{rupees(o.pricePerPerson)}</span>
@@ -269,7 +276,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
                     : "bg-ok-paper"
                 }`}
               />
-              {isSoldOut ? "Full" : `${liveSeats ?? selectedOriginObj.seatsAvailable} seats left`}
+              {isSoldOut ? "Full" : liveBySlug ? `${liveSeats ?? selectedOriginObj.seatsAvailable} seats left` : <SeatsPending />}
             </span>
           ) : null}
           <Placeholder show={trip.provisional} />

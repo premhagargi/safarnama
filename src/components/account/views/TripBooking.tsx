@@ -65,6 +65,15 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
   const payment = booking.payments[0];
   // Money came in at some point, so there is something to bill.
   const paid = booking.payments.some((p) => ["CAPTURED", "REFUNDED", "PARTIAL_REFUND"].includes(p.status));
+  // The balance is due 21 days before departure (the checkout's own words).
+  const balanceDue = departure
+    ? new Date(new Date(departure.start).getTime() - 21 * 86_400_000).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      })
+    : null;
   const travellers = booking.manifest.length ? booking.manifest : [{ fullName: booking.leadName, isLead: true }];
 
   return (
@@ -164,6 +173,14 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
           {booking.paidAmount > 0 ? (
             <Line label={booking.paidAmount < booking.totalAmount && booking.refundedAmount === 0 ? "Paid so far" : "Paid"}>
               <span className="font-price">{rupees(booking.paidAmount)}</span>
+            </Line>
+          ) : null}
+          {booking.paidAmount > 0 &&
+          booking.paidAmount < booking.totalAmount &&
+          booking.refundedAmount === 0 &&
+          ["CONFIRMED", "PENDING", "PAYMENT_INITIATED"].includes(booking.status) ? (
+            <Line label={balanceDue ? `Balance, due by ${balanceDue}` : "Balance due"}>
+              <span className="font-price">{rupees(booking.totalAmount - booking.paidAmount)}</span>
             </Line>
           ) : null}
           {payment?.paymentMethod ? <Line label="Method">{methodLabel(payment.paymentMethod)}</Line> : null}

@@ -12,7 +12,7 @@ import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { ok, err, serverError } from "@/lib/api";
 import { calculateRefundQuote } from "@/lib/refund-policy";
 import { releaseStaleDemoReservations } from "@/lib/refund-ledger";
-import { packageLabel } from "@/lib/departure-label";
+import { departureDates, packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -92,7 +92,8 @@ export async function POST(req: NextRequest) {
     const quote = calculateRefundQuote({
       totalPaidAmount: paymentTotal,
       remainingRefundable,
-      departureDate: null, // Expeditions run on rolling bespoke schedules or package departure
+      // The departure's first day, read from the package slug; unknown slugs fall back to the earliest tier.
+      departureDate: departureDates(booking.package.slug)?.start ?? null,
       reason,
       isCustomOverride: Boolean(isCustomOverride),
       customAmount: typeof customAmount === "number" ? customAmount : undefined,

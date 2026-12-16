@@ -23,6 +23,7 @@ import type { BookingDetail, RefundTarget } from "./types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
+const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const REFUNDABLE_PAYMENT = new Set(["CAPTURED", "PARTIAL_REFUND"]);
 // Bookings whose money is already settled: refunded, with the bank, or cancelled.
 // A cancelled booking whose refund failed has its own "Send the refund again".
@@ -51,7 +52,11 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
   });
   const booking = detail.data;
 
-  const transitions = booking ? ADMIN_BOOKING_TRANSITIONS[booking.status] : [];
+  // "Completed" only once the trip is over (the server refuses it earlier too).
+  const tripOver = !booking?.package.departure || booking.package.departure.end <= todayIST();
+  const transitions = booking
+    ? ADMIN_BOOKING_TRANSITIONS[booking.status].filter((t) => t !== "COMPLETED" || tripOver)
+    : [];
   const hasPaidMoney = Boolean(booking?.payments.some((p) => REFUNDABLE_PAYMENT.has(p.status)));
   // A cancellation that kept a fee leaves the payment part-refunded, but the
   // booking is finished, so there's nothing left to refund from here.
@@ -236,8 +241,10 @@ function BookingBody({
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-stone-500">
-            No manual status changes from here. Refund statuses are set by the refund flow.
+          <p className="text-[13px] text-stone-600">
+            {booking.status === "CONFIRMED" && booking.package.departure
+              ? `You can mark the trip completed once it ends on ${formatDate(booking.package.departure.end)}.`
+              : "No manual status changes from here. Refund statuses are set by the refund flow."}
           </p>
         )}
       </DrawerSection>

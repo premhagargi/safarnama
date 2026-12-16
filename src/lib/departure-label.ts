@@ -46,3 +46,13 @@ export function packageLabel(pkg: { slug?: string | null; name?: string | null }
   if (!pkg) return "—";
   return departureLabel(pkg.slug) ?? pkg.name ?? pkg.slug ?? "—";
 }
+
+/** First and last day (YYYY-MM-DD) of the departure behind a package slug, or null when unknown. */
+export function departureDates(slug: string | null | undefined): { start: string; end: string } | null {
+  if (!slug) return null;
+  const [tripSlug, depId] = slug.split("--");
+  const dep = allTrips()
+    .find((t) => t.slug === tripSlug)
+    ?.departures.find((d) => d.id === depId);
+  return dep ? { start: dep.start, end: dep.end } : null;
+}

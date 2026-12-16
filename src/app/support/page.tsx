@@ -10,6 +10,7 @@ import { rupees } from "@/lib/format";
 import { toast } from "sonner";
 import { rememberTicketToken } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
+import { useSession } from "@/lib/scout-session";
 
 /** The team's real number for travellers on a trip, e.g. "+91 80 1234 5678". Unset hides the on-trip card. */
 const SUPPORT_PHONE = (() => {
@@ -114,9 +115,14 @@ function SupportContent() {
   const [activeTab, setActiveTab] = useState<"booking_status" | "track_ticket">("booking_status");
 
   // Ticket Form state
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  // Signed-in guests get their own details filled in; null means "not edited yet".
+  const { me } = useSession();
+  const [nameInput, setCustomerName] = useState<string | null>(null);
+  const [emailInput, setCustomerEmail] = useState<string | null>(null);
+  const [phoneInput, setCustomerPhone] = useState<string | null>(null);
+  const customerName = nameInput ?? me?.name ?? "";
+  const customerEmail = emailInput ?? me?.email ?? "";
+  const customerPhone = phoneInput ?? me?.phone ?? "";
   const [bookingNumber, setBookingNumber] = useState(prefillBooking);
   const [category, setCategory] = useState(wantsCancel ? "CANCELLATION_REFUND" : "GENERAL_CONCIERGE");
   const [priority, setPriority] = useState("MEDIUM");
@@ -127,7 +133,8 @@ function SupportContent() {
 
   // Booking & Refund Status state
   const [chkBookingRef, setChkBookingRef] = useState(prefillBooking);
-  const [chkContact, setChkContact] = useState("");
+  const [contactInput, setChkContact] = useState<string | null>(null);
+  const chkContact = contactInput ?? me?.email ?? "";
   const [checkingBooking, setCheckingBooking] = useState(false);
   const [bookingResult, setBookingResult] = useState<BookingStatusResult | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);

@@ -27,6 +27,8 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
   });
 
   const subject = bookingNumber ? "booking" : "request";
+  // WhatsApp's tables aren't in the database until it is switched on: say so plainly, nothing to retry.
+  const notSetUp = query.isError && /db push/.test(errorMessage(query.error));
 
   return (
     <DrawerSection title="WhatsApp" flush={!query.isPending && !query.isError && query.data.messages.length > 0}>
@@ -34,6 +36,8 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
         <div>
           <LoadingArea label="Loading WhatsApp messages" className="min-h-10" />
         </div>
+      ) : notSetUp ? (
+        <p className="text-[13px] text-stone-600">WhatsApp isn&apos;t switched on yet. Messages to the guest will show here once it is.</p>
       ) : query.isError ? (
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] text-stone-600">{errorMessage(query.error)}</p>

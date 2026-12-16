@@ -23,7 +23,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
 
 const CONCIERGE_HOURS =
   "Our team replies within three hours between 08:00 and 22:00 IST.";
-const CONCIERGE_PHONE = "+91 98765 43210";
+/** The team's real number (NEXT_PUBLIC_SUPPORT_PHONE). Unset leaves the phone line out of every mail. */
+const CONCIERGE_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || "";
 
 function getTransporter() {
   if (!SMTP_USER || !SMTP_PASS) return null;
@@ -91,9 +92,11 @@ export async function sendTicketConfirmationEmail({
       quote("Your message", escapeMultiline(message)),
       button(trackerUrl, "Open the conversation"),
       note(CONCIERGE_HOURS),
-      note(
-        `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE} and your request is moved to the front of the queue.`
-      ),
+      CONCIERGE_PHONE
+        ? note(
+            `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE} and your request is moved to the front of the queue.`
+          )
+        : "",
     ].join("\n"),
   });
 
@@ -114,7 +117,7 @@ export async function sendTicketConfirmationEmail({
     `Open the conversation: ${trackerUrl}`,
     ``,
     CONCIERGE_HOURS,
-    `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE}.`,
+    CONCIERGE_PHONE && `If you are travelling within the next 24 hours, call ${CONCIERGE_PHONE}.`,
   ]);
 
   try {

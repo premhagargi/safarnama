@@ -41,6 +41,7 @@ const MONO = `'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Cour
 export const emailFonts = { display: DISPLAY, sans: SANS, mono: MONO } as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
+const CONCIERGE_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || "";
 export const EMAIL_SITE_URL = SITE_URL;
 
 export function escapeHtml(value: unknown): string {
@@ -308,8 +309,7 @@ ${accentBand ? `
             }</p>
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0;">
               <a href="${SITE_URL}" style="color:${palette.inkMuted};text-decoration:underline;">onexdestiny.com</a>
-              &nbsp;&middot;&nbsp; Concierge +91 98765 43210
-            </p>${
+${CONCIERGE_PHONE ? `              &nbsp;&middot;&nbsp; Concierge ${escapeHtml(CONCIERGE_PHONE)}\n` : ""}            </p>${
               unsubscribeUrl
                 ? `
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:10px 0 0 0;">You're getting this because you asked for letters from One X Destiny. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`

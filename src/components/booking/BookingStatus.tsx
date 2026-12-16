@@ -20,7 +20,20 @@ interface Booking {
   expiresAt: string | null;
   confirmedAt: string | null;
   package: { slug: string; name: string; type: string; durationDays: number; durationNights: number };
+  payments?: { status: string; amount: number }[];
 }
+
+const STATUS_WORDS: Record<string, string> = {
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Completed",
+  PENDING: "Waiting for payment",
+  PAYMENT_INITIATED: "Payment in progress",
+  CANCELLED: "Cancelled",
+  EXPIRED: "Expired",
+  REFUNDED: "Refunded",
+  REFUND_PENDING: "Refund on its way",
+};
+const PAID = new Set(["CAPTURED", "PARTIAL_REFUND", "REFUNDED"]);
 
 const POLL_MS = 3000;
 const POLL_FOR = 60_000; // the webhook can lag the client by a few seconds
@@ -89,6 +102,7 @@ export function BookingStatus() {
   const confirmed = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
   const pending = ["PENDING", "PAYMENT_INITIATED"].includes(booking.status);
   const reserved = isReservation(booking);
+  const paid = (booking.payments ?? []).filter((p) => PAID.has(p.status)).reduce((s, p) => s + p.amount, 0);
   const stillWaiting = pending && !reserved && waited < POLL_FOR;
 
   return (
@@ -140,7 +154,7 @@ export function BookingStatus() {
           </>
         ) : (
           <>
-            <h1 className="t-display-m">This booking is <em className="font-normal italic">{booking.status.toLowerCase().replace("_", " ")}.</em></h1>
+            <h1 className="t-display-m">This booking is <em className="font-normal italic">{booking.status.toLowerCase().replace(/_/g, " ")}.</em></h1>
             <p className="measure text-ink-muted">If that surprises you, contact us with the booking number below.</p>
           </>
         )}
@@ -182,7 +196,11 @@ export function BookingStatus() {
         <Row k="Lead traveller" v={booking.leadName} />
         <Row k="Travellers" v={String(booking.travellers)} />
         <Row k="Total" v={<span className="font-price font-semibold">{rupees(booking.totalAmount)}</span>} />
-        <Row k="Status" v={reserved ? "Reserved, payment due" : booking.status.replace("_", " ")} />
+        {paid > 0 && <Row k="Paid" v={<span className="font-price font-semibold">{rupees(paid)}</span>} />}
+        {paid > 0 && paid < booking.totalAmount && (
+          <Row k="Balance, due 21 days before departure" v={<span className="font-price font-semibold">{rupees(booking.totalAmount - paid)}</span>} />
+        )}
+        <Row k="Status" v={reserved ? "Reserved, payment due" : (STATUS_WORDS[booking.status] ?? booking.status.toLowerCase().replace(/_/g, " "))} />
       </dl>
 
       <div className="flex flex-wrap gap-3">

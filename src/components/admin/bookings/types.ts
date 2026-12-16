@@ -66,6 +66,8 @@ export type BookingDetail = {
     durationNights: number;
     seatsAvailable: number;
     seatsTotal: number;
+    /** First and last day of the departure, when the slug names a known one. */
+    departure?: { start: string; end: string } | null;
   };
   payments: BookingPayment[];
   adminNotes: string | null;

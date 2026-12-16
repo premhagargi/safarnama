@@ -171,6 +171,14 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [travellers, setTravellers] = useState(initialTravellers);
   const [live, setLive] = useState<Record<string, LivePackage> | null>(null);
 
+  // Keep the address in step with the choices, so a reload or a shared link keeps them.
+  const syncUrl = (next: { dep?: string; from?: string; guests?: number }) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    for (const [k, v] of Object.entries(next)) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
+    window.history.replaceState(window.history.state, "", url);
+  };
+
   // ── Traveller Details (Clean & Human) ───────────────────────────────────────
   const [t1Name, setT1Name] = useState("");
   const [t1Phone, setT1Phone] = useState("");
@@ -650,7 +658,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     value={key}
                     checked={sel === key}
                     disabled={full}
-                    onChange={() => setSel(key)}
+                    onChange={() => {
+                      setSel(key);
+                      const [dep, from] = key.split("|");
+                      syncUrl({ dep, from });
+                    }}
                     className="h-4 w-4 accent-[#c42746]"
                   />
                   <div>
@@ -666,7 +678,13 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                       {rupees(lp?.priceFrom ?? o.pricePerPerson)}
                     </p>
                     <p className="tnum text-[0.75rem] text-ink-muted">
-                      {full ? "Full" : `${left} seats left`}
+                      {full ? (
+                        "Full"
+                      ) : live ? (
+                        `${left} seats left`
+                      ) : (
+                        <span aria-label="Checking seats" className="inline-block h-[0.9em] w-[6em] translate-y-[0.1em] animate-pulse rounded bg-paper-line motion-reduce:animate-none" />
+                      )}
                     </p>
                   </div>
                 </label>
@@ -685,7 +703,10 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <button
                   key={num}
                   type="button"
-                  onClick={() => setTravellers(num)}
+                  onClick={() => {
+                    setTravellers(num);
+                    syncUrl({ guests: num });
+                  }}
                   className={`h-10 w-10 rounded-full border font-[family-name:var(--font-mono)] text-[0.875rem] font-semibold transition-all ${
                     travellers === num
                       ? "border-ink bg-ink text-paper-0"
@@ -1175,8 +1196,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               </div>
 
               {paymentChoice === "deposit" && (
-                <div className="flex justify-between gap-4 text-[0.8125rem] text-ink-muted px-1">
-                  <dt>Remaining Balance</dt>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-ink-muted">Balance, due 21 days before departure</dt>
                   <dd className="font-price font-semibold text-right">{rupees(balanceAmount)}</dd>
                 </div>
               )}

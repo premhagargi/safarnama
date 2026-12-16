@@ -10,6 +10,28 @@ import { toast } from "sonner";
 import { absorbTicketTokenFromUrl, rememberTicketToken, ticketHeaders } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
 
+/** The team's real number, set in NEXT_PUBLIC_SUPPORT_PHONE. Unset hides the phone line. */
+const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || null;
+
+const CATEGORY_LABEL: Record<string, string> = {
+  GENERAL_CONCIERGE: "Question about a trip",
+  BOOKING_MODIFICATION: "Change to a booking",
+  TRANSIT_AND_PICKUP: "Transit and pickup",
+  STAY_AND_HOTEL: "Stay and hotel",
+  PAYMENT_AND_INVOICE: "Payment and invoice",
+  CANCELLATION_REFUND: "Cancellation and refund",
+  ON_TRIP_EMERGENCY: "On-trip emergency",
+};
+const PRIORITY_LABEL: Record<string, string> = { LOW: "Low", MEDIUM: "Medium", HIGH: "High", URGENT: "Urgent" };
+const STATUS_LABEL: Record<string, string> = {
+  OPEN: "Open",
+  IN_PROGRESS: "In progress",
+  WAITING_ON_CUSTOMER: "Waiting for you",
+  RESOLVED: "Resolved",
+  CLOSED: "Closed",
+};
+const humanize = (v: string) => v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ");
+
 const QUICK_REPLIES = [
   "Could you share my invoice / GST receipt?",
   "Can our team call me back on WhatsApp?",
@@ -194,6 +216,7 @@ export default function TicketChatPage({
 
   const formatTime = (iso: string) => {
     return new Date(iso).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
       day: "numeric",
       month: "short",
       hour: "2-digit",
@@ -331,7 +354,7 @@ export default function TicketChatPage({
             <div className="grid gap-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="t-meta text-brass">
-                  {ticket.category.replace(/_/g, " ")}
+                  {CATEGORY_LABEL[ticket.category] ?? humanize(ticket.category)}
                 </span>
                 <span className="text-paper-line">·</span>
                 <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider ${
@@ -341,7 +364,7 @@ export default function TicketChatPage({
                     ? "bg-brass/10 text-brass border border-brass/30"
                     : "bg-paper-100 text-ink-muted"
                 }`}>
-                  {ticket.priority} Priority
+                  {PRIORITY_LABEL[ticket.priority] ?? humanize(ticket.priority)} priority
                 </span>
               </div>
               <h1 className="t-heading-m text-ink leading-snug">{ticket.subject}</h1>
@@ -361,7 +384,7 @@ export default function TicketChatPage({
                   : "bg-brass/15 text-brass border border-brass/30"
               }`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                {ticket.status.replace(/_/g, " ")}
+                {STATUS_LABEL[ticket.status] ?? humanize(ticket.status)}
               </span>
 
               {!isClosed && (
@@ -572,10 +595,12 @@ export default function TicketChatPage({
           </div>
         </div>
 
-        {/* Hotline Note */}
-        <p className="text-center text-[0.75rem] text-ink-muted">
-          Need immediate urgent phone contact? Call <strong>+91 98765 43210</strong> quoting Reference <strong>{ticket.ticketNumber}</strong>.
-        </p>
+        {/* Hotline note: only once the team's real number is set. */}
+        {SUPPORT_PHONE && (
+          <p className="text-center text-[0.8125rem] text-ink-muted">
+            Travelling today and it can&apos;t wait? Call <strong className="tnum text-ink">{SUPPORT_PHONE}</strong> and quote <strong className="text-ink">{ticket.ticketNumber}</strong>.
+          </p>
+        )}
       </div>
 
       <Modal

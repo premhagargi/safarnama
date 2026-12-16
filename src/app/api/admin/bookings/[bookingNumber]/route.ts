@@ -41,7 +41,7 @@ import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { OFFLINE_METHOD_LABELS, offlineMethodFromTag, offlineMethodTag, parseReceivedMoney, type ReceivedMoney } from "@/lib/offline-payment";
-import { packageLabel } from "@/lib/departure-label";
+import { departureDates, packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -108,6 +108,7 @@ export async function GET(
           priceFrom: Number(booking.package.priceFrom),
           seatsAvailable: booking.package.seatsAvailable,
           seatsTotal: booking.package.seatsTotal,
+          departure: departureDates(booking.package.slug),
         },
         payments: booking.payments.map((p) => ({
           id: p.id,
@@ -251,6 +252,7 @@ function parsePatch(body: Record<string, unknown>): PatchInput | string {
   if (noPayment === "invalid") return "Say in 5 to 500 characters why nothing was paid";
   if (noPayment) input.noPaymentReason = noPayment;
   if (input.received && input.noPaymentReason) return "Record the money received, or say why nothing was paid, not both";
+
   if (body.leadName !== undefined) {
     const name = typeof body.leadName === "string" ? body.leadName.trim() : "";
     if (name.length < 2 || name.length > 120) return "Lead name must be 2 to 120 characters";
@@ -437,10 +439,26 @@ export async function PATCH(
           async (tx) => {
             const booking = await tx.booking.findUnique({
               where: { bookingNumber },
-              select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, leadPhone: true, totalAmount: true },
+              select: {
+                id: true,
+                bookingNumber: true,
+                status: true,
+                leadName: true,
+                leadEmail: true,
+                leadPhone: true,
+                totalAmount: true,
+                package: { select: { slug: true } },
+              },
             });
             if (!booking) throw new BookingRejected("Booking not found", 404);
             const now = new Date();
+
+            if (input.status === "COMPLETED") {
+              const dates = departureDates(booking.package.slug);
+              if (dates && dates.end > todayIST()) {
+                throw new BookingRejected(`This trip ends on ${dates.end}. Mark it completed once the guest is back.`, 409);
+              }
+            }
 
             await applyStatus(tx, booking, input.status, now, {
               noRefundReason: input.noRefundReason,
