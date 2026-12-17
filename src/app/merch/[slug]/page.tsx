@@ -43,7 +43,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
           <div className="grid content-start gap-3">
             {item.images.map((src, i) => (
-              <div key={src} className="relative aspect-[3/4] overflow-hidden bg-paper-100">
+              <div key={src} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper-100">
                 <Image src={src} alt={`${item.name}, view ${i + 1}`} fill priority={i === 0} sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
               </div>
             ))}
@@ -66,7 +66,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 {item.sizes.map((size, i) => (
                   <label key={`${item.slug}-${size}`} className="cursor-pointer">
                     <input type="radio" name={`size-${item.slug}`} defaultChecked={i === Math.floor(item.sizes.length / 2)} className="peer sr-only" />
-                    <span className="grid h-11 min-w-12 place-items-center border border-paper-line px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/40 peer-checked:border-crimson peer-checked:bg-crimson/5 peer-checked:text-crimson peer-focus-visible:outline-2 peer-focus-visible:outline-crimson">
+                    <span className="grid h-11 min-w-12 place-items-center rounded-full border border-paper-line px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/40 peer-checked:border-crimson peer-checked:bg-crimson/5 peer-checked:text-crimson peer-focus-visible:outline-2 peer-focus-visible:outline-crimson">
                       {size}
                     </span>
                   </label>
@@ -91,13 +91,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <h2 id="related-h" className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">You may also like</h2>
             <Link href="/merch/" className="link-arrow text-crimson">View all</Link>
           </div>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
-            {related.map((m) => (
-              <li key={m.slug}>
-                <MerchCard item={m} />
-              </li>
+          <div className="columns-2 gap-3 lg:columns-4 lg:gap-5">
+            {related.map((m, i) => (
+              <MerchCard key={m.slug} item={m} shape={i} />
             ))}
-          </ul>
+          </div>
         </section>
       </div>
     </div>
