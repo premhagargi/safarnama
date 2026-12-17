@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/stories/"),
     ...STORIES.map((s) => page(`/stories/${s.slug}/`)),
     page("/about/"),
+    page("/journey/"),
     page("/help/"),
     page("/scouts/"),
     page("/partners/"),

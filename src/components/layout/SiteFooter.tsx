@@ -42,7 +42,7 @@ export function SiteFooter() {
             </nav>
             <nav aria-label="Company" className={col}>
               <h2 className={head}>Company</h2>
-              {[MEMBERS_NAV, ...SECONDARY_NAV.slice(0, 2), SECONDARY_NAV[4], SECONDARY_NAV[5]].map((i) => (
+              {[MEMBERS_NAV, ...SECONDARY_NAV.slice(0, 2), SECONDARY_NAV[6], SECONDARY_NAV[4], SECONDARY_NAV[5]].map((i) => (
                 <Link key={i.href} href={i.href} className={link}>
                   {i.label}
                 </Link>

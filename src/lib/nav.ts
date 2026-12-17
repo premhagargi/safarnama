@@ -20,6 +20,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { label: "Support", href: "/support/" },
   { label: "Become a Scout", href: "/scouts/" },
   { label: "Partner with us", href: "/partners/" },
+  { label: "Our journey", href: "/journey/" },
 ];
 
 export const LEGAL_NAV: NavItem[] = [
