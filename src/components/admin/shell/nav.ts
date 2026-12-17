@@ -19,6 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard", keywords: "home overview health" },
       { href: "/admin/customers", label: "Customers", icon: "customers", keywords: "guests travellers people" },
       { href: "/admin/tickets", label: "Support desk", icon: "support", keywords: "tickets help sla reply" },
+      { href: "/admin/documents", label: "Travel documents", icon: "lock", keywords: "passport id visa upload" },
       { href: "/admin/reviews", label: "Reviews", icon: "star", keywords: "ratings stars feedback approve testimonials" },
       { href: "/admin/refunds", label: "Refunds", icon: "refunds", keywords: "reversals arn money back" },
     ],

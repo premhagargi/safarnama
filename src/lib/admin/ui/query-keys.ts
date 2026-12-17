@@ -29,6 +29,8 @@ export const crmKeys = {
   campaignReport: (params: Record<string, string | number | undefined>) => ["admin", "campaign-report", params] as const,
   reviews: (params: Record<string, string | number | undefined>) => ["admin", "reviews", params] as const,
   bookingReview: (bookingNumber: string) => ["admin", "booking-review", bookingNumber] as const,
+  documents: (p: unknown) => ["admin", "documents", p] as const,
+  bookingDocuments: (n: string) => ["admin", "booking-documents", n] as const,
   whatsappSetup: () => ["admin", "whatsapp", "setup"] as const,
 };
 

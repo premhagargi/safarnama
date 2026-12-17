@@ -1197,3 +1197,62 @@ enum ReviewRequestStatus {
   FAILED
   SKIPPED
 }
+
+// ─────────────────────────────────────────────────────────
+// TRAVEL DOCUMENTS (passport and ID details, encrypted)
+// No foreign keys to Booking, like the other add-on tables.
+// ─────────────────────────────────────────────────────────
+
+enum DocumentStatus {
+  SUBMITTED
+  CHECKED
+  REJECTED
+}
+
+model TravellerDocument {
+  id             String         @id @default(cuid())
+  bookingId      String
+  travellerIndex Int
+  docType        String
+  /// Name, number, nationality, birth and expiry dates, encrypted with PII_KEY.
+  secret         String
+  last4          String
+  expiresOn      String?
+  status         DocumentStatus @default(SUBMITTED)
+  note           String?
+  consentAt      DateTime
+  deleteAfter    DateTime
+  purgedAt       DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([bookingId, travellerIndex])
+  @@index([status])
+}
+
+/// The scan, encrypted. Kept apart so lists never load it.
+model DocumentFile {
+  documentId String @id
+  mime       String
+  size       Int
+  data       Bytes
+}
+
+model DocumentAccessLog {
+  id         String   @id @default(cuid())
+  action     String
+  bookingId  String
+  documentId String?
+  adminId    String?
+  adminEmail String?
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId, createdAt])
+}
+
+model DocumentRequest {
+  bookingId  String    @id
+  lastSentAt DateTime?
+  autoSent   Int       @default(0)
+  createdAt  DateTime  @default(now())
+}

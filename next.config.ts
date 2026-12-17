@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
       "/support/:ticket+",
       "/unsubscribe/:path*",
       "/review/:path*",
+      "/documents/:path*",
       "/go/:path*",
       "/search/:path*",
       // Preview shop: take this out once products can be bought.

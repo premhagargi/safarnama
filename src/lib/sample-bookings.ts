@@ -42,6 +42,10 @@ export async function removeSampleBookings(prisma: PrismaClient) {
   await prisma.invoiceCounter.deleteMany({ where: { series: { contains: ":DEMO:" } } }).catch(() => undefined);
   await prisma.review.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.reviewRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  const docs = await prisma.travellerDocument.findMany({ where: { bookingId: { in: ids } }, select: { id: true } }).catch(() => []);
+  await prisma.documentFile.deleteMany({ where: { documentId: { in: docs.map((d) => d.id) } } }).catch(() => undefined);
+  await prisma.travellerDocument.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.documentRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.refund.deleteMany({ where: { bookingId: { in: ids } } });
   await prisma.payment.deleteMany({ where: { bookingId: { in: ids } } });
   await prisma.inquiry.deleteMany({ where: { kind: "TRIP", subject: { startsWith: SAMPLE_PREFIX } } });

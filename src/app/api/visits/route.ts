@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     if (!checkRateLimit(`visit:${getClientIp(req)}`, 60, 60_000).allowed) return done();
     const body = (await req.json().catch(() => null)) as { path?: unknown; search?: unknown; referrer?: unknown } | null;
     const path = typeof body?.path === "string" ? body.path : "";
-    if (!/^\/(?!\/)/.test(path) || path.startsWith("/admin")) return done();
+    if (!/^\/(?!\/)/.test(path) || /^\/(admin|review|documents)(\/|$)/.test(path)) return done();
     const search = typeof body?.search === "string" ? body.search.slice(0, 1000) : "";
     const touch = readTouch(search, body?.referrer, req.headers.get("host") ?? "");
     const prisma = getPrisma();

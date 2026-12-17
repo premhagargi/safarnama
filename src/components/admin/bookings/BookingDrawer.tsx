@@ -19,6 +19,7 @@ import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { CameFromLine } from "@/components/admin/campaigns/CameFromLine";
 import { BookingReviewSection } from "@/components/admin/reviews/BookingReviewSection";
+import { BookingDocumentsSection } from "@/components/admin/documents/BookingDocumentsSection";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { transitionLabel, type StatusChange } from "./StatusChangeModal";
 import type { BookingDetail, RefundTarget } from "./types";
@@ -275,6 +276,8 @@ function BookingBody({
           ]}
         />
       </DrawerSection>
+
+      <BookingDocumentsSection bookingNumber={booking.bookingNumber} />
 
       <BookingReviewSection bookingNumber={booking.bookingNumber} />
 

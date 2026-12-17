@@ -93,6 +93,10 @@ export async function removeTestData(prisma: PrismaClient, keepEmails: string[])
   await prisma.invoice.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.review.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.reviewRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  const docs = await prisma.travellerDocument.findMany({ where: { bookingId: { in: ids } }, select: { id: true } }).catch(() => []);
+  await prisma.documentFile.deleteMany({ where: { documentId: { in: docs.map((d) => d.id) } } }).catch(() => undefined);
+  await prisma.travellerDocument.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.documentRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.attribution.deleteMany({ where: { kind: "BOOKING", refId: { in: ids } } }).catch(() => undefined);
 
   const removedTickets = await prisma.ticket.deleteMany({ where: { id: { in: ticketIds } } });

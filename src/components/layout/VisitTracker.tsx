@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const KEY = "onex.visit";
 /** Private links hold a secret in their address, so they are never reported. */
-const PRIVATE = /^\/(admin|review|itinerary|unsubscribe|support\/.+|booking|account|verify)(\/|$)/;
+const PRIVATE = /^\/(admin|review|documents|itinerary|unsubscribe|support\/.+|booking|account|verify)(\/|$)/;
 
 /**
  * Tells the server about one arrival per browser tab, or a second one when the

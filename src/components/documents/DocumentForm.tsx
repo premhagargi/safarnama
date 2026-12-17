@@ -1,0 +1,175 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { checkDetails, DOC_TYPES, FILE_ACCEPT, MAX_FILE_BYTES } from "@/lib/documents/rules";
+
+type Saved = { label: string; last4: string; status: "SUBMITTED" | "CHECKED" | "REJECTED"; note: string | null };
+
+/** Phone photos are often over the limit, so large images are resized before upload. */
+async function shrink(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.size <= MAX_FILE_BYTES / 2) return file;
+  try {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    return blob && blob.size < file.size ? new File([blob], "document.jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file; // the server still checks the size
+  }
+}
+
+export function DocumentForm({
+  token,
+  index,
+  title,
+  defaultName,
+  passportOnly,
+  saved,
+  startOpen,
+}: {
+  token: string;
+  index: number;
+  title: string;
+  defaultName: string;
+  passportOnly: boolean;
+  saved: Saved | null;
+  startOpen: boolean;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(startOpen);
+  const [docType, setDocType] = useState<string>(passportOnly ? "PASSPORT" : "VOTER_ID");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<{ field: string; message: string } | null>(null);
+  const passport = docType === "PASSPORT";
+  const id = (name: string) => `t${index}-${name}`;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (busy) return;
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const fail = (field: string, message: string) => {
+      setProblem({ field, message });
+      formEl.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
+    };
+    // Same rules as the server, so mistakes show before anything is uploaded.
+    const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+    const checked = checkDetails(Object.fromEntries(form.entries()), { passportOnly, end: today, today });
+    if (!checked.ok) return fail(checked.field, checked.message);
+    const file = form.get("file");
+    if (!(file instanceof File) || !file.size) return fail("file", "Add a photo or scan of the document.");
+    if (form.get("consent") !== "yes") return fail("consent", "Please tick the box so we can keep this.");
+
+    setBusy(true);
+    setProblem(null);
+    try {
+      const small = await shrink(file);
+      if (small.size > MAX_FILE_BYTES) return fail("file", "That file is over 3.5 MB. Choose a smaller one.");
+      form.set("file", small);
+      form.set("traveller", String(index));
+      const res = await fetch(`/api/documents/${token}/`, { method: "POST", body: form });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+        return fail(body?.code?.startsWith("FIELD_") ? body.code.slice(6) : "form", body?.error ?? "We couldn't save that. Please try again.");
+      }
+      setOpen(false);
+      router.refresh();
+    } catch {
+      fail("form", "You seem to be offline. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const errorFor = (field: string) =>
+    problem?.field === field ? (
+      <p id={id(`${field}-error`)} role="alert" className="t-body-sm text-crimson">
+        {problem.message}
+      </p>
+    ) : null;
+  const aria = (field: string) => ({
+    id: id(field),
+    name: field,
+    "aria-invalid": problem?.field === field || undefined,
+    "aria-describedby": problem?.field === field ? id(`${field}-error`) : undefined,
+  });
+  const text = (field: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="field">
+      <label htmlFor={id(field)}>{label}</label>
+      <input {...aria(field)} {...props} />
+      {errorFor(field)}
+    </div>
+  );
+
+  const status = !saved
+    ? "Not sent yet"
+    : saved.status === "REJECTED"
+      ? "Needs sending again"
+      : `${saved.label} ending ${saved.last4}, ${saved.status === "CHECKED" ? "checked" : "received"}`;
+
+  return (
+    <div className="rounded-3xl border border-paper-line bg-paper-0 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-bold text-ink">{title}</h2>
+          <p className={`t-body-sm ${saved?.status === "REJECTED" ? "text-crimson" : "text-ink-muted"}`}>{status}</p>
+          {saved?.status === "REJECTED" && saved.note && <p className="t-body-sm text-ink-soft">{saved.note}</p>}
+        </div>
+        {saved?.status !== "CHECKED" && (
+          <button type="button" onClick={() => setOpen((o) => !o)} disabled={busy} aria-expanded={open} className="btn btn-ghost-paper">
+            {open ? "Close" : saved ? "Replace" : "Add details"}
+          </button>
+        )}
+      </div>
+
+      {open && saved?.status !== "CHECKED" && (
+        <form onSubmit={submit} onChange={() => setProblem(null)} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+          {passportOnly ? (
+            <input type="hidden" name="docType" value="PASSPORT" />
+          ) : (
+            <div className="field">
+              <label htmlFor={id("docType")}>Document</label>
+              <select {...aria("docType")} value={docType} onChange={(e) => setDocType(e.target.value)}>
+                {DOC_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              {errorFor("docType")}
+            </div>
+          )}
+          {text("fullName", "Name as on the document", { defaultValue: defaultName, maxLength: 120, autoComplete: "off" })}
+          {text("number", passport ? "Passport number" : "Document number", { maxLength: 24, autoComplete: "off", autoCapitalize: "characters", spellCheck: false })}
+          {passport && text("nationality", "Nationality", { defaultValue: "Indian", maxLength: 60 })}
+          {text("dob", "Date of birth", { type: "date" })}
+          {text("expiry", passport ? "Passport expires on" : "Expires on (if it does)", { type: "date" })}
+          <div className="field sm:col-span-2">
+            <label htmlFor={id("file")}>{passport ? "Photo of the page with your picture" : "Photo or scan of the document"}</label>
+            <input {...aria("file")} type="file" accept={FILE_ACCEPT} />
+            <p className="t-body-sm text-ink-muted">JPG, PNG or PDF, up to 3.5 MB. Large photos are resized for you.</p>
+            {errorFor("file")}
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <label className="check text-ink-soft">
+              <input type="checkbox" name="consent" value="yes" />
+              <span>One X Destiny may keep this to arrange my trip. For anyone under 18, I&rsquo;m their parent or guardian, or have that person&rsquo;s permission.</span>
+            </label>
+            {errorFor("consent")}
+          </div>
+          <div className="grid justify-items-start gap-2 sm:col-span-2">
+            <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-48 disabled:cursor-wait disabled:opacity-70">
+              {busy ? "Sending securely" : "Send securely"}
+            </button>
+            {errorFor("form")}
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

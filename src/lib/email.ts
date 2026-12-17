@@ -456,6 +456,60 @@ export async function sendItineraryEmail({
   }
 }
 
+/** Asks a guest for the travel documents a booking needs. Holds no personal ID details. */
+export async function sendDocumentRequestEmail({
+  to,
+  name,
+  tripName,
+  url,
+  passport,
+  reminder,
+}: {
+  to: string;
+  name: string;
+  tripName: string;
+  /** Full private link for this booking. */
+  url: string;
+  passport: boolean;
+  reminder: boolean;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  if (!transporter) return false;
+  const first = name.trim().split(/\s+/)[0] || "there";
+  const what = passport ? "passport" : "ID";
+  const ask = reminder
+    ? `we're still missing ${what} details for ${tripName}. We can't arrange your bookings without them.`
+    : `to arrange ${tripName}, we need ${what} details for each traveller.`;
+  const warning = "Please send them only through this link. Don't reply with photos or send them on WhatsApp.";
+
+  const html = renderEmail({
+    preheader: `${passport ? "Passport" : "ID"} details needed for ${tripName}.`,
+    eyebrow: "Before you travel",
+    title: "Your travel documents",
+    content: [
+      heading("Your travel documents"),
+      lede(`Hello ${escapeHtml(first)}, ${escapeHtml(ask)}`),
+      button(url, "Add details securely"),
+      note(`${escapeHtml(warning)} The link works until the day you leave.`),
+    ].join("\n"),
+  });
+  const text = plainText([`Your travel documents`, ``, `Hello ${first}, ${ask}`, ``, `Add details securely: ${url}`, ``, warning, `The link works until the day you leave.`]);
+
+  try {
+    await transporter.sendMail({
+      from: `"One X Destiny" <${SMTP_USER}>`,
+      to,
+      subject: `${passport ? "Passport" : "ID"} details needed for ${tripName}`,
+      text,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.warn("[Email] Failed to send document request:", err);
+    return false;
+  }
+}
+
 /** Asks a guest to review the trip they just finished. Returns whether the mail went out. */
 export async function sendReviewRequestEmail({
   to,

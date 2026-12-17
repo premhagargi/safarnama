@@ -12,7 +12,7 @@ import { dateRangeTitle, rupees, year } from "@/lib/format";
 import { bookingStatus, tripFor, useBookings } from "../data";
 import { Badge, copy, EmptyState, formatDate, LoadError, Loading, SectionTitle } from "../ui";
 import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/client-api";
 import { PAYMENTS_ENABLED, isReservation } from "@/lib/payments-mode";
@@ -42,6 +42,27 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
       <SectionTitle>{title}</SectionTitle>
       {children}
     </section>
+  );
+}
+
+/** Shown only when this booking still takes passports or ID. */
+function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
+  const { data } = useQuery({
+    queryKey: ["trip-documents", bookingNumber],
+    queryFn: () => api<{ needed: { url: string; sent: number; travellers: number } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
+    retry: 1,
+  });
+  const n = data?.needed;
+  if (!n) return null;
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-100 p-4 print:hidden">
+      <p className="text-sm font-semibold">
+        {n.sent >= n.travellers ? "We have everyone's documents." : `Travel documents: ${n.sent} of ${n.travellers} sent.`}
+      </p>
+      <a href={n.url} className="btn btn-ghost-paper">
+        {n.sent >= n.travellers ? "View or replace" : "Add documents"}
+      </a>
+    </div>
   );
 }
 
@@ -150,6 +171,7 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
       </Block>
 
       <Block title={`Travellers (${booking.travellers})`}>
+        <TripDocuments bookingNumber={booking.bookingNumber} />
         <ul className="divide-y divide-paper-line">
           {travellers.map((p, i) => (
             <li key={i} className="py-3">

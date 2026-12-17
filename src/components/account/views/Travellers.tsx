@@ -13,7 +13,7 @@ const SELECTS = {
   relationship: [["SELF", "Myself"], ["SPOUSE", "Spouse"], ["CHILD", "Child"], ["PARENT", "Parent"], ["FRIEND", "Friend"], ["COLLEAGUE", "Colleague"], ["OTHER", "Other"]],
   gender: [["MALE", "Male"], ["FEMALE", "Female"], ["OTHER", "Other"]],
   dietary: [["Standard", "Standard"], ["Vegetarian", "Vegetarian"], ["Vegan", "Vegan"], ["Jain", "Jain"], ["Gluten-Free", "Gluten-free"]],
-  idType: [["AADHAAR", "Aadhaar"], ["PASSPORT", "Passport"], ["VOTER_ID", "Voter ID"], ["DRIVING_LICENSE", "Driving licence"]],
+  idType: [["PASSPORT", "Passport"], ["VOTER_ID", "Voter ID"], ["DRIVING_LICENSE", "Driving licence"]],
 };
 
 const BLANK = {
@@ -24,12 +24,12 @@ const BLANK = {
   phone: "",
   email: "",
   dietary: "Standard",
-  idType: "AADHAAR",
+  idType: "PASSPORT",
   idNumber: "",
   isLead: false,
 };
 
-type Draft = typeof BLANK & { id?: string };
+type Draft = typeof BLANK & { id?: string; savedLast4?: string | null; removeId?: boolean };
 
 const toDraft = (t: SavedTravellerItem): Draft => ({
   id: t.id,
@@ -40,8 +40,9 @@ const toDraft = (t: SavedTravellerItem): Draft => ({
   phone: t.phone ?? "",
   email: t.email ?? "",
   dietary: t.dietary || "Standard",
-  idType: t.idType ?? "AADHAAR",
-  idNumber: t.idNumber ?? "",
+  idType: t.idType ?? "PASSPORT",
+  idNumber: "",
+  savedLast4: t.idLast4,
   isLead: t.isLead,
 });
 
@@ -79,8 +80,8 @@ export function Travellers() {
     e.preventDefault();
     if (!draft) return;
     if (draft.fullName.trim().length < 2) return void toast.error("Enter the full name.");
-    const { id, ...fields } = draft;
-    const idNumber = fields.idNumber.trim();
+    const { id, savedLast4: _saved, removeId, idNumber: typed, idType, ...fields } = draft;
+    const idNumber = typed.trim();
     const body = {
       ...fields,
       fullName: fields.fullName.trim(),
@@ -88,8 +89,8 @@ export function Travellers() {
       dateOfBirth: fields.dateOfBirth.trim() || null,
       phone: fields.phone.trim() || null,
       email: fields.email.trim().toLowerCase() || null,
-      idType: idNumber ? fields.idType : null,
-      idNumber: idNumber || null,
+      // Sent only when it changes: an empty box keeps the saved number.
+      ...(idNumber ? { idType, idNumber } : removeId ? { idNumber: "" } : {}),
     };
     void run(
       () =>
@@ -201,7 +202,13 @@ export function Travellers() {
           {input("phone", "Phone", "tel")}
           {input("email", "Email", "email")}
           {select("idType", "ID type")}
-          {input("idNumber", "ID number (optional)")}
+          {input("idNumber", "ID number (optional)", "text", draft?.savedLast4 && !draft.removeId ? `Saved, ends ${draft.savedLast4}` : "")}
+          {draft?.savedLast4 ? (
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
+              <input type="checkbox" checked={draft.removeId ?? false} onChange={(e) => set("removeId", e.target.checked)} className="h-5 w-5 accent-crimson" />
+              Remove the saved ID number
+            </label>
+          ) : null}
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
             <input type="checkbox" checked={draft?.isLead ?? false} onChange={(e) => set("isLead", e.target.checked)} className="h-5 w-5 accent-crimson" />
             Primary traveller at checkout

@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getAuthFromRequest } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { ok, badRequest, unauthorized, serverError } from "@/lib/api";
+import { idFields, publicTraveller } from "@/lib/saved-traveller";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
     });
 
     return ok({
-      travellers,
+      travellers: travellers.map(publicTraveller),
       total: travellers.length,
     });
   } catch (e) {
@@ -54,13 +55,14 @@ export async function POST(req: NextRequest) {
     const phone = body.phone ? String(body.phone).trim() : null;
     const email = body.email ? String(body.email).trim().toLowerCase() : null;
     const dietary = body.dietary ? String(body.dietary).trim() : "Standard";
-    const idType = body.idType ? String(body.idType).trim().toUpperCase() : null;
-    const idNumber = body.idNumber ? String(body.idNumber).trim() : null;
+    const id = idFields(body, auth.sub);
+    if (!id.ok) return id.response;
     const isLead = Boolean(body.isLead);
 
     // A double click or a retry with the same key adds one traveller, not two.
     return await withIdempotency(
-      { prisma, scope: "user.traveller.create", key: readIdempotencyKey(req.headers), userId: auth.sub, body },
+      // The key store keeps a hash of the body; an ID number has no business in it.
+      { prisma, scope: "user.traveller.create", key: readIdempotencyKey(req.headers), userId: auth.sub, body: { ...body, idNumber: undefined } },
       async () => {
         // If marked as lead, unmark any previous lead traveller for this user
         if (isLead) {
@@ -80,13 +82,12 @@ export async function POST(req: NextRequest) {
             phone,
             email,
             dietary,
-            idType,
-            idNumber,
+            ...id.data,
             isLead,
           },
         });
 
-        return ok({ traveller }, 201);
+        return ok({ traveller: publicTraveller(traveller) }, 201);
       }
     );
   } catch (e) {

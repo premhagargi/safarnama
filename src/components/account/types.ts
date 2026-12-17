@@ -76,7 +76,8 @@ export interface SavedTravellerItem {
   email: string | null;
   dietary: string;
   idType: string | null;
-  idNumber: string | null;
+  /** The number itself never reaches the browser. */
+  idLast4: string | null;
   isLead: boolean;
   createdAt: string;
   updatedAt: string;
