@@ -8,6 +8,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Destinations", href: "/destinations/", note: "Every place we go" },
   { label: "Events", href: "/events/", note: "Dinners and meetups in your city" },
   { label: "The Club", href: "/club/", note: "Member perks, from your first trip" },
+  { label: "Shop", href: "/merch/", note: "Travel clothing and gear" },
 ];
 
 export const MEMBERS_NAV: NavItem = { label: "My Account", href: "/account/", note: "Bookings & Profile" };
