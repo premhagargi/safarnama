@@ -215,8 +215,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     });
   };
 
-  // ── Payment Choice & Submission ────────────────────────────────────────────
-  const [paymentChoice, setPaymentChoice] = useState<"deposit" | "full">("deposit");
+  // ── Submission ────────────────────────────────────────────
   const [ref, setRef] = useState("");
   const [termsConsent, setTermsConsent] = useState(false);
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
@@ -305,7 +304,6 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         if (d.t1Age) setT1Age(d.t1Age);
         if (d.t1Gender) setT1Gender(d.t1Gender);
         if (d.roomPreference === "twin" || d.roomPreference === "single") setRoomPreference(d.roomPreference);
-        if (d.paymentChoice === "deposit" || d.paymentChoice === "full") setPaymentChoice(d.paymentChoice);
         if (Array.isArray(d.otherTravellers) && d.otherTravellers.length) setOtherTravellers(d.otherTravellers);
       }
     } catch {
@@ -320,12 +318,12 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     try {
       sessionStorage.setItem(
         draftKey,
-        JSON.stringify({ t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, paymentChoice })
+        JSON.stringify({ t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference })
       );
     } catch {
       /* ignore */
     }
-  }, [draftKey, t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, paymentChoice]);
+  }, [draftKey, t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference]);
 
   const chosen = choices.find((c) => c.key === sel);
   const slug = chosen ? packageSlug(trip.slug, chosen.dep.id, chosen.o.city) : "";
@@ -351,11 +349,6 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   // Room supplement
   const singleSupplement = roomPreference === "single" ? 14000 * t : 0;
   const total = price * t + singleSupplement;
-
-  // 25% Holding Deposit
-  const depositAmount = Math.round(total * 0.25);
-  const payableAmount = paymentChoice === "deposit" ? depositAmount : total;
-  const balanceAmount = total - payableAmount;
 
   // ── Booking Submit Handler ─────────────────────────────────────────────────
   async function onSubmit(e: FormEvent) {
@@ -432,8 +425,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           emergencyContact: null,
           dietary: "Standard",
           roomPreference,
-          paymentChoice,
-          payableAmount,
+          paymentChoice: "full",
+          payableAmount: total,
         },
       });
 
@@ -447,7 +440,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         setPhase("paying");
         try {
           await api("/api/payments/demo", {
-            body: { bookingNumber: b.bookingNumber, paymentChoice },
+            body: { bookingNumber: b.bookingNumber, paymentChoice: "full" },
             headers: { "x-booking-token": b.accessToken },
           });
         } catch (payErr) {
@@ -475,7 +468,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
       setPhase("paying");
       const order = await api<OrderResp>("/api/payments/create-order", {
-        body: { bookingNumber: b.bookingNumber, amount: payableAmount },
+        body: { bookingNumber: b.bookingNumber, amount: total },
         headers: authHeader,
       });
 
@@ -488,7 +481,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         amount: order.amount,
         currency: order.currency,
         name: "One X Destiny",
-        description: `${trip.name} (${paymentChoice === "deposit" ? "25% Deposit" : "Full Payment"})`,
+        description: trip.name,
         order_id: order.orderId,
         prefill: order.prefill,
         notes: order.notes,
@@ -965,63 +958,6 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           </div>
         </fieldset>
 
-        {/* ── 4. Payment Choice ────────────────────────────────── */}
-        <fieldset className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
-          <legend className="t-meta text-brass px-1">Payment Structure</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
-                paymentChoice === "deposit" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="payOpt"
-                checked={paymentChoice === "deposit"}
-                onChange={() => setPaymentChoice("deposit")}
-                className="mt-1 h-4 w-4 accent-[#c42746]"
-              />
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-ink text-[0.9375rem]">25% Holding Deposit</p>
-                  <span className="rounded-full bg-brass/10 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[0.625rem] font-bold text-brass uppercase">
-                    Popular
-                  </span>
-                </div>
-                <p className="font-price text-[1.125rem] font-bold text-ink mt-0.5">
-                  {rupees(depositAmount)} <span className="font-sans text-sm font-semibold">today</span>
-                </p>
-                <p className="text-[0.8125rem] text-ink-muted mt-1">
-                  Locks your seats now. The remaining balance (<span className="font-price font-semibold text-ink">{rupees(balanceAmount)}</span>) is due 21 days before departure.
-                </p>
-              </div>
-            </label>
-
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
-                paymentChoice === "full" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="payOpt"
-                checked={paymentChoice === "full"}
-                onChange={() => setPaymentChoice("full")}
-                className="mt-1 h-4 w-4 accent-[#c42746]"
-              />
-              <div>
-                <p className="font-semibold text-ink text-[0.9375rem]">Pay in Full (100%)</p>
-                <p className="font-price text-[1.125rem] font-bold text-ink mt-0.5">
-                  {rupees(total)} <span className="font-sans text-sm font-semibold">today</span>
-                </p>
-                <p className="text-[0.8125rem] text-ink-muted mt-1">
-                  Complete payment in one step. Immediate confirmation and welcome pack dispatched.
-                </p>
-              </div>
-            </label>
-          </div>
-        </fieldset>
-
         {/* ── Referral Voucher & Cancellation Terms ────────────── */}
         <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <div className="field">
@@ -1115,8 +1051,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 : phase === "waiting"
                 ? "Confirming Reservation…"
                 : !user
-                ? `Sign in to pay · ${rupees(payableAmount)}`
-                : `Pay ${rupees(payableAmount)} ${paymentChoice === "deposit" ? "(25% Deposit)" : "(Full Amount)"}`}
+                ? `Sign in to pay · ${rupees(total)}`
+                : `Pay ${rupees(total)}`}
             </button>
           )}
 
@@ -1184,23 +1120,10 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               </div>
 
               <div className="flex justify-between gap-4 border-t border-paper-line pt-3 text-[1rem]">
-                <dt className="font-semibold text-ink">Total Expedition Fare</dt>
+                <dt className="font-semibold text-ink">Total</dt>
                 <dd className="font-price font-bold text-ink">{rupees(total)}</dd>
               </div>
 
-              <div className="flex justify-between gap-4 border border-brass/25 bg-brass/5 p-3 rounded-2xl text-[1rem]">
-                <dt className="font-bold text-brass">
-                  {paymentChoice === "deposit" ? "Due Today (25% Deposit)" : "Payable Today (100%)"}
-                </dt>
-                <dd className="font-price font-bold text-brass">{rupees(payableAmount)}</dd>
-              </div>
-
-              {paymentChoice === "deposit" && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink-muted">Balance, due 21 days before departure</dt>
-                  <dd className="font-price font-semibold text-right">{rupees(balanceAmount)}</dd>
-                </div>
-              )}
             </dl>
           )}
 
@@ -1242,12 +1165,6 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                     <span className="font-price font-semibold">+{rupees(singleSupplement)}</span>
                   </div>
                 ) : null}
-                {paymentChoice === "deposit" ? (
-                  <div className="flex justify-between text-ink-muted">
-                    <span>Remaining balance (due 21d prior)</span>
-                    <span className="font-price">{rupees(balanceAmount)}</span>
-                  </div>
-                ) : null}
               </div>
             </div>
           </div>
@@ -1259,11 +1176,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               className="min-w-0 flex-1 text-left cursor-pointer"
             >
               <p className="font-price truncate text-[1.125rem] font-bold leading-tight text-ink">
-                <span key={payableAmount} className="oxd-price-tick">
-                  {rupees(payableAmount)}
-                </span>
-                <span className="ml-1 text-[0.6875rem] font-medium text-brass">
-                  {paymentChoice === "deposit" ? "25% deposit" : "full fare"}
+                <span key={total} className="oxd-price-tick">
+                  {rupees(total)}
                 </span>
               </p>
               <p className="mt-1 flex items-center gap-1 text-[0.8125rem] text-ink-muted underline underline-offset-2">
