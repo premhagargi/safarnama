@@ -7,7 +7,7 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
-import { signOtpChallenge } from "@/lib/auth";
+import { otpFingerprint, signOtpChallenge } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     // Generate cryptographically random 6-digit OTP
     const otp = crypto.randomInt(100000, 1000000).toString();
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const otpHash = otpFingerprint(email, otp);
 
     // Sign stateless challenge token (valid for 10 minutes)
     const challengeToken = signOtpChallenge({

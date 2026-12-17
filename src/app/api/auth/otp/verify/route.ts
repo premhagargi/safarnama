@@ -7,7 +7,7 @@
  */
 import { NextRequest } from "next/server";
 import crypto from "crypto";
-import { verifyOtpChallenge, signToken, buildAuthCookie } from "@/lib/auth";
+import { verifyOtpChallenge, signToken, buildAuthCookie, otpFingerprint } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Timing-safe OTP hash verification + max 5 attempts per challenge
-    const inputHash = crypto.createHash("sha256").update(inputOtp).digest("hex");
+    const inputHash = otpFingerprint(email, inputOtp);
     const hashesMatch =
       inputHash.length === payload.otpHash.length &&
       crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(payload.otpHash));

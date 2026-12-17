@@ -36,12 +36,28 @@ export function signToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_EXPIRY });
 }
 
+/**
+ * A session token, and nothing else. The same secret also signs private links
+ * and sign-in challenges; those have no user id, and a query filtered by a
+ * missing id returns everyone's rows. So a user id is required.
+ */
 export function verifyToken(token: string): JwtPayload | null {
   try {
-    return jwt.verify(token, getJwtSecret()) as JwtPayload;
+    const p = jwt.verify(token, getJwtSecret()) as JwtPayload & { typ?: unknown; jti?: unknown };
+    const isSession = typeof p.sub === "string" && p.sub !== "" && typeof p.role === "string" && p.typ === undefined && p.jti === undefined;
+    return isSession ? p : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * How a sign-in code is carried inside its challenge token. The token is
+ * readable by whoever asked for it, so the fingerprint is keyed with the server
+ * secret: without it, six digits can't be guessed offline.
+ */
+export function otpFingerprint(email: string, otp: string): string {
+  return crypto.createHmac("sha256", getJwtSecret()).update(`otp:${email}:${otp}`).digest("hex");
 }
 
 /**
