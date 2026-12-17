@@ -15,6 +15,23 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   poweredByHeader: false,
+  // Private and not-for-search pages. The header keeps them out of results.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      "/admin/:path*",
+      "/account/:path*",
+      "/members/:path*",
+      "/book/:path*",
+      "/booking/:path*",
+      "/itinerary/:path*",
+      "/support/:ticket+",
+      "/unsubscribe/:path*",
+      "/search/:path*",
+      // Preview shop: take this out once products can be bought.
+      "/merch/:path*",
+    ].map((source) => ({ source, headers: noindex }));
+  },
   // Links from before the account area had real pages (/account/?tab=...).
   async redirects() {
     const tabs = {

@@ -10,7 +10,7 @@ import { getDestination } from "@/data/destinations";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Destinations — Spiti, Jaisalmer, Udaipur, Varanasi, Kutch, Meghalaya",
+  title: "Destinations — India, Dubai, Thailand, Vietnam and more",
   description:
     "Every place One X Destiny travels to, numbered: Spiti Valley, Jaisalmer, Udaipur, Varanasi, the Rann of Kutch and Meghalaya, with Tours and Vacations from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata.",
   path: "/destinations/",

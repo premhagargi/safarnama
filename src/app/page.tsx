@@ -32,7 +32,7 @@ export const metadata = pageMetadata({
   absoluteTitle: true,
 });
 
-/* ── What we do: the four things, in plain words ──────────────────── */
+/* ── What we do: the three things, in plain words ──────────────────── */
 const DOORS: Door[] = [
   {
     title: "Tours",
@@ -151,7 +151,7 @@ export default function HomePage() {
             <Reveal className="grid max-w-3xl gap-5">
               <p data-reveal-item className="t-meta text-crimson">What we do</p>
               <h2 data-reveal-item data-split id="society-h" className="t-display-l text-ink">
-                Four ways to <em className="italic text-crimson">travel with us.</em>
+                Three ways to <em className="italic text-crimson">travel with us.</em>
               </h2>
             </Reveal>
             <p className="measure max-w-[32ch] text-[0.975rem] text-ink-muted">

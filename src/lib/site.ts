@@ -18,7 +18,7 @@ export const SITE = {
   locale: "en_IN",
   tagline: "Places worth keeping.",
   description:
-    "Curated journeys across India: Spiti, Jaisalmer, Udaipur, Varanasi, Kutch and Meghalaya. Fixed dates, small groups, a Host on the ground, and a numbered Destination Card to keep.",
+    "Small-group tours and stay-led vacations in India and abroad, from Spiti and Varanasi to Dubai and Vietnam. Fixed dates and a Host on the ground.",
   /** Contact channels are not confirmed yet — keep null until they are. */
   contact: {
     whatsapp: null as string | null,

@@ -12,30 +12,25 @@ export const dynamic = "force-static";
  * every page is noindex, so this list exists for review only.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "weekly") => ({
-    url: absoluteUrl(path),
-    lastModified: now,
-    changeFrequency,
-    priority,
-  });
+  // No lastModified until there are real content dates: "now" on every URL tells search engines nothing.
+  const page = (path: string) => ({ url: absoluteUrl(path) });
   return [
-    page("/", 1, "daily"),
-    page("/tours/", 0.9, "daily"),
-    page("/vacations/", 0.9, "daily"),
-    ...allTrips().map((t) => page(tripPath(t), 0.9, "daily")),
-    page("/destinations/", 0.7),
-    ...destinationsWithTrips().map((d) => page(`/destinations/${d.slug}/`, 0.7)),
-    ...ORIGINS.map((o) => page(`/from/${o.slug}/`, 0.8, "daily")),
-    page("/club/", 0.8, "weekly"),
-    page("/stories/", 0.6),
-    ...STORIES.map((s) => page(`/stories/${s.slug}/`, 0.6, "monthly")),
-    page("/about/", 0.5, "monthly"),
-    page("/help/", 0.5, "monthly"),
-    page("/scouts/", 0.4, "monthly"),
-    page("/partners/", 0.4, "monthly"),
-    page("/policies/cancellation/", 0.3, "monthly"),
-    page("/privacy/", 0.2, "monthly"),
-    page("/terms/", 0.2, "monthly"),
+    page("/"),
+    page("/tours/"),
+    page("/vacations/"),
+    ...allTrips().map((t) => page(tripPath(t))),
+    page("/destinations/"),
+    ...destinationsWithTrips().map((d) => page(`/destinations/${d.slug}/`)),
+    ...ORIGINS.map((o) => page(`/from/${o.slug}/`)),
+    page("/club/"),
+    page("/stories/"),
+    ...STORIES.map((s) => page(`/stories/${s.slug}/`)),
+    page("/about/"),
+    page("/help/"),
+    page("/scouts/"),
+    page("/partners/"),
+    page("/policies/cancellation/"),
+    page("/privacy/"),
+    page("/terms/"),
   ];
 }
