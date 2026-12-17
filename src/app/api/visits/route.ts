@@ -13,6 +13,13 @@ export const dynamic = "force-dynamic";
 
 const done = () => new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
+/** Forgets this browser's visitor number, when someone withdraws consent. */
+export async function DELETE() {
+  const res = done();
+  res.cookies.set(VISITOR_COOKIE, "", { path: "/", maxAge: 0 });
+  return res;
+}
+
 export async function POST(req: NextRequest) {
   try {
     if (isBot(req.headers.get("user-agent"))) return done();

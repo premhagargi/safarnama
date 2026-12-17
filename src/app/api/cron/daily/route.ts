@@ -1,6 +1,6 @@
 /**
  * GET /api/cron/daily   Once a day (vercel.json): delete expired documents, ask for
- * missing ones, send review emails and clear old visits.
+ * missing ones, send review emails and clear old visits and contacts.
  * Needs `Authorization: Bearer $CRON_SECRET`, which Vercel Cron sends by itself.
  */
 import { NextRequest, NextResponse } from "next/server";
@@ -10,6 +10,7 @@ import { purgeOldVisits } from "@/lib/attribution";
 import { runReviewRequests } from "@/lib/reviews/requests";
 import { purgeDocuments } from "@/lib/documents/service";
 import { runDocumentRequests } from "@/lib/documents/requests";
+import { purgeOldContacts } from "@/lib/retention";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -33,11 +34,12 @@ export async function GET(req: NextRequest) {
     runDocumentRequests(prisma),
     runReviewRequests(prisma, 30_000),
     purgeOldVisits(prisma),
+    purgeOldContacts(prisma),
   ]);
   for (const r of jobs) if (r.status === "rejected") console.error("[cron/daily]", r.reason);
-  const [documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared] = jobs.map((r) => (r.status === "fulfilled" ? r.value : "failed"));
+  const [documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared] = jobs.map((r) => (r.status === "fulfilled" ? r.value : "failed"));
   return NextResponse.json(
-    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared },
+    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared },
     { status: jobs.some((r) => r.status === "rejected") ? 500 : 200 }
   );
 }

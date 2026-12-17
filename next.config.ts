@@ -40,7 +40,19 @@ const nextConfig: NextConfig = {
       has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
       headers: noindex,
     };
-    return [...privatePages, vercelCopy];
+    // Stops other sites framing ours, content-type guessing, and leaking page
+    // addresses (private links carry their secret in the address).
+    const security = {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+      ],
+    };
+    return [security, ...privatePages, vercelCopy];
   },
   // Links from before the account area had real pages (/account/?tab=...).
   async redirects() {

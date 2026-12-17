@@ -2,7 +2,10 @@
  * POST /api/auth/register
  *
  * Traveller self-service registration.
- * Body: { name: string, email: string, phone: string, password: string }
+ * Body: { name, email, phone, password, code, challengeToken }
+ *
+ * The emailed code is required: without it anyone could claim the account that
+ * a guest booking made for someone else's email, and read their bookings.
  *
  * Creates or activates a MEMBER user account and sets the oxd_token cookie.
  */
@@ -11,6 +14,7 @@ import bcrypt from "bcryptjs";
 import { getPrisma } from "@/lib/prisma";
 import { signToken, buildAuthCookie } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
+import { checkEmailCode } from "@/lib/email-code";
 import { normalizePhoneNumber } from "@/lib/phone";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -48,6 +52,9 @@ export async function POST(req: NextRequest) {
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
 
+    const codeProblem = checkEmailCode(email, body.code, body.challengeToken);
+    if (codeProblem) return err(codeProblem, 401, "CODE_REQUIRED");
+
     // Match strictly by email to prevent phone-collision account takeover
     const existingByEmail = await prisma.user.findUnique({
       where: { email },
@@ -67,7 +74,8 @@ export async function POST(req: NextRequest) {
 
     let user;
     if (existingByEmail) {
-      if (existingByEmail.passwordHash) {
+      // Team accounts are only ever set up from inside the CRM.
+      if (existingByEmail.passwordHash || existingByEmail.role === "ADMIN" || existingByEmail.role === "SUPER_ADMIN") {
         return err("An account with this email already exists. Please sign in.", 409);
       }
       // Upgrade existing guest user (from previous guest booking with same email) to registered member
@@ -77,7 +85,6 @@ export async function POST(req: NextRequest) {
           name: name || existingByEmail.name,
           phone: normalizedPhone || existingByEmail.phone,
           passwordHash,
-          role: "MEMBER",
         },
       });
     } else {

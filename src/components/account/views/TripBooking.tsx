@@ -1,5 +1,6 @@
 "use client";
 
+import { CancelBooking } from "../CancelBooking";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Scene } from "@/components/art/Scene";
@@ -133,9 +134,7 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
           Get help
         </Link>
         {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) ? (
-          <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&topic=cancel&from=trip`} className="btn btn-ghost-paper">
-            Ask to cancel
-          </Link>
+          <CancelBooking bookingNumber={booking.bookingNumber} />
         ) : null}
         {paid ? (
           <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">

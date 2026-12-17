@@ -18,7 +18,7 @@ const STEPS = [
   { k: "Discover", v: "Find a trip from your city. Photos, highlights, the starting price, the next date and seats available are always public." },
   { k: "Unlock", v: "Save your name, phone and city once to see the full plan: timings, hotels, every date and exact price." },
   { k: "Book", v: "Choose a date and your city, add travellers and rooming. Seats are held for 15 minutes while you finish." },
-  { k: "Pay", v: "Pay on this site. Confirmed only once payment is verified, with a WhatsApp confirmation within a minute." },
+  { k: "Pay", v: "Pay on this site. Your booking is confirmed only once payment is verified, and we send you the confirmation." },
   { k: "Travel", v: "Reminders and pickup details before you go. A named Host checks everyone in and runs the trip." },
   { k: "Collect", v: "On the last evening your Host hands you a numbered card. Its twin arrives on your phone." },
 ];

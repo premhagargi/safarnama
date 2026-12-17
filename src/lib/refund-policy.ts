@@ -1,17 +1,13 @@
 /**
  * Expedition Travel Refund Policy & Calculation Engine
  * 
- * Rules modeled after luxury private expedition clubs (Prior, Aman, Pelorus).
+ * The tiers themselves live in cancellation-policy.ts.
  * Supports automatic tiered calculations, special reason waivers, and admin overrides.
  */
 
-export type RefundPolicyTier =
-  | "TIER_FULL_30_DAYS"
-  | "TIER_PARTIAL_75"
-  | "TIER_PARTIAL_50"
-  | "TIER_NON_REFUNDABLE"
-  | "SPECIAL_WAIVER"
-  | "ADMIN_CUSTOM";
+import { daysUntil, refundTerms } from "./cancellation-policy";
+
+export type RefundPolicyTier = "POLICY" | "TIER_NON_REFUNDABLE" | "SPECIAL_WAIVER" | "ADMIN_CUSTOM";
 
 export interface RefundQuoteInput {
   totalPaidAmount: number;
@@ -23,6 +19,8 @@ export interface RefundQuoteInput {
   customDeduction?: number;
   totalSeats?: number;
   seatsToCancel?: number;
+  /** When the booking was made, for the cooling-off window. */
+  bookedAt?: Date | string | null;
 }
 
 export interface RefundQuoteResult {
@@ -112,85 +110,18 @@ export function calculateRefundQuote(input: RefundQuoteInput): RefundQuoteResult
     };
   }
 
-  // 4. Days until departure calculation
-  let daysToDeparture: number | null = null;
-  if (departureDate) {
-    const depTime = new Date(departureDate).getTime();
-    const now = Date.now();
-    const diffMs = depTime - now;
-    daysToDeparture = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  }
-
-  // If no date available or departure > 30 days
-  if (daysToDeparture === null || daysToDeparture >= 30) {
-    // 100% minus standard administrative fee (₹2,500 or 2.5%, whichever is lower)
-    const adminFee = Math.min(2500, Math.round(proportionalPaid * 0.025));
-    const finalAmount = Math.max(0, proportionalPaid - adminFee);
-    return {
-      tier: "TIER_FULL_30_DAYS",
-      tierLabel: "30 or more days before departure: full refund less a small fee",
-      daysToDeparture,
-      grossAmount: proportionalPaid,
-      suggestedDeduction: adminFee,
-      finalRefundAmount: finalAmount,
-      refundPercentage: Math.round((finalAmount / proportionalPaid) * 100),
-      seatsToRestore: safeSeatsToCancel,
-      policyNotes: `Full refund minus nominal ₹${adminFee.toLocaleString("en-IN")} payment gateway handling fee.`,
-      isEligible: true,
-    };
-  }
-
-  // 20 to 29 days
-  if (daysToDeparture >= 20) {
-    const percentage = 75;
-    const gross = proportionalPaid;
-    const finalAmount = Math.round(gross * 0.75);
-    const deduction = gross - finalAmount;
-    return {
-      tier: "TIER_PARTIAL_75",
-      tierLabel: "20 to 29 days before departure: 75% back",
-      daysToDeparture,
-      grossAmount: gross,
-      suggestedDeduction: deduction,
-      finalRefundAmount: finalAmount,
-      refundPercentage: 75,
-      seatsToRestore: safeSeatsToCancel,
-      policyNotes: "75% refund per standard club itinerary cancellation schedule.",
-      isEligible: true,
-    };
-  }
-
-  // 10 to 19 days
-  if (daysToDeparture >= 10) {
-    const percentage = 50;
-    const gross = proportionalPaid;
-    const finalAmount = Math.round(gross * 0.50);
-    const deduction = gross - finalAmount;
-    return {
-      tier: "TIER_PARTIAL_50",
-      tierLabel: "10 to 19 days before departure: 50% back",
-      daysToDeparture,
-      grossAmount: gross,
-      suggestedDeduction: deduction,
-      finalRefundAmount: finalAmount,
-      refundPercentage: 50,
-      seatsToRestore: safeSeatsToCancel,
-      policyNotes: "50% refund per standard club itinerary cancellation schedule.",
-      isEligible: true,
-    };
-  }
-
-  // Less than 10 days
+  // 4. The published policy, by days left and time since booking
+  const terms = refundTerms(proportionalPaid, departureDate ? new Date(departureDate).toISOString() : null, input.bookedAt);
   return {
-    tier: "TIER_NON_REFUNDABLE",
-    tierLabel: "Under 10 days before departure: no refund",
-    daysToDeparture,
+    tier: terms.refund > 0 ? "POLICY" : "TIER_NON_REFUNDABLE",
+    tierLabel: `${terms.label}: ${terms.percent}% back`,
+    daysToDeparture: departureDate ? daysUntil(new Date(departureDate).toISOString()) : null,
     grossAmount: proportionalPaid,
-    suggestedDeduction: proportionalPaid,
-    finalRefundAmount: 0,
-    refundPercentage: 0,
+    suggestedDeduction: terms.deduction,
+    finalRefundAmount: terms.refund,
+    refundPercentage: terms.percent,
     seatsToRestore: safeSeatsToCancel,
-    policyNotes: "Itinerary booked within 10 days of departure is non-refundable per standard club charter agreement. Concierge override permitted.",
-    isEligible: false,
+    policyNotes: terms.deduction > 0 ? `₹${terms.deduction.toLocaleString("en-IN")} is kept under the cancellation policy.` : "Refunded in full under the cancellation policy.",
+    isEligible: terms.refund > 0,
   };
 }

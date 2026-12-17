@@ -1,5 +1,6 @@
 "use client";
 
+import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLivePackages } from "@/lib/use-live-packages";
@@ -114,7 +115,7 @@ export function TripPriceCard({ trip, destination }: { trip: Trip; destination: 
       </div>
 
       <p className="t-body-sm text-ink-muted">
-        Free cancellation 21 days before departure ·{" "}
+        {POLICY_SUMMARY} ·{" "}
         <Link href={`/enquire/?trip=${trip.slug}`} className="text-ink underline underline-offset-4">
           Ask us
         </Link>
@@ -437,7 +438,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
 
       {/* 4. Single Quiet Reassurance Line */}
       <p className="text-center text-xs text-ink-muted">
-        Free cancellation 21 days before departure
+        {POLICY_SUMMARY}
       </p>
     </div>
   );

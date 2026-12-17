@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -437,6 +438,8 @@ function SupportContent() {
                   className="leading-relaxed"
                 />
               </div>
+
+              <ConsentCheck />
 
               <button
                 type="submit"

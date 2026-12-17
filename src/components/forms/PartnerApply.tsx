@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useId, useState, type FormEvent } from "react";
 import { ApiError, submitInquiry } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
@@ -81,6 +82,7 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-a`}>In a line or two, what makes your place good?</label><textarea id={`${uid}-a`} name="about" rows={4} maxLength={1200} /></div>
       </div>
       {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
+      <ConsentCheck />
       <button type="submit" disabled={state === "sending"} className="btn btn-primary-paper justify-self-start">{state === "sending" ? "Sending…" : "Send for review"}</button>
     </form>
   );

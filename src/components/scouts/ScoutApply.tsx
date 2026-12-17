@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
 import { ApiError, submitInquiry } from "@/lib/client-api";
@@ -66,6 +67,7 @@ export function ScoutApply() {
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-w`}>Why you? <span className="font-normal normal-case tracking-normal opacity-60">(optional, a couple of lines)</span></label><textarea id={`${uid}-w`} name="why" rows={3} maxLength={1200} /></div>
       </div>
       {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
+      <ConsentCheck />
       <button type="submit" disabled={state === "sending"} className="btn btn-crimson justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
     </form>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck, CONSENT_MISSING, hasConsent } from "@/components/legal/ConsentCheck";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { ORIGINS } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
@@ -77,6 +78,10 @@ export function GatheringRsvpModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
+    if (!hasConsent(e.currentTarget)) {
+      setErrorMessage(CONSENT_MISSING);
+      return;
+    }
 
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
@@ -338,6 +343,8 @@ export function GatheringRsvpModal({
               />
             </div>
           </div>
+
+          <ConsentCheck />
 
           <div className="pt-2">
             <button

@@ -8,6 +8,7 @@ import type { OriginCity } from "@/data/types";
 import { api, ApiError } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { fieldClass, PageTitle } from "../ui";
+import { YourData } from "../YourData";
 
 type Key = "name" | "originCity" | "travelStyle" | "companyName" | "gstin";
 
@@ -131,6 +132,7 @@ export function Profile() {
         ))}
       </ul>
       <p className="mt-4 text-sm text-ink-muted">To change your email or mobile number, contact support.</p>
+      {me.email && <YourData email={me.email} />}
     </>
   );
 }

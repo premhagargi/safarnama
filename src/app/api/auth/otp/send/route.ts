@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
     // Record lead inquiry for CRM tracking
     const prisma = getPrisma();
-    if (prisma) {
+    if (prisma && body.purpose !== "account") {
       await prisma.inquiry.create({
         data: {
           kind: "LEAD",

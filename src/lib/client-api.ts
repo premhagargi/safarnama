@@ -1,3 +1,5 @@
+import { POLICY_VERSION } from "@/lib/policy";
+
 /**
  * Browser-side client for the One X Destiny API.
  *
@@ -196,7 +198,9 @@ export function submitInquiry(input: {
   /** Honeypot — must stay empty. */
   company_website?: string;
 }) {
-  return api<{ id: string }>("/api/inquiries", { body: input, idempotencyKey: inquiryKeyFor(input) });
+  // Every form that calls this has the consent tick; record which policy it was for.
+  const body = { ...input, payload: { ...input.payload, consent: POLICY_VERSION } };
+  return api<{ id: string }>("/api/inquiries", { body, idempotencyKey: inquiryKeyFor(body) });
 }
 
 /**

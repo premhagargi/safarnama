@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck, CONSENT_MISSING, hasConsent } from "@/components/legal/ConsentCheck";
 import { useEffect, useId, useState } from "react";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
@@ -52,6 +53,10 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
     const name = String(f.get("name") || "").trim();
     const phone = String(f.get("phone") || "").trim();
     const email = String(f.get("email") || "").trim();
+    if (!hasConsent(e.currentTarget)) {
+      setError(CONSENT_MISSING);
+      return;
+    }
     if (name.length < 2) {
       setError("Please tell us your name.");
       toast.error("Invalid name", { description: "Please tell us your name." });
@@ -165,6 +170,7 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
           {error}
         </p>
       )}
+      <ConsentCheck />
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <button type="submit" disabled={state === "sending"} className="btn btn-primary-night">
           {state === "sending" ? "Sending…" : "Request a seat"}

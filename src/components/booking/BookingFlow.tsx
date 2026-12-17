@@ -1,5 +1,6 @@
 "use client";
 
+import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -1027,7 +1028,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               <Link className="underline underline-offset-4" href="/policies/cancellation/" target="_blank">
                 cancellation policy
               </Link>{" "}
-              (100% refund up to 21 days before departure) and{" "}
+              (full refund less a small fee up to 30 days before departure, then by how close the date is) and{" "}
               <Link className="underline underline-offset-4" href="/terms/" target="_blank">
                 terms of service
               </Link>
@@ -1138,7 +1139,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           <div className="border-t border-paper-line pt-4 grid gap-2 text-[0.75rem] text-ink-muted">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />
-              <span>100% refund up to 21 days before day zero</span>
+              <span>{POLICY_SUMMARY}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />

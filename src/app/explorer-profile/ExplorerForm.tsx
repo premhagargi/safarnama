@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck, CONSENT_MISSING } from "@/components/legal/ConsentCheck";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import DestinationRevealPass from "@/components/card/DestinationRevealPass";
@@ -383,6 +384,13 @@ export default function ExplorerForm() {
       e.stopPropagation();
     }
     setErrorMessage("");
+
+    const consentBox = document.querySelector<HTMLInputElement>('input[name="consent"]');
+    if (consentBox && !consentBox.checked) {
+      setErrorMessage(CONSENT_MISSING);
+      consentBox.focus();
+      return;
+    }
 
     const nameErr = validateFullName(fullName);
     const genderErr = validateGender(gender);
@@ -1327,6 +1335,7 @@ export default function ExplorerForm() {
 
             {/* SUBMIT BUTTON */}
             <div className="exp-submit-card">
+              <ConsentCheck className="mb-4" />
               <button
                 id="exp-submit-btn"
                 type="submit"

@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
       remainingRefundable,
       // The departure's first day, read from the package slug; unknown slugs fall back to the earliest tier.
       departureDate: departureDates(booking.package.slug)?.start ?? null,
+      bookedAt: booking.createdAt,
       reason,
       isCustomOverride: Boolean(isCustomOverride),
       customAmount: typeof customAmount === "number" ? customAmount : undefined,

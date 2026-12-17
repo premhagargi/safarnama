@@ -456,6 +456,51 @@ export async function sendItineraryEmail({
   }
 }
 
+/** Confirms a cancellation the guest made, with what's coming back. */
+export async function sendCancellationEmail({
+  to,
+  name,
+  tripName,
+  reference,
+  paid,
+  refund,
+}: {
+  to: string;
+  name: string;
+  tripName: string;
+  reference: string;
+  paid: number;
+  refund: number;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  if (!transporter) return false;
+  const first = name.trim().split(/\s+/)[0] || "there";
+  const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  const outcome =
+    refund > 0
+      ? `${money(refund)} of the ${money(paid)} you paid is being refunded to the way you paid. Banks usually take 5 to 7 working days.`
+      : paid > 0
+        ? "Under the cancellation policy, no refund is due for this cancellation."
+        : "You hadn't paid, so there's nothing to refund.";
+  const line = `your booking ${reference} for ${tripName} is cancelled. ${outcome}`;
+
+  const html = renderEmail({
+    preheader: `${tripName}: booking cancelled.`,
+    eyebrow: "Cancellation",
+    title: "Your booking is cancelled",
+    content: [heading("Your booking is cancelled"), lede(`Hello ${escapeHtml(first)}, ${escapeHtml(line)}`), note("If you didn't ask for this, reply to this email straight away.")].join("\n"),
+  });
+  const text = plainText([`Your booking is cancelled`, ``, `Hello ${first}, ${line}`, ``, "If you didn't ask for this, reply to this email straight away."]);
+
+  try {
+    await transporter.sendMail({ from: `"One X Destiny" <${SMTP_USER}>`, to, subject: `Cancelled: ${tripName} (${reference})`, text, html });
+    return true;
+  } catch (err) {
+    console.warn("[Email] Failed to send cancellation email:", err);
+    return false;
+  }
+}
+
 /** Asks a guest for the travel documents a booking needs. Holds no personal ID details. */
 export async function sendDocumentRequestEmail({
   to,

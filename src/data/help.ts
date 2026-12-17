@@ -28,7 +28,7 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
     group: "On the trip",
     items: [
       { q: "Who is the Host?", a: "A named One X Destiny person on the ground for every departure. They check everyone in, run the day, handle problems and hand over your card on the last evening." },
-      { q: "What do I need to bring?", a: "ID details are requested three days before departure. A packing list arrives with your pickup reminder." },
+      { q: "What do I need to bring?", a: "For trips abroad we email a private link for your passport soon after you book; for trips in India we ask for ID only if a stay or permit needs it. A packing list arrives with your pickup reminder." },
       { q: "What about food restrictions?", a: "Tell us at booking. Vegetarian, Jain and common allergy needs are handled on every trip." },
     ],
   },

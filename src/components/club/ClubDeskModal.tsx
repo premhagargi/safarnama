@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import React, { useState, useEffect, useCallback } from "react";
 import { ORIGINS } from "@/data/origins";
 import { Spinner } from "@/components/ui/Spinner";
@@ -419,6 +420,8 @@ export function ClubDeskModal() {
                   {joinError}
                 </p>
               )}
+
+              <ConsentCheck />
 
               <button
                 type="submit"

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
 import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
@@ -177,12 +178,14 @@ export function EnquiryForm({
         </p>
       ) : null}
 
+      <ConsentCheck />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
         <button type="submit" disabled={state === "sending"} className={`btn ${night ? "btn-primary-night" : "btn-primary-paper"}`}>
           {state === "sending" ? "Sending…" : "Send enquiry"}
         </button>
         <p className={`text-[0.8125rem] ${muted}`}>
-          We use your details to answer this enquiry, and nothing else.
+          We use your details to answer this enquiry.
           {ref ? " A Scout who shared this site with you will be credited." : ""}
         </p>
       </div>

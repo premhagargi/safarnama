@@ -71,6 +71,8 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  /** Set once we've emailed a code; the account is created when they type it. */
+  const [challenge, setChallenge] = useState<{ token: string; email: string } | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash === "#join") {
@@ -137,8 +139,14 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true);
     setError(null);
     try {
+      if (!challenge || challenge.email !== email.toLowerCase()) {
+        const sent = await api<{ challengeToken: string }>("/api/auth/otp/send", { body: { email, purpose: "account" } });
+        setChallenge({ token: sent.challengeToken, email: email.toLowerCase() });
+        toast.success("Check your email", { description: `We sent a 6-digit code to ${email}.` });
+        return;
+      }
       await api("/api/auth/register", {
-        body: { name, email, phone, password },
+        body: { name, email, phone, password, code: String(f.get("code") || "").trim(), challengeToken: challenge.token },
       });
       toast.success("Account created", { description: "Welcome to One X Destiny." });
       onSignedIn();
@@ -361,6 +369,43 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             </div>
           </div>
 
+          {challenge && (
+            <div className="grid gap-1.5">
+              <label htmlFor={`${id}-code`} className="t-meta text-[0.6875rem] text-ivory-muted">
+                6-digit code from your email
+              </label>
+              <input
+                id={`${id}-code`}
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                autoFocus
+                required
+                className="h-12 w-full rounded-full border border-white/10 bg-night-950/60 px-4.5 text-[16px] tracking-[0.3em] text-ivory outline-none transition-colors focus:border-champagne/60 focus:bg-night-900"
+              />
+              <button
+                type="button"
+                onClick={() => setChallenge(null)}
+                className="min-h-11 justify-self-start text-xs text-ivory-muted underline underline-offset-4 hover:text-ivory"
+              >
+                No code? Send it again
+              </button>
+            </div>
+          )}
+
+          <p className="text-[0.75rem] leading-relaxed text-ivory-muted">
+            By creating an account you agree to the{" "}
+            <Link href="/terms/" target="_blank" className="underline underline-offset-2">
+              terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy/" target="_blank" className="underline underline-offset-2">
+              privacy policy
+            </Link>
+            .
+          </p>
+
           {error && (
             <p role="alert" className="rounded-2xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">
               {error}
@@ -375,10 +420,10 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
             {busy ? (
               <>
                 <Spinner size={16} className="text-night-900" />
-                <span>Creating…</span>
+                <span>{challenge ? "Creating…" : "Sending code…"}</span>
               </>
             ) : (
-              <span>Create Account</span>
+              <span>{challenge ? "Create account" : "Email me a code"}</span>
             )}
           </button>
         </form>
