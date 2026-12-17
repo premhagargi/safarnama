@@ -17,6 +17,8 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Textarea } from "@/components/admin/ui/Field";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import { CameFromLine } from "@/components/admin/campaigns/CameFromLine";
+import { BookingReviewSection } from "@/components/admin/reviews/BookingReviewSection";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { transitionLabel, type StatusChange } from "./StatusChangeModal";
 import type { BookingDetail, RefundTarget } from "./types";
@@ -268,10 +270,13 @@ function BookingBody({
                   ? formatDate(booking.confirmedAt)
                   : "—",
             },
+            { label: "Came from", value: <CameFromLine from={booking.cameFrom} />, wide: true },
             ...(booking.referralCode ? [{ label: "Scout referral", value: booking.referralCode }] : []),
           ]}
         />
       </DrawerSection>
+
+      <BookingReviewSection bookingNumber={booking.bookingNumber} />
 
       <DrawerSection title="Payments" flush={booking.payments.length > 0}>
         {booking.payments.length === 0 ? (

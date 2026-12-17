@@ -8,6 +8,8 @@ import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { TripCard } from "./TripCard";
 import { TripGallery } from "./TripGallery";
 import { TripPhoto } from "./TripPhoto";
+import { TripRatingLink } from "./TripRating";
+import { TripReviews } from "./TripReviews";
 import { ItineraryDays } from "./Itinerary";
 import { MobileBookingBar, ReadMore, StartsFrom, TripDates, TripPriceCard } from "./TripInteractive";
 import { TripShareButton } from "./TripShareButton";
@@ -16,6 +18,7 @@ import { getDestination } from "@/data/destinations";
 import { photosFor, photosForHighlights } from "@/data/media";
 import { relatedTripsFor, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
+import { tripReviews } from "@/lib/reviews/public";
 import { tripLd } from "@/lib/seo";
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -33,7 +36,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-export function TripDetail({ trip }: { trip: Trip }) {
+export async function TripDetail({ trip }: { trip: Trip }) {
+  const reviews = await tripReviews(trip.slug);
   const dest = getDestination(trip.destination);
   const photos = photosFor(trip.destination, dest.city);
   const section =
@@ -104,6 +108,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
                     {dest.city}, {dest.region}
                   </p>
                   <h1 className="t-display-m text-ink lg:text-[4rem] lg:font-extrabold lg:leading-[1.04]">{trip.name}</h1>
+                  {reviews && <TripRatingLink average={reviews.average} count={reviews.count} />}
                 </div>
 
                 <dl className="grid grid-cols-2 border-y border-paper-line sm:grid-cols-3">
@@ -168,6 +173,12 @@ export function TripDetail({ trip }: { trip: Trip }) {
               <Section id="itinerary" title="Day by day">
                 <ItineraryDays trip={trip} photos={photos} />
               </Section>
+
+              {reviews && (
+                <Section id="reviews" title="From our guests">
+                  <TripReviews tripSlug={trip.slug} data={reviews} />
+                </Section>
+              )}
 
               <div className="grid gap-12">
                 <details id="stay" className="group border-y border-paper-line">

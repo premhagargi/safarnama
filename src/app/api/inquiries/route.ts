@@ -19,6 +19,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
+import { recordConversion } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -158,6 +159,9 @@ export async function POST(req: NextRequest) {
           },
           select: { id: true, createdAt: true },
         });
+
+        // Which campaign brought them. Never blocks an enquiry.
+        await recordConversion(prisma, req, "INQUIRY", row.id);
 
         // A saved lead credited to a Scout counts as a conversion (plan §5A).
         if (scoutId && kind === "LEAD") {

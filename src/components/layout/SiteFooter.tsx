@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Meridian } from "@/components/ui/primitives";
 import { DESTINATIONS } from "@/data/destinations";
 import { LEGAL_NAV, MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
-import { SITE } from "@/lib/site";
+import { GOOGLE_REVIEWS, SITE } from "@/lib/site";
 
 export function SiteFooter() {
   const col = "grid content-start gap-1";
@@ -65,7 +65,13 @@ export function SiteFooter() {
 
         <div className="mt-6 flex flex-col gap-3 text-[0.8125rem] text-ink-muted md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} One X Destiny. All rights reserved.</p>
-          <p className="t-meta">Hosted small-group journeys</p>
+          {GOOGLE_REVIEWS ? (
+            <a href={GOOGLE_REVIEWS.read} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">
+              Read our Google reviews
+            </a>
+          ) : (
+            <p className="t-meta">Hosted small-group journeys</p>
+          )}
         </div>
       </div>
     </footer>

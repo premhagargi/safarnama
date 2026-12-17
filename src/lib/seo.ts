@@ -94,6 +94,7 @@ export function pageMetadata({
 /* ── JSON-LD builders ─────────────────────────────────────── */
 
 const ORG_ID = `${SITE.url}/#organization`;
+const SOCIAL = Object.values(SITE.social).filter((u): u is string => Boolean(u));
 
 export function organizationLd() {
   return {
@@ -101,13 +102,14 @@ export function organizationLd() {
     "@type": "TravelAgency",
     "@id": ORG_ID,
     name: SITE.name,
+    alternateName: SITE.alternateNames,
     url: SITE.url,
     logo: `${SITE.url}/icon-512.png`,
     slogan: SITE.tagline,
     description: SITE.description,
     areaServed: { "@type": "Country", name: "India" },
     address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
-    ...(SITE.social.instagram ? { sameAs: [SITE.social.instagram] } : {}),
+    ...(SOCIAL.length ? { sameAs: SOCIAL } : {}),
   };
 }
 
@@ -116,8 +118,9 @@ export function websiteLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE.url}/#website`,
-    url: SITE.url,
+    url: `${SITE.url}/`,
     name: SITE.name,
+    alternateName: SITE.alternateNames,
     inLanguage: "en-IN",
     publisher: { "@id": ORG_ID },
   };

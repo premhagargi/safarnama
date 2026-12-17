@@ -1,5 +1,6 @@
 "use client";
 
+import { CameFromLine } from "@/components/admin/campaigns/CameFromLine";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -126,6 +127,7 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
                 "Not given"
               ),
             },
+            { label: "Came from", value: <CameFromLine from={inquiry.cameFrom} />, wide: true },
             ...(inquiry.referralCode
               ? [{ label: "Referred by scout", value: <Badge tone="accent">{inquiry.referralCode}</Badge> }]
               : []),

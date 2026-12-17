@@ -25,6 +25,10 @@ export const crmKeys = {
   itineraryTrips: () => ["admin", "itinerary-trips"] as const,
   uploads: (purpose: string, page: number) => ["admin", "uploads", purpose, page] as const,
   whatsappMessages: (params: Record<string, string | number | undefined>) => ["admin", "whatsapp", "messages", params] as const,
+  campaignLinks: (params: Record<string, string | number | undefined>) => ["admin", "campaign-links", params] as const,
+  campaignReport: (params: Record<string, string | number | undefined>) => ["admin", "campaign-report", params] as const,
+  reviews: (params: Record<string, string | number | undefined>) => ["admin", "reviews", params] as const,
+  bookingReview: (bookingNumber: string) => ["admin", "booking-review", bookingNumber] as const,
   whatsappSetup: () => ["admin", "whatsapp", "setup"] as const,
 };
 

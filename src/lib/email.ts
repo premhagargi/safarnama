@@ -455,3 +455,54 @@ export async function sendItineraryEmail({
     return false;
   }
 }
+
+/** Asks a guest to review the trip they just finished. Returns whether the mail went out. */
+export async function sendReviewRequestEmail({
+  to,
+  name,
+  tripName,
+  url,
+  reminder,
+}: {
+  to: string;
+  name: string;
+  tripName: string;
+  /** Full private link for this booking. */
+  url: string;
+  reminder: boolean;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  if (!transporter) return false;
+  const first = name.trim().split(/\s+/)[0] || "there";
+  const ask = reminder
+    ? `you haven't told us about ${tripName} yet. If you have two minutes, we'd like to hear how it went. This is the last time we'll ask.`
+    : `you're back from ${tripName}, and we'd like to hear how it went: what we got right, and what we didn't.`;
+  const closing = "We read every review. Good or bad, it can go on the trip page for the next guest to read.";
+
+  const html = renderEmail({
+    preheader: `Two minutes on ${tripName}: the good and the bad.`,
+    eyebrow: "After your trip",
+    title: "How was your trip?",
+    content: [
+      heading("How was your trip?"),
+      lede(`Hello ${escapeHtml(first)}, ${escapeHtml(ask)}`),
+      button(url, "Write your review"),
+      note(`${closing} This link is only for you and works for 90 days.`),
+    ].join("\n"),
+  });
+  const text = plainText([`How was your trip?`, ``, `Hello ${first}, ${ask}`, ``, `Write your review: ${url}`, ``, closing, `This link is only for you and works for 90 days.`]);
+
+  try {
+    await transporter.sendMail({
+      from: `"One X Destiny" <${SMTP_USER}>`,
+      to,
+      subject: reminder ? `A last note about ${tripName}` : `How was ${tripName}?`,
+      text,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.warn("[Email] Failed to send review request:", err);
+    return false;
+  }
+}

@@ -1052,3 +1052,148 @@ model InvoiceCounter {
   last      Int      @default(0)
   updatedAt DateTime @updatedAt
 }
+
+// ─────────────────────────────────────────────────────────
+// CAMPAIGN LINKS & ATTRIBUTION
+// ─────────────────────────────────────────────────────────
+
+/// A tracked link made in the CRM. /go/<code> counts the click, then sends the
+/// visitor to `path` with these values as UTMs. Destinations are our own pages only.
+model CampaignLink {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  path        String // "/tours/x/?from=delhi", always on this site
+  source      String
+  medium      String
+  campaign    String
+  content     String?
+  createdById String
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  clicks LinkClickDay[]
+
+  @@index([archivedAt, createdAt])
+  @@index([campaign])
+}
+
+/// Clicks on a campaign link per India day, so a report can cover any period.
+model LinkClickDay {
+  linkId String
+  link   CampaignLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  day    String // YYYY-MM-DD, India time
+  clicks Int          @default(0)
+
+  @@id([linkId, day])
+  @@index([day])
+}
+
+/// One arrival on the site. Holds a random visitor id and where they came from:
+/// no name, phone or IP address.
+model Visit {
+  id           String   @id @default(cuid())
+  visitorId    String
+  source       String // "direct" when there was nothing to go on
+  medium       String
+  campaign     String?
+  content      String?
+  linkCode     String?
+  referrerHost String?
+  landingPath  String
+  createdAt    DateTime @default(now())
+
+  @@index([visitorId, createdAt])
+  @@index([createdAt])
+}
+
+/// Which visits led to a booking or an enquiry. Values are copied from the
+/// visits, so old visits can be cleared without changing past reports.
+model Attribution {
+  id        String @id @default(cuid())
+  kind      String // BOOKING | INQUIRY
+  refId     String // Booking.id or Inquiry.id
+  visitorId String
+
+  firstSource   String
+  firstMedium   String
+  firstCampaign String?
+  firstLinkCode String?
+  firstAt       DateTime
+
+  lastSource   String
+  lastMedium   String
+  lastCampaign String?
+  lastLinkCode String?
+  lastLanding  String
+  lastAt       DateTime
+
+  createdAt DateTime @default(now())
+
+  @@unique([kind, refId])
+  @@index([visitorId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────
+// GUEST REVIEWS
+// ─────────────────────────────────────────────────────────
+
+/// One review per booking, written from a private link after the trip.
+/// Only APPROVED rows are ever public. Booking ids are kept without a foreign
+/// key so the Booking table is never touched.
+model Review {
+  id             String       @id @default(cuid())
+  bookingId      String       @unique
+  bookingNumber  String
+  tripSlug       String
+  departureStart String? // YYYY-MM-DD
+  rating         Int // 1-5
+  body           String
+  displayName    String
+  /// The guest ticked "you may publish this". Without it, it stays private feedback.
+  publishConsent Boolean      @default(false)
+  status         ReviewStatus @default(PENDING)
+  rejectReason   String?
+  reply          String?
+  repliedAt      DateTime?
+  moderatedById  String?
+  moderatedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([tripSlug, status, createdAt])
+  @@index([status, createdAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Each time we asked for a review, or chose not to. `dedupeKey`
+/// ("first:<booking>", "reminder:<booking>", "optout:<booking>") stops a
+/// second run of the daily job from emailing the same guest twice.
+model ReviewRequest {
+  id        String              @id @default(cuid())
+  dedupeKey String              @unique
+  bookingId String
+  kind      String // FIRST | REMINDER | MANUAL | OPT_OUT
+  status    ReviewRequestStatus @default(QUEUED)
+  attempts  Int                 @default(0)
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([bookingId, createdAt])
+}
+
+enum ReviewRequestStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}

@@ -1,3 +1,4 @@
+import type { CameFrom } from "@/lib/attribution";
 import type { BookingStatus } from "@prisma/client";
 
 /** Row from GET /api/admin/bookings. Payment ids are null for non-super-admins. */
@@ -73,6 +74,8 @@ export type BookingDetail = {
   adminNotes: string | null;
   /** Total of refunds the bank has paid out. */
   refundedAmount: number;
+  /** The visit that led here, when we know it. */
+  cameFrom: CameFrom | null;
   /** Cancelled, but the bank failed the refund, so the guest is still owed money. */
   refundOwed: {
     amount: number;

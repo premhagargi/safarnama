@@ -112,7 +112,7 @@ export function HomeHero() {
             className="max-w-[46ch] text-[0.975rem] sm:text-[1.0625rem] leading-relaxed text-ivory/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
             style={{ ["--d" as string]: "100ms" }}
           >
-            Hosted small-group tours and stay-led vacations across India &amp; beyond.
+            One X Destiny runs hosted small-group tours and stay-led vacations across India &amp; beyond.
           </p>
 
           <div

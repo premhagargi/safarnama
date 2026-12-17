@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   // Private and not-for-search pages. The header keeps them out of results.
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
-    return [
+    const privatePages = [
       "/admin/:path*",
       "/account/:path*",
       "/members/:path*",
@@ -27,10 +27,19 @@ const nextConfig: NextConfig = {
       "/itinerary/:path*",
       "/support/:ticket+",
       "/unsubscribe/:path*",
+      "/review/:path*",
+      "/go/:path*",
       "/search/:path*",
       // Preview shop: take this out once products can be bought.
       "/merch/:path*",
     ].map((source) => ({ source, headers: noindex }));
+    // The real address is onexdestiny.com. Vercel's own addresses serve the same pages, so keep them out of search.
+    const vercelCopy = {
+      source: "/:path*",
+      has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
+      headers: noindex,
+    };
+    return [...privatePages, vercelCopy];
   },
   // Links from before the account area had real pages (/account/?tab=...).
   async redirects() {

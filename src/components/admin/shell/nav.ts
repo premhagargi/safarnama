@@ -19,6 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard", keywords: "home overview health" },
       { href: "/admin/customers", label: "Customers", icon: "customers", keywords: "guests travellers people" },
       { href: "/admin/tickets", label: "Support desk", icon: "support", keywords: "tickets help sla reply" },
+      { href: "/admin/reviews", label: "Reviews", icon: "star", keywords: "ratings stars feedback approve testimonials" },
       { href: "/admin/refunds", label: "Refunds", icon: "refunds", keywords: "reversals arn money back" },
     ],
   },
@@ -42,6 +43,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Marketing",
     items: [
+      { href: "/admin/campaigns", label: "Campaign results", icon: "activity", keywords: "utm traffic attribution visits source revenue roi" },
+      { href: "/admin/links", label: "Campaign links", icon: "link", keywords: "utm short link qr code create tracking" },
       { href: "/admin/newsletters", label: "Newsletters", icon: "mail", keywords: "email campaign letters promotion send" },
       { href: "/admin/newsletters/subscribers", label: "Subscribers", icon: "customers", keywords: "readers list audience unsubscribe" },
     ],

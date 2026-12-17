@@ -40,6 +40,8 @@ export async function removeSampleBookings(prisma: PrismaClient) {
   // The invoice tables may not exist yet before the database update.
   const invoices = await prisma.invoice.deleteMany({ where: { bookingNumber: { startsWith: SAMPLE_PREFIX } } }).catch(() => ({ count: 0 }));
   await prisma.invoiceCounter.deleteMany({ where: { series: { contains: ":DEMO:" } } }).catch(() => undefined);
+  await prisma.review.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.reviewRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.refund.deleteMany({ where: { bookingId: { in: ids } } });
   await prisma.payment.deleteMany({ where: { bookingId: { in: ids } } });
   await prisma.inquiry.deleteMany({ where: { kind: "TRIP", subject: { startsWith: SAMPLE_PREFIX } } });

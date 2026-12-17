@@ -4,6 +4,7 @@ import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { Icon } from "@/components/ui/Icon";
+import { TripRating } from "./TripRating";
 import { getDestination } from "@/data/destinations";
 import { isOwnWay, nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import type { Destination, OriginCity, Trip } from "@/data/types";
@@ -11,6 +12,8 @@ import { originName } from "@/data/origins";
 import { dateRangeTitle, rupees, year } from "@/lib/format";
 
 export interface EditorialTripCardProps {
+  /** Looks up the rating guests gave this trip. */
+  tripSlug: string;
   title: string;
   href: string;
   badge: string;
@@ -29,6 +32,7 @@ export interface EditorialTripCardProps {
  * /destinations/, and /account/saved/.
  */
 export function TripEditorialCard({
+  tripSlug,
   title,
   href,
   badge,
@@ -95,7 +99,8 @@ export function TripEditorialCard({
       <div className="pointer-events-none flex flex-1 flex-col justify-between gap-3 px-2.5 pb-2 pt-3">
         <div className="flex items-center gap-2 text-[0.8rem] font-medium text-ink-soft">
           <Icon name="plane" size={14} strokeWidth={1.8} className="shrink-0 text-ink-muted" />
-          <span className="truncate">{originsLine}</span>
+          <span className="min-w-0 flex-1 truncate">{originsLine}</span>
+          <TripRating tripSlug={tripSlug} />
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-paper-line pt-3">
@@ -156,6 +161,7 @@ export const TripCard = memo(function TripCard({
 
   return (
     <TripEditorialCard
+      tripSlug={trip.slug}
       title={trip.name}
       href={href}
       badge={trip.type === "tour" ? "Small group tour" : "Stay-led vacation"}

@@ -24,6 +24,8 @@ import { allTrips } from "@/data/queries";
 import { departureLabel } from "@/lib/departure-label";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { recordOptIn } from "@/lib/whatsapp/outbox";
+import { asRoomPreference, bookingTotal, singleSupplementFor } from "@/lib/booking-total";
+import { recordConversion } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -157,7 +159,21 @@ export async function POST(req: NextRequest) {
     const auth = getAuthFromRequest(req);
 
     // ── Atomic transaction: create booking + decrement seats ──
-    const totalAmount = Number(pkg.priceFrom) * travellers;
+    const room = asRoomPreference(body.roomPreference);
+    const supplement = singleSupplementFor(packageSlug);
+    if (room === "single" && supplement === null) {
+      return err("A private room can't be booked online for this departure. Please ask our team.", 409, "ROOM_UNAVAILABLE");
+    }
+    const { total: totalAmount } = bookingTotal({
+      pricePerPerson: Number(pkg.priceFrom),
+      travellers,
+      room,
+      singleSupplement: supplement ?? 0,
+    });
+    // The page says what it showed the guest. If the price moved since, stop before anything is booked.
+    if (typeof body.payableAmount === "number" && Math.abs(body.payableAmount - totalAmount) > 1) {
+      return err("The price has changed since you opened this page. Refresh to see the new total.", 409, "PRICE_CHANGED");
+    }
     const iKey = idempotencyKey || crypto.randomUUID();
     const bookingSuffix = crypto.randomInt(100000, 1000000).toString();
     const bookingNumber = `OXD-BK-${new Date().getFullYear()}-${bookingSuffix}`;
@@ -217,7 +233,7 @@ export async function POST(req: NextRequest) {
             manifest: (body.manifest as unknown) ?? [],
             emergencyContact: (body.emergencyContact as unknown) ?? null,
             dietary: (body.dietary as string) ?? "Standard",
-            roomPreference: (body.roomPreference as string) ?? "twin",
+            roomPreference: room,
             gstin: (body.gstin as string) ?? null,
             companyName: (body.companyName as string) ?? null,
             paymentChoice: "full",
@@ -239,6 +255,9 @@ export async function POST(req: NextRequest) {
         console.warn("[bookings POST] WhatsApp opt-in not recorded", e)
       );
     }
+
+    // Which campaign brought them. Never blocks a booking.
+    await recordConversion(prisma, req, "BOOKING", booking.id);
 
     return ok(
       {

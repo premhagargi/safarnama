@@ -1,3 +1,5 @@
+import type { CameFrom } from "@/lib/attribution";
+
 export type InquiryStatus = "NEW" | "CONTACTED" | "APPROVED" | "DECLINED" | "ARCHIVED";
 
 export const INQUIRY_STATUSES: InquiryStatus[] = ["NEW", "CONTACTED", "APPROVED", "DECLINED", "ARCHIVED"];
@@ -16,6 +18,8 @@ export type InquiryItem = {
   referralCode: string | null;
   adminNotes: string | null;
   createdAt: string;
+  /** The visit that led here, when we know it. */
+  cameFrom: CameFrom | null;
 };
 
 export type InquiryListResponse = {

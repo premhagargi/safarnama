@@ -4,7 +4,7 @@
  *
  * Every booking (by lead email) and ticket (by customer email) is grouped by
  * address. The team ticks the addresses to keep; the rest go, with their
- * payments, refunds, invoices and messages. Addresses only a test run would use
+ * payments, refunds, invoices, reviews and messages. Addresses only a test run would use
  * (…@test.com, …@example.com, the reserved .test/.invalid/.example/.localhost/.local
  * domains) start unticked; every other address starts ticked.
  *
@@ -91,6 +91,9 @@ export async function removeTestData(prisma: PrismaClient, keepEmails: string[])
     .deleteMany({ where: { OR: [{ bookingId: { in: ids } }, { ticketId: { in: ticketIds } }] } })
     .catch(() => undefined);
   await prisma.invoice.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.review.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.reviewRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
+  await prisma.attribution.deleteMany({ where: { kind: "BOOKING", refId: { in: ids } } }).catch(() => undefined);
 
   const removedTickets = await prisma.ticket.deleteMany({ where: { id: { in: ticketIds } } });
   const refunds = await prisma.refund.deleteMany({ where: { bookingId: { in: ids } } });

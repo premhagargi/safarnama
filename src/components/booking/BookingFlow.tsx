@@ -10,6 +10,7 @@ import { Logo } from "@/components/brand/Logo";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { refreshSession, useSession } from "@/lib/scout-session";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
+import { bookingTotal } from "@/lib/booking-total";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
 
@@ -17,6 +18,8 @@ export interface BookableOrigin {
   city: string;
   cityName: string;
   pricePerPerson: number;
+  /** Extra per person for a private room; 0 when it costs nothing more. */
+  singleSupplement: number;
   seatsAvailable: number;
   status: "open" | "confirmed" | "full" | "closed";
   pickup: string;
@@ -346,9 +349,14 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const maxT = Math.max(1, Math.min(20, seats));
   const t = Math.min(travellers, maxT);
 
-  // Room supplement
-  const singleSupplement = roomPreference === "single" ? 14000 * t : 0;
-  const total = price * t + singleSupplement;
+  // The server works the total out with the same function.
+  const roomExtra = chosen?.o.singleSupplement ?? 0;
+  const { supplement: singleSupplement, total } = bookingTotal({
+    pricePerPerson: price,
+    travellers: t,
+    room: roomPreference,
+    singleSupplement: roomExtra,
+  });
 
   // ── Booking Submit Handler ─────────────────────────────────────────────────
   async function onSubmit(e: FormEvent) {
@@ -389,7 +397,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     setError(null);
     setPhase("reserving");
 
-    const key = `${slug}:${t}:${t1Email}:${t1Phone}`;
+    const key = `${slug}:${t}:${t1Email}:${t1Phone}:${roomPreference}:${total}`;
     if (!idem.current || idem.current.k !== key) {
       idem.current = { k: key, v: crypto.randomUUID() };
     }
@@ -468,7 +476,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
       setPhase("paying");
       const order = await api<OrderResp>("/api/payments/create-order", {
-        body: { bookingNumber: b.bookingNumber, amount: total },
+        body: { bookingNumber: b.bookingNumber, amount: b.totalAmount ?? total },
         headers: authHeader,
       });
 
@@ -947,7 +955,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <div className="flex items-center gap-2">
                   <p className="font-semibold text-ink text-[0.9375rem]">Private Single Room</p>
                   <span className="font-price text-[0.6875rem] font-bold text-brass">
-                    +₹14,000
+                    {roomExtra > 0 ? `+${rupees(roomExtra)} per person` : "No extra charge"}
                   </span>
                 </div>
                 <p className="text-[0.8125rem] text-ink-muted mt-0.5">
@@ -1107,7 +1115,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 </dd>
               </div>
 
-              {roomPreference === "single" && (
+              {singleSupplement > 0 && (
                 <div className="flex justify-between gap-4 text-brass">
                   <dt>Private Room Supplement</dt>
                   <dd className="font-price font-semibold text-right">+{rupees(singleSupplement)}</dd>
@@ -1159,7 +1167,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                   <span>{dateRange(chosen.dep.start, chosen.dep.end)} · {t} {t === 1 ? "guest" : "guests"}</span>
                   <span className="font-price font-semibold text-ink">{rupees(price * t)}</span>
                 </div>
-                {roomPreference === "single" ? (
+                {singleSupplement > 0 ? (
                   <div className="flex justify-between text-brass">
                     <span>Private single room</span>
                     <span className="font-price font-semibold">+{rupees(singleSupplement)}</span>

@@ -32,6 +32,7 @@
 import { NextRequest } from "next/server";
 import { ok, err, notFound, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
+import { cameFromFor } from "@/lib/attribution";
 import type { BookingStatus, Prisma } from "@prisma/client";
 import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { canAdminTransition } from "@/lib/booking-status";
@@ -83,6 +84,8 @@ export async function GET(
       _sum: { amount: true },
     });
 
+    const cameFrom = (await cameFromFor(prisma, "BOOKING", [booking.id])).get(booking.id) ?? null;
+
     return ok({
       booking: {
         id: booking.id,
@@ -94,6 +97,7 @@ export async function GET(
         leadPhone: booking.leadPhone,
         totalAmount: Number(booking.totalAmount),
         referralCode: booking.referralCode,
+        cameFrom,
         createdAt: booking.createdAt.toISOString(),
         confirmedAt: booking.confirmedAt?.toISOString() ?? null,
         cancelledAt: booking.cancelledAt?.toISOString() ?? null,

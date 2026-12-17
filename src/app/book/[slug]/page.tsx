@@ -50,6 +50,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         city: o.city,
         cityName: originName(o.city),
         pricePerPerson: o.pricePerPerson,
+        singleSupplement: o.singleSupplement,
         seatsAvailable: o.seatsAvailable,
         status: o.status,
         pickup: o.pickup,
