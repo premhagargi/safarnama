@@ -60,23 +60,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── Calculate & validate payable amount server-side (full or 25% deposit) ──
-    const fullTotal = Number(booking.totalAmount);
-    const depositAmount = Math.round(fullTotal * 0.25);
-    let payable = fullTotal;
+    // ── The full total is the only amount that can be paid ──
+    const payable = Number(booking.totalAmount);
     if (body.paymentType === "DEPOSIT") {
-      payable = depositAmount;
-    } else if (body.amount !== undefined && body.amount !== null) {
+      return err("Bookings are paid in full", 400, "INVALID_AMOUNT");
+    }
+    if (body.amount !== undefined && body.amount !== null) {
       const requested = Number(body.amount);
-      if (!Number.isFinite(requested) || requested <= 0) {
-        return err("Invalid payment amount", 400, "INVALID_AMOUNT");
+      if (!Number.isFinite(requested) || Math.abs(requested - payable) > 1) {
+        return err("Payment amount must match the booking total", 400, "INVALID_AMOUNT");
       }
-      const isFull = Math.abs(requested - fullTotal) <= 1;
-      const isDeposit = Math.abs(requested - depositAmount) <= 1;
-      if (!isFull && !isDeposit) {
-        return err("Payment amount must match the full total or 25% deposit", 400, "INVALID_AMOUNT");
-      }
-      payable = isDeposit ? depositAmount : fullTotal;
     }
     const amountPaise = rupeesToPaise(payable);
 
@@ -86,7 +79,8 @@ export async function POST(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
-    if (existingPayment?.gatewayOrderId) {
+    // An older part-payment order is never reused.
+    if (existingPayment?.gatewayOrderId && Math.abs(Number(existingPayment.amount) - payable) <= 1) {
       // Return existing order to let client retry checkout
       return ok({
         orderId: existingPayment.gatewayOrderId,
@@ -119,7 +113,7 @@ export async function POST(req: NextRequest) {
           bookingNumber: booking.bookingNumber,
           packageName: booking.package.name,
           leadEmail: booking.leadEmail,
-          paymentType: payable < Number(booking.totalAmount) ? "DEPOSIT_25" : "FULL_PAYMENT",
+          paymentType: "FULL_PAYMENT",
         },
       });
     } catch (rzErr: any) {

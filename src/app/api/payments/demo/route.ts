@@ -6,7 +6,7 @@
  * capture path as Razorpay, so the booking, seats, invoice, CRM and refunds
  * all behave exactly as they will with live payments. No money moves.
  *
- * Body: { bookingNumber: string; paymentChoice?: "deposit" | "full" }
+ * Body: { bookingNumber: string }. The booking is always paid in full.
  * Safe to call twice: a second call on a paid booking returns the same result.
  */
 import { NextRequest } from "next/server";
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     const bookingNumber = typeof body?.bookingNumber === "string" ? body.bookingNumber.trim() : "";
     if (!bookingNumber) return err("bookingNumber is required");
+    if (body?.paymentChoice === "deposit") return err("Bookings are paid in full", 400, "INVALID_AMOUNT");
 
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
@@ -48,8 +49,7 @@ export async function POST(req: NextRequest) {
       return err(`This booking can't be paid for now (it is ${booking.status.toLowerCase()}).`, 409, "INVALID_BOOKING_STATUS");
     }
 
-    const total = Number(booking.totalAmount);
-    const amount = body?.paymentChoice === "deposit" ? Math.round(total * 0.25) : total;
+    const amount = Number(booking.totalAmount);
     const stamp = `${bookingNumber.replace(/[^a-zA-Z0-9]/g, "")}_${crypto.randomBytes(5).toString("hex")}`;
 
     const outcome = await prisma.$transaction(async (tx) => {
