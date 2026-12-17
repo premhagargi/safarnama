@@ -640,7 +640,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         {/* ── 1. Departure Date & Origin ───────────────────────── */}
         <fieldset id="bf-step-1" className="grid scroll-mt-24 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
           <legend className="t-meta text-brass px-1">Departure Date & City</legend>
-          <div className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line" role="radiogroup">
+          <div className="grid gap-2.5" role="radiogroup">
             {choices.map(({ key, dep, o }) => {
               const lp = live?.[packageSlug(trip.slug, dep.id, o.city)];
               const left = lp ? lp.seatsLeft : o.seatsAvailable;
@@ -648,8 +648,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               return (
                 <label
                   key={key}
-                  className={`grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-4 bg-paper-0 p-4 sm:p-5 transition-colors ${
-                    sel === key ? "outline outline-2 -outline-offset-2 outline-ink bg-white" : "hover:bg-white"
+                  className={`grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border p-4 sm:p-5 transition-colors ${
+                    sel === key ? "border-crimson bg-crimson/5" : "border-paper-line bg-paper-0 hover:border-ink/30"
                   } ${full ? "opacity-55" : ""}`}
                 >
                   <input

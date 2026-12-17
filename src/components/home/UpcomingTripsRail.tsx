@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/scroll/primitives";
 import { TripEditorialCard } from "@/components/trip/TripCard";
 import { Icon } from "@/components/ui/Icon";
@@ -26,70 +25,49 @@ export interface UpcomingTripCardData {
 }
 
 /**
- * Desktop: the section holds still and the scroll moves the trips sideways,
- * each photo drifting inside its card for depth. Phones and tablets keep the
- * plain native swipe with snapping: moving the cards while the page scrolls
- * fought the swipe, so nothing animates them there. Reduced motion: a plain rail.
- *
- * The rail is a grid item with min-width 0, so when it stops clipping during
- * the pin it never widens the grid (that pushed "See all" off the screen).
- *
- * The pin goes on an inner wrapper, never on the section React owns, and the
- * effect is a layout effect so GSAP takes its pin spacer out before React
- * removes the page. Pinning the section itself made React fail to remove it
- * when you left the home page by a link, which crashed the next page.
+ * A plain horizontal rail at every width: swipe or use the arrows. Page scroll
+ * never moves it, so nobody has to get through every trip to carry on down.
  */
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function useRailScroll(count: number) {
-  const section = useRef<HTMLDivElement>(null);
+function useRail(count: number) {
   const track = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
 
-  useIsoLayoutEffect(() => {
-    const el = section.current;
+  useEffect(() => {
     const list = track.current;
-    if (!el || !list) return;
-    const mm = gsap.matchMedia(el);
-
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      // Measured from the last card, so it stays right when the rail stops clipping.
-      const distance = () => {
-        const last = list.lastElementChild as HTMLElement | null;
-        return last ? Math.max(0, last.offsetLeft + last.offsetWidth - list.clientWidth) : 0;
-      };
-      if (distance() < 24) return;
-      list.setAttribute("data-pinned", "");
-      const photos = list.querySelectorAll<HTMLElement>(".oxd-card__media img");
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: el,
-          start: "center center",
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
+    if (!list) return;
+    const update = () =>
+      setEdges({
+        start: list.scrollLeft <= 1,
+        end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
       });
-      tl.to(list, { x: () => -distance() }, 0).fromTo(photos, { xPercent: -6, scale: 1.18 }, { xPercent: 6, scale: 1.18 }, 0);
-      return () => list.removeAttribute("data-pinned");
-    });
-
-    return () => mm.revert();
+    update();
+    list.addEventListener("scroll", update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(list);
+    return () => {
+      list.removeEventListener("scroll", update);
+      resize.disconnect();
+    };
   }, [count]);
 
-  return { section, track };
+  const step = (direction: 1 | -1) => {
+    const list = track.current;
+    if (!list) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    list.scrollBy({ left: direction * list.clientWidth * 0.8, behavior });
+  };
+
+  return { track, edges, step };
 }
 
 export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) {
-  const { section, track } = useRailScroll(trips.length);
+  const { track, edges, step } = useRail(trips.length);
   return (
     <section
       className="surface-paper relative z-10 isolate overflow-x-clip pt-14 pb-16 sm:pt-28 sm:pb-20 lg:pt-24 lg:pb-16 border-b border-paper-line"
       aria-labelledby="trips-rail-h"
     >
-      <div ref={section} className="surface-paper">
-        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 lg:gap-10">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 lg:gap-10">
         {/* Header bar */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal className="grid gap-2">
@@ -108,13 +86,23 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
             <Link href="/vacations/" className="btn btn-ghost-paper text-xs">
               All vacations
             </Link>
+            {!(edges.start && edges.end) && (
+              <div className="hidden gap-2.5 md:flex">
+                <button type="button" onClick={() => step(-1)} disabled={edges.start} aria-label="Previous trips" className="btn btn-ghost-paper text-xs disabled:opacity-40">
+                  <Icon name="arrowLeft" size={16} />
+                </button>
+                <button type="button" onClick={() => step(1)} disabled={edges.end} aria-label="Next trips" className="btn btn-ghost-paper text-xs disabled:opacity-40">
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Swipe on phones and tablets; the pinned scroll moves it on desktop */}
+        {/* Swipe or arrows; vertical scrolling passes straight over it */}
         <ul
           ref={track}
-          className="trips-track no-scrollbar relative flex min-w-0 gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:snap-none lg:gap-6 lg:px-0 lg:py-0"
+          className="trips-track no-scrollbar relative flex min-w-0 gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 md:scroll-px-8 lg:scroll-px-0 overscroll-x-contain pt-1 pb-4 -mx-3 px-3 md:-mx-8 md:px-8 lg:mx-0 lg:gap-6 lg:px-0 lg:py-0"
         >
           {trips.map((t) => (
             <li
@@ -145,7 +133,6 @@ export function UpcomingTripsRail({ trips }: { trips: UpcomingTripCardData[] }) 
             See all upcoming departures <Icon name="arrow" size={16} />
           </Link>
         </div>
-      </div>
       </div>
     </section>
   );

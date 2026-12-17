@@ -1776,9 +1776,6 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .join-step { transition: opacity var(--transition-duration-base) var(--ease-standard); }
 .join-step[data-on="false"] { opacity: 0.4; }
 
-/* Upcoming trips: the rail scrolls itself sideways while pinned. */
-.trips-track[data-pinned] { overflow: visible; }
-
 /* The membership card turns with the scroll (rotation set by script). */
 .card3d-turn { transform-style: preserve-3d; }
 

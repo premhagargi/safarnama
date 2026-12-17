@@ -128,7 +128,7 @@ function seasonRows(limit = 8): UpcomingTripCardData[] {
 }
 
 export default function HomePage() {
-  const season = seasonRows(8);
+  const season = seasonRows(6);
 
   const sample = getTrip("spiti-high-desert-circuit");
   const sampleDest = getDestination(sample.destination);
