@@ -546,7 +546,6 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
       {/* Member Navigation Shortcuts */}
       <div className="grid gap-3 sm:grid-cols-2">
         {[
-          { href: "/events/", title: "Events & Dinners", desc: "Reserve seats for upcoming city gatherings." },
           { href: "/tours/", title: "Tours & Vacations", desc: "Private departures and early season booking." },
           { href: "/support/", title: "Help", desc: "Questions about a booking, a payment or a trip." },
           isAdmin

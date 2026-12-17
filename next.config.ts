@@ -25,12 +25,15 @@ const nextConfig: NextConfig = {
       profile: "profile",
       support: "support",
     };
-    return Object.entries(tabs).map(([tab, page]) => ({
+    // Events are hidden for now: the page stays in the code, visitors go home.
+    const hidden = [{ source: "/events", destination: "/", permanent: false }];
+    const accountTabs = Object.entries(tabs).map(([tab, page]) => ({
       source: "/account",
       has: [{ type: "query" as const, key: "tab", value: tab }],
       destination: `/account/${page}/`,
       permanent: false,
     }));
+    return [...hidden, ...accountTabs];
   },
   experimental: {
     agentUpgrade: "security",

@@ -15,7 +15,6 @@ import { StoryCard } from "@/components/story/StoryCard";
 import { Faq } from "@/components/ui/Faq";
 import { Icon } from "@/components/ui/Icon";
 import { getDestination } from "@/data/destinations";
-import { GATHERINGS } from "@/data/gatherings";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { originName } from "@/data/origins";
 import { allTrips, getTrip, isOwnWay, nextDeparture, todayInIndia, tripPath } from "@/data/queries";
@@ -28,7 +27,7 @@ import { SITE } from "@/lib/site";
 export const metadata = pageMetadata({
   title: `${SITE.name} — A members' travel club`,
   description:
-    "One X Destiny is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, events in your own city, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
+    "One X Destiny is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
   path: "/",
   absoluteTitle: true,
 });
@@ -52,14 +51,6 @@ const DOORS: Door[] = [
     cta: "See vacations",
   },
   {
-    title: "Events",
-    href: "/events/",
-    line: "Dinners and meetups in your city, between trips.",
-    meta: "Delhi · Mumbai · Bengaluru",
-    image: "/media/home/the-toast",
-    cta: "See events",
-  },
-  {
     title: "The Club",
     href: "/club/",
     line: "Perks that start with your first trip — credit, early dates, a members' card.",
@@ -71,7 +62,7 @@ const DOORS: Door[] = [
 
 /* How joining works — plain, three steps. */
 const WAY_IN = [
-  { step: "I", title: "Start", line: "Request an invite, or come to an event. You begin with a ₹5,000 travel credit." },
+  { step: "I", title: "Start", line: "Request an invite, or book a trip. You begin with a ₹5,000 travel credit." },
   { step: "II", title: "Travel once", line: "Finish one trip and you're a member — early dates, ₹5,000 credit per trip, a members' card." },
   { step: "III", title: "Come back", line: "After three trips: first pick of new dates and a direct line to your trip planner." },
 ];
@@ -86,8 +77,7 @@ const PROMISES = [
 const HOME_FAQ: FaqItem[] = [
   { q: "Do you still do normal tours and vacations?", a: "Yes. Tours are hosted group trips on fixed dates. Vacations are stays you make your own way to, at your own pace. The club is simply the perks you get for travelling with us — you don't have to be a member to book." },
   { q: "What's the difference between a tour and a vacation?", a: "A tour is a hosted group trip on a set route, with travel from your city and a host throughout. A vacation is stay-led: you reach one base yourself and set your own pace." },
-  { q: "How do I become a member?", a: "Finish any one tour or vacation and you're a member automatically, tied to the phone number you booked with. Before that, you can request an invite or come to an event." },
-  { q: "What are events?", a: "Dinners and meetups we host in cities between trips. Anyone can ask for a seat on the Events page, and we confirm personally." },
+  { q: "How do I become a member?", a: "Finish any one tour or vacation and you're a member automatically, tied to the phone number you booked with. Before that, you can request an invite." },
   { q: "Can I travel solo?", a: "Yes, and many people do. On tours you can share a twin room with another solo traveller of the same gender, or pay a single supplement for a room of your own." },
   { q: "How fit do I need to be?", a: "Each trip lists its pace and the longest day on foot. Udaipur and Jaisalmer are easy. Varanasi is moderate. Spiti and Meghalaya involve real walking at altitude or on steps." },
 ];
@@ -165,53 +155,10 @@ export default function HomePage() {
               </h2>
             </Reveal>
             <p className="measure max-w-[32ch] text-[0.975rem] text-ink-muted">
-              Join a tour, book a vacation, or come to an event. The club follows.
+              Join a tour or book a vacation. The club follows.
             </p>
           </div>
           <SocietyIndex doors={DOORS} />
-        </div>
-      </section>
-
-      {/* 08 ─ Events ────────────────────────────────────────────────── */}
-      <section className="surface-paper bg-paper-100/45 relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="gather-h">
-        <div className="grid lg:min-h-[88svh] lg:grid-cols-2">
-          <div className="relative min-h-[58svh] lg:min-h-0">
-            <ScrubOpen className="absolute inset-0 overflow-hidden">
-              <div className="absolute inset-0">
-                <Photo src="/media/home/campfire-circle" sizes="(min-width:1024px) 50vw, 100vw" position="55% 60%" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night-900/75 via-transparent to-transparent" />
-                <p className="t-meta absolute bottom-6 left-5 text-ivory/90 md:left-8">A fire on every tour</p>
-              </div>
-            </ScrubOpen>
-          </div>
-          <div className="wrap grid content-center gap-10 py-16 lg:px-16 lg:py-24 xl:px-20">
-            <Reveal className="grid gap-5">
-              <p data-reveal-item className="t-meta text-crimson">Events</p>
-              <h2 data-reveal-item data-split id="gather-h" className="t-display-l text-ink">
-                Between trips, <em className="italic text-crimson">we keep a table.</em>
-              </h2>
-              <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
-                Dinners and meetups in your own city — a good way to meet us before you travel.
-              </p>
-            </Reveal>
-            <Reveal as="ul" stagger={0.1} className="grid border-t border-paper-line">
-              {GATHERINGS.slice(0, 3).map((g) => (
-                <li key={g.slug} data-reveal-item className="border-b border-paper-line">
-                  <Link href={`/events/#rsvp-${g.slug}`} className="group grid grid-cols-[7rem_1fr_auto] items-baseline gap-4 py-5">
-                    <span className="t-meta text-crimson">{g.kicker.split(" · ")[0]}</span>
-                    <span className="grid gap-1">
-                      <span className="font-[family-name:var(--font-display)] text-[1.5rem] font-extralight leading-none text-ink">{g.title}</span>
-                      <span className="text-[0.9rem] text-ink-muted">{g.line}</span>
-                    </span>
-                    <Icon name="arrow" size={16} className="text-crimson transition-transform duration-base group-hover:translate-x-1" />
-                  </Link>
-                </li>
-              ))}
-            </Reveal>
-            <div>
-              <Link href="/events/" className="btn btn-crimson">Request a seat</Link>
-            </div>
-          </div>
         </div>
       </section>
 

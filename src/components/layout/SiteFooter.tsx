@@ -17,7 +17,7 @@ export function SiteFooter() {
             <Logo tone="paper" size="lg" />
             <p className="font-[family-name:var(--font-display)] text-[2rem] font-extralight leading-tight text-ink">{SITE.tagline}</p>
             <p className="measure text-[0.9375rem] text-ink-muted">
-              A members&rsquo; travel club. Small-group tours, stay-led vacations and events in your own city — with a host on the ground and a card at the end of every trip.
+              A members&rsquo; travel club. Small-group tours and stay-led vacations — with a host on the ground and a card at the end of every trip.
             </p>
             <Link href="/club/#join" className="btn btn-crimson justify-self-start">
               Join the club

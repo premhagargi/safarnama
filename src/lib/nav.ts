@@ -6,7 +6,6 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Tours", href: "/tours/", note: "Hosted group trips, fixed dates" },
   { label: "Vacations", href: "/vacations/", note: "Stay in one place, your own pace" },
   { label: "Destinations", href: "/destinations/", note: "Every place we go" },
-  { label: "Events", href: "/events/", note: "Dinners and meetups in your city" },
   { label: "The Club", href: "/club/", note: "Member perks, from your first trip" },
   { label: "Shop", href: "/merch/", note: "Travel clothing and gear" },
 ];
