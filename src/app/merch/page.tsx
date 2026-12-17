@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { Fragment } from "react";
-import { MerchCard } from "@/components/merch/MerchCard";
-import { MERCH, MERCH_CATEGORIES } from "@/data/merch";
+import { Suspense } from "react";
+import { MerchGrid, MerchGridFromUrl } from "@/components/merch/MerchGrid";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,15 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/merch/",
 });
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
-  const { c: wanted } = await searchParams;
-  const active = MERCH_CATEGORIES.find((c) => c.toLowerCase() === wanted);
-  const items = active ? MERCH.filter((m) => m.category === active) : MERCH;
-  const tabs = [
-    { label: "All", href: "/merch/", on: !active },
-    ...MERCH_CATEGORIES.map((c) => ({ label: c, href: `/merch/?c=${c.toLowerCase()}`, on: active === c })),
-  ];
-
+export default function Page() {
   return (
     <div className="surface-paper pt-28 pb-20 sm:pt-32">
       <div className="wrap grid gap-10">
@@ -43,34 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           </div>
         </header>
 
-        <nav aria-label="Categories" className="flex flex-wrap justify-center gap-2">
-          {tabs.map((t) => (
-            <Link
-              key={t.label}
-              href={t.href}
-              scroll={false}
-              aria-current={t.on ? "page" : undefined}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
-                t.on ? "bg-crimson text-ivory" : "bg-paper-100 text-ink hover:bg-paper-line"
-              }`}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="columns-2 gap-3 md:columns-3 lg:columns-4 lg:gap-5">
-          {items.map((item, i) => (
-            <Fragment key={item.slug}>
-              {!active && i === 5 && (
-                <p className="mb-5 grid aspect-[4/5] break-inside-avoid content-end rounded-3xl bg-crimson p-5 text-2xl font-semibold leading-tight text-ivory sm:p-7 sm:text-3xl lg:mb-7">
-                  Pack light. Come back with more.
-                </p>
-              )}
-              <MerchCard item={item} shape={i} priority={i < 4} />
-            </Fragment>
-          ))}
-        </div>
+        <Suspense fallback={<MerchGrid />}>
+          <MerchGridFromUrl />
+        </Suspense>
       </div>
     </div>
   );
