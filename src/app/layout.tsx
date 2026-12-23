@@ -18,7 +18,7 @@ import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_CARD, organizationLd, robots, websiteLd } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { ASSET_ORIGIN, SITE } from "@/lib/site";
 import { GlobalToaster } from "@/components/providers/GlobalToaster";
 import { THEME_BOOT_SCRIPT } from "@/lib/admin/ui/theme-boot";
 import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
@@ -28,7 +28,9 @@ import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  // Relative images (preview cards, icons) resolve against the deployment that serves them.
+  // Page addresses (canonical, og:url) are written in full from SITE.url.
+  metadataBase: new URL(ASSET_ORIGIN),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,

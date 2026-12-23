@@ -76,6 +76,21 @@ export const GOOGLE_REVIEWS = SITE.googlePlaceId
     }
   : null;
 
+/**
+ * Where pictures and preview cards load from: the deployment that serves this site. This can differ
+ * from SITE.url while the chosen domain still shows another page, and a picture must load wherever
+ * a link is shared, so it never points at a domain that doesn't serve the site yet.
+ */
+export const ASSET_ORIGIN = (() => {
+  const host = (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)?.trim();
+  return host ? `https://${host.replace(/\/+$/, "")}` : SITE.url;
+})();
+
+/** A file under /public as a full address on ASSET_ORIGIN. */
+export function assetUrl(path: string): string {
+  return `${ASSET_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export function absoluteUrl(path = "/"): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
   const withSlash = clean.endsWith("/") ? clean : `${clean}/`;

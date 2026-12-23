@@ -12,7 +12,7 @@
  *    disallows all — the preview build stays out of search.
  */
 import type { Metadata } from "next";
-import { INDEXABLE, SITE, absoluteUrl } from "./site";
+import { INDEXABLE, SITE, absoluteUrl, assetUrl } from "./site";
 import type { Destination, FaqItem, Story, Trip } from "@/data/types";
 import { stillFor } from "@/data/media";
 import { nextDeparture, priceFrom, tripPath } from "@/data/queries";
@@ -87,7 +87,7 @@ export function organizationLd() {
     name: SITE.name,
     alternateName: SITE.alternateNames,
     url: SITE.url,
-    logo: `${SITE.url}/icon-512.png`,
+    logo: assetUrl("/icon-512.png"),
     slogan: SITE.tagline,
     description: SITE.description,
     areaServed: { "@type": "Country", name: "India" },
@@ -137,7 +137,7 @@ export function tripLd(trip: Trip, dest: Destination) {
   const url = absoluteUrl(tripPath(trip));
   const next = nextDeparture(trip);
   const still = stillFor(trip.destination, "landscape");
-  const resolvedImageUrl = still ? (still.startsWith("http") ? still : absoluteUrl(still).replace(/\/$/, "")) : undefined;
+  const resolvedImageUrl = still ? (still.startsWith("http") ? still : assetUrl(still)) : undefined;
   const base: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -183,7 +183,7 @@ export function tripLd(trip: Trip, dest: Destination) {
 function storyImage(story: Story) {
   const still = stillFor(story.destination, "landscape");
   if (!still) return {};
-  return { image: still.startsWith("http") ? still : absoluteUrl(still).replace(/\/$/, "") };
+  return { image: still.startsWith("http") ? still : assetUrl(still) };
 }
 
 export function articleLd(story: Story) {

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { SITE } from "@/lib/site";
+import { SITE, assetUrl } from "@/lib/site";
 import ExplorerForm from "./ExplorerForm";
 
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
     images: [
       {
-        url: `${SITE.url}/travel-v2.png`,
+        url: assetUrl("/travel-v2.png"),
         width: 1200,
         height: 630,
         alt: "One X Destiny Explorer Profile",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     title: "Explorer profile: find your travel style · One X Destiny",
     description:
       "We're building something exclusive for people who want more than ordinary trips. Unlock priority invitations with One X Destiny.",
-    images: [`${SITE.url}/travel-v2.png`],
+    images: [assetUrl("/travel-v2.png")],
   },
 };
 
