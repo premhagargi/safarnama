@@ -544,6 +544,7 @@ export async function sendDocumentRequestEmail({
   const html = renderEmail({
     preheader: `${passport ? "Passports" : "ID"} needed for ${tripName}, ${dates}.`,
     eyebrow: "Before you travel",
+    art: "passport",
     title: "Your travel documents",
     content: [
       heading(reminder ? "Still needed for your trip" : "Your travel documents"),

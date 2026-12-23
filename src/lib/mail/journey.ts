@@ -61,6 +61,7 @@ export async function emailBookingConfirmed(prisma: PrismaClient, bookingId: str
   const html = renderEmail({
     preheader: `You're going: ${trip.name}${trip.dates ? `, ${dateRange(trip.dates.start, trip.dates.end)}` : ""}.`,
     eyebrow: "Booking confirmed",
+    art: "settingOff",
     title: "You're going",
     content: [
       heading("You're going"),
@@ -69,7 +70,7 @@ export async function emailBookingConfirmed(prisma: PrismaClient, bookingId: str
       nextStep ? lede(escapeHtml(nextStep)) : "",
       nextStep ? button(docsUrl(b.bookingNumber), "Add passports") : button(bookingUrl(b.bookingNumber), "View your booking"),
       note(
-        `Your booking, invoice and cancellation options are in your account: ${escapeHtml(bookingUrl(b.bookingNumber))}. Reply to this email if anything looks wrong.`
+        `Your booking, invoice and cancellation options are in <a href="${escapeHtml(bookingUrl(b.bookingNumber))}" style="color:inherit;text-decoration:underline;">your account</a>. Reply to this email if anything looks wrong.`
       ),
     ].join("\n"),
   });
@@ -134,6 +135,7 @@ export async function emailVisaReady(prisma: PrismaClient, bookingId: string, tr
   const html = renderEmail({
     preheader: `The ${country} visa for ${who} is approved.`,
     eyebrow: "Visa approved",
+    art: "passport",
     title: "Your visa is ready",
     content: [
       heading("Your visa is ready"),
@@ -255,6 +257,7 @@ export async function emailBeforeYouFly(prisma: PrismaClient, b: DocBooking): Pr
   const html = renderEmail({
     preheader: `${trip.name} starts ${day(trip.dates.start)}. Here's what to do before you fly.`,
     eyebrow: "Before you fly",
+    art: "settingOff",
     title: "Three days to go",
     content: [
       heading("Three days to go"),

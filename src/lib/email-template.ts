@@ -1,50 +1,65 @@
-import { supportPhone } from "@/lib/site";
+import { SITE, supportPhone } from "@/lib/site";
 
 /**
- * One X Destiny — transactional email design system.
+ * One X Destiny: the email design system. One shell for every email.
  *
- * One shell, shared by every outbound email. Built on the brand's Paper
- * surface (globals.css `@theme`): square corners, hairline rules, a serif
- * display face, mono metadata. Dark mode maps onto the brand's own Night
- * surface rather than letting clients invert the palette themselves.
+ * Light and warm: a white card on warm sand, the brand's DM Sans set bold for
+ * headlines, a cream summary card, a rounded crimson button, and an optional
+ * drawing on top. Built to survive a mail app darkening it: the logo carries a
+ * thin cream outline, colours stay mid-tone, and Apple Mail gets a real dark
+ * palette through prefers-color-scheme.
  *
  * Email-client constraints this encodes:
  * - Table layout + inline styles (Outlook's Word engine ignores most CSS).
- * - Webfonts load only in Apple Mail / iOS; Georgia is the fallback display
- *   face everywhere else, so hierarchy survives either way.
- * - `mso-line-height-rule: exactly` or Outlook inflates every line-height.
+ * - DM Sans loads in Apple Mail and iOS; elsewhere Helvetica/Arial carry the
+ *   same weights, so hierarchy survives either way.
+ * - Every image has width, height and alt text, so a blocked picture leaves
+ *   the email readable, and the brand name still shows.
  */
 
 export const palette = {
+  sand: "#f4ece2",
   cream: "#fff6ea",
   creamDeep: "#f2e6d7",
-  paper: "#fffdf9",
-  paperLine: "#e0d2c0",
+  paper: "#ffffff",
+  paperLine: "#eadfd1",
   ink: "#27262d",
-  inkSoft: "#3f3d45",
-  inkMuted: "#65626e",
+  inkSoft: "#46444d",
+  inkMuted: "#6f6b78",
   crimson: "#c42746",
   crimsonDeep: "#b31e3c",
+  blush: "#f7c9d1",
   night: "#27262d",
   nightDeep: "#1d1c22",
-  nightLine: "#56535e",
+  nightLine: "#46444d",
   ivory: "#fff6ea",
-  ivoryMuted: "#cfc5b9",
-  /** Accessible crimson tint for night surfaces. */
+  ivoryMuted: "#d6ccc0",
   champagne: "#e55a73",
   positive: "#3f6b4a",
 } as const;
 
-const DISPLAY = `'Cormorant Garamond', Georgia, 'Times New Roman', serif`;
-const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
-const MONO = `'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace`;
+const SANS = `'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
+const DISPLAY = SANS;
+const MONO = `ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace`;
 
 /** Font stacks, for blocks built outside this file (the newsletter renderer). */
 export const emailFonts = { display: DISPLAY, sans: SANS, mono: MONO } as const;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
-const CONCIERGE_PHONE = supportPhone().display;
+/** Where pictures load from: the live deployment, so they work before the custom domain does. */
+const ASSET_URL = (() => {
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return host ? `https://${host}` : process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.vercel.app";
+})();
+const SITE_URL = ASSET_URL;
+const CONCIERGE_PHONE = supportPhone();
 export const EMAIL_SITE_URL = SITE_URL;
+
+/** The drawings emails can open with. Files live in /public/email. */
+export const EMAIL_ART = {
+  settingOff: { file: "setting-off.png", alt: "A traveller sets off down a winding path towards a red gate" },
+  passport: { file: "passport.png", alt: "A hand holding a red passport beside a stamped page" },
+} as const;
+export type EmailArt = keyof typeof EMAIL_ART;
 
 export function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -61,36 +76,33 @@ export function escapeMultiline(value: unknown): string {
 }
 
 /* ── Type scale ──────────────────────────────────────────────────────────
-   Three voices, deliberately far apart so hierarchy reads instantly:
-   mono metadata (10px) · serif display (29px) · sans body (15px).      */
+   One family, set apart by size and weight: a bold 30px headline, a 16px
+   lede, 15px body, 13px labels. No tracked capitals.                     */
 
 const T = {
-  eyebrow: `font-family:${MONO};font-size:10px;line-height:1.4;mso-line-height-rule:exactly;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;`,
-  h1: `font-family:${DISPLAY};font-size:29px;line-height:1.22;mso-line-height-rule:exactly;letter-spacing:-0.01em;font-weight:400;`,
-  lede: `font-family:${SANS};font-size:15px;line-height:1.65;mso-line-height-rule:exactly;font-weight:400;`,
-  body: `font-family:${SANS};font-size:14px;line-height:1.7;mso-line-height-rule:exactly;font-weight:400;`,
-  label: `font-family:${MONO};font-size:10px;line-height:1.5;mso-line-height-rule:exactly;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;`,
-  value: `font-family:${SANS};font-size:14px;line-height:1.5;mso-line-height-rule:exactly;font-weight:600;`,
-  foot: `font-family:${SANS};font-size:11px;line-height:1.6;mso-line-height-rule:exactly;font-weight:400;`,
+  eyebrow: `font-family:${SANS};font-size:13px;line-height:1.4;mso-line-height-rule:exactly;font-weight:600;`,
+  h1: `font-family:${DISPLAY};font-size:30px;line-height:1.15;mso-line-height-rule:exactly;letter-spacing:-0.02em;font-weight:700;`,
+  lede: `font-family:${SANS};font-size:16px;line-height:1.6;mso-line-height-rule:exactly;font-weight:400;`,
+  body: `font-family:${SANS};font-size:15px;line-height:1.65;mso-line-height-rule:exactly;font-weight:400;`,
+  label: `font-family:${SANS};font-size:13px;line-height:1.45;mso-line-height-rule:exactly;font-weight:400;`,
+  value: `font-family:${SANS};font-size:15px;line-height:1.45;mso-line-height-rule:exactly;font-weight:600;`,
+  foot: `font-family:${SANS};font-size:12px;line-height:1.6;mso-line-height-rule:exactly;font-weight:400;`,
 } as const;
 
 /* ── Blocks ──────────────────────────────────────────────────────────── */
 
-/** The Meridian: a crimson hairline carrying mono metadata. Opens the letter. */
+/** A small crimson label above the headline. */
 export function meridian(label: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
-  <tr><td style="border-top:1px solid ${palette.crimson};padding:0;font-size:0;line-height:0;" class="oxd-meridian">&nbsp;</td></tr>
-  <tr><td style="padding:9px 0 0 0;"><span class="oxd-eyebrow" style="${T.eyebrow}color:${palette.crimsonDeep};">${escapeHtml(label)}</span></td></tr>
-</table>`;
+  return `<p class="oxd-eyebrow" style="${T.eyebrow}color:${palette.crimson};margin:0 0 10px 0;">${escapeHtml(label)}</p>`;
 }
 
 export function heading(text: string): string {
   return `<h1 class="oxd-h1" style="${T.h1}color:${palette.ink};margin:0 0 14px 0;">${escapeHtml(text)}</h1>`;
 }
 
-/** Opening paragraph. Slightly larger than body — carries the message. */
+/** Opening paragraph. Slightly larger than body: it carries the message. */
 export function lede(html: string): string {
-  return `<p class="oxd-body" style="${T.lede}color:${palette.inkSoft};margin:0 0 20px 0;">${html}</p>`;
+  return `<p class="oxd-body" style="${T.lede}color:${palette.inkSoft};margin:0 0 22px 0;">${html}</p>`;
 }
 
 export function paragraph(html: string): string {
@@ -106,13 +118,13 @@ export function rule(space = 28): string {
 export interface DataRow {
   label: string;
   value: string;
-  /** Renders the value in the mono face — for references, codes, numbers. */
+  /** References and codes: tabular figures, a touch of spacing. */
   mono?: boolean;
-  /** Renders the value in crimson — for the single most important figure. */
+  /** Crimson, for the single most important figure. */
   accent?: boolean;
 }
 
-/** A ledger of label/value pairs, separated by hairlines. No boxes. */
+/** The summary card: label on the left, value on the right, on cream. */
 export function dataTable(rows: Array<DataRow | null | undefined>): string {
   const live = rows.filter((r): r is DataRow => Boolean(r && r.value));
   if (!live.length) return "";
@@ -120,97 +132,101 @@ export function dataTable(rows: Array<DataRow | null | undefined>): string {
   const body = live
     .map((row, i) => {
       const top = i === 0 ? "" : `border-top:1px solid ${palette.paperLine};`;
-      const valueStyle = row.mono
-        ? `font-family:${MONO};font-size:13px;letter-spacing:0.04em;font-weight:500;`
-        : T.value;
+      const valueStyle = row.mono ? `${T.value}letter-spacing:0.02em;font-variant-numeric:tabular-nums;` : T.value;
       const color = row.accent ? palette.crimsonDeep : palette.ink;
       const valueClass = row.accent ? "oxd-accent" : "oxd-value";
       return `<tr>
-    <td class="oxd-rule oxd-cell" width="40%" valign="top" style="${top}padding:11px 14px 11px 0;"><span class="oxd-label" style="${T.label}color:${palette.inkMuted};">${escapeHtml(row.label)}</span></td>
-    <td class="oxd-rule oxd-cell" valign="top" style="${top}padding:11px 0;"><span class="${valueClass}" style="${valueStyle}color:${color};">${row.value}</span></td>
+    <td class="oxd-rule oxd-cell" valign="top" style="${top}padding:12px 12px 12px 0;"><span class="oxd-label" style="${T.label}color:${palette.inkMuted};">${escapeHtml(row.label)}</span></td>
+    <td class="oxd-rule oxd-cell" valign="top" align="right" style="${top}padding:12px 0;text-align:right;"><span class="${valueClass}" style="${valueStyle}color:${color};">${row.value}</span></td>
   </tr>`;
     })
     .join("\n");
 
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;border-top:1px solid ${palette.paperLine};border-bottom:1px solid ${palette.paperLine};" class="oxd-ledger">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
+  <tr><td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:6px 20px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${body}
+    </table>
+  </td></tr>
 </table>`;
 }
 
-/** Quoted or forwarded prose, set off by a crimson rule rather than a box. */
+/** Quoted or forwarded prose, on cream with a crimson edge. */
 export function quote(label: string, html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
   <tr>
-    <td style="padding:0 0 0 18px;border-left:2px solid ${palette.crimson};" class="oxd-meridian">
-      <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:0 0 7px 0;">${escapeHtml(label)}</p>
-      <p class="oxd-body" style="${T.body}color:${palette.inkSoft};margin:0;">${html}</p>
+    <td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:16px 20px;">
+      <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:0 0 6px 0;">${escapeHtml(label)}</p>
+      <p class="oxd-body" style="${T.body}color:${palette.ink};margin:0;">${html}</p>
     </td>
   </tr>
 </table>`;
 }
 
-/** A mono-labelled block of content. Used to group answers in digest mail. */
+/** A labelled block of content. Used to group answers in digest mail. */
 export function section(label: string, html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
-  <tr><td style="padding:0 0 7px 0;"><span class="oxd-label" style="${T.label}color:${palette.inkMuted};">${escapeHtml(label)}</span></td></tr>
+  <tr><td style="padding:0 0 6px 0;"><span class="oxd-label" style="${T.label}font-weight:600;color:${palette.inkMuted};">${escapeHtml(label)}</span></td></tr>
   <tr><td class="oxd-body" style="${T.body}color:${palette.ink};">${html}</td></tr>
 </table>`;
 }
 
-/** Scannable list of short values. Chips are the only rounded element. */
+/** Scannable list of short values. */
 export function chips(items: string[]): string {
   if (!items.length) return `<span style="color:${palette.inkMuted};">None given</span>`;
   return items
     .map(
       (item) =>
-        `<span class="oxd-plate oxd-body" style="display:inline-block;background:${palette.cream};border:1px solid ${palette.paperLine};border-radius:999px;padding:4px 12px;margin:0 5px 6px 0;font-family:${SANS};font-size:13px;line-height:1.4;color:${palette.ink};">${escapeHtml(item)}</span>`
+        `<span class="oxd-plate oxd-body" style="display:inline-block;background:${palette.cream};border-radius:999px;padding:5px 12px;margin:0 6px 6px 0;font-family:${SANS};font-size:13px;line-height:1.4;color:${palette.ink};">${escapeHtml(item)}</span>`
     )
     .join(" ");
 }
 
-/** The one-time code, set as a monospaced plate. */
+/** The one-time code, large and spaced, on cream. */
 export function codePlate(code: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 22px 0;">
   <tr>
-    <td align="center" bgcolor="${palette.cream}" class="oxd-plate" style="background:${palette.cream};border:1px solid ${palette.paperLine};padding:22px 16px;">
-      <span class="oxd-code" style="font-family:${MONO};font-size:34px;line-height:1.1;mso-line-height-rule:exactly;letter-spacing:0.3em;text-indent:0.3em;font-weight:600;color:${palette.ink};">${escapeHtml(code)}</span>
+    <td align="center" width="100%" bgcolor="${palette.cream}" class="oxd-plate" style="width:100%;text-align:center;background:${palette.cream};border-radius:16px;padding:22px 16px;">
+      <span class="oxd-code" style="font-family:${SANS};font-size:36px;line-height:1.1;mso-line-height-rule:exactly;letter-spacing:0.22em;text-indent:0.22em;font-weight:700;font-variant-numeric:tabular-nums;color:${palette.ink};">${escapeHtml(code)}</span>
     </td>
   </tr>
 </table>`;
 }
 
 /**
- * Primary action. Padding on the <td> rather than the <a> so Outlook's Word
- * engine renders the full hit area.
+ * The main action: a rounded crimson button. Padding sits on the link and the
+ * colour on the cell, so the whole shape is tappable everywhere, Outlook too.
  */
 export function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px 0;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
   <tr>
-    <td bgcolor="${palette.ink}" class="oxd-btn" style="background:${palette.ink};">
-      <a href="${escapeHtml(href)}" style="display:inline-block;padding:15px 30px;font-family:${MONO};font-size:11px;line-height:1;mso-line-height-rule:exactly;letter-spacing:0.14em;text-transform:uppercase;font-weight:500;color:${palette.cream};text-decoration:none;">${escapeHtml(label)}</a>
+    <td bgcolor="${palette.crimson}" class="oxd-btn" style="background:${palette.crimson};border-radius:999px;">
+      <a href="${escapeHtml(href)}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-size:15px;line-height:1;mso-line-height-rule:exactly;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">${escapeHtml(label)}&nbsp;&rarr;</a>
     </td>
   </tr>
 </table>`;
 }
 
-/** Small print beneath the action — timings, caveats, contact. */
+/** Small print beneath the action: timings, caveats, contact. */
 export function note(html: string): string {
-  return `<p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0 0 10px 0;">${html}</p>`;
+  return `<p class="oxd-foot" style="${T.foot}font-size:13px;color:${palette.inkMuted};margin:0 0 10px 0;">${html}</p>`;
 }
 
 /* ── Shell ───────────────────────────────────────────────────────────── */
 
 export interface EmailShellOptions {
-  /** Inbox preview line. Written, not derived — it is the first thing read. */
+  /** Inbox preview line. Written, not derived: it is the first thing read. */
   preheader: string;
-  /** Mono metadata opening the letter, e.g. "Concierge · Ticket OXD-1042". */
+  /** A short crimson label above the headline, e.g. "Booking confirmed". */
   eyebrow: string;
   title: string;
   /** Pre-rendered blocks. */
   content: string;
-  /** Optional charcoal strip under the masthead, for ceremonial mail. */
+  /** A drawing across the top of the card. */
+  art?: EmailArt;
+  /** A short line under the logo, for ceremonial mail. */
   accentBand?: string;
-  /** Replaces the default concierge sign-off line. */
+  /** Replaces the default sign-off line. */
   footerNote?: string;
   /** Marketing mail only: adds the reason line and an unsubscribe link to the footer. */
   unsubscribeUrl?: string;
@@ -218,28 +234,18 @@ export interface EmailShellOptions {
 
 const DARK_RULES = `
   .oxd-ground { background:${palette.nightDeep} !important; }
-  .oxd-card { background:${palette.night} !important; border-color:${palette.nightLine} !important; }
+  .oxd-card { background:${palette.night} !important; }
   .oxd-h1, .oxd-value, .oxd-code { color:${palette.ivory} !important; }
   .oxd-body { color:${palette.ivoryMuted} !important; }
-  .oxd-label, .oxd-foot { color:#9d98a6 !important; }
+  .oxd-label, .oxd-foot, .oxd-foot a { color:#a9a3b1 !important; }
   .oxd-eyebrow, .oxd-accent { color:${palette.champagne} !important; }
-  .oxd-meridian { border-color:${palette.champagne} !important; }
-  .oxd-rule, .oxd-cell, .oxd-ledger { border-color:${palette.nightLine} !important; }
-  .oxd-plate { background:${palette.nightDeep} !important; border-color:${palette.nightLine} !important; }
-  .oxd-btn { background:${palette.ivory} !important; }
-  .oxd-btn a { color:${palette.ink} !important; }
+  .oxd-rule, .oxd-cell { border-color:${palette.nightLine} !important; }
+  .oxd-plate { background:${palette.nightDeep} !important; }
 `;
 
-export function renderEmail({
-  preheader,
-  eyebrow,
-  title,
-  content,
-  accentBand,
-  footerNote,
-  unsubscribeUrl,
-}: EmailShellOptions): string {
-  const logoUrl = `${SITE_URL}/brand/logo-dark.png`;
+export function renderEmail({ preheader, eyebrow, title, content, art, accentBand, footerNote, unsubscribeUrl }: EmailShellOptions): string {
+  const logoUrl = `${ASSET_URL}/brand/email-logo.png`;
+  const picture = art ? EMAIL_ART[art] : null;
   // Pads the preview line so Gmail does not trail body copy after it.
   const preheaderPad = "&#8199;&#65279;&nbsp;".repeat(60);
 
@@ -253,7 +259,7 @@ export function renderEmail({
 <meta name="supported-color-schemes" content="light dark" />
 <title>${escapeHtml(title)}</title>
 <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
 <style>
   :root { color-scheme: light dark; supported-color-schemes: light dark; }
   body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
@@ -261,66 +267,73 @@ export function renderEmail({
   img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
   a { text-decoration:none; }
   @media (prefers-color-scheme: dark) { ${DARK_RULES} }
-  [data-ogsc] .oxd-ground { background:${palette.nightDeep} !important; }
-  [data-ogsc] .oxd-card { background:${palette.night} !important; border-color:${palette.nightLine} !important; }
   [data-ogsc] .oxd-h1, [data-ogsc] .oxd-value, [data-ogsc] .oxd-code { color:${palette.ivory} !important; }
   [data-ogsc] .oxd-body { color:${palette.ivoryMuted} !important; }
-  [data-ogsc] .oxd-label, [data-ogsc] .oxd-foot { color:#9d98a6 !important; }
   [data-ogsc] .oxd-eyebrow, [data-ogsc] .oxd-accent { color:${palette.champagne} !important; }
-  [data-ogsc] .oxd-btn { background:${palette.ivory} !important; }
-  [data-ogsc] .oxd-btn a { color:${palette.ink} !important; }
   @media only screen and (max-width:620px) {
-    .oxd-pad { padding-left:24px !important; padding-right:24px !important; }
-    .oxd-h1 { font-size:24px !important; }
-    .oxd-code { font-size:28px !important; letter-spacing:0.22em !important; }
+    .oxd-pad { padding-left:22px !important; padding-right:22px !important; }
+    .oxd-h1 { font-size:26px !important; }
+    .oxd-code { font-size:30px !important; letter-spacing:0.16em !important; }
     .oxd-shell { width:100% !important; }
+    .oxd-art { padding-left:12px !important; padding-right:12px !important; }
   }
 </style>
 </head>
-<body class="oxd-ground" style="margin:0;padding:0;background:${palette.creamDeep};">
+<body class="oxd-ground" style="margin:0;padding:0;background:${palette.sand};">
 <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:transparent;">${escapeHtml(preheader)}${preheaderPad}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-ground" style="background:${palette.creamDeep};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-ground" bgcolor="${palette.sand}" style="background:${palette.sand};">
   <tr>
-    <td align="center" style="padding:32px 12px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="oxd-shell" style="width:600px;max-width:600px;">
-
+    <td align="center" style="padding:24px 12px 36px 12px;">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-shell" style="width:100%;max-width:600px;">
         <tr>
-          <td bgcolor="${palette.cream}" style="background:${palette.cream};border:1px solid ${palette.paperLine};border-bottom:0;padding:26px 40px;" class="oxd-pad">
-            <img src="${logoUrl}" alt="One X Destiny" width="146" height="55" style="display:block;width:146px;height:55px;" />
+          <td bgcolor="${palette.paper}" class="oxd-card" style="background:${palette.paper};border-radius:24px;overflow:hidden;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="oxd-pad" style="padding:26px 36px ${picture ? "18px" : "6px"} 36px;">
+                  <a href="${SITE_URL}" style="text-decoration:none;"><img src="${logoUrl}" alt="One X Destiny" width="150" height="46" style="display:block;width:150px;height:46px;font-family:${SANS};font-size:18px;font-weight:700;color:${palette.ink};" /></a>${
+                    accentBand ? `\n                  <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:10px 0 0 0;">${escapeHtml(accentBand)}</p>` : ""
+                  }
+                </td>
+              </tr>${
+                picture
+                  ? `
+              <tr>
+                <td class="oxd-art" style="padding:0 20px;">
+                  <img src="${ASSET_URL}/email/${picture.file}" alt="${escapeHtml(picture.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;font-family:${SANS};font-size:13px;color:${palette.inkMuted};" />
+                </td>
+              </tr>`
+                  : ""
+              }
+              <tr>
+                <td class="oxd-pad" style="padding:26px 36px 12px 36px;">
+                  ${meridian(eyebrow)}
+                  ${content}
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
-${accentBand ? `
         <tr>
-          <td bgcolor="${palette.ink}" style="background:${palette.ink};padding:13px 40px;" class="oxd-pad">
-            <span style="${T.eyebrow}color:${palette.ivoryMuted};">${escapeHtml(accentBand)}</span>
-          </td>
-        </tr>` : ""}
-        <tr>
-          <td bgcolor="${palette.paper}" class="oxd-card oxd-pad" style="background:${palette.paper};border:1px solid ${palette.paperLine};border-top:0;padding:36px 40px 32px 40px;">
-            ${meridian(eyebrow)}
-            ${content}
-          </td>
-        </tr>
-
-        <tr>
-          <td class="oxd-pad" style="padding:20px 40px 0 40px;">
-            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0 0 5px 0;">${
-              footerNote
-                ? escapeHtml(footerNote)
-                : `One X Destiny &middot; Curated expeditions and private club travel`
+          <td class="oxd-pad" align="center" style="padding:24px 36px 0 36px;">
+            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0 0 6px 0;">${
+              footerNote ? escapeHtml(footerNote) : `One X Destiny &middot; Curated expeditions and private club travel`
             }</p>
+            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0 0 6px 0;">${escapeHtml(SITE.office.lines.join(", "))}</p>
             <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:0;">
-              <a href="${SITE_URL}" style="color:${palette.inkMuted};text-decoration:underline;">onexdestiny.com</a>
-${CONCIERGE_PHONE ? `              &nbsp;&middot;&nbsp; Concierge ${escapeHtml(CONCIERGE_PHONE)}\n` : ""}            </p>${
+              <a href="tel:${CONCIERGE_PHONE.e164}" style="color:${palette.inkMuted};text-decoration:none;">${escapeHtml(CONCIERGE_PHONE.display)}</a>
+              &nbsp;&middot;&nbsp;
+              <a href="${SITE_URL}" style="color:${palette.inkMuted};text-decoration:underline;">${escapeHtml(SITE_URL.replace(/^https?:\/\//, ""))}</a>
+            </p>${
               unsubscribeUrl
                 ? `
-            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:10px 0 0 0;">You're getting this because you asked for letters from One X Destiny. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`
+            <p class="oxd-foot" style="${T.foot}color:${palette.inkMuted};margin:12px 0 0 0;">You're getting this because you asked for letters from One X Destiny. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.inkMuted};text-decoration:underline;">Unsubscribe</a></p>`
                 : ""
             }
           </td>
         </tr>
-
       </table>
+      <!--[if mso]></td></tr></table><![endif]-->
     </td>
   </tr>
 </table>

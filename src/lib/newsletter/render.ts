@@ -26,11 +26,11 @@ export type RenderOptions = {
 const CONTENT_WIDTH = 520;
 
 const S = {
-  h1: `font-family:${F.display};font-size:30px;line-height:1.2;mso-line-height-rule:exactly;letter-spacing:-0.01em;font-weight:400;color:${palette.ink};margin:0 0 14px 0;`,
-  h2: `font-family:${F.display};font-size:22px;line-height:1.28;mso-line-height-rule:exactly;font-weight:500;color:${palette.ink};margin:0 0 10px 0;`,
+  h1: `font-family:${F.display};font-size:30px;line-height:1.15;mso-line-height-rule:exactly;letter-spacing:-0.02em;font-weight:700;color:${palette.ink};margin:0 0 14px 0;`,
+  h2: `font-family:${F.display};font-size:21px;line-height:1.25;mso-line-height-rule:exactly;letter-spacing:-0.01em;font-weight:700;color:${palette.ink};margin:0 0 10px 0;`,
   body: `font-family:${F.sans};font-size:15px;line-height:1.7;mso-line-height-rule:exactly;color:${palette.inkSoft};margin:0 0 16px 0;`,
   caption: `font-family:${F.sans};font-size:12px;line-height:1.5;mso-line-height-rule:exactly;color:${palette.inkMuted};margin:8px 0 0 0;`,
-  meta: `font-family:${F.mono};font-size:11px;line-height:1.5;mso-line-height-rule:exactly;letter-spacing:0.08em;text-transform:uppercase;color:${palette.inkMuted};`,
+  meta: `font-family:${F.sans};font-size:13px;line-height:1.5;mso-line-height-rule:exactly;font-weight:600;color:${palette.inkMuted};`,
   link: `color:${palette.crimsonDeep};text-decoration:underline;`,
 };
 
@@ -82,12 +82,12 @@ function paragraphs(raw: string): string[] {
 
 function buttonHtml(href: string, label: string, tone: "solid" | "outline", align: "left" | "center"): string {
   const solid = tone === "solid";
-  const bg = solid ? palette.ink : palette.paper;
-  const fg = solid ? palette.cream : palette.ink;
+  const bg = solid ? palette.crimson : palette.paper;
+  const fg = solid ? "#ffffff" : palette.ink;
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${align === "center" ? 'align="center" ' : ""}style="margin:4px ${align === "center" ? "auto" : "0"} 26px ${align === "center" ? "auto" : "0"};">
   <tr>
-    <td bgcolor="${bg}" class="${solid ? "oxd-btn" : "oxd-rule"}" style="background:${bg};${solid ? "" : `border:1px solid ${palette.ink};`}">
-      <a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 28px;font-family:${F.mono};font-size:11px;line-height:1;mso-line-height-rule:exactly;letter-spacing:0.14em;text-transform:uppercase;font-weight:500;color:${fg};text-decoration:none;">${escapeHtml(label)}</a>
+    <td bgcolor="${bg}" class="${solid ? "oxd-btn" : "oxd-rule"}" style="background:${bg};border-radius:999px;${solid ? "" : `border:1.5px solid ${palette.ink};`}">
+      <a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 28px;font-family:${F.sans};font-size:15px;line-height:1;mso-line-height-rule:exactly;font-weight:700;color:${fg};text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a>
     </td>
   </tr>
 </table>`;
@@ -106,10 +106,10 @@ function tripCard(trip: Trip, note: string, base: string, now: Date): string {
     .filter(Boolean)
     .join(" &middot; ");
 
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-rule" style="margin:4px 0 26px 0;border:1px solid ${palette.paperLine};">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-plate" bgcolor="${palette.cream}" style="margin:4px 0 26px 0;background:${palette.cream};border-radius:16px;overflow:hidden;">
   ${
     img
-      ? `<tr><td style="padding:0;font-size:0;line-height:0;"><a href="${escapeHtml(href)}"><img src="${escapeHtml(absolute(img, base))}" width="${CONTENT_WIDTH}" alt="${escapeHtml(trip.name)}" style="display:block;width:100%;max-width:${CONTENT_WIDTH}px;height:auto;border:0;" /></a></td></tr>`
+      ? `<tr><td style="padding:0;font-size:0;line-height:0;"><a href="${escapeHtml(href)}"><img src="${escapeHtml(absolute(img, base))}" width="${CONTENT_WIDTH}" alt="${escapeHtml(trip.name)}" style="display:block;width:100%;max-width:${CONTENT_WIDTH}px;height:auto;border:0;border-radius:16px 16px 0 0;" /></a></td></tr>`
       : ""
   }
   <tr>
@@ -117,7 +117,7 @@ function tripCard(trip: Trip, note: string, base: string, now: Date): string {
       <p class="oxd-label" style="${S.meta}margin:0 0 8px 0;">${facts}</p>
       <h2 class="oxd-h1" style="${S.h2}">${escapeHtml(trip.name)}</h2>
       <p class="oxd-body" style="${S.body}margin:0 0 18px 0;">${escapeHtml(note.trim() || trip.subline)}</p>
-      <a href="${escapeHtml(href)}" style="font-family:${F.mono};font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:500;color:${palette.crimsonDeep};text-decoration:none;">See the trip &rarr;</a>
+      <a href="${escapeHtml(href)}" style="font-family:${F.sans};font-size:15px;font-weight:700;color:${palette.crimsonDeep};text-decoration:none;">See the trip &rarr;</a>
     </td>
   </tr>
 </table>`;
