@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["PassportScannerModule"] },
+  "android": { "modules": ["com.onexdestiny.passportscanner.PassportScannerModule"] }
+}

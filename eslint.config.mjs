@@ -11,6 +11,7 @@ const eslintConfig = [
       "public/**",
       "prisma/seed.ts",
       "scripts/**",
+      "packages/**",
     ],
   },
 ];

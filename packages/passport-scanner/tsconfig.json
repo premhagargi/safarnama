@@ -1,0 +1,6 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true, "noUnusedLocals": true, "types": ["node"] },
+  "include": ["src", "tests", "harness", "example/App.tsx"],
+  "exclude": ["node_modules", "**/node_modules"]
+}
