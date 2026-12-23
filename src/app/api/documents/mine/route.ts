@@ -29,10 +29,18 @@ export async function GET(req: NextRequest) {
     const ready = Array.from({ length: booking.travellers }, (_, i) => i).filter(
       (i) => docs.some((d) => d.travellerIndex === i) && visaReady(rule, visas.find((v) => v.travellerIndex === i))
     ).length;
+    // Sent: everything the guest has to do for this traveller is done, even if we're still checking or applying.
+    const fromGuest = Array.from({ length: booking.travellers }, (_, i) => i).filter((i) => {
+      if (!docs.some((d) => d.travellerIndex === i)) return false;
+      if (!rule || rule.route === "NONE") return true;
+      const st = visas.find((v) => v.travellerIndex === i)?.status;
+      return !!st && st !== "NOT_STARTED" && st !== "REJECTED";
+    }).length;
     return ok({
       needed: {
         url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname,
         sent: ready,
+        fromGuest,
         travellers: booking.travellers,
         passport: trip.passportOnly,
         visa: !!rule && rule.route !== "NONE",

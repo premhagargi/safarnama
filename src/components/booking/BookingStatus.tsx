@@ -326,7 +326,7 @@ function NextStep({ icon, title, text, href, action }: { icon: HouseIconName; ti
  * confirmed, with the way in, instead of leaving it to an email.
  */
 function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
-  const [needed, setNeeded] = useState<{ url: string; sent: number; travellers: number; passport: boolean; visa: boolean } | null>(null);
+  const [needed, setNeeded] = useState<{ url: string; sent: number; fromGuest: number; travellers: number; passport: boolean; visa: boolean } | null>(null);
   useEffect(() => {
     let live = true;
     let token: string | null = null;
@@ -342,7 +342,7 @@ function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
       live = false;
     };
   }, [bookingNumber]);
-  if (!needed || needed.sent >= needed.travellers) return null;
+  if (!needed || needed.fromGuest >= needed.travellers) return null;
   const what = needed.passport ? "passport" : "ID";
   return (
     <div className="grid gap-4 rounded-3xl border border-crimson/25 bg-crimson/5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
@@ -354,7 +354,7 @@ function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
             : needed.passport
               ? "This trip leaves India, so we need each traveller's passport to book flights and stays."
               : "We need an ID for each traveller to arrange stays and permits."}{" "}
-          It takes about two minutes a person, and you can finish it later from your booking. {needed.sent > 0 ? `${needed.sent} of ${needed.travellers} ready so far.` : ""}
+          It takes about two minutes a person, and you can finish it later from your booking. {needed.fromGuest > 0 ? `${needed.fromGuest} of ${needed.travellers} sent so far.` : ""}
         </p>
       </div>
       <DocumentsLink href={needed.url} className="btn btn-crimson justify-self-start" label={needed.visa ? "Start" : `Add ${needed.travellers > 1 ? `${what}s` : what}`} />
