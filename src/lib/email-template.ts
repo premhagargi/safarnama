@@ -74,6 +74,18 @@ export const EMAIL_ART = {
 } as const;
 export type EmailArt = keyof typeof EMAIL_ART;
 
+/**
+ * Heroes: one picture holding the colour block, logo, headline and the bird.
+ * Its curved bottom is see-through, so the card shows below in light and dark.
+ * The alt text carries the logo name and the headline, for blocked pictures.
+ */
+export const EMAIL_HEROES = {
+  booked: { file: "booked.png", headline: "You're going", bg: "#f3b94a", alt: "One X Destiny. You're going" },
+  bookedB: { file: "bookedB.png", headline: "You're going", bg: "#c42746", alt: "One X Destiny. You're going" },
+  visa: { file: "visa.png", headline: "Your visa is ready", bg: "#9cc3a5", alt: "One X Destiny. Your visa is ready" },
+} as const;
+export type EmailHero = keyof typeof EMAIL_HEROES;
+
 export function escapeHtml(value: unknown): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -173,6 +185,42 @@ ${body}
 </table>`;
 }
 
+/**
+ * The booking facts as a boarding pass: the trip on top, a torn-ticket line,
+ * then the details in two columns.
+ */
+export function passCard(title: string, fields: Array<DataRow | null | undefined>, label = "Your trip"): string {
+  const live = fields.filter((r): r is DataRow => Boolean(r && r.value));
+  const cell = (row: DataRow | undefined, span = false) =>
+    row
+      ? `<td class="oxd-cell" ${span ? 'colspan="2"' : 'width="50%"'} valign="top" style="${span ? "" : "width:50%;"}vertical-align:top;padding:0 8px 14px 0;text-align:left;">
+          <p class="oxd-label" style="${T.label}font-size:12px;color:${palette.inkMuted};margin:0 0 2px 0;">${escapeHtml(row.label)}</p>
+          <p class="${row.accent ? "oxd-accent" : "oxd-value"}" style="${T.value}font-size:15px;${row.mono ? "letter-spacing:0.01em;font-variant-numeric:tabular-nums;" : ""}color:${row.accent ? palette.crimsonDeep : palette.ink};margin:0;">${row.value}</p>
+        </td>`
+      : `<td width="50%" style="width:50%;">&nbsp;</td>`;
+  // Short facts sit two to a row; references take a row of their own so they never break.
+  const pairs: string[] = [];
+  const wide = (r: DataRow) => Boolean(r.mono) || r.value.replace(/&[a-z#0-9]+;/gi, "x").length > 13;
+  const short = live.filter((r) => !wide(r));
+  for (const r of live.filter((r) => wide(r) && !r.mono)) pairs.push(`<tr>${cell(r, true)}</tr>`);
+  for (let i = 0; i < short.length; i += 2) pairs.push(`<tr>${cell(short[i])}${cell(short[i + 1])}</tr>`);
+  for (const r of live.filter((r) => r.mono)) pairs.push(`<tr>${cell(r, true)}</tr>`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 26px 0;">
+  <tr><td class="oxd-plate" width="100%" bgcolor="${palette.cream}" style="width:100%;background:${palette.cream};border-radius:18px;text-align:left;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+      <tr><td style="padding:18px 20px 14px 20px;text-align:left;">
+        <p class="oxd-label" style="${T.label}font-size:12px;color:${palette.inkMuted};margin:0 0 4px 0;">${escapeHtml(label)}</p>
+        <p class="oxd-value" style="font-family:${SANS};font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:${palette.ink};margin:0;">${escapeHtml(title)}</p>
+      </td></tr>
+      <tr><td style="padding:0 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;"><tr><td class="oxd-rule" style="border-top:2px dashed ${palette.paperLine};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+      <tr><td style="padding:16px 20px 2px 20px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">${pairs.join("")}</table>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>`;
+}
+
 /** Quoted or forwarded prose, on cream with a crimson edge. */
 export function quote(label: string, html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 26px 0;">
@@ -219,8 +267,8 @@ export function codePlate(code: string): string {
  * The main action: a rounded crimson button. Padding sits on the link and the
  * colour on the cell, so the whole shape is tappable everywhere, Outlook too.
  */
-export function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
+export function button(href: string, label: string, center = false): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${center ? 'align="center" ' : ""}style="margin:0 ${center ? "auto" : "0"} 26px ${center ? "auto" : "0"};">
   <tr>
     <td bgcolor="${palette.crimson}" class="oxd-btn" style="background:${palette.crimson};border-radius:999px;">
       <a href="${escapeHtml(href)}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-size:15px;line-height:1;mso-line-height-rule:exactly;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">${escapeHtml(label)}&nbsp;&rarr;</a>
@@ -246,6 +294,8 @@ export interface EmailShellOptions {
   content: string;
   /** A drawing across the top of the card. */
   art?: EmailArt;
+  /** A colour block with logo, headline and the bird. Replaces the logo row, the drawing and the eyebrow; leave heading() out of content. */
+  hero?: EmailHero;
   /** A short line under the logo, for ceremonial mail. */
   accentBand?: string;
   /** Replaces the default sign-off line. */
@@ -267,9 +317,10 @@ const DARK_RULES = `
   .oxd-plate { background:${palette.nightDeep} !important; }
 `;
 
-export function renderEmail({ preheader, eyebrow, title, content, art, accentBand, footerNote, unsubscribeUrl }: EmailShellOptions): string {
+export function renderEmail({ preheader, eyebrow, title, content, art, hero, accentBand, footerNote, unsubscribeUrl }: EmailShellOptions): string {
   const logoUrl = `${ASSET_URL}/brand/email-logo.png`;
-  const picture = art ? EMAIL_ART[art] : null;
+  const top = hero ? EMAIL_HEROES[hero] : null;
+  const picture = art && !top ? EMAIL_ART[art] : null;
   // Pads the preview line so Gmail does not trail body copy after it.
   const preheaderPad = "&#8199;&#65279;&nbsp;".repeat(60);
 
@@ -314,14 +365,23 @@ export function renderEmail({ preheader, eyebrow, title, content, art, accentBan
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="oxd-shell" style="width:100%;max-width:600px;">
         <tr>
           <td bgcolor="${palette.paper}" class="oxd-card" style="background:${palette.paper};border-radius:24px;overflow:hidden;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${
+              top
+                ? `
+              <tr>
+                <td style="padding:0;font-size:0;line-height:0;">
+                  <a href="${SITE_URL}" style="text-decoration:none;"><img src="${ASSET_URL}/email/hero/${top.file}" alt="${escapeHtml(top.alt)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:24px 24px 0 0;${T.h1}text-align:center;color:${palette.ink};" /></a>
+                </td>
+              </tr>`
+                : `
               <tr>
                 <td class="oxd-pad" style="padding:26px 36px ${picture ? "18px" : "6px"} 36px;">
                   <a href="${SITE_URL}" style="text-decoration:none;"><img src="${logoUrl}" alt="One X Destiny" width="150" height="46" style="display:block;width:150px;height:46px;font-family:${SANS};font-size:18px;font-weight:700;color:${palette.ink};" /></a>${
                     accentBand ? `\n                  <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:10px 0 0 0;">${escapeHtml(accentBand)}</p>` : ""
                   }
                 </td>
-              </tr>${
+              </tr>`
+            }${
                 picture
                   ? `
               <tr>
@@ -332,8 +392,8 @@ export function renderEmail({ preheader, eyebrow, title, content, art, accentBan
                   : ""
               }
               <tr>
-                <td class="oxd-pad" style="padding:26px 36px 12px 36px;">
-                  ${meridian(eyebrow)}
+                <td class="oxd-pad" style="padding:${top ? "8px" : "26px"} 36px 12px 36px;${top ? "text-align:center;" : ""}">
+                  ${top ? "" : meridian(eyebrow)}
                   ${content}
                 </td>
               </tr>
