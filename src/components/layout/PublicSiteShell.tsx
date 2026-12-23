@@ -29,7 +29,8 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
   }
 
   // The account area has its own navigation, so no marketing header or footer.
-  const isAccount = pathname?.startsWith("/account");
+  // The passports page is a focused task with its own bar, so neither shows there either.
+  const isAccount = pathname?.startsWith("/account") || pathname?.startsWith("/documents");
 
   return (
     <QueryProvider>

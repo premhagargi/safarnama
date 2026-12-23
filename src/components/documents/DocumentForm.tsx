@@ -180,9 +180,25 @@ export function DocumentForm({
           {saved?.status === "REJECTED" && saved.note && <p className="t-body-sm text-ink-soft">{saved.note}</p>}
         </div>
         {saved?.status !== "CHECKED" && (
-          <button type="button" onClick={() => setOpen((o) => !o)} disabled={busy} aria-expanded={open} className="btn btn-ghost-paper">
-            {open ? "Close" : saved ? "Replace" : "Add details"}
-          </button>
+          open ? (
+            // Open: a quiet minimise control, not a Close button.
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              disabled={busy}
+              aria-expanded
+              aria-label={`Minimise ${title}`}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-paper-50 hover:text-ink disabled:opacity-50"
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+                <path d="M5 10h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : (
+            <button type="button" onClick={() => setOpen(true)} disabled={busy} aria-expanded={false} className="btn btn-ghost-paper">
+              {saved ? "Replace" : "Add details"}
+            </button>
+          )
         )}
       </div>
 

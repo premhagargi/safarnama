@@ -96,9 +96,24 @@ export function VisaPanel({
             Download visa
           </a>
         ) : canSend ? (
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={busy} className="btn btn-ghost-paper">
-            {open ? "Close" : status === "SUBMITTED" ? "Replace" : team ? "Add photo" : "Upload visa"}
-          </button>
+          open ? (
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-expanded
+              aria-label={`Minimise ${country} visa`}
+              disabled={busy}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-paper-50 hover:text-ink disabled:opacity-50"
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+                <path d="M5 10h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : (
+            <button type="button" onClick={() => setOpen(true)} aria-expanded={false} disabled={busy} className="btn btn-ghost-paper">
+              {status === "SUBMITTED" ? "Replace" : team ? "Add photo" : "Upload visa"}
+            </button>
+          )
         ) : null}
       </div>
 

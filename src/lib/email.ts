@@ -509,42 +509,78 @@ export async function sendDocumentRequestEmail({
   url,
   passport,
   reminder,
+  bookingNumber,
+  dates,
+  travellers,
+  visa,
 }: {
   to: string;
   name: string;
   tripName: string;
-  /** Full private link for this booking. */
+  /** The booking's passports page. It opens only after signing in with the booking's account. */
   url: string;
   passport: boolean;
   reminder: boolean;
+  bookingNumber: string;
+  /** "10–14 Jan 2027" */
+  dates: string;
+  travellers: number;
+  /** What the visa step asks of them, in a few words, or null when there's none. */
+  visa: string | null;
 }): Promise<boolean> {
   const transporter = getTransporter();
   if (!transporter) return false;
   const first = name.trim().split(/\s+/)[0] || "there";
   const what = passport ? "passport" : "ID";
   const ask = reminder
-    ? `we're still missing ${what} details for ${tripName}. We can't arrange your bookings without them.`
-    : `to arrange ${tripName}, we need ${what} details for each traveller.`;
-  const warning = "Please send them only through this link. Don't reply with photos or send them on WhatsApp.";
+    ? `we're still missing ${what} details for your trip. We can't arrange your bookings without them.`
+    : `to arrange your trip, we need ${what} details for each traveller.`;
+  const signIn = "You'll sign in with the account you booked with, so only you can see them.";
+  const warning = "Please send them only through this page. Don't reply with photos or send them on WhatsApp.";
+  const people = `${travellers} ${travellers === 1 ? "traveller" : "travellers"}`;
+  const needed = `${passport ? "A passport for each traveller" : "An ID for each traveller (not Aadhaar)"}${visa ? `, and ${visa}` : ""}.`;
 
   const html = renderEmail({
-    preheader: `${passport ? "Passport" : "ID"} details needed for ${tripName}.`,
+    preheader: `${passport ? "Passports" : "ID"} needed for ${tripName}, ${dates}.`,
     eyebrow: "Before you travel",
     title: "Your travel documents",
     content: [
-      heading("Your travel documents"),
+      heading(reminder ? "Still needed for your trip" : "Your travel documents"),
       lede(`Hello ${escapeHtml(first)}, ${escapeHtml(ask)}`),
-      button(url, "Add details securely"),
-      note(`You'll sign in with the account you booked with, so only you can see them. ${escapeHtml(warning)} The link works until the day you leave.`),
+      dataTable([
+        { label: "Trip", value: escapeHtml(tripName) },
+        { label: "Dates", value: escapeHtml(dates) },
+        { label: "Booking", value: escapeHtml(bookingNumber), mono: true },
+        { label: "Travellers", value: escapeHtml(people) },
+        { label: "What we need", value: escapeHtml(needed), accent: reminder },
+      ]),
+      button(url, passport ? "Add passports" : "Add ID"),
+      note(`${escapeHtml(signIn)} ${escapeHtml(warning)} The page stays open until the day you leave.`),
     ].join("\n"),
   });
-  const text = plainText([`Your travel documents`, ``, `Hello ${first}, ${ask}`, ``, `Add details securely: ${url}`, ``, `You'll sign in with the account you booked with, so only you can see them.`, warning, `The link works until the day you leave.`]);
+  const text = plainText([
+    reminder ? "Still needed for your trip" : "Your travel documents",
+    ``,
+    `Hello ${first}, ${ask}`,
+    ``,
+    `Trip: ${tripName}`,
+    `Dates: ${dates}`,
+    `Booking: ${bookingNumber}`,
+    `Travellers: ${people}`,
+    `What we need: ${needed}`,
+    ``,
+    `${passport ? "Add passports" : "Add ID"}: ${url}`,
+    ``,
+    signIn,
+    warning,
+    `The page stays open until the day you leave.`,
+  ]);
 
   try {
     await transporter.sendMail({
       from: `"One X Destiny" <${SMTP_USER}>`,
       to,
-      subject: `${passport ? "Passport" : "ID"} details needed for ${tripName}`,
+      subject: `${reminder ? "Reminder: " : ""}${passport ? "Passports" : "ID"} needed for ${tripName} · ${bookingNumber}`,
       text,
       html,
     });

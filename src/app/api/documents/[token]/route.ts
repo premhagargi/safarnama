@@ -8,7 +8,7 @@ import { indiaDay } from "@/lib/attribution";
 import { err, ok, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { piiReady } from "@/lib/pii";
-import { readDocsToken } from "@/lib/documents/link";
+import { bookingRefOf } from "@/lib/documents/link";
 import { checkDetails, MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking, saveDocument, tripOf } from "@/lib/documents/service";
 import { isBookingOwner } from "@/lib/documents/service";
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     if (!checkRateLimit(`documents:${getClientIp(req)}`, 30, 10 * 60_000).allowed) {
       return err("Too many tries. Wait a few minutes and try again.", 429);
     }
-    const bookingNumber = readDocsToken((await params).token);
+    const bookingNumber = bookingRefOf((await params).token);
     if (!bookingNumber) return err("This link has expired or isn't complete.", 401, "BAD_LINK");
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");

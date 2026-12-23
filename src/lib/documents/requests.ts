@@ -10,6 +10,15 @@ import { piiReady } from "@/lib/pii";
 import { addDays, isDemoBooking } from "@/lib/reviews/eligibility";
 import { isTestEmail } from "@/lib/test-data";
 import { docsUrl } from "./link";
+import { visaRuleOf } from "@/lib/visas/service";
+
+const day = (d: string, withYear: boolean) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+/** "10–14 Jan 2027", or "28 Dec 2026 – 2 Jan 2027" across a month or year. */
+function dateRange(start: string, end: string): string {
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))}–${day(end, true)}`;
+  return `${day(start, start.slice(0, 4) !== end.slice(0, 4))} – ${day(end, true)}`;
+}
 import { canCollect, docBookingSelect, tripOf, type DocBooking } from "./service";
 
 const REMIND_DAYS_BEFORE = [21, 7];
@@ -18,13 +27,23 @@ const MAX_AUTO = 3;
 /** Sends one email and records it. */
 export async function sendDocumentLink(prisma: PrismaClient, booking: DocBooking, reminder: boolean): Promise<boolean> {
   const trip = tripOf(booking);
+  const rule = visaRuleOf(booking);
   return sendDocumentRequestEmail({
     to: booking.leadEmail,
     name: booking.leadName,
     tripName: trip.name,
-    url: docsUrl(booking.bookingNumber, trip.dates!.start),
+    url: docsUrl(booking.bookingNumber),
     passport: trip.passportOnly,
     reminder,
+    bookingNumber: booking.bookingNumber,
+    dates: dateRange(trip.dates!.start, trip.dates!.end),
+    travellers: booking.travellers,
+    visa:
+      !rule || rule.route === "NONE"
+        ? null
+        : rule.route === "TEAM"
+          ? `a recent photo of each for the ${rule.country} visa, which we apply for`
+          : `each traveller's approved ${rule.country} visa once you have it`,
   });
 }
 

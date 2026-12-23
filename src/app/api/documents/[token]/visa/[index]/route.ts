@@ -8,7 +8,7 @@ import { getAuthFromRequest } from "@/lib/auth";
 import { err, notFound, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { piiReady } from "@/lib/pii";
-import { readDocsToken } from "@/lib/documents/link";
+import { bookingRefOf } from "@/lib/documents/link";
 import { findDocBooking } from "@/lib/documents/service";
 import { isBookingOwner } from "@/lib/documents/service";
 import { readVisaFile } from "@/lib/visas/service";
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   try {
     if (!checkRateLimit(`visa-get:${getClientIp(req)}`, 30, 10 * 60_000).allowed) return err("Too many tries. Wait a few minutes.", 429);
     const p = await params;
-    const bookingNumber = readDocsToken(p.token);
+    const bookingNumber = bookingRefOf(p.token);
     if (!bookingNumber) return err("This link has expired or isn't complete.", 401, "BAD_LINK");
     const prisma = getPrisma();
     if (!prisma) return serverError("Database not configured");
