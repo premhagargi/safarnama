@@ -10,6 +10,8 @@ import { addDays } from "@/lib/reviews/eligibility";
 import { signDocsToken } from "@/lib/documents/link";
 import { visaRuleFor, visaDoneBy } from "@/lib/visas/rules";
 import { purgeVisas } from "@/lib/visas/service";
+import { OPEN_DAYS, uploadWindow } from "@/lib/documents/window";
+import { findDocBooking } from "@/lib/documents/service";
 import { createMockRequest } from "./helpers";
 import { COOKIE_NAME, signToken } from "@/lib/auth";
 
@@ -181,5 +183,37 @@ describe("Visa clean-up", () => {
     expect(await prisma().visaFile.count({ where: { visaId: row.id } })).toBe(0);
     expect((await prisma().travellerVisa.findUniqueOrThrow({ where: { id: row.id } })).purgedAt).not.toBeNull();
     expect(await prisma().documentAccessLog.count({ where: { bookingId: b.id, action: "VISA_PURGE" } })).toBe(1);
+  });
+});
+
+describe("When the upload page closes", () => {
+  it("closes once everything is in, opens again when something is sent back, and closes after 14 days", async () => {
+    const { booking: b, token } = await booking("dubai-skylines-and-desert-dunes");
+    await prisma().booking.update({ where: { id: b.id }, data: { travellers: 1 } });
+    const doc = await findDocBooking(prisma(), b.bookingNumber);
+    expect((await uploadWindow(prisma(), doc!)).state).toBe("open");
+
+    // Passport and visa photo in: nothing more to send, so uploads stop.
+    await prisma().travellerDocument.create({
+      data: { bookingId: b.id, travellerIndex: 0, docType: "PASSPORT", secret: "x", last4: "4567", status: "SUBMITTED", consentAt: new Date(), deleteAfter: new Date(Date.now() + 9e9) },
+    });
+    expect((await upload(token, { traveller: "0", consent: "yes" }, JPG)).status).toBe(201);
+    expect((await uploadWindow(prisma(), doc!)).state).toBe("done");
+    const locked = await upload(token, { traveller: "0", consent: "yes" }, JPG);
+    expect(locked.status).toBe(409);
+    expect((await locked.json()).code).toBe("DONE");
+
+    // The team sends the photo back: the page opens for that fix.
+    expect((await decide(b.bookingNumber, 0, { action: "reject", note: "Needs a white background" })).status).toBe(200);
+    expect((await uploadWindow(prisma(), doc!)).state).toBe("open");
+
+    // Fourteen days on with nothing new, it has closed.
+    const later = new Date(Date.now() + (OPEN_DAYS + 1) * 86_400_000);
+    expect((await uploadWindow(prisma(), doc!, later)).state).toBe("expired");
+    // A fresh link from us starts a new window.
+    await prisma().documentRequest.upsert({ where: { bookingId: b.id }, create: { bookingId: b.id, lastSentAt: later }, update: { lastSentAt: later } });
+    expect((await uploadWindow(prisma(), doc!, new Date(later.getTime() + 1000))).state).toBe("open");
+    await prisma().travellerDocument.deleteMany({ where: { bookingId: b.id } });
+    await prisma().documentRequest.deleteMany({ where: { bookingId: b.id } });
   });
 });

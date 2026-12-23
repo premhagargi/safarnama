@@ -17,6 +17,8 @@ import {
 import { cookies } from "next/headers";
 import { COOKIE_NAME, customerFromCookie } from "@/lib/auth";
 import { DocumentsGate } from "@/components/documents/DocumentsGate";
+import { PhotoGuide } from "@/components/documents/PhotoGuide";
+import { OPEN_DAYS, uploadWindow } from "@/lib/documents/window";
 import { visaRuleOf } from "@/lib/visas/service";
 import { VisaPanel } from "@/components/visas/VisaPanel";
 import { VisaRuleCard } from "@/components/visas/VisaRuleCard";
@@ -68,7 +70,8 @@ async function load(token: string) {
           })
           .catch(() => null)
       : [];
-  return { gate: null, booking, docs, rule, visas };
+  const window = await uploadWindow(prisma, booking);
+  return { gate: null, booking, docs, rule, visas, window };
 }
 
 export default async function DocumentsPage({
@@ -134,18 +137,27 @@ export default async function DocumentsPage({
                     arranging your trip, and deleted {KEEP_DAYS_AFTER_TRIP} days
                     after you return.
                   </p>
+                  {found.window.state === "open" && (
+                    <PhotoGuide visaPhoto={found.rule?.route === "TEAM"} bookingNumber={found.booking.bookingNumber} closesAt={found.window.closesAt.getTime()} />
+                  )}
                 </div>
+                {found.window.state === "expired" && (
+                  <div role="status" className="grid gap-3 rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6">
+                    <h2 className="text-lg font-semibold text-ink">This page has closed</h2>
+                    <p className="measure text-ink-soft">
+                      To keep passports safe, uploads stay open for {OPEN_DAYS} days after we send the link. Ask us and we&rsquo;ll send you a fresh one. Anything you already sent is safe with us.
+                    </p>
+                    <Link href={`/support/?booking=${encodeURIComponent(found.booking.bookingNumber)}&from=documents`} className="btn btn-crimson justify-self-start">
+                      Ask for a fresh link
+                    </Link>
+                  </div>
+                )}
                 {found.rule && (
                   <VisaRuleCard
                     rule={found.rule}
                     tripStart={tripOf(found.booking).dates!.start}
-                    allSent={
-                      found.docs.filter((d) => d.status !== "REJECTED").length >= found.booking.travellers &&
-                      !!found.visas &&
-                      Array.from({ length: found.booking.travellers }, (_, i) => found.visas!.find((v) => v.travellerIndex === i)?.status).every(
-                        (st) => !!st && st !== "NOT_STARTED" && st !== "REJECTED"
-                      )
-                    }
+                    allSent={found.window.state === "done"}
+                    closed={found.window.state === "expired"}
                   />
                 )}
                 <ol className="grid gap-4">
@@ -173,7 +185,8 @@ export default async function DocumentsPage({
                                 }
                               : null
                           }
-                          startOpen={found.booking.travellers === 1 && !doc}
+                          startOpen={found.window.state === "open" && found.booking.travellers === 1 && !doc}
+                          readOnly={found.window.state !== "open"}
                         >
                           {found.rule &&
                           found.rule.route !== "NONE" &&
@@ -183,6 +196,7 @@ export default async function DocumentsPage({
                               index={i}
                               route={found.rule.route}
                               country={found.rule.country}
+                              readOnly={found.window.state !== "open"}
                               status={
                                 found.visas.find((v) => v.travellerIndex === i)
                                   ?.status ?? "NOT_STARTED"

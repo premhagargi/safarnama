@@ -15,10 +15,12 @@ const ROUTE_LINE = {
   GUEST: "You apply, we check",
 } as const;
 
-export function VisaRuleCard({ rule, tripStart, allSent = false }: { rule: VisaRule; tripStart: string; allSent?: boolean }) {
+export function VisaRuleCard({ rule, tripStart, allSent = false, closed = false }: { rule: VisaRule; tripStart: string; allSent?: boolean; closed?: boolean }) {
   const by = visaDoneBy(rule, tripStart);
   const late = by < indiaDay();
-  const when = allSent && rule.route !== "NONE"
+  const when = closed && !allSent && rule.route !== "NONE"
+    ? "Ask us for a fresh link to send the rest."
+    : allSent && rule.route !== "NONE"
     ? rule.route === "TEAM"
       ? "Everything's in. We'll put the visa here as soon as it's approved."
       : "Everything's in. We'll check each visa and tell you if anything needs fixing."

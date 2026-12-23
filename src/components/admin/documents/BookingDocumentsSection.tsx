@@ -363,12 +363,19 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
           {d.open && d.keyReady && (
             <>
               <p className="text-xs text-stone-600">
-                {d.lastSentAt ? `Link last emailed ${formatDate(d.lastSentAt)}.` : d.needed ? (d.passport ? "Passports are needed. No email has gone yet." : "No email has gone yet.") : "This trip doesn't ask for ID by itself. Ask if a stay or permit needs it."}
+                {d.lastSentAt ? `Link last emailed ${formatDate(d.lastSentAt)}.` : d.needed ? (d.passport ? "Passports are needed. No email has gone yet." : "No email has gone yet.") : "This trip doesn't ask for ID by itself. Ask if a stay or permit needs it."}{" "}
+                {d.window?.state === "done"
+                  ? "Everything's in, so their upload page is closed. Send something back to open it again."
+                  : d.window?.state === "expired"
+                    ? `Their upload page closed on ${formatDate(d.window.closesAt)}. A fresh link opens it for 14 days.`
+                    : d.window
+                      ? `Their upload page is open until ${formatDate(d.window.closesAt)}.`
+                      : null}
               </p>
               <div className="flex flex-wrap gap-2">
-                {d.emailReady && (
+                {d.emailReady && d.window?.state !== "done" && (
                   <Button size="sm" variant="secondary" icon="mail" loading={sending} onClick={send}>
-                    {d.lastSentAt ? "Remind them" : "Ask for documents"}
+                    {d.window?.state === "expired" ? "Send a fresh link" : d.lastSentAt ? "Remind them" : "Ask for documents"}
                   </Button>
                 )}
                 {d.url && <CopyButton value={d.url} label="Copy their link" what="Upload link" />}

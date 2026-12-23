@@ -9,6 +9,7 @@ import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { emailConfigured } from "@/lib/email";
 import { piiReady } from "@/lib/pii";
 import { docsUrl } from "@/lib/documents/link";
+import { uploadWindow } from "@/lib/documents/window";
 import { sendDocumentLink } from "@/lib/documents/requests";
 import { canCollect, findDocBooking, logAccess, tripOf } from "@/lib/documents/service";
 import { visaRuleOf } from "@/lib/visas/service";
@@ -67,6 +68,8 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       emailReady: emailConfigured(),
       url: open && piiReady() ? docsUrl(booking.bookingNumber, trip.dates!.start) : null,
       lastSentAt: request?.lastSentAt ?? null,
+      // Whether the guest's upload page is taking uploads now, and until when.
+      window: open ? await uploadWindow(prisma, booking) : null,
       lastOpened: (() => {
         const opened = log.find((l) => l.action === "REVEAL" || l.action === "FILE");
         return opened ? { by: opened.adminEmail, at: opened.createdAt } : null;

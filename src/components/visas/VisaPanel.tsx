@@ -39,6 +39,7 @@ export function VisaPanel({
   status,
   note,
   country,
+  readOnly = false,
 }: {
   token: string;
   index: number;
@@ -46,13 +47,14 @@ export function VisaPanel({
   status: VisaStatus;
   note: string | null;
   country: string;
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const team = route === "TEAM";
-  const canSend = status === "NOT_STARTED" || status === "REJECTED" || status === "SUBMITTED";
+  const canSend = !readOnly && (status === "NOT_STARTED" || status === "REJECTED" || status === "SUBMITTED");
   const id = (n: string) => `v${index}-${n}`;
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {

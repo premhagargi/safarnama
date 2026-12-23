@@ -60,6 +60,7 @@ export function DocumentForm({
   passportOnly,
   saved,
   startOpen,
+  readOnly = false,
   children,
 }: {
   token: string;
@@ -69,6 +70,8 @@ export function DocumentForm({
   passportOnly: boolean;
   saved: Saved | null;
   startOpen: boolean;
+  /** Everything's in: show where it stands, with nothing to change. */
+  readOnly?: boolean;
   /** More for this traveller, under the passport: their visa. */
   children?: ReactNode;
 }) {
@@ -179,7 +182,7 @@ export function DocumentForm({
           <p className={`t-body-sm ${saved?.status === "REJECTED" ? "text-crimson" : "text-ink-muted"}`}>{status}</p>
           {saved?.status === "REJECTED" && saved.note && <p className="t-body-sm text-ink-soft">{saved.note}</p>}
         </div>
-        {saved?.status !== "CHECKED" && (
+        {saved?.status !== "CHECKED" && !readOnly && (
           open ? (
             // Open: a quiet minimise control, not a Close button.
             <button
@@ -202,7 +205,7 @@ export function DocumentForm({
         )}
       </div>
 
-      {open && saved?.status !== "CHECKED" && (
+      {open && !readOnly && saved?.status !== "CHECKED" && (
         <form ref={formRef} onSubmit={submit} onChange={() => setProblem(null)} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
           {savedPassports.length > 0 && (
             <div className="field sm:col-span-2">

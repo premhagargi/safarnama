@@ -26,6 +26,8 @@ export type BookingVisa = {
 export type BookingDocuments = {
   visa: { route: VisaRoute; country: string; summary: string; doneBy: string | null; official: { label: string; url: string }[] } | null;
   /** Null when the visa tables aren't in the database yet. */
+  /** The guest's upload page: taking uploads, closed because everything's in, or closed by time. */
+  window: { state: "open" | "done" | "expired"; closesAt: string } | null;
   visas: BookingVisa[] | null;
   travellers: number;
   passport: boolean;
