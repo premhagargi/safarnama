@@ -230,6 +230,24 @@ function BookingBody({
               ),
               wide: true,
             },
+            {
+              label: "Emergency contact",
+              value:
+                booking.emergencyContact?.name && booking.emergencyContact.phone ? (
+                  <span className="flex flex-wrap items-center gap-x-3">
+                    <span>
+                      {booking.emergencyContact.name}
+                      {booking.emergencyContact.relation ? <span className="text-stone-500">, {booking.emergencyContact.relation}</span> : null}
+                    </span>
+                    <a href={`tel:${booking.emergencyContact.phone}`} className="oxd-num hover:underline">
+                      {booking.emergencyContact.phone}
+                    </a>
+                  </span>
+                ) : (
+                  <span className="text-stone-500">Not given at booking. Ask the guest before the trip.</span>
+                ),
+              wide: true,
+            },
           ]}
         />
       </DrawerSection>

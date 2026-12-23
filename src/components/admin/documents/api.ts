@@ -11,6 +11,10 @@ export type BookingDocument = {
   note: string | null;
   deleteAfter: string;
   purgedAt: string | null;
+  /** The name typed at checkout for this traveller. */
+  bookedName: string | null;
+  /** How the passport name compares with it, worked out on the server. */
+  nameMatch: "SAME" | "ORDER" | "PARTIAL" | "DIFFERENT" | null;
 };
 export type VisaRoute = "NONE" | "TEAM" | "GUEST";
 export type VisaStatus = "NOT_STARTED" | "SUBMITTED" | "APPLIED" | "APPROVED" | "REJECTED";
@@ -30,6 +34,8 @@ export type BookingDocuments = {
   window: { state: "open" | "done" | "expired"; closesAt: string } | null;
   visas: BookingVisa[] | null;
   travellers: number;
+  /** The trip's last day, YYYY-MM-DD. */
+  tripEnd: string | null;
   passport: boolean;
   needed: boolean;
   open: boolean;

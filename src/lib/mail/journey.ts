@@ -8,7 +8,9 @@ import type { PrismaClient } from "@prisma/client";
 import { button, dataTable, escapeHtml, heading, lede, note, plainText, renderEmail } from "@/lib/email-template";
 import { liveSiteUrl } from "@/lib/reviews/link";
 import { docsUrl } from "@/lib/documents/link";
-import { findDocBooking, tripOf, type DocBooking } from "@/lib/documents/service";
+import { docBookingSelect, findDocBooking, tripOf, type DocBooking } from "@/lib/documents/service";
+import { addDays, isDemoBooking } from "@/lib/reviews/eligibility";
+import { isTestEmail } from "@/lib/test-data";
 import { visaRuleOf } from "@/lib/visas/service";
 import { sendOnce } from "./outbox";
 import { teamInbox } from "./transport";
@@ -215,4 +217,92 @@ export async function emailTeamGuestCancelled(prisma: PrismaClient, bookingId: s
     bookingNumber: b.bookingNumber,
     bookingId: b.id,
   });
+}
+
+/** Arrival cards open 3 days before landing (Thailand, Malaysia and Singapore each say so on their official sites). */
+export const BEFORE_YOU_FLY_DAYS = 3;
+
+/**
+ * Three days before a trip abroad: the arrival card to fill now, the visa and
+ * passport to carry, and anything we're still missing. Sent once per booking.
+ */
+export async function emailBeforeYouFly(prisma: PrismaClient, b: DocBooking): Promise<boolean> {
+  const { trip, rows } = facts(b);
+  const rule = visaRuleOf(b);
+  if (!trip.passportOnly || !trip.dates || !rule) return false;
+
+  const [docs, visas] = await Promise.all([
+    prisma.travellerDocument.count({ where: { bookingId: b.id, purgedAt: null, status: { not: "REJECTED" } } }),
+    rule.route === "NONE"
+      ? Promise.resolve([] as { status: string }[])
+      : prisma.travellerVisa.findMany({ where: { bookingId: b.id, purgedAt: null }, select: { status: true } }).catch(() => [] as { status: string }[]),
+  ]);
+  const visaOk = (s: string) => (rule.route === "TEAM" ? s === "APPROVED" : s === "SUBMITTED" || s === "APPROVED");
+  const missingPassports = Math.max(0, b.travellers - docs);
+  const missingVisas = rule.route === "NONE" ? 0 : Math.max(0, b.travellers - visas.filter((v) => visaOk(v.status)).length);
+
+  const cards = rule.official.filter((o) => /arrival card/i.test(o.label));
+  const todo: string[] = [];
+  for (const c of cards) todo.push(`Fill the ${c.label} for each traveller, now that it's within ${BEFORE_YOU_FLY_DAYS} days of landing. It's free on the official site: ${c.url}. Look-alike sites charge for the same form.`);
+  if (rule.route !== "NONE") todo.push(`Carry a printed copy of each traveller's ${rule.country} visa, with the passport it was issued for.`);
+  todo.push("Check every passport is valid for at least 6 months after you return.");
+
+  const gaps = [
+    missingPassports ? `We still don't have ${missingPassports === 1 ? "one passport" : `${missingPassports} passports`}.` : null,
+    missingVisas ? (rule.route === "TEAM" ? `${missingVisas === 1 ? "One visa isn't" : `${missingVisas} visas aren't`} approved yet. We'll write as soon as ${missingVisas === 1 ? "it is" : "they are"}.` : `We don't have ${missingVisas === 1 ? "one e-visa" : `${missingVisas} e-visas`} yet.`) : null,
+  ].filter((x): x is string => !!x);
+
+  const html = renderEmail({
+    preheader: `${trip.name} starts ${day(trip.dates.start)}. Here's what to do before you fly.`,
+    eyebrow: "Before you fly",
+    title: "Three days to go",
+    content: [
+      heading("Three days to go"),
+      lede(`Hello ${escapeHtml(first(b.leadName))}, ${escapeHtml(trip.name)} starts on ${escapeHtml(day(trip.dates.start))}. A few things to do before you fly.`),
+      dataTable(rows),
+      gaps.length ? lede(`<strong>${escapeHtml(gaps.join(" "))}</strong>${missingPassports || (missingVisas && rule.route !== "TEAM") ? " Please send what's missing today." : ""}`) : "",
+      todo.map((t) => lede(`• ${escapeHtml(t)}`)).join("\n"),
+      button(docsUrl(b.bookingNumber), gaps.length ? "Send what's missing" : "Open passports and visas"),
+      note("Reply to this email if anything about your trip has changed."),
+    ].join("\n"),
+  });
+  const text = plainText([
+    "Three days to go",
+    "",
+    `Hello ${first(b.leadName)}, ${trip.name} starts on ${day(trip.dates.start)}.`,
+    `Booking: ${b.bookingNumber}`,
+    "",
+    ...gaps,
+    gaps.length ? "" : null,
+    ...todo.map((t) => `- ${t}`),
+    "",
+    `Passports and visas: ${docsUrl(b.bookingNumber)}`,
+  ]);
+  return sendOnce(prisma, { dedupeKey: `before_you_fly:${b.id}`, kind: "BEFORE_YOU_FLY", to: b.leadEmail, subject: `Three days to go: ${trip.name} · ${b.bookingNumber}`, html, text, bookingId: b.id });
+}
+
+/** Daily job: the before-you-fly email for trips abroad that start in the next 3 days. */
+export async function runBeforeYouFly(prisma: PrismaClient, today: string) {
+  const run = { sent: 0, failed: 0 };
+  const bookings = await prisma.booking.findMany({ where: { status: "CONFIRMED" }, select: docBookingSelect });
+  const last = addDays(today, BEFORE_YOU_FLY_DAYS);
+  for (const b of bookings) {
+    const dates = tripOf(b).dates;
+    // A day missed by the job still gets it, as long as the trip hasn't left.
+    if (!dates || dates.start <= today || dates.start > last) continue;
+    if (isDemoBooking({ bookingNumber: b.bookingNumber, payments: [] }) || isTestEmail(b.leadEmail)) continue;
+    let logged = true;
+    const already = await prisma.emailMessage
+      .findUnique({ where: { dedupeKey: `before_you_fly:${b.id}` }, select: { status: true } })
+      .catch(() => {
+        logged = false;
+        return null;
+      });
+    if (already?.status === "SENT") continue;
+    // Without the email log there's no record of a send, so only the exact day counts.
+    if (!logged && dates.start !== last) continue;
+    if (await emailBeforeYouFly(prisma, b)) run.sent++;
+    else if (tripOf(b).passportOnly) run.failed++;
+  }
+  return run;
 }

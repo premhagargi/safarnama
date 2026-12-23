@@ -223,6 +223,10 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [ref, setRef] = useState("");
   const [termsConsent, setTermsConsent] = useState(false);
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
+  // Someone at home the trip host can call if something happens to the group.
+  const [ecName, setEcName] = useState("");
+  const [ecPhone, setEcPhone] = useState("");
+  const [ecRelation, setEcRelation] = useState("");
   const [phase, setPhase] = useState<"idle" | "reserving" | "paying" | "waiting">("idle");
   const [error, setError] = useState<string | null>(null);
   const idem = useRef<{ k: string; v: string } | null>(null);
@@ -309,6 +313,11 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         if (d.t1Gender) setT1Gender(d.t1Gender);
         if (d.roomPreference === "twin" || d.roomPreference === "single") setRoomPreference(d.roomPreference);
         if (Array.isArray(d.otherTravellers) && d.otherTravellers.length) setOtherTravellers(d.otherTravellers);
+        if (d.ec && typeof d.ec === "object") {
+          if (typeof d.ec.name === "string") setEcName((p) => p || d.ec.name);
+          if (typeof d.ec.phone === "string") setEcPhone((p) => p || d.ec.phone);
+          if (typeof d.ec.relation === "string") setEcRelation((p) => p || d.ec.relation);
+        }
       }
     } catch {
       /* ignore */
@@ -322,12 +331,12 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     try {
       sessionStorage.setItem(
         draftKey,
-        JSON.stringify({ t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference })
+        JSON.stringify({ t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, ec: { name: ecName, phone: ecPhone, relation: ecRelation } })
       );
     } catch {
       /* ignore */
     }
-  }, [draftKey, t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference]);
+  }, [draftKey, t1Name, t1Phone, t1Email, t1Age, t1Gender, otherTravellers, roomPreference, ecName, ecPhone, ecRelation]);
 
   const chosen = choices.find((c) => c.key === sel);
   const slug = chosen ? packageSlug(trip.slug, chosen.dep.id, chosen.o.city) : "";
@@ -389,6 +398,19 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       }
     }
 
+    if (!ecName.trim()) {
+      focusAndScroll("ec-name", "Please add someone we can call in an emergency.");
+      return;
+    }
+    if (ecPhone.replace(/\D/g, "").length < 8) {
+      focusAndScroll("ec-phone", "Please add your emergency contact's phone number.");
+      return;
+    }
+    if (ecPhone.replace(/\D/g, "").slice(-10) === t1Phone.replace(/\D/g, "").slice(-10)) {
+      focusAndScroll("ec-phone", "Please pick someone who isn't on this trip, with a different number.");
+      return;
+    }
+
     if (!termsConsent) {
       focusAndScroll("b-consent", "Please agree to the booking cancellation terms to proceed.");
       return;
@@ -431,7 +453,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
           idempotencyKey: idem.current.v,
           whatsappUpdates,
           manifest: manifestData,
-          emergencyContact: null,
+          emergencyContact: { name: ecName.trim(), phone: ecPhone.trim(), relation: ecRelation.trim() },
           dietary: "Standard",
           roomPreference,
           paymentChoice: "full",
@@ -557,7 +579,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const busy = phase !== "idle";
 
   const travellersReady = Boolean(
-    t1Name.trim() && t1Phone.trim() && t1Email.trim() && otherTravellers.every((g) => g.name.trim())
+    t1Name.trim() && t1Phone.trim() && t1Email.trim() && otherTravellers.every((g) => g.name.trim()) && ecName.trim() && ecPhone.trim()
   );
 
   // ── Single-Page Booking Flow ───────────────────────────────────────────────
@@ -914,6 +936,51 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               </div>
             </div>
           ))}
+
+          <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-50/70 p-5">
+            <div className="border-b border-paper-line pb-2">
+              <h4 className="text-[0.9375rem] font-semibold text-ink">Emergency contact</h4>
+              <p className="mt-0.5 text-[0.8125rem] text-ink-muted">Someone who isn&rsquo;t on this trip. Your host calls them only if something happens.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="field">
+                <label htmlFor="ec-name">Their name *</label>
+                <input
+                  id="ec-name"
+                  autoComplete="off"
+                  placeholder="e.g. Asha Sharma"
+                  value={ecName}
+                  maxLength={80}
+                  onChange={(e) => {
+                    setEcName(e.target.value);
+                    if (invalidField === "ec-name") setInvalidField(null);
+                  }}
+                  className={invalidField === "ec-name" ? "!border-crimson ring-2 ring-crimson/20" : ""}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="ec-phone">Their phone *</label>
+                <input
+                  id="ec-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  placeholder="e.g. +91 98765 43210"
+                  value={ecPhone}
+                  maxLength={20}
+                  onChange={(e) => {
+                    setEcPhone(e.target.value);
+                    if (invalidField === "ec-phone") setInvalidField(null);
+                  }}
+                  className={invalidField === "ec-phone" ? "!border-crimson ring-2 ring-crimson/20" : ""}
+                />
+              </div>
+              <div className="field sm:col-span-2">
+                <label htmlFor="ec-relation">How you know them</label>
+                <input id="ec-relation" autoComplete="off" placeholder="e.g. Sister" value={ecRelation} maxLength={40} onChange={(e) => setEcRelation(e.target.value)} />
+              </div>
+            </div>
+          </div>
         </fieldset>
 
         {/* ── 3. Rooming Preference ────────────────────────────── */}

@@ -7,6 +7,7 @@ import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, formatDateTime } from "@/lib/admin/ui/format";
 import { docLabel } from "@/lib/documents/rules";
+import { nameMatchText } from "@/lib/documents/names";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { DrawerSection } from "@/components/admin/ui/DetailList";
 import { Badge } from "@/components/admin/ui/Badge";
@@ -25,10 +26,11 @@ const VISA_WORDS: Record<BookingVisa["status"], { text: string; tone: "green" | 
 };
 
 /** One traveller's visa: what's in, and the one next step for the team. Every open and change is logged. */
-function VisaRow({ bookingNumber, index, route, visa, onChanged }: {
+function VisaRow({ bookingNumber, index, route, visa, tripEnd, onChanged }: {
   bookingNumber: string;
   index: number;
   route: "TEAM" | "GUEST";
+  tripEnd: string | null;
   visa: BookingVisa | undefined;
   onChanged: () => Promise<unknown>;
 }) {
@@ -68,6 +70,9 @@ function VisaRow({ bookingNumber, index, route, visa, onChanged }: {
         <Badge tone={words.tone}>{words.text}</Badge>
       </div>
       {status === "REJECTED" && visa?.note ? <p className="text-xs text-stone-600">{visa.note}</p> : null}
+      {tripEnd && visa?.validUntil && visa.validUntil < tripEnd ? (
+        <p className="text-xs font-medium text-red-700">Ends before the trip&rsquo;s last day, {formatDate(tripEnd)}. Check the visa dates with the guest.</p>
+      ) : null}
       {!rejecting ? (
         <div className="flex flex-wrap gap-2">
           {visa?.hasPhoto && (
@@ -143,6 +148,9 @@ function VisaRow({ bookingNumber, index, route, visa, onChanged }: {
           <input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className="rounded-md border border-stone-200 bg-white px-2 py-1 text-xs text-stone-900" />
         </label>
       )}
+      {validUntil && tripEnd && validUntil < tripEnd && !rejecting ? (
+        <p className="text-xs text-red-700">That&rsquo;s before the trip ends on {formatDate(tripEnd)}.</p>
+      ) : null}
     </div>
   );
 }
@@ -240,6 +248,11 @@ function DocumentRow({ doc, position, onChanged, children }: { doc: BookingDocum
           <Badge>{doc ? "Deleted" : "Missing"}</Badge>
         )}
       </div>
+      {live?.bookedName && nameMatchText(live.nameMatch) ? (
+        <p className="text-xs text-amber-800">
+          Booked as &ldquo;{live.bookedName}&rdquo;. {nameMatchText(live.nameMatch)}
+        </p>
+      ) : null}
       {live?.note && <p className="text-xs text-stone-600">{live.note}</p>}
       {shown && (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-stone-50 p-3 text-[13px]">
@@ -354,7 +367,7 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
               {Array.from({ length: d.travellers }, (_, i) => (
                 <DocumentRow key={i} position={i + 1} doc={d.documents.find((x) => x.travellerIndex === i)} onChanged={refresh}>
                   {d.visa && d.visa.route !== "NONE" && d.visas && d.keyReady ? (
-                    <VisaRow bookingNumber={bookingNumber} index={i} route={d.visa.route} visa={d.visas.find((v) => v.travellerIndex === i)} onChanged={refresh} />
+                    <VisaRow bookingNumber={bookingNumber} index={i} route={d.visa.route} tripEnd={d.tripEnd ?? null} visa={d.visas.find((v) => v.travellerIndex === i)} onChanged={refresh} />
                   ) : null}
                 </DocumentRow>
               ))}

@@ -11,7 +11,8 @@ import { piiReady } from "@/lib/pii";
 import { docsUrl } from "@/lib/documents/link";
 import { uploadWindow } from "@/lib/documents/window";
 import { sendDocumentLink } from "@/lib/documents/requests";
-import { canCollect, findDocBooking, logAccess, tripOf } from "@/lib/documents/service";
+import { canCollect, findDocBooking, logAccess, readDetails, tripOf } from "@/lib/documents/service";
+import { bookingExtras, compareNames } from "@/lib/documents/names";
 import { visaRuleOf } from "@/lib/visas/service";
 import { visaDoneBy } from "@/lib/visas/rules";
 
@@ -32,11 +33,25 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       prisma.travellerDocument.findMany({
         where: { bookingId: booking.id },
         orderBy: { travellerIndex: "asc" },
-        select: { id: true, travellerIndex: true, docType: true, last4: true, expiresOn: true, status: true, note: true, deleteAfter: true, purgedAt: true },
+        select: { id: true, travellerIndex: true, docType: true, secret: true, last4: true, expiresOn: true, status: true, note: true, deleteAfter: true, purgedAt: true },
       }),
       prisma.documentRequest.findUnique({ where: { bookingId: booking.id } }),
       prisma.documentAccessLog.findMany({ where: { bookingId: booking.id }, orderBy: { createdAt: "desc" }, take: 20 }),
     ]);
+    const extras = await bookingExtras(prisma, booking);
+    // Compared on the server; the passport name itself never leaves without a logged reveal.
+    const documents = docs.map(({ secret, ...d }) => {
+      const booked = extras.names[d.travellerIndex] ?? "";
+      let nameMatch: ReturnType<typeof compareNames> = null;
+      if (!d.purgedAt && booked && piiReady()) {
+        try {
+          nameMatch = compareNames(booked, readDetails({ ...d, secret, bookingId: booking.id } as Parameters<typeof readDetails>[0]).fullName);
+        } catch {
+          nameMatch = null;
+        }
+      }
+      return { ...d, bookedName: booked || null, nameMatch };
+    });
     const rule = visaRuleOf(booking);
     // Null when the visa tables aren't in this database yet.
     const visas =
@@ -61,6 +76,8 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       visa: rule ? { route: rule.route, country: rule.country, summary: rule.summary, doneBy: trip.dates ? visaDoneBy(rule, trip.dates.start) : null, official: rule.official } : null,
       visas,
       travellers: booking.travellers,
+      tripEnd: trip.dates?.end ?? null,
+      emergency: extras.emergency,
       passport: trip.passportOnly,
       needed: trip.passportOnly || request !== null,
       open,
@@ -76,7 +93,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       })(),
       // Who did what with these documents, newest first. Never the details themselves.
       history: log.map((l) => ({ action: l.action, by: l.adminEmail, traveller: docs.find((d) => d.id === l.documentId)?.travellerIndex ?? null, at: l.createdAt })),
-      documents: docs,
+      documents,
     });
   } catch (e) {
     console.error("[admin/booking/documents:GET]", e);

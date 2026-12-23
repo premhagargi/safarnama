@@ -59,6 +59,17 @@ export async function POST(req: NextRequest) {
     }
 
     const phoneResult = normalizePhoneNumber(leadPhone);
+    // Optional for older callers; the checkout always sends one.
+    const ecIn = body.emergencyContact as { name?: unknown; phone?: unknown; relation?: unknown } | null | undefined;
+    let emergency: { name: string; phone: string; relation: string } | null = null;
+    if (ecIn && typeof ecIn === "object") {
+      const name = String(ecIn.name ?? "").trim().slice(0, 80);
+      const ecPhone = normalizePhoneNumber(String(ecIn.phone ?? ""));
+      if (!name) return err("Add a name for your emergency contact");
+      if (!ecPhone.isValid) return err("Your emergency contact's phone number doesn't look right");
+      if (ecPhone.normalized === phoneResult.normalized) return err("Pick an emergency contact who isn't on this trip");
+      emergency = { name, phone: ecPhone.normalized, relation: String(ecIn.relation ?? "").trim().slice(0, 40) };
+    }
     const wantsWhatsApp = body.whatsappUpdates === true;
     if (!phoneResult.isValid) {
       return err("Please provide a valid phone number with country code");
@@ -231,7 +242,7 @@ export async function POST(req: NextRequest) {
             packageName: pkg.name,
             travellers,
             manifest: (body.manifest as unknown) ?? [],
-            emergencyContact: (body.emergencyContact as unknown) ?? null,
+            emergencyContact: emergency,
             dietary: (body.dietary as string) ?? "Standard",
             roomPreference: room,
             gstin: (body.gstin as string) ?? null,

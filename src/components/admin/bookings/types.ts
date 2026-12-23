@@ -71,6 +71,8 @@ export type BookingDetail = {
     departure?: { start: string; end: string } | null;
   };
   payments: BookingPayment[];
+  /** From checkout: someone not on the trip, for the host to call. */
+  emergencyContact?: { name?: string; phone?: string; relation?: string } | null;
   adminNotes: string | null;
   /** Total of refunds the bank has paid out. */
   refundedAmount: number;

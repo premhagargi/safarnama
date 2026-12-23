@@ -17,6 +17,21 @@ means seen in our code or on the live site; "inferred" means not checked.
 - Passports page: sign-in required, plain address, focused layout, photo guide,
   closes when all is in or 14 days after the last link.
 
+## Fixed later on 23 Dec
+- Name check: the CRM compares each passport name with the name typed at
+  checkout and warns (different order, a missing middle name, or a different
+  name). It never blocks the guest. The passport name isn't sent to the CRM
+  list; only the result is.
+- Emergency contact: asked at checkout (someone not on the trip), shown in the
+  CRM booking and the guest's booking page. Dietary and medical needs are not
+  collected: health details are sensitive data and need their own consent.
+- Before-you-fly email: 3 days before a trip abroad, with the free official
+  arrival card (TDAC, MDAC, SG Arrival Card, each "within 3 days before
+  arrival" on its official page), visa and passport reminders, and anything
+  still missing. Sent once; needs CRON_SECRET for the daily job.
+- Visa dates: the CRM warns when a visa's valid-until date is before the trip's
+  last day, both on the saved visa and while typing the date.
+
 ## Open, most important first
 1. Visa refusal and visa fee terms. Legal and business, needs Prem and a lawyer.
    Our terms and cancellation policy say nothing about a refused visa or who pays
