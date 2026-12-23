@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (!d) return {};
   const trips = tripsForDestination(d.slug);
   return pageMetadata({
-    title: `${d.city} tour packages: ${trips.length} ${trips.length === 1 ? "trip" : "trips"} with fixed dates`,
+    title: `${d.city} tour packages with fixed dates`,
     description: `${d.headline} See ${trips.length === 1 ? "the One X Destiny trip" : `all ${trips.length} One X Destiny trips`} to ${d.city}, ${d.region}, with dates, days and what's included.`,
     path: `/destinations/${d.slug}/`,
     image: ogCard(`/destinations/${d.slug}/`),
