@@ -947,6 +947,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <label htmlFor="ec-name">Their name *</label>
                 <input
                   id="ec-name"
+                  required
                   autoComplete="off"
                   placeholder="e.g. Asha Sharma"
                   value={ecName}
@@ -962,6 +963,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
                 <label htmlFor="ec-phone">Their phone *</label>
                 <input
                   id="ec-phone"
+                  required
                   type="tel"
                   inputMode="tel"
                   autoComplete="off"
