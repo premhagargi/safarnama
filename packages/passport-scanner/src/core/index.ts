@@ -9,3 +9,5 @@ export { Tally, AGREE } from "./tally";
 export { ScanSession, PATIENCE, type ScanState, type Phase } from "./session";
 export { planZoom, COMFORT, FILL, type Lens } from "./distance";
 export { checkPassport, compareNames, sixMonthsAfter, type Check, type NameMatch } from "./checks";
+export { findSpots, CODE_SPOT, type Spot, type Spots } from "./spots";
+export { fieldProblem, type FieldProblem } from "./validate";

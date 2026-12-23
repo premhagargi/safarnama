@@ -87,6 +87,12 @@ const nextTo = (above: Row, below: Row) => {
   return d > above.height * 0.8 && d < above.height * 5;
 };
 
+/** Recognisers drop fillers, so a line can be all there and still count short. These endings say it is whole. */
+export function isWhole(r: Row): boolean {
+  const c = cleanLine(r.text);
+  return (c.length >= 40 && c.length <= 47) || /^[A-Z0-9<]{9}[0-9OQDISBZG][A-Z<01]{3}.{4,}<[0-9OQDISBZG]{1,2}$/.test(c);
+}
+
 export type PageShape = {
   quad: Quad;
   /** Width of one code letter in frame pixels. Says how far away the phone is. */
@@ -100,17 +106,24 @@ export type PageShape = {
   /** The strip that holds the two lines. */
   strip: Quad;
   center: Point;
+  /** Both ends of a code line were seen, so the sides of the page are certain. */
+  whole: boolean;
+  /** Middle of each of the 44 letter places on both lines, whether or not anything was read there. */
+  places: Point[][];
 };
 
 /** The whole page's place in the frame, worked out from whichever code lines are visible. */
 export function pageShape(rows: CodeRows): PageShape | null {
-  const ref = rows.second ?? rows.first;
+  // Measure from the line that is certainly whole, if there is one.
+  const ref = rows.second && (isWhole(rows.second) || !rows.first || !isWhole(rows.first)) ? rows.second : rows.first;
   if (!ref) return null;
   const count = cleanLine(ref.text).length;
   const span = distance(ref.start, ref.end);
-  if (count < 30 || span < 40) return null;
+  if (count < 16 || span < 40) return null;
   // The line's length is known, so it beats counting letters, which a recogniser gets wrong in long runs of fillers.
-  const letter = span / (count >= 40 && count <= 47 ? 43.7 : count);
+  // A gap in the middle throws counting off too, so then only the longest piece is measured.
+  const piece = ref.pieces.map(toRow).sort((a, b) => distance(b.start, b.end) - distance(a.start, a.end))[0] ?? ref;
+  const letter = isWhole(ref) ? span / 43.7 : distance(piece.start, piece.end) / Math.max(1, cleanLine(piece.text).length);
   const mm = letter / PAGE.pitch;
   const u = unit(ref);
   const down: Point = { x: -u.y, y: u.x };
@@ -119,13 +132,16 @@ export function pageShape(rows: CodeRows): PageShape | null {
   const bottom = fromBottom, top = fromBottom - PAGE.height;
   const l = -PAGE.left, r = PAGE.width - PAGE.left;
   let tilt = 0;
-  if (rows.first && rows.second && cleanLine(rows.first.text).length >= 40 && count >= 40) {
-    const left = across(rows.second, rows.first.start), right = across(rows.second, rows.first.end);
-    const gap = (Math.abs(left) + Math.abs(right)) / 2;
-    const squeezed = Math.abs(1 - gap / letter / (PAGE.spacing / PAGE.pitch));
-    const wedge = Math.abs(Math.abs(left) - Math.abs(right)) / (gap || 1);
-    const taper = Math.abs(1 - distance(rows.first.start, rows.first.end) / span) * 6;
-    tilt = Math.max(squeezed, wedge, taper);
+  if (rows.first && rows.second) {
+    const left = Math.abs(across(rows.second, rows.first.start));
+    // Leaning towards or away from the page squeezes the gap between the lines.
+    tilt = Math.abs(1 - left / letter / (PAGE.spacing / PAGE.pitch)) * (isWhole(ref) ? 1 : 0.7);
+    if (isWhole(rows.second) && distance(rows.first.start, rows.first.end) > distance(rows.second.start, rows.second.end) * 0.9) {
+      const right = Math.abs(across(rows.second, rows.first.end));
+      const wedge = Math.abs(left - right) / ((left + right) / 2 || 1);
+      const taper = Math.abs(1 - distance(rows.first.start, rows.first.end) / distance(rows.second.start, rows.second.end)) * 4;
+      tilt = Math.max(tilt, wedge, taper);
+    }
   }
   const stripTop = ref === rows.second ? -PAGE.spacing - 2 : -2;
   const stripBottom = ref === rows.second ? 2 : PAGE.spacing + 2;
@@ -137,6 +153,8 @@ export function pageShape(rows: CodeRows): PageShape | null {
     quarter: (((Math.round(((Math.atan2(u.y, u.x) * 180) / Math.PI) / 90) * 90) + 360) % 360) as 0 | 90 | 180 | 270,
     tilt,
     center: at((l + r) / 2, (top + bottom) / 2),
+    whole: isWhole(ref),
+    places: (ref === rows.second ? [-PAGE.spacing, 0] : [0, PAGE.spacing]).map((y) => Array.from({ length: 44 }, (_, i) => at((i + 0.5) * PAGE.pitch, y))),
   };
 }
 

@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { Tally } from "../src/core/tally";
+import { readLine1, readLine2 } from "../src/core/mrz";
+import { writeLines } from "./support/write";
 import { codeSpellings, confirmName, issueDate, numberPrinted, printedDates } from "../src/core/printed";
 import { checkPassport, compareNames, sixMonthsAfter } from "../src/core/checks";
 import { planZoom, COMFORT } from "../src/core/distance";
@@ -38,6 +41,7 @@ describe("printed dates", () => {
     expect(printedDates(["09/03/2023"])).toEqual(["2023-03-09"]);
     expect(printedDates(["09 MAR/MARS 2023", "08.03.2033", "14 AUG 94"])).toEqual(["2023-03-09", "2033-03-08", "2094-08-14"].filter((d) => d < "2100"));
     expect(printedDates(["09 MAR 2023 08 MAR 2033"])).toEqual(["2023-03-09", "2033-03-08"]);
+    expect(printedDates(["16 01 2020", "15012030", "533380006"])).toEqual(["2020-01-16", "2030-01-15"]);
     expect(printedDates(["31/02/2023", "ROOM 12 / 34"])).toEqual([]);
   });
   it("picks the issue date, not birth or expiry", () => {
@@ -79,4 +83,34 @@ describe("how far to hold the phone", () => {
     }
   });
   it("without zoom the phone would have to be uncomfortably close", () => expect(planZoom({ fieldOfView: 53, nearest: 0, maxZoom: 1 }).distance).toBeLessThan(160));
+});
+
+describe("names whose filler was misread", () => {
+  const draftOf = (first: string, ...printed: string[]) => {
+    const t = new Tally();
+    const [, second] = writeLines({ issuer: "IND", surname: "SAMPLE", given: "ASHA", number: "Z1234560", dob: "940814", expiry: "330308" });
+    for (let i = 0; i < 3; i++) t.add(readLine1(first), readLine2(second), page(...printed, "Z1234560", "09/03/2023"));
+    return t.draft("2026-12-23");
+  };
+  it("puts two names back together from the printed page, and asks", () => {
+    for (const line of ["P<INDSAMPLE<ASHA<MEERA<<<<<<<<<<<<<<<<<<<<<<", "P<INDSAMPLEASHA<MEERA<<<<<<<<<<<<<<<<<<<<<<<"]) {
+      const d = draftOf(line, "SAMPLE", "ASHA MEERA");
+      expect([d.details.surname, d.details.givenNames]).toEqual(["SAMPLE", "ASHA MEERA"]);
+      expect(d.confirm).toEqual(["surname", "givenNames", "issuedOn"]);
+    }
+  });
+  it("leaves a real single name alone", () => {
+    const d = draftOf("P<SGPTAN<MEI<LING<<<<<<<<<<<<<<<<<<<<<<<<<<<", "TAN MEI LING");
+    expect([d.details.surname, d.details.givenNames, d.notes, d.confirm]).toEqual(["", "TAN MEI LING", ["single-name"], ["issuedOn"]]);
+  });
+  it("takes a worn expiry from the print, and asks", () => {
+    const t = new Tally();
+    for (let i = 0; i < 3; i++) t.add(readLine1("P<INDSAMPLE<<ASHA<<<<<<<<<<<<<<<<<<<<<<<<<<<"), readLine2("Z1234560<0IND9408148F"), page("SAMPLE", "ASHA", "Z1234560", "14/08/1994", "09/03/2023", "08/03/2033"));
+    const d = t.draft("2026-12-23");
+    expect([d.details.number, d.details.dob, d.details.expiresOn, d.details.issuedOn]).toEqual(["Z1234560", "1994-08-14", "2033-03-08", "2023-03-09"]);
+    expect([d.missing, d.confirm]).toEqual([[], ["expiresOn", "issuedOn"]]);
+  });
+  it("asks when the print doesn't back the name up", () => {
+    expect(draftOf("P<INDSANPLE<<ASHA<<<<<<<<<<<<<<<<<<<<<<<<<<<", "SAMPLE", "ASHA").confirm).toContain("surname");
+  });
 });

@@ -3,6 +3,7 @@ import type { Frame, Problem, Quad, ScanDraft } from "./types";
 import { LIMITS, look, ready, type Look, type Side, type View } from "./look";
 import { HintKeeper, type Detail, type Hint } from "./hints";
 import { distance } from "./page";
+import { findSpots, type Spots } from "./spots";
 import { lineKey, Tally } from "./tally";
 
 export type Phase = "looking" | "reading" | "shoot" | "done" | "worn";
@@ -19,9 +20,11 @@ export type ScanState = {
   /** Quarter turn the reader should try next, for pages held upside down or sideways. */
   turn: 0 | 90 | 180 | 270;
   draft: ScanDraft | null;
+  /** Where details sit on the photographed page. */
+  spots: Spots;
 };
 
-export const PATIENCE = { self: 10_000, all: 20_000, worn: 9_000 };
+export const PATIENCE = { self: 10_000, all: 20_000, worn: 7_000 };
 const WHOLE: View = { left: 0, top: 0, right: 1, bottom: 1 };
 const TURNS = [180, 90, 270] as const;
 
@@ -36,7 +39,7 @@ export class ScanSession {
   private frames = 0;
   private glareShown = false;
   private hasText = false;
-  private state: ScanState = { phase: "looking", hint: null, quad: null, offerSelf: false, offerAll: false, turn: 0, draft: null };
+  private state: ScanState = { phase: "looking", hint: null, quad: null, offerSelf: false, offerAll: false, turn: 0, draft: null, spots: {} };
 
   constructor(private today: string, private view: View = WHOLE) {}
 
@@ -49,8 +52,8 @@ export class ScanSession {
     this.start ??= f.at;
     this.frames++;
     const l = look(f, this.view);
-    const turned = !!f.turn && !l.page;
-    if (l.page) this.lastFound = f.at;
+    const turned = !!f.turn && !readable(l);
+    if (readable(l)) this.lastFound = f.at;
     const waited = f.at - this.start;
     const base = {
       ...this.state,
@@ -87,16 +90,20 @@ export class ScanSession {
     const clean = same && !l.problems.glare && !l.problems.blurry;
     if (clean || (byHand && same)) {
       if (!this.tally.proven()) for (let i = 0; i < 2; i++) this.tally.add(l.first, l.second, l.printed);
-      this.state = { ...this.state, phase: "done", hint: null, quad: share(l, f), draft: this.tally.draft(this.today, l.printed) };
-      return "done";
+      return this.finish("done", l, f);
     }
     if (byHand && this.tally.partly()) {
-      this.state = { ...this.state, phase: "worn", hint: null, quad: share(l, f), draft: this.tally.draft(this.today, l.printed) };
-      return "worn";
+      return this.finish("worn", l, f);
     }
     this.steady = 0;
     this.state = { ...this.state, phase: "looking" };
     return "again";
+  }
+
+  private finish<P extends "done" | "worn">(phase: P, l: Look, f: Frame): P {
+    const draft = this.tally.draft(this.today, l.printed);
+    this.state = { ...this.state, phase, hint: null, quad: share(l, f), draft, spots: findSpots(draft.details, l.printed, l.page) };
+    return phase;
   }
 
   /** After a glare tip the guest is meant to tilt the phone, so allow more tilt before complaining about that too. */
@@ -126,7 +133,7 @@ export class ScanSession {
   }
 
   private nextTurn(f: Frame, l: Look): ScanState["turn"] {
-    if (l.page) return (f.turn ?? 0) as ScanState["turn"];
+    if (readable(l)) return (f.turn ?? 0) as ScanState["turn"];
     if (f.at - this.lastFound < 1200 || f.at - (this.start ?? 0) < 1200 || this.frames % 4 !== 0) return 0;
     return TURNS[(this.frames / 4) % 3] ?? 0;
   }
@@ -136,6 +143,9 @@ export class ScanSession {
     return this.hasText;
   }
 }
+
+/** Some reading of the code lines makes sense this way up. A page read upside down can have a shape but no sense. */
+const readable = (l: Look) => !!l.second && (l.second.ok.number || l.second.ok.dob || l.second.ok.expiry);
 
 function details(l: Look): Partial<Record<Problem, Detail>> {
   const has = (s: Side) => l.outside.includes(s);

@@ -35,6 +35,7 @@ export function printedDates(lines: string[]): string[] {
   for (const raw of lines) {
     const s = raw.toUpperCase().replace(/[OQ](?=[\d/.])|(?<=[\d/.])[OQ]/g, "0");
     for (const m of s.matchAll(/\b(\d{1,2})\s?[/.\-]\s?(\d{1,2})\s?[/.\-]\s?(\d{4})\b/g)) add(+(m[3] ?? 0), +(m[2] ?? 0), +(m[1] ?? 0));
+    for (const m of s.trim().matchAll(/\b(\d{2}) (\d{2}) (\d{4})\b|^(\d{2})(\d{2})(\d{4})$/g)) add(+(m[3] ?? m[6] ?? 0), +(m[2] ?? m[5] ?? 0), +(m[1] ?? m[4] ?? 0));
     for (const m of s.matchAll(/\b(\d{4})[/.\-](\d{2})[/.\-](\d{2})\b/g)) add(+(m[1] ?? 0), +(m[2] ?? 0), +(m[3] ?? 0));
     for (const m of s.matchAll(/\b(\d{1,2})\s?([A-Z]{3})[A-Z]*(?:\s?\/\s?[A-ZÀ-Ý]+)?\.?\s?(\d{4}|\d{2})\b/g)) {
       const [, day = "", name = "", year = ""] = m;
@@ -69,10 +70,15 @@ export type NameCheck = { value: string; seen: boolean };
 export function confirmName(name: string, printed: TextLine[]): NameCheck {
   if (!name) return { value: "", seen: false };
   const words = new Set(printed.flatMap((l) => codeSpellings(l.text)).flatMap((l) => l.split(" ")).filter(Boolean));
+  // Readers often run printed words together, so "ASHAMEERA" on the page also backs up "ASHA MEERA".
+  if (words.has(name.replace(/ /g, "")) && !words.has(name)) return { value: name, seen: true };
+  // Some readers drop the dots: MÜLLER comes back as MULLER, which still backs up MUELLER.
+  const plain = (w: string) => w.replace(/([AOU])E/g, "$1");
+  const loose = new Set([...words].map(plain));
   const fixed: string[] = [];
   let seen = true;
   for (const w of name.split(" ")) {
-    if (words.has(w)) {
+    if (words.has(w) || (plain(w) !== w && loose.has(plain(w)))) {
       fixed.push(w);
       continue;
     }
@@ -85,6 +91,29 @@ export function confirmName(name: string, printed: TextLine[]): NameCheck {
   }
   return { value: fixed.join(" "), seen };
 }
+
+/**
+ * When the filler between surname and given names was missed, "SAMPLEASHA MEERA" can still be put right: the page
+ * prints the two names on two lines, and together they spell the same letters.
+ */
+export function splitByPrint(all: string, printed: TextLine[]): { surname: string; givenNames: string } | null {
+  const tight = (s: string) => s.replace(/[^A-Z]/g, "");
+  const letters = tight(all);
+  const names = [...new Set(printed.flatMap((l) => codeSpellings(l.text)))].filter((n) => tight(n).length > 1);
+  for (const a of names) {
+    if (!letters.startsWith(tight(a)) || tight(a) === letters) continue;
+    const rest = letters.slice(tight(a).length);
+    const b = names.filter((n) => tight(n) === rest).sort((x, y) => y.length - x.length)[0];
+    if (b) return { surname: a, givenNames: b };
+  }
+  return null;
+}
+
+/** The page prints this whole name on one line. */
+export const onOneLine = (name: string, printed: TextLine[]): boolean => {
+  const tight = (s: string) => s.replace(/[^A-Z]/g, "");
+  return !!name && printed.some((l) => codeSpellings(l.text).some((s) => tight(s) === tight(name)));
+};
 
 /** Letters and digits a recogniser swaps, folded together so a small slip in the printed number doesn't matter. */
 const fold = (s: string) => s.replace(/[OQDU]/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2").replace(/G/g, "6");

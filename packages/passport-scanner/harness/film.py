@@ -11,11 +11,12 @@ logic, not their accuracy.
 import json, os, sys, zlib
 import numpy as np, cv2
 
+cv2.setNumThreads(1)
 W, H = 1440, 1920          # frame, 3:4, as the camera part asks for
 FOCAL = 2383.0             # zoom picked by distance.ts for a common phone at 240 mm
 MM = 16                    # drawn pixels to a millimetre
 COLS, ROWS = 48, 64
-FPS = 8
+FPS = 6                    # what a mid-range phone manages
 
 def light_grid(gray):
     """Same sums as LumaGrid.kt and LumaGrid.swift. Every second row is enough and halves the work."""
@@ -104,6 +105,7 @@ SCENES = {
     'dark': ('india', 6.5, lambda t: dict(gain=ease(t, .13, .85, 3.5, 4.2), noise=ease(t, 9, 2.5, 3.5, 4.2), stops=ease(t, 1.2, 7, 3.5, 4.2))),
     'dim-room': ('india', 4, lambda t: dict(gain=.6, noise=7, stops=2.6)),
     'blurry': ('india', 6.5, lambda t: dict(blur=ease(t, 7, .3, 3.5, 4.5))),
+    'blurry-stays': ('india', 1.5, lambda t: dict(blur=7)),
     'shaking': ('india', 6.5, lambda t: dict(shake=ease(t, 14, 1, 3.4, 3.8), motion=ease(t, 28, 1, 3.4, 3.8))),
     'cut-right': ('india', 6.5, lambda t: dict(dx=ease(t, 26, 0, 3.5, 4.8))),
     'cut-bottom': ('india', 6.5, lambda t: dict(dy=ease(t, 66, 0, 3.5, 4.8))),
@@ -121,11 +123,22 @@ SCENES = {
 for who in ('indiaTwo', 'indiaOneName', 'germany', 'france', 'spain', 'uk', 'uae', 'singapore', 'thailand', 'malaysia', 'vietnam'):
     SCENES['person-' + who] = (who, 3, lambda t: {})
 
+def one_thread():
+    """One thread a process, so several films can run side by side without fighting over the processor."""
+    import onnxruntime as ort
+    real = ort.InferenceSession
+    def session(path, sess_options=None, **kw):
+        o = sess_options or ort.SessionOptions()
+        o.intra_op_num_threads = o.inter_op_num_threads = 1
+        return real(path, sess_options=o, **kw)
+    ort.InferenceSession = session
+
 def main():
+    one_thread()
     from rapidocr_onnxruntime import RapidOCR
     pages, out = sys.argv[1], sys.argv[2]
     names = sys.argv[3:] or list(SCENES)
-    ocr = RapidOCR(intra_op_num_threads=1, inter_op_num_threads=1, use_cls=False)
+    ocr = RapidOCR(use_cls=False, det_limit_type='max', det_limit_side_len=1120, det_model_path=None)
     os.makedirs(out, exist_ok=True)
     for name in names:
         page_name, seconds, at = SCENES[name]

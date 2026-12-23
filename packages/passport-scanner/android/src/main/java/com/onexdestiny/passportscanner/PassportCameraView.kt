@@ -76,6 +76,14 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
     addView(preview)
   }
 
+  /** React Native sets this view's size but doesn't pass it on to views it didn't make. */
+  override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+    val width = right - left
+    val height = bottom - top
+    preview.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+    preview.layout(0, 0, width, height)
+  }
+
   fun setActive(value: Boolean) {
     if (value == active) return
     active = value

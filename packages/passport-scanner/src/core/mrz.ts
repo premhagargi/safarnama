@@ -108,7 +108,7 @@ export function readLine2(text: string): Line2 | null {
   const s = cleanLine(text);
   let best: Line2 | null = null;
   let bestScore = 0;
-  for (let at = 0; at <= Math.min(4, s.length - 28); at++) {
+  for (let at = 0; at <= Math.min(4, s.length - 20); at++) {
     const g = s.slice(at);
     const country = asLetters(g.slice(10, 13)).replace(/K</, "<<");
     const nationality = country.replace(/</g, "");
@@ -169,9 +169,11 @@ function splitNames(field: string): { surname: string; givenNames: string; cut: 
 
 /** Other code lines a guest might show us: ID cards (three lines of 30), older cards (two of 36) and visas. */
 export function otherDocument(lines: string[]): boolean {
-  const c = lines.map(cleanLine).filter((l) => l.length >= 26 && (l.match(/</g)?.length ?? 0) >= 3);
-  if (c.some((l) => /^V[A-Z<][A-Z]{3}/.test(l) && isCountryCode(l.slice(2, 5)))) return true;
-  return c.some((l) => /^[ACI][A-Z<][A-Z<]{3}/.test(l) && isCountryCode(l.slice(2, 5).replace(/</g, "")) && l.length <= 38);
+  const codes = lines.map(cleanLine).filter((l) => l.length >= 14 && /<</.test(l));
+  if (codes.some((l) => l.startsWith("P") && readLine1(l))) return false;
+  const country = (l: string, at: number) => isCountryCode(asLetters(l.slice(at, at + 3)).replace(/</g, ""));
+  // A visa's first line, an ID card's first line with its number, or a card's line that starts with the birth date.
+  return codes.some((l) => (/^V[A-Z<]/.test(l) && country(l, 2) && !/\d/.test(l)) || (/^[ACI]/.test(l) && l.length <= 38 && /^.{4,5}[A-Z0-9]*\d{4}/.test(l) && (country(l, 2) || country(l, 1))) || /^\d{7}[MFX<]\d{7}[A-Z]{3}<{3}/.test(l));
 }
 
 /** YYMMDD to YYYY-MM-DD. Unknown parts give "". Birth years after today's belong to the last century. */

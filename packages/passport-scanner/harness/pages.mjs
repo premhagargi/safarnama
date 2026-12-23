@@ -21,7 +21,7 @@ const mrz = (p) => {
   return [pad(p.type ?? "P", 2) + pad(p.issuer, 3) + pad(names, 39), a + pad(p.issuer, 3) + b + p.sex + c + d + cd(a + b + c + d)];
 };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const code = (s, y, wear = []) => [...s].map((c, i) => `<text x="${(24 + i * 10.16).toFixed(2)}" y="${y}" font-family="DejaVu Sans Mono" font-size="15.6" fill="${wear.includes(i) ? "#d8cebf" : "#1d1c21"}">${esc(c)}</text>`).join("");
+const code = (s, y, wear = []) => [...s].map((c, i) => `<text x="${(24 + i * 10.16).toFixed(2)}" y="${y}" font-family="DejaVu Sans Mono" font-size="15.6" fill="${wear.includes(i) ? "#f3ece0" : "#1d1c21"}">${esc(c)}</text>`).join("");
 const face = `<rect x="20" y="44" width="122" height="156" rx="4" fill="#d9e3e2"/><path d="M28 200c2-38 24-54 53-54s51 16 53 54Z" fill="#8a4a5a"/><path d="M50 100c-4-32 12-48 31-48s36 16 31 50c-2 20 2 40 6 48H42c6-10 10-28 8-50Z" fill="#33272a"/><path d="M72 128h18v22c-4 8-14 8-18 0Z" fill="#b98262"/><ellipse cx="81" cy="104" rx="20" ry="26" fill="#c99473"/>`;
 const waves = `<g stroke="#dfcfc0" fill="none">${[...Array(11)].map((_, i) => `<path d="M0 ${22 + i * 24}C120 ${4 + i * 24} 210 ${46 + i * 24} 320 ${20 + i * 24}S460 ${8 + i * 24} 500 ${28 + i * 24}"/>`).join("")}</g>`;
 const field = (x, y, l, v, size = 12) => `<text x="${x}" y="${y}" font-size="7" fill="#7a6d63">${esc(l)}</text><text x="${x}" y="${y + 13}" font-size="${size}" font-weight="700" fill="#2b2a30">${esc(v)}</text>`;

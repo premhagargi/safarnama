@@ -1,7 +1,7 @@
 /** Remembers what each frame read, and says when enough of them agree. Kept in memory only. */
 import type { Field, PassportDetails, ScanDraft, TextLine } from "./types";
 import { birthDate, expiryDate, type Line1, type Line2 } from "./mrz";
-import { confirmName, issueDate, numberPrinted, printedDates } from "./printed";
+import { confirmName, issueDate, numberPrinted, onOneLine, printedDates, splitByPrint } from "./printed";
 
 /** Three frames must give the very same second line. */
 export const AGREE = 3;
@@ -60,12 +60,6 @@ export class Tally {
     return [this.number, this.dob, this.expiry].filter((m) => (top(m as Count<unknown>)?.n ?? 0) >= AGREE).length >= 1 && this.names.size > 0;
   }
 
-  private name(): { line: Line1 | null; sure: boolean } {
-    const t = top(this.names);
-    const total = [...this.names.values()].reduce((n, e) => n + e.n, 0);
-    return { line: t?.value ?? null, sure: !!t && t.n >= 2 && t.n >= total * 0.5 };
-  }
-
   draft(today: string, extra: TextLine[] = []): ScanDraft {
     const line = this.proven();
     const sure = <T>(m: Count<T>) => {
@@ -76,16 +70,20 @@ export class Tally {
     const dobRaw = line?.dob ?? sure(this.dob);
     const expiryRaw = line?.expiry ?? sure(this.expiry);
     const person = line ?? sure(this.person);
-    const { line: names, sure: namesSure } = this.name();
+    const names = top(this.names)?.value ?? null;
     // The clearest frame prints the most, so read the printed part from the richest one, plus the photo itself.
     const printed = [...extra, ...this.printed.flat()];
     // Passports with one name put it in either place. The site, and airlines asking for "given name", want it there.
     const single = !!names && !(names.surname && names.givenNames);
     const surname = confirmName(single ? "" : names?.surname ?? "", printed);
     const given = confirmName(single ? names.surname || names.givenNames : names?.givenNames ?? "", printed);
+    // One name of several words may really be two names whose filler was misread, unless the page prints it in one go.
+    const together = !single || onOneLine(given.value, printed);
+    const unsure = !given.seen || !together || (!!surname.value && !surname.seen);
+    const split = unsure && names ? splitByPrint(`${names.surname} ${names.givenNames}`, printed) : null;
     const details: PassportDetails = {
-      surname: surname.value,
-      givenNames: given.value,
+      surname: split?.surname ?? surname.value,
+      givenNames: split?.givenNames ?? given.value,
       number: num?.number ?? "",
       nationality: person?.nationality ?? names?.issuer ?? "",
       issuer: names?.issuer ?? "",
@@ -95,6 +93,10 @@ export class Tally {
       issuedOn: "",
     };
     const dates = printedDates(printed.map((l) => l.text));
+    // Worn code lines, but the printed expiry can be read: use it and ask. Only when there is no doubt which date it is.
+    const ahead = dates.filter((d) => d > today);
+    const fromPrint = !details.expiresOn && ahead.length === 1;
+    if (fromPrint) details.expiresOn = ahead[0] ?? "";
     if (details.expiresOn) details.issuedOn = issueDate(dates, details.dob, details.expiresOn, today);
 
     const confirm: Field[] = [], missing: Field[] = [];
@@ -104,14 +106,15 @@ export class Tally {
     // Some letters share a check value (Z and P, L and 1), so the code line alone can't settle them. The printed number can.
     ask("number", !!details.number, num?.numberDoubt ? place !== "exact" : place !== "exact" && place !== "close");
     ask("dob", !!details.dob, false);
-    ask("expiresOn", !!details.expiresOn, false);
+    ask("expiresOn", !!details.expiresOn, fromPrint);
     ask("nationality", !!details.nationality, !person);
     if (!person) missing.push("sex");
-    if (details.surname) ask("surname", true, !surname.seen && !namesSure);
-    ask("givenNames", !!details.givenNames, !!names?.cut || (!given.seen && !namesSure));
+    // No check digit covers a name, so unless the page prints the very same one, the guest decides.
+    if (details.surname) ask("surname", true, !!split || !surname.seen);
+    ask("givenNames", !!details.givenNames, !!split || !!names?.cut || !given.seen || !together);
     ask("issuedOn", !!details.issuedOn, true);
     if (names?.cut) notes.push("name-cut");
-    if (single && details.givenNames) notes.push("single-name");
+    if (single && !split && details.givenNames) notes.push("single-name");
     if (dobRaw?.includes("<")) notes.push("partial-dob");
     if (place === "longer") notes.push("longer-number");
     return { details, confirm, missing, notes };
