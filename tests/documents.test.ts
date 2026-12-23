@@ -45,6 +45,7 @@ afterAll(async () => {
   await prisma().travellerDocument.deleteMany({ where: { bookingId: { in: bookings } } });
   await prisma().documentRequest.deleteMany({ where: { bookingId: { in: bookings } } });
   await prisma().documentAccessLog.deleteMany({ where: { bookingId: { in: bookings } } });
+  await prisma().payment.deleteMany({ where: { bookingId: { in: bookings } } });
   await prisma().booking.deleteMany({ where: { id: { in: bookings } } });
   await prisma().package.deleteMany({ where: { id: { in: packages } } });
 });
@@ -218,6 +219,21 @@ describe("Reminders and deletion", () => {
     await run(30);
     expect(to(done.leadEmail)).toBe(0);
     expect(docsUrl(b.bookingNumber, START)).toContain("/documents/");
+  });
+
+  it("asks demo-checkout guests too, but never sample, cancelled or finished bookings", async () => {
+    const run = () => runDocumentRequests(prisma(), 30_000, addDays(START, -30));
+    const demo = await booking({ travellers: 1 });
+    await prisma().payment.create({ data: { bookingId: demo.id, amount: 1000, status: "CAPTURED", gatewayOrderId: `order_demo_${demo.id}` } });
+    const cancelled = await booking({ travellers: 1 });
+    await prisma().booking.update({ where: { id: cancelled.id }, data: { status: "CANCELLED" } });
+    const sample = await booking({ travellers: 1 });
+    await prisma().booking.update({ where: { id: sample.id }, data: { bookingNumber: `OXD-BK-DEMO-${sample.id}` } });
+    const left = await booking({ travellers: 1, start: addDays(START, -31) });
+    await run();
+    await run();
+    expect(to(demo.leadEmail)).toBe(1);
+    expect(to(cancelled.leadEmail) + to(sample.leadEmail) + to(left.leadEmail)).toBe(0);
   });
 
   it("deletes numbers and scans 30 days after the trip, or on cancellation", async () => {

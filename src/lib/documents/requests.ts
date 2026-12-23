@@ -2,12 +2,15 @@
  * Emails the upload link for trips that leave India (and any booking staff asked
  * for): once when the booking is confirmed, then 21 and 7 days before leaving
  * if something is still missing. Three emails at most from this job.
+ * Bookings from the demo checkout count: while real payments are off, every
+ * guest books that way. Seeded sample bookings and test addresses never do.
  */
 import type { PrismaClient } from "@prisma/client";
 import { indiaDay } from "@/lib/attribution";
 import { emailConfigured, sendDocumentRequestEmail } from "@/lib/email";
 import { piiReady } from "@/lib/pii";
-import { addDays, isDemoBooking } from "@/lib/reviews/eligibility";
+import { addDays } from "@/lib/reviews/eligibility";
+import { SAMPLE_PREFIX } from "@/lib/sample-bookings";
 import { isTestEmail } from "@/lib/test-data";
 import { docsUrl } from "./link";
 import { visaRuleOf } from "@/lib/visas/service";
@@ -58,7 +61,7 @@ export async function runDocumentRequests(prisma: PrismaClient, budgetMs = 15_00
 
   for (const b of bookings) {
     const request = byBooking.get(b.id);
-    if (!(tripOf(b).passportOnly || request) || !canCollect(b, today) || isDemoBooking(b) || isTestEmail(b.leadEmail)) continue;
+    if (!(tripOf(b).passportOnly || request) || !canCollect(b, today) || b.bookingNumber.startsWith(SAMPLE_PREFIX) || isTestEmail(b.leadEmail)) continue;
     const have = await prisma.travellerDocument.count({ where: { bookingId: b.id, purgedAt: null, status: { not: "REJECTED" } } });
     if (have >= b.travellers) continue;
 
