@@ -1,143 +1,98 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { Icon } from "@/components/ui/Icon";
+import type { ReactNode } from "react";
+import { OriginPicker } from "@/components/origin/OriginPicker";
+import { useOrigin } from "@/components/origin/OriginContext";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
+import { originName } from "@/data/origins";
+import type { LeaveTrip, LeaveTripsByCity } from "@/data/leave-trips";
+import { rupees } from "@/lib/format";
+import { countWord, dateSpan } from "@/lib/leave";
 import { HeroSearchBar } from "./HeroSearchBar";
 
-/**
- * Home opener. Clear, natural Himalayan travel photograph with clean centered
- * editorial typography, two brand pill CTAs, and the floating glassmorphism search bar.
- */
-const HERO_PHOTO = {
-  src: "/media/home/hero-travel-valley.jpg",
-  pos: "50% 42%",
-};
+function leaveLine(t: LeaveTrip): string {
+  if (t.leave === 0) return "No leave needed.";
+  return `${countWord(t.leave)} ${t.leave === 1 ? "day" : "days"} of leave.`;
+}
 
-function ArrowUpRightCircle({ variant = "crimson" }: { variant?: "crimson" | "ivory" }) {
+function whenLine(t: LeaveTrip): string {
+  const when = `${dateSpan(t.start, t.end, false)}${t.holiday ? `, over ${t.holiday}` : ""}.`;
+  return `${when} ${t.type === "tour" ? "A small group, and a host all the way." : "One great stay, just your own group."}`;
+}
+
+function Lead({ trip }: { trip: LeaveTrip }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`grid h-7 w-7 place-items-center rounded-full transition-transform duration-quick group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-        variant === "crimson" ? "bg-crimson text-ivory" : "bg-ivory text-night-900"
-      }`}
-    >
-      <Icon name="arrowUpRight" size={14} strokeWidth={2.2} />
-    </span>
+    <div key={trip.href} className="oxd-swap-in">
+      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.5rem,4.1vw,4.25rem)] lg:leading-[1.03]">
+        <span className="block">{leaveLine(trip)}</span>
+        <span className="block">
+          {countWord(trip.days)} days in {trip.place}.
+        </span>
+      </h1>
+      <p className="mt-2.5 max-w-[36ch] text-base leading-snug text-ink-soft lg:mt-4 lg:text-lg">{whenLine(trip)}</p>
+      <div className="mt-4 flex items-center justify-between gap-4 md:justify-start md:gap-8 lg:mt-7">
+        <p className="leading-tight text-ink-soft">
+          <span className="tnum block text-xl font-bold tracking-[-0.02em] text-ink lg:text-2xl">{rupees(trip.price)}</span>
+          <span className="text-sm">per person</span>
+        </p>
+        <Link
+          href={trip.href}
+          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-crimson pl-6 pr-5 text-base font-semibold text-white transition-colors hover:bg-crimson-deep lg:min-h-14 lg:pl-8 lg:pr-7"
+        >
+          See {trip.place}
+          <HouseIcon name="arrowRight" size={20} className="transition-transform duration-base ease-emphasis group-hover:translate-x-1 motion-reduce:transition-none" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Only when nothing at all is open to book. */
+function NoDates() {
+  return (
+    <div>
+      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.5rem,4.1vw,4.25rem)]">
+        New dates are being fixed.
+      </h1>
+      <p className="mt-2.5 max-w-[36ch] text-base text-ink-soft lg:text-lg">Tell us where you want to go, and we&rsquo;ll write when it opens.</p>
+      <Link href="/enquire/" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-crimson px-6 text-base font-semibold text-white transition-colors hover:bg-crimson-deep">
+        Tell us where
+      </Link>
+    </div>
   );
 }
 
 /**
- * As the page scrolls away from the opener, the photo pulls back into a
- * rounded frame and sinks slower than the page, and the words lift off, so
- * the next section reads as sliding over it. Tied to the scroll position;
- * nothing moves with reduced motion.
+ * The home page opens on the easiest trip to say yes to: the one that costs the
+ * fewest days of leave from the visitor's city, with that place drawn behind it.
+ * The city comes from the picker, and the whole block follows it.
  */
-function useHeroScroll() {
-  const section = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const photo = useRef<HTMLImageElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
+export function HomeHero({ byCity, scenes }: { byCity: LeaveTripsByCity; scenes: Record<string, ReactNode> }) {
+  const { origin } = useOrigin();
+  const lead: LeaveTrip | undefined = byCity[origin][0];
 
-  useEffect(() => {
-    const el = section.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
-      });
-      tl.fromTo(frame.current, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(7% 4% 14% 4% round 32px)" }, 0)
-        .fromTo(photo.current, { yPercent: 0, scale: 1.04 }, { yPercent: 14, scale: 1.14 }, 0)
-        .fromTo(copy.current, { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: "power1.in" }, 0);
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
-  return { section, frame, photo, copy };
-}
-
-export function HomeHero() {
-  const { section, frame, photo, copy } = useHeroScroll();
   return (
-    <section
-      ref={section}
-      aria-label="One X Destiny — a members' travel club"
-      className="surface-night relative z-20 isolate flex min-h-[82svh] md:min-h-[84svh] items-center justify-center overflow-x-clip bg-night-900"
-    >
-      {/* Clear, Natural Travel Landscape Hero Photo */}
-      <div ref={frame} aria-hidden className="absolute inset-0 -z-20 overflow-hidden will-change-[clip-path]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={photo}
-          src={HERO_PHOTO.src}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="h-full w-full object-cover"
-          style={{ objectPosition: HERO_PHOTO.pos }}
-        />
-      </div>
-
-      {/* Minimal neutral vignette only for crisp white/ivory type legibility — zero color hue */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-black/28 via-transparent to-black/32"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.26)_0%,transparent_68%)]"
-      />
-
-      {/* Centered Hero Copy */}
-      <div className="wrap relative z-10 flex flex-col items-center text-center pt-20 pb-28 md:pt-28 md:pb-24 lg:pb-28">
-        <div ref={copy} className="hero-copy flex max-w-3xl flex-col items-center gap-4 sm:gap-5">
-          <h1
-            className="hero-title font-[family-name:var(--font-display)] text-[clamp(2.2rem,4.5vw,3.65rem)] font-bold leading-[1.08] tracking-[-0.02em] text-ivory drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
-            style={{ ["--d" as string]: "0ms" }}
-          >
-            <span className="mask-line">
-              <span style={{ animationDelay: "120ms" }}>Some places you visit.</span>
-            </span>
-            <span className="mask-line">
-              <em className="font-normal italic text-ivory/95" style={{ animationDelay: "260ms" }}>
-                Some you&rsquo;re let into.
-              </em>
-            </span>
-          </h1>
-
-          <p
-            className="max-w-[46ch] text-[0.975rem] sm:text-[1.0625rem] leading-relaxed text-ivory/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
-            style={{ ["--d" as string]: "100ms" }}
-          >
-            One X Destiny runs hosted small-group tours and stay-led vacations across India &amp; beyond.
-          </p>
-
-          <div
-            className="flex flex-wrap items-center justify-center gap-3.5 pt-2"
-            style={{ ["--d" as string]: "180ms" }}
-          >
-            <Link
-              href="/tours/"
-              className="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pl-6 pr-2.5 text-sm font-semibold text-night-900 shadow-[0_12px_32px_rgba(39,38,45,0.32)] transition-transform duration-quick hover:-translate-y-0.5 hover:bg-paper-0 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
-            >
-              <span>Browse tours</span>
-              <ArrowUpRightCircle variant="crimson" />
-            </Link>
-            <Link
-              href="/club/"
-              className="group inline-flex items-center gap-3 rounded-full border border-ivory/45 bg-night-900/35 py-2 pl-6 pr-2.5 text-sm font-semibold text-ivory backdrop-blur-md transition-all duration-quick hover:-translate-y-0.5 hover:border-ivory/75 hover:bg-night-900/55 focus-visible:outline-2 focus-visible:outline-champagne focus-visible:outline-offset-2"
-            >
-              <span>Join the club</span>
-              <ArrowUpRightCircle variant="ivory" />
-            </Link>
+    <section aria-label={`Trips from ${originName(origin)}`} className="relative z-20 bg-paper-0">
+      <div className="oxd-sky relative isolate flex flex-col overflow-hidden lg:min-h-[max(640px,min(calc(36.2vw+130px),880px))]">
+        <div className="wrap relative z-10 px-5 pt-[68px] md:px-8 lg:pt-[100px] xl:px-14">
+          <div className="flex min-h-[15.75rem] flex-col lg:max-w-[45vw] 2xl:max-w-[640px]">
+            <div className="mb-1.5 flex h-12 items-center justify-between lg:mb-3">
+              <OriginPicker look="plain" align="left" />
+              <Link href="/search/" aria-label="Search trips" className="grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-colors hover:bg-white md:hidden">
+                <HouseIcon name="search" size={20} />
+              </Link>
+            </div>
+            {lead ? <Lead trip={lead} /> : <NoDates />}
           </div>
         </div>
+        <div key={lead?.destination ?? "none"} className="mt-1 aspect-[360/188] w-full md:aspect-[1440/500] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:aspect-auto lg:h-[min(36.2vw,100%)]">
+          {lead ? scenes[lead.destination] : null}
+        </div>
       </div>
-
-      <HeroSearchBar />
+      <div className="wrap relative z-30 -mt-9 hidden md:block">
+        <HeroSearchBar />
+      </div>
     </section>
   );
 }

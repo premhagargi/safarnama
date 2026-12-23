@@ -16,11 +16,13 @@ function isActive(pathname: string, href: string) {
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
 const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+/** Of those, the ones that open on a light drawing: dark text, no scrim. Home also has its own city picker. */
+const LIGHT_TOP = /^\/$/;
 /** Listing, search, and detail pages hide the mobile topbar (logo/hamburger/login). */
 const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$|^\/search\/?$/;
 
 const linkBase =
-  "relative inline-flex min-h-11 items-center px-1.5 xl:px-3 text-[0.75rem] xl:text-[0.8rem] font-semibold tracking-[0.08em] xl:tracking-[0.12em] uppercase transition-colors whitespace-nowrap";
+  "relative inline-flex min-h-11 items-center px-2 xl:px-3 text-[0.9375rem] font-medium tracking-[-0.005em] transition-colors whitespace-nowrap";
 
 export function openMobileMenu() {
   if (typeof window !== "undefined") {
@@ -159,10 +161,11 @@ export function SiteHeader() {
   }, [menuOpen, closeMenu]);
 
   const isTransparent = overlay && !scrolled;
-  const night = isTransparent;
+  const lightTop = LIGHT_TOP.test(pathname);
+  const night = isTransparent && !lightTop;
 
   const linkTone = (active: boolean) =>
-    night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active ? "text-ink" : "text-ink-muted hover:text-ink";
+    night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active || isTransparent ? "text-ink" : "text-ink-soft hover:text-ink";
   const underline = (active: boolean) =>
     `absolute inset-x-2 xl:inset-x-3 bottom-2 h-px origin-left transition-transform duration-slow ${
       night ? "bg-champagne" : "bg-ink"
@@ -188,7 +191,7 @@ export function SiteHeader() {
           overlay ? "fixed inset-x-0 top-0" : "sticky top-0"
         } ${hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"} ${
           isTransparent
-            ? "border-b border-transparent bg-transparent text-ivory"
+            ? `border-b border-transparent bg-transparent ${night ? "text-ivory" : "text-ink"}`
             : night
             ? "border-b border-night-line bg-night-900 text-ivory"
             : "border-b border-paper-line bg-paper-0 text-ink"
@@ -198,7 +201,7 @@ export function SiteHeader() {
         <div
           aria-hidden
           className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-night-900/60 via-night-900/20 to-transparent transition-opacity duration-slow ${
-            isTransparent ? "opacity-100" : "opacity-0"
+            night ? "opacity-100" : "opacity-0"
           }`}
         />
         <div className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:px-6 lg:h-[76px] lg:gap-3 lg:px-8 xl:gap-6 xl:px-12">
@@ -233,7 +236,7 @@ export function SiteHeader() {
               {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 
-            <div className="hidden shrink-0 lg:block">
+            <div className={lightTop ? "hidden" : "hidden shrink-0 lg:block"}>
               <OriginPicker compact tone={night ? "night" : "paper"} />
             </div>
 

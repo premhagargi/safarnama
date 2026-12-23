@@ -113,6 +113,12 @@
   --color-ink-muted: #65626e;
   --color-brass: #b31e3c;
 
+  /* Moment colours: exploring, needs you, looking forward, all set. */
+  --color-sky-soft: #bfe0e6;
+  --color-rose-soft: #f7c9d1;
+  --color-honey-soft: #fbe6bd;
+  --color-sage-soft: #cfe3d2;
+
   --color-forest: #1f3a2e;
   --color-burgundy: #b31e3c;
   --color-midnight: #27262d;
@@ -623,10 +629,10 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 /* 1. Display LG */
 .t-display-l {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1.04;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.034em;
 }
 /* 2. Display MD */
 .t-display-m {
@@ -634,23 +640,23 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   font-weight: 700;
   font-size: clamp(2rem, 4.2vw, 3rem);
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.032em;
 }
 /* 3. Headline LG */
 .t-heading-l {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 680;
   font-size: clamp(1.625rem, 3vw, 2.25rem);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.028em;
 }
 /* 4. Headline MD */
 .t-heading-m {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 650;
   font-size: clamp(1.375rem, 2.2vw, 1.75rem);
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 /* 5. Title LG (modal headers, key cards) */
 .t-title-l {
@@ -692,18 +698,15 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .t-label {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
 }
 .t-meta {
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 .font-accent,
@@ -842,9 +845,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   padding: 0 22px;
   border-radius: var(--radius-control);
   font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  letter-spacing: -0.005em;
   border: 1px solid transparent;
   transition:
     background-color var(--transition-duration-base) var(--ease-standard),
@@ -887,10 +889,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  font-size: 0.8125rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid currentColor;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   padding-bottom: 3px;
   transition: gap var(--transition-duration-base) var(--ease-emphasis), opacity var(--transition-duration-quick) var(--ease-standard);
 }
@@ -957,10 +957,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   gap: 6px;
 }
 .field label {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .field input,
 .field select,
@@ -1742,49 +1740,50 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   animation: oxdShimmer 1.25s ease-in-out infinite;
 }
 
-/* ── Scroll scenes (home first) ─────────────────────────────── */
-/* Masked line rise: each line slides up out of its own clip. */
-.mask-line {
-  display: block;
-  overflow: clip;
-  padding-block: 0.06em 0.12em;
-  margin-block: -0.06em -0.12em;
+/* ── The coloured block: what's next, on a colour that says what kind of moment it is ── */
+.oxd-sky,
+.oxd-hill {
+  --bend: clamp(28px, 4.5vw, 72px);
 }
-.mask-line > * {
-  display: block;
-  animation: mask-line-rise var(--transition-duration-scene) var(--ease-emphasis) both;
+.oxd-sky {
+  background: var(--color-sky-soft);
+  border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
 }
-@keyframes mask-line-rise {
-  from { transform: translateY(108%); }
+/* A quieter band further down a page, curved top and bottom. */
+.oxd-hill {
+  border-radius: 50% / var(--bend);
+}
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 680;
+  font-size: clamp(1.375rem, 3vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+/* A place builds itself, back to front, when it first shows or the city changes. */
+.oxd-place > g {
+  animation: oxd-place-rise var(--transition-duration-scene) var(--ease-emphasis) both;
+  animation-delay: calc(var(--layer, 0) * 70ms);
+}
+@keyframes oxd-place-rise {
+  from { transform: translateY(calc(60px + var(--layer, 0) * 34px)); }
   to { transform: none; }
 }
-.hero-copy > .hero-title { animation: none; }
-
-/* Words that fill with ink as they scroll past (--fill set by script). */
-.text-fill {
-  color: transparent;
-  background-image: linear-gradient(90deg, var(--color-ink) var(--fill, 100%), rgb(39 38 45 / 0.2) var(--fill, 100%));
-  -webkit-background-clip: text;
-  background-clip: text;
+.oxd-swap-in { animation: oxd-swap-in var(--transition-duration-base) var(--ease-standard); }
+@keyframes oxd-swap-in {
+  from { transform: translateY(8px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxd-place > g,
+  .oxd-swap-in { animation: none; }
 }
 
-/* Joining steps: a line drawn from one step to the next (--p set by script). */
-.join-line { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
-@media (min-width: 768px) {
-  .join-line { transform: scaleX(var(--p, 1)); }
-}
-.join-step { transition: opacity var(--transition-duration-base) var(--ease-standard); }
-.join-step[data-on="false"] { opacity: 0.4; }
-
+/* ── Scroll scenes (home first) ─────────────────────────────── */
 /* The membership card turns with the scroll (rotation set by script). */
 .card3d-turn { transform-style: preserve-3d; }
 
-@media (prefers-reduced-motion: reduce) {
-  .mask-line > * { animation: none; }
-  .text-fill { --fill: 100% !important; }
-  .join-line { --p: 1 !important; }
-  .join-step[data-on="false"] { opacity: 1; }
-}
 
 /* Trip page: day-by-day line (--p set by script) */
 .itinerary-line__drawn { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
