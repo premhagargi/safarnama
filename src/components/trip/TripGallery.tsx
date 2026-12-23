@@ -188,7 +188,7 @@ function Lightbox({
 
   const handleDesktopZoomClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // Ignore synthetic click events fired immediately after a touch gesture
-    if (Date.now() - lastTouchTimeRef.current < 400) return;
+    if (e.timeStamp - lastTouchTimeRef.current < 400) return;
 
     if (scale > 1) {
       resetZoom();
@@ -212,9 +212,8 @@ function Lightbox({
   };
 
   /** Two quick taps in the same spot zoom in there, and out again. */
-  const noteTap = (x: number, y: number) => {
+  const noteTap = (x: number, y: number, now: number) => {
     const last = tapRef.current;
-    const now = Date.now();
     if (last && now - last.t < 320 && Math.hypot(x - last.x, y - last.y) < 32) {
       tapRef.current = null;
       if (scale > 1) resetZoom();
@@ -223,7 +222,7 @@ function Lightbox({
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    lastTouchTimeRef.current = Date.now();
+    lastTouchTimeRef.current = e.timeStamp;
     touchStartRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     if (e.touches.length === 2) {
       const t1 = e.touches[0];
@@ -264,7 +263,7 @@ function Lightbox({
   };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    lastTouchTimeRef.current = Date.now();
+    lastTouchTimeRef.current = e.timeStamp;
     if (e.touches.length === 2 && pinchRef.current) {
       const t1 = e.touches[0];
       const t2 = e.touches[1];
@@ -294,14 +293,14 @@ function Lightbox({
   };
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    lastTouchTimeRef.current = Date.now();
+    lastTouchTimeRef.current = e.timeStamp;
     if (e.touches.length < 2) {
       pinchRef.current = null;
     }
     if (e.touches.length === 0) {
       const t = e.changedTouches[0];
       const from = touchStartRef.current;
-      if (t && from && Math.hypot(t.clientX - from.x, t.clientY - from.y) < 10) noteTap(t.clientX, t.clientY);
+      if (t && from && Math.hypot(t.clientX - from.x, t.clientY - from.y) < 10) noteTap(t.clientX, t.clientY, e.timeStamp);
       else tapRef.current = null;
       panTouchRef.current = null;
       setIsInteracting(false);

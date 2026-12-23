@@ -349,22 +349,25 @@ export function SearchResultsView({
   // Older shared links can carry "Leisure", which always meant every trip.
   const activeType = !tripType || tripType === "Leisure" ? "All" : tripType;
   const party = `${totalGuests} ${totalGuests === 1 ? "person" : "people"}`;
-  const clearDates = () => {
-    setMonth("all");
-    setFromDate("");
-    setToDate("");
-    syncUrl({ month: "all", from: "", to: "" });
+  const picked: { key: "dates" | "people" | "from"; label: string }[] = [];
+  if (dateSummary) picked.push({ key: "dates", label: dateSummary });
+  if (adults !== 2 || children > 0) picked.push({ key: "people", label: party });
+  if (useOriginFilter && ready) picked.push({ key: "from", label: `From ${originName(origin)}` });
+
+  const clearPicked = (key: (typeof picked)[number]["key"]) => {
+    if (key === "dates") {
+      setMonth("all");
+      setFromDate("");
+      setToDate("");
+      syncUrl({ month: "all", from: "", to: "" });
+    } else if (key === "people") {
+      setAdults(2);
+      setChildren(0);
+      syncUrl({ adults: 2, children: 0 });
+    } else {
+      setUseOriginFilter(false);
+    }
   };
-  const clearPeople = () => {
-    setAdults(2);
-    setChildren(0);
-    syncUrl({ adults: 2, children: 0 });
-  };
-  const picked: { key: string; label: string; clear: () => void }[] = [
-    dateSummary ? { key: "dates", label: dateSummary, clear: clearDates } : null,
-    adults !== 2 || children > 0 ? { key: "people", label: party, clear: clearPeople } : null,
-    useOriginFilter && ready ? { key: "from", label: `From ${originName(origin)}`, clear: () => setUseOriginFilter(false) } : null,
-  ].filter((x) => x !== null);
 
   const title = selectedDestObj ? `Trips to ${selectedDestObj.city}` : query.trim() ? `Trips for “${query.trim()}”` : "Where to next?";
 
@@ -498,7 +501,7 @@ export function SearchResultsView({
               <button
                 key={f.key}
                 type="button"
-                onClick={f.clear}
+                onClick={() => clearPicked(f.key)}
                 aria-label={`Remove filter: ${f.label}`}
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sky-soft pl-4 pr-3 text-[0.9375rem] font-semibold"
               >
