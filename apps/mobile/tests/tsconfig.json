@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "paths": { "~/*": ["../src/*"], "~assets/*": ["../assets/*"], "@/*": ["../../../src/*"] } },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

@@ -9,7 +9,7 @@ import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 import { offerWords } from "../OfferWords";
 import { openTrip } from "../openTrip";
-import { TopShade, TripPhoto } from "../TripPhoto";
+import { LIP, PageLip, TopShade, TripPhoto } from "../TripPhoto";
 
 /**
  * The trip that costs the least leave from this city, in the very frame its own
@@ -34,6 +34,7 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
       <From source={source} part="photo" look={{ radius: 0, soft: true }} style={StyleSheet.absoluteFill}>
         <TripPhoto photo={photo} tone={trip.tone} width={width} soft />
         <TopShade height={top + 76} />
+        <PageLip />
       </From>
       <View style={styles.words}>
         <Txt as="label" tone="creamDim">
@@ -69,7 +70,7 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
 }
 
 const styles = StyleSheet.create({
-  words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: space.gutter },
+  words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: LIP + space.m },
   foot: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space.m, marginTop: space.xs },
   when: { flexShrink: 1 },
   leave: { flexDirection: "row" },

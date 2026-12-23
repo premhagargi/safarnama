@@ -1,4 +1,4 @@
-import type { CataloguePhoto } from "@/data/catalogue";
+import type { CataloguePhoto } from "@/data/catalogue-types";
 import { SITE_URL } from "./site";
 
 /** The smallest file that still looks sharp at `width` points on this screen. */

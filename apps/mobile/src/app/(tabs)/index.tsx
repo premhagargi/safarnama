@@ -48,7 +48,7 @@ export default function Explore() {
 
   // The bar turns solid as the words on the photo reach it.
   const barTop = insets.top + 60;
-  const turn = hero - barTop - 180;
+  const turn = hero - barTop - 200;
   const solid = useAnimatedStyle(() => ({ opacity: between(scroll.get(), turn, turn + 36) }));
   const onPhoto = useAnimatedStyle(() => ({ opacity: 1 - between(scroll.get(), turn, turn + 36) }));
 

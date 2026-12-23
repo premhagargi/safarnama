@@ -3,11 +3,28 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "~/*": ["./src/*"],
-      "~assets/*": ["./assets/*"],
-      "@/*": ["../../src/*"]
+      "~/*": [
+        "./src/*"
+      ],
+      "~assets/*": [
+        "./assets/*"
+      ],
+      "@/*": [
+        "../../src/*"
+      ]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["node_modules", "android", "ios", "dist"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": [
+    "android",
+    "dist",
+    "ios",
+    "node_modules",
+    "tests"
+  ]
 }

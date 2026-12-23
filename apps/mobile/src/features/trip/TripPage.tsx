@@ -44,7 +44,7 @@ export function TripPage({ trip, first }: { trip: CatalogueTrip; first?: string 
   const [dark, setDark] = useState(false);
   const barHeight = insets.top + 60;
   // Where the name on the photo is about to slide under the bar.
-  const turn = hero - barHeight - 176;
+  const turn = hero - barHeight - 196;
 
   const onScroll = useAnimatedScrollHandler((e) => scroll.set(e.contentOffset.y));
   // The top bar takes the trip's name once the photo has gone, and the clock turns dark with it.

@@ -12,8 +12,9 @@ export function liftPhoto(flight: PhotoFlight) {
   waiting = flight;
 }
 
-export function landPhoto(slug: string): PhotoFlight | null {
-  const flight = waiting?.slug === slug ? waiting : null;
+/** Reading doesn't take it: React may render the gallery more than once before showing it. */
+export const flyingPhoto = (slug: string): PhotoFlight | null => (waiting?.slug === slug ? waiting : null);
+
+export function landedPhoto() {
   waiting = null;
-  return flight;
 }

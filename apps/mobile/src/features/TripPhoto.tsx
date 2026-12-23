@@ -3,9 +3,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { memo } from "react";
 import { PixelRatio, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
-import type { CataloguePhoto } from "@/data/catalogue";
+import type { CataloguePhoto } from "@/data/catalogue-types";
 import { photoUrl } from "~/lib/photos";
 import { between } from "~/morph/math";
+import { color, radius } from "~/theme/tokens";
 import { SoftFromTop } from "~/ui/Soft";
 
 /** Cards and the page they open start from this one file, so the photo never reloads on the way. */
@@ -13,6 +14,16 @@ const SHARED_WIDTH = 640;
 const SCALE = Math.min(PixelRatio.get(), 3);
 
 export const sharedPhoto = (photo: CataloguePhoto) => photoUrl(photo, SHARED_WIDTH);
+
+/** Holds the photo where the site holds it: some sit lower in a taller cut, so the landmark clears the words. */
+function framed({ frame }: CataloguePhoto) {
+  return {
+    style: { position: "absolute", left: 0, right: 0, bottom: 0, height: `${100 + frame.rise}%` } as const,
+    contentPosition: { left: `${frame.x}%`, top: `${frame.y}%` } as const,
+    contentFit: "cover" as const,
+    cachePolicy: "memory-disk" as const,
+  };
+}
 
 interface Props {
   photo: CataloguePhoto;
@@ -31,11 +42,12 @@ interface Props {
 /** A trip photo. Fills whatever holds it. */
 export const TripPhoto = memo(function TripPhoto({ photo, tone, width = 0, soft = false, arriving, onReady, describe = false }: Props) {
   const base = sharedPhoto(photo);
+  const frame = framed(photo);
   const sharp = width * SCALE > SHARED_WIDTH ? photoUrl(photo, width, SCALE) : null;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: tone }]} accessible={describe} accessibilityRole={describe ? "image" : undefined} accessibilityLabel={describe ? photo.alt : undefined}>
-      <Image source={base} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={onReady ? 0 : 220} recyclingKey={base} onDisplay={onReady} onError={onReady} />
-      {sharp ? <Image source={sharp} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={260} recyclingKey={sharp} /> : null}
+      <Image source={base} {...frame} transition={onReady ? 0 : 220} recyclingKey={base} onDisplay={onReady} onError={onReady} />
+      {sharp ? <Image source={sharp} {...frame} transition={260} recyclingKey={sharp} /> : null}
       {soft ? <SoftEdge photo={photo} arriving={arriving} /> : null}
     </View>
   );
@@ -50,7 +62,7 @@ function SoftEdge({ photo, arriving }: { photo: CataloguePhoto; arriving?: Share
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
       <SoftFromTop>
-        <Image source={photoUrl(photo, 320)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={22} cachePolicy="memory-disk" />
+        <Image source={photoUrl(photo, 320)} {...framed(photo)} blurRadius={22} />
         <LinearGradient colors={["rgba(20,18,24,0.3)", "rgba(20,18,24,0.6)", "rgba(20,18,24,0.72)"]} locations={[0.44, 0.66, 1]} style={StyleSheet.absoluteFill} />
       </SoftFromTop>
     </Animated.View>
@@ -67,4 +79,15 @@ export function TopShade({ height, arriving }: { height: number; arriving?: Shar
   );
 }
 
-const styles = StyleSheet.create({ shade: { position: "absolute", top: 0, left: 0, right: 0 } });
+/** The page rises over the photo's lower edge on a soft curve, as it does on the site. */
+export const LIP = radius.sheet;
+
+export function PageLip({ arriving }: { arriving?: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: arriving ? (1 - between(arriving.get(), 0.55, 1)) * (LIP + 2) : 0 }] }));
+  return <Animated.View pointerEvents="none" style={[styles.lip, style]} />;
+}
+
+const styles = StyleSheet.create({
+  shade: { position: "absolute", top: 0, left: 0, right: 0 },
+  lip: { position: "absolute", left: 0, right: 0, bottom: -1, height: LIP + 1, borderTopLeftRadius: LIP, borderTopRightRadius: LIP, backgroundColor: color.surface },
+});

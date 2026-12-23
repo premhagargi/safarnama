@@ -10,7 +10,7 @@ import { FADE, RETURN, TRAVEL } from "~/theme/motion";
 import { color, space } from "~/theme/tokens";
 import { RoundButton } from "~/ui/Button";
 import { Txt } from "~/ui/Txt";
-import { landPhoto } from "./flight";
+import { flyingPhoto, landedPhoto } from "./flight";
 import { ZoomPhoto } from "./ZoomPhoto";
 
 /**
@@ -22,7 +22,8 @@ export function Gallery({ trip, start }: { trip: CatalogueTrip; start: number })
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const calm = useReducedMotion();
-  const [flight] = useState(() => landPhoto(trip.slug));
+  const [flight] = useState(() => flyingPhoto(trip.slug));
+  useEffect(landedPhoto, []);
   const [index, setIndex] = useState(start);
   const [zoomed, setZoomed] = useState(false);
   const [bare, setBare] = useState(false);
@@ -90,6 +91,7 @@ export function Gallery({ trip, start }: { trip: CatalogueTrip; start: number })
             onTap={() => setBare(!bare)}
             onClose={close}
             current={i === index}
+            zoomed={zoomed && i === index}
           />
         )}
       />

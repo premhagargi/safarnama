@@ -39,7 +39,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 }
 
 const styles = StyleSheet.create({
-  strip: { flexGrow: 0, marginTop: space.l },
+  strip: { flexGrow: 0, marginTop: space.xs },
   row: { paddingHorizontal: space.gutter, gap: space.s },
   chip: { height: 44, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
   on: { backgroundColor: color.ink },

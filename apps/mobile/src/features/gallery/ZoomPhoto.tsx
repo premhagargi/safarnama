@@ -4,12 +4,12 @@ import { PixelRatio, StyleSheet, View, useWindowDimensions } from "react-native"
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { CataloguePhoto } from "@/data/catalogue";
+import type { CataloguePhoto } from "@/data/catalogue-types";
 import { photoUrl } from "~/lib/photos";
 import { shouldClose } from "~/morph/math";
 import { SHEET } from "~/theme/motion";
 import { sharedPhoto } from "../TripPhoto";
-import { hold, keepUnder, reach } from "./zoom";
+import { hold, keepUnder, reach, restingPlace } from "./zoom";
 
 const MAX = 4;
 const CLOSER = 2.4;
@@ -17,6 +17,8 @@ const CLOSER = 2.4;
 interface Props {
   photo: CataloguePhoto;
   current: boolean;
+  /** Zoomed in: a drag moves the photo, any way it goes. */
+  zoomed: boolean;
   /** 0 = in its place on the trip page, 1 = full screen. */
   t: SharedValue<number>;
   /** How far it has been pulled down to put it away. */
@@ -28,7 +30,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function ZoomPhoto({ photo, current, t, pull, hero, onZoom, onTap, onClose }: Props) {
+export function ZoomPhoto({ photo, current, zoomed, t, pull, hero, onZoom, onTap, onClose }: Props) {
   const { width: W, height: H } = useWindowDimensions();
   // Until the file says otherwise, a photo is taken to be three wide by two high.
   const [shape, setShape] = useState(1.5);
@@ -75,7 +77,8 @@ export function ZoomPhoto({ photo, current, t, pull, hero, onZoom, onTap, onClos
 
   const move = usePanGesture({
     // Sideways belongs to the pager until the photo is zoomed in.
-    activeOffsetY: [-12, 12],
+    activeOffsetX: zoomed ? [-4, 4] : undefined,
+    activeOffsetY: zoomed ? [-4, 4] : [-12, 12],
     maxPointers: 1,
     onActivate: () => {
       "worklet";
@@ -110,6 +113,7 @@ export function ZoomPhoto({ photo, current, t, pull, hero, onZoom, onTap, onClos
     },
   });
   const once = useTapGesture({
+    maxDistance: 10,
     onActivate: () => {
       "worklet";
       scheduleOnRN(onTap);
@@ -118,14 +122,13 @@ export function ZoomPhoto({ photo, current, t, pull, hero, onZoom, onTap, onClos
 
   const gesture = useSimultaneousGestures(pinch, move, useExclusiveGestures(twice, once));
 
-  // On the trip page the photo covers a box as wide as the screen and `hero` tall, at the top.
-  const cover = hero === null ? 1 : Math.max(W / w, hero / h);
+  const home = hero === null ? { scale: 1, x: 0, y: 0 } : restingPlace(w, h, W, H, hero, photo.frame);
   const travel = useAnimatedStyle(() => {
     const k = t.get();
-    const s = cover + (1 - cover) * k;
-    const up = hero === null ? 0 : (hero / 2 - H / 2) * (1 - k);
+    const s = home.scale + (1 - home.scale) * k;
+    const away = 1 - k;
     const shrink = 1 - Math.min(0.12, Math.abs(pull.get()) / H / 2);
-    return { opacity: hero === null ? k : 1, transform: [{ translateX: x.get() }, { translateY: up + y.get() + (current ? pull.get() : 0) }, { scale: s * scale.get() * shrink }] };
+    return { opacity: hero === null ? k : 1, transform: [{ translateX: home.x * away + x.get() }, { translateY: home.y * away + y.get() + (current ? pull.get() : 0) }, { scale: s * scale.get() * shrink }] };
   });
   // Cut to that same box on the way, so a tall photo doesn't spill over the page.
   const cutBelow = useAnimatedStyle(() => ({ transform: [{ translateY: hero === null ? 0 : (hero - H) * (1 - t.get()) }] }));
@@ -133,7 +136,7 @@ export function ZoomPhoto({ photo, current, t, pull, hero, onZoom, onTap, onClos
 
   const base = sharedPhoto(photo);
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={zoomed ? "none" : "pan-x"}>
       <View style={{ width: W, height: H }} collapsable={false} accessible accessibilityRole="image" accessibilityLabel={photo.alt} accessibilityActions={[{ name: "activate", label: "Show or hide the buttons" }]} onAccessibilityAction={onTap}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.clip, cutBelow]}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.centre, undoCut]}>

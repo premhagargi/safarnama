@@ -1,5 +1,5 @@
 /** Reading the catalogue: dates still open, prices from a city, and what a trip costs in days of leave. */
-import type { Catalogue, CatalogueTrip } from "@/data/catalogue";
+import type { Catalogue, CatalogueTrip } from "@/data/catalogue-types";
 import type { Departure, DepartureOrigin, OriginCity } from "@/data/types";
 import { firstDayAway, holidayWithin, leaveDays, setOffAt } from "@/lib/leave";
 

@@ -16,7 +16,7 @@ import { FADE, RETURN, TRAVEL } from "~/theme/motion";
 import { color, type, type TypeName } from "~/theme/tokens";
 import { growth } from "~/ui/Txt";
 import { between, pose, shouldClose, type Box } from "./math";
-import { away, boxOf, land, type Flight, type Part } from "./source";
+import { away, boxOf, flying, landed, type Flight, type Part } from "./source";
 
 interface Morph {
   flight: Flight | null;
@@ -46,10 +46,9 @@ function leave() {
 /** A screen that opens out of a card, and folds back into it. */
 export function MorphScreen({ children }: { children: ReactNode }) {
   const calm = useReducedMotion();
-  const [flight] = useState(() => {
-    const taken = land();
-    return calm ? null : taken;
-  });
+  const [taken] = useState(flying);
+  const flight = calm ? null : taken;
+  useEffect(() => landed(taken), [taken]);
   const t = useSharedValue(0);
   const scroll = useSharedValue(0);
   const leaving = useRef(false);
@@ -184,7 +183,7 @@ export function ToText({ part, as, ink, fixed = false, after = 0, style, childre
 }
 
 /** What is new on this screen. It rises a little into place once the shared parts are on their way. */
-export function Arrive({ after = 0.62, rise = 22, style, children, ...rest }: { after?: number; rise?: number; style?: StyleProp<ViewStyle>; children: ReactNode } & Pick<ViewProps, "pointerEvents" | "onLayout">) {
+export function Arrive({ after = 0.45, rise = 22, style, children, ...rest }: { after?: number; rise?: number; style?: StyleProp<ViewStyle>; children: ReactNode } & Pick<ViewProps, "pointerEvents" | "onLayout">) {
   const { t } = useMorph();
   const coming = useAnimatedStyle(() => {
     const k = between(t.get(), after, 1);

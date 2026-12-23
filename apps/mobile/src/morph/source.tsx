@@ -61,11 +61,15 @@ export function lift(source: string) {
   waiting = parts.photo ? { source, parts } : null;
 }
 
-/** The new screen takes the flight once. Opened from a link there is none, and it just fades in. */
-export function land(): Flight | null {
-  const flight = waiting;
-  waiting = null;
-  return flight;
+/**
+ * What is on its way to the screen being opened. Opened from a link there is nothing, and it just fades in.
+ * Reading doesn't take it, because React may render a new screen more than once before showing it.
+ */
+export const flying = (): Flight | null => waiting;
+
+/** The new screen is up and has its parts. */
+export function landed(flight: Flight | null) {
+  if (flight && waiting === flight) waiting = null;
 }
 
 function useSourcePart(source: string, part: Part, look: Look) {

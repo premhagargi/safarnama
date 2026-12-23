@@ -8,35 +8,21 @@
 import crypto from "crypto";
 import { DESTINATIONS } from "./destinations";
 import manifest from "./media-manifest.json" with { type: "json" };
-import { mediaFor, photosFor } from "./media";
+import { framing, mediaFor, photosFor } from "./media";
 import { ORIGINS } from "./origins";
 import { allTrips } from "./queries";
-import type { OriginCity, Trip } from "./types";
+import type { Catalogue, CataloguePhoto, CatalogueTrip } from "./catalogue-types";
+import type { Trip } from "./types";
 
-export interface CataloguePhoto {
-  /** Site path or full https address. */
-  src: string;
-  alt: string;
-  /** Widths that exist as `-<width>.webp` beside a site photo; empty when the host resizes by itself. */
-  widths: number[];
-}
-
-export interface CatalogueTrip extends Omit<Trip, "seo" | "provisional"> {
-  photos: CataloguePhoto[];
-  /** Dominant colour of the lead photo, shown while it loads. */
-  tone: string;
-}
-
-export interface Catalogue {
-  version: string;
-  origins: { slug: OriginCity; name: string }[];
-  destinations: { slug: string; city: string; region: string }[];
-  trips: CatalogueTrip[];
+function frameOf(src: string): CataloguePhoto["frame"] {
+  const f = framing(src);
+  const [x = 50, y = 50] = (f["--at-phone"] ?? "").split(" ").map(parseFloat);
+  return { x, y, rise: parseFloat(f["--rise"] ?? "0") };
 }
 
 function photos(slug: string, city: string): CataloguePhoto[] {
   const widths = manifest as Record<string, number[]>;
-  return photosFor(slug, city).map((p) => ({ ...p, widths: widths[p.src] ?? [] }));
+  return photosFor(slug, city).map((p) => ({ ...p, widths: widths[p.src] ?? [], frame: frameOf(p.src) }));
 }
 
 function toCatalogueTrip({ seo: _seo, provisional: _provisional, ...trip }: Trip): CatalogueTrip {
@@ -48,9 +34,7 @@ function toCatalogueTrip({ seo: _seo, provisional: _provisional, ...trip }: Trip
 function ownCovers(trips: CatalogueTrip[]): CatalogueTrip[] {
   const taken = new Set<string>();
   return trips.map((trip) => {
-    // Files on our own site first, since a cover has to be there when the page opens.
-    const free = trip.photos.filter((p) => !taken.has(p.src));
-    const cover = free.find((p) => p.widths.length > 0) ?? free[0] ?? trip.photos[0];
+    const cover = trip.photos.find((p) => !taken.has(p.src)) ?? trip.photos[0];
     if (!cover) return trip;
     taken.add(cover.src);
     return { ...trip, photos: [cover, ...trip.photos.filter((p) => p !== cover)] };

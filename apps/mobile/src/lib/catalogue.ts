@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Catalogue } from "@/data/catalogue";
+import type { Catalogue } from "@/data/catalogue-types";
 import { api } from "./api";
 import type { Live } from "./trips";
 
