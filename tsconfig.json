@@ -38,7 +38,8 @@
   "exclude": [
     "node_modules",
     "out",
-    "scripts"
+    "scripts",
+    "apps"
   ],
   "ts-node": {
     "compilerOptions": {
