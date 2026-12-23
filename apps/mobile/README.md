@@ -14,7 +14,7 @@ date, a price or a refund can't say one thing here and another there.
 
 ## Check it
 
-    npm run typecheck && npm run lint && npm test
+    npm run check
 
 ## Shared with the site
 
@@ -32,3 +32,25 @@ cancellation rules, icon paths and types. `metro.config.js` lets the app read th
 - `src/theme` colours, type, spacing and springs
 
 A push that only touches `apps/` doesn't rebuild the site (`scripts/vercel-ignore.sh`).
+
+## Put a test version on a phone
+
+The site has to be live with the changes on the `app-server` branch, and both files in `docs/db/2026-12-24-*.sql` run once in
+Supabase, app sessions first. Then:
+
+    cd apps/mobile
+    npm install
+    npx eas-cli@latest login
+    npx eas-cli@latest init
+    npx eas-cli@latest build --platform android --profile preview
+
+`init` links this folder to a project in the Expo account and writes its id into `app.json`; commit that. The build ends with a
+link to open on the phone. Android needs no Play Store account. An iPhone build needs a paid Apple Developer account and
+`npx eas-cli@latest device:create` first.
+
+## Notifications
+
+What they say is in one file on the site's side, `src/lib/push/words.ts`. Which exist and when they may arrive is in
+`src/lib/push/rules.ts`. The evening reminders of a trip are kept on the phone (`src/features/notify/evenings.ts`).
+To reach a real phone they need a Firebase project (its `google-services.json` in this folder, named under `android` in
+`app.json`, and its service account key given to Expo) and, for iPhone, the key Expo makes with a paid Apple account.

@@ -39,7 +39,11 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "single",
@@ -54,15 +58,14 @@
           "faceIDPermission": false
         }
       ],
-      "@onexdestiny/passport-scanner",
       [
         "expo-image-picker",
         {
           "photosPermission": false,
-          "cameraPermission": false,
           "microphonePermission": false
         }
       ],
+      "@onexdestiny/passport-scanner",
       [
         "expo-notifications",
         {
