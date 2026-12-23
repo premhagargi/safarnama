@@ -39,7 +39,8 @@
     "node_modules",
     "out",
     "scripts",
-    "apps"
+    "apps",
+    "packages"
   ],
   "ts-node": {
     "compilerOptions": {

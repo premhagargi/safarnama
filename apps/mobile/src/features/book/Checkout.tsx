@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { BackHandler, StyleSheet, View, type LayoutChangeEvent, type TextInput } from "react-native";
-import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
+import { useEffect, useState, type ReactNode } from "react";
+import { BackHandler, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COOLING_HOURS, POLICY_SUMMARY, daysUntil, COOLING_MIN_DAYS } from "@/lib/cancellation-policy";
 import { dateSpan } from "@/lib/leave";
@@ -22,6 +22,7 @@ import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
+import { usePlaces } from "~/ui/usePlaces";
 import { TripPhoto } from "../TripPhoto";
 import { change, nobody, type Person } from "./draft";
 import { AgeAndGender, FillIn, type SavedPerson } from "./PersonFields";
@@ -39,10 +40,8 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
   const saved = useQuery({ queryKey: ["mine", "people"], queryFn: ({ signal }) => api<{ travellers: SavedPerson[] }>("/api/user/travellers", { signal }), staleTime: 5 * 60_000 });
   const people = saved.data?.travellers.slice(0, 6) ?? [];
   const [wrong, setWrong] = useState<{ field: FieldId; text: string } | null>(null);
-  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  const { scroll, mark, keep, show, focus } = usePlaces();
   const [foot, setFoot] = useState(96);
-  const marks = useRef(new Map<string, number>());
-  const inputs = useRef(new Map<string, ComponentRef<typeof TextInput>>());
 
   const { place } = splitName(trip.name);
   const from = data?.origins.find((o) => o.slug === date.row.city)?.name ?? "";
@@ -64,8 +63,6 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
     return () => sub.remove();
   }, [busy]);
 
-  const mark = (id: string, e: LayoutChangeEvent) => void marks.current.set(id, e.nativeEvent.layout.y);
-  const keep = (id: FieldId, node: ComponentRef<typeof TextInput> | null) => void (node ? inputs.current.set(id, node) : inputs.current.delete(id));
   const error = (id: FieldId) => (wrong?.field === id ? wrong.text : null);
   const fix = (id: FieldId) => {
     if (wrong?.field === id) setWrong(null);
@@ -87,9 +84,7 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
       haptic.fix();
       setWrong(problem);
       const part = problem.field.startsWith("other") ? `other.${problem.field.split(".")[1]}` : problem.field.startsWith("emergency") ? "emergency" : problem.field === "terms" ? "terms" : "you";
-      const y = marks.current.get(part);
-      if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
-      inputs.current.get(problem.field)?.focus();
+      show(problem.field, part);
       return;
     }
     setWrong(null);
@@ -131,7 +126,7 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
 
         <Part title="You" onLayout={(e) => mark("you", e)}>
           <FillIn people={people} onPick={setYou} />
-          <Field ref={(n) => keep("you.name", n)} label="Full name, as on your ID" value={draft.you.name} onChangeText={(name) => setYou({ ...draft.you, name })} error={error("you.name")} autoComplete="name" textContentType="name" autoCapitalize="words" returnKeyType="next" onSubmitEditing={() => inputs.current.get("phone")?.focus()} maxLength={80} editable={!busy} />
+          <Field ref={(n) => keep("you.name", n)} label="Full name, as on your ID" value={draft.you.name} onChangeText={(name) => setYou({ ...draft.you, name })} error={error("you.name")} autoComplete="name" textContentType="name" autoCapitalize="words" returnKeyType="next" onSubmitEditing={() => focus("phone")} maxLength={80} editable={!busy} />
           <Field ref={(n) => keep("phone", n)} label="Mobile number" value={draft.phone} onChangeText={(phone) => (change({ phone }), fix("phone"))} error={error("phone")} placeholder="98765 43210" keyboardType="phone-pad" inputMode="tel" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} editable={!busy} />
           <AgeAndGender person={draft.you} onChange={setYou} who="you" error={error("you.age")} />
           <Check on={draft.whatsapp} onChange={(whatsapp) => change({ whatsapp })} label="Send updates about this booking on WhatsApp">

@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Trip } from "@/data/types";
 import { tripView, type StageBooking, type TripDocs, type TripView } from "@/lib/trip-stage";
+import type { Papers } from "../documents/data";
 import { api } from "~/lib/api";
 import { useGuest } from "~/lib/session";
 import type { CatalogueTrip } from "~/lib/trips";
@@ -33,7 +34,7 @@ export function useDocs(booking: Booking | undefined) {
   const on = booking?.status === "CONFIRMED";
   return useQuery({
     queryKey: ["mine", "docs", booking?.bookingNumber],
-    queryFn: ({ signal }) => api<{ needed: TripDocs | null }>(`/api/documents/mine?booking=${encodeURIComponent(booking?.bookingNumber ?? "")}`, { signal }).then((r) => r.needed),
+    queryFn: ({ signal }) => api<{ needed: (TripDocs & Papers) | null }>(`/api/documents/mine?booking=${encodeURIComponent(booking?.bookingNumber ?? "")}`, { signal }).then((r) => r.needed),
     enabled: on,
     staleTime: 30_000,
     meta: { keep: true },

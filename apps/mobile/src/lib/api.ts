@@ -28,6 +28,8 @@ type Json = Record<string, unknown> | unknown[];
 export interface ApiOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: Json;
+  /** A form with a file in it, in place of `body`. */
+  form?: FormData;
   headers?: Record<string, string>;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -75,7 +77,7 @@ async function send(path: string, opts: ApiOptions, token: string | null): Promi
   opts.signal?.addEventListener("abort", stop, { once: true });
   try {
     return await fetch(apiUrl(path), {
-      method: opts.method ?? (opts.body ? "POST" : "GET"),
+      method: opts.method ?? (opts.body || opts.form ? "POST" : "GET"),
       // The app signs in with its own token. Leaving cookies out keeps an old one from answering for someone else.
       credentials: "omit",
       headers: {
@@ -86,7 +88,7 @@ async function send(path: string, opts: ApiOptions, token: string | null): Promi
         ...(opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}),
         ...opts.headers,
       },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      body: opts.form ?? (opts.body ? JSON.stringify(opts.body) : undefined),
       signal: controller.signal,
     });
   } catch (cause) {
@@ -115,4 +117,10 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
 /** What to show for any failure, the unexpected ones included. */
 export function explain(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+}
+
+/** For a file the phone downloads by itself, outside `api`. */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const token = await session.token();
+  return { "X-OXD-Client": "app", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }

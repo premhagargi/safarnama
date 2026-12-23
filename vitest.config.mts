@@ -6,7 +6,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     testTimeout: 20000,
-    exclude: [...configDefaults.exclude, "apps/**"],
+    exclude: [...configDefaults.exclude, "apps/**", "packages/**"],
     setupFiles: ["./tests/setup.ts"],
   },
   resolve: {
