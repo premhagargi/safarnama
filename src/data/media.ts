@@ -277,6 +277,17 @@ export function photosFor(slug: string, city: string): Photo[] {
 
 /** Responsive variants for a .jpg path produced by scripts/optimise-media.mjs. */
 export function variants(src: string) {
+  // Unsplash resizes on request, so a phone never downloads the desktop file.
+  if (src.startsWith("https://images.unsplash.com/")) {
+    const at = (w: number) => {
+      const u = new URL(src);
+      u.searchParams.delete("auto");
+      u.searchParams.set("fm", "webp");
+      u.searchParams.set("w", String(w));
+      return `${u.href} ${w}w`;
+    };
+    return { avif: "", webp: [640, 1080, 1600, 2000].map(at).join(", "), jpg: src, hasVariants: true };
+  }
   const base = src.replace(/\.(jpe?g|png)$/i, "");
   // Only advertise widths that were actually generated for this file.
   const widths = (manifest as Record<string, number[]>)[src] ?? [];

@@ -35,7 +35,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const activeTab = TABS.find((t) => t.href !== "/" && t.href !== "/account/" && path.startsWith(t.href))?.href ?? "/account/";
 
   return (
-    <div className="min-h-svh bg-paper-50 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
+    <div className="min-h-svh bg-paper-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
       {/* Padded by the top safe area so, when the site runs full screen on a phone,
           nothing here sits under the status bar where taps don't reach the page. */}
       <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 pt-[env(safe-area-inset-top)] print:hidden">

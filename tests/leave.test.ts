@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PLACES } from "@/components/art/places";
-import { DESTINATIONS } from "@/data/destinations";
 import { leaveTripsByCity, leaveTripsFrom } from "@/data/leave-trips";
-import { ORIGINS } from "@/data/origins";
 import { getTrip } from "@/data/queries";
 import { countWord, dateSpan, firstDayAway, holidayWithin, leaveDays } from "@/lib/leave";
 
@@ -67,10 +64,6 @@ describe("Trips by leave", () => {
     }
   });
 
-  it("has a drawing for every destination, so any trip can lead", () => {
-    for (const d of DESTINATIONS) expect(PLACES[d.slug], d.slug).toHaveLength(4);
-    expect(ORIGINS).toHaveLength(5);
-  });
 });
 
 describe("Setting off the day before", () => {

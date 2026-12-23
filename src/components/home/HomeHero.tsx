@@ -24,7 +24,7 @@ function whenLine(t: LeaveTrip): string {
 function Lead({ trip }: { trip: LeaveTrip }) {
   return (
     <div key={trip.href} className="oxd-swap-in">
-      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.5rem,4.1vw,4.25rem)] lg:leading-[1.03]">
+      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.4rem,3.75vw,3.6rem)] lg:leading-[1.03]">
         <span className="block">{leaveLine(trip)}</span>
         <span className="block">
           {countWord(trip.days)} days in {trip.place}.
@@ -52,7 +52,7 @@ function Lead({ trip }: { trip: LeaveTrip }) {
 function NoDates() {
   return (
     <div>
-      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.5rem,4.1vw,4.25rem)]">
+      <h1 className="text-[clamp(1.7rem,8.1vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink lg:text-[clamp(2.4rem,3.75vw,3.6rem)]">
         New dates are being fixed.
       </h1>
       <p className="mt-2.5 max-w-[36ch] text-base text-ink-soft lg:text-lg">Tell us where you want to go, and we&rsquo;ll write when it opens.</p>
@@ -65,32 +65,34 @@ function NoDates() {
 
 /**
  * The home page opens on the easiest trip to say yes to: the one that costs the
- * fewest days of leave from the visitor's city, with that place drawn behind it.
+ * fewest days of leave from the visitor's city, beside a photo of that place.
  * The city comes from the picker, and the whole block follows it.
  */
-export function HomeHero({ byCity, scenes }: { byCity: LeaveTripsByCity; scenes: Record<string, ReactNode> }) {
+export function HomeHero({ byCity, photos }: { byCity: LeaveTripsByCity; photos: Record<string, ReactNode> }) {
   const { origin } = useOrigin();
   const lead: LeaveTrip | undefined = byCity[origin][0];
 
   return (
     <section aria-label={`Trips from ${originName(origin)}`} className="relative z-20 bg-paper-0">
-      <div className="oxd-sky relative isolate flex flex-col overflow-hidden lg:min-h-[max(640px,min(calc(36.2vw+130px),880px))]">
-        <div className="wrap relative z-10 px-5 pt-[68px] md:px-8 lg:pt-[100px] xl:px-14">
-          <div className="flex min-h-[15.75rem] flex-col lg:max-w-[45vw] 2xl:max-w-[640px]">
-            <div className="mb-1.5 flex h-12 items-center justify-between lg:mb-3">
-              <OriginPicker look="plain" align="left" />
-              <Link href="/search/" aria-label="Search trips" className="grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-colors hover:bg-white md:hidden">
-                <HouseIcon name="search" size={20} />
-              </Link>
+      <div className="oxd-hero relative overflow-hidden lg:min-h-[clamp(600px,46vw,760px)]">
+        <div className="oxd-hero__words relative z-10 bg-sky-soft lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[62%] lg:items-center">
+          <div className="px-5 pb-10 pt-[68px] md:px-8 md:pb-12 lg:pb-[104px] lg:pl-[max(32px,calc((100vw-1440px)/2+32px))] lg:pr-12 lg:pt-[72px] xl:pl-[max(56px,calc((100vw-1440px)/2+56px))]">
+            <div className="flex min-h-[15.75rem] flex-col lg:min-h-0">
+              <div className="mb-1.5 flex h-12 items-center justify-between lg:mb-3">
+                <OriginPicker look="plain" align="left" />
+                <Link href="/search/" aria-label="Search trips" className="grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-colors hover:bg-white md:hidden">
+                  <HouseIcon name="search" size={20} />
+                </Link>
+              </div>
+              {lead ? <Lead trip={lead} /> : <NoDates />}
             </div>
-            {lead ? <Lead trip={lead} /> : <NoDates />}
           </div>
         </div>
-        <div key={lead?.destination ?? "none"} className="mt-1 aspect-[360/188] w-full md:aspect-[1440/500] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:aspect-auto lg:h-[min(36.2vw,100%)]">
-          {lead ? scenes[lead.destination] : null}
+        <div key={lead?.destination ?? "none"} className="relative -mt-[var(--bend)] aspect-[360/300] w-full overflow-hidden bg-paper-100 md:aspect-[16/8] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[56%]">
+          {lead ? photos[lead.destination] : null}
         </div>
       </div>
-      <div className="wrap relative z-30 -mt-9 hidden md:block">
+      <div className="wrap relative z-30 -mt-[60px] hidden md:block">
         <HeroSearchBar />
       </div>
     </section>

@@ -67,7 +67,7 @@ export const ScenePicture = memo(function ScenePicture({
       {hasPortraitVariants && portraitWebp ? (
         <source media="(max-width: 767px)" type="image/webp" srcSet={portraitWebp} sizes={sizes} />
       ) : null}
-      {hasVariants ? <source type="image/avif" srcSet={avif} sizes={sizes} /> : null}
+      {hasVariants && avif ? <source type="image/avif" srcSet={avif} sizes={sizes} /> : null}
       {hasVariants ? <source type="image/webp" srcSet={webp} sizes={sizes} /> : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

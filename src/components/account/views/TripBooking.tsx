@@ -1,23 +1,28 @@
 "use client";
 
-import { CancelBooking } from "../CancelBooking";
-import { DocumentsLink } from "@/components/documents/DocumentsLink";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Scene } from "@/components/art/Scene";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { DocumentsLink } from "@/components/documents/DocumentsLink";
 import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
-import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { tripPath } from "@/data/queries";
 import type { OriginCity } from "@/data/types";
-import { dateRangeTitle, rupees, year } from "@/lib/format";
-import { bookingStatus, tripFor, useBookings } from "../data";
-import { Badge, copy, EmptyState, formatDate, LoadError, Loading, SectionTitle } from "../ui";
-import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { api, ApiError } from "@/lib/client-api";
+import { rupees } from "@/lib/format";
+import { dateSpan } from "@/lib/leave";
+import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
 import { PAYMENTS_ENABLED, isReservation } from "@/lib/payments-mode";
+import { supportPhone } from "@/lib/site";
+import { tripView, type TripDocs } from "@/lib/trip-stage";
+import { CancelBooking } from "../CancelBooking";
+import { tripFor, useBookings } from "../data";
+import { DayPlan, TripDays } from "../trip/TripDays";
+import { TripHero } from "../trip/TripHero";
+import { TripSteps } from "../trip/TripSteps";
+import type { CustomerBooking } from "../types";
+import { copy, EmptyState, formatDate, LoadError } from "../ui";
 
 /** "offline_cash" reads as "Cash, paid to our team"; gateway methods ("upi", "card") read as themselves. */
 function methodLabel(m: string): string {
@@ -29,56 +34,44 @@ function methodLabel(m: string): string {
   return m === "upi" ? "UPI" : m.charAt(0).toUpperCase() + m.slice(1);
 }
 
-function Line({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-6 py-3">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="min-w-0 break-words text-right text-sm font-semibold">{children}</dd>
-    </div>
-  );
-}
+const DOC_KEY = "trip-documents";
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-t border-paper-line pt-6">
-      <SectionTitle>{title}</SectionTitle>
-      {children}
-    </section>
-  );
-}
-
-/** Shown only when this booking still takes passports or ID. */
-function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
-  const { data } = useQuery({
-    queryKey: ["trip-documents", bookingNumber],
-    queryFn: () => api<{ needed: { url: string; sent: number; fromGuest: number; travellers: number; passport: boolean; visa: boolean } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
+/** null when the booking needs none; undefined until we know. A failed look-up is treated as none, never as an error on the page. */
+function useTripDocs(bookingNumber: string, on: boolean) {
+  const { data, isPending, isError } = useQuery({
+    queryKey: [DOC_KEY, bookingNumber],
+    queryFn: () => api<{ needed: TripDocs | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
+    enabled: on,
     retry: 1,
   });
-  const n = data?.needed;
-  if (!n) return null;
-  return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-100 p-4 print:hidden">
-      <p className="text-sm font-semibold">
-        {n.sent >= n.travellers
-          ? `Everyone's ${n.visa ? "passport and visa are" : n.passport ? "passport is" : "documents are"} ready.`
-          : n.fromGuest >= n.travellers
-            ? n.visa
-              ? "All sent. We're working on the visa."
-              : "All sent. We're checking them."
-            : `${n.visa ? "Passports and visas" : n.passport ? "Passports" : "Travel documents"}: ${n.fromGuest} of ${n.travellers} sent.`}
-      </p>
-      <DocumentsLink href={n.url} className="btn btn-ghost-paper" label={n.fromGuest >= n.travellers ? "View" : n.visa ? "Continue" : n.passport ? "Add passports" : "Add documents"} />
-    </div>
-  );
+  if (!on || isError) return null;
+  return isPending ? undefined : (data?.needed ?? null);
 }
+
+/** The time, refreshed each half minute, so "in 20 minutes" stays true while the page is open. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const timer = window.setInterval(tick, 30_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  return now;
+}
+
+const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors";
+const primary = `${pill} bg-crimson text-white hover:bg-crimson-deep`;
 
 export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
   const { data: bookings, isPending, isError, refetch } = useBookings();
+  const booking = bookings?.find((b) => b.bookingNumber === bookingNumber);
 
-  if (isPending) return <Loading />;
+  if (isPending) return <TripSkeleton />;
   if (isError) return <LoadError onRetry={() => void refetch()} />;
-
-  const booking = bookings.find((b) => b.bookingNumber === bookingNumber);
   if (!booking) {
     return (
       <EmptyState icon="document" title="Booking not found" text="This booking is not on your account.">
@@ -86,154 +79,187 @@ export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
       </EmptyState>
     );
   }
+  return <BookedTrip booking={booking} />;
+}
 
+function BookedTrip({ booking }: { booking: CustomerBooking }) {
+  const now = useNow();
   const { trip, departure, origin } = tripFor(booking);
-  const status = bookingStatus(booking);
+  const docs = useTripDocs(booking.bookingNumber, booking.status === "CONFIRMED");
+  // Wait for the documents before choosing a headline, so it never says "all set" and then changes its mind.
+  if (docs === undefined) return <TripSkeleton />;
+
+  const travellers = booking.manifest.length ? booking.manifest : [{ fullName: booking.leadName, isLead: true }];
+  const view = tripView({
+    booking: { ...booking, names: travellers.map((t) => t.fullName) },
+    trip,
+    departure,
+    origin,
+    docs,
+    fallbackName: booking.package?.name,
+    now,
+  });
+
   const payment = booking.payments[0];
   // Money came in at some point, so there is something to bill.
   const paid = booking.payments.some((p) => ["CAPTURED", "REFUNDED", "PARTIAL_REFUND"].includes(p.status));
-  // The balance is due 21 days before departure (the checkout's own words).
-  const balanceDue = departure
-    ? new Date(new Date(departure.start).getTime() - 21 * 86_400_000).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      })
-    : null;
-  const travellers = booking.manifest.length ? booking.manifest : [{ fullName: booking.leadName, isLead: true }];
+  const balance =
+    booking.paidAmount > 0 && booking.paidAmount < booking.totalAmount && booking.refundedAmount === 0 && ["CONFIRMED", "PENDING", "PAYMENT_INITIATED"].includes(booking.status)
+      ? booking.totalAmount - booking.paidAmount
+      : 0;
+  const help = `/support?booking=${encodeURIComponent(booking.bookingNumber)}&from=trip`;
+  const canPay = !PAYMENTS_ENABLED && isReservation(booking);
+  const today = view.day && trip ? trip.itinerary.find((d) => d.day === view.day) : undefined;
+  const phone = supportPhone();
+  const onTheWay = view.stage === "travel" || view.stage === "eve";
 
   return (
-    <article className="grid max-w-2xl gap-6">
-      {trip ? (
-        <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-paper-100 print:hidden">
-          <Scene
-            destination={getDestination(trip.destination)}
-            decorative
-            priority
-            sizes="(min-width: 1024px) 672px, 100vw"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-      ) : null}
-
-      <header className="grid justify-items-start gap-2">
-        <Badge tone={status.tone}>{status.label}</Badge>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-medium leading-tight">
-          {trip?.name ?? booking.package?.name ?? "Your trip"}
-        </h1>
-        {departure ? (
-          <p className="text-ink-muted">
-            {dateRangeTitle(departure.start, departure.end)} {year(departure.start)}
-            {trip && trip.transit !== null && origin ? ` · from ${originName(origin as OriginCity)}` : ""}
-          </p>
-        ) : null}
-      </header>
-
-      <div className="flex flex-wrap gap-3 print:hidden">
-        {!PAYMENTS_ENABLED && isReservation(booking) ? (
+    <article className="grid gap-9 lg:gap-12">
+      <TripHero view={view} place={trip?.destination ?? null} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
+        {view.stage === "act" && docs ? (
+          <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
+        ) : view.stage === "pay" && canPay ? (
           <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
-        ) : null}
-        {trip ? <Link href={tripPath(trip)} className="btn btn-crimson">View itinerary</Link> : null}
-        <Link href={`/support?booking=${encodeURIComponent(booking.bookingNumber)}&from=trip`} className="btn btn-ghost-paper">
-          Get help
-        </Link>
-        {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) ? (
-          <CancelBooking bookingNumber={booking.bookingNumber} />
-        ) : null}
-        {paid ? (
-          <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">
-            <Icon name="invoice" size={18} />
-            Invoice
+        ) : onTheWay ? (
+          <a href={`tel:${phone.e164}`} className={view.tone === "night" ? `${pill} bg-ivory text-ink hover:bg-white` : primary}>
+            <Icon name="phone" size={18} />
+            Call us
+          </a>
+        ) : view.stage === "closed" || view.stage === "done" ? (
+          <Link href={trip ? tripPath(trip) : "/tours/"} className={primary}>
+            {view.stage === "done" ? "See the trip again" : "See other dates"}
           </Link>
         ) : null}
+      </TripHero>
+
+      {/* On paper the page is a record, so it opens with the trip's name and dates. */}
+      <header className="hidden print:block">
+        <p className="text-2xl font-bold">{trip?.name ?? booking.package?.name ?? "Your trip"}</p>
+        {departure ? <p>{dateSpan(departure.start, departure.end)} {departure.start.slice(0, 4)}</p> : null}
+      </header>
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-12">
+        <div className="grid min-w-0 content-start gap-10 lg:gap-12">
+          {today ? (
+            <section aria-labelledby="today-h">
+              <h2 id="today-h" className="h-block">Today, day {today.day}</h2>
+              <DayPlan rows={today.rows} past={view.now === null ? 0 : view.now} />
+            </section>
+          ) : null}
+          {view.steps.length > 0 ? (
+            <section aria-labelledby="steps-h">
+              <h2 id="steps-h" className="h-block">Where things stand</h2>
+              <TripSteps steps={view.steps} />
+            </section>
+          ) : null}
+          {trip && departure && view.stage !== "closed" ? (
+            <section aria-labelledby="plan-h" className="print:hidden">
+              <h2 id="plan-h" className="h-block">Day by day</h2>
+              <TripDays days={trip.itinerary} start={departure.start} today={null} />
+              <Link href={tripPath(trip)} className="mt-3 inline-flex min-h-11 items-center text-base font-semibold text-crimson underline-offset-4 hover:underline">
+                Photos, stay and meals
+              </Link>
+            </section>
+          ) : null}
+        </div>
+
+        <section aria-labelledby="booking-h" className="min-w-0">
+          <h2 id="booking-h" className="h-block">Your booking</h2>
+          <dl className="grid gap-4 text-[0.9375rem]">
+            <Fact label="Booking number">
+              <button type="button" onClick={() => copy(booking.bookingNumber, "Booking number")} className="-my-1 inline-flex min-h-9 cursor-pointer items-center gap-2 text-left">
+                {booking.bookingNumber}
+                <Icon name="copy" size={16} className="flex-none text-ink-muted print:hidden" />
+              </button>
+            </Fact>
+            {departure ? (
+              <Fact label="Dates">
+                {dateSpan(departure.start, departure.end)} {departure.start.slice(0, 4)}
+                {trip && trip.transit !== null && origin ? <Sub>From {originName(origin as OriginCity)}</Sub> : null}
+              </Fact>
+            ) : null}
+            <Fact label={booking.travellers === 1 ? "Traveller" : `Travellers, ${booking.travellers}`}>
+              {travellers.map((p, i) => (
+                <span key={i} className="block [&+&]:mt-1.5">
+                  {p.fullName || "Guest"}
+                  {traits(p, booking) ? <Sub>{traits(p, booking)}</Sub> : null}
+                </span>
+              ))}
+            </Fact>
+            <Fact label="Room">{booking.roomPreference === "single" ? "Single room" : "Twin share"}</Fact>
+            <Fact label="Total, taxes included">
+              <span className="tnum">{rupees(booking.totalAmount)}</span>
+              {booking.paidAmount > 0 ? <Sub>{rupees(booking.paidAmount)} paid{payment?.paymentMethod ? `, ${methodLabel(payment.paymentMethod)}` : ""}</Sub> : null}
+              {balance > 0 ? <Sub>{rupees(balance)} to pay{departure ? `, due 21 days before you leave` : ""}</Sub> : null}
+              {booking.refundedAmount > 0 ? <Sub>{rupees(booking.refundedAmount)} refunded</Sub> : null}
+              {booking.latestRefund?.status === "PROCESSED" && booking.latestRefund.arn ? <Sub>Bank reference {booking.latestRefund.arn}</Sub> : null}
+              {booking.pendingRefundAmount > 0 ? <Sub>{rupees(booking.pendingRefundAmount)} refund on its way</Sub> : null}
+            </Fact>
+            {payment?.gatewayPaymentId ? <Fact label="Payment reference">{payment.gatewayPaymentId}</Fact> : null}
+            <Fact label="We write to">
+              {booking.leadEmail}
+              <Sub>{booking.leadPhone}</Sub>
+            </Fact>
+            {booking.emergencyContact ? (
+              <Fact label="Emergency contact">
+                {[booking.emergencyContact.name, booking.emergencyContact.relation].filter(Boolean).join(", ") || "On file"}
+                <Sub>{booking.emergencyContact.phone}</Sub>
+              </Fact>
+            ) : null}
+            {booking.gstin ? (
+              <Fact label="GST invoice">
+                {booking.companyName}
+                <Sub>{booking.gstin}</Sub>
+              </Fact>
+            ) : null}
+            <Fact label="Booked on">{formatDate(booking.createdAt)}</Fact>
+          </dl>
+          <div className="mt-6 flex flex-wrap gap-2.5 lg:grid print:hidden">
+            {paid ? (
+              <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/invoice/`} className="btn btn-ghost-paper">
+                <Icon name="invoice" size={18} />
+                Invoice
+              </Link>
+            ) : null}
+            <Link href={help} className="btn btn-ghost-paper">Get help</Link>
+            {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) && !["travel", "done"].includes(view.stage) ? (
+              <CancelBooking bookingNumber={booking.bookingNumber} />
+            ) : null}
+          </div>
+        </section>
       </div>
-
-      <Block title="Booking">
-        <dl className="divide-y divide-paper-line">
-          <Line label="Reference">
-            <button type="button" onClick={() => copy(booking.bookingNumber, "Reference")} className="inline-flex cursor-pointer items-center gap-2 font-mono">
-              {booking.bookingNumber}
-              <Icon name="copy" size={16} className="print:hidden" />
-            </button>
-          </Line>
-          <Line label="Booked on">{formatDate(booking.createdAt)}</Line>
-          <Line label="Room">{booking.roomPreference === "single" ? "Single room" : "Twin share"}</Line>
-          <Line label="Contact">
-            {booking.leadPhone}
-            <br />
-            {booking.leadEmail}
-          </Line>
-          {booking.emergencyContact ? (
-            <Line label="Emergency contact">
-              {[booking.emergencyContact.name, booking.emergencyContact.relation].filter(Boolean).join(", ") || "On file"}
-              <br />
-              {booking.emergencyContact.phone}
-            </Line>
-          ) : null}
-        </dl>
-      </Block>
-
-      <Block title={`Travellers (${booking.travellers})`}>
-        <TripDocuments bookingNumber={booking.bookingNumber} />
-        <ul className="divide-y divide-paper-line">
-          {travellers.map((p, i) => (
-            <li key={i} className="py-3">
-              <p className="font-semibold">
-                {p.fullName || "Guest"}
-                {p.isLead ? <span className="ml-2 text-xs text-crimson">Lead</span> : null}
-              </p>
-              <p className="text-sm text-ink-muted">
-                {[p.age ? `${p.age} years` : null, p.gender, p.dietary || booking.dietary].filter(Boolean).join(" · ")}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Block>
-
-      <Block title="Payment">
-        <dl className="divide-y divide-paper-line">
-          <Line label="Total, taxes included">
-            <span className="font-price text-base">{rupees(booking.totalAmount)}</span>
-          </Line>
-          {booking.paidAmount > 0 ? (
-            <Line label={booking.paidAmount < booking.totalAmount && booking.refundedAmount === 0 ? "Paid so far" : "Paid"}>
-              <span className="font-price">{rupees(booking.paidAmount)}</span>
-            </Line>
-          ) : null}
-          {booking.paidAmount > 0 &&
-          booking.paidAmount < booking.totalAmount &&
-          booking.refundedAmount === 0 &&
-          ["CONFIRMED", "PENDING", "PAYMENT_INITIATED"].includes(booking.status) ? (
-            <Line label={balanceDue ? `Balance, due by ${balanceDue}` : "Balance due"}>
-              <span className="font-price">{rupees(booking.totalAmount - booking.paidAmount)}</span>
-            </Line>
-          ) : null}
-          {payment?.paymentMethod ? <Line label="Method">{methodLabel(payment.paymentMethod)}</Line> : null}
-          {payment?.gatewayPaymentId ? <Line label="Payment reference">{payment.gatewayPaymentId}</Line> : null}
-          {booking.gstin ? (
-            <Line label="GST invoice">
-              {booking.companyName}
-              <br />
-              {booking.gstin}
-            </Line>
-          ) : null}
-          {booking.refundedAmount > 0 ? (
-            <Line label="Refunded">
-              <span className="font-price">{rupees(booking.refundedAmount)}</span>
-              {booking.latestRefund?.status === "PROCESSED" && booking.latestRefund.arn ? (
-                <span className="block text-xs">Bank reference {booking.latestRefund.arn}</span>
-              ) : null}
-            </Line>
-          ) : null}
-          {booking.pendingRefundAmount > 0 ? (
-            <Line label="Refund on its way">
-              <span className="font-price">{rupees(booking.pendingRefundAmount)}</span>
-            </Line>
-          ) : null}
-        </dl>
-      </Block>
     </article>
+  );
+}
+
+function traits(p: CustomerBooking["manifest"][number], booking: CustomerBooking): string {
+  return [p.age ? `${p.age} years` : null, p.dietary || booking.dietary].filter(Boolean).join(", ");
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid min-w-0 gap-0.5">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="min-w-0 break-words font-semibold leading-snug text-ink">{children}</dd>
+    </div>
+  );
+}
+
+const Sub = ({ children }: { children: ReactNode }) => <span className="block text-sm font-normal leading-snug text-ink-muted">{children}</span>;
+
+/** Holds the page's shape while the booking loads. */
+function TripSkeleton() {
+  const bar = "rounded-full bg-paper-100";
+  return (
+    <div role="status" aria-label="Loading your trip" className="grid animate-pulse gap-9 motion-reduce:animate-none">
+      <div className="oxd-block -mx-4 -mt-6 h-[27rem] bg-paper-100 lg:mx-0 lg:mt-0 lg:h-[340px]" />
+      <div className="grid max-w-md gap-5">
+        <span className={`h-6 w-48 ${bar}`} />
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={`h-5 ${bar}`} style={{ width: `${90 - i * 12}%` }} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -254,7 +280,7 @@ function PayNow({ bookingNumber, amount }: { bookingNumber: string; amount: numb
       onClick={() => pay.mutate()}
       disabled={pay.isPending}
       aria-busy={pay.isPending}
-      className="btn btn-crimson min-w-[10rem] justify-center"
+      className={`${primary} min-w-[10rem] disabled:cursor-wait disabled:opacity-70`}
     >
       {pay.isPending ? "Processing payment…" : `Pay ${rupees(amount)}`}
     </button>

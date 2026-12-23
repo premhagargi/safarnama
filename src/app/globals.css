@@ -566,7 +566,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     max-width: 100%;
   }
   body {
-    background: var(--color-paper-50);
+    background: var(--color-paper-0);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -614,7 +614,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   color: var(--color-ivory);
 }
 .surface-paper {
-  background: var(--color-paper-50);
+  background: var(--color-paper-0);
   color: var(--color-ink);
 }
 
@@ -1740,14 +1740,27 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   animation: oxdShimmer 1.25s ease-in-out infinite;
 }
 
-/* ── The coloured block: what's next, on a colour that says what kind of moment it is ── */
-.oxd-sky,
+/* ── The coloured block: what's next, in words, with a photo of the place behind its curved edge ── */
+.oxd-hero,
+.oxd-block,
 .oxd-hill {
-  --bend: clamp(28px, 4.5vw, 72px);
+  --bend: clamp(28px, 4.5vw, 64px);
 }
-.oxd-sky {
-  background: var(--color-sky-soft);
+.oxd-hero,
+.oxd-block {
   border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
+}
+.oxd-hero__words {
+  border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
+}
+@media (min-width: 1024px) {
+  /* Widest at the top, so the logo in the middle of the header stays on the colour, never on the photo. */
+  .oxd-hero__words {
+    border-radius: 0 0 26% 0 / 0 0 100% 0;
+  }
+  .oxd-block {
+    border-radius: 32px;
+  }
 }
 /* A quieter band further down a page, curved top and bottom. */
 .oxd-hill {
@@ -1761,14 +1774,13 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   letter-spacing: -0.028em;
   text-wrap: balance;
 }
-/* A place builds itself, back to front, when it first shows or the city changes. */
-.oxd-place > g {
-  animation: oxd-place-rise var(--transition-duration-scene) var(--ease-emphasis) both;
-  animation-delay: calc(var(--layer, 0) * 70ms);
-}
-@keyframes oxd-place-rise {
-  from { transform: translateY(calc(60px + var(--layer, 0) * 34px)); }
-  to { transform: none; }
+/* A section heading inside a page, one step below .h-section. */
+.h-block {
+  margin-bottom: 1.125rem;
+  font-weight: 680;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
 }
 .oxd-swap-in { animation: oxd-swap-in var(--transition-duration-base) var(--ease-standard); }
 @keyframes oxd-swap-in {
@@ -1776,7 +1788,6 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   to { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .oxd-place > g,
   .oxd-swap-in { animation: none; }
 }
 

@@ -232,7 +232,10 @@ export function SiteHeader() {
 
           {/* Right */}
           <div className="flex items-center justify-end gap-1.5 lg:gap-2.5 xl:gap-3">
-            <nav aria-label="More" className="hidden items-center lg:flex">
+            <nav
+              aria-label="More"
+              className={`hidden items-center lg:flex ${lightTop && isTransparent ? "rounded-full bg-paper-0 px-2" : ""}`}
+            >
               {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 

@@ -3,7 +3,7 @@ import { CardBack, CardFront, type CardData } from "@/components/card/Destinatio
 import { Card3D } from "@/components/card/Card3D";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Signpost } from "@/components/art/Signpost";
-import { PlaceScene } from "@/components/art/PlaceScene";
+import { Scene } from "@/components/art/Scene";
 import { HomeHero } from "@/components/home/HomeHero";
 import { LeaveList } from "@/components/home/LeaveList";
 import { SocietyIndex, type Door } from "@/components/home/SocietyIndex";
@@ -81,9 +81,12 @@ const HOME_FAQ: FaqItem[] = [
 
 export default function HomePage() {
   const byCity = leaveTripsByCity();
-  // Only the drawings some city opens on are sent to the browser.
+  // Only the photos some city opens on are sent to the browser, and only the one on show is downloaded.
   const leads = [...new Set(Object.values(byCity).flatMap((trips) => (trips[0] ? [trips[0].destination] : [])))];
-  const scenes = Object.fromEntries(leads.map((place) => [place, <PlaceScene key={place} place={place} />]));
+  const photos = Object.fromEntries(leads.map((place) => [
+      place,
+      <Scene key={place} destination={getDestination(place)} decorative priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-0 h-full w-full" />,
+    ]));
 
   const sample = getTrip("spiti-high-desert-circuit");
   const sampleDest = getDestination(sample.destination);
@@ -101,7 +104,7 @@ export default function HomePage() {
 
   return (
     <>
-      <HomeHero byCity={byCity} scenes={scenes} />
+      <HomeHero byCity={byCity} photos={photos} />
       <LeaveList byCity={byCity} />
 
       {/* What we do */}
