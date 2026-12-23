@@ -13,6 +13,8 @@ import { checkDetails, MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking, saveDocument, tripOf } from "@/lib/documents/service";
 import { isBookingOwner } from "@/lib/documents/service";
 import { uploadWindow, windowError } from "@/lib/documents/window";
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailTeamDocumentsIn } from "@/lib/mail/journey";
 import { getAuthFromRequest } from "@/lib/auth";
 import { markPassportUsed, readPassport } from "@/lib/passports/service";
 
@@ -73,6 +75,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     const result = await saveDocument(prisma, booking, index, checked.details, { bytes, mime });
     if (result === "locked") return err("We've already checked this one. Ask us if it needs changing.", 409, "LOCKED");
     if (usedSaved) await markPassportUsed(prisma, usedSaved).catch(() => null);
+    // Everything is in now: tell the team there's checking to do.
+    afterResponse("documents in", async () => {
+      if ((await uploadWindow(prisma, booking)).state === "done") await emailTeamDocumentsIn(prisma, booking);
+    });
     return ok({ saved: true }, 201);
   } catch (e) {
     // Only the kind of error is logged: its message could quote what was sent.

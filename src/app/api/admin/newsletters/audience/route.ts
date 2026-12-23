@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { ok, serverError } from "@/lib/api";
 import { requireAdmin, publicErrorMessage } from "@/lib/admin/guard";
 import { AUDIENCES, audienceCounts } from "@/lib/newsletter/audience";
-import { RESEND_TEST_INBOX, sendMode } from "@/lib/newsletter/provider";
+import { sendMode, testInbox } from "@/lib/newsletter/provider";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     return ok({
       audiences: AUDIENCES.map((a) => ({ ...a, count: counts[a.key] })),
       mode: sendMode(),
-      testInbox: RESEND_TEST_INBOX,
+      testInbox: testInbox(),
       webhookConfigured: Boolean(process.env.RESEND_WEBHOOK_SECRET),
     });
   } catch (e) {

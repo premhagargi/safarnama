@@ -140,7 +140,7 @@ export const MODE_COPY: Record<SendMode, { label: string; line: string }> = {
   },
   test: {
     label: "Test mode",
-    line: "Every email goes to Resend's test inbox, not to readers.",
+    line: "Every email goes to the team's test inbox, not to readers.",
   },
   live: { label: "Live", line: "Emails go to real readers." },
 };

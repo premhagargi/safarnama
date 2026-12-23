@@ -3,6 +3,8 @@
  * state. Used by the CRM and by a guest cancelling their own booking.
  */
 import type { Prisma, RefundReason } from "@prisma/client";
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailRefundIssued } from "@/lib/mail/journey";
 import { ok, err, serverError } from "@/lib/api";
 import { pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { createRazorpayRefund } from "@/lib/razorpay";
@@ -234,7 +236,12 @@ export async function issueRefund(
 
       return { kind: "gateway" as const, refund, booking, payment, amountPaise };
     });
-    if (reservation.kind === "paidBack") return refundResponse(reservation.done);
+    if (reservation.kind === "paidBack") {
+      const doneId = reservation.done.refund.id;
+      // A guest cancelling gets their own cancellation email from that route.
+      if (adminId !== "GUEST") afterResponse("refund email", () => emailRefundIssued(prisma, doneId));
+      return refundResponse(reservation.done);
+    }
 
     // ── 2. Call the gateway outside the transaction ─────────────────────
     let gateway;
@@ -308,6 +315,8 @@ export async function issueRefund(
       return { refund: finalRefund, booking, payment };
     });
 
+    const refundId = result.refund.id;
+    if (adminId !== "GUEST") afterResponse("refund email", () => emailRefundIssued(prisma, refundId));
     return refundResponse(result);
   } catch (e) {
     if (e instanceof RefundRejected) return err(e.message, e.status);

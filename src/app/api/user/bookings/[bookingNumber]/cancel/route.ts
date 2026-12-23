@@ -12,6 +12,8 @@ import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
 import { issueRefund } from "@/lib/issue-refund";
 import { sendCancellationEmail } from "@/lib/email";
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailTeamGuestCancelled } from "@/lib/mail/journey";
 import { cancelQuote, findOwnBooking, type OwnBooking } from "@/lib/guest-cancel";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +75,11 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           if (e instanceof LedgerConflictError) return err(e.message, 409);
           throw e;
         }
-        await sendCancellationEmail({ to: booking.leadEmail, name: booking.leadName, tripName: quote.tripName, reference: booking.bookingNumber, paid: quote.paid, refund: quote.refund });
+        // The email and the team's heads-up go after the reply, so a slow mailbox never holds up the cancel.
+        afterResponse("cancel email", async () => {
+          await sendCancellationEmail({ to: booking.leadEmail, name: booking.leadName, tripName: quote.tripName, reference: booking.bookingNumber, paid: quote.paid, refund: quote.refund });
+          await emailTeamGuestCancelled(prisma, booking.id, quote.refund);
+        });
         return ok({ cancelled: true, refund: quote.refund });
       }
     );

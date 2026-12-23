@@ -36,12 +36,28 @@ import { cameFromFor } from "@/lib/attribution";
 import type { BookingStatus, Prisma } from "@prisma/client";
 import { requireAdmin, pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { canAdminTransition } from "@/lib/booking-status";
-import { confirmBooking, releaseBooking, LedgerConflictError } from "@/lib/seat-ledger";
+import {
+  confirmBooking,
+  releaseBooking,
+  LedgerConflictError,
+} from "@/lib/seat-ledger";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
+import { emailBookingConfirmed } from "@/lib/mail/journey";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
-import { appendPaymentEvent, failedCancellationRefund, fromPaise, unsettledPaidPaise } from "@/lib/refund-ledger";
+import {
+  appendPaymentEvent,
+  failedCancellationRefund,
+  fromPaise,
+  unsettledPaidPaise,
+} from "@/lib/refund-ledger";
 import { readIdempotencyKey, withIdempotency } from "@/lib/idempotency";
-import { OFFLINE_METHOD_LABELS, offlineMethodFromTag, offlineMethodTag, parseReceivedMoney, type ReceivedMoney } from "@/lib/offline-payment";
+import {
+  OFFLINE_METHOD_LABELS,
+  offlineMethodFromTag,
+  offlineMethodTag,
+  parseReceivedMoney,
+  type ReceivedMoney,
+} from "@/lib/offline-payment";
 import { departureDates, packageLabel } from "@/lib/departure-label";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +66,7 @@ export const maxDuration = 60;
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ bookingNumber: string }> }
+  { params }: { params: Promise<{ bookingNumber: string }> },
 ) {
   try {
     const guard = await requireAdmin(req);
@@ -84,7 +100,9 @@ export async function GET(
       _sum: { amount: true },
     });
 
-    const cameFrom = (await cameFromFor(prisma, "BOOKING", [booking.id])).get(booking.id) ?? null;
+    const cameFrom =
+      (await cameFromFor(prisma, "BOOKING", [booking.id])).get(booking.id) ??
+      null;
 
     return ok({
       booking: {
@@ -142,13 +160,15 @@ export async function GET(
             }
           : null,
         manifest: (payload.manifest as unknown[]) || [],
-        emergencyContact: (payload.emergencyContact as Record<string, unknown>) || null,
+        emergencyContact:
+          (payload.emergencyContact as Record<string, unknown>) || null,
         dietary: (payload.dietary as string) || null,
         roomPreference: (payload.roomPreference as string) || "twin",
         gstin: (payload.gstin as string) || null,
         companyName: (payload.companyName as string) || null,
         paymentChoice: (payload.paymentChoice as string) || "full",
-        payableAmount: (payload.payableAmount as number) || Number(booking.totalAmount),
+        payableAmount:
+          (payload.payableAmount as number) || Number(booking.totalAmount),
         adminNotes: inquiry?.adminNotes || null,
         inquiryId: inquiry?.id || null,
       },
@@ -164,24 +184,36 @@ function offlineDetails(method: string | null, eventLog: unknown) {
   const m = offlineMethodFromTag(method);
   if (!m) return { offline: null };
   const entry = Array.isArray(eventLog)
-    ? (eventLog as Record<string, unknown>[]).find((e) => e && e.event === "payment.recorded_offline")
+    ? (eventLog as Record<string, unknown>[]).find(
+        (e) => e && e.event === "payment.recorded_offline",
+      )
     : undefined;
   return {
     offline: {
       method: OFFLINE_METHOD_LABELS[m],
       reference: typeof entry?.reference === "string" ? entry.reference : null,
-      receivedOn: typeof entry?.receivedOn === "string" ? entry.receivedOn : null,
+      receivedOn:
+        typeof entry?.receivedOn === "string" ? entry.receivedOn : null,
     },
   };
 }
 
-const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+const todayIST = () =>
+  new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
-const EDITABLE_STATUSES = ["CONFIRMED", "CANCELLED", "COMPLETED"] as const satisfies readonly BookingStatus[];
+const EDITABLE_STATUSES = [
+  "CONFIRMED",
+  "CANCELLED",
+  "COMPLETED",
+] as const satisfies readonly BookingStatus[];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 class BookingRejected extends Error {
-  constructor(message: string, readonly status: number, readonly code?: string) {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
     super(message);
   }
 }
@@ -195,7 +227,7 @@ async function guardPaidCancel(
   bookingId: string,
   noRefundReason: string | undefined,
   adminId: string,
-  now: Date
+  now: Date,
 ): Promise<void> {
   const unsettled = await unsettledPaidPaise(tx, bookingId);
   if (unsettled <= 0) return;
@@ -203,7 +235,7 @@ async function guardPaidCancel(
     throw new BookingRejected(
       `The guest has paid ₹${fromPaise(unsettled).toLocaleString("en-IN")} that hasn't been refunded. Cancel it with a refund, or say why no money goes back.`,
       409,
-      "REFUND_REQUIRED"
+      "REFUND_REQUIRED",
     );
   }
   const payments = await tx.payment.findMany({
@@ -244,31 +276,45 @@ type PatchInput = {
 function parsePatch(body: Record<string, unknown>): PatchInput | string {
   const input: PatchInput = {};
   if (body.status !== undefined && body.status !== null && body.status !== "") {
-    const status = pickEnum(typeof body.status === "string" ? body.status : null, EDITABLE_STATUSES);
+    const status = pickEnum(
+      typeof body.status === "string" ? body.status : null,
+      EDITABLE_STATUSES,
+    );
     if (!status) return "Status must be CONFIRMED, CANCELLED or COMPLETED";
     input.status = status;
   }
   const noRefund = readNoRefundReason(body.noRefundReason);
-  if (noRefund === "invalid") return "Say in 5 to 500 characters why no money goes back";
+  if (noRefund === "invalid")
+    return "Say in 5 to 500 characters why no money goes back";
   if (noRefund) input.noRefundReason = noRefund;
-  if (body.received !== undefined && body.received !== null) input.received = body.received;
+  if (body.received !== undefined && body.received !== null)
+    input.received = body.received;
   const noPayment = readNoRefundReason(body.noPaymentReason);
-  if (noPayment === "invalid") return "Say in 5 to 500 characters why nothing was paid";
+  if (noPayment === "invalid")
+    return "Say in 5 to 500 characters why nothing was paid";
   if (noPayment) input.noPaymentReason = noPayment;
-  if (input.received && input.noPaymentReason) return "Record the money received, or say why nothing was paid, not both";
+  if (input.received && input.noPaymentReason)
+    return "Record the money received, or say why nothing was paid, not both";
 
   if (body.leadName !== undefined) {
     const name = typeof body.leadName === "string" ? body.leadName.trim() : "";
-    if (name.length < 2 || name.length > 120) return "Lead name must be 2 to 120 characters";
+    if (name.length < 2 || name.length > 120)
+      return "Lead name must be 2 to 120 characters";
     input.leadName = name;
   }
   if (body.leadEmail !== undefined) {
-    const email = typeof body.leadEmail === "string" ? body.leadEmail.trim().toLowerCase() : "";
-    if (!EMAIL_RE.test(email) || email.length > 254) return "Enter a valid email address";
+    const email =
+      typeof body.leadEmail === "string"
+        ? body.leadEmail.trim().toLowerCase()
+        : "";
+    if (!EMAIL_RE.test(email) || email.length > 254)
+      return "Enter a valid email address";
     input.leadEmail = email;
   }
   if (body.leadPhone !== undefined) {
-    const p = normalizePhoneNumber(typeof body.leadPhone === "string" ? body.leadPhone : "");
+    const p = normalizePhoneNumber(
+      typeof body.leadPhone === "string" ? body.leadPhone : "",
+    );
     if (!p.isValid) return "Invalid phone format";
     input.leadPhone = p.normalized;
   }
@@ -286,14 +332,28 @@ async function applyStatus(
   booking: { id: string; status: BookingStatus; totalAmount: Prisma.Decimal },
   to: PatchInput["status"],
   now: Date,
-  cancel: { noRefundReason?: string; adminId: string; received?: unknown; noPaymentReason?: string }
+  cancel: {
+    noRefundReason?: string;
+    adminId: string;
+    received?: unknown;
+    noPaymentReason?: string;
+  },
 ): Promise<void> {
   if (!to || to === booking.status) return;
   if (!canAdminTransition(booking.status, to)) {
-    throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be moved to ${to.toLowerCase()}`, 409);
+    throw new BookingRejected(
+      `A ${booking.status.toLowerCase()} booking can't be moved to ${to.toLowerCase()}`,
+      409,
+    );
   }
   if (to === "CANCELLED") {
-    await guardPaidCancel(tx, booking.id, cancel.noRefundReason, cancel.adminId, now);
+    await guardPaidCancel(
+      tx,
+      booking.id,
+      cancel.noRefundReason,
+      cancel.adminId,
+      now,
+    );
     await releaseBooking(tx, booking.id, "CANCELLED", now);
     return;
   }
@@ -302,8 +362,10 @@ async function applyStatus(
     const res = await confirmBooking(tx, booking.id, now);
     if (!res.confirmed) {
       throw new BookingRejected(
-        res.reason === "seats_unavailable" ? "Not enough seats are left on this trip to confirm it" : "This booking can't be confirmed",
-        409
+        res.reason === "seats_unavailable"
+          ? "Not enough seats are left on this trip to confirm it"
+          : "This booking can't be confirmed",
+        409,
       );
     }
     return;
@@ -313,7 +375,10 @@ async function applyStatus(
     where: { id: booking.id, status: booking.status },
     data: { status: "COMPLETED" },
   });
-  if (res.count !== 1) throw new LedgerConflictError("Booking changed while it was being updated. Reload and try again.");
+  if (res.count !== 1)
+    throw new LedgerConflictError(
+      "Booking changed while it was being updated. Reload and try again.",
+    );
 }
 
 /**
@@ -325,22 +390,36 @@ async function recordMoneyIn(
   tx: Prisma.TransactionClient,
   booking: { id: string; totalAmount: Prisma.Decimal },
   now: Date,
-  opts: { adminId: string; received?: unknown; noPaymentReason?: string }
+  opts: { adminId: string; received?: unknown; noPaymentReason?: string },
 ): Promise<void> {
-  const captured = await tx.payment.count({ where: { bookingId: booking.id, status: { in: ["CAPTURED", "PARTIAL_REFUND"] } } });
+  const captured = await tx.payment.count({
+    where: {
+      bookingId: booking.id,
+      status: { in: ["CAPTURED", "PARTIAL_REFUND"] },
+    },
+  });
   if (captured > 0) return; // The gateway already has the money.
   if (opts.noPaymentReason) {
-    await appendBookingNote(tx, booking.id, `Confirmed with nothing paid: ${opts.noPaymentReason}`, now);
+    await appendBookingNote(
+      tx,
+      booking.id,
+      `Confirmed with nothing paid: ${opts.noPaymentReason}`,
+      now,
+    );
     return;
   }
   if (opts.received === undefined) {
     throw new BookingRejected(
       "No payment is recorded on this booking. Record the money the guest paid, or say why nothing was paid.",
       409,
-      "PAYMENT_REQUIRED"
+      "PAYMENT_REQUIRED",
     );
   }
-  const money: ReceivedMoney | string = parseReceivedMoney(opts.received, Number(booking.totalAmount), todayIST());
+  const money: ReceivedMoney | string = parseReceivedMoney(
+    opts.received,
+    Number(booking.totalAmount),
+    todayIST(),
+  );
   if (typeof money === "string") throw new BookingRejected(money, 400);
   await tx.payment.create({
     data: {
@@ -364,10 +443,20 @@ async function recordMoneyIn(
 }
 
 /** Add a dated line to the booking's staff notes without losing what's there. */
-async function appendBookingNote(tx: Prisma.TransactionClient, bookingId: string, line: string, now: Date) {
+async function appendBookingNote(
+  tx: Prisma.TransactionClient,
+  bookingId: string,
+  line: string,
+  now: Date,
+) {
   const b = await tx.booking.findUniqueOrThrow({
     where: { id: bookingId },
-    select: { bookingNumber: true, leadName: true, leadEmail: true, leadPhone: true },
+    select: {
+      bookingNumber: true,
+      leadName: true,
+      leadEmail: true,
+      leadPhone: true,
+    },
   });
   const linked = await tx.inquiry.findFirst({
     where: { subject: b.bookingNumber, kind: "TRIP" },
@@ -375,13 +464,22 @@ async function appendBookingNote(tx: Prisma.TransactionClient, bookingId: string
     select: { adminNotes: true },
   });
   const stamped = `${now.toISOString().slice(0, 10)}: ${line}`;
-  await saveNotes(tx, b, linked?.adminNotes ? `${linked.adminNotes}\n${stamped}` : stamped);
+  await saveNotes(
+    tx,
+    b,
+    linked?.adminNotes ? `${linked.adminNotes}\n${stamped}` : stamped,
+  );
 }
 
 async function saveNotes(
   tx: Prisma.TransactionClient,
-  booking: { bookingNumber: string; leadName: string; leadEmail: string; leadPhone: string },
-  notes: string
+  booking: {
+    bookingNumber: string;
+    leadName: string;
+    leadEmail: string;
+    leadPhone: string;
+  },
+  notes: string,
 ) {
   const linked = await tx.inquiry.findFirst({
     where: { subject: booking.bookingNumber, kind: "TRIP" },
@@ -389,7 +487,10 @@ async function saveNotes(
     select: { id: true },
   });
   if (linked) {
-    await tx.inquiry.update({ where: { id: linked.id }, data: { adminNotes: notes } });
+    await tx.inquiry.update({
+      where: { id: linked.id },
+      data: { adminNotes: notes },
+    });
     return;
   }
   await tx.inquiry.create({
@@ -409,19 +510,24 @@ function ledgerError(e: unknown, label: string) {
   if (e instanceof BookingRejected) return err(e.message, e.status, e.code);
   if (e instanceof LedgerConflictError) return err(e.message, 409);
   console.error(label, e);
-  return serverError(publicErrorMessage(e, "Couldn't update the booking. Nothing was changed."));
+  return serverError(
+    publicErrorMessage(e, "Couldn't update the booking. Nothing was changed."),
+  );
 }
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ bookingNumber: string }> }
+  { params }: { params: Promise<{ bookingNumber: string }> },
 ) {
   const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const { prisma, admin } = guard;
   const { bookingNumber } = await params;
 
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = (await req.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
   if (!body || typeof body !== "object") return err("Request body required");
 
   return withIdempotency(
@@ -432,7 +538,8 @@ export async function PATCH(
       userId: admin.id,
       body,
       // A status change can record money or move seats, so a retried click must carry a key.
-      required: body.status !== undefined && body.status !== null && body.status !== "",
+      required:
+        body.status !== undefined && body.status !== null && body.status !== "",
     },
     async () => {
       const input = parsePatch(body);
@@ -460,7 +567,10 @@ export async function PATCH(
             if (input.status === "COMPLETED") {
               const dates = departureDates(booking.package.slug);
               if (dates && dates.end > todayIST()) {
-                throw new BookingRejected(`This trip ends on ${dates.end}. Mark it completed once the guest is back.`, 409);
+                throw new BookingRejected(
+                  `This trip ends on ${dates.end}. Mark it completed once the guest is back.`,
+                  409,
+                );
               }
             }
 
@@ -470,7 +580,8 @@ export async function PATCH(
               received: input.received,
               noPaymentReason: input.noPaymentReason,
             });
-            if (input.adminNotes !== undefined) await saveNotes(tx, booking, input.adminNotes);
+            if (input.adminNotes !== undefined)
+              await saveNotes(tx, booking, input.adminNotes);
 
             return tx.booking.update({
               where: { id: booking.id },
@@ -481,11 +592,16 @@ export async function PATCH(
               },
             });
           },
-          { maxWait: 10000, timeout: 25000 }
+          { maxWait: 10000, timeout: 25000 },
         );
 
         if (input.status === "CONFIRMED" && updated.status === "CONFIRMED") {
-          afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, updated.id));
+          afterResponse("booking confirmed", () =>
+            notifyBookingConfirmed(prisma, updated.id),
+          );
+          afterResponse("booking email", () =>
+            emailBookingConfirmed(prisma, updated.id),
+          );
           afterResponse("invoice", () => issueInvoiceFor(prisma, updated.id));
         }
         return ok({
@@ -502,22 +618,26 @@ export async function PATCH(
       } catch (e) {
         return ledgerError(e, "[admin/bookings/[bookingNumber] PATCH]");
       }
-    }
+    },
   );
 }
 
 /** Cancel a booking. Safe to repeat: an already-cancelled booking returns as is. */
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ bookingNumber: string }> }
+  { params }: { params: Promise<{ bookingNumber: string }> },
 ) {
   const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const { prisma, admin } = guard;
   const { bookingNumber } = await params;
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = (await req.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
   const noRefundReason = readNoRefundReason(body?.noRefundReason);
-  if (noRefundReason === "invalid") return err("Say in 5 to 500 characters why no money goes back", 400);
+  if (noRefundReason === "invalid")
+    return err("Say in 5 to 500 characters why no money goes back", 400);
 
   try {
     const updated = await prisma.$transaction(
@@ -529,7 +649,10 @@ export async function DELETE(
         if (!booking) throw new BookingRejected("Booking not found", 404);
         if (booking.status !== "CANCELLED") {
           if (!canAdminTransition(booking.status, "CANCELLED")) {
-            throw new BookingRejected(`A ${booking.status.toLowerCase()} booking can't be cancelled`, 409);
+            throw new BookingRejected(
+              `A ${booking.status.toLowerCase()} booking can't be cancelled`,
+              409,
+            );
           }
           const now = new Date();
           await guardPaidCancel(tx, booking.id, noRefundReason, admin.id, now);
@@ -537,10 +660,15 @@ export async function DELETE(
         }
         return tx.booking.findUniqueOrThrow({
           where: { id: booking.id },
-          select: { bookingNumber: true, status: true, cancelledAt: true, updatedAt: true },
+          select: {
+            bookingNumber: true,
+            status: true,
+            cancelledAt: true,
+            updatedAt: true,
+          },
         });
       },
-      { maxWait: 10000, timeout: 25000 }
+      { maxWait: 10000, timeout: 25000 },
     );
 
     return ok({

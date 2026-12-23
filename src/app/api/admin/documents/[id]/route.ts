@@ -3,6 +3,8 @@ import { NextRequest } from "next/server";
 import { publicErrorMessage, requireAdmin } from "@/lib/admin/guard";
 import { err, notFound, ok, serverError } from "@/lib/api";
 import { logAccess } from "@/lib/documents/service";
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailSentBack } from "@/lib/mail/journey";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const status = body.action === "check" ? "CHECKED" : "REJECTED";
     await prisma.travellerDocument.update({ where: { id: doc.id }, data: { status, note: status === "REJECTED" ? note : null } });
     await logAccess(prisma, { action: status === "CHECKED" ? "CHECK" : "REJECT", bookingId: doc.bookingId, documentId: doc.id, adminId: admin.id, adminEmail: admin.email });
+    if (status === "REJECTED") {
+      afterResponse("sent back email", () => emailSentBack(prisma, doc.bookingId, doc.travellerIndex, "document", note, `${doc.id}:${Date.now()}`));
+    }
     return ok({ id: doc.id, status });
   } catch (e) {
     console.error("[admin/documents:PATCH]", e);

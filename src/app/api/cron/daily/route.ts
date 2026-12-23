@@ -11,6 +11,7 @@ import { indiaDay, purgeOldVisits } from "@/lib/attribution";
 import { runReviewRequests } from "@/lib/reviews/requests";
 import { purgeDocuments } from "@/lib/documents/service";
 import { runDocumentRequests } from "@/lib/documents/requests";
+import { retryFailedEmails } from "@/lib/mail/outbox";
 import { purgeOldContacts } from "@/lib/retention";
 import { purgeSavedPassports } from "@/lib/passports/service";
 import { purgeVisas } from "@/lib/visas/service";
@@ -40,11 +41,12 @@ export async function GET(req: NextRequest) {
     purgeOldContacts(prisma),
     purgeSavedPassports(prisma, indiaDay()),
     purgeVisas(prisma).catch((e: { code?: string }) => (e?.code === "P2021" ? 0 : Promise.reject(e))),
+    retryFailedEmails(prisma),
   ]);
   for (const r of jobs) if (r.status === "rejected") console.error("[cron/daily]", r.reason);
-  const [documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted] = jobs.map((r) => (r.status === "fulfilled" ? r.value : "failed"));
+  const [documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted, emails] = jobs.map((r) => (r.status === "fulfilled" ? r.value : "failed"));
   return NextResponse.json(
-    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted },
+    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted, emails },
     { status: jobs.some((r) => r.status === "rejected") ? 500 : 200 }
   );
 }

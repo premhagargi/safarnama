@@ -20,7 +20,7 @@ import type { NewsletterSendStatus, PrismaClient } from "@prisma/client";
 import { firstNameOf, parseBlocks, readinessIssues, type ReadinessIssue } from "./blocks";
 import { findTrip, renderNewsletter } from "./render";
 import { audienceWhere, isAudienceKey } from "./audience";
-import { sendBatch, sendMode, type OutboundEmail, type SendOutcome } from "./provider";
+import { provider, sendBatch, sendMode, smtpDailyCap, type OutboundEmail, type SendOutcome } from "./provider";
 import { oneClickUnsubscribeUrl, siteUrl, unsubscribePageUrl } from "./tokens";
 
 const BATCH = 100;
@@ -196,6 +196,13 @@ export async function processQueue(prisma: PrismaClient, newsletterId: string, b
     const live = rows.filter((r) => byId.get(r.subscriberId ?? "")?.status === "SUBSCRIBED");
     if (live.length === 0) continue;
 
+    // Over SMTP, stay under the mailbox's daily limit; the rest wait for tomorrow's run.
+    if (provider() === "smtp" && sendMode() === "live") {
+      const since = new Date(`${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}T00:00:00+05:30`);
+      const room = smtpDailyCap() - (await prisma.newsletterSend.count({ where: { sentAt: { gte: since } } }));
+      if (room <= 0) break;
+      live.splice(room);
+    }
     const emails = live.map((r) => {
       const s = byId.get(r.subscriberId!)!;
       return emailFor(n, { sendId: r.id, email: r.email, name: s.name, unsubscribeToken: s.unsubscribeToken });

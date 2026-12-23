@@ -14,6 +14,8 @@ import { MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking } from "@/lib/documents/service";
 import { isBookingOwner } from "@/lib/documents/service";
 import { uploadWindow, windowError } from "@/lib/documents/window";
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailTeamDocumentsIn } from "@/lib/mail/journey";
 import { saveVisaFile, visaFor, visaRuleOf } from "@/lib/visas/service";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +61,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     }
     await saveVisaFile(prisma, visa, rule.route === "TEAM" ? "PHOTO" : "VISA", { bytes, mime });
     await prisma.travellerVisa.update({ where: { id: visa.id }, data: { status: "SUBMITTED", note: null } });
+    // Everything is in now: tell the team there's checking to do.
+    afterResponse("documents in", async () => {
+      if ((await uploadWindow(prisma, booking)).state === "done") await emailTeamDocumentsIn(prisma, booking);
+    });
     return ok({ saved: true }, 201);
   } catch (e) {
     console.error("[documents/visa:POST]", e instanceof Error ? e.name : "unknown");

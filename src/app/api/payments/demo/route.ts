@@ -19,6 +19,7 @@ import { capturePayment } from "@/lib/payment-capture";
 import { DEMO_ORDER_PREFIX, DEMO_PAYMENT_PREFIX } from "@/lib/razorpay";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
+import { emailBookingConfirmed } from "@/lib/mail/journey";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 
 export const dynamic = "force-dynamic";
@@ -88,6 +89,7 @@ export async function POST(req: NextRequest) {
       return err("Those seats were released before the payment finished. Please start the booking again.", 409, "SEATS_RELEASED");
     }
     afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, booking.id));
+    afterResponse("booking email", () => emailBookingConfirmed(prisma, booking.id));
     afterResponse("invoice", () => issueInvoiceFor(prisma, booking.id));
     return ok({ bookingNumber, status: "CONFIRMED", alreadyConfirmed: outcome.alreadyConfirmed, amount });
   } catch (e) {

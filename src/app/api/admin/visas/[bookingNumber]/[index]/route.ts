@@ -8,6 +8,8 @@
  *       { action: "reject", note }          Refused, or the guest's copy needs redoing.
  * POST  multipart { file, validUntil? }     Upload the approved visa (TEAM trips).
  */
+import { afterResponse } from "@/lib/whatsapp/outbox";
+import { emailSentBack, emailVisaReady } from "@/lib/mail/journey";
 import { NextRequest, NextResponse } from "next/server";
 import { publicErrorMessage, requireAdmin } from "@/lib/admin/guard";
 import { err, notFound, ok, serverError } from "@/lib/api";
@@ -88,6 +90,10 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     }
     await prisma.travellerVisa.update({ where: { id: visa.id }, data });
     await logAccess(prisma, { action: `VISA_${data.status}` as const, bookingId: booking.id, documentId: visa.id, adminId: admin.id, adminEmail: admin.email });
+    if (data.status === "REJECTED") {
+      const reason = data.note ?? "";
+      afterResponse("visa sent back email", () => emailSentBack(prisma, booking.id, visa.travellerIndex, "visa", reason, `${visa.id}:${Date.now()}`));
+    }
     return ok({ status: data.status });
   } catch (e) {
     console.error("[admin/visas:PATCH]", e instanceof Error ? e.name : "unknown");
@@ -113,6 +119,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     await saveVisaFile(prisma, visa, "VISA", { bytes, mime });
     await prisma.travellerVisa.update({ where: { id: visa.id }, data: { status: "APPROVED", note: null, validUntil } });
     await logAccess(prisma, { action: "VISA_UPLOAD", bookingId: booking.id, documentId: visa.id, adminId: admin.id, adminEmail: admin.email });
+    afterResponse("visa ready email", () => emailVisaReady(prisma, booking.id, visa.travellerIndex, `${visa.id}:${Date.now()}`));
     return ok({ status: "APPROVED" }, 201);
   } catch (e) {
     console.error("[admin/visas:POST]", e instanceof Error ? e.name : "unknown");

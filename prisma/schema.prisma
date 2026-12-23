@@ -637,10 +637,10 @@ model SavedTraveller {
   relationship String? // "SELF" | "SPOUSE" | "CHILD" | "PARENT" | "FRIEND" | "COLLEAGUE" | "OTHER"
   phone        String?
   email        String?
-  dietary      String? @default("Standard") // "Standard" | "Vegetarian" | "Vegan" | "Jain" | "Gluten-Free"
+  dietary      String?        @default("Standard") // "Standard" | "Vegetarian" | "Vegan" | "Jain" | "Gluten-Free"
   idType       String? // "AADHAAR" | "PASSPORT" | "VOTER_ID" | "DRIVING_LICENSE"
   idNumber     String?
-  isLead       Boolean @default(false)
+  isLead       Boolean        @default(false)
   passport     SavedPassport?
 
   createdAt DateTime @default(now())
@@ -1316,4 +1316,27 @@ model DocumentRequest {
   lastSentAt DateTime?
   autoSent   Int       @default(0)
   createdAt  DateTime  @default(now())
+}
+
+/// Transactional emails, so each is sent once, failures are kept, and the daily job retries them.
+/// Holds names and trip details, never ID numbers. Deleted after 90 days.
+model EmailMessage {
+  id        String    @id @default(cuid())
+  dedupeKey String    @unique
+  kind      String
+  toEmail   String
+  subject   String
+  html      String
+  text      String
+  /// QUEUED, SENT or FAILED
+  status    String    @default("QUEUED")
+  attempts  Int       @default(0)
+  lastError String?
+  sentAt    DateTime?
+  bookingId String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([bookingId])
 }
