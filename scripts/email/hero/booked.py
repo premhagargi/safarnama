@@ -1,7 +1,7 @@
 from hero import *
 from bird import *
 # confirmed: the bird glides off with a boarding pass in its beak
-ticket='<g transform="translate(150 -40) rotate(14)"><rect x="0" y="-22" width="74" height="46" rx="8" fill="#fff6ea"/><rect x="50" y="-22" width="24" height="46" rx="0" fill="#e55a73"/><path d="M50 -22 v46" stroke="#c42746" stroke-width="3" stroke-dasharray="4 5"/><rect x="10" y="-8" width="30" height="6" rx="3" fill="#c42746" opacity=".5"/><rect x="10" y="4" width="20" height="6" rx="3" fill="#c42746" opacity=".35"/></g>'
+ticket='<g transform="translate(150 -40) rotate(14)"><rect x="0" y="-22" width="74" height="46" rx="8" fill="#f7c9d1"/><rect x="50" y="-22" width="24" height="46" rx="0" fill="#e55a73"/><path d="M50 -22 v46" stroke="#c42746" stroke-width="3" stroke-dasharray="4 5"/><rect x="10" y="-8" width="30" height="6" rx="3" fill="#c42746" opacity=".5"/><rect x="10" y="4" width="20" height="6" rx="3" fill="#c42746" opacity=".35"/></g>'
 scene=f'''
 <circle cx="600" cy="610" r="250" fill="SUN"/>
 <path d="M40 800 C 190 700 300 760 400 700" stroke="#fff6ea" stroke-width="7" stroke-dasharray="1 22" stroke-linecap="round" fill="none"/>

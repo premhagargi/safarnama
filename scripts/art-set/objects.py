@@ -74,8 +74,8 @@ def key():
 def chat():
     return blob(C["bl"]) + f'''
 <g transform="translate(200 160)">
- <path d="M-130 -76 a22 22 0 0 1 22 -22 h132 a22 22 0 0 1 22 22 v62 a22 22 0 0 1 -22 22 h-96 l-30 26 v-26 h-6 a22 22 0 0 1 -22 -22Z" fill="{C["white"]}"/>
- <rect x="-106" y="-66" width="104" height="10" rx="5" fill="{C["sandD"]}"/><rect x="-106" y="-44" width="74" height="10" rx="5" fill="{C["sandD"]}"/>
+ <path d="M-130 -76 a22 22 0 0 1 22 -22 h132 a22 22 0 0 1 22 22 v62 a22 22 0 0 1 -22 22 h-96 l-30 26 v-26 h-6 a22 22 0 0 1 -22 -22Z" fill="#fbe9da"/>
+ <rect x="-106" y="-66" width="104" height="10" rx="5" fill="{C["ro"]}" opacity=".45"/><rect x="-106" y="-44" width="74" height="10" rx="5" fill="{C["ro"]}" opacity=".45"/>
  <path d="M130 10 a22 22 0 0 0 -22 -22 h-120 a22 22 0 0 0 -22 22 v52 a22 22 0 0 0 22 22 h84 l30 24 v-24 h6 a22 22 0 0 0 22 -22Z" fill="{C["cr"]}"/>
  <circle cx="16" cy="36" r="9" fill="{C["white"]}"/><circle cx="46" cy="36" r="9" fill="{C["white"]}"/><circle cx="76" cy="36" r="9" fill="{C["white"]}"/>
 </g>
@@ -98,14 +98,14 @@ def empty_suitcase():
  <rect x="-40" y="-96" width="12" height="190" fill="{C["crd"]}"/><rect x="28" y="-96" width="12" height="190" fill="{C["crd"]}"/>
  <circle cx="-46" cy="102" r="11" fill="{C["ink"]}"/><circle cx="46" cy="102" r="11" fill="{C["ink"]}"/>
  <path d="M14 -118 C40 -110 64 -86 82 -60" fill="none" stroke="{C["am"]}" stroke-width="4"/>
- <g transform="translate(96 -40) rotate(18)"><path d="M-22 -30 h34 l14 14 v46 h-48Z" fill="{C["white"]}"/><circle cx="-2" cy="-16" r="5" fill="{C["sand"]}"/><rect x="-14" y="2" width="30" height="6" rx="3" fill="{C["sandD"]}" opacity=".6"/></g>
+ <g transform="translate(96 -40) rotate(18)"><path d="M-22 -30 h34 l14 14 v46 h-48Z" fill="#fbe9da" stroke="{C["am"]}" stroke-width="3" stroke-linejoin="round"/><circle cx="-2" cy="-16" r="5" fill="{C["sand"]}"/><rect x="-14" y="2" width="30" height="6" rx="3" fill="{C["sandD"]}" opacity=".6"/></g>
 </g>
 {spark(92,74,10,C["am"])}{dot(312,250,6,C["ro"])}'''
 def postcard():
     return blob(C["bl"]) + f'''
 <g transform="translate(200 166) rotate(-7)">
  <rect x="-124" y="-78" width="260" height="172" rx="14" fill="{C["ro"]}"/>
- <rect x="-130" y="-86" width="260" height="172" rx="14" fill="{C["white"]}"/>
+ <rect x="-130" y="-86" width="260" height="172" rx="14" fill="#fbe9da" stroke="{C["ro"]}" stroke-width="4"/>
  <path d="M8 -64 v128" stroke="{C["sandD"]}" stroke-width="4"/>
  <rect x="76" y="-68" width="38" height="46" rx="6" fill="{C["bl"]}" stroke="{C["cr"]}" stroke-width="4" stroke-dasharray="6 6"/>
  <rect x="30" y="6" width="84" height="7" rx="3.5" fill="{C["sandD"]}"/><rect x="30" y="26" width="84" height="7" rx="3.5" fill="{C["sandD"]}"/><rect x="30" y="46" width="60" height="7" rx="3.5" fill="{C["sandD"]}"/>

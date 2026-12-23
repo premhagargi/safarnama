@@ -18,7 +18,11 @@ def desert():
 <g transform="translate(96 240)"><path d="M0 0 C-4 -40 2 -76 14 -100" fill="none" stroke="#9a6a3a" stroke-width="10" stroke-linecap="round"/>
 <g transform="translate(14 -100)" fill="{C["fo2"]}"><path d="M0 0 C-26 -16 -52 -8 -60 8 C-36 -2 -18 0 0 0Z"/><path d="M0 0 C18 -26 46 -26 60 -8 C34 -12 18 -6 0 0Z"/><path d="M0 0 C-8 -28 -30 -40 -46 -34 C-26 -22 -12 -10 0 0Z"/><path d="M0 0 C26 -8 52 4 56 24 C34 8 18 4 0 0Z"/><path d="M0 0 C-22 4 -40 20 -40 38 C-24 20 -12 10 0 0Z"/></g>
 <g fill="{C["am"]}"><circle cx="8" cy="-92" r="5"/><circle cx="18" cy="-90" r="5"/><circle cx="12" cy="-84" r="5"/></g></g>
-<g transform="translate(176 250) scale(.9)" fill="#a8642a"><path d="M-26 -14 C-24 -34 -6 -40 6 -30 C14 -44 28 -42 30 -28 L32 -14 C40 -22 50 -20 50 -10 C50 2 40 4 34 0 L32 6 H-26Z"/><path d="M-20 4 v22 M-6 4 v22 M14 4 v22 M26 4 v22" stroke="#a8642a" stroke-width="6" stroke-linecap="round"/><path d="M50 -10 c8 -10 14 -22 6 -30 c-6 -4 -12 2 -10 8" fill="none" stroke="#a8642a" stroke-width="8" stroke-linecap="round"/><circle cx="54" cy="-38" r="9"/></g>
+<g transform="translate(140 246) scale(.92)" fill="#a8642a">
+ <path d="M-46 2 C-50 -14 -40 -26 -26 -26 C-16 -58 22 -58 34 -22 C40 -26 44 -36 46 -48 C48 -58 56 -62 64 -60 L74 -56 C80 -54 80 -48 74 -46 L66 -46 C64 -30 60 -12 48 0 C30 8 -30 8 -46 2Z"/>
+ <rect x="-38" y="0" width="7" height="30" rx="3.5"/><rect x="-24" y="2" width="7" height="28" rx="3.5"/><rect x="24" y="2" width="7" height="28" rx="3.5"/><rect x="38" y="0" width="7" height="30" rx="3.5"/>
+ <path d="M-46 -6 C-54 -2 -56 6 -52 12" fill="none" stroke="#a8642a" stroke-width="4" stroke-linecap="round"/>
+</g>
 <g transform="translate(300 236)" fill="{C["cr"]}"><rect x="-44" y="-40" width="88" height="44"/><path d="M-16 -40 a16 16 0 0 1 32 0Z"/><rect x="-50" y="-58" width="16" height="62"/><rect x="34" y="-58" width="16" height="62"/><path d="M-50 -58 l8 -10 l8 10Z M34 -58 l8 -10 l8 10Z"/><path d="M-8 4 v-18 a8 8 0 0 1 16 0 v18Z" fill="#d99a4a"/></g>''')
 def mountains():
     return place(3, f'''<rect width="400" height="320" fill="#dcecf0"/>
