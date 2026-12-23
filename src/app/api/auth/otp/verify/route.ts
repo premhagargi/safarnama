@@ -17,11 +17,14 @@ import {
   getClientIp,
   isOtpChallengeConsumed,
   recordOtpFailure,
+  releaseOtpChallenge,
 } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function POST(req: NextRequest) {
+  let consumedJti: string | null = null;
   try {
     const body = await req.json().catch(() => null);
     if (!body?.email || !body?.otp || !body?.challengeToken) {
@@ -71,9 +74,13 @@ export async function POST(req: NextRequest) {
 
     // Single-use: burn this challenge token immediately on success
     consumeOtpChallenge(payload.jti);
+    consumedJti = payload.jti;
 
     const prisma = getPrisma();
-    if (!prisma) return serverError("Database not configured");
+    if (!prisma) {
+      releaseOtpChallenge(payload.jti);
+      return serverError("Database not configured");
+    }
 
     const name = payload.name || (typeof body.name === "string" ? body.name.trim() : null) || email.split("@")[0];
     const rawPhone = payload.phone || (typeof body.phone === "string" ? body.phone.trim() : null);
@@ -156,6 +163,9 @@ export async function POST(req: NextRequest) {
     response.headers.set("Set-Cookie", buildAuthCookie(sessionToken));
     return response;
   } catch (e) {
+    // The code was right but sign-in failed (database error, timeout): let the
+    // same code be tried again rather than forcing a new one.
+    if (consumedJti) releaseOtpChallenge(consumedJti);
     console.error("[otp/verify]", e);
     return serverError();
   }

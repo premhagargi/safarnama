@@ -78,6 +78,7 @@ export function AuthForm({
   const [resendSeconds, setResendSeconds] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const verifyingRef = useRef(false);
 
   useEffect(() => {
@@ -86,9 +87,12 @@ export function AuthForm({
     return () => window.clearTimeout(t);
   }, [resendSeconds]);
 
+  // On the code step, move focus to the title rather than the first code box,
+  // so the phone keyboard doesn't jump up on its own. Screen readers still hear
+  // the new step, and Tab goes straight to the first box.
   useEffect(() => {
     if (step !== "otp") return;
-    const id = requestAnimationFrame(() => otpRefs.current[0]?.focus());
+    const id = requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(id);
   }, [step]);
 
@@ -156,6 +160,7 @@ export function AuthForm({
     try {
       const res = await api<{ challengeToken: string; debugOtp?: string }>("/api/auth/otp/send", {
         body: { email: cleanEmail },
+        timeoutMs: 30_000,
       });
 
       setChallengeToken(res.challengeToken);
@@ -190,12 +195,15 @@ export function AuthForm({
       setError(null);
       setBusy(true);
       try {
+        // Signing in can wait on a cold server and the database, so give it longer
+        // than the default before giving up.
         const userRes = await api<AuthUser>("/api/auth/otp/verify", {
           body: {
             email: email.trim().toLowerCase(),
             otp: cleanOtp,
             challengeToken,
           },
+          timeoutMs: 30_000,
         });
 
         toast.success("You're signed in", { description: `Signed in as ${userRes.email}` });
@@ -208,7 +216,12 @@ export function AuthForm({
           finalizeAuthentication(userRes);
         }
       } catch (err: unknown) {
-        const msg = err instanceof ApiError ? err.message : "Invalid or expired verification code. Please try again.";
+        const msg =
+          err instanceof ApiError && err.code === "TIMEOUT"
+            ? "Signing in is taking longer than usual. Press Verify to try the same code again."
+            : err instanceof ApiError
+            ? err.message
+            : "Invalid or expired verification code. Please try again.";
         setError(msg);
         toast.error("Verification failed", { description: msg });
       } finally {
@@ -310,12 +323,14 @@ export function AuthForm({
 
         <h2
           id="auth-modal-title"
-          className="t-title-l text-ink"
+          ref={titleRef}
+          tabIndex={-1}
+          className="t-title-l text-ink outline-none"
         >
           {step === "welcome_name"
             ? "Welcome to The Club"
             : step === "otp"
-            ? "Verify Your Email"
+            ? "Check your email"
             : mode === "password"
             ? "Sign In With Password"
             : title || (tripName ? "Sign in to reserve your seat" : "Sign In or Register")}
@@ -325,15 +340,32 @@ export function AuthForm({
           {step === "welcome_name"
             ? "Let us know your name so we can personalize your journey documents."
             : step === "otp"
-            ? `We sent a 6-digit code to ${email}`
+            ? "Enter the 6-digit code we sent to"
             : mode === "password"
             ? "Enter your credentials to access your account."
             : subtitle || (tripName ? `Proceed with your reservation for ${tripName}.` : "Enter your email address to continue.")}
         </p>
+        {step === "otp" && mode === "otp" && (
+          <p className="mt-1 flex max-w-full items-center justify-center gap-2 t-body-sm">
+            <strong className="min-w-0 truncate font-semibold text-ink">{email}</strong>
+            <button
+              type="button"
+              onClick={() => {
+                setStep("identify");
+                setOtpCode("");
+                setError(null);
+              }}
+              disabled={busy}
+              className="shrink-0 rounded-full px-1 font-semibold text-crimson underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:text-ink-muted cursor-pointer disabled:cursor-default"
+            >
+              Change
+            </button>
+          </p>
+        )}
       </div>
 
       {/* Error Alert */}
-      {error && (
+      {error && !(mode === "otp" && step === "otp") && (
         <div className="mb-4 rounded-2xl border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
           <Icon name="alert" size={16} strokeWidth={2} className="shrink-0 text-crimson mt-0.5" />
           <span>{error}</span>
@@ -391,23 +423,23 @@ export function AuthForm({
           </form>
         ) : step === "otp" ? (
           /* STEP 2: 6-Digit OTP Verification */
-          <form onSubmit={handleVerifyOtp} className="grid gap-4">
-            <div className="rounded-2xl border border-paper-line bg-paper-50 p-3 t-body-sm text-ink-soft">
-              <p>
-                We sent a 6-digit code to <strong className="text-ink">{email}</strong>.
+          <form onSubmit={handleVerifyOtp} className="grid gap-5" noValidate>
+            {debugOtp && (
+              <p className="text-center t-meta text-ink-muted">
+                Test code: <strong className="tnum text-ink">{debugOtp}</strong>
               </p>
-              {debugOtp && (
-                <p className="mt-1 t-meta text-ink-muted">
-                  Test code: <strong className="text-ink">{debugOtp}</strong>
-                </p>
-              )}
-            </div>
+            )}
 
             <div className="grid gap-2">
-              <label htmlFor="auth-code-0" className="t-body-sm font-semibold text-ink-soft text-center">
-                Verification Code
+              <label htmlFor="auth-code-0" className="sr-only">
+                6-digit code
               </label>
-              <div className="flex items-center justify-center gap-2 sm:gap-2.5" role="group" aria-label="6-digit verification code">
+              <div
+                className="flex items-center justify-center gap-2 sm:gap-2.5"
+                role="group"
+                aria-label="6-digit code"
+                aria-describedby="auth-code-status"
+              >
                 {Array.from({ length: 6 }).map((_, idx) => {
                   const digit = otpCode[idx] ?? "";
                   return (
@@ -436,6 +468,7 @@ export function AuthForm({
                         if (pasted.length === 6) void submitOtpCode(pasted);
                       }}
                       onChange={(e) => {
+                        if (error) setError(null);
                         const cleaned = e.target.value.replace(/\D/g, "");
                         if (cleaned.length > 1) {
                           const merged = cleaned.slice(0, 6);
@@ -470,13 +503,22 @@ export function AuthForm({
                           otpRefs.current[idx + 1]?.focus();
                         }
                       }}
-                      className={`h-12 w-10 sm:w-12 rounded-2xl border bg-paper-0 text-center font-mono text-xl font-bold text-ink outline-none transition-all focus:border-ink focus:ring-2 focus:ring-ink/15 ${
-                        digit ? "border-ink/60 bg-white shadow-2xs" : "border-paper-line"
+                      aria-invalid={error ? true : undefined}
+                      className={`h-14 w-11 sm:w-12 rounded-xl border bg-paper-0 text-center tnum text-2xl font-semibold text-ink caret-crimson outline-none transition-[border-color,box-shadow] duration-150 focus:border-ink focus:ring-4 focus:ring-ink/10 disabled:opacity-60 ${
+                        error ? "border-crimson" : digit ? "border-ink/70" : "border-paper-line"
                       }`}
                     />
                   );
                 })}
               </div>
+              <p
+                id="auth-code-status"
+                role={error ? "alert" : undefined}
+                aria-live="polite"
+                className={`min-h-10 text-center t-body-sm ${error ? "text-crimson-deep" : "text-ink-muted"}`}
+              >
+                {error ?? "The code works for 10 minutes. Not in your inbox? Check spam."}
+              </p>
             </div>
 
             <button
@@ -487,25 +529,15 @@ export function AuthForm({
               {busy ? (
                 <>
                   <Spinner size={14} className="text-ivory" />
-                  <span>Verifying…</span>
+                  <span>Checking code…</span>
                 </>
               ) : (
-                <span>Verify and Sign In →</span>
+                <span>Verify and sign in</span>
               )}
             </button>
 
-            <div className="flex items-center justify-between t-body-sm pt-2 border-t border-paper-line">
-              <button
-                type="button"
-                onClick={() => {
-                  setStep("identify");
-                  setOtpCode("");
-                  setError(null);
-                }}
-                className="text-ink-muted hover:text-ink underline underline-offset-2 cursor-pointer"
-              >
-                Change email
-              </button>
+            <div className="flex items-center justify-center gap-1.5 t-body-sm text-ink-muted">
+              <span>Didn&rsquo;t get a code?</span>
               <button
                 type="button"
                 onClick={(e) => {
@@ -513,7 +545,7 @@ export function AuthForm({
                   void handleSendOtp(e as unknown as FormEvent);
                 }}
                 disabled={busy || resendSeconds > 0}
-                className="font-semibold text-crimson hover:text-crimson-deep hover:underline disabled:text-ink-muted disabled:no-underline cursor-pointer disabled:cursor-default tnum"
+                className="min-w-[7.5rem] rounded-full px-1 text-left font-semibold text-crimson underline-offset-2 hover:text-crimson-deep hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:text-ink-muted disabled:no-underline cursor-pointer disabled:cursor-default tnum"
               >
                 {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend code"}
               </button>

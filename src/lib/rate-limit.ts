@@ -78,6 +78,11 @@ export function consumeOtpChallenge(jti: string, ttlMs = 10 * 60 * 1000): void {
   otpUsed.set(jti, now + ttlMs);
 }
 
+/** Undo consumeOtpChallenge when sign-in fails after the code matched, so the guest can retry the same code. */
+export function releaseOtpChallenge(jti: string): void {
+  otpUsed.delete(jti);
+}
+
 export function recordOtpFailure(jti: string, maxAttempts = 5, ttlMs = 10 * 60 * 1000): boolean {
   const now = Date.now();
   const entry = otpFailures.get(jti);

@@ -15,6 +15,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { renderOtpEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const SMTP_USER = process.env.SMTP_USER || "";
 const SMTP_PASS = process.env.SMTP_PASS || "";
