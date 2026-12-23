@@ -11,6 +11,8 @@ import { piiReady } from "@/lib/pii";
 import { readDocsToken } from "@/lib/documents/link";
 import { checkDetails, MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking, saveDocument, tripOf } from "@/lib/documents/service";
+import { getAuthFromRequest } from "@/lib/auth";
+import { markPassportUsed, readPassport } from "@/lib/passports/service";
 
 export const dynamic = "force-dynamic";
 
@@ -34,9 +36,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     if (!Number.isInteger(index) || index < 0 || index >= booking.travellers) return err("Unknown traveller.", 400);
 
     const trip = tripOf(booking);
-    const checked = checkDetails(Object.fromEntries(form.entries()), { passportOnly: trip.passportOnly, end: trip.dates!.end, today: indiaDay() });
+    const fields = Object.fromEntries(form.entries()) as Record<string, unknown>;
+
+    // "Use my saved passport": the number comes from the guest's own saved passport,
+    // so it never has to pass through the browser. Only for the booking's own account.
+    const savedId = typeof fields.savedPassport === "string" ? fields.savedPassport : "";
+    let usedSaved: string | null = null;
+    if (savedId && !String(fields.number ?? "").trim()) {
+      const auth = getAuthFromRequest(req);
+      if (!auth || auth.sub !== booking.userId) return err("Sign in to the account that made this booking to use a saved passport.", 401, "FIELD_number");
+      const saved = await prisma.savedPassport.findFirst({ where: { travellerId: savedId, userId: auth.sub } });
+      if (!saved) return err("That saved passport isn't there any more. Type the number instead.", 400, "FIELD_number");
+      fields.number = readPassport(saved).number;
+      usedSaved = saved.id;
+    }
+
+    const checked = checkDetails(fields, { passportOnly: trip.passportOnly, end: trip.dates!.end, today: indiaDay() });
     if (!checked.ok) return err(checked.message, 400, `FIELD_${checked.field}`);
-    if (form.get("consent") !== "yes") return err("Please tick the box so we can keep this.", 400, "FIELD_consent");
+    if (fields.consent !== "yes") return err("Please tick the box so we can keep this.", 400, "FIELD_consent");
 
     const upload = form.get("file");
     if (!(upload instanceof File) || !upload.size) return err("Add a photo or scan of the document.", 400, "FIELD_file");
@@ -47,6 +64,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
     const result = await saveDocument(prisma, booking, index, checked.details, { bytes, mime });
     if (result === "locked") return err("We've already checked this one. Ask us if it needs changing.", 409, "LOCKED");
+    if (usedSaved) await markPassportUsed(prisma, usedSaved).catch(() => null);
     return ok({ saved: true }, 201);
   } catch (e) {
     // Only the kind of error is logged: its message could quote what was sent.

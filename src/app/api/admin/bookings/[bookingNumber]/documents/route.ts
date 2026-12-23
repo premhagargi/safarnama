@@ -32,7 +32,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         select: { id: true, travellerIndex: true, docType: true, last4: true, expiresOn: true, status: true, note: true, deleteAfter: true, purgedAt: true },
       }),
       prisma.documentRequest.findUnique({ where: { bookingId: booking.id } }),
-      prisma.documentAccessLog.findMany({ where: { bookingId: booking.id, action: { in: ["REVEAL", "FILE"] } }, orderBy: { createdAt: "desc" }, take: 1 }),
+      prisma.documentAccessLog.findMany({ where: { bookingId: booking.id }, orderBy: { createdAt: "desc" }, take: 20 }),
     ]);
     return ok({
       travellers: booking.travellers,
@@ -43,7 +43,12 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       emailReady: emailConfigured(),
       url: open && piiReady() ? docsUrl(booking.bookingNumber, trip.dates!.start) : null,
       lastSentAt: request?.lastSentAt ?? null,
-      lastOpened: log[0] ? { by: log[0].adminEmail, at: log[0].createdAt } : null,
+      lastOpened: (() => {
+        const opened = log.find((l) => l.action === "REVEAL" || l.action === "FILE");
+        return opened ? { by: opened.adminEmail, at: opened.createdAt } : null;
+      })(),
+      // Who did what with these documents, newest first. Never the details themselves.
+      history: log.map((l) => ({ action: l.action, by: l.adminEmail, traveller: docs.find((d) => d.id === l.documentId)?.travellerIndex ?? null, at: l.createdAt })),
       documents: docs,
     });
   } catch (e) {

@@ -13,7 +13,9 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
     where: { id: userId },
     select: {
       email: true, phone: true, name: true, originCity: true, travelStyle: true, companyName: true, gstin: true, createdAt: true,
-      savedTravellers: true,
+      savedTravellers: {
+        select: { id: true, fullName: true, gender: true, dateOfBirth: true, relationship: true, phone: true, email: true, dietary: true, idType: true, isLead: true, createdAt: true },
+      },
       savedTrips: true,
       userCoupons: true,
       bookings: {
@@ -39,10 +41,20 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
     prisma.review.findMany({ where: { bookingId: { in: bookingIds } }, select: { tripSlug: true, rating: true, body: true, displayName: true, status: true, createdAt: true } }),
     prisma.travellerDocument.findMany({ where: { bookingId: { in: bookingIds } }, select: { bookingId: true, travellerIndex: true, docType: true, last4: true, expiresOn: true, status: true, deleteAfter: true } }),
   ]);
-  const { bookings, ...profile } = user;
+  // Its own query, so a database without the saved-passport table still exports the rest.
+  const passports = await prisma.savedPassport
+    .findMany({ where: { userId }, select: { travellerId: true, last4: true, expiresOn: true, consentAt: true, lastUsedAt: true } })
+    .catch(() => []);
+  const { bookings, savedTravellers, ...profile } = user;
   return {
     exportedAt: new Date().toISOString(),
-    profile,
+    profile: {
+      ...profile,
+      savedTravellers: savedTravellers.map((t) => {
+        const p = passports.find((x) => x.travellerId === t.id);
+        return { ...t, passport: p ? { numberEndsWith: p.last4, expiresOn: p.expiresOn, savedWithConsentOn: p.consentAt, lastUsedAt: p.lastUsedAt } : null };
+      }),
+    },
     bookings: bookings.map(({ id, ...b }) => ({ ...b, documents: documents.filter((d) => d.bookingId === id).map(({ bookingId: _, ...d }) => d) })),
     enquiries,
     applications,

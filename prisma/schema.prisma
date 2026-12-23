@@ -641,9 +641,31 @@ model SavedTraveller {
   idType       String? // "AADHAAR" | "PASSPORT" | "VOTER_ID" | "DRIVING_LICENSE"
   idNumber     String?
   isLead       Boolean @default(false)
+  passport     SavedPassport?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// A guest's own saved passport for one of their travellers, kept to fill trip
+/// documents. Every detail is in `secret`, encrypted with PII_KEY; only the last
+/// four characters and the expiry date are readable. No scan is kept here. The
+/// team never reads this table: they see only what a guest sends for a booking.
+/// Deleted when the guest deletes it, when it expires, or a year after last use.
+model SavedPassport {
+  id          String         @id @default(cuid())
+  travellerId String         @unique
+  traveller   SavedTraveller @relation(fields: [travellerId], references: [id], onDelete: Cascade)
+  userId      String
+  secret      String
+  last4       String
+  expiresOn   String
+  consentAt   DateTime
+  lastUsedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
   @@index([userId])
 }

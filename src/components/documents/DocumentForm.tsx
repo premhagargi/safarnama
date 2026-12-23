@@ -1,8 +1,35 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { checkDetails, DOC_TYPES, FILE_ACCEPT, MAX_FILE_BYTES } from "@/lib/documents/rules";
+import { fullNameOf, type PassportView } from "@/lib/passports/rules";
+
+type SavedPassportOption = { id: string; fullName: string; passport: PassportView };
+
+/**
+ * Passports saved in the guest's own account, when they're signed in to it.
+ * Anyone else (or a link opened while signed out) just gets the empty form.
+ */
+function useSavedPassports(enabled: boolean) {
+  const [options, setOptions] = useState<SavedPassportOption[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    fetch("/api/user/passports/", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { data?: { travellers?: Array<{ id: string; fullName: string; passport: PassportView | null }> } } | null) => {
+        if (!live) return;
+        const list = body?.data?.travellers ?? [];
+        setOptions(list.filter((t): t is SavedPassportOption => !!t.passport && t.passport.status !== "EXPIRED"));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return options;
+}
 
 type Saved = { label: string; last4: string; status: "SUBMITTED" | "CHECKED" | "REJECTED"; note: string | null };
 
@@ -47,6 +74,28 @@ export function DocumentForm({
   const [problem, setProblem] = useState<{ field: string; message: string } | null>(null);
   const passport = docType === "PASSPORT";
   const id = (name: string) => `t${index}-${name}`;
+  const formRef = useRef<HTMLFormElement>(null);
+  const savedPassports = useSavedPassports(open && saved?.status !== "CHECKED");
+  const [useSaved, setUseSaved] = useState<SavedPassportOption | null>(null);
+
+  /** Fills the form from a saved passport. The number stays on the server. */
+  const pickSaved = (travellerId: string) => {
+    const pick = savedPassports.find((p) => p.id === travellerId) ?? null;
+    setUseSaved(pick);
+    setProblem(null);
+    const form = formRef.current;
+    if (!form || !pick) return;
+    if (!passportOnly) setDocType("PASSPORT");
+    const put = (name: string, value: string) => {
+      const el = form.elements.namedItem(name);
+      if (el instanceof HTMLInputElement) el.value = value;
+    };
+    put("fullName", fullNameOf(pick.passport));
+    put("nationality", pick.passport.nationality);
+    put("dob", pick.passport.dob);
+    put("expiry", pick.passport.expiresOn);
+    put("number", "");
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,7 +108,10 @@ export function DocumentForm({
     };
     // Same rules as the server, so mistakes show before anything is uploaded.
     const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
-    const checked = checkDetails(Object.fromEntries(form.entries()), { passportOnly, end: today, today });
+    const entries = Object.fromEntries(form.entries()) as Record<string, unknown>;
+    // With a saved passport the number is added on the server; check the rest with a stand-in.
+    const usingSaved = !!useSaved && !String(entries.number ?? "").trim();
+    const checked = checkDetails(usingSaved ? { ...entries, number: "A0000000" } : entries, { passportOnly, end: today, today });
     if (!checked.ok) return fail(checked.field, checked.message);
     const file = form.get("file");
     if (!(file instanceof File) || !file.size) return fail("file", "Add a photo or scan of the document.");
@@ -72,6 +124,8 @@ export function DocumentForm({
       if (small.size > MAX_FILE_BYTES) return fail("file", "That file is over 3.5 MB. Choose a smaller one.");
       form.set("file", small);
       form.set("traveller", String(index));
+      if (usingSaved && useSaved) form.set("savedPassport", useSaved.id);
+      else form.delete("savedPassport");
       const res = await fetch(`/api/documents/${token}/`, { method: "POST", body: form });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
@@ -128,7 +182,21 @@ export function DocumentForm({
       </div>
 
       {open && saved?.status !== "CHECKED" && (
-        <form onSubmit={submit} onChange={() => setProblem(null)} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+        <form ref={formRef} onSubmit={submit} onChange={() => setProblem(null)} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+          {savedPassports.length > 0 && (
+            <div className="field sm:col-span-2">
+              <label htmlFor={id("saved")}>Fill from a saved passport</label>
+              <select id={id("saved")} value={useSaved?.id ?? ""} onChange={(e) => pickSaved(e.target.value)}>
+                <option value="">Type the details instead</option>
+                {savedPassports.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.fullName}, ending {p.passport.last4}
+                  </option>
+                ))}
+              </select>
+              <p className="t-body-sm text-ink-muted">From Passports in your account. You still add a photo of the page for this trip.</p>
+            </div>
+          )}
           {passportOnly ? (
             <input type="hidden" name="docType" value="PASSPORT" />
           ) : (
@@ -145,7 +213,13 @@ export function DocumentForm({
             </div>
           )}
           {text("fullName", "Name as on the document", { defaultValue: defaultName, maxLength: 120, autoComplete: "off" })}
-          {text("number", passport ? "Passport number" : "Document number", { maxLength: 24, autoComplete: "off", autoCapitalize: "characters", spellCheck: false })}
+          {text("number", passport ? "Passport number" : "Document number", {
+            maxLength: 24,
+            autoComplete: "off",
+            autoCapitalize: "characters",
+            spellCheck: false,
+            placeholder: useSaved ? `Saved number ending ${useSaved.passport.last4} will be used` : undefined,
+          })}
           {passport && text("nationality", "Nationality", { defaultValue: "Indian", maxLength: 60 })}
           {text("dob", "Date of birth", { type: "date" })}
           {text("expiry", passport ? "Passport expires on" : "Expires on (if it does)", { type: "date" })}

@@ -1,6 +1,6 @@
 # Passport and ID details: customer to CRM
 
-Status: proposed, not built.
+Status: built (Dec 17 and Dec 23). The current rules are in PASSPORT_DATA.md.
 
 ## Where things stand
 - A signed-in customer can save an ID type and number (Aadhaar, passport, voter ID, licence)

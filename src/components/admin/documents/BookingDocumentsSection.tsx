@@ -15,6 +15,16 @@ import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { Field, Input } from "@/components/admin/ui/Field";
 import { documentApi, type BookingDocument, type Revealed } from "./api";
 
+/** Every look at a guest's documents is recorded; this is that record, in words. */
+const HISTORY_WORDS = {
+  REVEAL: "Showed details of",
+  FILE: "Opened the scan of",
+  CHECK: "Marked as checked:",
+  REJECT: "Sent back:",
+  REQUEST: "Emailed the upload link",
+  PURGE: "Deleted on schedule:",
+} as const;
+
 function DocumentRow({ doc, position, onChanged }: { doc: BookingDocument | undefined; position: number; onChanged: () => Promise<unknown> }) {
   const [shown, setShown] = useState<Revealed | null>(null);
   const [rejecting, setRejecting] = useState(false);
@@ -187,10 +197,24 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
               </div>
             </>
           )}
-          {d.lastOpened && (
-            <p className="text-xs text-stone-500">
-              Last opened by {d.lastOpened.by}, {formatDateTime(d.lastOpened.at)}.
-            </p>
+          {d.history?.length > 0 && (
+            <details className="group">
+              <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900 [&::-webkit-details-marker]:hidden">
+                {d.lastOpened ? `Last opened by ${d.lastOpened.by ?? "the system"}, ${formatDateTime(d.lastOpened.at)}` : "Activity"}
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-stone-400 transition-transform duration-150 group-open:rotate-180" aria-hidden="true">
+                  <path d="M5.5 9.25 12 15.75l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </summary>
+              <ol className="mt-2 grid gap-1 border-l border-stone-200 pl-3 text-xs text-stone-600">
+                {d.history.map((h, i) => (
+                  <li key={i}>
+                    <span className="text-stone-900">{HISTORY_WORDS[h.action]}</span>
+                    {h.traveller !== null ? ` traveller ${h.traveller + 1}` : ""}
+                    {h.by ? ` · ${h.by}` : ""} · {formatDateTime(h.at)}
+                  </li>
+                ))}
+              </ol>
+            </details>
           )}
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
@@ -13,7 +14,7 @@ const SELECTS = {
   relationship: [["SELF", "Myself"], ["SPOUSE", "Spouse"], ["CHILD", "Child"], ["PARENT", "Parent"], ["FRIEND", "Friend"], ["COLLEAGUE", "Colleague"], ["OTHER", "Other"]],
   gender: [["MALE", "Male"], ["FEMALE", "Female"], ["OTHER", "Other"]],
   dietary: [["Standard", "Standard"], ["Vegetarian", "Vegetarian"], ["Vegan", "Vegan"], ["Jain", "Jain"], ["Gluten-Free", "Gluten-free"]],
-  idType: [["PASSPORT", "Passport"], ["VOTER_ID", "Voter ID"], ["DRIVING_LICENSE", "Driving licence"]],
+  idType: [["VOTER_ID", "Voter ID"], ["DRIVING_LICENSE", "Driving licence"]],
 };
 
 const BLANK = {
@@ -24,7 +25,7 @@ const BLANK = {
   phone: "",
   email: "",
   dietary: "Standard",
-  idType: "PASSPORT",
+  idType: "VOTER_ID",
   idNumber: "",
   isLead: false,
 };
@@ -40,7 +41,7 @@ const toDraft = (t: SavedTravellerItem): Draft => ({
   phone: t.phone ?? "",
   email: t.email ?? "",
   dietary: t.dietary || "Standard",
-  idType: t.idType ?? "PASSPORT",
+  idType: t.idType ?? "VOTER_ID",
   idNumber: "",
   savedLast4: t.idLast4,
   isLead: t.isLead,
@@ -111,6 +112,8 @@ export function Travellers() {
       {title}
       <select value={draft?.[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={fieldClass}>
         {key === "gender" ? <option value="">Not specified</option> : null}
+        {/* Older entries may still hold a passport number here; keep it readable until it's moved. */}
+        {key === "idType" && draft?.idType === "PASSPORT" ? <option value="PASSPORT">Passport (move it to Passports)</option> : null}
         {SELECTS[key].map(([value, text]) => (
           <option key={value} value={value}>{text}</option>
         ))}
@@ -201,8 +204,12 @@ export function Travellers() {
           {select("dietary", "Food preference")}
           {input("phone", "Phone", "tel")}
           {input("email", "Email", "email")}
-          {select("idType", "ID type")}
+          {select("idType", "ID for trips in India")}
           {input("idNumber", "ID number (optional)", "text", draft?.savedLast4 && !draft.removeId ? `Saved, ends ${draft.savedLast4}` : "")}
+          <p className="text-sm text-ink-muted sm:col-span-2">
+            Passports have their own page, with every detail a trip abroad needs.{" "}
+            <Link href="/account/passports/" className="font-semibold text-ink underline underline-offset-4">Open Passports</Link>
+          </p>
           {draft?.savedLast4 ? (
             <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
               <input type="checkbox" checked={draft.removeId ?? false} onChange={(e) => set("removeId", e.target.checked)} className="h-5 w-5 accent-crimson" />

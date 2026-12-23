@@ -22,6 +22,7 @@ export type BookingDocuments = {
   url: string | null;
   lastSentAt: string | null;
   lastOpened: { by: string | null; at: string } | null;
+  history: Array<{ action: "REVEAL" | "FILE" | "CHECK" | "REJECT" | "REQUEST" | "PURGE"; by: string | null; traveller: number | null; at: string }>;
   documents: BookingDocument[];
 };
 export type Revealed = { fullName: string; number: string; nationality: string; dob: string; expiry: string };
