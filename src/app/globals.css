@@ -1808,3 +1808,13 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: none; }
   .gallery-in, .gallery-in > * { animation: none; }
 }
+
+/* Gentle float for hand-drawn art on success pages. */
+@keyframes oxd-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.oxd-float { animation: oxd-float 5s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .oxd-float { animation: none; }
+}

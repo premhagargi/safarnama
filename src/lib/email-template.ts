@@ -80,9 +80,19 @@ export type EmailArt = keyof typeof EMAIL_ART;
  * The alt text carries the logo name and the headline, for blocked pictures.
  */
 export const EMAIL_HEROES = {
-  booked: { file: "booked.png", headline: "You're going", bg: "#f3b94a", alt: "One X Destiny. You're going" },
-  bookedB: { file: "bookedB.png", headline: "You're going", bg: "#c42746", alt: "One X Destiny. You're going" },
-  visa: { file: "visa.png", headline: "Your visa is ready", bg: "#9cc3a5", alt: "One X Destiny. Your visa is ready" },
+  booked: { file: "booked.png", headline: "You're going", bg: "#f3b94a" },
+  visa: { file: "visa.png", headline: "Your visa is ready", bg: "#9cc3a5" },
+  code: { file: "plain-code.png", headline: "Your verification code", bg: "#f2e6d7" },
+  fix: { file: "plain-fix.png", headline: "One thing to fix", bg: "#f7c9d1" },
+  documents: { file: "plain-documents.png", headline: "Your travel documents", bg: "#f7c9d1" },
+  still_needed: { file: "plain-still-needed.png", headline: "Still needed for your trip", bg: "#f7c9d1" },
+  three_days: { file: "plain-three-days.png", headline: "Three days to go", bg: "#f8dfae" },
+  cancelled: { file: "plain-cancelled.png", headline: "Your booking is cancelled", bg: "#f2e6d7" },
+  refund: { file: "plain-refund.png", headline: "Part of your payment is coming back", bg: "#f2e6d7" },
+  review: { file: "plain-review.png", headline: "How was your trip?", bg: "#9cc3a5" },
+  request: { file: "plain-request.png", headline: "We have your request", bg: "#f2e6d7" },
+  request_closed: { file: "plain-request-closed.png", headline: "This request is now closed", bg: "#f2e6d7" },
+  membership: { file: "plain-membership.png", headline: "Your membership is confirmed", bg: "#f3b94a" },
 } as const;
 export type EmailHero = keyof typeof EMAIL_HEROES;
 
@@ -131,7 +141,8 @@ export function heading(text: string): string {
   const art = EMAIL_HEADLINES[text];
   const style = `${T.h1}color:${palette.headline};margin:0 0 14px 0;`;
   if (!art) return `<h1 class="oxd-h1" style="${style}">${escapeHtml(text)}</h1>`;
-  return `<h1 style="${style}"><img src="${ASSET_URL}/email/h/${art.file}" width="${art.width}" height="${art.height}" alt="${escapeHtml(text)}" style="display:block;border:0;width:${art.width}px;max-width:100%;height:auto;${T.h1}color:${palette.headline};" /></h1>`;
+  // Marked so renderEmail can lift it into a colour-block hero when one exists.
+  return `<!--oxd-h1:${encodeURIComponent(text)}--><h1 style="${style}"><img src="${ASSET_URL}/email/h/${art.file}" width="${art.width}" height="${art.height}" alt="${escapeHtml(text)}" style="display:block;border:0;width:${art.width}px;max-width:100%;height:auto;${T.h1}color:${palette.headline};" /></h1><!--/oxd-h1-->`;
 }
 
 /** Opening paragraph. Slightly larger than body: it carries the message. */
@@ -170,7 +181,7 @@ export function dataTable(rows: Array<DataRow | null | undefined>): string {
       const color = row.accent ? palette.crimsonDeep : palette.ink;
       const valueClass = row.accent ? "oxd-accent" : "oxd-value";
       return `<tr>
-    <td class="oxd-rule oxd-cell" valign="top" style="${top}padding:12px 12px 12px 0;"><span class="oxd-label" style="${T.label}color:${palette.inkMuted};">${escapeHtml(row.label)}</span></td>
+    <td class="oxd-rule oxd-cell" valign="top" style="${top}padding:12px 12px 12px 0;text-align:left;"><span class="oxd-label" style="${T.label}color:${palette.inkMuted};">${escapeHtml(row.label)}</span></td>
     <td class="oxd-rule oxd-cell" valign="top" align="right" style="${top}padding:12px 0;text-align:right;"><span class="${valueClass}" style="${valueStyle}color:${color};">${row.value}</span></td>
   </tr>`;
     })
@@ -225,7 +236,7 @@ export function passCard(title: string, fields: Array<DataRow | null | undefined
 export function quote(label: string, html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 26px 0;">
   <tr>
-    <td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:16px 20px;">
+    <td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:16px 20px;text-align:left;">
       <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:0 0 6px 0;">${escapeHtml(label)}</p>
       <p class="oxd-body" style="${T.body}color:${palette.ink};margin:0;">${html}</p>
     </td>
@@ -236,8 +247,8 @@ export function quote(label: string, html: string): string {
 /** A labelled block of content. Used to group answers in digest mail. */
 export function section(label: string, html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 20px 0;">
-  <tr><td style="padding:0 0 6px 0;"><span class="oxd-label" style="${T.label}font-weight:600;color:${palette.inkMuted};">${escapeHtml(label)}</span></td></tr>
-  <tr><td class="oxd-body" style="${T.body}color:${palette.ink};">${html}</td></tr>
+  <tr><td style="padding:0 0 6px 0;text-align:left;"><span class="oxd-label" style="${T.label}font-weight:600;color:${palette.inkMuted};">${escapeHtml(label)}</span></td></tr>
+  <tr><td class="oxd-body" style="${T.body}color:${palette.ink};text-align:left;">${html}</td></tr>
 </table>`;
 }
 
@@ -319,7 +330,15 @@ const DARK_RULES = `
 
 export function renderEmail({ preheader, eyebrow, title, content, art, hero, accentBand, footerNote, unsubscribeUrl }: EmailShellOptions): string {
   const logoUrl = `${ASSET_URL}/brand/email-logo.png`;
-  const top = hero ? EMAIL_HEROES[hero] : null;
+  // A fixed headline with a colour block becomes the hero: the block carries the
+  // logo and the headline, so the headline is lifted out of the content.
+  const marked = /<!--oxd-h1:([^>]*?)-->[\s\S]*?<!--\/oxd-h1-->/.exec(content);
+  const auto = marked ? (Object.keys(EMAIL_HEROES) as EmailHero[]).find((k) => EMAIL_HEROES[k].headline === decodeURIComponent(marked[1])) : undefined;
+  const key = hero ?? auto;
+  const top = key ? EMAIL_HEROES[key] : null;
+  if (top && marked) content = content.replace(marked[0], "");
+  // Under a hero the email reads centred, like the block above it.
+  if (top) content = content.replace(/<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">/g, '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 26px auto;">');
   const picture = art && !top ? EMAIL_ART[art] : null;
   // Pads the preview line so Gmail does not trail body copy after it.
   const preheaderPad = "&#8199;&#65279;&nbsp;".repeat(60);
@@ -370,7 +389,7 @@ export function renderEmail({ preheader, eyebrow, title, content, art, hero, acc
                 ? `
               <tr>
                 <td style="padding:0;font-size:0;line-height:0;">
-                  <a href="${SITE_URL}" style="text-decoration:none;"><img src="${ASSET_URL}/email/hero/${top.file}" alt="${escapeHtml(top.alt)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:24px 24px 0 0;${T.h1}text-align:center;color:${palette.ink};" /></a>
+                  <a href="${SITE_URL}" style="text-decoration:none;"><img src="${ASSET_URL}/email/hero/${top.file}" alt="${escapeHtml(`One X Destiny. ${top.headline}`)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:24px 24px 0 0;${T.h1}text-align:center;color:${palette.ink};" /></a>
                 </td>
               </tr>`
                 : `

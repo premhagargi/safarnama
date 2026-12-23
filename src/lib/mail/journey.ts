@@ -5,7 +5,7 @@
  * up the request, and a failure is retried by the daily job.
  */
 import type { PrismaClient } from "@prisma/client";
-import { button, dataTable, escapeHtml, heading, lede, note, plainText, renderEmail } from "@/lib/email-template";
+import { button, dataTable, escapeHtml, heading, lede, note, plainText, renderEmail, passCard, paragraph } from "@/lib/email-template";
 import { liveSiteUrl } from "@/lib/reviews/link";
 import { docsUrl } from "@/lib/documents/link";
 import { docBookingSelect, findDocBooking, tripOf, type DocBooking } from "@/lib/documents/service";
@@ -31,6 +31,12 @@ function facts(b: DocBooking) {
   const trip = tripOf(b);
   return {
     trip,
+    // Everything but the trip name, for the boarding-pass card.
+    passRows: [
+      trip.dates ? { label: "Dates", value: escapeHtml(dateRange(trip.dates.start, trip.dates.end)) } : null,
+      { label: "Travellers", value: escapeHtml(people(b.travellers)) },
+      { label: "Booking", value: escapeHtml(b.bookingNumber), mono: true },
+    ],
     rows: [
       { label: "Trip", value: escapeHtml(trip.name) },
       trip.dates ? { label: "Dates", value: escapeHtml(dateRange(trip.dates.start, trip.dates.end)) } : null,
@@ -46,7 +52,7 @@ export async function emailBookingConfirmed(prisma: PrismaClient, bookingId: str
   if (!row || row.status !== "CONFIRMED") return;
   const b = await findDocBooking(prisma, row.bookingNumber);
   if (!b) return;
-  const { trip, rows } = facts(b);
+  const { trip, passRows } = facts(b);
   const total = Number(row.totalAmount);
   const rule = visaRuleOf(b);
   const abroad = trip.passportOnly;
@@ -61,13 +67,13 @@ export async function emailBookingConfirmed(prisma: PrismaClient, bookingId: str
   const html = renderEmail({
     preheader: `You're going: ${trip.name}${trip.dates ? `, ${dateRange(trip.dates.start, trip.dates.end)}` : ""}.`,
     eyebrow: "Booking confirmed",
-    art: "settingOff",
+    hero: "booked",
     title: "You're going",
     content: [
       heading("You're going"),
       lede(`Hello ${escapeHtml(first(b.leadName))}, your seats are confirmed. Here are the details to keep.`),
-      dataTable([...rows, { label: "Paid", value: escapeHtml(inr(total)), accent: true }]),
-      nextStep ? lede(escapeHtml(nextStep)) : "",
+      passCard(trip.name, [...passRows.slice(0, 2), { label: "Paid", value: escapeHtml(inr(total)), accent: true }, passRows[2]]),
+      nextStep ? paragraph(escapeHtml(nextStep)) : "",
       nextStep ? button(docsUrl(b.bookingNumber), "Add passports") : button(bookingUrl(b.bookingNumber), "View your booking"),
       note(
         `Your booking, invoice and cancellation options are in <a href="${escapeHtml(bookingUrl(b.bookingNumber))}" style="color:inherit;text-decoration:underline;">your account</a>. Reply to this email if anything looks wrong.`
@@ -128,19 +134,19 @@ export async function emailVisaReady(prisma: PrismaClient, bookingId: string, tr
   const booking = await prisma.booking.findUnique({ where: { id: bookingId }, select: { bookingNumber: true } });
   const b = booking && (await findDocBooking(prisma, booking.bookingNumber));
   if (!b) return;
-  const { trip, rows } = facts(b);
+  const { trip, passRows } = facts(b);
   const rule = visaRuleOf(b);
   const who = travellerIndex === 0 ? b.leadName : `traveller ${travellerIndex + 1}`;
   const country = rule?.country ?? "your";
   const html = renderEmail({
     preheader: `The ${country} visa for ${who} is approved.`,
     eyebrow: "Visa approved",
-    art: "passport",
+    hero: "visa",
     title: "Your visa is ready",
     content: [
       heading("Your visa is ready"),
       lede(`Hello ${escapeHtml(first(b.leadName))}, the ${escapeHtml(country)} visa for ${escapeHtml(who)} is approved.`),
-      dataTable(rows),
+      passCard(trip.name, [...passRows.slice(0, 2), { label: "Visa for", value: escapeHtml(who) }, passRows[2]]),
       button(docsUrl(b.bookingNumber), "Download the visa"),
       note("Print a copy and keep it with the passport. Immigration may ask to see it, and some airlines check it at check-in."),
     ].join("\n"),

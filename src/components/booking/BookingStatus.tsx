@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingOffBird } from "@/components/art/SettingOffBird";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -150,6 +151,7 @@ export function BookingStatus() {
     <div className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,360px)] lg:gap-x-10 lg:gap-y-8">
       {/* 1. What happened, in one line */}
       <header className="grid justify-items-start gap-3 lg:col-start-1">
+        {confirmed ? <SettingOffBird className="mx-auto mb-1 max-w-[240px] justify-self-center sm:max-w-[280px]" /> : null}
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${CHIP[chip.tone]}`}>
           {success ? <HouseIcon name="checkCircle" size={16} /> : null}
           {chip.text}
