@@ -153,14 +153,21 @@ export function StoryDetailSkeleton() {
 }
 
 export function BookingPageSkeleton() {
+  const bar = "oxd-skeleton rounded-full";
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]" aria-busy="true" aria-label="Loading booking form">
-      <div className="grid gap-6">
-        <div className="oxd-skeleton h-14 w-full rounded-full" />
-        <div className="oxd-skeleton h-60 w-full rounded-3xl" />
-        <div className="oxd-skeleton h-64 w-full rounded-3xl" />
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 xl:gap-24" aria-busy="true" aria-label="Loading booking form">
+      <div className="grid content-start gap-11 lg:gap-14">
+        <div className="oxd-block -mx-5 h-[13.5rem] bg-sky-soft md:-mx-8 lg:mx-0 lg:h-[9.5rem]" />
+        {[3, 4].map((rows) => (
+          <div key={rows} className="grid gap-4">
+            <div className={`${bar} h-6 w-32`} />
+            {Array.from({ length: rows }).map((_, i) => (
+              <div key={i} className={`${bar} h-14 w-full`} />
+            ))}
+          </div>
+        ))}
       </div>
-      <div className="oxd-skeleton hidden h-80 w-full rounded-3xl lg:block" />
+      <div className="oxd-skeleton hidden h-[30rem] w-full rounded-[32px] lg:block" />
     </div>
   );
 }

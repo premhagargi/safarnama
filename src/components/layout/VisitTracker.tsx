@@ -61,7 +61,7 @@ export function VisitTracker() {
   return (
     <aside
       aria-label="Cookie choice"
-      className="fixed inset-x-3 bottom-24 z-40 grid gap-3 rounded-3xl border border-paper-line bg-paper-0 p-4 text-ink shadow-lg sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-sm"
+      className="fixed inset-x-3 bottom-24 z-40 grid gap-3 rounded-3xl border border-paper-line bg-paper-0 p-4 text-ink shadow-lg sm:inset-x-auto sm:left-5 sm:max-w-sm lg:bottom-5"
     >
       <p className="text-sm leading-relaxed">
         May we save a cookie that remembers which link brought you here? It tells us which posts work.{" "}

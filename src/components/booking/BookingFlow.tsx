@@ -3,17 +3,18 @@
 import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, api, getReferral } from "@/lib/client-api";
-import { dateRange, rupees, year } from "@/lib/format";
-import { Icon } from "@/components/ui/Icon";
-import { Logo } from "@/components/brand/Logo";
+import { rupees, year } from "@/lib/format";
+import { countWord, dateSpan } from "@/lib/leave";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { refreshSession, useSession } from "@/lib/scout-session";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { bookingTotal } from "@/lib/booking-total";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
+import { ChoiceRow, FieldError, GenderPick, Part, SavedPeople, Stepper, TextField } from "./checkout";
 
 export interface BookableOrigin {
   city: string;
@@ -24,6 +25,8 @@ export interface BookableOrigin {
   seatsAvailable: number;
   status: "open" | "confirmed" | "full" | "closed";
   pickup: string;
+  /** Working days away, from this city on these dates. */
+  leave: number;
 }
 export interface BookableDeparture {
   id: string;
@@ -105,7 +108,7 @@ interface SavedTravellerOption {
   dateOfBirth?: string | null;
 }
 
-export function BookingFlow({ trip }: { trip: BookableTrip }) {
+export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTrip; tripHref: string; thumb: ReactNode; photo: ReactNode }) {
   const router = useRouter();
   const params = useSearchParams();
   const { origin } = useOrigin();
@@ -120,7 +123,6 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   // ── 15-Minute Seat Hold Countdown Timer (synced to real server expiresAt once held) ──
   const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
-  const [mobileBreakdownOpen, setMobileBreakdownOpen] = useState(false);
   const [refApplied, setRefApplied] = useState(false);
   const [invalidField, setInvalidField] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -188,7 +190,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   const [t1Phone, setT1Phone] = useState("");
   const [t1Email, setT1Email] = useState("");
   const [t1Age, setT1Age] = useState("");
-  const [t1Gender, setT1Gender] = useState("male");
+  const [t1Gender, setT1Gender] = useState("");
   const [roomPreference, setRoomPreference] = useState<"twin" | "single">("twin");
 
   // Dynamic additional travellers list (Traveller 2, Traveller 3, etc.)
@@ -203,7 +205,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         const extra = Array.from({ length: needed - prev.length }, () => ({
           name: "",
           age: "",
-          gender: "female",
+          gender: "",
         }));
         return [...prev, ...extra];
       }
@@ -358,6 +360,8 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
   }, [soldOut]);
   const maxT = Math.max(1, Math.min(20, seats));
   const t = Math.min(travellers, maxT);
+  // Only the people who fit on this departure: the form, the checks and the booking all use this list.
+  const companions = otherTravellers.slice(0, t - 1);
 
   // The server works the total out with the same function.
   const roomExtra = chosen?.o.singleSupplement ?? 0;
@@ -379,40 +383,44 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     }
 
     if (!t1Name.trim()) {
-      focusAndScroll("t1-name", "Please enter Traveller 1 full name.");
+      focusAndScroll("t1-name", "Add your name as it is on your ID.");
       return;
     }
     if (!t1Phone.trim()) {
-      focusAndScroll("t1-phone", "Please enter Traveller 1 phone number.");
+      focusAndScroll("t1-phone", "Add a phone number we can reach you on.");
       return;
     }
     if (!t1Email.trim()) {
-      focusAndScroll("t1-email", "Please enter Traveller 1 email address.");
+      focusAndScroll("t1-email", "Add your email. The booking goes there.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t1Email.trim())) {
+      focusAndScroll("t1-email", "That email doesn't look right. Check for a missing @ or dot.");
       return;
     }
 
-    for (let i = 0; i < otherTravellers.length; i++) {
-      if (!otherTravellers[i].name.trim()) {
-        focusAndScroll(`guest-name-${i}`, `Please enter the name for Traveller ${i + 2}.`);
+    for (let i = 0; i < companions.length; i++) {
+      if (!companions[i].name.trim()) {
+        focusAndScroll(`guest-name-${i}`, "Add their name as it is on their ID.");
         return;
       }
     }
 
     if (!ecName.trim()) {
-      focusAndScroll("ec-name", "Please add someone we can call in an emergency.");
+      focusAndScroll("ec-name", "Add someone we can call in an emergency.");
       return;
     }
     if (ecPhone.replace(/\D/g, "").length < 8) {
-      focusAndScroll("ec-phone", "Please add your emergency contact's phone number.");
+      focusAndScroll("ec-phone", "Add their phone number.");
       return;
     }
     if (ecPhone.replace(/\D/g, "").slice(-10) === t1Phone.replace(/\D/g, "").slice(-10)) {
-      focusAndScroll("ec-phone", "Please pick someone who isn't on this trip, with a different number.");
+      focusAndScroll("ec-phone", "This is your own number. Add someone who isn't on this trip.");
       return;
     }
 
     if (!termsConsent) {
-      focusAndScroll("b-consent", "Please agree to the booking cancellation terms to proceed.");
+      focusAndScroll("b-consent", "Please agree to these before you pay.");
       return;
     }
 
@@ -429,14 +437,14 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
     const manifestData = [
       {
         fullName: t1Name.trim(),
-        age: t1Age ? parseInt(t1Age, 10) : 28,
-        gender: t1Gender,
+        age: t1Age ? parseInt(t1Age, 10) : undefined,
+        gender: t1Gender || undefined,
         isLead: true,
       },
-      ...otherTravellers.map((g) => ({
+      ...companions.map((g) => ({
         fullName: g.name.trim(),
-        age: g.age ? parseInt(g.age, 10) : 28,
-        gender: g.gender,
+        age: g.age ? parseInt(g.age, 10) : undefined,
+        gender: g.gender || undefined,
         isLead: false,
       })),
     ];
@@ -516,7 +524,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
         order_id: order.orderId,
         prefill: order.prefill,
         notes: order.notes,
-        theme: { color: "#8A6D33" },
+        theme: { color: "#c42746" },
         modal: {
           ondismiss: () => {
             setPhase("idle");
@@ -535,7 +543,7 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
               headers: authHeader,
             });
             toast.success("Payment received, booking confirmed", {
-              description: "Your expedition card and reservation have been confirmed.",
+              description: `Booking ${b.bookingNumber}`,
             });
           } catch {
             /* Webhook will reconcile */
@@ -578,704 +586,405 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
 
   const busy = phase !== "idle";
 
-  const travellersReady = Boolean(
-    t1Name.trim() && t1Phone.trim() && t1Email.trim() && otherTravellers.every((g) => g.name.trim()) && ecName.trim() && ecPhone.trim()
-  );
+  const problem = (id: string) => (invalidField === id ? error : null);
+  const clear = (id: string) => {
+    if (invalidField !== id) return;
+    setInvalidField(null);
+    setError(null);
+  };
 
-  // ── Single-Page Booking Flow ───────────────────────────────────────────────
+  // ── What the guest picks from ──────────────────────────────────────────────
+  const city = chosen?.o.city ?? "";
+  /** The departures as dates, each priced from the chosen city, or the first one still open. */
+  const dates = trip.departures.map((d) => {
+    const isFull = (o: BookableOrigin) => live?.[packageSlug(trip.slug, d.id, o.city)]?.soldOut ?? (o.status === "full" || o.status === "closed");
+    const row = d.origins.find((o) => o.city === city && !isFull(o)) ?? d.origins.find((o) => !isFull(o)) ?? d.origins.find((o) => o.city === city) ?? d.origins[0];
+    const pkg = row ? live?.[packageSlug(trip.slug, d.id, row.city)] : undefined;
+    return { dep: d, row, full: d.origins.every(isFull), left: pkg?.seatsLeft ?? row?.seatsAvailable ?? 0, price: pkg?.priceFrom ?? row?.pricePerPerson ?? 0 };
+  });
+  const pick = (dep: string, from: string) => {
+    setSel(`${dep}|${from}`);
+    syncUrl({ dep, from });
+  };
+  const setCount = (n: number) => {
+    setTravellers(n);
+    syncUrl({ guests: n });
+  };
+  const people = user ? savedTravellers.slice(0, 5) : [];
+  const savedById = (id: string) => savedTravellers.find((p) => p.id === id);
+
+  const when = chosen ? `${dateSpan(chosen.dep.start, chosen.dep.end)} ${year(chosen.dep.start)}` : "";
+  const forWhom = t === 1 ? "one" : countWord(t).toLowerCase();
+  const payLabel =
+    phase === "reserving"
+      ? "Holding your seats…"
+      : phase === "paying"
+        ? PAYMENTS_ENABLED ? "Opening the payment window…" : "Processing payment…"
+        : phase === "waiting"
+          ? "Confirming your booking…"
+          : !user
+            ? "Sign in to pay"
+            : `Pay ${rupees(total)}`;
+
+  const lines = chosen ? (
+    <dl className="grid gap-2.5 text-[0.9375rem]">
+      <SumLine k={`${t} ${t === 1 ? "person" : "people"} at ${rupees(price)}`} v={rupees(price * t)} />
+      {singleSupplement > 0 ? <SumLine k="A room each" v={rupees(singleSupplement)} /> : null}
+      <SumLine k="Taxes and fees" v="Included" />
+    </dl>
+  ) : null;
+
+  // ── The page ───────────────────────────────────────────────────────────────
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 pb-32 lg:pb-0">
-      <form ref={formRef} onSubmit={onSubmit} className="grid gap-8 sm:gap-10">
-        {/* Step Progress Pills */}
-        <nav aria-label="Checkout steps" className="flex flex-wrap items-center gap-2">
-          {[
-            { id: "bf-step-1", no: "01", label: "Dates & City", done: Boolean(chosen) },
-            { id: "bf-step-2", no: "02", label: "Travellers", done: travellersReady },
-            { id: "bf-step-3", no: "03", label: "Stay & Pay", done: termsConsent },
-          ].map((st) => (
-            <a
-              key={st.id}
-              href={`#${st.id}`}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                st.done
-                  ? "border-emerald-200 bg-emerald-50/70 text-emerald-800"
-                  : "border-paper-line bg-paper-0 text-ink-muted hover:border-ink/40 hover:text-ink"
-              }`}
-            >
-              <span className="font-mono text-[0.6875rem]">{st.done ? "✓" : st.no}</span>
-              <span>{st.label}</span>
-            </a>
-          ))}
-        </nav>
-
-        {/* User Status Bar & Seat Hold Indicator */}
-        <div
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-[0.8125rem] ${
-            secondsLeft !== null
-              ? "border-amber-200 bg-amber-50/60"
-              : "border-paper-line bg-paper-0"
-          }`}
-        >
-          <div className="flex items-center gap-2 text-ink">
-            <span className={`h-2 w-2 rounded-full ${secondsLeft !== null ? "bg-amber-600 animate-pulse" : "bg-ok-paper"}`} />
-            {secondsLeft !== null ? (
-              <span className="font-[family-name:var(--font-mono)] font-medium">
-                {secondsLeft > 0 ? (
-                  <>
-                    Seats Held for <strong className="text-amber-800 tnum">{formatTimer(secondsLeft)}</strong> — Complete payment to lock
-                  </>
-                ) : (
-                  <span className="text-crimson font-semibold">Seat hold expired — tap Pay to refresh hold</span>
-                )}
-              </span>
-            ) : (
-              <span className="font-medium text-ink-soft">
-                {PAYMENTS_ENABLED ? (
-                  <>
-                    Seats lock for <strong className="text-ink">15 minutes</strong> once you proceed to payment
-                  </>
-                ) : (
-                  <>Your seats are confirmed the moment payment goes through.</>
-                )}
-              </span>
-            )}
+    <div className="pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 lg:pb-0 xl:gap-24">
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="grid content-start gap-11 lg:gap-14">
+        {/* What is being booked, in one sentence that follows every choice below. */}
+        <header className="oxd-block relative -mx-5 -mt-px bg-sky-soft px-5 pb-10 pt-3 md:-mx-8 md:px-8 lg:mx-0 lg:mt-0 lg:rounded-none lg:bg-transparent lg:p-0">
+          <Link href={tripHref} className="-ml-1.5 inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-ink-soft transition-colors hover:text-ink">
+            <HouseIcon name="arrowLeft" size={20} />
+            Back to the trip
+          </Link>
+          <div className="mt-1 flex items-center gap-4 lg:mt-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[clamp(1.625rem,7.2vw,2.125rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink text-balance lg:text-[2.75rem] lg:leading-[1.06]">
+                {countWord(trip.days)} days in {trip.name.split(":")[0]}, for {forWhom}.
+              </h1>
+              {chosen ? (
+                <p className="mt-2 text-base leading-snug text-ink-soft lg:text-lg">
+                  {when}
+                  {trip.own ? "" : `, from ${chosen.o.cityName}`}
+                </p>
+              ) : null}
+            </div>
+            <div aria-hidden className="relative h-[84px] w-[84px] flex-none overflow-hidden rounded-full bg-paper-100 lg:hidden">{thumb}</div>
           </div>
-          {/* Signed-in guests already have the account menu; only guests need the prompt. */}
-          {!user && (
-            <div className="flex items-center gap-3">
-              <span className="text-ink-muted">Not signed in</span>
-              <button
-                type="button"
-                onClick={() => setAuthModalOpen(true)}
-                className="font-medium text-xs text-brass underline hover:text-ink"
-              >
-                Sign in to link reservation
+        </header>
+
+        <Part id="bf-when" title="When">
+          <div role="radiogroup" aria-labelledby="bf-when" className="-mx-1 grid gap-1 lg:-mx-4">
+            {dates.map(({ dep, row, full, left, price: each }) => (
+              <ChoiceRow
+                key={dep.id}
+                name="dep"
+                value={dep.id}
+                checked={chosen?.dep.id === dep.id}
+                disabled={full || !row}
+                onSelect={() => row && pick(dep.id, row.city)}
+                title={`${dateSpan(dep.start, dep.end)}${year(dep.start) === year(trip.departures[0].start) ? "" : ` ${year(dep.start)}`}`}
+                detail={
+                  full ? (
+                    "Full"
+                  ) : (
+                    <>
+                      {row && !trip.own && row.city !== city ? <span className="block">From {row.cityName}</span> : null}
+                      <span className="inline-block">{row?.leave === 0 ? "No leave needed," : `${row?.leave} ${row?.leave === 1 ? "day" : "days"} of leave,`}</span>{" "}
+                      {live ? (
+                        `${left} ${left === 1 ? "seat" : "seats"} left`
+                      ) : (
+                        <span aria-label="checking seats" className="inline-block h-[0.8em] w-[5.2em] translate-y-[0.1em] animate-pulse rounded-full bg-paper-line motion-reduce:animate-none" />
+                      )}
+                    </>
+                  )
+                }
+                right={full ? null : <span className="tnum">{rupees(each)}</span>}
+              />
+            ))}
+          </div>
+          {!trip.own && chosen && chosen.dep.origins.length > 1 ? (
+            <div className="grid gap-2.5">
+              <p id="bf-from" className="text-base font-semibold text-ink">Leaving from</p>
+              <div role="group" aria-labelledby="bf-from" className="flex flex-wrap gap-2">
+                {chosen.dep.origins.map((o) => {
+                  const isFull = live?.[packageSlug(trip.slug, chosen.dep.id, o.city)]?.soldOut ?? (o.status === "full" || o.status === "closed");
+                  const on = o.city === city;
+                  return (
+                    <button
+                      key={o.city}
+                      type="button"
+                      aria-pressed={on}
+                      disabled={isFull}
+                      onClick={() => pick(chosen.dep.id, o.city)}
+                      className={`min-h-12 rounded-full px-5 text-base font-semibold transition-colors ${
+                        on ? "bg-ink text-ivory" : isFull ? "cursor-not-allowed bg-paper-50 text-ink-muted line-through" : "cursor-pointer bg-paper-100 text-ink hover:bg-paper-line"
+                      }`}
+                    >
+                      {o.cityName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </Part>
+
+        <Part id="bf-who" title="Who’s going">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-base leading-snug text-ink">
+              <span className="block font-semibold">Travellers</span>
+              <span className="block text-[0.9375rem] text-ink-muted">You included</span>
+            </p>
+            <Stepper value={t} max={maxT} onChange={setCount} />
+          </div>
+
+          {me === null ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[24px] bg-honey-soft py-4 pl-5 pr-4">
+              <p className="max-w-[34ch] text-base leading-snug text-ink">Sign in and we&rsquo;ll fill in what we already know.</p>
+              <button type="button" onClick={() => setAuthModalOpen(true)} className="min-h-12 cursor-pointer rounded-full bg-ink px-6 text-base font-semibold text-ivory transition-colors hover:bg-night-800">
+                Sign in
               </button>
             </div>
-          )}
-        </div>
+          ) : null}
 
-        {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-[0.875rem] text-red-700">
-            {error}
-          </div>
-        )}
-
-        {/* ── 1. Departure Date & Origin ───────────────────────── */}
-        <fieldset id="bf-step-1" className="grid scroll-mt-24 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
-          <legend className="t-meta text-brass px-1">Departure Date & City</legend>
-          <div className="grid gap-2.5" role="radiogroup">
-            {choices.map(({ key, dep, o }) => {
-              const lp = live?.[packageSlug(trip.slug, dep.id, o.city)];
-              const left = lp ? lp.seatsLeft : o.seatsAvailable;
-              const full = lp ? lp.soldOut : o.status === "full" || o.status === "closed";
-              return (
-                <label
-                  key={key}
-                  className={`grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border p-4 sm:p-5 transition-colors ${
-                    sel === key ? "border-crimson bg-crimson/5" : "border-paper-line bg-paper-0 hover:border-ink/30"
-                  } ${full ? "opacity-55" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="dep"
-                    value={key}
-                    checked={sel === key}
-                    disabled={full}
-                    onChange={() => {
-                      setSel(key);
-                      const [dep, from] = key.split("|");
-                      syncUrl({ dep, from });
-                    }}
-                    className="h-4 w-4 accent-[#c42746]"
-                  />
-                  <div>
-                    <p className="tnum font-semibold text-[1rem]">
-                      {dateRange(dep.start, dep.end)} {year(dep.start)}
-                    </p>
-                    <p className="text-[0.875rem] text-ink-muted">
-                      {trip.own ? "Make your own way to check-in" : `Leaving from ${o.cityName}`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-price font-semibold text-[1.125rem]">
-                      {rupees(lp?.priceFrom ?? o.pricePerPerson)}
-                    </p>
-                    <p className="tnum text-[0.75rem] text-ink-muted">
-                      {full ? (
-                        "Full"
-                      ) : live ? (
-                        `${left} seats left`
-                      ) : (
-                        <span aria-label="Checking seats" className="inline-block h-[0.9em] w-[6em] translate-y-[0.1em] animate-pulse rounded bg-paper-line motion-reduce:animate-none" />
-                      )}
-                    </p>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-
-          {/* Number of Travellers Selector */}
-          <div className="mt-4 pt-4 border-t border-paper-line flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-ink text-[0.9375rem]">Number of Travellers</p>
-              <p className="text-[0.8125rem] text-ink-muted">Select total party size for this departure</p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {[1, 2, 3, 4, 5, 6].map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => {
-                    setTravellers(num);
-                    syncUrl({ guests: num });
-                  }}
-                  className={`h-10 w-10 rounded-full border font-[family-name:var(--font-mono)] text-[0.875rem] font-semibold transition-all ${
-                    travellers === num
-                      ? "border-ink bg-ink text-paper-0"
-                      : "border-paper-line bg-paper-50 text-ink hover:border-ink"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
-          </div>
-        </fieldset>
-
-        {/* ── 2. Travellers Information ───────────────────────── */}
-        <fieldset id="bf-step-2" className="grid scroll-mt-24 gap-6 rounded-3xl border border-paper-line bg-paper-0 p-6">
-          <legend className="t-meta text-brass px-1">Traveller Details</legend>
-
-          {/* Traveller 1 (Primary / You) */}
-          <div className="rounded-3xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
-              <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller 1 (You)</h4>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(user ? savedTravellers : []).slice(0, 3).map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => {
-                      setT1Name(st.fullName);
-                      if (st.gender) setT1Gender(st.gender.toLowerCase());
-                      if (st.dateOfBirth && /^\d{1,3}$/.test(st.dateOfBirth.trim())) {
-                        setT1Age(st.dateOfBirth.trim());
-                      }
-                      setInvalidField(null);
-                    }}
-                    className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink hover:border-crimson hover:text-crimson cursor-pointer transition-colors"
-                  >
-                    + {st.fullName.split(" ")[0]}
-                  </button>
-                ))}
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => setAuthModalOpen(true)}
-                    className="text-xs text-brass font-medium hover:underline cursor-pointer"
-                  >
-                    Sign in to auto-fill
-                  </button>
-                )}
-                <span className="rounded-full bg-paper-100 px-2.5 py-0.5 text-[0.6875rem] text-ink-muted uppercase">Primary</span>
-              </div>
-            </div>
+          <div className="grid gap-4">
+            <h3 className="text-lg font-semibold tracking-[-0.01em] text-ink">You</h3>
+            <SavedPeople
+              people={people}
+              onPick={(id) => {
+                const p = savedById(id);
+                if (!p) return;
+                setT1Name(p.fullName);
+                if (p.gender) setT1Gender(p.gender.toLowerCase());
+                const age = ageOf(p.dateOfBirth);
+                if (age) setT1Age(age);
+                clear("t1-name");
+              }}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="field sm:col-span-2">
-                <label htmlFor="t1-name">Full Name *</label>
-                <input
-                  id="t1-name"
-                  required
-                  placeholder="e.g. Vikramaditya Sharma"
-                  value={t1Name}
-                  onChange={(e) => {
-                    setT1Name(e.target.value);
-                    if (invalidField === "t1-name") setInvalidField(null);
-                  }}
-                  className={invalidField === "t1-name" ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="t1-phone">Phone Number *</label>
-                <input
-                  id="t1-phone"
-                  required
-                  type="tel"
-                  placeholder="e.g. +91 98765 43210"
-                  value={t1Phone}
-                  onChange={(e) => {
-                    setT1Phone(e.target.value);
-                    if (invalidField === "t1-phone") setInvalidField(null);
-                  }}
-                  className={invalidField === "t1-phone" ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="t1-email">Email Address *</label>
-                <input
-                  id="t1-email"
-                  required
-                  type="email"
-                  placeholder="e.g. vikram@example.com"
-                  value={t1Email}
-                  onChange={(e) => {
-                    setT1Email(e.target.value);
-                    if (invalidField === "t1-email") setInvalidField(null);
-                  }}
-                  className={invalidField === "t1-email" ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="t1-age">Age</label>
-                <input
-                  id="t1-age"
-                  type="number"
-                  min={1}
-                  max={120}
-                  placeholder="e.g. 32"
-                  value={t1Age}
-                  onChange={(e) => setT1Age(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="t1-gender">Gender</label>
-                <select
-                  id="t1-gender"
-                  value={t1Gender}
-                  onChange={(e) => setT1Gender(e.target.value)}
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <label className="check sm:col-span-2 cursor-pointer" htmlFor="t1-whatsapp">
-                <input
-                  id="t1-whatsapp"
-                  type="checkbox"
-                  checked={whatsappUpdates}
-                  onChange={(e) => setWhatsappUpdates(e.target.checked)}
-                />
-                <span>
-                  <span className="text-ink">Send updates about this booking to my phone on WhatsApp</span>
-                  <span className="mt-0.5 block text-[0.8125rem] text-ink-muted">
-                    Your confirmation, a nudge if a payment doesn&rsquo;t go through, and replies from our team. Reply STOP any time.
-                  </span>
-                </span>
-              </label>
+              <TextField id="t1-name" label="Full name, as on your ID" autoComplete="name" value={t1Name} error={problem("t1-name")} onValue={(v) => { setT1Name(v); clear("t1-name"); }} className="sm:col-span-2" />
+              <TextField id="t1-phone" label="Phone" type="tel" autoComplete="tel" value={t1Phone} error={problem("t1-phone")} onValue={(v) => { setT1Phone(v); clear("t1-phone"); }} />
+              <TextField id="t1-email" label="Email" type="email" autoComplete="email" value={t1Email} error={problem("t1-email")} onValue={(v) => { setT1Email(v); clear("t1-email"); }} />
+              <TextField id="t1-age" label="Age" optional type="number" inputMode="numeric" min={1} max={120} value={t1Age} onValue={setT1Age} />
+              <GenderPick name="you" value={t1Gender} onChange={setT1Gender} />
             </div>
+            <label className="check cursor-pointer !text-base" htmlFor="t1-whatsapp">
+              <input id="t1-whatsapp" type="checkbox" checked={whatsappUpdates} onChange={(e) => setWhatsappUpdates(e.target.checked)} />
+              <span>
+                <span className="text-ink">Send updates about this booking to my phone on WhatsApp</span>
+                <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">
+                  Your confirmation, a nudge if a payment doesn&rsquo;t go through, and replies from our team. Reply STOP any time.
+                </span>
+              </span>
+            </label>
           </div>
 
-          {/* Additional Travellers (Traveller 2, Traveller 3, etc.) */}
-          {otherTravellers.map((guest, idx) => (
-            <div key={idx} className="rounded-3xl border border-paper-line bg-paper-50/70 p-5 grid gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-2">
-                <h4 className="font-semibold text-ink text-[0.9375rem]">Traveller {idx + 2}</h4>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(user ? savedTravellers : []).slice(0, 4).map((st) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => {
-                        updateOtherTraveller(idx, "name", st.fullName);
-                        if (st.gender) updateOtherTraveller(idx, "gender", st.gender.toLowerCase());
-                        if (st.dateOfBirth && /^\d{1,3}$/.test(st.dateOfBirth.trim())) {
-                          updateOtherTraveller(idx, "age", st.dateOfBirth.trim());
-                        }
-                        if (invalidField === `guest-name-${idx}`) setInvalidField(null);
-                      }}
-                      className="rounded-full border border-paper-line bg-paper-0 px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink hover:border-crimson hover:text-crimson cursor-pointer transition-colors"
-                    >
-                      + {st.fullName.split(" ")[0]}
-                    </button>
-                  ))}
-                  <span className="text-[0.75rem] text-ink-muted">Co-traveller</span>
-                </div>
-              </div>
+          {companions.map((guest, idx) => (
+            <div key={idx} className="grid gap-4 border-t border-paper-line/70 pt-6">
+              <h3 className="text-lg font-semibold tracking-[-0.01em] text-ink">Traveller {idx + 2}</h3>
+              <SavedPeople
+                people={people}
+                onPick={(id) => {
+                  const p = savedById(id);
+                  if (!p) return;
+                  updateOtherTraveller(idx, "name", p.fullName);
+                  if (p.gender) updateOtherTraveller(idx, "gender", p.gender.toLowerCase());
+                  const age = ageOf(p.dateOfBirth);
+                  if (age) updateOtherTraveller(idx, "age", age);
+                  clear(`guest-name-${idx}`);
+                }}
+              />
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="field sm:col-span-2">
-                  <label htmlFor={`guest-name-${idx}`}>Full Name *</label>
-                  <input
-                    id={`guest-name-${idx}`}
-                    required
-                    placeholder={`e.g. Full name of traveller ${idx + 2}`}
-                    value={guest.name}
-                    onChange={(e) => {
-                      updateOtherTraveller(idx, "name", e.target.value);
-                      if (invalidField === `guest-name-${idx}`) setInvalidField(null);
-                    }}
-                    className={invalidField === `guest-name-${idx}` ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor={`guest-age-${idx}`}>Age</label>
-                  <input
-                    id={`guest-age-${idx}`}
-                    type="number"
-                    min={1}
-                    max={120}
-                    placeholder="e.g. 29"
-                    value={guest.age}
-                    onChange={(e) => updateOtherTraveller(idx, "age", e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor={`guest-gender-${idx}`}>Gender</label>
-                  <select
-                    id={`guest-gender-${idx}`}
-                    value={guest.gender}
-                    onChange={(e) => updateOtherTraveller(idx, "gender", e.target.value)}
-                  >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
+                <TextField
+                  id={`guest-name-${idx}`}
+                  label="Full name, as on their ID"
+                  autoComplete="off"
+                  value={guest.name}
+                  error={problem(`guest-name-${idx}`)}
+                  onValue={(v) => { updateOtherTraveller(idx, "name", v); clear(`guest-name-${idx}`); }}
+                  className="sm:col-span-2"
+                />
+                <TextField id={`guest-age-${idx}`} label="Age" optional type="number" inputMode="numeric" min={1} max={120} value={guest.age} onValue={(v) => updateOtherTraveller(idx, "age", v)} />
+                <GenderPick name={`traveller ${idx + 2}`} value={guest.gender} onChange={(v) => updateOtherTraveller(idx, "gender", v)} />
               </div>
             </div>
           ))}
+        </Part>
 
-          <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-50/70 p-5">
-            <div className="border-b border-paper-line pb-2">
-              <h4 className="text-[0.9375rem] font-semibold text-ink">Emergency contact</h4>
-              <p className="mt-0.5 text-[0.8125rem] text-ink-muted">Someone who isn&rsquo;t on this trip. Your host calls them only if something happens.</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="field">
-                <label htmlFor="ec-name">Their name *</label>
-                <input
-                  id="ec-name"
-                  required
-                  autoComplete="off"
-                  placeholder="e.g. Asha Sharma"
-                  value={ecName}
-                  maxLength={80}
-                  onChange={(e) => {
-                    setEcName(e.target.value);
-                    if (invalidField === "ec-name") setInvalidField(null);
-                  }}
-                  className={invalidField === "ec-name" ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="ec-phone">Their phone *</label>
-                <input
-                  id="ec-phone"
-                  required
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="off"
-                  placeholder="e.g. +91 98765 43210"
-                  value={ecPhone}
-                  maxLength={20}
-                  onChange={(e) => {
-                    setEcPhone(e.target.value);
-                    if (invalidField === "ec-phone") setInvalidField(null);
-                  }}
-                  className={invalidField === "ec-phone" ? "!border-crimson ring-2 ring-crimson/20" : ""}
-                />
-              </div>
-              <div className="field sm:col-span-2">
-                <label htmlFor="ec-relation">How you know them</label>
-                <input id="ec-relation" autoComplete="off" placeholder="e.g. Sister" value={ecRelation} maxLength={40} onChange={(e) => setEcRelation(e.target.value)} />
-              </div>
-            </div>
+        <Part id="bf-room" title="Your room">
+          <div role="radiogroup" aria-labelledby="bf-room" className="-mx-1 grid gap-1 lg:-mx-4">
+            <ChoiceRow name="roomPref" value="twin" checked={roomPreference === "twin"} onSelect={() => setRoomPreference("twin")} title="Twin share" detail="Two to a room, in every stay" right="Included" />
+            <ChoiceRow
+              name="roomPref"
+              value="single"
+              checked={roomPreference === "single"}
+              onSelect={() => setRoomPreference("single")}
+              title="A room each"
+              detail="Your own room in every stay"
+              right={
+                roomExtra > 0 ? (
+                  <>
+                    <span className="tnum block">+{rupees(roomExtra)}</span>
+                    <span className="block text-sm font-normal text-ink-soft">per person</span>
+                  </>
+                ) : (
+                  "No extra"
+                )
+              }
+            />
           </div>
-        </fieldset>
+        </Part>
 
-        {/* ── 3. Rooming Preference ────────────────────────────── */}
-        <fieldset id="bf-step-3" className="grid scroll-mt-24 gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
-          <legend className="t-meta text-brass px-1">Room Preference</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
-                roomPreference === "twin" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="roomPref"
-                checked={roomPreference === "twin"}
-                onChange={() => setRoomPreference("twin")}
-                className="mt-1 h-4 w-4 accent-[#c42746]"
-              />
-              <div>
-                <p className="font-semibold text-ink text-[0.9375rem]">Twin-Share Room</p>
-                <p className="text-[0.8125rem] text-ink-muted mt-0.5">
-                  Share a comfortable boutique room with your travel partner. Included in standard fare.
-                </p>
-              </div>
-            </label>
-
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 transition-all ${
-                roomPreference === "single" ? "border-ink bg-white shadow-xs" : "border-paper-line bg-paper-50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="roomPref"
-                checked={roomPreference === "single"}
-                onChange={() => setRoomPreference("single")}
-                className="mt-1 h-4 w-4 accent-[#c42746]"
-              />
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-ink text-[0.9375rem]">Private Single Room</p>
-                  <span className="font-price text-[0.6875rem] font-bold text-brass">
-                    {roomExtra > 0 ? `+${rupees(roomExtra)} per person` : "No extra charge"}
-                  </span>
-                </div>
-                <p className="text-[0.8125rem] text-ink-muted mt-0.5">
-                  Have your own private room at every boutique hotel & campsite throughout the journey.
-                </p>
-              </div>
-            </label>
+        <Part id="bf-ec" title="Someone we can call" note="Not on this trip. Your host calls them only if something happens.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField id="ec-name" label="Their name" autoComplete="off" maxLength={80} value={ecName} error={problem("ec-name")} onValue={(v) => { setEcName(v); clear("ec-name"); }} />
+            <TextField id="ec-phone" label="Their phone" type="tel" inputMode="tel" autoComplete="off" maxLength={20} value={ecPhone} error={problem("ec-phone")} onValue={(v) => { setEcPhone(v); clear("ec-phone"); }} />
+            <TextField id="ec-relation" label="How you know them" optional autoComplete="off" maxLength={40} value={ecRelation} onValue={setEcRelation} className="sm:col-span-2" />
           </div>
-        </fieldset>
+        </Part>
 
-        {/* ── Referral Voucher & Cancellation Terms ────────────── */}
-        <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6">
+        <Part id="bf-pay" title="Pay">
+          {/* Phones see the sum here; wide screens keep it alongside. */}
+          <div className="grid gap-3 lg:hidden">
+            {lines}
+            <p className="flex items-baseline justify-between gap-4 border-t border-paper-line/70 pt-3 text-lg font-bold text-ink">
+              Total <span className="tnum">{rupees(total)}</span>
+            </p>
+          </div>
+
           <div className="field">
             <label htmlFor="b-ref">
-              Referral code or Voucher{" "}
-              <span className="font-normal normal-case tracking-normal opacity-70">(optional)</span>
+              Referral or voucher code<span className="font-normal text-ink-muted"> (optional)</span>
             </label>
-            <div className="relative flex items-center gap-2">
+            <div className="relative">
               <input
                 id="b-ref"
                 name="ref"
+                autoComplete="off"
+                autoCapitalize="characters"
                 value={ref}
                 onChange={(e) => {
                   setRef(e.target.value.toUpperCase());
                   setRefApplied(false);
                 }}
-                placeholder="e.g. OXD-SC-1084 or BATCH001"
-                className="flex-1 uppercase"
+                className="!pr-28 uppercase"
               />
               {ref.trim().length >= 3 ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setRefApplied(true);
-                    toast.success("Code added", { description: `${ref.trim()} will be recorded on this booking.` });
-                  }}
-                  className={`h-11 shrink-0 rounded-full px-4 t-label transition-colors cursor-pointer ${
-                    refApplied
-                      ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border border-paper-line bg-paper-50 text-ink hover:bg-paper-100"
-                  }`}
+                  disabled={refApplied}
+                  onClick={() => setRefApplied(true)}
+                  className={`absolute inset-y-1 right-1 inline-flex min-w-[5.5rem] items-center justify-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-semibold ${refApplied ? "text-ok-paper" : "cursor-pointer bg-paper-100 text-ink hover:bg-paper-line"}`}
                 >
-                  {refApplied ? "✓ Attached" : "Apply"}
+                  {refApplied ? <><HouseIcon name="check" size={16} /> Added</> : "Add"}
                 </button>
               ) : null}
             </div>
           </div>
 
-          <label
-            className={`check rounded-2xl border p-3.5 transition-colors cursor-pointer ${
-              invalidField === "b-consent"
-                ? "border-crimson bg-crimson/5"
-                : "border-paper-line/80 bg-paper-50/60"
-            }`}
-            htmlFor="b-consent"
-          >
-            <input
-              id="b-consent"
-              type="checkbox"
-              required
-              checked={termsConsent}
-              onChange={(e) => {
-                setTermsConsent(e.target.checked);
-                if (e.target.checked && invalidField === "b-consent") setInvalidField(null);
-              }}
-            />
-            <span className="text-[0.875rem]">
-              I agree to the{" "}
-              <Link className="underline underline-offset-4" href="/policies/cancellation/" target="_blank">
-                cancellation policy
-              </Link>{" "}
-              (full refund less a small fee up to 30 days before departure, then by how close the date is) and{" "}
-              <Link className="underline underline-offset-4" href="/terms/" target="_blank">
-                terms of service
-              </Link>
-              . *
-            </span>
-          </label>
+          <div className="grid gap-2">
+            <label className="check cursor-pointer !text-base" htmlFor="b-consent">
+              <input
+                id="b-consent"
+                type="checkbox"
+                checked={termsConsent}
+                aria-invalid={invalidField === "b-consent" || undefined}
+                aria-describedby={invalidField === "b-consent" ? "b-consent-error" : undefined}
+                onChange={(e) => {
+                  setTermsConsent(e.target.checked);
+                  if (e.target.checked) clear("b-consent");
+                }}
+              />
+              <span>
+                I agree to the{" "}
+                <Link className="font-semibold underline underline-offset-4" href="/policies/cancellation/" target="_blank">
+                  cancellation policy
+                </Link>{" "}
+                (full refund less a small fee up to 30 days before departure, then by how close the date is) and{" "}
+                <Link className="font-semibold underline underline-offset-4" href="/terms/" target="_blank">
+                  terms of service
+                </Link>
+                .
+              </span>
+            </label>
+            {problem("b-consent") ? <FieldError id="b-consent-error">{error}</FieldError> : null}
+          </div>
+
+          {secondsLeft !== null ? (
+            <p role="status" className="rounded-[20px] bg-honey-soft px-5 py-4 text-base text-ink">
+              {secondsLeft > 0 ? (
+                <>Your seats are held for <strong className="tnum font-bold">{formatTimer(secondsLeft)}</strong>. Pay before then to keep them.</>
+              ) : (
+                "The hold has run out. Pay again and we’ll try to hold the seats once more."
+              )}
+            </p>
+          ) : null}
+          {error && !invalidField ? <FieldError id="pay-error">{error}</FieldError> : null}
 
           {soldOut ? (
-            <p role="status" className="rounded-2xl border border-dashed border-paper-line bg-paper-50 p-4 text-[0.9375rem]">
-              This departure is full. Please choose another date or{" "}
-              <Link className="underline underline-offset-4" href={`/enquire/?trip=${trip.slug}`}>
+            <p role="status" className="rounded-[20px] bg-rose-soft px-5 py-4 text-base text-ink">
+              This departure is full. Pick another date, or{" "}
+              <Link className="font-semibold underline underline-offset-4" href={`/enquire/?trip=${trip.slug}`}>
                 join the waitlist
               </Link>
               .
             </p>
           ) : (
-            <button
-              ref={payButtonRef}
-              type="submit"
-              disabled={busy || notBookable || !chosen}
-              className="btn btn-crimson text-center py-3.5 text-[1rem]"
-            >
-              {phase === "reserving"
-                ? "Holding your seats…"
-                : phase === "paying"
-                ? PAYMENTS_ENABLED
-                  ? "Opening Razorpay Gateway…"
-                  : "Processing payment…"
-                : phase === "waiting"
-                ? "Confirming Reservation…"
-                : !user
-                ? `Sign in to pay · ${rupees(total)}`
-                : `Pay ${rupees(total)}`}
-            </button>
+            <div className="grid gap-3">
+              <button
+                ref={payButtonRef}
+                type="submit"
+                disabled={busy || notBookable || !chosen}
+                aria-busy={busy}
+                className="min-h-14 cursor-pointer rounded-full bg-crimson px-8 text-lg font-semibold text-white transition-colors hover:bg-crimson-deep disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {payLabel}
+              </button>
+              <p className="text-[0.9375rem] leading-snug text-ink-muted">
+                {PAYMENTS_ENABLED
+                  ? "UPI, cards and netbanking, through Razorpay. We never see your card."
+                  : "Demo checkout: the payment is recorded and the booking confirmed, but no money is taken."}
+              </p>
+            </div>
           )}
-
-          {PAYMENTS_ENABLED ? (
-            <p className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
-              <Icon name="lock" size={14} className="text-brass" />
-              256-bit encrypted checkout via Razorpay (UPI, Credit/Debit cards, Netbanking).
-            </p>
-          ) : (
-            <p className="text-[0.8125rem] text-ink-muted">
-              Demo checkout: the payment is recorded and the booking confirmed, but no money is taken.
-            </p>
-          )}
-        </div>
+        </Part>
       </form>
 
-      {/* ── Sticky Summary Sidebar ──────────────────────────────── */}
-      <aside aria-label="Reservation summary" className="lg:sticky lg:top-24 lg:self-start">
-        <div className="grid gap-5 rounded-3xl border border-paper-line bg-paper-0 p-6 shadow-xs">
-          <div>
-            <p className="t-meta text-ink-muted">
-              {trip.type === "tour" ? "Tour" : "Vacation"} · {trip.days} days · {trip.destinationCity}
+      {/* Alongside on wide screens: the place, then the sum. */}
+      <aside aria-label="What you’re paying for" className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+        <div className="overflow-hidden rounded-[32px] bg-sky-soft">
+          <div className="relative aspect-[16/11] bg-paper-100">{photo}</div>
+          <div className="relative -mt-8 grid gap-5 rounded-t-[50%_32px] bg-sky-soft px-7 pb-8 pt-8">
+            <div>
+              <p className="text-xl font-bold leading-tight tracking-[-0.02em] text-ink">{trip.name}</p>
+              {chosen ? (
+                <p className="mt-1.5 text-[0.9375rem] leading-snug text-ink-soft">
+                  {when}
+                  <br />
+                  {trip.own ? "You make your own way there" : `From ${chosen.o.pickup}`}
+                </p>
+              ) : null}
+            </div>
+            {lines}
+            <p className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-4 text-xl font-bold text-ink">
+              Total <span key={total} className="oxd-price-tick tnum">{rupees(total)}</span>
             </p>
-            <h2 className="t-heading-m mt-1">{trip.name}</h2>
-          </div>
-
-          {chosen && (
-            <dl className="grid gap-3 border-t border-paper-line pt-4 text-[0.875rem]">
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">Dates</dt>
-                <dd className="font-semibold text-right">
-                  {dateRange(chosen.dep.start, chosen.dep.end)} {year(chosen.dep.start)}
-                </dd>
-              </div>
-
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">{trip.own ? "Arrival" : "Departure City"}</dt>
-                <dd className="text-right">{trip.own ? "Make your own way" : chosen.o.cityName}</dd>
-              </div>
-
-              {!trip.own && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink-muted">Pickup Point</dt>
-                  <dd className="text-right text-[0.8125rem]">{chosen.o.pickup}</dd>
-                </div>
-              )}
-
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">Travellers</dt>
-                <dd className="font-price font-semibold text-right">
-                  {t} × {rupees(price)}
-                </dd>
-              </div>
-
-              {singleSupplement > 0 && (
-                <div className="flex justify-between gap-4 text-brass">
-                  <dt>Private Room Supplement</dt>
-                  <dd className="font-price font-semibold text-right">+{rupees(singleSupplement)}</dd>
-                </div>
-              )}
-
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">Taxes & Fees</dt>
-                <dd className="text-right text-[0.8125rem] text-ok-paper">Included</dd>
-              </div>
-
-              <div className="flex justify-between gap-4 border-t border-paper-line pt-3 text-[1rem]">
-                <dt className="font-semibold text-ink">Total</dt>
-                <dd className="font-price font-bold text-ink">{rupees(total)}</dd>
-              </div>
-
-            </dl>
-          )}
-
-          <div className="border-t border-paper-line pt-4 grid gap-2 text-[0.75rem] text-ink-muted">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />
-              <span>{POLICY_SUMMARY}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />
-              <span>{trip.own ? trip.groupSize : `Group of ${trip.groupSize}`}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-ok-paper" />
-              <span>Dedicated Host throughout the journey</span>
-            </div>
+            <p className="text-[0.9375rem] leading-snug text-ink-soft">{POLICY_SUMMARY}</p>
           </div>
         </div>
       </aside>
 
-      {/* Mobile Sticky Bottom Price Breakdown + Pay Bar */}
+      {/* Phones: the total and the button stay in reach until the real one is on screen. */}
       {chosen && !soldOut ? (
         <div
           data-away={payButtonInView ? "true" : "false"}
           aria-hidden={payButtonInView || undefined}
           inert={payButtonInView || undefined}
-          className="oxd-paybar fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border-t border-paper-line bg-paper-0 px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgb(39_38_45/0.1)] lg:hidden"
+          className="oxd-paybar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 bg-paper-0 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 shadow-[0_-6px_24px_rgb(39_38_45/0.1)] md:px-8 lg:hidden"
         >
-          <div className="oxd-collapse" data-open={mobileBreakdownOpen ? "true" : "false"}>
-            <div className="oxd-collapse__inner">
-              <div className="mb-2.5 grid gap-1.5 rounded-2xl border border-paper-line bg-paper-50 p-3 text-xs text-ink-soft">
-                <div className="flex justify-between">
-                  <span>{dateRange(chosen.dep.start, chosen.dep.end)} · {t} {t === 1 ? "guest" : "guests"}</span>
-                  <span className="font-price font-semibold text-ink">{rupees(price * t)}</span>
-                </div>
-                {singleSupplement > 0 ? (
-                  <div className="flex justify-between text-brass">
-                    <span>Private single room</span>
-                    <span className="font-price font-semibold">+{rupees(singleSupplement)}</span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-
-          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileBreakdownOpen((o) => !o)}
-              className="min-w-0 flex-1 text-left cursor-pointer"
-            >
-              <p className="font-price truncate text-[1.125rem] font-bold leading-tight text-ink">
-                <span key={total} className="oxd-price-tick">
-                  {rupees(total)}
-                </span>
-              </p>
-              <p className="mt-1 flex items-center gap-1 text-[0.8125rem] text-ink-muted underline underline-offset-2">
-                <span>{mobileBreakdownOpen ? "Hide breakdown" : "View fare breakdown"}</span>
-              </p>
-            </button>
-
-            <button
-              type="button"
-              disabled={busy || notBookable}
-              onClick={() => formRef.current?.requestSubmit()}
-              className="inline-flex h-12 min-w-[8.5rem] shrink-0 items-center justify-center rounded-full bg-crimson px-6 text-[0.9375rem] font-semibold text-ivory shadow-xs transition-all hover:bg-crimson-deep active:scale-[0.98] cursor-pointer disabled:opacity-50"
-            >
-              {phase !== "idle" ? "Processing…" : !user ? "Sign in & Pay" : "Pay Now"}
-            </button>
-          </div>
+          <p className="min-w-0 leading-tight">
+            <span key={total} className="oxd-price-tick tnum block text-xl font-bold tracking-[-0.02em] text-ink">{rupees(total)}</span>
+            <span className="block text-sm text-ink-muted">for {t === 1 ? "one person" : `${forWhom} people`}</span>
+          </p>
+          <button
+            type="button"
+            disabled={busy || notBookable}
+            onClick={() => formRef.current?.requestSubmit()}
+            className="min-h-12 min-w-[9rem] flex-none cursor-pointer rounded-full bg-crimson px-6 text-base font-semibold text-white transition-colors hover:bg-crimson-deep disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy ? "One moment…" : !user ? "Sign in to pay" : "Pay"}
+          </button>
         </div>
       ) : null}
 
-      {/* Sign in / Verification Modal */}
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
@@ -1291,4 +1000,21 @@ export function BookingFlow({ trip }: { trip: BookableTrip }) {
       />
     </div>
   );
+}
+
+function SumLine({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="text-ink-soft">{k}</dt>
+      <dd className="tnum flex-none font-semibold text-ink">{v}</dd>
+    </div>
+  );
+}
+
+/** Saved travellers keep an age or a date of birth; the form asks for an age. */
+function ageOf(saved: string | null | undefined): string {
+  const v = saved?.trim() ?? "";
+  if (/^\d{1,3}$/.test(v)) return v;
+  const born = /^\d{4}-\d{2}-\d{2}/.test(v) ? Date.parse(v.slice(0, 10)) : NaN;
+  return Number.isFinite(born) ? String(Math.floor((Date.now() - born) / 31_557_600_000)) : "";
 }
