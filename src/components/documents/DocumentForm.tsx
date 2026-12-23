@@ -13,6 +13,7 @@ type SavedPassportOption = { id: string; fullName: string; passport: PassportVie
  */
 function useSavedPassports(enabled: boolean) {
   const [options, setOptions] = useState<SavedPassportOption[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
@@ -20,6 +21,7 @@ function useSavedPassports(enabled: boolean) {
       .then((r) => (r.ok ? r.json() : null))
       .then((body: { data?: { travellers?: Array<{ id: string; fullName: string; passport: PassportView | null }> } } | null) => {
         if (!live) return;
+        setSignedIn(!!body?.data);
         const list = body?.data?.travellers ?? [];
         setOptions(list.filter((t): t is SavedPassportOption => !!t.passport && t.passport.status !== "EXPIRED"));
       })
@@ -28,7 +30,7 @@ function useSavedPassports(enabled: boolean) {
       live = false;
     };
   }, [enabled]);
-  return options;
+  return { options, signedIn };
 }
 
 type Saved = { label: string; last4: string; status: "SUBMITTED" | "CHECKED" | "REJECTED"; note: string | null };
@@ -75,7 +77,7 @@ export function DocumentForm({
   const passport = docType === "PASSPORT";
   const id = (name: string) => `t${index}-${name}`;
   const formRef = useRef<HTMLFormElement>(null);
-  const savedPassports = useSavedPassports(open && saved?.status !== "CHECKED");
+  const { options: savedPassports, signedIn } = useSavedPassports(open && saved?.status !== "CHECKED");
   const [useSaved, setUseSaved] = useState<SavedPassportOption | null>(null);
 
   /** Fills the form from a saved passport. The number stays on the server. */
@@ -220,6 +222,15 @@ export function DocumentForm({
             spellCheck: false,
             placeholder: useSaved ? `Saved number ending ${useSaved.passport.last4} will be used` : undefined,
           })}
+          {passport && signedIn && savedPassports.length === 0 && (
+            <p className="t-body-sm text-ink-muted sm:col-span-2">
+              Next time, save passports in your account under{" "}
+              <a href="/account/passports/" target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-4">
+                Passports
+              </a>{" "}
+              and this form fills in for you.
+            </p>
+          )}
           {passport && text("nationality", "Nationality", { defaultValue: "Indian", maxLength: 60 })}
           {text("dob", "Date of birth", { type: "date" })}
           {text("expiry", passport ? "Passport expires on" : "Expires on (if it does)", { type: "date" })}

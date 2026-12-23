@@ -203,6 +203,8 @@ export function BookingStatus() {
         <Row k="Status" v={reserved ? "Reserved, payment due" : (STATUS_WORDS[booking.status] ?? booking.status.toLowerCase().replace(/_/g, " "))} />
       </dl>
 
+      {confirmed && <PassportsNeeded bookingNumber={booking.bookingNumber} />}
+
       <div className="flex flex-wrap gap-3">
         {/* The trip's own page in the account: invoice, travellers, cancel requests. It asks the guest to sign in if they aren't. */}
         <Link href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/`} className="btn btn-primary-paper">
@@ -228,6 +230,45 @@ export function BookingStatus() {
         </button>
         <Link href="/destinations/" className="btn btn-ghost-paper">Keep exploring</Link>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Trips abroad need everyone's passport. Say so right where the booking is
+ * confirmed, with the way in, instead of leaving it to an email.
+ */
+function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
+  const [needed, setNeeded] = useState<{ url: string; sent: number; travellers: number; passport: boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    let token: string | null = null;
+    try {
+      token = sessionStorage.getItem(`onex.bk.${bookingNumber}`);
+    } catch {
+      /* ignore */
+    }
+    api<{ needed: typeof needed }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`, { headers: token ? { "x-booking-token": token } : undefined })
+      .then((r) => live && setNeeded(r.needed))
+      .catch(() => undefined); // the trip page and the email still carry the link
+    return () => {
+      live = false;
+    };
+  }, [bookingNumber]);
+  if (!needed || needed.sent >= needed.travellers) return null;
+  const what = needed.passport ? "passport" : "ID";
+  return (
+    <div className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+      <div className="min-w-0">
+        <h2 className="text-lg font-semibold text-ink">{needed.passport ? "Next: everyone's passport" : "Next: an ID for each traveller"}</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          {needed.passport ? "This trip leaves India, so we need each traveller's passport to book flights and stays." : "We need an ID for each traveller to arrange stays and permits."}{" "}
+          It takes about two minutes a person, and you can finish it later from your booking. {needed.sent > 0 ? `${needed.sent} of ${needed.travellers} sent so far.` : ""}
+        </p>
+      </div>
+      <a href={needed.url} className="btn btn-crimson justify-self-start">
+        Add {needed.travellers > 1 ? `${what}s` : what}
+      </a>
     </div>
   );
 }

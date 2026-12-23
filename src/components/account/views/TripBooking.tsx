@@ -50,7 +50,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
   const { data } = useQuery({
     queryKey: ["trip-documents", bookingNumber],
-    queryFn: () => api<{ needed: { url: string; sent: number; travellers: number } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
+    queryFn: () => api<{ needed: { url: string; sent: number; travellers: number; passport: boolean } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
     retry: 1,
   });
   const n = data?.needed;
@@ -58,10 +58,12 @@ function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-100 p-4 print:hidden">
       <p className="text-sm font-semibold">
-        {n.sent >= n.travellers ? "We have everyone's documents." : `Travel documents: ${n.sent} of ${n.travellers} sent.`}
+        {n.sent >= n.travellers
+          ? `We have everyone's ${n.passport ? "passports" : "documents"}.`
+          : `${n.passport ? "Passports" : "Travel documents"}: ${n.sent} of ${n.travellers} sent.`}
       </p>
       <a href={n.url} className="btn btn-ghost-paper">
-        {n.sent >= n.travellers ? "View or replace" : "Add documents"}
+        {n.sent >= n.travellers ? "View or replace" : n.passport ? "Add passports" : "Add documents"}
       </a>
     </div>
   );

@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     const trip = tripOf(booking);
     if (!trip.passportOnly && !asked) return ok({ needed: null });
     const sent = await prisma.travellerDocument.count({ where: { bookingId: booking.id, purgedAt: null, status: { not: "REJECTED" } } });
-    return ok({ needed: { url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname, sent, travellers: booking.travellers } });
+    return ok({ needed: { url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname, sent, travellers: booking.travellers, passport: trip.passportOnly } });
   } catch (e) {
     console.error("[documents/mine]", e);
     return serverError();

@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { PassportArt, PassportPage, type PageField, type PageValues } from "@/components/passports/PassportPage";
 import { api, ApiError } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
+import { useIntentKey } from "@/lib/use-intent-key";
 import { checkPassport, NATIONALITIES, SEXES, type PassportField, type PassportStatus, type PassportView } from "@/lib/passports/rules";
 import { Badge, copy, formatDate, LoadError, Loading, PageTitle } from "../ui";
 
@@ -52,11 +53,7 @@ export function Passports() {
       ) : isError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
-        <Intro art title="Add a traveller first" text="Passports are saved against the people you travel with. Add yourself, then save your passport here.">
-          <Link href="/account/travellers/" className="btn btn-crimson">
-            Add a traveller
-          </Link>
-        </Intro>
+        <StartWithYours onReady={setEditing} />
       ) : (
         <div className="grid max-w-2xl gap-6">
           <ul className="divide-y divide-paper-line rounded-3xl border border-paper-line bg-paper-0">
@@ -64,6 +61,13 @@ export function Passports() {
               <PassportRow key={r.id} row={r} onEdit={() => setEditing(r)} onReveal={() => setRevealing(r)} onDelete={() => setDeleting(r)} />
             ))}
           </ul>
+          <p className="text-sm text-ink-muted">
+            Travelling with someone?{" "}
+            <Link href="/account/travellers/" className="font-semibold text-ink underline underline-offset-4">
+              Add them to Travellers
+            </Link>{" "}
+            and their passport shows up here.
+          </p>
           <HowWeKeepIt />
         </div>
       )}
@@ -72,6 +76,60 @@ export function Passports() {
       <RevealNumber row={revealing} onClose={() => setRevealing(null)} />
       <DeletePassport row={deleting} onClose={() => setDeleting(null)} />
     </>
+  );
+}
+
+/**
+ * No travellers yet: rather than sending them off to another page, add the
+ * account holder as a traveller (from their profile name) and open the form.
+ */
+function StartWithYours({ onReady }: { onReady: (row: Row) => void }) {
+  const { me } = useSession();
+  const qc = useQueryClient();
+  const intent = useIntentKey();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const name = me?.name?.trim() ?? "";
+
+  const start = async () => {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const body = { fullName: name, relationship: "SELF", isLead: true };
+      const res = await api<{ traveller: { id: string; fullName: string } }>("/api/user/travellers", { body, idempotencyKey: intent.keyFor(body) });
+      intent.reset();
+      await qc.invalidateQueries({ queryKey: ["customer", "travellers"] });
+      await qc.invalidateQueries({ queryKey: KEY });
+      onReady({ id: res.traveller.id, fullName: res.traveller.fullName, relationship: "SELF", isLead: true, passport: null, unreadable: false });
+    } catch (err) {
+      setProblem(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Intro art title="Start with your own passport" text="Save it once and trips abroad fill it in for you. You can add the people you travel with after.">
+      {name.length >= 2 ? (
+        <button type="button" onClick={start} disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-48">
+          {busy ? <Spinner size={14} className="text-ivory" /> : null}
+          {busy ? "Getting it ready" : "Add my passport"}
+        </button>
+      ) : (
+        <Link href="/account/profile/" className="btn btn-crimson">
+          Add your name first
+        </Link>
+      )}
+      <Link href="/account/travellers/" className="btn btn-ghost-paper">
+        Add someone else
+      </Link>
+      {problem && (
+        <p role="alert" className="basis-full text-sm text-crimson">
+          {problem}
+        </p>
+      )}
+    </Intro>
   );
 }
 
