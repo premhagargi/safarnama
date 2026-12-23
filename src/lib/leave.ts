@@ -34,6 +34,26 @@ export function holidayWithin(start: string, end: string): string | null {
   return day ? (holidayOn(day) ?? null) : null;
 }
 
+/** Leave at or after this hour and a working day is still a working day. */
+const EVENING = 18;
+
+/**
+ * When a trip's own transport sets off, from a leg like "Day 0 · 14:15".
+ * Day 1 is the trip's first date, so Day 0 is the day before.
+ */
+export function setOffAt(start: string, depart: string | undefined): { date: string; time: string } | null {
+  const m = /^Day\s+(\d+)\s*·\s*(\d{2}:\d{2})$/.exec(depart ?? "");
+  if (!m) return null;
+  const date = new Date(Date.parse(`${start}T00:00:00Z`) + (Number(m[1]) - 1) * DAY_MS).toISOString().slice(0, 10);
+  return { date, time: m[2] };
+}
+
+/** The first day someone is away from work: the day before the trip when they set off during office hours. */
+export function firstDayAway(start: string, depart: string | undefined): string {
+  const off = setOffAt(start, depart);
+  return off && off.date < start && Number(off.time.slice(0, 2)) < EVENING ? off.date : start;
+}
+
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /** "Two", "Five"; larger counts stay as figures. */

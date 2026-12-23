@@ -20,18 +20,19 @@ export async function GET(req: NextRequest) {
     const asked = await prisma.documentRequest.findUnique({ where: { bookingId: booking.id } });
     const trip = tripOf(booking);
     if (!trip.passportOnly && !asked) return ok({ needed: null });
-    const docs = await prisma.travellerDocument.findMany({ where: { bookingId: booking.id, purgedAt: null, status: { not: "REJECTED" } }, select: { travellerIndex: true } });
+    const docs = await prisma.travellerDocument.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true } });
+    const good = docs.filter((d) => d.status !== "REJECTED");
     const rule = visaRuleOf(booking);
     const visas = rule && rule.route !== "NONE"
       ? await prisma.travellerVisa.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true } }).catch(() => [])
       : [];
     // Ready: this traveller's passport is in, and their visa needs nothing more.
     const ready = Array.from({ length: booking.travellers }, (_, i) => i).filter(
-      (i) => docs.some((d) => d.travellerIndex === i) && visaReady(rule, visas.find((v) => v.travellerIndex === i))
+      (i) => good.some((d) => d.travellerIndex === i) && visaReady(rule, visas.find((v) => v.travellerIndex === i))
     ).length;
     // Sent: everything the guest has to do for this traveller is done, even if we're still checking or applying.
     const fromGuest = Array.from({ length: booking.travellers }, (_, i) => i).filter((i) => {
-      if (!docs.some((d) => d.travellerIndex === i)) return false;
+      if (!good.some((d) => d.travellerIndex === i)) return false;
       if (!rule || rule.route === "NONE") return true;
       const st = visas.find((v) => v.travellerIndex === i)?.status;
       return !!st && st !== "NOT_STARTED" && st !== "REJECTED";
@@ -44,6 +45,11 @@ export async function GET(req: NextRequest) {
         travellers: booking.travellers,
         passport: trip.passportOnly,
         visa: !!rule && rule.route !== "NONE",
+        // Where each traveller stands, in the order they were booked. States only, never what a document says.
+        people: Array.from({ length: booking.travellers }, (_, i) => ({
+          doc: docs.find((d) => d.travellerIndex === i)?.status ?? "NONE",
+          visa: rule && rule.route !== "NONE" ? (visas.find((v) => v.travellerIndex === i)?.status ?? "NOT_STARTED") : null,
+        })),
       },
     });
   } catch (e) {

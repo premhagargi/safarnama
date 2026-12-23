@@ -18,9 +18,10 @@ function Row({ trip }: { trip: LeaveTrip }) {
         href={trip.href}
         className="group -mx-3 flex min-h-[74px] items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors hover:bg-paper-50 lg:min-h-[92px] lg:gap-6"
       >
-        <span className="tnum w-8 flex-none text-center text-[2rem] font-bold leading-none tracking-[-0.04em] text-crimson lg:w-12 lg:text-[2.75rem]">
-          {trip.leave}
-          <span className="sr-only"> {trip.leave === 1 ? "day" : "days"} of leave: </span>
+        <span className="w-10 flex-none text-center text-crimson lg:w-14">
+          <span className="tnum block text-[1.75rem] font-bold leading-none tracking-[-0.04em] lg:text-[2.375rem]">{trip.leave}</span>
+          <span className="block text-xs font-medium leading-tight lg:text-sm">{trip.leave === 1 ? "day" : "days"}</span>
+          <span className="sr-only"> of leave: </span>
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-ink lg:text-xl">
@@ -73,7 +74,7 @@ export function LeaveList({ byCity }: { byCity: LeaveTripsByCity }) {
             </button>
           ) : null}
           <p className="order-1 max-w-[62ch] text-sm leading-relaxed text-ink-muted lg:order-2 lg:text-right">
-            Prices are per person. Leave is counted Monday to Friday, with national holidays off.
+            Prices are per person. Leave is counted Monday to Friday, national holidays off, with the day before added when you set off before 6 pm.
             {hasVacation ? " Vacations start at the stay, so you make your own way there." : ""}
           </p>
         </div>

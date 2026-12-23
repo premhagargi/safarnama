@@ -1,4 +1,4 @@
-import { leaveDays, holidayWithin } from "@/lib/leave";
+import { firstDayAway, leaveDays, holidayWithin } from "@/lib/leave";
 import { ORIGINS } from "./origins";
 import { allTrips, departsFrom, isOwnWay, originRow, tripPath, upcomingDepartures } from "./queries";
 import type { OriginCity } from "./types";
@@ -13,6 +13,7 @@ export interface LeaveTrip {
   type: "tour" | "vacation";
   ownWay: boolean;
   days: number;
+  /** Working days away, the day of setting off included when it starts before evening. */
   leave: number;
   holiday: string | null;
   start: string;
@@ -35,6 +36,7 @@ export function leaveTripsFrom(city: OriginCity): LeaveTrip[] {
       const dates = upcomingDepartures(t, city).flatMap((d) => {
         const row = originRow(t, d, city);
         if (!row || (row.status !== "open" && row.status !== "confirmed")) return [];
+        const away = firstDayAway(d.start, t.transit?.[city]?.[0]?.depart);
         return [
           {
             slug: t.slug,
@@ -44,8 +46,8 @@ export function leaveTripsFrom(city: OriginCity): LeaveTrip[] {
             type: t.type,
             ownWay: isOwnWay(t),
             days: t.days,
-            leave: leaveDays(d.start, d.end),
-            holiday: holidayWithin(d.start, d.end),
+            leave: leaveDays(away, d.end),
+            holiday: holidayWithin(away, d.end),
             start: d.start,
             end: d.end,
             price: row.pricePerPerson,

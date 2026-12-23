@@ -4,7 +4,7 @@ import { DESTINATIONS } from "@/data/destinations";
 import { leaveTripsByCity, leaveTripsFrom } from "@/data/leave-trips";
 import { ORIGINS } from "@/data/origins";
 import { getTrip } from "@/data/queries";
-import { countWord, dateSpan, holidayWithin, leaveDays } from "@/lib/leave";
+import { countWord, dateSpan, firstDayAway, holidayWithin, leaveDays } from "@/lib/leave";
 
 describe("Days of leave", () => {
   it("counts Monday to Friday only", () => {
@@ -70,5 +70,14 @@ describe("Trips by leave", () => {
   it("has a drawing for every destination, so any trip can lead", () => {
     for (const d of DESTINATIONS) expect(PLACES[d.slug], d.slug).toHaveLength(4);
     expect(ORIGINS).toHaveLength(5);
+  });
+});
+
+describe("Setting off the day before", () => {
+  it("adds a day of leave when the trip sets off in working hours", () => {
+    expect(firstDayAway("2027-02-12", "Day 0 · 14:15")).toBe("2027-02-11");
+    expect(firstDayAway("2027-01-22", "Day 0 · 23:45")).toBe("2027-01-22");
+    expect(firstDayAway("2027-02-10", "Day 1 · 09:00")).toBe("2027-02-10");
+    expect(firstDayAway("2027-02-12", undefined)).toBe("2027-02-12");
   });
 });
