@@ -48,14 +48,24 @@ export function Plan({ trip }: { trip: CatalogueTrip; date: OpenDate | undefined
   return (
     <Section title="How full the days are">
       <DayChart days={trip.itinerary} pace={trip.pace} />
-      <View>
-        {trip.itinerary.map((day, i) => (
-          <Fold key={day.day} note={`Day ${day.day}`} title={day.title} startOpen={i === 0}>
-            <View style={styles.rows}>
-              {day.rows.map((row) => (
-                <View key={`${row.time}${row.title}`} style={styles.row} accessible accessibilityLabel={`${clock(row.time)}. ${row.title}. ${row.line ?? ""}`}>
-                  <Txt as="small" tone="muted" style={styles.time}>
-                    {clock(row.time)}
+      <DayByDay trip={trip} open={1} />
+    </Section>
+  );
+}
+
+/** Every day as a line that opens. On the trip itself, today is open and what's on now stands out. */
+export function DayByDay({ trip, open, now }: { trip: CatalogueTrip; open?: number | null; now?: number | null }) {
+  return (
+    <View>
+      {trip.itinerary.map((day) => (
+        <Fold key={day.day} note={`Day ${day.day}`} title={day.title} startOpen={day.day === open}>
+          <View style={styles.rows}>
+            {day.rows.map((row, i) => {
+              const on = day.day === open && i === now;
+              return (
+                <View key={`${row.time}${row.title}`} style={styles.row} accessible accessibilityLabel={`${on ? "Now. " : ""}${clock(row.time)}. ${row.title}. ${row.line ?? ""}`}>
+                  <Txt as={on ? "smallStrong" : "small"} tone={on ? "action" : "muted"} style={styles.time}>
+                    {on ? "Now" : clock(row.time)}
                   </Txt>
                   <View style={styles.fill}>
                     <Txt as="label">{row.title}</Txt>
@@ -66,12 +76,12 @@ export function Plan({ trip }: { trip: CatalogueTrip; date: OpenDate | undefined
                     ) : null}
                   </View>
                 </View>
-              ))}
-            </View>
-          </Fold>
-        ))}
-      </View>
-    </Section>
+              );
+            })}
+          </View>
+        </Fold>
+      ))}
+    </View>
   );
 }
 

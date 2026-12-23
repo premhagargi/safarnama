@@ -52,6 +52,9 @@ export default function RootLayout() {
               <Stack.Screen name="gallery/[slug]" options={over} />
               <Stack.Screen name="city" options={over} />
               <Stack.Screen name="sign-in" options={over} />
+              <Stack.Screen name="seats/[slug]" options={over} />
+              <Stack.Screen name="booked/[number]" options={over} />
+              <Stack.Screen name="cancel/[number]" options={over} />
               <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>
             <ToastHost />
