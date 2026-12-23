@@ -66,7 +66,7 @@ export function LaunchHero() {
             </div>
 
             {/* Meridian Coordinates Header */}
-            <Meridian lead end className="max-w-lg text-champagne">
+            <Meridian className="max-w-lg text-champagne">
               BENGALURU · {CAMPAIGN_CONFIG.cohortTag}
             </Meridian>
 

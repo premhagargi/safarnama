@@ -15,10 +15,9 @@ export default function StoriesPage() {
     <>
       <PageHero
         crumbs={[{ name: "Stories", href: "/stories/" }]}
-        label="Stories"
         title={
           <>
-            Reported, <em className="font-normal italic text-champagne">not sponsored.</em>
+            Reported, not sponsored.
           </>
         }
         intro="A magazine, not a blog: long reads and photo essays from the places we go. Every story ends with the trip that goes there."

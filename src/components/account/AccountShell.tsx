@@ -40,19 +40,19 @@ export function AccountShell({ children }: { children: ReactNode }) {
           nothing here sits under the status bar where taps don't reach the page. */}
       <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 pt-[env(safe-area-inset-top)] print:hidden">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-4 lg:px-8">
-          <div className={isHome ? "" : "hidden lg:block"}>
+          <div className="flex items-center gap-1">
+            {!isHome ? (
+              <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
+                <HouseIcon name="arrowLeft" size={22} />
+              </Link>
+            ) : null}
             <Logo tone="paper" size="sm" priority />
           </div>
-          {!isHome ? (
-            <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
-              <HouseIcon name="arrowLeft" size={22} />
-            </Link>
-          ) : null}
           {/* A plain link on purpose: leaving the account area always does a full,
               fresh load of the home page, so the tap works whatever state the
-              account screen is in. */}
+              account screen is in. Phones have Explore in the tab bar for this. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="btn btn-ghost-paper relative z-10 touch-manipulation">
+          <a href="/" className="btn btn-ghost-paper relative z-10 hidden touch-manipulation lg:inline-flex">
             Back to home
           </a>
         </div>

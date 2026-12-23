@@ -47,13 +47,23 @@ export function VisitTracker() {
 
     const choice = readVisitChoice();
     if (choice === "yes") send(arrival);
-    setAsk(choice === null);
+    // Wait until they move down the page, so the question never covers what they came to see first.
+    const onScroll = () => {
+      if (window.scrollY < 160) return;
+      window.removeEventListener("scroll", onScroll);
+      setAsk(true);
+    };
+    if (choice === null) window.addEventListener("scroll", onScroll, { passive: true });
     const onChoice = () => {
+      window.removeEventListener("scroll", onScroll);
       setAsk(false);
       if (readVisitChoice() === "yes") send(arrival);
     };
     window.addEventListener(VISIT_CHOICE_EVENT, onChoice);
-    return () => window.removeEventListener(VISIT_CHOICE_EVENT, onChoice);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener(VISIT_CHOICE_EVENT, onChoice);
+    };
   }, []);
 
   if (!ask) return null;

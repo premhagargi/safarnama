@@ -22,7 +22,7 @@ export function DestinationTeaser() {
             INAUGURAL HORIZONS · PRIVATE PORTFOLIO
           </Meridian>
           <h2 id="horizons-title" className="t-display-m mt-4 text-ivory">
-            Seven journeys. <em className="font-normal italic text-champagne">Deliberate pace.</em>
+            Seven journeys. Deliberate pace.
           </h2>
           <p className="measure mx-auto mt-4 text-[1rem] leading-relaxed text-ivory-muted">
             The first departures will span ancient boulder kingdoms, private coffee estates, and silent backwaters. Each journey is limited to a private cohort of twelve guests with an on-ground Host.

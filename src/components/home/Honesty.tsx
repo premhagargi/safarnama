@@ -16,10 +16,9 @@ export function Honesty() {
       <div className="wrap grid gap-14">
         <SectionHead
           id="honest-title"
-          label="No reviews yet — on purpose"
           title={
             <>
-              What you’ll see here, <em className="font-normal italic">and what you won’t.</em>
+              What you’ll see here, and what you won’t.
             </>
           }
           intro="Reviews appear after our first departure, from people who actually travelled. Until then, here are the rules the site runs on."

@@ -304,7 +304,7 @@ function SupportContent() {
           )}
           <p className="t-meta text-brass">Help</p>
           <h1 className="t-display-l">
-            Ask us <em className="font-normal italic">anything.</em>
+            Ask us anything.
           </h1>
           <p className="max-w-2xl text-[1.0625rem] text-ink-muted">
             Check where your booking or refund stands, or send the team a message. Your conversation stays private to you.

@@ -15,11 +15,11 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+const OVERLAY = /^\/$|^\/(?:destinations|tours|vacations)\/[^/]+\/?$|^\/events\/?$/;
 /** Of those, the ones that open on a light drawing: dark text, no scrim. Home also has its own city picker. */
 const LIGHT_TOP = /^\/$/;
-/** Listing, search, and detail pages hide the mobile topbar (logo/hamburger/login). */
-const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$|^\/search\/?$/;
+/** Search and trip pages bring their own top bar on phones. */
+const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)\/[^/]+\/?$|^\/search\/?$/;
 
 const linkBase =
   "relative inline-flex min-h-11 items-center px-2 xl:px-3 text-[0.9375rem] font-medium tracking-[-0.005em] transition-colors whitespace-nowrap";

@@ -57,7 +57,7 @@ export default function ScoutsPage() {
           <Reveal className="grid gap-7">
             <p data-reveal-item className="t-meta text-crimson">One X Destiny Scouts · For college students</p>
             <h1 data-reveal-item className="t-display-l text-ink">
-              Share trips you believe in. <em className="font-normal italic text-crimson">Earn trips of your own.</em>
+              Share trips you believe in. Earn trips of your own.
             </h1>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Scouts are college interns who help people find the right trip. You get a personal link and QR code; when someone you sent books and travels, you earn points toward free trips and a certificate. And you start by getting your passport stamped.
@@ -88,7 +88,7 @@ export default function ScoutsPage() {
         <div className="wrap grid gap-12">
           <Reveal className="grid gap-5">
             <p data-reveal-item className="t-meta text-brass">How it works</p>
-            <h2 data-reveal-item className="t-display-m">Four steps, <em className="font-normal italic">all automatic.</em></h2>
+            <h2 data-reveal-item className="t-display-m">Four steps, all automatic.</h2>
           </Reveal>
           <ol className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line md:grid-cols-4">
             {STEPS.map(([k, v], i) => (
@@ -107,7 +107,7 @@ export default function ScoutsPage() {
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-crimson">The onboarding</p>
-            <h2 data-reveal-item className="t-display-m text-ink">Not a form. <em className="font-normal italic text-crimson">A passport.</em></h2>
+            <h2 data-reveal-item className="t-display-m text-ink">Not a form. A passport.</h2>
             <p data-reveal-item className="measure text-ink-muted">Five short stages, a little XP, one quiz that is secretly the whole rulebook, and a pledge. At the end the stamps land and your link goes live.</p>
           </Reveal>
           <Reveal as="ol" stagger={0.1} className="grid border-t border-paper-line">
@@ -126,7 +126,7 @@ export default function ScoutsPage() {
         <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-brass">The rules</p>
-            <h2 data-reveal-item className="t-display-m">Six rules, <em className="font-normal italic">stated plainly.</em></h2>
+            <h2 data-reveal-item className="t-display-m">Six rules, stated plainly.</h2>
           </Reveal>
           <ul className="grid border-t border-ink/80">
             {RULES.map(([k, v]) => (
@@ -144,7 +144,7 @@ export default function ScoutsPage() {
         <div className="wrap grid gap-10">
           <Reveal className="grid gap-4">
             <p data-reveal-item className="t-meta text-brass">Points <span className="ph-tag ml-3 align-middle">Proposal</span></p>
-            <h2 data-reveal-item className="t-display-m">What a seat is <em className="font-normal italic">worth.</em></h2>
+            <h2 data-reveal-item className="t-display-m">What a seat is worth.</h2>
           </Reveal>
           <div className="overflow-x-auto rounded-3xl border border-paper-line bg-paper-0">
             <table className="w-full min-w-[560px] text-left text-[0.9375rem]">
@@ -165,7 +165,7 @@ export default function ScoutsPage() {
         <div className="wrap grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-crimson">Apply</p>
-            <h2 data-reveal-item id="apply-h" className="t-display-m text-ink">Tell us a little <em className="font-normal italic text-crimson">about you.</em></h2>
+            <h2 data-reveal-item id="apply-h" className="t-display-m text-ink">Tell us a little about you.</h2>
             <p data-reveal-item className="measure text-ink-muted">We read every application. If it&rsquo;s a yes, the team sends you a temporary password and you walk the trail.</p>
           </Reveal>
           <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 shadow-xs sm:p-10"><ScoutApply /></div>
@@ -174,7 +174,7 @@ export default function ScoutsPage() {
 
       <section className="surface-paper section">
         <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <h2 className="t-display-m">Questions, <em className="font-normal italic">answered.</em></h2>
+          <h2 className="t-display-m">Questions, answered.</h2>
           <Faq items={FAQ} />
         </div>
       </section>

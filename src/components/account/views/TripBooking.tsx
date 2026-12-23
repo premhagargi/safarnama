@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DocumentsLink } from "@/components/documents/DocumentsLink";
 import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
+import { destinationName } from "@/data/destinations";
+import { photosFor, photosForHighlights } from "@/data/media";
 import { originName } from "@/data/origins";
 import { tripPath } from "@/data/queries";
 import type { OriginCity } from "@/data/types";
@@ -111,11 +113,17 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
   const canPay = !PAYMENTS_ENABLED && isReservation(booking);
   const today = view.day && trip ? trip.itinerary.find((d) => d.day === view.day) : undefined;
   const phone = supportPhone();
+  // On the road, show what the headline is about: the next thing on the plan if we have a photo of it, else today's.
+  const upNext = today && view.next !== null ? today.rows[view.next] : undefined;
+  const photo =
+    trip && today
+      ? photosForHighlights([{ name: upNext?.title ?? today.title, line: upNext?.line ?? "" }], photosFor(trip.destination, destinationName(trip.destination)))?.[0]
+      : null;
   const onTheWay = view.stage === "travel" || view.stage === "eve";
 
   return (
     <article className="grid gap-9 lg:gap-12">
-      <TripHero view={view} place={trip?.destination ?? null} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
+      <TripHero view={view} place={trip?.destination ?? null} photo={photo} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
         {view.stage === "act" && docs ? (
           <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
         ) : view.stage === "pay" && canPay ? (

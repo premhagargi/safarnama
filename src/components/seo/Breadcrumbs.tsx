@@ -9,7 +9,7 @@ export function Breadcrumbs({ items, tone = "night" }: { items: Crumb[]; tone?: 
   const all = [{ name: "Home", href: "/" }, ...items];
   return (
     <>
-      <nav aria-label="Breadcrumb" className="t-meta">
+      <nav aria-label="Breadcrumb" className="text-[0.9375rem] font-medium">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {all.map((c, i) => {
             const last = i === all.length - 1;
@@ -22,12 +22,12 @@ export function Breadcrumbs({ items, tone = "night" }: { items: Crumb[]; tone?: 
                 ) : (
                   <Link
                     href={c.href}
-                    className={`inline-flex min-h-8 items-center ${tone === "night" ? "text-ivory-muted hover:text-ivory" : "text-ink-muted hover:text-ink"}`}
+                    className={`inline-flex min-h-11 items-center ${tone === "night" ? "text-ivory-muted hover:text-ivory" : "text-ink-soft hover:text-ink"}`}
                   >
                     {c.name}
                   </Link>
                 )}
-                {!last ? <span aria-hidden className={tone === "night" ? "text-champagne" : "text-brass"}>/</span> : null}
+                {!last ? <span aria-hidden className={tone === "night" ? "text-ivory-muted" : "text-ink-muted"}>/</span> : null}
               </li>
             );
           })}

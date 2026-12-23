@@ -32,16 +32,13 @@ export function scrollTo(
 export function SmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      document.documentElement.classList.add("no-smooth");
-      ScrollTrigger.refresh();
-      return;
-    }
-
+    if (reduced) document.documentElement.classList.add("no-smooth");
     // Keep GSAP synced to native high-refresh display timing without 33ms step clamping.
-    gsap.ticker.lagSmoothing(0);
+    else gsap.ticker.lagSmoothing(0);
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
 
+    // Handled here with motion off too: a plain jump leaves a history entry the router
+    // doesn't know, and coming back to it later would keep showing the page left behind.
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.('a[href*="#"]');
       if (!a) return;
@@ -53,7 +50,10 @@ export function SmoothScroll() {
       const el = document.querySelector<HTMLElement>(hash);
       if (!el) return;
       e.preventDefault();
-      scrollTo(el, { offset: -80 });
+      scrollTo(el, { offset: -80, immediate: reduced });
+      // The next Tab starts from where they landed.
+      if (el.tabIndex < 0 && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
       history.pushState(null, "", hash);
     };
     document.addEventListener("click", onClick);

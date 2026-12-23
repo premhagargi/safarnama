@@ -22,10 +22,9 @@ export default function DestinationsPage() {
     <>
       <PageHero
         crumbs={[{ name: "Destinations", href: "/destinations/" }]}
-        label="Destinations"
         title={
           <>
-            Every place, <em className="font-normal italic text-champagne">numbered.</em>
+            Every place, numbered.
           </>
         }
         intro="Each destination has a number. It goes on the card you bring home. Here is where we go, and what leaves for each."

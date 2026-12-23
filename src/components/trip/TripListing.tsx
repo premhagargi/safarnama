@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { Icon } from "@/components/ui/Icon";
 import { TripCardSkeletonGrid } from "@/components/ui/PageSkeletons";
 import { TripCard } from "./TripCard";
@@ -15,12 +17,7 @@ import { monthShort } from "@/lib/format";
 type Length = "all" | "short" | "long";
 type SortOrder = "soonest" | "price-asc" | "price-desc" | "seats";
 
-/**
- * Trips-first listing:
- * - Compact single-row Search pill + Filters modal trigger
- * - Immediately displays trip cards above the fold
- * - All filter controls live inside a content-sized bottom-sheet Modal
- */
+/** The trips on a list page, with search, sort and filters. Filters open in a sheet, so the trips stay first. */
 export function TripListing({ trips, showLength = true }: { trips: Trip[]; showLength?: boolean }) {
   const { origin, setOrigin, ready } = useOrigin();
   const [useOriginFilter, setUseOriginFilter] = useState(false);
@@ -110,165 +107,104 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
     });
   };
 
+  const picked: { key: string; label: string; clear: () => void }[] = [
+    useOriginFilter && ready ? { key: "from", label: `From ${originName(origin)}`, clear: () => setUseOriginFilter(false) } : null,
+    month !== "all" ? { key: "month", label: monthShort(month), clear: () => setMonth("all") } : null,
+    showLength && length !== "all" ? { key: "length", label: length === "short" ? "Up to 4 days" : "5 days or more", clear: () => setLength("all") } : null,
+    pace !== "all" ? { key: "pace", label: `${pace.charAt(0).toUpperCase()}${pace.slice(1)} pace`, clear: () => setPace("all") } : null,
+  ].filter((x) => x !== null);
+
   return (
-    <div className="grid gap-6">
-      {/* Compact single-row Search pill + Filters button */}
-      <div className="flex items-center gap-2.5">
-        <div className="relative min-w-0 flex-1">
+    <div className="grid gap-7 lg:gap-9">
+      <div className="grid gap-3 md:flex md:items-center">
+        <div className="relative min-w-0 flex-1 md:max-w-md">
+          <HouseIcon name="search" size={20} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-ink-muted" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search destinations, experiences, or pace…"
-            aria-label="Search trips"
-            className="h-11 w-full rounded-full border border-paper-line bg-paper-0 pl-10 pr-16 text-base text-ink placeholder:text-ink-muted/70 shadow-xs outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
-          />
-          <Icon
-            name="search"
-            size={16}
-            strokeWidth={2.2}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-crimson"
+            placeholder="A place, or a kind of trip"
+            aria-label="Search these trips"
+            className="h-13 w-full rounded-full bg-paper-100 pl-[3.25rem] pr-20 text-base text-ink placeholder:text-ink-muted outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--color-ink)] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 t-meta text-ink-muted hover:text-ink cursor-pointer"
-            >
+            <button type="button" onClick={() => setQuery("")} className="absolute inset-y-1 right-1.5 cursor-pointer rounded-full px-3.5 text-[0.9375rem] font-semibold text-ink hover:bg-paper-line">
               Clear
             </button>
           ) : null}
         </div>
-
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(true)}
-          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 t-body-sm font-semibold transition-colors cursor-pointer ${
-            activeFilterCount > 0
-              ? "border-crimson bg-crimson/5 text-crimson"
-              : "border-paper-line bg-paper-0 text-ink hover:border-ink/40"
-          }`}
-          aria-label="Open filters"
-        >
-          <Icon name="filters" size={16} strokeWidth={2} />
-          <span>Filters</span>
-          {activeFilterCount > 0 ? (
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[0.6875rem] font-bold text-ivory">
-              {activeFilterCount}
-            </span>
-          ) : null}
-        </button>
-      </div>
-
-      {/* Active Dismissible Filter Chips */}
-      {activeFilterCount > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 -mt-2" aria-label="Active filters">
-          {useOriginFilter && ready ? (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setUseOriginFilter(false))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
-            >
-              <span>From {originName(origin)}</span>
-              <span aria-hidden>×</span>
-            </button>
-          ) : null}
-          {month !== "all" ? (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setMonth("all"))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
-            >
-              <span>{monthShort(month)}</span>
-              <span aria-hidden>×</span>
-            </button>
-          ) : null}
-          {showLength && length !== "all" ? (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setLength("all"))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
-            >
-              <span>{length === "short" ? "Up to 4 days" : "5 days or more"}</span>
-              <span aria-hidden>×</span>
-            </button>
-          ) : null}
-          {pace !== "all" ? (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setPace("all"))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-0 px-3 py-1 text-xs font-medium text-ink capitalize hover:border-crimson hover:text-crimson transition-colors cursor-pointer"
-            >
-              <span>{pace} pace</span>
-              <span aria-hidden>×</span>
-            </button>
-          ) : null}
+        <div className="flex items-center gap-2.5 md:ml-auto">
           <button
             type="button"
-            onClick={reset}
-            className="px-2 py-1 text-xs font-semibold text-crimson hover:underline cursor-pointer"
+            onClick={() => setFiltersOpen(true)}
+            className={`inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-colors md:flex-none ${activeFilterCount > 0 ? "bg-ink text-ivory" : "bg-paper-100 text-ink hover:bg-paper-line"}`}
           >
-            Clear all
+            <Icon name="filters" size={18} strokeWidth={2} />
+            {activeFilterCount > 0 ? `Filters, ${activeFilterCount} on` : "Filters"}
           </button>
-        </div>
-      ) : null}
-
-      {/* Results count & Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="t-title text-ink" aria-live="polite">
-          {list.length} {list.length === 1 ? "curated journey" : "curated journeys"}
-          {activeOrigin ? ` from ${originName(activeOrigin)}` : ""}
-        </p>
-
-        <div className="flex items-center gap-2">
-          <label htmlFor="trip-sort" className="t-meta text-ink-muted sr-only sm:not-sr-only">
-            Sort
-          </label>
-          <select
-            id="trip-sort"
-            aria-label="Sort journeys"
-            value={sortBy}
-            onChange={(e) => startTransition(() => setSortBy(e.target.value as SortOrder))}
-            className="h-9 rounded-full border border-paper-line bg-paper-0 px-3.5 text-xs font-semibold text-ink outline-none hover:border-ink/40 focus:border-ink cursor-pointer"
-          >
-            <option value="soonest">Next departure</option>
-            <option value="price-asc">Price: Low to high</option>
-            <option value="price-desc">Price: High to low</option>
-            <option value="seats">Fewest seats left</option>
-          </select>
+          <div className="relative flex-1 md:flex-none">
+            <select
+              id="trip-sort"
+              aria-label="Sort trips"
+              value={sortBy}
+              onChange={(e) => startTransition(() => setSortBy(e.target.value as SortOrder))}
+              className="h-12 w-full cursor-pointer appearance-none rounded-full bg-paper-100 pl-5 pr-11 text-base font-semibold text-ink outline-none transition-colors hover:bg-paper-line focus-visible:shadow-[inset_0_0_0_2px_var(--color-ink)]"
+            >
+              <option value="soonest">Soonest first</option>
+              <option value="price-asc">Lowest price</option>
+              <option value="price-desc">Highest price</option>
+              <option value="seats">Filling up</option>
+            </select>
+            <HouseIcon name="chevronDown" size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink" />
+          </div>
         </div>
       </div>
 
-      {/* Clean Responsive Card Grid (with brief shimmer on interactive search/filter/sort) */}
+      <div className="-mt-1 flex min-h-11 flex-wrap items-center gap-2.5">
+        <p className="mr-2 text-base font-semibold text-ink" aria-live="polite">
+          {list.length} {list.length === 1 ? "trip" : "trips"}
+          {activeOrigin ? ` from ${originName(activeOrigin)}` : ""}
+        </p>
+        {picked.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => startTransition(f.clear)}
+            aria-label={`Remove filter: ${f.label}`}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sky-soft pl-4 pr-3 text-[0.9375rem] font-semibold text-ink"
+          >
+            {f.label}
+            <HouseIcon name="close" size={16} />
+          </button>
+        ))}
+        {picked.length > 1 ? (
+          <button type="button" onClick={reset} className="min-h-11 cursor-pointer px-2 text-[0.9375rem] font-semibold text-crimson underline-offset-4 hover:underline">
+            Clear all
+          </button>
+        ) : null}
+      </div>
+
       {refining ? (
         <TripCardSkeletonGrid count={Math.min(6, Math.max(3, list.length))} />
       ) : list.length ? (
-        <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
           {list.map((t, idx) => (
             <li key={t.slug}>
-              <TripCard
-                trip={t}
-                origin={activeOrigin}
-                priority={idx < 6}
-              />
+              <TripCard trip={t} origin={activeOrigin} priority={idx < 3} />
             </li>
           ))}
         </ul>
       ) : (
-        <div className="oxd-card">
-          <div className="oxd-card__surface grid justify-items-start gap-4 border border-dashed border-paper-line p-7">
-            <p className="t-title-l text-ink">Nothing matches, yet.</p>
-            <p className="t-body-sm text-ink-muted">
-              New dates open regularly. Try adjusting your filters or ask our team.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button type="button" className="btn btn-ghost-paper" onClick={reset}>
-                Clear filters
-              </button>
-              <a href="/enquire/" className="btn btn-crimson">
-                Ask us
-              </a>
-            </div>
+        <div className="grid justify-items-start gap-3 rounded-[32px] bg-honey-soft px-6 py-9 lg:px-10 lg:py-12">
+          <p className="h-section">Nothing matches that yet.</p>
+          <p className="max-w-[48ch] text-base text-ink-soft lg:text-lg">Clear what you picked to see every trip, or tell us where you want to go.</p>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            <button type="button" className="btn btn-crimson" onClick={reset}>
+              Show every trip
+            </button>
+            <Link href="/enquire/" className="btn btn-ghost-paper">
+              Tell us where
+            </Link>
           </div>
         </div>
       )}
@@ -280,7 +216,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         size="md"
         labelledBy="trip-filters-title"
         header={
-          <h3 id="trip-filters-title" className="t-title text-ink">
+          <h3 id="trip-filters-title" className="text-xl font-bold tracking-[-0.02em] text-ink">
             Filters
           </h3>
         }
@@ -289,14 +225,14 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
             <button
               type="button"
               onClick={reset}
-              className="h-11 rounded-full border border-paper-line bg-paper-0 px-5 t-label text-ink-soft hover:bg-paper-100 transition-colors cursor-pointer"
+              className="min-h-12 cursor-pointer rounded-full px-5 text-base font-semibold text-ink transition-colors hover:bg-paper-100"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="h-11 rounded-full bg-crimson px-6 t-label text-ivory hover:bg-crimson-deep transition-colors cursor-pointer"
+              className="min-h-12 cursor-pointer rounded-full bg-crimson px-7 text-base font-semibold text-white transition-colors hover:bg-crimson-deep"
             >
               Show {list.length} {list.length === 1 ? "trip" : "trips"}
             </button>
@@ -306,7 +242,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         <div className="grid gap-6">
           {/* Leaving from */}
           <div className="grid gap-2.5">
-            <span className="t-label text-ink-muted">Leaving from</span>
+            <span className="text-base font-semibold text-ink">Leaving from</span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -334,8 +270,8 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
           </div>
 
           {/* Month */}
-          <div className="grid gap-2.5 border-t border-paper-line pt-5">
-            <span className="t-label text-ink-muted">Month</span>
+          <div className="grid gap-2.5">
+            <span className="text-base font-semibold text-ink">Month</span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -361,8 +297,8 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
 
           {/* Length */}
           {showLength ? (
-            <div className="grid gap-2.5 border-t border-paper-line pt-5">
-              <span className="t-label text-ink-muted">Length</span>
+            <div className="grid gap-2.5">
+              <span className="text-base font-semibold text-ink">Length</span>
               <div className="flex flex-wrap gap-2">
                 {(
                   [
@@ -386,8 +322,8 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
           ) : null}
 
           {/* Pace */}
-          <div className="grid gap-2.5 border-t border-paper-line pt-5">
-            <span className="t-label text-ink-muted">Pace</span>
+          <div className="grid gap-2.5">
+            <span className="text-base font-semibold text-ink">Pace</span>
             <div className="flex flex-wrap gap-2">
               {(
                 [

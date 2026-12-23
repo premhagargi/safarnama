@@ -33,7 +33,7 @@ export default function JourneyPage() {
           <div className="grid gap-5">
             <p className="t-meta text-crimson">Our journey</p>
             <h1 className="t-display-l text-ink">
-              Places worth <em className="italic text-crimson">keeping.</em>
+              Places worth keeping.
             </h1>
             <p className="max-w-md text-[1.0625rem] leading-relaxed text-ink-soft">
               One X Destiny is a travel club built around real trips: small groups, fixed dates and a Host who knows the place.
@@ -64,7 +64,7 @@ export default function JourneyPage() {
           <div className="grid gap-3">
             <p className="t-meta text-crimson">How it works</p>
             <h2 id="works-h" className="t-display-m text-ink">
-              From first look <em className="italic text-crimson">to last evening.</em>
+              From first look to last evening.
             </h2>
           </div>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

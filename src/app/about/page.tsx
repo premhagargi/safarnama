@@ -28,10 +28,9 @@ export default function AboutPage() {
     <>
       <PageHero
         crumbs={[{ name: "About", href: "/about/" }]}
-        label="About One X Destiny"
         title={
           <>
-            The trip is the product. <em className="font-normal italic text-crimson">The rest is service.</em>
+            The trip is the product. The rest is service.
           </>
         }
         intro="One X Destiny runs curated Tours and Vacations across India, from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata. The website has three jobs: reassure you before the trip, coordinate it while you’re on it, and give you something to remember it by."
@@ -40,7 +39,7 @@ export default function AboutPage() {
       {/* How a trip works */}
       <section className="surface-paper section" aria-labelledby="how-h">
         <div className="wrap grid gap-14">
-          <SectionHead id="how-h" label="How a trip works" title={<>Six steps, <em className="font-normal italic">no surprises.</em></>} />
+          <SectionHead id="how-h" title={<>Six steps, no surprises.</>} />
           <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.k} className="oxd-card flex">
@@ -60,9 +59,9 @@ export default function AboutPage() {
       <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="host-h">
         <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="grid content-start gap-6">
-            <Meridian lead end>The Host</Meridian>
+            <Meridian>The Host</Meridian>
             <h2 id="host-h" className="t-display-m text-ink">
-              One named person, <em className="font-extralight italic text-crimson">from pickup to the last dinner.</em>
+              One named person, from pickup to the last dinner.
             </h2>
           </div>
           <div className="grid content-start gap-5 text-ink-soft">
@@ -94,9 +93,9 @@ export default function AboutPage() {
       <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="club-h">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div className="grid content-start gap-6">
-            <Meridian lead end>Later</Meridian>
+            <Meridian>Later</Meridian>
             <h2 id="club-h" className="t-display-m text-ink">
-              The Club comes <em className="font-extralight italic text-crimson">after the trips.</em>
+              The Club comes after the trips.
             </h2>
           </div>
           <div className="grid content-start gap-5 text-ink-soft">
@@ -113,7 +112,7 @@ export default function AboutPage() {
       {/* Our standard */}
       <section id="our-standard" className="surface-paper section scroll-mt-24" aria-labelledby="standard-h">
         <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead id="standard-h" label="Our standard" title={<>Built with care, <em className="font-normal italic">from the ground up.</em></>} />
+          <SectionHead id="standard-h" title={<>Built with care, from the ground up.</>} />
           <div className="grid gap-6">
             <ul className="grid gap-4 border-t border-paper-line pt-6">
               {[

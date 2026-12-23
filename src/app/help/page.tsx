@@ -17,10 +17,9 @@ export default function HelpPage() {
     <>
       <PageHero
         crumbs={[{ name: "Help", href: "/help/" }]}
-        label="Help & FAQ"
         title={
           <>
-            Clear answers, <em className="font-normal italic text-champagne">before you ask.</em>
+            Clear answers, before you ask.
           </>
         }
         intro="Mystery is for headlines. Logistics, money and safety should never be a guess."

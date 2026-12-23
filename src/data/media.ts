@@ -48,6 +48,13 @@ export interface Photo {
 export interface DestinationMedia {
   hero: string | null;
   heroPortrait: string | null;
+  /** Full-screen covers on phones, when the tall photo above hides the landmark there. */
+  coverPhone?: string;
+  /**
+   * How far a full-screen cover moves the photo up, as a share of the screen's
+   * height, so the landmark sits in the clear part above the words.
+   */
+  lift?: { phone: number; wide: number };
   gallery: Array<string | Photo>;
   /** Looping hero footage. See the note above. */
   video: string | null;
@@ -74,6 +81,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     ],
     // video: "/media/spiti/hero.mp4",
     video: null,
+    lift: { phone: 0.32, wide: 0.45 },
     tone: "#2a3a52",
     alt: {
       hero: "A painted Buddha statue seen from behind, facing the Spiti mountains under a deep blue sky",
@@ -90,6 +98,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     ],
     // video: "/media/jaisalmer/hero.mp4",
     video: null,
+    lift: { phone: 0.55, wide: 0.35 },
     tone: "#c9962f",
     alt: {
       hero: "Three decorated camels resting on the golden dunes of the Thar desert",
@@ -100,9 +109,11 @@ export const MEDIA: Record<string, DestinationMedia> = {
   udaipur: {
     hero: "/media/udaipur/hero.jpg",
     heroPortrait: "/media/udaipur/hero-portrait.jpg",
+    coverPhone: "/media/udaipur/cover-phone.jpg",
     gallery: ["/media/udaipur/gallery-1.jpg", "/media/udaipur/gallery-2.jpg"],
     // video: "/media/udaipur/hero.mp4",
     video: null,
+    lift: { phone: 0.12, wide: 0.15 },
     tone: "#5b6f84",
     alt: {
       hero: "The City Palace rising from Lake Pichola in golden light, seen from the water",
@@ -119,6 +130,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     ],
     // video: "/media/varanasi/hero.mp4",
     video: null,
+    lift: { phone: 0, wide: 0.3 },
     tone: "#3b3a52",
     alt: {
       hero: "Boats moored below the lit ghats of Varanasi at dusk, bathers in the Ganga",
@@ -132,6 +144,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     gallery: ["/media/kutch/gallery-1.jpg", "/media/kutch/gallery-2.jpg"],
     // video: "/media/kutch/hero.mp4",
     video: null,
+    lift: { phone: 0.4, wide: 0.4 },
     tone: "#a86a3c",
     alt: {
       hero: "The sun setting over the white salt desert of the Rann of Kutch, figures far out on the crust",
@@ -148,6 +161,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     ],
     // video: "/media/meghalaya/hero.mp4",
     video: null,
+    lift: { phone: 0.25, wide: 0.1 },
     tone: "#34503a",
     alt: {
       hero: "A double-decker living root bridge spanning a stream in the Meghalaya forest",
@@ -157,12 +171,13 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   thailand: {
     hero: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=1200&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&ar=3:4&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1664542777435-be75eb20ecd5?auto=format&fit=crop&w=1600&q=80", alt: "Longtail boats on Railay Beach below tall limestone cliffs" },
     ],
     video: null,
+    lift: { phone: 0.25, wide: 0.12 },
     tone: "#0e7072",
     alt: {
       hero: "Limestone karsts and turquoise waters of Phang Nga Bay, Thailand",
@@ -178,6 +193,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
       { src: "https://images.unsplash.com/photo-1705291700057-bcb1d22dc18c?auto=format&fit=crop&w=1600&q=80", alt: "A camel on the dunes of the Mleiha desert at sunset" },
     ],
     video: null,
+    lift: { phone: 0.3, wide: 0.05 },
     tone: "#c79d4c",
     alt: {
       hero: "Burj Khalifa and the illuminated Dubai Marina skyline at dusk",
@@ -187,9 +203,9 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   malaysia: {
     hero: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
+    // The towers again, cropped tall for phones.
+    heroPortrait: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&ar=3:4&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1582729845428-af749b248d56?auto=format&fit=crop&w=1600&q=80", alt: "The curved Langkawi Sky Bridge over forested peaks" },
       { src: "https://images.unsplash.com/photo-1589304122321-2344bad22557?auto=format&fit=crop&w=1600&q=80", alt: "The golden Murugan statue and painted stairs at Batu Caves" },
     ],
@@ -197,7 +213,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     tone: "#2a6a4e",
     alt: {
       hero: "Petronas Twin Towers illuminated against the Kuala Lumpur twilight sky",
-      portrait: "Colourful steps and towering golden Murugan statue at Batu Caves",
+      portrait: "Petronas Twin Towers lit up at dusk in Kuala Lumpur",
     },
     credit: UNSPLASH,
   },
@@ -209,6 +225,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
       { src: "https://images.unsplash.com/photo-1768021807795-08e43cfceb8d?auto=format&fit=crop&w=1600&q=80", alt: "The misty planted mountain and walkway inside the Cloud Forest dome" },
     ],
     video: null,
+    lift: { phone: 0.12, wide: 0 },
     tone: "#3d6b5a",
     alt: {
       hero: "Marina Bay Sands and Singapore skyline illuminated across the bay",
@@ -218,12 +235,14 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   vietnam: {
     hero: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&crop=focalpoint&fp-x=0.6&ar=3:4&w=1200&q=80",
+    coverPhone: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&crop=focalpoint&fp-x=0.68&ar=3:4&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1787058218898-50204db1f92b?auto=format&fit=crop&w=1600&q=80", alt: "A busy Hoi An street strung with red lanterns" },
     ],
     video: null,
+    lift: { phone: 0.2, wide: 0.2 },
     tone: "#356859",
     alt: {
       hero: "Misty emerald waters and towering limestone karsts of Ha Long Bay, Vietnam",
@@ -269,8 +288,10 @@ export function photosFor(slug: string, city: string): Photo[] {
   ];
   const seen = new Set<string>();
   return all.filter((p): p is Photo => {
-    if (!p || seen.has(p.src)) return false;
-    seen.add(p.src);
+    // The same photo in another crop is still the same photo.
+    const id = p?.src.split("?")[0];
+    if (!p || !id || seen.has(id)) return false;
+    seen.add(id);
     return true;
   });
 }

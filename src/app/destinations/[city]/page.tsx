@@ -76,7 +76,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
               />
             </div>
             <div data-hero-fade>
-              <Meridian lead end className="max-w-md">
+              <Meridian className="max-w-md">
                 Destination {d.number} · {d.coordinates}
               </Meridian>
             </div>
@@ -151,7 +151,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
           <Reveal className="grid gap-5">
             <p data-reveal-item className="t-meta text-brass">{d.city} · {trips.length} {trips.length === 1 ? "trip" : "trips"}</p>
             <h2 data-reveal-item id="ways-h" className="t-display-m">
-              Ways to <em className="font-normal italic">go.</em>
+              Ways to go.
             </h2>
           </Reveal>
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -173,7 +173,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div className="grid gap-5">
                 <p className="t-meta text-brass">Stories</p>
-                <h2 className="t-display-m">Read before <em className="font-normal italic">you go.</em></h2>
+                <h2 className="t-display-m">Read before you go.</h2>
               </div>
               <Link href="/stories/" className="link-arrow">
                 All stories <Icon name="arrow" size={16} />
@@ -194,7 +194,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
           <Reveal className="grid gap-6">
             <p data-reveal-item className="t-meta text-crimson">Interested in {d.city}?</p>
             <h2 data-reveal-item id="dest-enquire-h" className="t-display-l text-ink">
-              Ask us <em className="font-normal italic text-crimson">anything.</em>
+              Ask us anything.
             </h2>
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Dates, pace, who it suits, what to pack. Someone who knows the place will write back, usually within a day.

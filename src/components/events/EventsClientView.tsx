@@ -88,7 +88,7 @@ export function EventsClientView() {
               className="text-[clamp(2.6rem,6vw,4.75rem)] font-extralight leading-[1.04] tracking-[-0.02em] text-ivory"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Dinners and meetups, <em className="italic text-champagne">in your city.</em>
+              Dinners and meetups, in your city.
             </h1>
             <p data-reveal-item className="measure t-body-l text-ivory/80">
               A good way to meet us before you travel — a dinner built around a place, a talk with people worth meeting,
@@ -114,7 +114,7 @@ export function EventsClientView() {
           <Reveal className="grid max-w-3xl gap-5">
             <p data-reveal-item className="t-meta text-crimson">Five kinds of evening</p>
             <h2 data-reveal-item id="formats-h" className="t-display-l text-ink">
-              Each one with a reason <em className="italic text-crimson">to show up.</em>
+              Each one with a reason to show up.
             </h2>
           </Reveal>
 
@@ -207,7 +207,7 @@ export function EventsClientView() {
           <Reveal className="grid content-start gap-5">
             <p data-reveal-item className="t-meta text-brass">How it works</p>
             <h2 data-reveal-item id="rules-h" className="t-display-m">
-              How a seat <em className="font-normal italic">is kept.</em>
+              How a seat is kept.
             </h2>
           </Reveal>
           <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
@@ -228,7 +228,7 @@ export function EventsClientView() {
           <Reveal className="grid gap-6">
             <p data-reveal-item className="t-meta text-crimson">Request a seat</p>
             <h2 data-reveal-item id="rsvp-h" className="t-display-l text-ink">
-              Pull up <em className="italic text-crimson">a chair.</em>
+              Pull up a chair.
             </h2>
             <p data-reveal-item className="measure t-body-l text-ink-soft">
               Tell us which event and your city. Not a member yet? Ask anyway — most people meet us at an event before

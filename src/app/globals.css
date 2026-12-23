@@ -582,6 +582,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     background: var(--color-crimson);
     color: var(--color-ivory);
   }
+  /* Sections we send people to are focused for the keyboard, not outlined. */
+  :where(section, main, div)[tabindex="-1"]:focus-visible { outline: none; }
   :focus-visible {
     outline: 2px solid var(--color-champagne);
     outline-offset: 3px;
@@ -795,30 +797,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   z-index: 2;
 }
 
-/* ── Unified Framed Card System (all cards site-wide) ─────────────────── */
+/* ── Cards: no frame round a frame. The photo or the coloured surface is the card. ── */
 .oxd-card {
   position: relative;
-  background-color: #ffffff;
-  border: 1px solid rgb(224 210 192 / 0.85);
-  border-radius: 26px;
-  padding: 8px;
-  box-shadow:
-    0 4px 16px -4px rgb(39 38 45 / 0.08),
-    0 1px 4px rgb(39 38 45 / 0.04);
-  transition:
-    box-shadow var(--transition-duration-base) var(--ease-emphasis),
-    border-color var(--transition-duration-base) var(--ease-standard);
-}
-/* The card never moves under the pointer: a lift or a press-shrink shifts the
-   click target, so a click that starts on the edge can end outside it and never
-   open the trip. Hover and press are shown with border, shadow and tone only. */
-@media (hover: hover) and (pointer: fine) {
-  .oxd-card--interactive:hover {
-    border-color: rgb(199 168 107 / 0.65);
-    box-shadow:
-      0 20px 38px -12px rgb(39 38 45 / 0.16),
-      0 4px 12px rgb(39 38 45 / 0.05);
-  }
 }
 .oxd-card--interactive:active .oxd-card__media {
   opacity: 0.92;
@@ -827,12 +808,12 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   position: relative;
   overflow: hidden;
   transition: opacity var(--transition-duration-quick) var(--ease-standard);
-  border-radius: 18px;
+  border-radius: 28px;
   background-color: var(--color-paper-100);
 }
 .oxd-card__surface {
-  border-radius: 18px;
-  background-color: var(--color-paper-0);
+  border-radius: 28px;
+  background-color: var(--color-paper-50);
 }
 
 /* ── Buttons ──────────────────────────────────────────────── */
@@ -1820,20 +1801,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: scale(0); }
 .itinerary-day[data-on="false"] .itinerary-day__dot { border-color: var(--color-paper-line); }
 
-/* Trip page: the photo grid opens out on arrival and the smaller tiles
-   follow (clip only, so nothing moves the layout). */
-.gallery-in { animation: gallery-settle var(--transition-duration-scene) var(--ease-emphasis) both; }
-@keyframes gallery-settle { from { clip-path: inset(5% 4% 5% 4% round 40px); } to { clip-path: inset(0 0 0 0 round 28px); } }
-.gallery-in > :not(:first-child) { animation: tile-open var(--transition-duration-slow) var(--ease-emphasis) both; }
-.gallery-in > :nth-child(2) { animation-delay: 120ms; }
-.gallery-in > :nth-child(3) { animation-delay: 200ms; }
-.gallery-in > :nth-child(4) { animation-delay: 280ms; }
-@keyframes tile-open { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-
 @media (prefers-reduced-motion: reduce) {
   .itinerary-line__drawn { --p: 1 !important; }
   .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: none; }
-  .gallery-in, .gallery-in > * { animation: none; }
 }
 
 /* Gentle float for hand-drawn art on success pages. */
@@ -1844,4 +1814,73 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .oxd-float { animation: oxd-float 5s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   .oxd-float { animation: none; }
+}
+
+/* ── Trip cover: a full-screen photo that softens towards the words on it ──
+   Two blurred copies of the same photo fade in down the page, a light blur then
+   a deeper one, so there is no edge where the softness starts. They are plain
+   filtered images rather than a backdrop filter: the phone paints them once
+   and scrolling stays smooth. The shade alone is enough for the words to read
+   if a copy never arrives. */
+/* A lifted photo is taller than the screen and keeps its bottom edge, so what it shows moves up. */
+.trip-cover__photo {
+  --lift: var(--lift-phone, 0%);
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100% + var(--lift));
+}
+@media (min-width: 768px) {
+  .trip-cover__photo { --lift: var(--lift-wide, 0%); }
+}
+.trip-cover__soft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.trip-cover__soft--near {
+  filter: blur(5px);
+  /* A hair larger, so the blur's own edge never shows at the sides. */
+  transform: scale(1.02);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 34%, #000 54%);
+  mask-image: linear-gradient(to bottom, transparent 34%, #000 54%);
+}
+.trip-cover__soft--deep {
+  filter: blur(20px) saturate(1.15);
+  transform: scale(1.06);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 46%, #000 72%);
+  mask-image: linear-gradient(to bottom, transparent 46%, #000 72%);
+}
+.trip-cover__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(28 27 33 / 0.42), rgb(28 27 33 / 0) 20%),
+    linear-gradient(to bottom, rgb(28 27 33 / 0) 36%, rgb(28 27 33 / 0.34) 52%, rgb(28 27 33 / 0.62) 68%, rgb(28 27 33 / 0.76) 100%);
+}
+@media (min-width: 1024px) {
+  .trip-cover__soft--near {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 42%, #000 62%);
+    mask-image: linear-gradient(to bottom, transparent 42%, #000 62%);
+  }
+  .trip-cover__soft--deep {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
+    mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
+  }
+  .trip-cover__shade {
+    background:
+      linear-gradient(to bottom, rgb(28 27 33 / 0.42), rgb(28 27 33 / 0) 22%),
+      linear-gradient(to bottom, rgb(28 27 33 / 0) 42%, rgb(28 27 33 / 0.36) 60%, rgb(28 27 33 / 0.66) 78%, rgb(28 27 33 / 0.78) 100%);
+  }
+}
+
+/* A phone on its side, or a very small one: the place, the dates and the price still fit on the first screen. */
+@media (max-height: 600px) {
+  .trip-cover__line { display: none; }
+}
+@media (max-height: 480px) {
+  .trip-cover { min-height: 340px; }
+  .trip-cover__place { font-size: 2.75rem; }
 }

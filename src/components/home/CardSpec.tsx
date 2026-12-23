@@ -35,10 +35,9 @@ export function CardSpec({ withLink = true, idSuffix = "spec" }: { withLink?: bo
         <div className="grid content-start gap-10">
           <SectionHead
             id={`card-title-${idSuffix}`}
-            label="The card you keep"
             title={
               <>
-                Every trip ends with <em className="font-normal italic">one of these.</em>
+                Every trip ends with one of these.
               </>
             }
             intro="One card per trip, numbered by destination. You only get it by going — no card for a trip you didn’t take."

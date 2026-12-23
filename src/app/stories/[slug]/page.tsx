@@ -51,7 +51,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               />
             </div>
             <div data-hero-fade>
-              <Meridian lead end className="max-w-sm">
+              <Meridian className="max-w-sm">
                 {dest.city} · {s.readMinutes} min read
               </Meridian>
             </div>

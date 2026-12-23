@@ -20,10 +20,9 @@ export default async function EnquirePage({ searchParams }: { searchParams: Prom
     <>
       <PageHero
         crumbs={[{ name: "Enquire", href: "/enquire/" }]}
-        label={trip ? `About ${trip.name}` : "Plan a trip"}
         title={
           <>
-            Tell us where you would <em className="font-normal italic text-champagne">like to be.</em>
+            Tell us where you would like to be.
           </>
         }
         intro="Not sure which place, which dates, or whether a trip suits you? Ask. A person, not a form, will write back, usually within a day."

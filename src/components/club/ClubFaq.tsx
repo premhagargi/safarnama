@@ -13,7 +13,7 @@ export function ClubFaq() {
           </p>
           <h2 id="faq-h" data-reveal-item className="t-display-m">
             Clear rules, <br />
-            <em className="font-normal italic">no fine print.</em>
+            no fine print.
           </h2>
           <p data-reveal-item className="measure text-[1.0625rem] text-ink-muted">
             Everything you need to know about joining The One X Destiny Club, how journey credits are applied, and companion privileges.

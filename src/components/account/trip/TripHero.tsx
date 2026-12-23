@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import { Scene } from "@/components/art/Scene";
 import { TRIP_SPOTS, type TripSpotName } from "@/components/art/trip-spots";
+import { TripPhoto } from "@/components/trip/TripPhoto";
 import { getDestination } from "@/data/destinations";
+import type { Photo } from "@/data/media";
 import type { TripTone, TripView } from "@/lib/trip-stage";
 
 const TONE: Record<TripTone, string> = {
@@ -26,7 +28,20 @@ function spotFor(view: TripView, refund: boolean): TripSpotName | null {
  * The top of a booked trip: what happens next, in one sentence, on the colour
  * of that kind of moment. Everything under it is quieter.
  */
-export function TripHero({ view, place, refund, children }: { view: TripView; place: string | null; refund: boolean; children?: ReactNode }) {
+export function TripHero({
+  view,
+  place,
+  refund,
+  photo,
+  children,
+}: {
+  view: TripView;
+  place: string | null;
+  refund: boolean;
+  /** A photo of what the headline is about, when there is one. Otherwise the place itself. */
+  photo?: Photo | null;
+  children?: ReactNode;
+}) {
   const night = view.tone === "night";
   const spot = spotFor(view, refund);
   const words = night ? "text-ivory" : "text-ink";
@@ -50,7 +65,11 @@ export function TripHero({ view, place, refund, children }: { view: TripView; pl
         />
       ) : place ? (
         <div className="relative -mt-[var(--bend)] aspect-[360/230] w-full overflow-hidden sm:aspect-[16/7] lg:-ml-[72px] lg:mt-0 lg:aspect-auto lg:w-[calc(100%+72px)]">
-          <Scene destination={getDestination(place)} decorative priority sizes="(min-width: 1024px) 460px, 100vw" className="absolute inset-0 h-full w-full" />
+          {photo ? (
+            <TripPhoto photo={photo} priority sizes="(min-width: 1024px) 460px, 100vw" />
+          ) : (
+            <Scene destination={getDestination(place)} decorative priority sizes="(min-width: 1024px) 460px, 100vw" className="absolute inset-0 h-full w-full" />
+          )}
           {night ? <span aria-hidden className="absolute inset-0 bg-night-900/45" /> : null}
         </div>
       ) : null}

@@ -12,7 +12,7 @@ export function ClubArtefacts() {
           </p>
           <h2 id="artefacts-h" data-reveal-item className="t-display-m text-ink">
             Physical artefacts, <br />
-            <em className="font-normal italic text-crimson">not digital badges.</em>
+            not digital badges.
           </h2>
           <p data-reveal-item className="measure text-[1.0625rem] text-ink-muted">
             We don’t award pixels or digital checkmarks. Every completed journey adds to a physical archive that lives on your shelf and travels on your luggage.

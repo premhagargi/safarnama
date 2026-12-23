@@ -71,6 +71,8 @@ export const ScenePicture = memo(function ScenePicture({
       {hasVariants ? <source type="image/webp" srcSet={webp} sizes={sizes} /> : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        // photo-boot marks a photo as loaded before React wakes up.
+        suppressHydrationWarning
         src={baseThumb ?? jpg}
         alt={alt}
         sizes={sizes}

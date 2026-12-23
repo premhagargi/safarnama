@@ -26,10 +26,9 @@ export default function PartnersPage() {
     <>
       <PageHero
         crumbs={[{ name: "Partners", href: "/partners/" }]}
-        label="For businesses"
         title={
           <>
-            Be part of <em className="font-normal italic text-crimson">the itinerary.</em>
+            Be part of the itinerary.
           </>
         }
         intro="We build trips around places that are genuinely good at what they do. If that’s you, tell us about your business. We review every application, and approved partners are used in our Tours and Vacations."
@@ -37,7 +36,7 @@ export default function PartnersPage() {
 
       <section className="surface-paper section">
         <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead label="Who we work with" title={<>Five kinds of partner</>} />
+          <SectionHead title={<>Five kinds of partner</>} />
           <ul className="grid border-t border-paper-line">
             {CATEGORIES.map(([k, v]) => (
               <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-6">
@@ -52,9 +51,9 @@ export default function PartnersPage() {
       <section className="surface-paper bg-paper-100/50 section border-y border-paper-line">
         <div className="wrap grid gap-12">
           <div className="grid gap-6">
-            <Meridian lead end>How it works</Meridian>
+            <Meridian>How it works</Meridian>
             <h2 className="t-display-m text-ink">
-              Sign up, we review, <em className="font-normal italic text-crimson">we build you in.</em>
+              Sign up, we review, we build you in.
             </h2>
           </div>
           <ol className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line md:grid-cols-4">
@@ -88,7 +87,7 @@ export default function PartnersPage() {
 
       <section id="apply" className="surface-paper section">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead label="Partner sign-up" title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
+          <SectionHead title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
           <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">
             <PartnerApply
               categories={CATEGORIES.map(([k]) => k)}

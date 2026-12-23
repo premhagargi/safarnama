@@ -73,10 +73,9 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
     <>
       <PageHero
         crumbs={[{ name: `Trips from ${origin.name}`, href: `/from/${c}/` }]}
-        label={`Leaving from ${origin.name}`}
         title={
           <>
-            Trips from {origin.name}, <em className="font-normal italic text-champagne">sorted for you.</em>
+            Trips from {origin.name}, sorted for you.
           </>
         }
         intro={origin.intro}
@@ -100,7 +99,6 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
         <SkeletonGate variant="trip-listing" />
         <div className="wrap grid gap-12">
           <SectionHead
-            label={`${withTransit.length} with transit from ${origin.name}`}
             title={withTransit.length ? <>We pick you up in {origin.name}</> : <>Nothing leaves from {origin.name} yet</>}
             intro={
               withTransit.length
@@ -126,7 +124,7 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
 
       <section className="surface-paper section border-t border-paper-line">
         <div className="wrap grid gap-12">
-          <SectionHead label="Make your own way" title={<>Vacations you can join from anywhere</>} intro="These stays don’t include transit — drive, fly or take the train, and meet us at check-in." />
+          <SectionHead title={<>Vacations you can join from anywhere</>} intro="These stays don’t include transit — drive, fly or take the train, and meet us at check-in." />
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {ownWay.map((t) => (
               <li key={t.slug}>
@@ -139,7 +137,7 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
 
       <section className="surface-paper section border-t border-paper-line">
         <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead label="Questions" title={<>Leaving from {origin.name}</>} />
+          <SectionHead title={<>Leaving from {origin.name}</>} />
           <Faq items={faqs} />
         </div>
       </section>

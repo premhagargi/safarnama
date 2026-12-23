@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import { Reveal } from "@/components/scroll/primitives";
 import { Logo, BrandIcon } from "@/components/brand/Logo";
 
@@ -45,7 +44,7 @@ export function ClubHero() {
 
           <h1 data-reveal-item className="t-display-l leading-[1.08] text-ink">
             The One X Destiny Club. <br />
-            <em className="font-normal italic text-crimson">Membership earned on the road.</em>
+            Membership earned on the road.
           </h1>
 
           <p

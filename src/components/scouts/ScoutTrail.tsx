@@ -231,7 +231,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
   if (me && me.role !== "SCOUT") {
     return (
       <Shell>
-        <h1 className="t-display-m">This trail is for <em className="font-normal italic text-champagne">Scouts.</em></h1>
+        <h1 className="t-display-m">This trail is for Scouts.</h1>
         <p className="text-ivory/85">You&rsquo;re signed in as {me.role.toLowerCase().replace("_", " ")}, which has no Scout passport to stamp.</p>
         <Link href="/admin/" className="btn btn-primary-night justify-self-start">Go to the admin</Link>
       </Shell>
@@ -295,7 +295,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
         <div className="grid content-start gap-8" aria-live="polite">
           {stage === "checkin" && (
             <>
-              <Head no="01" kicker="Check in" title={<>First, a name <em className="font-normal italic text-champagne">for the trail.</em></>} line="Pick an alias. It's what shows up on the board, so make it one you'd be happy to see next to a number." />
+              <Head no="01" kicker="Check in" title={<>First, a name for the trail.</>} line="Pick an alias. It's what shows up on the board, so make it one you'd be happy to see next to a number." />
               <div className="grid gap-5 sm:grid-cols-2" data-in>
                 <Field id="alias" label="Scout alias" hint="e.g. Dune Runner, Chai & Charts"><input id="alias" value={a.alias} onChange={(e) => set("alias", e.target.value)} maxLength={30} /></Field>
                 <Field id="city" label="Home city">
@@ -319,7 +319,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
 
           {stage === "trail" && (
             <>
-              <Head no="02" kicker="Choose a trail" title={<>Which place would you <em className="font-normal italic text-champagne">champion first?</em></>} line="Pick one or two. You'll still be able to share all six. This is just where your head is at." />
+              <Head no="02" kicker="Choose a trail" title={<>Which place would you champion first?</>} line="Pick one or two. You'll still be able to share all six. This is just where your head is at." />
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-in>
                 {places.map((p) => {
                   const on = a.trails.includes(p.slug);
@@ -346,7 +346,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
 
           {stage === "voice" && (
             <>
-              <Head no="03" kicker="Find your voice" title={<>How do you <em className="font-normal italic text-champagne">tell people?</em></>} line="There's no right answer. We just want to know where you're strongest, and where you'll share." />
+              <Head no="03" kicker="Find your voice" title={<>How do you tell people?</>} line="There's no right answer. We just want to know where you're strongest, and where you'll share." />
               <ul className="grid gap-3 sm:grid-cols-2" data-in>
                 {VOICES.map(([id, name, line]) => (
                   <li key={id}>
@@ -370,7 +370,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
 
           {stage === "rules" && (
             <>
-              <Head no="04" kicker={`Know the rules · ${quizAt + 1} of ${QUIZ.length}`} title={<>Four quick questions. <em className="font-normal italic text-champagne">No trick ones.</em></>} line="This is the whole rulebook, delivered as a quiz. Get it right the first time for bonus XP." />
+              <Head no="04" kicker={`Know the rules · ${quizAt + 1} of ${QUIZ.length}`} title={<>Four quick questions. No trick ones.</>} line="This is the whole rulebook, delivered as a quiz. Get it right the first time for bonus XP." />
               <div className="grid gap-4" data-in key={quizAt}>
                 <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight">{q.q}</p>
                 <ul className="grid gap-3">
@@ -427,7 +427,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
 
           {stage === "pledge" && (
             <>
-              <Head no="05" kicker="Take the pledge" title={<>Three promises. <em className="font-normal italic text-champagne">Then the stamp.</em></>} line="The programme only works if people can trust a Scout. This is what that means." />
+              <Head no="05" kicker="Take the pledge" title={<>Three promises. Then the stamp.</>} line="The programme only works if people can trust a Scout. This is what that means." />
               <ul className="grid gap-3" data-in>
                 {PLEDGES.map((p, i) => (
                   <li key={p}>
@@ -449,7 +449,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
             <div className="grid gap-10">
               <div className="grid gap-3">
                 <p data-done-in className="t-meta text-champagne opacity-0">Passport stamped</p>
-                <h1 data-done-in className="t-display-l opacity-0">Welcome, <em className="font-normal italic text-champagne">{a.alias || "Scout"}.</em></h1>
+                <h1 data-done-in className="t-display-l opacity-0">Welcome, {a.alias || "Scout"}.</h1>
               </div>
               <div data-passport className="relative grid max-w-2xl gap-6 rounded-3xl border border-night-line bg-night-800 p-6 sm:p-10">
                 <p className="t-meta text-ivory-muted">Scout passport · {a.alias || "Scout"} · {a.city || "India"}</p>

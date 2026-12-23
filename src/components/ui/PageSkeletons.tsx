@@ -5,21 +5,16 @@
 
 export function TripCardSkeletonGrid({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading trips">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14" aria-busy="true" aria-label="Loading trips">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="oxd-card flex flex-col">
-          <div className="oxd-card__media aspect-[4/3] w-full oxd-skeleton" />
-          <div className="grid gap-2.5 px-2 pb-2 pt-3.5">
-            <div className="flex justify-between">
-              <div className="oxd-skeleton h-4 w-16 rounded-full" />
-              <div className="oxd-skeleton h-4 w-14 rounded-full" />
-            </div>
-            <div className="oxd-skeleton h-6 w-4/5 rounded-full" />
-            <div className="oxd-skeleton h-3.5 w-2/3 rounded-full" />
-            <div className="mt-2 flex justify-between border-t border-paper-line pt-2.5">
-              <div className="oxd-skeleton h-3.5 w-24 rounded-full" />
-              <div className="oxd-skeleton h-4 w-16 rounded-full" />
-            </div>
+        <div key={i}>
+          <div className="oxd-skeleton aspect-[4/3.3] w-full rounded-[28px]" />
+          <div className="grid gap-2.5 px-1 pt-4">
+            <div className="oxd-skeleton h-6 w-2/5 rounded-full" />
+            <div className="oxd-skeleton h-5 w-3/5 rounded-full" />
+            <div className="oxd-skeleton mt-1 h-4 w-4/5 rounded-full" />
+            <div className="oxd-skeleton h-4 w-1/2 rounded-full" />
+            <div className="oxd-skeleton mt-1 h-6 w-1/3 rounded-full" />
           </div>
         </div>
       ))}
@@ -29,47 +24,36 @@ export function TripCardSkeletonGrid({ count = 6 }: { count?: number }) {
 
 export function TripListingSkeleton() {
   return (
-    <div className="surface-paper min-h-[85svh] py-10 lg:py-14" aria-busy="true" aria-label="Loading journeys">
-      <div className="wrap grid gap-7">
-        <div className="grid max-w-2xl gap-3 border-b border-paper-line pb-5">
-          <div className="oxd-skeleton h-3 w-36 rounded-full" />
-          <div className="oxd-skeleton h-9 w-3/4 rounded-full" />
-          <div className="oxd-skeleton h-4 w-full rounded-full" />
+    <div className="surface-paper min-h-[85svh]" aria-busy="true" aria-label="Loading trips">
+      <div className="wrap grid gap-7 px-5 md:px-8 lg:gap-9 xl:px-14">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="oxd-skeleton h-13 w-full max-w-md rounded-full" />
+          <div className="oxd-skeleton h-12 w-28 rounded-full md:ml-auto" />
+          <div className="oxd-skeleton h-12 w-40 rounded-full" />
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className="oxd-skeleton h-11 flex-1 rounded-full" />
-          <div className="oxd-skeleton h-11 w-28 rounded-full" />
-        </div>
-
         <TripCardSkeletonGrid count={6} />
       </div>
     </div>
   );
 }
 
+/** The trip page's first screen: the photo's space, with the words waiting at the bottom. */
 export function TripDetailSkeleton() {
+  const bar = "rounded-full bg-ivory/15";
   return (
-    <div className="surface-paper min-h-[85svh]" aria-busy="true" aria-label="Loading trip details">
-      <div className="lg:mx-auto lg:w-full lg:max-w-[1200px] lg:px-6 lg:pt-6">
-        <div className="px-5 py-3 lg:px-0 lg:pt-0">
-          <div className="oxd-skeleton h-8 w-52 rounded-full" />
-        </div>
-        <div className="px-5 lg:px-0">
-          <div className="oxd-skeleton h-[min(88vw,420px)] w-full rounded-3xl lg:h-[440px] lg:rounded-[28px]" />
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-12 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:px-0 lg:pt-12">
-          <div className="grid gap-5">
-            <div className="oxd-skeleton h-3 w-40 rounded-full" />
-            <div className="oxd-skeleton h-14 w-3/4 rounded-full" />
-            <div className="oxd-skeleton h-20 w-full rounded-3xl" />
-            <div className="oxd-skeleton h-40 w-full rounded-3xl" />
-          </div>
-          <div className="hidden lg:block">
-            <div className="oxd-skeleton h-[420px] w-full rounded-[28px]" />
+    <div className="surface-paper" aria-busy="true" aria-label="Loading the trip">
+      <div className="trip-cover flex h-[100svh] max-h-[1100px] min-h-[540px] animate-pulse flex-col justify-end bg-night-900 motion-reduce:animate-none">
+        <div className="wrap grid w-full gap-4 px-5 pb-6 md:px-8 lg:pb-14 xl:px-14">
+          <div className={`${bar} h-14 w-2/3 max-w-[420px] lg:h-24`} />
+          <div className={`${bar} h-5 w-1/2 max-w-[260px]`} />
+          <div className={`${bar} h-4 w-4/5 max-w-[380px]`} />
+          <div className="mt-4 flex items-end justify-between">
+            <div className={`${bar} h-8 w-28`} />
+            <div className={`${bar} h-13 w-36`} />
           </div>
         </div>
       </div>
+      <div className="min-h-[60svh]" />
     </div>
   );
 }

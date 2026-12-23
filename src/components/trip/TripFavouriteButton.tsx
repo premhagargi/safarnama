@@ -23,13 +23,13 @@ export function TripFavouriteButton({
       aria-label={saved ? `Remove ${tripName} from saved trips` : `Save ${tripName} to favourites`}
       className={
         variant === "circle"
-          ? `grid h-10 w-10 place-items-center rounded-full shadow-md transition-all active:scale-95 cursor-pointer ${
+          ? `grid h-11 w-11 place-items-center rounded-full transition-all active:scale-95 cursor-pointer ${
               saved ? "bg-crimson text-ivory" : "bg-paper-0 text-ink"
             }`
-          : `${variant === "block" ? "flex h-11 w-full justify-center" : "inline-flex h-9 px-3.5"} items-center gap-2 rounded-full border t-body-sm font-semibold transition-colors cursor-pointer ${
+          : `${variant === "block" ? "flex h-12 w-full justify-center" : "inline-flex h-9 px-3.5"} items-center gap-2 rounded-full border t-body-sm font-semibold transition-colors cursor-pointer ${
               saved
                 ? "border-crimson bg-crimson text-ivory"
-                : "border-paper-line bg-paper-0 text-ink hover:bg-paper-100"
+                : "border-transparent bg-paper-0 text-ink hover:bg-white"
             }`
       }
     >
