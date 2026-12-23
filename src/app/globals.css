@@ -113,9 +113,11 @@
   --color-ink-muted: #65626e;
   --color-brass: #b31e3c;
 
-  /* Search: what is picked, and an empty result. */
+  /* Search and booking. Moment colours: exploring, needs you, looking forward, all set. */
   --color-sky-soft: #bfe0e6;
+  --color-rose-soft: #f7c9d1;
   --color-honey-soft: #fbe6bd;
+  --color-sage-soft: #cfe3d2;
 
   --color-forest: #1f3a2e;
   --color-burgundy: #b31e3c;
@@ -1826,6 +1828,30 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   .oxd-float { animation: none; }
 }
 
+/* ── The booking pages: checkout, booking confirmed, a booked trip ──
+   Sentence case and larger type, and one coloured block that says what comes next. */
+@layer components {
+  .booking-pages.surface-paper { background: var(--color-paper-0); }
+  .booking-pages .btn { font-size: 0.9375rem; letter-spacing: -0.005em; text-transform: none; }
+  .booking-pages .field label { font-size: 0.875rem; letter-spacing: 0; text-transform: none; }
+  .booking-pages .h-block {
+    margin-bottom: 1.125rem;
+    font-weight: 680;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+  }
+  .oxd-block {
+    --bend: clamp(28px, 4.5vw, 64px);
+    border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
+  }
+  .oxd-hero__words { border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend); }
+  @media (min-width: 1024px) {
+    .oxd-block { border-radius: 32px; }
+    .oxd-hero__words { border-radius: 0 0 26% 0 / 0 0 100% 0; }
+  }
+}
+
 /* ── Moving between pages ──
    See lib/page-moves.ts. The photo, name and price both pages share travel to
    their new place; the rest fades. Taps go through while it plays. */
@@ -1842,11 +1868,11 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 ::view-transition-old(move-photo):only-child { animation: move-out 160ms ease-out both; }
 /* Words keep their shape and grow from their own left edge, so nothing stretches. They change colour
    once on the way, quickly, instead of two sets of letters fading through each other. */
-::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-new(move-name), ::view-transition-new(move-price) { width: auto; height: 100%; object-fit: contain; object-position: 0 50%; }
-::view-transition-old(move-name), ::view-transition-old(move-price) { animation: word-out 380ms linear both; }
-::view-transition-new(move-name), ::view-transition-new(move-price) { animation: word-in 380ms linear both; }
-::view-transition-new(move-name):only-child, ::view-transition-new(move-price):only-child { animation: move-in 200ms 60ms ease-out both; }
-::view-transition-old(move-name):only-child, ::view-transition-old(move-price):only-child { animation: move-out 120ms ease-in both; }
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates), ::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { width: auto; height: 100%; object-fit: contain; object-position: 0 50%; }
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates) { animation: word-out 380ms linear both; }
+::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { animation: word-in 380ms linear both; }
+::view-transition-new(move-name):only-child, ::view-transition-new(move-price):only-child, ::view-transition-new(move-dates):only-child { animation: move-in 200ms 60ms ease-out both; }
+::view-transition-old(move-name):only-child, ::view-transition-old(move-price):only-child, ::view-transition-old(move-dates):only-child { animation: move-out 120ms ease-in both; }
 /* What sits on a photo or over the page stays above the travelling photo. Named only while a page moves. */
 [data-page-move] .site-header { view-transition-name: site-header; }
 [data-page-move] .move-words { view-transition-name: move-words; }
@@ -1854,7 +1880,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 [data-page-move] .move-count { view-transition-name: move-count; }
 [data-page-move] .move-paybar { view-transition-name: move-paybar; }
 [data-page-move] .move-tabbar { view-transition-name: move-tabbar; }
-::view-transition-group(move-name), ::view-transition-group(move-price) { z-index: 3; }
+::view-transition-group(move-name), ::view-transition-group(move-price), ::view-transition-group(move-dates) { z-index: 3; }
 ::view-transition-group(site-header), ::view-transition-group(move-paybar), ::view-transition-group(move-tabbar) { z-index: 2; }
 ::view-transition-new(move-paybar):only-child { animation: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 ::view-transition-old(move-paybar):only-child { animation: rise-in 160ms ease-in both reverse; }

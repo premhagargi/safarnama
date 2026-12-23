@@ -1,3 +1,4 @@
+import { Signpost } from "@/components/art/Signpost";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { CardBack, CardFront, type CardData } from "@/components/card/DestinationCard";
@@ -282,6 +283,7 @@ export default function HomePage() {
             <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
               Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
             </p>
+            <Signpost className="mt-2 hidden h-auto w-full max-w-[360px] lg:block" />
           </Reveal>
           <div className="oxd-card">
             <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-7">

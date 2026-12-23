@@ -27,6 +27,8 @@ type Props = {
    * openers, where a wide photo cropped to a phone cuts the subject in half.
    */
   artDirected?: boolean;
+  /** With `artDirected`: this photo on phones instead of the destination's portrait one. */
+  phoneSrc?: string;
 };
 
 /**
@@ -52,12 +54,13 @@ export function Scene({
   focal,
   video = false,
   artDirected = false,
+  phoneSrc,
 }: Props) {
   const media = mediaFor(destination.slug);
   const src = stillFor(destination.slug, orientation);
   const alt = decorative ? "" : (orientation === "portrait" ? media.alt.portrait : media.alt.hero) || destination.city;
   const v = src ? variants(src) : null;
-  const portraitSrc = artDirected && orientation === "landscape" ? stillFor(destination.slug, "portrait") : null;
+  const portraitSrc = artDirected && orientation === "landscape" ? (phoneSrc ?? stillFor(destination.slug, "portrait")) : null;
   const pv = portraitSrc && portraitSrc !== src ? variants(portraitSrc) : null;
   const number = destination.number ?? DESTINATIONS.find((d) => d.slug === destination.slug)?.number;
   const baseThumb = thumb(destination.slug, orientation, 640);

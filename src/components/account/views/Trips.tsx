@@ -14,32 +14,52 @@ const GROUPS: { id: BookingGroup; title: string }[] = [
   { id: "cancelled", title: "Cancelled" },
 ];
 
-function BookingCard({ booking }: { booking: CustomerBooking }) {
+/** The soonest upcoming trip leads with its photo; every other booking is a row. */
+function NextTrip({ booking }: { booking: CustomerBooking }) {
   const { trip, departure } = tripFor(booking);
   const status = bookingStatus(booking);
 
   return (
-    <Link
-      href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/`}
-      className="flex h-full gap-4 rounded-3xl border border-paper-line bg-paper-0 p-3 transition-shadow hover:shadow-md"
-    >
-      <span data-move={`photo:${booking.bookingNumber}`} className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-paper-100">
+    <Link href={bookingHref(booking)} className="group grid max-w-3xl gap-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:items-center sm:gap-7">
+      <span data-move={`photo:${booking.bookingNumber}`} className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-paper-100">
         {trip ? (
-          <Scene destination={getDestination(trip.destination)} decorative sizes="96px" className="absolute inset-0 h-full w-full object-cover" />
+          <Scene destination={getDestination(trip.destination)} decorative priority sizes="(min-width: 640px) 440px, 92vw" className="absolute inset-0 h-full w-full object-cover" />
         ) : null}
       </span>
-      <span className="grid min-w-0 flex-1 content-center justify-items-start gap-1">
-        <span className="line-clamp-2 font-semibold leading-snug">{trip?.name ?? booking.package?.name ?? "Your trip"}</span>
-        <span className="text-sm text-ink-muted">
-          {departure
-            ? `${dateRangeTitle(departure.start, departure.end)} ${year(departure.start)}`
-            : booking.bookingNumber}
-        </span>
+      <span className="grid min-w-0 justify-items-start gap-2">
+        <span className="text-[1.375rem] font-bold leading-[1.15] tracking-[-0.025em] text-balance underline-offset-4 group-hover:underline sm:text-2xl">{bookingName(booking)}</span>
+        <span className="text-base text-ink-soft">{departure ? `${dateRangeTitle(departure.start, departure.end)} ${year(departure.start)}` : booking.bookingNumber}</span>
         <Badge tone={status.tone}>{status.label}</Badge>
       </span>
     </Link>
   );
 }
+
+function BookingRow({ booking }: { booking: CustomerBooking }) {
+  const { trip, departure } = tripFor(booking);
+  const status = bookingStatus(booking);
+
+  return (
+    <Link href={bookingHref(booking)} className="group flex items-center gap-4 py-4">
+      <span data-move={`photo:${booking.bookingNumber}`} className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-paper-100">
+        {trip ? (
+          <Scene destination={getDestination(trip.destination)} decorative sizes="80px" className="absolute inset-0 h-full w-full object-cover" />
+        ) : null}
+      </span>
+      <span className="grid min-w-0 flex-1 gap-x-6 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <span className="min-w-0">
+          <span className="block font-semibold leading-snug underline-offset-4 group-hover:underline">{bookingName(booking)}</span>
+          <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">{departure ? `${dateRangeTitle(departure.start, departure.end)} ${year(departure.start)}` : booking.bookingNumber}</span>
+        </span>
+        <span><Badge tone={status.tone}>{status.label}</Badge></span>
+      </span>
+    </Link>
+  );
+}
+
+const bookingHref = (b: CustomerBooking) => `/account/trips/${encodeURIComponent(b.bookingNumber)}/`;
+const bookingName = (b: CustomerBooking) => tripFor(b).trip?.name ?? b.package?.name ?? "Your trip";
+const startOf = (b: CustomerBooking) => tripFor(b).departure?.start ?? "9999";
 
 export function Trips() {
   const { data: bookings, isPending, isError, refetch } = useBookings();
@@ -57,19 +77,27 @@ export function Trips() {
           <Link href="/vacations/" className="btn btn-ghost-paper">Browse vacations</Link>
         </EmptyState>
       ) : (
-        <div className="grid gap-8">
+        <div className="grid gap-12">
           {GROUPS.map((group) => {
-            const items = bookings.filter((b) => bookingGroup(b) === group.id);
+            // Upcoming reads soonest first; what's behind you reads latest first.
+            const items = bookings
+              .filter((b) => bookingGroup(b) === group.id)
+              .sort((a, b) => (group.id === "upcoming" ? startOf(a).localeCompare(startOf(b)) : startOf(b).localeCompare(startOf(a))));
+            const lead = group.id === "upcoming" ? items[0] : undefined;
+            const rest = lead ? items.slice(1) : items;
             return items.length ? (
               <section key={group.id}>
                 <SectionTitle>{group.title}</SectionTitle>
-                <ul className="grid gap-3 xl:grid-cols-2">
-                  {items.map((b) => (
-                    <li key={b.id}>
-                      <BookingCard booking={b} />
-                    </li>
-                  ))}
-                </ul>
+                {lead ? <NextTrip booking={lead} /> : null}
+                {rest.length ? (
+                  <ul className={`max-w-3xl divide-y divide-paper-line ${lead ? "mt-5" : "-mt-3"}`}>
+                    {rest.map((b) => (
+                      <li key={b.id}>
+                        <BookingRow booking={b} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </section>
             ) : null;
           })}

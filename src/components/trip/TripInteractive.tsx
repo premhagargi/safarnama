@@ -12,6 +12,7 @@ import { ORIGINS, originName } from "@/data/origins";
 import { isOwnWay, nextDeparture, originsForTrip, priceFrom, tripPath, upcomingDepartures } from "@/data/queries";
 import type { Departure, Destination, OriginCity, Trip } from "@/data/types";
 import { dateRange, rupees, year } from "@/lib/format";
+import { firstDayAway, holidayWithin, leaveDays, leavesOn } from "@/lib/leave";
 import { absoluteUrl } from "@/lib/site";
 import { TripFavouriteButton } from "./TripFavouriteButton";
 import { TripShareButton } from "./TripShareButton";
@@ -48,6 +49,17 @@ function departureFor(
   const seats = liveBySlug && key in liveBySlug ? liveBySlug[key].seatsLeft : o.seatsAvailable;
   const full = o.status === "full" || o.status === "closed" || seats < 1;
   return { departure, o, seats, full, label: `${dateRange(departure.start, departure.end)} ${year(departure.start)}` };
+}
+
+/** "You leave Mumbai Thu 14 Jan evening, 4 days of leave", or just the leave when they make their own way. */
+function leaveLine(trip: Trip, departure: Departure, city: OriginCity): string {
+  const depart = trip.transit?.[city]?.[0]?.depart;
+  const away = firstDayAway(departure.start, depart);
+  const n = leaveDays(away, departure.end);
+  const holiday = holidayWithin(away, departure.end);
+  const leave = `${n === 0 ? "no leave needed" : `${n} ${n === 1 ? "day" : "days"} of leave`}${holiday ? `, over ${holiday}` : ""}`;
+  const on = isOwnWay(trip) ? null : leavesOn(departure.start, depart);
+  return on ? `You leave ${originName(city)} ${on}, ${leave}` : leave.charAt(0).toUpperCase() + leave.slice(1);
 }
 
 /** Holds the space of "10 seats left" until the live count arrives, so the number never jumps. */
@@ -96,6 +108,7 @@ export function TripPriceCard({ trip, destination }: { trip: Trip; destination: 
             ? `Next: ${selected.label}${deps.length > 1 ? ` · ${moreDates(deps.length - 1)}` : ""}`
             : "No open dates right now"}
         </p>
+        {selected ? <p className="t-body-sm text-ink-muted">{leaveLine(trip, selected.departure, selected.o.city)}</p> : null}
       </div>
 
       <Link
@@ -156,6 +169,7 @@ export function TripDates({ trip }: { trip: Trip }) {
             {trip.days} days · {own ? "Own way" : `From ${originName(o.city)}`} ·{" "}
             {full ? "Full, join the waitlist" : liveBySlug ? `${seats} seats left` : <SeatsPending />}
           </span>
+          <span className="t-body-sm text-ink-muted">{leaveLine(trip, d, o.city)}</span>
         </span>
         <span className="font-price flex-none font-bold text-ink">{rupees(o.pricePerPerson)}</span>
       </Link>
@@ -417,6 +431,10 @@ export function BookingPanel({ trip }: { trip: Trip }) {
           </div>
         </div>
       </div>
+
+      {selectedDep && selectedOriginObj ? (
+        <p className="-mt-1 text-sm text-ink-soft">{leaveLine(trip, selectedDep, selectedOriginObj.city)}</p>
+      ) : null}
 
       {/* 3. Primary CTA with Total Fare */}
       <Link
