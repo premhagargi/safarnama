@@ -48,6 +48,9 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
   const passports = await prisma.savedPassport
     .findMany({ where: { userId }, select: { travellerId: true, last4: true, expiresOn: true, consentAt: true, lastUsedAt: true } })
     .catch(() => []);
+  // And the phone app's notification choices, with the trips it remembers for them.
+  const notifications = await prisma.pushChoices.findUnique({ where: { userId }, omit: { userId: true } }).catch(() => null);
+  const tripsLookedAt = await prisma.lookedTrip.findMany({ where: { userId }, select: { tripSlug: true, city: true, lookedAt: true, leftCheckoutAt: true, muted: true } }).catch(() => []);
   const { bookings, savedTravellers, ...profile } = user;
   return {
     exportedAt: new Date().toISOString(),
@@ -68,6 +71,8 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
     supportTickets,
     emailSubscription: subscription,
     reviews,
+    notifications,
+    tripsLookedAt,
     note: "Passport and ID numbers are shown by their last four characters. Write to us if you need the full record.",
   };
 }
@@ -113,6 +118,16 @@ export async function deleteAccount(prisma: PrismaClient, userId: string): Promi
       prisma.visaFile.deleteMany({ where: { visaId: { in: visas.map((v) => v.id) } } }),
       prisma.travellerVisa.deleteMany({ where: { id: { in: visas.map((v) => v.id) } } }),
     ]);
+  }
+
+  // The same for the phone app's: every phone signed out, and nothing left to notify.
+  for (const forget of [
+    () => prisma.appSession.deleteMany({ where: { userId } }),
+    () => prisma.pushMessage.deleteMany({ where: { userId } }),
+    () => prisma.pushChoices.deleteMany({ where: { userId } }),
+    () => prisma.lookedTrip.deleteMany({ where: { userId } }),
+  ]) {
+    await forget().catch((e: { code?: string }) => (e?.code === "P2021" ? null : Promise.reject(e)));
   }
 
   await prisma.$transaction(

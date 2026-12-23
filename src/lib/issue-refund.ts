@@ -5,6 +5,7 @@
 import type { Prisma, RefundReason } from "@prisma/client";
 import { afterResponse } from "@/lib/whatsapp/outbox";
 import { emailRefundIssued } from "@/lib/mail/journey";
+import { pushRefund } from "@/lib/push/events";
 import { ok, err, serverError } from "@/lib/api";
 import { pickEnum, publicErrorMessage } from "@/lib/admin/guard";
 import { createRazorpayRefund } from "@/lib/razorpay";
@@ -316,7 +317,10 @@ export async function issueRefund(
     });
 
     const refundId = result.refund.id;
-    if (adminId !== "GUEST") afterResponse("refund email", () => emailRefundIssued(prisma, refundId));
+    if (adminId !== "GUEST") {
+      afterResponse("refund email", () => emailRefundIssued(prisma, refundId));
+      afterResponse("refund on the phone", () => pushRefund(prisma, refundId));
+    }
     return refundResponse(result);
   } catch (e) {
     if (e instanceof RefundRejected) return err(e.message, e.status);

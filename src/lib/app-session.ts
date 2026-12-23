@@ -78,6 +78,12 @@ export async function refreshAppSession(prisma: PrismaClient, given: string): Pr
   return count === 1 ? { ...access(session.user, ACCESS_SECONDS), refreshToken } : null;
 }
 
+/** The phone behind a refresh token, or null when it has been signed out. */
+export async function sessionOf(prisma: PrismaClient, given: string): Promise<{ id: string; userId: string } | null> {
+  const hash = fingerprint(given);
+  return prisma.appSession.findFirst({ where: { OR: [{ tokenHash: hash }, { previousHash: hash }], expiresAt: { gt: new Date() } }, select: { id: true, userId: true } });
+}
+
 export async function endAppSession(prisma: PrismaClient, given: string): Promise<void> {
   const hash = fingerprint(given);
   await prisma.appSession.deleteMany({ where: { OR: [{ tokenHash: hash }, { previousHash: hash }] } });

@@ -43,6 +43,7 @@ import {
 } from "@/lib/seat-ledger";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { emailBookingConfirmed } from "@/lib/mail/journey";
+import { pushBookingConfirmed, pushCancelled } from "@/lib/push/events";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 import {
   appendPaymentEvent,
@@ -602,7 +603,15 @@ export async function PATCH(
           afterResponse("booking email", () =>
             emailBookingConfirmed(prisma, updated.id),
           );
+          afterResponse("booking on the phone", () =>
+            pushBookingConfirmed(prisma, updated.id),
+          );
           afterResponse("invoice", () => issueInvoiceFor(prisma, updated.id));
+        }
+        if (input.status === "CANCELLED" && updated.status === "CANCELLED") {
+          afterResponse("cancelled on the phone", () =>
+            pushCancelled(prisma, updated.id),
+          );
         }
         return ok({
           bookingNumber: updated.bookingNumber,
@@ -661,6 +670,7 @@ export async function DELETE(
         return tx.booking.findUniqueOrThrow({
           where: { id: booking.id },
           select: {
+            id: true,
             bookingNumber: true,
             status: true,
             cancelledAt: true,
@@ -669,6 +679,9 @@ export async function DELETE(
         });
       },
       { maxWait: 10000, timeout: 25000 },
+    );
+    afterResponse("cancelled on the phone", () =>
+      pushCancelled(prisma, updated.id),
     );
 
     return ok({

@@ -20,6 +20,7 @@ import { DEMO_ORDER_PREFIX, DEMO_PAYMENT_PREFIX } from "@/lib/razorpay";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { emailBookingConfirmed } from "@/lib/mail/journey";
+import { pushBookingConfirmed } from "@/lib/push/events";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
     }
     afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, booking.id));
     afterResponse("booking email", () => emailBookingConfirmed(prisma, booking.id));
+    afterResponse("booking on the phone", () => pushBookingConfirmed(prisma, booking.id));
     afterResponse("invoice", () => issueInvoiceFor(prisma, booking.id));
     return ok({ bookingNumber, status: "CONFIRMED", alreadyConfirmed: outcome.alreadyConfirmed, amount });
   } catch (e) {
