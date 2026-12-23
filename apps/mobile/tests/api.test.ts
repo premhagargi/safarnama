@@ -5,14 +5,14 @@ const answer = (status: number, body: unknown) => vi.fn(async () => new Response
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
-  connectSession({ token: () => null, signedOut: () => {} });
+  connectSession(null);
 });
 
 describe("talking to the site", () => {
   it("unwraps the answer and signs the request, without cookies", async () => {
     const fetch = answer(200, { success: true, data: { ok: 1 } });
     vi.stubGlobal("fetch", fetch);
-    connectSession({ token: () => "t0", signedOut: () => {} });
+    connectSession({ token: async () => "t0", renew: async () => null });
     expect(await api("/api/user/bookings?page=2", { body: { a: 1 }, idempotencyKey: "k1" })).toEqual({ ok: 1 });
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/api\/user\/bookings\/\?page=2$/);
@@ -43,14 +43,27 @@ describe("talking to the site", () => {
     expect(((await waiting) as ApiError).code).toBe("TIMEOUT");
   });
 
-  it("signs out only when a signed-in session is refused", async () => {
-    vi.stubGlobal("fetch", answer(401, { success: false, error: "Sign in", code: "UNAUTHORIZED" }));
-    const signedOut = vi.fn();
-    connectSession({ token: () => null, signedOut });
+  it("asks again once with a new token when the old one is refused, and never loops", async () => {
+    const seen: (string | undefined)[] = [];
+    vi.stubGlobal("fetch", async (_: string, init: { headers: Record<string, string> }) => {
+      seen.push(init.headers.Authorization);
+      const good = init.headers.Authorization === "Bearer new";
+      return new Response(JSON.stringify(good ? { success: true, data: 7 } : { success: false, error: "Sign in", code: "UNAUTHORIZED" }), { status: good ? 200 : 401 });
+    });
+    connectSession({ token: async () => "old", renew: async () => "new" });
+    expect(await api("/api/x")).toBe(7);
+    connectSession({ token: async () => "old", renew: async () => "older" });
+    expect(((await api("/api/x").catch((x: unknown) => x)) as ApiError).status).toBe(401);
+    connectSession({ token: async () => "old", renew: async () => null });
     await api("/api/x").catch(() => null);
-    expect(signedOut).not.toHaveBeenCalled();
-    connectSession({ token: () => "old", signedOut });
-    await api("/api/x").catch(() => null);
-    expect(signedOut).toHaveBeenCalledOnce();
+    expect(seen).toEqual(["Bearer old", "Bearer new", "Bearer old", "Bearer older", "Bearer old"]);
+  });
+
+  it("sends no token when signing in, even over an old session", async () => {
+    const fetch = answer(200, { success: true, data: 1 });
+    vi.stubGlobal("fetch", fetch);
+    connectSession({ token: async () => "old", renew: async () => null });
+    await api("/api/auth/otp/send", { body: {}, anonymous: true });
+    expect((fetch.mock.calls[0] as unknown as [string, { headers: object }])[1].headers).not.toHaveProperty("Authorization");
   });
 });

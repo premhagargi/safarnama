@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
@@ -12,7 +12,7 @@ import { LeadTrip } from "~/features/explore/LeadTrip";
 import { TripRow } from "~/features/TripRow";
 import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
-import { useCity } from "~/lib/prefs";
+import { useCity, welcomedStore } from "~/lib/prefs";
 import { monthsFrom, offersFrom, type Filter } from "~/lib/trips";
 import { between } from "~/morph/math";
 import { useFrame } from "~/theme/frame";
@@ -23,6 +23,11 @@ import { Notice, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
 
 export default function Explore() {
+  const welcomed = welcomedStore.useValue();
+  return welcomed ? <Trips /> : <Redirect href="/welcome" />;
+}
+
+function Trips() {
   const insets = useSafeAreaInsets();
   const { hero } = useFrame();
   const city = useCity();

@@ -37,10 +37,11 @@ export function Button({
     <Press
       onPress={onPress}
       disabled={busy || disabled}
+      faded={disabled && !busy}
       accessibilityLabel={busy ? (busyLabel ?? label) : label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: busy || disabled, busy }}
-      style={[styles.button, { backgroundColor: FILL[kind], opacity: disabled && !busy ? 0.45 : 1 }, style]}
+      style={[styles.button, { backgroundColor: FILL[kind] }, style]}
     >
       <View style={[styles.inside, busy && styles.unseen]}>
         <Txt as="strong" numberOfLines={1} style={{ color: ink }}>

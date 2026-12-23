@@ -33,15 +33,23 @@ export interface ApiOptions {
   timeoutMs?: number;
   /** One key for one thing the guest asked for. Send the same key again when retrying it. */
   idempotencyKey?: string;
+  /** For signing in and refreshing, which happen without a session. */
+  anonymous?: boolean;
 }
 
-let readToken: () => string | null = () => null;
-let onSignedOut: () => void = () => {};
+interface SessionHooks {
+  /** A token good for this call, fetched anew when the last one is about to run out. Null when signed out. */
+  token: () => Promise<string | null>;
+  /** The site refused the token. Resolves to a new one, or null once the guest is signed out. */
+  renew: () => Promise<string | null>;
+}
+
+const nobody: SessionHooks = { token: async () => null, renew: async () => null };
+let session = nobody;
 
 /** The session module plugs itself in here, so this file never reads storage. */
-export function connectSession(hooks: { token: () => string | null; signedOut: () => void }) {
-  readToken = hooks.token;
-  onSignedOut = hooks.signedOut;
+export function connectSession(hooks: SessionHooks | null) {
+  session = hooks ?? nobody;
 }
 
 /** The site redirects an address without its closing slash, which costs a round trip on every call. */
@@ -56,7 +64,7 @@ export function messageFor(status: number, fromServer?: string): string {
   return fromServer ?? "That didn’t work. Try again.";
 }
 
-async function send(path: string, opts: ApiOptions): Promise<Response> {
+async function send(path: string, opts: ApiOptions, token: string | null): Promise<Response> {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -65,7 +73,6 @@ async function send(path: string, opts: ApiOptions): Promise<Response> {
   }, opts.timeoutMs ?? 15_000);
   const stop = () => controller.abort();
   opts.signal?.addEventListener("abort", stop, { once: true });
-  const token = readToken();
   try {
     return await fetch(apiUrl(path), {
       method: opts.method ?? (opts.body ? "POST" : "GET"),
@@ -93,11 +100,15 @@ async function send(path: string, opts: ApiOptions): Promise<Response> {
 }
 
 export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
-  const signedIn = readToken() !== null;
-  const res = await send(path, opts);
+  const token = opts.anonymous ? null : await session.token();
+  let res = await send(path, opts, token);
+  if (res.status === 401 && token) {
+    // Refused before anything was done, so asking again with a new token repeats nothing.
+    const next = await session.renew();
+    if (next) res = await send(path, opts, next);
+  }
   const json = (await res.json().catch(() => null)) as { success?: boolean; data?: T; error?: string; code?: string } | null;
   if (res.ok && json && json.success !== false) return json.data as T;
-  if (res.status === 401 && signedIn && json?.code === "UNAUTHORIZED") onSignedOut();
   throw new ApiError(messageFor(res.status, json?.error), res.status, json?.code);
 }
 

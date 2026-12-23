@@ -6,11 +6,12 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { welcomedStore } from "~/lib/prefs";
 import { persistOptions, queryClient } from "~/lib/query";
 import { report } from "~/lib/report";
 import { color } from "~/theme/tokens";
@@ -30,7 +31,9 @@ export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
   const [loaded, failed] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
-  const drawn = loaded || failed !== null;
+  const [settled, setSettled] = useState(false);
+  useEffect(() => void welcomedStore.ready.then(() => setSettled(true)), []);
+  const drawn = (loaded || failed !== null) && settled;
 
   useEffect(() => {
     if (failed) report(failed, { where: "fonts" });
@@ -48,6 +51,8 @@ export default function RootLayout() {
               <Stack.Screen name="trip/[slug]" options={over} />
               <Stack.Screen name="gallery/[slug]" options={over} />
               <Stack.Screen name="city" options={over} />
+              <Stack.Screen name="sign-in" options={over} />
+              <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>
             <ToastHost />
           </PersistQueryClientProvider>

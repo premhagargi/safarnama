@@ -1,0 +1,90 @@
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { QUICK } from "~/theme/motion";
+import { color, space, type } from "~/theme/tokens";
+import { Txt } from "~/ui/Txt";
+
+const PLACES = [0, 1, 2, 3, 4, 5];
+
+export interface CodeBoxesRef {
+  focus: () => void;
+}
+
+/**
+ * Six boxes drawn over one real field, so the phone's own code suggestion, a
+ * long-press paste and a screen reader all meet an ordinary text field.
+ */
+export function CodeBoxes({ value, onChange, look, busy, ref }: { value: string; onChange: (v: string) => void; look: "plain" | "wrong" | "right"; busy: boolean; ref?: Ref<CodeBoxesRef> }) {
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const [on, setOn] = useState(false);
+  const calm = useReducedMotion();
+  const nudge = useSharedValue(0);
+  useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
+
+  useEffect(() => {
+    if (look !== "wrong" || calm) return;
+    nudge.set(withSequence(withTiming(-7, { duration: 55 }), withTiming(6, { duration: 75 }), withTiming(-3, { duration: 65 }), withTiming(0, { duration: 60 })));
+  }, [look, calm, nudge]);
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.get() }] }));
+
+  return (
+    <Animated.View style={[styles.row, moving]}>
+      {PLACES.map((i) => {
+        const here = on && !busy && look !== "right" && i === Math.min(value.length, 5);
+        return (
+          <View key={i} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.box, here && styles.here, look === "wrong" && styles.wrong, look === "right" && styles.right]}>
+            {value[i] ? (
+              <Txt as="title" maxFontSizeMultiplier={1.2} style={styles.digit}>
+                {value[i]}
+              </Txt>
+            ) : here ? (
+              <Caret />
+            ) : null}
+          </View>
+        );
+      })}
+      <TextInput
+        ref={input}
+        value={value}
+        onChangeText={onChange}
+        onFocus={() => setOn(true)}
+        onBlur={() => setOn(false)}
+        editable={!busy && look !== "right"}
+        accessibilityLabel="6-digit code from the mail"
+        keyboardType="number-pad"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        importantForAutofill="yes"
+        caretHidden
+        // Room for "482 913" or a whole pasted line; only the digits are kept.
+        maxLength={40}
+        selectionColor="transparent"
+        style={styles.input}
+      />
+    </Animated.View>
+  );
+}
+
+function Caret() {
+  const calm = useReducedMotion();
+  const k = useSharedValue(1);
+  useEffect(() => {
+    if (!calm) k.set(withRepeat(withSequence(withTiming(1, { duration: 450 }), withTiming(0, QUICK), withTiming(0, { duration: 320 }), withTiming(1, QUICK)), -1));
+    return () => cancelAnimation(k);
+  }, [calm, k]);
+  const style = useAnimatedStyle(() => ({ opacity: k.get() }));
+  return <Animated.View style={[styles.caret, style]} />;
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: space.s },
+  box: { flex: 1, maxWidth: 64, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  here: { borderColor: color.ink },
+  wrong: { borderColor: color.action },
+  right: { borderColor: color.sage, backgroundColor: color.sage },
+  digit: { fontVariant: ["tabular-nums"], lineHeight: 32 },
+  caret: { width: 2, height: 26, borderRadius: 1, backgroundColor: color.action },
+  input: { ...StyleSheet.absoluteFill, ...type.title, color: "transparent", backgroundColor: "transparent", outlineStyle: "none" as never, letterSpacing: 30, paddingLeft: 20 },
+});

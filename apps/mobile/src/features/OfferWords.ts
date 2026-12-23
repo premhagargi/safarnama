@@ -10,6 +10,6 @@ export function offerWords(trip: CatalogueTrip, date: OpenDate | undefined) {
     dates: date ? dateSpan(date.departure.start, date.departure.end) : "No open dates",
     leave: date ? leaveText(date.leave) : "",
     /** Said after the leave where there is room: the holiday that saves a day. */
-    over: date?.holiday && date.leave > 0 ? `, over ${date.holiday}` : "",
+    over: date?.holiday && date.leave > 0 ? `over ${date.holiday}` : "",
   };
 }

@@ -83,7 +83,10 @@ export function Sheet({ title, children, locked = false }: { title: string; chil
   });
 
   const shade = useAnimatedStyle(() => ({ opacity: open.get() * (1 - Math.min(1, drag.get() / tall.get()) * 0.8) }));
+  const room = height - insets.top - space.m;
   const panel = useAnimatedStyle(() => ({
+    // With the keyboard up there is less room, and the top must stay on the screen.
+    maxHeight: room + keyboard.height.get(),
     opacity: calm ? open.get() : 1,
     transform: [{ translateY: (calm ? 0 : (1 - open.get()) * tall.get()) + drag.get() + keyboard.height.get() }],
   }));
@@ -94,7 +97,7 @@ export function Sheet({ title, children, locked = false }: { title: string; chil
         <Animated.View style={[StyleSheet.absoluteFill, styles.shade, shade]}>
           <Pressable style={styles.fill} onPress={() => !locked && close()} accessibilityRole="button" accessibilityLabel="Close" />
         </Animated.View>
-        <Animated.View onLayout={(e) => tall.set(e.nativeEvent.layout.height)} style={[styles.panel, { maxHeight: height - insets.top - space.m }, panel]}>
+        <Animated.View onLayout={(e) => tall.set(e.nativeEvent.layout.height)} style={[styles.panel, panel]}>
           <GestureDetector gesture={pull}>
             <View collapsable={false}>
               <View style={styles.grip} />

@@ -104,7 +104,7 @@ export function TripHero({ trip, words }: { trip: CatalogueTrip; words: ReturnTy
 const styles = StyleSheet.create({
   words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: LIP + space.m, flexDirection: "row", alignItems: "flex-end", gap: space.m },
   text: { flex: 1 },
-  leave: { flexDirection: "row" },
+  leave: { flexDirection: "row", flexWrap: "wrap", columnGap: 5 },
   tagline: { marginBottom: space.s },
   count: { flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: color.onPhoto },
   number: { fontVariant: ["tabular-nums"] },

@@ -6,12 +6,12 @@ import { QUICK } from "~/theme/motion";
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** Anything that can be tapped. It gives a little under the finger, and that is all the feedback an ordinary tap gets. */
-export function Press({ children, style, give = 0.97, ...rest }: Omit<PressableProps, "style" | "children"> & { children?: ReactNode; style?: StyleProp<ViewStyle>; give?: number }) {
+export function Press({ children, style, give = 0.97, faded = false, ...rest }: Omit<PressableProps, "style" | "children"> & { children?: ReactNode; style?: StyleProp<ViewStyle>; give?: number; /** Can't be used right now, and looks it. */ faded?: boolean }) {
   const down = useSharedValue(0);
   const still = useReducedMotion();
   const moving = useAnimatedStyle(() => ({
     transform: [{ scale: still ? 1 : 1 - (1 - give) * down.get() }],
-    opacity: still ? 1 - 0.25 * down.get() : 1,
+    opacity: (faded ? 0.45 : 1) * (still ? 1 - 0.25 * down.get() : 1),
   }));
   return (
     <AnimatedPressable

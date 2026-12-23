@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: LIP + space.m },
   foot: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space.m, marginTop: space.xs },
   when: { flexShrink: 1 },
-  leave: { flexDirection: "row" },
+  leave: { flexDirection: "row", flexWrap: "wrap", columnGap: 5 },
   cost: { alignItems: "flex-end" },
   right: { alignSelf: "flex-end" },
 });

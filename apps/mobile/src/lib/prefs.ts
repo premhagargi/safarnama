@@ -9,5 +9,8 @@ export const cityStore = createStore<OriginCity | null>(null, {
   read: (raw) => CITIES.find((c) => c === raw) ?? null,
 });
 
+/** The first screen shows once, whatever the guest does with it. */
+export const welcomedStore = createStore(false, { key: "oxd.welcomed", read: (raw) => raw === true });
+
 export const DEFAULT_CITY: OriginCity = "mumbai";
 export const useCity = (): OriginCity => cityStore.useValue() ?? DEFAULT_CITY;
