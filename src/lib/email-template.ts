@@ -1,4 +1,5 @@
 import { SITE, supportPhone } from "@/lib/site";
+import { EMAIL_HEADLINES } from "@/lib/email-headlines";
 
 /**
  * One X Destiny: the email design system. One shell for every email.
@@ -25,7 +26,7 @@ export const palette = {
   paperLine: "#eadfd1",
   ink: "#27262d",
   inkSoft: "#46444d",
-  inkMuted: "#6f6b78",
+  inkMuted: "#5f5b68",
   crimson: "#c42746",
   crimsonDeep: "#b31e3c",
   blush: "#f7c9d1",
@@ -38,7 +39,10 @@ export const palette = {
   positive: "#3f6b4a",
 } as const;
 
-const SANS = `'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
+// DM Sans where the mail app loads web fonts (Apple Mail, iOS Mail). Gmail on the
+// web only offers its own Google Sans and Roboto, and the Android app uses Roboto,
+// so those come next rather than a plain Arial.
+const SANS = `'DM Sans', 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
 const DISPLAY = SANS;
 const MONO = `ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace`;
 
@@ -54,10 +58,17 @@ const SITE_URL = ASSET_URL;
 const CONCIERGE_PHONE = supportPhone();
 export const EMAIL_SITE_URL = SITE_URL;
 
-/** The drawings emails can open with. Files live in /public/email. */
+/**
+ * The drawings emails can open with. Files live in /public/email, drawn at twice
+ * the size they show, with a cream edge so they read when a mail app darkens
+ * the email. They float on the card: no box behind them.
+ */
 export const EMAIL_ART = {
-  settingOff: { file: "setting-off.png", alt: "A traveller sets off down a winding path towards a red gate" },
-  passport: { file: "passport.png", alt: "A hand holding a red passport beside a stamped page" },
+  settingOff: { file: "setting-off.png", width: 460, alt: "A traveller with a suitcase walks a winding road towards a red gate" },
+  passport: { file: "passport.png", width: 280, alt: "A hand holding up a red passport beside a stamped page" },
+  boardingPass: { file: "boarding-pass.png", width: 230, alt: "A boarding pass" },
+  suitcase: { file: "suitcase.png", width: 144, alt: "A red suitcase with travel stickers" },
+  plane: { file: "plane.png", width: 232, alt: "A plane looping into the sky" },
 } as const;
 export type EmailArt = keyof typeof EMAIL_ART;
 
@@ -93,11 +104,20 @@ const T = {
 
 /** A small crimson label above the headline. */
 export function meridian(label: string): string {
-  return `<p class="oxd-eyebrow" style="${T.eyebrow}color:${palette.crimson};margin:0 0 10px 0;">${escapeHtml(label)}</p>`;
+  return `<p class="oxd-eyebrow" style="${T.eyebrow}color:${palette.inkSoft};margin:0 0 10px 0;">${escapeHtml(label)}</p>`;
 }
 
+/**
+ * The headline. Fixed ones are pictures drawn in DM Sans Bold, because Gmail
+ * shows only its own fonts; the alt text carries the same words in the same
+ * colour and size, so a blocked picture still reads as the headline. Anything
+ * else is live text in the same style.
+ */
 export function heading(text: string): string {
-  return `<h1 class="oxd-h1" style="${T.h1}color:${palette.ink};margin:0 0 14px 0;">${escapeHtml(text)}</h1>`;
+  const art = EMAIL_HEADLINES[text];
+  const style = `${T.h1}color:${palette.crimson};margin:0 0 14px 0;`;
+  if (!art) return `<h1 class="oxd-h1" style="${style}">${escapeHtml(text)}</h1>`;
+  return `<h1 style="${style}"><img src="${ASSET_URL}/email/h/${art.file}" width="${art.width}" height="${art.height}" alt="${escapeHtml(text)}" style="display:block;border:0;max-width:100%;height:auto;${T.h1}color:${palette.crimson};" /></h1>`;
 }
 
 /** Opening paragraph. Slightly larger than body: it carries the message. */
@@ -235,10 +255,12 @@ export interface EmailShellOptions {
 const DARK_RULES = `
   .oxd-ground { background:${palette.nightDeep} !important; }
   .oxd-card { background:${palette.night} !important; }
-  .oxd-h1, .oxd-value, .oxd-code { color:${palette.ivory} !important; }
+  .oxd-value, .oxd-code { color:${palette.ivory} !important; }
+  .oxd-h1 { color:${palette.champagne} !important; }
   .oxd-body { color:${palette.ivoryMuted} !important; }
   .oxd-label, .oxd-foot, .oxd-foot a { color:#a9a3b1 !important; }
-  .oxd-eyebrow, .oxd-accent { color:${palette.champagne} !important; }
+  .oxd-eyebrow { color:${palette.ivoryMuted} !important; }
+  .oxd-accent { color:${palette.champagne} !important; }
   .oxd-rule, .oxd-cell { border-color:${palette.nightLine} !important; }
   .oxd-plate { background:${palette.nightDeep} !important; }
 `;
@@ -267,9 +289,11 @@ export function renderEmail({ preheader, eyebrow, title, content, art, accentBan
   img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
   a { text-decoration:none; }
   @media (prefers-color-scheme: dark) { ${DARK_RULES} }
-  [data-ogsc] .oxd-h1, [data-ogsc] .oxd-value, [data-ogsc] .oxd-code { color:${palette.ivory} !important; }
+  [data-ogsc] .oxd-value, [data-ogsc] .oxd-code { color:${palette.ivory} !important; }
+  [data-ogsc] .oxd-h1 { color:${palette.champagne} !important; }
   [data-ogsc] .oxd-body { color:${palette.ivoryMuted} !important; }
-  [data-ogsc] .oxd-eyebrow, [data-ogsc] .oxd-accent { color:${palette.champagne} !important; }
+  [data-ogsc] .oxd-eyebrow { color:${palette.ivoryMuted} !important; }
+  [data-ogsc] .oxd-accent { color:${palette.champagne} !important; }
   @media only screen and (max-width:620px) {
     .oxd-pad { padding-left:22px !important; padding-right:22px !important; }
     .oxd-h1 { font-size:26px !important; }
@@ -299,8 +323,8 @@ export function renderEmail({ preheader, eyebrow, title, content, art, accentBan
                 picture
                   ? `
               <tr>
-                <td class="oxd-art" style="padding:0 20px;">
-                  <img src="${ASSET_URL}/email/${picture.file}" alt="${escapeHtml(picture.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;font-family:${SANS};font-size:13px;color:${palette.inkMuted};" />
+                <td class="oxd-art" align="center" style="padding:4px 24px 0 24px;">
+                  <img src="${ASSET_URL}/email/${picture.file}" alt="${escapeHtml(picture.alt)}" width="${picture.width}" style="display:block;margin:0 auto;width:100%;max-width:${picture.width}px;height:auto;border:0;font-family:${SANS};font-size:13px;color:${palette.inkMuted};" />
                 </td>
               </tr>`
                   : ""

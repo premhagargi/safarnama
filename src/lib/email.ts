@@ -299,6 +299,7 @@ export async function sendClubInvitationApprovedEmail({
   const html = renderEmail({
     preheader: `Your membership is confirmed. Pass ${passNumber}.`,
     eyebrow: `Membership · Pass ${passNumber}`,
+    art: "suitcase",
     accentBand: "Founding cohort · Batch No 001",
     title: `Your membership is confirmed`,
     content: [
@@ -420,6 +421,7 @@ export async function sendItineraryEmail({
   const html = renderEmail({
     preheader: `Your day-by-day plan for ${title} is ready to read.`,
     eyebrow: `Itinerary · ${reference}`,
+    art: "boardingPass",
     title,
     content: [
       heading(escapeHtml(title)),

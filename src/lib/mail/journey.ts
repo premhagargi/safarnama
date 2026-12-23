@@ -257,7 +257,7 @@ export async function emailBeforeYouFly(prisma: PrismaClient, b: DocBooking): Pr
   const html = renderEmail({
     preheader: `${trip.name} starts ${day(trip.dates.start)}. Here's what to do before you fly.`,
     eyebrow: "Before you fly",
-    art: "settingOff",
+    art: "plane",
     title: "Three days to go",
     content: [
       heading("Three days to go"),
