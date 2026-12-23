@@ -1,6 +1,7 @@
 "use client";
 
 import { CancelBooking } from "../CancelBooking";
+import { DocumentsLink } from "@/components/documents/DocumentsLink";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Scene } from "@/components/art/Scene";
@@ -62,9 +63,7 @@ function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
           ? `We have everyone's ${n.passport ? "passports" : "documents"}.`
           : `${n.passport ? "Passports" : "Travel documents"}: ${n.sent} of ${n.travellers} sent.`}
       </p>
-      <a href={n.url} className="btn btn-ghost-paper">
-        {n.sent >= n.travellers ? "View or replace" : n.passport ? "Add passports" : "Add documents"}
-      </a>
+      <DocumentsLink href={n.url} className="btn btn-ghost-paper" label={n.sent >= n.travellers ? "View or replace" : n.passport ? "Add passports" : "Add documents"} />
     </div>
   );
 }
