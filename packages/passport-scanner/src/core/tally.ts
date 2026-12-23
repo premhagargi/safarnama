@@ -3,7 +3,7 @@ import type { Field, PassportDetails, ScanDraft, TextLine } from "./types";
 import { birthDate, expiryDate, type Line1, type Line2 } from "./mrz";
 import { confirmName, issueDate, numberPrinted, onOneLine, printedDates, splitByPrint } from "./printed";
 
-/** Three frames must give the very same second line. */
+/** Three frames must give the very same second line. Slow readers may ask for fewer live ones, as the photo is always read once more. */
 export const AGREE = 3;
 
 type Count<T> = Map<string, { value: T; n: number }>;
@@ -24,6 +24,8 @@ export class Tally {
   private expiry: Count<string> = new Map();
   private person: Count<Line2> = new Map();
   private printed: TextLine[][] = [];
+
+  constructor(private agree = AGREE) {}
 
   add(first: Line1 | null, second: Line2 | null, printed: TextLine[]) {
     if (second?.ok.all) this.watchForSwap(second);
@@ -52,25 +54,31 @@ export class Tally {
   /** The second line, once enough frames agree on every letter of it. */
   proven(): Line2 | null {
     const t = top(this.whole);
-    return t && t.n >= AGREE ? t.value : null;
+    return t && t.n >= this.agree ? t.value : null;
   }
 
   /** Some of it is certain even though the line as a whole never proves itself. */
   partly(): boolean {
-    return [this.number, this.dob, this.expiry].filter((m) => (top(m as Count<unknown>)?.n ?? 0) >= AGREE).length >= 1 && this.names.size > 0;
+    return [this.number, this.dob, this.expiry].filter((m) => (top(m as Count<unknown>)?.n ?? 0) >= this.agree).length >= 1 && this.names.size > 0;
+  }
+
+  /** Readers skip fillers more often than they make them up, so a reading with the double filler between the names beats one without. */
+  private bestName(): Line1 | null {
+    const split = (l: Line1) => Number(!!l.surname && !!l.givenNames);
+    return [...this.names.values()].sort((a, b) => split(b.value) - split(a.value) || b.n - a.n)[0]?.value ?? null;
   }
 
   draft(today: string, extra: TextLine[] = []): ScanDraft {
     const line = this.proven();
     const sure = <T>(m: Count<T>) => {
       const t = top(m);
-      return t && t.n >= AGREE ? t.value : undefined;
+      return t && t.n >= this.agree ? t.value : undefined;
     };
     const num = line ?? sure(this.number);
     const dobRaw = line?.dob ?? sure(this.dob);
     const expiryRaw = line?.expiry ?? sure(this.expiry);
     const person = line ?? sure(this.person);
-    const names = top(this.names)?.value ?? null;
+    const names = this.bestName();
     // The clearest frame prints the most, so read the printed part from the richest one, plus the photo itself.
     const printed = [...extra, ...this.printed.flat()];
     // Passports with one name put it in either place. The site, and airlines asking for "given name", want it there.

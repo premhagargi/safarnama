@@ -11,7 +11,7 @@ export type TextLine = { text: string; box: [number, number, number, number, num
 export type LightGrid = { cols: number; rows: number; mean: number[]; hot: number[]; near: number[]; wide: number[] };
 
 /** What the camera sends for each frame it looks at. No picture crosses over, only this. */
-export type Frame = { at: number; width: number; height: number; lines: TextLine[]; grid: LightGrid; /** Brightness of the scene in stops (EV at ISO 100), when the camera tells. Auto exposure hides darkness from the picture itself. */ stops?: number; /** Quarter turn the reader tried on this frame, in degrees. Boxes are always given as if it hadn't. */ turn?: number };
+export type Frame = { at: number; width: number; height: number; lines: TextLine[]; grid: LightGrid; /** Brightness of the scene in stops (EV at ISO 100), when the camera tells. Auto exposure hides darkness from the picture itself. */ stops?: number; /** Quarter turn the reader tried on this frame, in degrees. Boxes are always given as if it hadn't. */ turn?: number; /** The lines were read on an earlier frame. Light is fresh, but this is no new proof of what the passport says. */ repeat?: boolean };
 
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point];

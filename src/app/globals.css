@@ -80,6 +80,9 @@
 }
 */
 
+/* A phone on its side. */
+@custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
+
 @theme {
   /* Official ONEX Destiny Brand Palette (Brand Guidelines §05-06) */
   --color-brand-cream: #fff6ea;

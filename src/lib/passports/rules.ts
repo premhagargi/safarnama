@@ -59,11 +59,11 @@ export function addMonths(day: string, months: number): string {
 export const isIndian = (nationality: string) => /^(indian|india|ind)$/i.test(nationality.trim());
 
 /**
- * Indian passports: one letter (not Q or X), then 7 digits, the first and last not 0.
+ * Indian passports: one letter (not Q or X), then 7 digits, the first not 0.
  * Newer chip passports are reported to start with two letters. No government page
  * gives that form, so it is read loosely: any two letters, then 6 or 7 digits.
  */
-const INDIAN_NUMBER = /^(?:[A-PR-WYZ][1-9]\d{5}[1-9]|[A-Z]{2}\d{6,7})$/;
+const INDIAN_NUMBER = /^(?:[A-PR-WYZ][1-9]\d{6}|[A-Z]{2}\d{6,7})$/;
 const OTHER_NUMBER = /^[A-Z0-9]{6,9}$/;
 
 export const cleanNumber = (raw: string) => raw.replace(/[\s-]+/g, "").toUpperCase();
@@ -116,7 +116,8 @@ export function checkPassport(
   if (!realDay(d.issuedOn) || d.issuedOn > opts.today) return no("issuedOn", "Enter the date of issue.");
   if (d.issuedOn < d.dob) return no("issuedOn", "The date of issue is before the date of birth.");
   if (!realDay(d.expiresOn) || d.expiresOn <= d.issuedOn) return no("expiresOn", "Enter the date of expiry.");
-  if (d.expiresOn > addMonths(d.issuedOn, 12 * 10 + 1)) return no("expiresOn", "Passports last 10 years at most. Check the dates.");
+  // Some older British passports carried up to 9 unused months over from the one before.
+  if (d.expiresOn > addMonths(d.issuedOn, 12 * 10 + (isIndian(d.nationality) ? 1 : 10))) return no("expiresOn", "Passports last 10 years or a little longer. Check the dates.");
   if (d.expiresOn < opts.today) return no("expiresOn", "This passport has expired. Save the new one once you have it.");
   if (input.consent !== true && input.consent !== "yes") return no("consent", "Tick the box so we can keep it.");
   return { ok: true, details: d };

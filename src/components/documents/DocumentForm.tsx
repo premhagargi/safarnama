@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { plainNationality } from "@passport/core/countries";
+import type { Field } from "@passport/core/types";
+import { Doubt } from "@/components/passports/scan/Doubt";
+import { PagePhoto } from "@/components/passports/scan/PagePhoto";
+import { ScanEntry } from "@/components/passports/scan/ScanEntry";
+import type { Scan } from "@/lib/passport-scan/page-reader";
 import { checkDetails, DOC_TYPES, FILE_ACCEPT, MAX_FILE_BYTES } from "@/lib/documents/rules";
 import { fullNameOf, type PassportView } from "@/lib/passports/rules";
 
@@ -32,6 +38,9 @@ function useSavedPassports(enabled: boolean) {
   }, [enabled]);
   return { options, signedIn };
 }
+
+/** This form's fields, and the scanned details each one holds. */
+const HOLDS: Record<string, Field[]> = { fullName: ["givenNames", "surname"], number: ["number"], nationality: ["nationality"], dob: ["dob"], expiry: ["expiresOn"] };
 
 type Saved = { label: string; last4: string; status: "SUBMITTED" | "CHECKED" | "REJECTED"; note: string | null };
 
@@ -85,6 +94,32 @@ export function DocumentForm({
   const formRef = useRef<HTMLFormElement>(null);
   const { options: savedPassports, signedIn } = useSavedPassports(open && saved?.status !== "CHECKED");
   const [useSaved, setUseSaved] = useState<SavedPassportOption | null>(null);
+  const [scan, setScan] = useState<Scan | null>(null);
+  /** Scanned fields the passport can't prove by itself, with what was read, waiting for the guest's yes. */
+  const [doubts, setDoubts] = useState<Record<string, string>>({});
+  const [active, setActive] = useState<string | null>(null);
+
+  const put = (name: string, value: string) => {
+    const el = formRef.current?.elements.namedItem(name);
+    if (el instanceof HTMLInputElement) el.value = value;
+  };
+  const settle = (name: string) => setDoubts((all) => Object.fromEntries(Object.entries(all).filter(([field]) => field !== name)));
+
+  /** Fills the form from a scan, and attaches the scanned page as the photo this form already asks for. */
+  const takeScan = (result: Scan) => {
+    const { details: d, confirm, missing } = result.draft;
+    const read: Record<string, string> = { fullName: fullNameOf(d), number: d.number, nationality: plainNationality(d.nationality), dob: d.dob, expiry: d.expiresOn };
+    for (const [name, value] of Object.entries(read)) put(name, value);
+    const files = new DataTransfer();
+    files.items.add(result.photo);
+    const input = formRef.current?.elements.namedItem("file");
+    if (input instanceof HTMLInputElement) input.files = files.files;
+    setDoubts(Object.fromEntries(Object.entries(read).filter(([name]) => HOLDS[name].some((f) => confirm.includes(f) || missing.includes(f)))));
+    setScan(result);
+    setUseSaved(null);
+    setProblem(null);
+    setActive(null);
+  };
 
   /** Fills the form from a saved passport. The number stays on the server. */
   const pickSaved = (travellerId: string) => {
@@ -94,10 +129,8 @@ export function DocumentForm({
     const form = formRef.current;
     if (!form || !pick) return;
     if (!passportOnly) setDocType("PASSPORT");
-    const put = (name: string, value: string) => {
-      const el = form.elements.namedItem(name);
-      if (el instanceof HTMLInputElement) el.value = value;
-    };
+    setScan(null);
+    setDoubts({});
     put("fullName", fullNameOf(pick.passport));
     put("nationality", pick.passport.nationality);
     put("dob", pick.passport.dob);
@@ -114,6 +147,12 @@ export function DocumentForm({
       setProblem({ field, message });
       formEl.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
     };
+    const [ask] = passport ? Object.keys(doubts) : [];
+    if (ask) {
+      const note = document.getElementById(id(`${ask}-check`));
+      note?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return note?.focus({ preventScroll: true });
+    }
     // Same rules as the server, so mistakes show before anything is uploaded.
     const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
     const entries = Object.fromEntries(form.entries()) as Record<string, unknown>;
@@ -163,10 +202,14 @@ export function DocumentForm({
   const text = (field: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="field">
       <label htmlFor={id(field)}>{label}</label>
-      <input {...aria(field)} {...props} />
-      {errorFor(field)}
+      <input {...aria(field)} {...props} onFocus={() => setActive(field)} />
+      {errorFor(field) ??
+        (passport && field in doubts ? (
+          <Doubt id={id(`${field}-check`)} field={HOLDS[field][0]} value={doubts[field]} question={field === "fullName" ? "Does the photo say the full name is" : undefined} onYes={() => settle(field)} onLook={() => setActive(field)} />
+        ) : null)}
     </div>
   );
+  const at = active && active in HOLDS ? active : (Object.keys(doubts)[0] ?? null);
 
   const status = !saved
     ? "Not sent yet"
@@ -206,7 +249,16 @@ export function DocumentForm({
       </div>
 
       {open && !readOnly && saved?.status !== "CHECKED" && (
-        <form ref={formRef} onSubmit={submit} onChange={() => setProblem(null)} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+        <form
+          ref={formRef}
+          onSubmit={submit}
+          onChange={(e) => {
+            setProblem(null);
+            if (e.target instanceof HTMLInputElement && e.target.name in doubts) settle(e.target.name);
+          }}
+          noValidate
+          className="mt-6 grid items-start gap-5 sm:grid-cols-2"
+        >
           {savedPassports.length > 0 && (
             <div className="field sm:col-span-2">
               <label htmlFor={id("saved")}>Fill from a saved passport</label>
@@ -236,6 +288,18 @@ export function DocumentForm({
               {errorFor("docType")}
             </div>
           )}
+          {passport && scan && (
+            // Stays in view under the page's bar while the form scrolls, so every line can be compared.
+            <div className="sticky top-16 z-10 -mx-5 bg-paper-0 px-5 py-3 sm:col-span-2">
+              <PagePhoto page={scan.page} spots={scan.spots} field={at ? HOLDS[at][0] : null} />
+              <p className="t-body-sm mt-2 text-ink-soft">Check every line against your photo, then send it.</p>
+            </div>
+          )}
+          {passport && (
+            <div className="sm:col-span-2">
+              <ScanEntry traveller={defaultName.trim().split(/\s+/)[0] || undefined} promise="Nothing is sent until you press Send." done={!!scan} onScan={takeScan} />
+            </div>
+          )}
           {text("fullName", "Name as on the document", { defaultValue: defaultName, maxLength: 120, autoComplete: "off" })}
           {text("number", passport ? "Passport number" : "Document number", {
             maxLength: 24,
@@ -259,7 +323,7 @@ export function DocumentForm({
           <div className="field sm:col-span-2">
             <label htmlFor={id("file")}>{passport ? "Photo of the page with your picture" : "Photo or scan of the document"}</label>
             <input {...aria("file")} type="file" accept={FILE_ACCEPT} />
-            <p className="t-body-sm text-ink-muted">JPG, PNG or PDF, up to 3.5 MB. Large photos are resized for you.</p>
+            <p className="t-body-sm text-ink-muted">{passport && scan ? "Your scanned page is attached. Choose another file to replace it." : "JPG, PNG or PDF, up to 3.5 MB. Large photos are resized for you."}</p>
             {errorFor("file")}
           </div>
           <div className="grid gap-2 sm:col-span-2">
@@ -271,7 +335,7 @@ export function DocumentForm({
           </div>
           <div className="grid justify-items-start gap-2 sm:col-span-2">
             <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-48 disabled:cursor-wait disabled:opacity-70">
-              {busy ? "Sending securely" : "Send securely"}
+              {busy ? "Sending securely" : passport && scan ? "It matches, send it" : "Send securely"}
             </button>
             {errorFor("form")}
           </div>

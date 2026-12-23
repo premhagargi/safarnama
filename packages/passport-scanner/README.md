@@ -4,6 +4,8 @@ Reads a passport's photo page on the phone, tells the guest what to change while
 
 Nothing is sent anywhere. Camera frames stay in memory, and the photo is deleted when the scanner closes. The app gets the details and the photo only when the guest presses Save.
 
+The website uses the same reading rules (`src/core`) and wording (`src/copy.ts`). Its camera, text models and screens are in the site's own `src/lib/passport-scan` and `src/components/passports/scan`.
+
 ## Use it in the app
 
 ```tsx

@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
+      "@passport": path.resolve(import.meta.dirname, "./packages/passport-scanner/src"),
     },
   },
 });

@@ -1,1 +1,5 @@
-packages/
+packages/passport-scanner/android
+packages/passport-scanner/ios
+packages/passport-scanner/example
+packages/passport-scanner/harness
+packages/passport-scanner/tests

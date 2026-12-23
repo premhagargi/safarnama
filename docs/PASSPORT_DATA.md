@@ -25,7 +25,8 @@ Most duties apply 18 months after the Rules were notified (around May 2027). We 
 
 ## Our rules
 1. **Two separate stores.**
-   - *Saved passport* (Account > Passports): the guest's own, to fill trip documents. No scan.
+   - *Saved passport* (Account > Passports): the guest's own, to fill trip documents. No picture is kept: a
+     scan is read inside the guest's browser and only the checked details are saved.
    - *Trip document* (per booking, from the private link): details plus a photo of the page,
      for the team to arrange that trip.
 2. **Encrypted.** Every detail is sealed with AES-256-GCM and `PII_KEY` (held only in Vercel),
@@ -49,7 +50,7 @@ Visa photos and visa files follow the same rules as trip documents: encrypted, l
 every open, deleted 30 days after the trip. Details in `docs/VISAS.md`.
 
 ## Checks we run
-- Indian passport numbers: 1 letter (not Q or X), then 7 digits; the first and last aren't 0.
+- Indian passport numbers: 1 letter (not Q or X), then 7 digits, the first not 0; or 2 letters, then 6 or 7 digits.
 - Expiry after issue, at most 10 years later, and not already passed. "Renew soon" under 6 months.
 - Trip documents for trips abroad need a passport valid 6 months past the return date.
 
