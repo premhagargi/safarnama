@@ -44,6 +44,10 @@ Most duties apply 18 months after the Rules were notified (around May 2027). We 
 7. **Consent recorded** with its date on every save; deleting is the withdrawal, one tap away.
 8. **Download** gives saved passports by their last 4 characters and expiry only.
 
+## Visas
+Visa photos and visa files follow the same rules as trip documents: encrypted, logged on
+every open, deleted 30 days after the trip. Details in `docs/VISAS.md`.
+
 ## Checks we run
 - Indian passport numbers: 1 letter (not Q or X), then 7 digits; the first and last aren't 0.
 - Expiry after issue, at most 10 years later, and not already passed. "Renew soon" under 6 months.
@@ -55,6 +59,7 @@ Most duties apply 18 months after the Rules were notified (around May 2027). We 
 2. Set `PII_KEY` in Vercel (`openssl rand -base64 32`) and keep a copy somewhere safe: without
    it, stored passports can never be read again.
 3. Set `CRON_SECRET` so the daily clean-up runs.
+4. For visas, run `docs/db/2026-12-23-add-visas.sql` too.
 
 Without 1 and 2 the Passports page says it isn't open yet, and nothing is stored.
 

@@ -41,6 +41,9 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
     prisma.review.findMany({ where: { bookingId: { in: bookingIds } }, select: { tripSlug: true, rating: true, body: true, displayName: true, status: true, createdAt: true } }),
     prisma.travellerDocument.findMany({ where: { bookingId: { in: bookingIds } }, select: { bookingId: true, travellerIndex: true, docType: true, last4: true, expiresOn: true, status: true, deleteAfter: true } }),
   ]);
+  const visas = await prisma.travellerVisa
+    .findMany({ where: { bookingId: { in: bookingIds }, purgedAt: null }, select: { bookingId: true, travellerIndex: true, status: true, validUntil: true, deleteAfter: true } })
+    .catch(() => []);
   // Its own query, so a database without the saved-passport table still exports the rest.
   const passports = await prisma.savedPassport
     .findMany({ where: { userId }, select: { travellerId: true, last4: true, expiresOn: true, consentAt: true, lastUsedAt: true } })
@@ -55,7 +58,11 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
         return { ...t, passport: p ? { numberEndsWith: p.last4, expiresOn: p.expiresOn, savedWithConsentOn: p.consentAt, lastUsedAt: p.lastUsedAt } : null };
       }),
     },
-    bookings: bookings.map(({ id, ...b }) => ({ ...b, documents: documents.filter((d) => d.bookingId === id).map(({ bookingId: _, ...d }) => d) })),
+    bookings: bookings.map(({ id, ...b }) => ({
+      ...b,
+      documents: documents.filter((d) => d.bookingId === id).map(({ bookingId: _, ...d }) => d),
+      visas: visas.filter((v) => v.bookingId === id).map(({ bookingId: _, ...v }) => v),
+    })),
     enquiries,
     applications,
     supportTickets,
@@ -98,6 +105,15 @@ export async function deleteAccount(prisma: PrismaClient, userId: string): Promi
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, bookings: { select: { id: true } } } });
   const email = insensitive(user.email);
   const bookingIds = user.bookings.map((b) => b.id);
+
+  // Visas first, on their own: a database without the visa tables yet must still delete the rest.
+  const visas = await prisma.travellerVisa.findMany({ where: { bookingId: { in: bookingIds } }, select: { id: true } }).catch(() => []);
+  if (visas.length) {
+    await prisma.$transaction([
+      prisma.visaFile.deleteMany({ where: { visaId: { in: visas.map((v) => v.id) } } }),
+      prisma.travellerVisa.deleteMany({ where: { id: { in: visas.map((v) => v.id) } } }),
+    ]);
+  }
 
   await prisma.$transaction(
     async (tx) => {

@@ -51,7 +51,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
   const { data } = useQuery({
     queryKey: ["trip-documents", bookingNumber],
-    queryFn: () => api<{ needed: { url: string; sent: number; travellers: number; passport: boolean } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
+    queryFn: () => api<{ needed: { url: string; sent: number; travellers: number; passport: boolean; visa: boolean } | null }>(`/api/documents/mine?booking=${encodeURIComponent(bookingNumber)}`),
     retry: 1,
   });
   const n = data?.needed;
@@ -60,10 +60,10 @@ function TripDocuments({ bookingNumber }: { bookingNumber: string }) {
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-100 p-4 print:hidden">
       <p className="text-sm font-semibold">
         {n.sent >= n.travellers
-          ? `We have everyone's ${n.passport ? "passports" : "documents"}.`
-          : `${n.passport ? "Passports" : "Travel documents"}: ${n.sent} of ${n.travellers} sent.`}
+          ? `Everyone's ${n.visa ? "passport and visa are" : n.passport ? "passport is" : "documents are"} ready.`
+          : `${n.visa ? "Passports and visas" : n.passport ? "Passports" : "Travel documents"}: ${n.sent} of ${n.travellers} ready.`}
       </p>
-      <DocumentsLink href={n.url} className="btn btn-ghost-paper" label={n.sent >= n.travellers ? "View or replace" : n.passport ? "Add passports" : "Add documents"} />
+      <DocumentsLink href={n.url} className="btn btn-ghost-paper" label={n.sent >= n.travellers ? "View" : n.visa ? "Continue" : n.passport ? "Add passports" : "Add documents"} />
     </div>
   );
 }

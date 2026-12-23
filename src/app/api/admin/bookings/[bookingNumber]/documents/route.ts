@@ -11,6 +11,8 @@ import { piiReady } from "@/lib/pii";
 import { docsUrl } from "@/lib/documents/link";
 import { sendDocumentLink } from "@/lib/documents/requests";
 import { canCollect, findDocBooking, logAccess, tripOf } from "@/lib/documents/service";
+import { visaRuleOf } from "@/lib/visas/service";
+import { visaDoneBy } from "@/lib/visas/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,29 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       prisma.documentRequest.findUnique({ where: { bookingId: booking.id } }),
       prisma.documentAccessLog.findMany({ where: { bookingId: booking.id }, orderBy: { createdAt: "desc" }, take: 20 }),
     ]);
+    const rule = visaRuleOf(booking);
+    // Null when the visa tables aren't in this database yet.
+    const visas =
+      rule && rule.route !== "NONE"
+        ? await prisma.travellerVisa
+            .findMany({ where: { bookingId: booking.id }, orderBy: { travellerIndex: "asc" } })
+            .then(async (rows) => {
+              const files = await prisma.visaFile.findMany({ where: { visaId: { in: rows.map((r) => r.id) } }, select: { visaId: true, kind: true } });
+              return rows.map((r) => ({
+                travellerIndex: r.travellerIndex,
+                status: r.status,
+                note: r.note,
+                validUntil: r.validUntil,
+                purgedAt: r.purgedAt,
+                hasPhoto: files.some((f) => f.visaId === r.id && f.kind === "PHOTO"),
+                hasVisa: files.some((f) => f.visaId === r.id && f.kind === "VISA"),
+              }));
+            })
+            .catch(() => null)
+        : [];
     return ok({
+      visa: rule ? { route: rule.route, country: rule.country, summary: rule.summary, doneBy: trip.dates ? visaDoneBy(rule, trip.dates.start) : null, official: rule.official } : null,
+      visas,
       travellers: booking.travellers,
       passport: trip.passportOnly,
       needed: trip.passportOnly || request !== null,

@@ -12,7 +12,21 @@ export type BookingDocument = {
   deleteAfter: string;
   purgedAt: string | null;
 };
+export type VisaRoute = "NONE" | "TEAM" | "GUEST";
+export type VisaStatus = "NOT_STARTED" | "SUBMITTED" | "APPLIED" | "APPROVED" | "REJECTED";
+export type BookingVisa = {
+  travellerIndex: number;
+  status: VisaStatus;
+  note: string | null;
+  validUntil: string | null;
+  purgedAt: string | null;
+  hasPhoto: boolean;
+  hasVisa: boolean;
+};
 export type BookingDocuments = {
+  visa: { route: VisaRoute; country: string; summary: string; doneBy: string | null; official: { label: string; url: string }[] } | null;
+  /** Null when the visa tables aren't in the database yet. */
+  visas: BookingVisa[] | null;
   travellers: number;
   passport: boolean;
   needed: boolean;
@@ -22,9 +36,23 @@ export type BookingDocuments = {
   url: string | null;
   lastSentAt: string | null;
   lastOpened: { by: string | null; at: string } | null;
-  history: Array<{ action: "REVEAL" | "FILE" | "CHECK" | "REJECT" | "REQUEST" | "PURGE"; by: string | null; traveller: number | null; at: string }>;
+  history: Array<{ action: HistoryAction; by: string | null; traveller: number | null; at: string }>;
   documents: BookingDocument[];
 };
+export type HistoryAction =
+  | "REVEAL"
+  | "FILE"
+  | "CHECK"
+  | "REJECT"
+  | "REQUEST"
+  | "PURGE"
+  | "VISA_PHOTO"
+  | "VISA_FILE"
+  | "VISA_APPLIED"
+  | "VISA_APPROVED"
+  | "VISA_REJECTED"
+  | "VISA_UPLOAD"
+  | "VISA_PURGE";
 export type Revealed = { fullName: string; number: string; nationality: string; dob: string; expiry: string };
 export type DocRow = {
   bookingNumber: string;
@@ -46,6 +74,7 @@ export type DocList = {
   totalPages: number;
 };
 
+const visa = (n: string, i: number) => `/api/admin/visas/${encodeURIComponent(n)}/${i}`;
 const booking = (n: string) => `/api/admin/bookings/${encodeURIComponent(n)}/documents`;
 const doc = (id: string) => `/api/admin/documents/${encodeURIComponent(id)}`;
 
@@ -60,4 +89,15 @@ export const documentApi = {
   decide: (id: string, body: { action: "check" } | { action: "reject"; note: string }) => api(doc(id), { method: "PATCH", body }),
   reveal: (id: string) => api<Revealed>(`${doc(id)}/reveal`, { method: "POST" }),
   fileUrl: (id: string) => `${doc(id)}/file/`,
+  visaFileUrl: (n: string, i: number, kind: "PHOTO" | "VISA") => `${visa(n, i)}/?kind=${kind}`,
+  visaDecide: (n: string, i: number, body: { action: "applied" } | { action: "approve"; validUntil?: string } | { action: "reject"; note: string }) =>
+    api(visa(n, i), { method: "PATCH", body }),
+  visaUpload: async (n: string, i: number, file: File, validUntil: string) => {
+    const form = new FormData();
+    form.set("file", file);
+    if (validUntil) form.set("validUntil", validUntil);
+    const res = await fetch(`${visa(n, i)}/`, { method: "POST", body: form, credentials: "same-origin" });
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    if (!res.ok) throw new Error(body?.error ?? "The upload didn't go through.");
+  },
 };

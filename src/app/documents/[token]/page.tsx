@@ -6,10 +6,13 @@ import { piiReady } from "@/lib/pii";
 import { readDocsToken } from "@/lib/documents/link";
 import { docLabel, KEEP_DAYS_AFTER_TRIP } from "@/lib/documents/rules";
 import { canCollect, findDocBooking, tripOf } from "@/lib/documents/service";
+import { visaRuleOf } from "@/lib/visas/service";
+import { VisaPanel } from "@/components/visas/VisaPanel";
+import { VisaRuleCard } from "@/components/visas/VisaRuleCard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Your travel documents",
+  title: "Passports and visas",
   robots: { index: false, follow: false },
   referrer: "no-referrer", // the address is a private key
 };
@@ -24,7 +27,14 @@ async function load(token: string) {
     where: { bookingId: booking.id, purgedAt: null },
     select: { travellerIndex: true, docType: true, last4: true, status: true, note: true },
   });
-  return { booking, docs };
+  const rule = visaRuleOf(booking);
+  // Until the visa tables are added to this database, the page still works without them.
+  const visas = rule && rule.route !== "NONE"
+    ? await prisma.travellerVisa
+        .findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true, note: true } })
+        .catch(() => null)
+    : [];
+  return { booking, docs, rule, visas };
 }
 
 export default async function DocumentsPage({ params }: { params: Promise<{ token: string }> }) {
@@ -45,7 +55,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ toke
           ) : (
             <div className="grid gap-8">
               <div className="grid gap-3">
-                <h1 className="t-display-m text-ink">Documents for {tripOf(found.booking).name}</h1>
+                <h1 className="t-display-m text-ink">Passports{found.rule && found.rule.route !== "NONE" ? " and visas" : ""} for {tripOf(found.booking).name}</h1>
                 <p className="measure text-ink-soft">
                   {tripOf(found.booking).passportOnly ? "This trip leaves India, so we need each traveller's passport." : "We need an ID for each traveller to arrange stays and permits. Please don't use Aadhaar."}
                 </p>
@@ -53,6 +63,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ toke
                   Details and photos are encrypted, seen only by our team when arranging your trip, and deleted {KEEP_DAYS_AFTER_TRIP} days after you return.
                 </p>
               </div>
+              {found.rule && <VisaRuleCard rule={found.rule} tripStart={tripOf(found.booking).dates!.start} />}
               <ol className="grid gap-4">
                 {Array.from({ length: found.booking.travellers }, (_, i) => {
                   const doc = found.docs.find((d) => d.travellerIndex === i);
@@ -66,7 +77,18 @@ export default async function DocumentsPage({ params }: { params: Promise<{ toke
                         passportOnly={tripOf(found.booking).passportOnly}
                         saved={doc ? { label: docLabel(doc.docType), last4: doc.last4, status: doc.status, note: doc.note } : null}
                         startOpen={found.booking.travellers === 1 && !doc}
-                      />
+                      >
+                        {found.rule && found.rule.route !== "NONE" && found.visas ? (
+                          <VisaPanel
+                            token={token}
+                            index={i}
+                            route={found.rule.route}
+                            country={found.rule.country}
+                            status={found.visas.find((v) => v.travellerIndex === i)?.status ?? "NOT_STARTED"}
+                            note={found.visas.find((v) => v.travellerIndex === i)?.note ?? null}
+                          />
+                        ) : null}
+                      </DocumentForm>
                     </li>
                   );
                 })}

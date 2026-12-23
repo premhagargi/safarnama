@@ -93,7 +93,20 @@ export async function readFile(prisma: PrismaClient, doc: TravellerDocument) {
   return file && { mime: file.mime, bytes: open(file.data, context(doc.bookingId, doc.travellerIndex)) };
 }
 
-export type LogAction = "REVEAL" | "FILE" | "CHECK" | "REJECT" | "REQUEST" | "PURGE";
+export type LogAction =
+  | "REVEAL"
+  | "FILE"
+  | "CHECK"
+  | "REJECT"
+  | "REQUEST"
+  | "PURGE"
+  | "VISA_PHOTO"
+  | "VISA_FILE"
+  | "VISA_APPLIED"
+  | "VISA_APPROVED"
+  | "VISA_REJECTED"
+  | "VISA_UPLOAD"
+  | "VISA_PURGE";
 
 export const logAccess = (
   prisma: PrismaClient,

@@ -326,7 +326,7 @@ function NextStep({ icon, title, text, href, action }: { icon: HouseIconName; ti
  * confirmed, with the way in, instead of leaving it to an email.
  */
 function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
-  const [needed, setNeeded] = useState<{ url: string; sent: number; travellers: number; passport: boolean } | null>(null);
+  const [needed, setNeeded] = useState<{ url: string; sent: number; travellers: number; passport: boolean; visa: boolean } | null>(null);
   useEffect(() => {
     let live = true;
     let token: string | null = null;
@@ -347,13 +347,17 @@ function PassportsNeeded({ bookingNumber }: { bookingNumber: string }) {
   return (
     <div className="grid gap-4 rounded-3xl border border-crimson/25 bg-crimson/5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
       <div className="min-w-0">
-        <h3 className="font-semibold text-ink">{needed.passport ? "Add everyone's passport" : "Add an ID for each traveller"}</h3>
+        <h3 className="font-semibold text-ink">{needed.visa ? "Passports and visas" : needed.passport ? "Add everyone's passport" : "Add an ID for each traveller"}</h3>
         <p className="mt-1 text-sm text-ink-soft">
-          {needed.passport ? "This trip leaves India, so we need each traveller's passport to book flights and stays." : "We need an ID for each traveller to arrange stays and permits."}{" "}
-          It takes about two minutes a person, and you can finish it later from your booking. {needed.sent > 0 ? `${needed.sent} of ${needed.travellers} sent so far.` : ""}
+          {needed.visa
+            ? "This trip needs each traveller's passport and a visa. The next page shows exactly what's needed and by when."
+            : needed.passport
+              ? "This trip leaves India, so we need each traveller's passport to book flights and stays."
+              : "We need an ID for each traveller to arrange stays and permits."}{" "}
+          It takes about two minutes a person, and you can finish it later from your booking. {needed.sent > 0 ? `${needed.sent} of ${needed.travellers} ready so far.` : ""}
         </p>
       </div>
-      <DocumentsLink href={needed.url} className="btn btn-crimson justify-self-start" label={`Add ${needed.travellers > 1 ? `${what}s` : what}`} />
+      <DocumentsLink href={needed.url} className="btn btn-crimson justify-self-start" label={needed.visa ? "Start" : `Add ${needed.travellers > 1 ? `${what}s` : what}`} />
     </div>
   );
 }

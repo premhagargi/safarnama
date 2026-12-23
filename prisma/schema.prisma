@@ -1260,6 +1260,45 @@ model DocumentFile {
   data       Bytes
 }
 
+enum VisaStatus {
+  NOT_STARTED
+  SUBMITTED
+  APPLIED
+  APPROVED
+  REJECTED
+}
+
+/// One traveller's visa for one booking. What it needs depends on the trip's
+/// country (src/lib/visas/rules.ts). Files sit in VisaFile, encrypted. Deleted
+/// with the booking's documents: 30 days after the trip, or on cancellation.
+model TravellerVisa {
+  id             String     @id @default(cuid())
+  bookingId      String
+  travellerIndex Int
+  status         VisaStatus @default(NOT_STARTED)
+  note           String?
+  validUntil     String?
+  deleteAfter    DateTime
+  purgedAt       DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([bookingId, travellerIndex])
+  @@index([status])
+}
+
+/// A visa photo (from the guest) or the visa itself, encrypted with PII_KEY.
+model VisaFile {
+  visaId    String
+  kind      String // PHOTO | VISA
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@id([visaId, kind])
+}
+
 model DocumentAccessLog {
   id         String   @id @default(cuid())
   action     String

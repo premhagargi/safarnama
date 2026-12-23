@@ -6,6 +6,7 @@ import { hasBookingAccess } from "@/lib/booking-access";
 import { piiReady } from "@/lib/pii";
 import { docsUrl } from "@/lib/documents/link";
 import { canCollect, findDocBooking, tripOf } from "@/lib/documents/service";
+import { visaReady, visaRuleOf } from "@/lib/visas/service";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,24 @@ export async function GET(req: NextRequest) {
     const asked = await prisma.documentRequest.findUnique({ where: { bookingId: booking.id } });
     const trip = tripOf(booking);
     if (!trip.passportOnly && !asked) return ok({ needed: null });
-    const sent = await prisma.travellerDocument.count({ where: { bookingId: booking.id, purgedAt: null, status: { not: "REJECTED" } } });
-    return ok({ needed: { url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname, sent, travellers: booking.travellers, passport: trip.passportOnly } });
+    const docs = await prisma.travellerDocument.findMany({ where: { bookingId: booking.id, purgedAt: null, status: { not: "REJECTED" } }, select: { travellerIndex: true } });
+    const rule = visaRuleOf(booking);
+    const visas = rule && rule.route !== "NONE"
+      ? await prisma.travellerVisa.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true } }).catch(() => [])
+      : [];
+    // Ready: this traveller's passport is in, and their visa needs nothing more.
+    const ready = Array.from({ length: booking.travellers }, (_, i) => i).filter(
+      (i) => docs.some((d) => d.travellerIndex === i) && visaReady(rule, visas.find((v) => v.travellerIndex === i))
+    ).length;
+    return ok({
+      needed: {
+        url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname,
+        sent: ready,
+        travellers: booking.travellers,
+        passport: trip.passportOnly,
+        visa: !!rule && rule.route !== "NONE",
+      },
+    });
   } catch (e) {
     console.error("[documents/mine]", e);
     return serverError();

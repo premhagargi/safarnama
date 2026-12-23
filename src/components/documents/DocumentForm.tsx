@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { checkDetails, DOC_TYPES, FILE_ACCEPT, MAX_FILE_BYTES } from "@/lib/documents/rules";
 import { fullNameOf, type PassportView } from "@/lib/passports/rules";
@@ -60,6 +60,7 @@ export function DocumentForm({
   passportOnly,
   saved,
   startOpen,
+  children,
 }: {
   token: string;
   index: number;
@@ -68,6 +69,8 @@ export function DocumentForm({
   passportOnly: boolean;
   saved: Saved | null;
   startOpen: boolean;
+  /** More for this traveller, under the passport: their visa. */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(startOpen);
@@ -255,6 +258,7 @@ export function DocumentForm({
           </div>
         </form>
       )}
+      {children}
     </div>
   );
 }
