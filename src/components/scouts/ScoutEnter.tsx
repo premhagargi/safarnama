@@ -53,7 +53,7 @@ export function ScoutEnter() {
       <div className="grid w-full max-w-md gap-8 rounded-3xl border border-paper-line bg-paper-0 p-8 shadow-xs">
         <div className="grid gap-4">
           <p className="t-meta text-crimson">{params.get("next") === "trail" ? "Sign in to continue" : "Scouts"}</p>
-          <h1 className="t-display-m text-ink">Enter the trail.</h1>
+          <h1 className="t-display-m text-ink">Enter the <em className="font-normal italic text-crimson">trail.</em></h1>
           <p className="text-ink-muted">Use the email and temporary password the One X Destiny team sent you.</p>
         </div>
         <form onSubmit={onSubmit} className="grid gap-5">

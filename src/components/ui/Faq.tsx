@@ -11,22 +11,22 @@ export function Faq({
   tone?: "paper" | "night";
   icon?: "plus" | "chevron";
 }) {
-  const line = tone === "paper" ? "border-paper-line/70" : "border-night-line";
+  const line = tone === "paper" ? "border-paper-line" : "border-night-line";
   return (
     <div className={`border-t ${line}`}>
       {items.map((f) => (
         <details key={f.q} className={`acc group border-b ${line}`}>
-          <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 text-left text-lg font-semibold leading-snug tracking-[-0.01em]">
+          <summary className="flex min-h-14 items-center justify-between gap-6 py-4 text-left font-semibold">
             <span>{f.q}</span>
             <Icon
               name={icon}
               size={18}
               className={`flex-none ${icon === "plus" ? "acc-icon" : "transition-transform group-open:rotate-180"} ${
-                tone === "paper" ? "text-ink-muted" : "text-ivory-muted"
+                tone === "paper" ? "text-brass" : "text-champagne"
               }`}
             />
           </summary>
-          <p className={`measure pb-6 text-base leading-relaxed ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>{f.a}</p>
+          <p className={`measure pb-5 ${tone === "paper" ? "text-ink-muted" : "text-ivory-muted"}`}>{f.a}</p>
         </details>
       ))}
     </div>

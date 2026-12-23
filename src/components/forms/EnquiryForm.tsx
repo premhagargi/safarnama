@@ -91,9 +91,9 @@ export function EnquiryForm({
 
   if (state === "sent") {
     return (
-      <div role="status" className={`grid gap-4 ${night ? "rounded-[20px] bg-night-800 p-6" : "py-2"}`}>
+      <div role="status" className={`grid gap-4 border p-8 ${night ? "border-night-line bg-night-800" : "border-paper-line bg-paper-0"}`}>
         <Icon name="check" size={22} className={night ? "text-champagne" : "text-brass"} />
-        <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">Thank you. We have it.</p>
+        <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight">Thank you. We have it.</p>
         <p className={muted}>
           Someone on the team will reach out on the number you gave us, usually within a day. If you gave an email, a copy of what you asked is on its way too.
         </p>
@@ -181,7 +181,7 @@ export function EnquiryForm({
       <ConsentCheck />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-        <button type="submit" disabled={state === "sending"} className={`btn ${night ? "btn-primary-night" : "btn-crimson"}`}>
+        <button type="submit" disabled={state === "sending"} className={`btn ${night ? "btn-primary-night" : "btn-primary-paper"}`}>
           {state === "sending" ? "Sending…" : "Send enquiry"}
         </button>
         <p className={`text-[0.8125rem] ${muted}`}>

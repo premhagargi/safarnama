@@ -73,11 +73,11 @@ export function YourData({ email }: { email: string }) {
   const copy = action ? COPY[action] : null;
 
   return (
-    <section aria-labelledby="your-data" className="mt-12 max-w-2xl">
-      <h2 id="your-data" className="h-block !mb-0 text-ink">
+    <section aria-labelledby="your-data" className="mt-10 max-w-2xl">
+      <h2 id="your-data" className="t-title text-ink">
         Your data
       </h2>
-      <p className="mt-2 text-base text-ink-soft">
+      <p className="mt-2 text-sm text-ink-muted">
         How we use it is in the{" "}
         <Link href="/privacy/" className="underline underline-offset-2">
           privacy policy
@@ -88,7 +88,7 @@ export function YourData({ email }: { email: string }) {
         <button type="button" onClick={() => open("download")} className="btn btn-ghost-paper">
           Download my data
         </button>
-        <button type="button" onClick={() => open("delete")} className="min-h-11 cursor-pointer text-base font-semibold text-crimson underline underline-offset-4">
+        <button type="button" onClick={() => open("delete")} className="min-h-11 cursor-pointer text-sm font-semibold text-crimson underline underline-offset-4">
           Delete my account
         </button>
       </div>

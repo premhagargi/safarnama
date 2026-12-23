@@ -1,8 +1,8 @@
-import { PageHero } from "@/components/layout/PageHero";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { MobileMenuTrigger } from "@/components/layout/SiteHeader";
 import { TripListing } from "@/components/trip/TripListing";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { tripPath, tripsByType } from "@/data/queries";
-import { countWord } from "@/lib/leave";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -16,14 +16,24 @@ export default function VacationsPage() {
   const trips = tripsByType("vacation");
   return (
     <>
-      <PageHero
-        tone="honey"
-        crumbs={[{ name: "Vacations", href: "/vacations/" }]}
-        title={<>{countWord(trips.length)} vacations, one great stay each.</>}
-        intro="Five to eight nights somewhere remarkable, on fixed dates. You make your own way there, and we arrange the rest."
-      />
-      <section className="surface-paper relative pb-20 pt-8 lg:pb-28 lg:pt-12">
-        <div className="wrap px-5 md:px-8 xl:px-14">
+      <section className="surface-paper relative pt-5 pb-16 sm:pt-7 lg:pt-8">
+        <div className="wrap grid gap-6">
+          <div className="grid gap-1.5 border-b border-paper-line pb-5">
+            <div className="flex items-center justify-between gap-3">
+              <Breadcrumbs items={[{ name: "Vacations", href: "/vacations/" }]} tone="paper" />
+              <MobileMenuTrigger variant="pill" />
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+              <h1 className="t-heading-l text-ink">Stay-led Vacations</h1>
+              <p className="t-meta text-crimson">
+                {String(trips.length).padStart(2, "0")} Vacations · Fixed dates
+              </p>
+            </div>
+            <p className="t-body-sm text-ink-muted max-w-2xl">
+              Five to eight nights somewhere remarkable. Arranged mornings, unhurried afternoons, and a numbered card to keep.
+            </p>
+          </div>
+
           <TripListing trips={trips} showLength={false} />
         </div>
       </section>

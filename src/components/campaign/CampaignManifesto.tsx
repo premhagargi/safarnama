@@ -24,7 +24,7 @@ export function CampaignManifesto() {
 
           {/* Large Editorial Lead */}
           <blockquote className="mt-10 font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.75rem)] font-light leading-[1.2] text-ivory">
-            “We believe travel is degraded when it is hurried, mass-produced, or reduced to a checklist of thirty crowded monuments. Places are worth keeping.”
+            “We believe travel is degraded when it is hurried, mass-produced, or reduced to a checklist of thirty crowded monuments. <em className="italic text-champagne">Places are worth keeping.</em>”
           </blockquote>
 
           {/* Two-Column Philosophy Columns */}

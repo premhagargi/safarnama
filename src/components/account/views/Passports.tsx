@@ -56,12 +56,12 @@ export function Passports() {
         <StartWithYours onReady={setEditing} />
       ) : (
         <div className="grid max-w-2xl gap-6">
-          <ul className="-mt-2 divide-y divide-paper-line">
+          <ul className="divide-y divide-paper-line rounded-3xl border border-paper-line bg-paper-0">
             {rows.map((r) => (
               <PassportRow key={r.id} row={r} onEdit={() => setEditing(r)} onReveal={() => setRevealing(r)} onDelete={() => setDeleting(r)} />
             ))}
           </ul>
-          <p className="text-base text-ink-soft">
+          <p className="text-sm text-ink-muted">
             Travelling with someone?{" "}
             <Link href="/account/travellers/" className="font-semibold text-ink underline underline-offset-4">
               Add them to Travellers
@@ -135,11 +135,11 @@ function StartWithYours({ onReady }: { onReady: (row: Row) => void }) {
 
 function Intro({ art, title, text, children }: { art?: boolean; title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="flex max-w-2xl flex-col items-center px-2 py-6 text-center sm:items-start sm:text-left">
+    <div className="flex max-w-2xl flex-col items-center rounded-3xl border border-paper-line bg-paper-0 px-6 py-10 text-center">
       {art && <PassportArt className="h-28 w-auto" />}
-      <h2 className="h-block mt-5 !mb-0 text-ink">{title}</h2>
-      <p className="mt-2 max-w-sm text-base text-ink-soft">{text}</p>
-      {children ? <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">{children}</div> : null}
+      <h2 className="mt-4 text-lg font-semibold text-ink">{title}</h2>
+      <p className="mt-1 max-w-sm text-sm text-ink-muted">{text}</p>
+      {children ? <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div> : null}
     </div>
   );
 }
@@ -147,9 +147,9 @@ function Intro({ art, title, text, children }: { art?: boolean; title: string; t
 function PassportRow({ row, onEdit, onReveal, onDelete }: { row: Row; onEdit: () => void; onReveal: () => void; onDelete: () => void }) {
   const p = row.passport;
   const status = p ? STATUS[p.status] : null;
-  const action = "min-h-11 cursor-pointer rounded-full px-1 text-[0.9375rem] font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  const action = "min-h-11 cursor-pointer rounded-full px-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
   return (
-    <li className="grid gap-3 py-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4">
+    <li className="grid gap-3 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4 sm:p-5">
       <div className="flex min-w-0 items-center gap-4 sm:contents">
         <MiniCover saved={!!p} />
         <div className="min-w-0">
@@ -157,11 +157,11 @@ function PassportRow({ row, onEdit, onReveal, onDelete }: { row: Row; onEdit: ()
             <span className="truncate font-semibold text-ink">{row.fullName}</span>
             {status && <Badge tone={status.tone}>{status.text}</Badge>}
           </p>
-          <p className="mt-0.5 text-[0.9375rem] text-ink-muted">
+          <p className="mt-0.5 text-sm text-ink-muted">
             {row.unreadable
               ? "Saved with an older key. Add it again to use it."
               : p
-                ? `Ending ${p.last4}, expires ${formatDate(p.expiresOn)}`
+                ? `Ending ${p.last4} · expires ${formatDate(p.expiresOn)}`
                 : "No passport saved"}
           </p>
           {p?.status === "RENEW_SOON" && <p className="mt-1 text-sm text-warn-paper">Most countries want 6 months left when you arrive.</p>}
@@ -213,14 +213,14 @@ function MiniCover({ saved }: { saved: boolean }) {
 
 function HowWeKeepIt() {
   return (
-    <details className="group border-t border-paper-line pt-3">
+    <details className="group rounded-3xl border border-paper-line bg-paper-0 p-5">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
         How we look after your passport
         <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-ink-muted transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
           <path d="M5.5 9.25 12 15.75l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </summary>
-      <ul className="mt-3 grid gap-3 text-[0.9375rem] text-ink-soft">
+      <ul className="mt-3 grid gap-3 text-sm text-ink-soft">
         <li><strong className="text-ink">Encrypted.</strong> Every detail is locked with a key kept apart from the database, so a copy of the database alone shows nothing.</li>
         <li><strong className="text-ink">Yours alone.</strong> Our team can&rsquo;t open saved passports. They see a passport only when you send it for a booking, and each time they open one it&rsquo;s recorded.</li>
         <li><strong className="text-ink">Used for one thing.</strong> Filling in the documents your trips need: airline, hotel and visa forms. Never for marketing.</li>

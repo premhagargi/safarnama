@@ -20,13 +20,22 @@ export const onScreen = (el: Element) => {
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
 };
 
+/** Behind an open drawer or dialog: it must not jump out over it. */
+const covered = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  const x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2;
+  const y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+  const over = document.elementFromPoint(x, y)?.closest("dialog, [role=dialog], [data-overlay]");
+  return Boolean(over && !over.contains(el));
+};
+
 /** The elements on screen that show this thing, one for each part, nearest the tapped card first. */
 export function findShared(key: string, near?: Element | null): HTMLElement[] {
   if (!key) return [];
   const card = near?.closest("li, article");
   return PARTS.flatMap((part) => {
     const selector = `[data-move="${part}:${CSS.escape(key)}"]`;
-    const hit = [...(card?.querySelectorAll<HTMLElement>(selector) ?? []), ...document.querySelectorAll<HTMLElement>(selector)].find(onScreen);
+    const hit = [...(card?.querySelectorAll<HTMLElement>(selector) ?? []), ...document.querySelectorAll<HTMLElement>(selector)].find((el) => onScreen(el) && !covered(el));
     return hit ? [hit] : [];
   });
 }
@@ -50,22 +59,4 @@ export function nameShared(elements: HTMLElement[]): () => void {
   return () => {
     for (const el of elements) el.style.viewTransitionName = "";
   };
-}
-
-/** Changes something on the same page with a photo travelling between its two places. */
-export function moveInPlace(from: HTMLElement | null, change: () => void, to: () => HTMLElement | null) {
-  if (!canMove() || !from) return change();
-  from.style.viewTransitionName = "move-photo";
-  const vt = document.startViewTransition(() => {
-    from.style.viewTransitionName = "";
-    change();
-    const target = to();
-    if (target) target.style.viewTransitionName = "move-photo";
-  });
-  const done = () => {
-    const target = to();
-    if (target) target.style.viewTransitionName = "";
-  };
-  vt.finished.then(done, done);
-  vt.ready.catch(() => {});
 }

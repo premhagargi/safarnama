@@ -4,11 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BookingFlow, type BookableTrip } from "@/components/booking/BookingFlow";
 import { BookingPageSkeleton } from "@/components/ui/PageSkeletons";
-import { Scene } from "@/components/art/Scene";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
-import { firstDayAway, leaveDays, leavesOn } from "@/lib/leave";
 
 export const dynamicParams = false;
 // Rebuilt hourly so departures drop off the form once they have started.
@@ -54,31 +53,34 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         seatsAvailable: o.seatsAvailable,
         status: o.status,
         pickup: o.pickup,
-        leave: leaveDays(firstDayAway(d.start, trip.transit?.[o.city]?.[0]?.depart), d.end),
-        leavesOn: leavesOn(d.start, trip.transit?.[o.city]?.[0]?.depart),
       })),
     })),
   };
 
-  const thumb = <Scene destination={dest} decorative priority sizes="84px" className="absolute inset-0 h-full w-full" />;
-  const photo = <Scene destination={dest} decorative sizes="380px" className="absolute inset-0 h-full w-full" />;
-
   return (
-    <section className="surface-paper pb-20 lg:pb-28 lg:pt-10">
-      <div className="wrap relative px-5 md:px-8 xl:px-14">
-        {upcoming.length ? (
-          <Suspense fallback={<BookingPageSkeleton />}>
-            <BookingFlow trip={bookable} tripHref={tripPath(trip)} thumb={thumb} photo={photo} />
-          </Suspense>
-        ) : (
-          <div className="grid max-w-xl justify-items-start gap-4 pt-10">
-            <h1 className="text-[clamp(1.75rem,7.8vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink">No dates open for {trip.name.split(":")[0]} right now.</h1>
-            <p className="text-base text-ink-soft lg:text-lg">The last departure has gone. Tell us when you&rsquo;d like to travel, and we&rsquo;ll write as soon as the next date opens.</p>
-            <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-crimson">
-              Ask about the next dates
-            </Link>
-          </div>
-        )}
+    <section className="surface-paper section !pt-10">
+      <div className="wrap grid gap-10">
+        <div className="grid gap-5">
+          <Breadcrumbs tone="paper" items={[{ name: trip.name, href: tripPath(trip) }, { name: "Reserve", href: `/book/${trip.slug}/` }]} />
+          <h1 className="t-display-m">Reserve your <em className="font-normal italic">seat.</em></h1>
+        </div>
+        <div className="relative">
+          {upcoming.length ? (
+            <Suspense fallback={<BookingPageSkeleton />}>
+              <BookingFlow trip={bookable} />
+            </Suspense>
+          ) : (
+            <div className="grid max-w-xl justify-items-start gap-4 rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+              <h2 className="text-[1.25rem] font-semibold text-ink">No dates open for this trip right now</h2>
+              <p className="text-ink-muted">
+                The last departure has gone. Tell us when you&rsquo;d like to travel and we&rsquo;ll let you know as soon as the next date opens.
+              </p>
+              <Link href={`/enquire/?trip=${trip.slug}`} className="btn btn-crimson">
+                Ask about the next dates
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

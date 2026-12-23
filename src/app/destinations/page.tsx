@@ -2,9 +2,10 @@ import Link from "next/link";
 import { PageHero } from "@/components/layout/PageHero";
 import { Scene } from "@/components/art/Scene";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { MaskReveal, Reveal } from "@/components/scroll/primitives";
+import { Icon } from "@/components/ui/Icon";
 import { destinationsWithTrips, tripsForDestination } from "@/data/queries";
 import { getDestination } from "@/data/destinations";
-import type { Destination } from "@/data/types";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -14,61 +15,65 @@ export const metadata = pageMetadata({
   path: "/destinations/",
 });
 
-const ABROAD = new Set(["thailand", "dubai", "malaysia", "singapore", "vietnam"]);
-
-function Place({ d, first }: { d: Destination; first: boolean }) {
-  const trips = tripsForDestination(d.slug);
-  return (
-    <Link href={`/destinations/${d.slug}/`} className="group block rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-      <Scene
-        destination={d}
-        priority={first}
-        sizes="(min-width: 1280px) 400px, (min-width: 640px) 46vw, 100vw"
-        decorative
-        className="photo-zoom relative aspect-[4/3.3] w-full overflow-hidden rounded-[28px] bg-paper-100"
-      />
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-ink transition-colors group-hover:text-crimson">{d.city}</h3>
-        <span className="tnum flex-none text-base text-ink-muted">{d.number}</span>
-      </div>
-      <p className="mt-1 text-base leading-snug text-ink-soft">{d.headline}</p>
-      <p className="mt-2 text-base font-semibold text-ink">
-        {trips.length} {trips.length === 1 ? "trip" : "trips"}
-      </p>
-    </Link>
-  );
-}
-
 export default function DestinationsPage() {
   const dests = destinationsWithTrips();
-  const groups = [
-    { id: "india", title: "In India", places: dests.filter((d) => !ABROAD.has(d.slug)) },
-    { id: "abroad", title: "Outside India", places: dests.filter((d) => ABROAD.has(d.slug)) },
-  ].filter((g) => g.places.length);
   return (
     <>
       <PageHero
         crumbs={[{ name: "Destinations", href: "/destinations/" }]}
-        title="Every place, numbered."
-        intro="Each place has a number, and it goes on the card you bring home."
+        label="Destinations"
+        title={
+          <>
+            Every place, <em className="font-normal italic text-champagne">numbered.</em>
+          </>
+        }
+        intro="Each destination has a number. It goes on the card you bring home. Here is where we go, and what leaves for each."
         art={getDestination("kutch")}
       />
-      <div className="surface-paper relative">
-        <div className="wrap grid gap-14 px-5 pb-20 pt-10 md:px-8 lg:gap-24 lg:pb-32 lg:pt-16 xl:px-14">
-          {groups.map((g, gi) => (
-            <section key={g.id} aria-labelledby={`${g.id}-h`} className="grid gap-6 lg:gap-10">
-              <h2 id={`${g.id}-h`} className="h-section text-ink">{g.title}</h2>
-              <ul className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:gap-y-16 xl:grid-cols-3">
-                {g.places.map((d, i) => (
-                  <li key={d.slug}>
-                    <Place d={d} first={gi === 0 && i === 0} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+      <section className="surface-paper section relative !pt-6 lg:!pt-10">
+        <div className="wrap">
+          <ol>
+            {dests.map((d, i) => {
+              const trips = tripsForDestination(d.slug);
+              return (
+                <li key={d.slug} className="border-t border-paper-line py-10 first:border-t-0 lg:py-16">
+                  <Link href={`/destinations/${d.slug}/`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-4">
+                    <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
+                      <div className={`lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
+                        <div className="oxd-card oxd-card--interactive group-hover:-translate-y-0.5 group-hover:shadow-[0_18px_36px_-12px_rgb(39_38_45/0.18)]">
+                          <div data-move={`photo:${d.slug}`}>
+                            <MaskReveal className="oxd-card__media photo-zoom aspect-[16/11] w-full">
+                              <Scene destination={d} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" video decorative className="absolute inset-0" />
+                            </MaskReveal>
+                          </div>
+                        </div>
+                      </div>
+                      <Reveal className={`grid content-center gap-4 lg:col-span-5 ${i % 2 ? "lg:order-1" : ""}`}>
+                        <span data-reveal-item className="font-[family-name:var(--font-mono)] text-[clamp(2.6rem,5vw,4rem)] leading-none text-brass">
+                          {d.number}
+                        </span>
+                        <h2 data-reveal-item className="t-display-m transition-colors group-hover:text-crimson">
+                          <span data-move={`name:${d.slug}`} className="inline-block">{d.city}</span>
+                        </h2>
+                        <p data-reveal-item className="t-meta text-ink-muted">
+                          {d.region} · {d.coordinates}
+                        </p>
+                        <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-muted">
+                          {d.headline}
+                        </p>
+                        <p data-reveal-item className="flex items-center gap-3 text-[0.9375rem] font-semibold">
+                          {trips.length} {trips.length === 1 ? "trip" : "trips"}
+                          <Icon name="arrow" size={18} className="transition-transform duration-slow group-hover:translate-x-1.5" />
+                        </p>
+                      </Reveal>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-      </div>
+      </section>
       <JsonLd data={itemListLd("One X Destiny destinations", dests.map((d) => ({ name: d.city, url: `/destinations/${d.slug}/` })))} />
     </>
   );

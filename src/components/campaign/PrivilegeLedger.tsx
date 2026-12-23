@@ -57,7 +57,7 @@ export function PrivilegeLedger() {
             className="t-display-m mt-5 font-[family-name:var(--font-display)] text-ivory"
           >
             Stay updated and join our priority list to claim{" "}
-            exclusive early-bird access.
+            <em className="font-normal italic text-champagne">exclusive early-bird access.</em>
           </h2>
 
           <p className="measure mx-auto mt-4 text-[1rem] leading-relaxed text-ivory-muted">

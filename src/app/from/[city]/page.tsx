@@ -6,7 +6,6 @@ import { TripCard } from "@/components/trip/TripCard";
 import { FirstWord } from "@/components/forms/FirstWord";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
-import { SplitSection } from "@/components/ui/Rows";
 import { SectionHead } from "@/components/ui/primitives";
 import { ORIGINS, getOrigin, originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
@@ -62,7 +61,7 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
     },
     {
       q: `What if not enough people book from ${origin.name}?`,
-      a: `Each city has a minimum. Seven days before departure, an under-minimum city is either moved onto another city’s transit at our cost or cancelled with a full refund. The number a date needs is on the trip’s page.`,
+      a: `Each city has a minimum. Seven days before departure, an under-minimum city is either moved onto another city’s transit at our cost or cancelled with a full refund. You always see where a departure stands.`,
     },
     {
       q: "Can I join from a different city?",
@@ -73,14 +72,20 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
     <>
       <PageHero
         crumbs={[{ name: `Trips from ${origin.name}`, href: `/from/${c}/` }]}
-        title={`Trips from ${origin.name}.`}
+        label={`Leaving from ${origin.name}`}
+        title={
+          <>
+            Trips from {origin.name}, <em className="font-normal italic text-champagne">sorted for you.</em>
+          </>
+        }
         intro={origin.intro}
         aside={
-          <nav aria-label="Other cities we leave from">
-            <ul className="flex flex-wrap gap-2.5">
+          <nav aria-label="Other departure cities" className="grid gap-3 border-t border-night-line pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <p className="t-meta text-ivory-muted">Other cities</p>
+            <ul className="flex flex-wrap gap-2">
               {ORIGINS.filter((o) => o.slug !== c).map((o) => (
                 <li key={o.slug}>
-                  <Link href={`/from/${o.slug}/`} className="inline-flex min-h-11 items-center rounded-full bg-paper-0 px-5 text-base font-semibold text-ink transition-colors hover:bg-white">
+                  <Link href={`/from/${o.slug}/`} className="chip text-ivory hover:border-champagne">
                     {o.name}
                   </Link>
                 </li>
@@ -90,9 +95,10 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
         }
       />
 
-      <section className="relative bg-paper-0 py-12 lg:py-20">
-        <div className="wrap grid gap-7 px-5 md:px-8 lg:gap-10 xl:px-14">
+      <section className="surface-paper section relative">
+        <div className="wrap grid gap-12">
           <SectionHead
+            label={`${withTransit.length} with transit from ${origin.name}`}
             title={withTransit.length ? <>We pick you up in {origin.name}</> : <>Nothing leaves from {origin.name} yet</>}
             intro={
               withTransit.length
@@ -101,10 +107,10 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
             }
           />
           {withTransit.length ? (
-            <ul className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:gap-y-14 xl:grid-cols-3">
+            <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {withTransit.map((t) => (
                 <li key={t.slug}>
-                  <TripCard trip={t} origin={c} showType={false} />
+                  <TripCard trip={t} origin={c} />
                 </li>
               ))}
             </ul>
@@ -116,22 +122,25 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
         </div>
       </section>
 
-      <section className="bg-paper-0 pb-4 pt-4 lg:pb-8">
-        <div className="wrap grid gap-7 px-5 md:px-8 lg:gap-10 xl:px-14">
-          <SectionHead title={<>Vacations from anywhere</>} intro="You make your own way there, and we meet you at check-in." />
-          <ul className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:gap-y-14 xl:grid-cols-3">
+      <section className="surface-paper section border-t border-paper-line">
+        <div className="wrap grid gap-12">
+          <SectionHead label="Make your own way" title={<>Vacations you can join from anywhere</>} intro="These stays don’t include transit — drive, fly or take the train, and meet us at check-in." />
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {ownWay.map((t) => (
               <li key={t.slug}>
-                <TripCard trip={t} showType={false} />
+                <TripCard trip={t} />
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <SplitSection id="leaving" title={`Leaving from ${origin.name}`}>
-        <Faq items={faqs} />
-      </SplitSection>
+      <section className="surface-paper section border-t border-paper-line">
+        <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <SectionHead label="Questions" title={<>Leaving from {origin.name}</>} />
+          <Faq items={faqs} />
+        </div>
+      </section>
 
       {!withTransit.length ? <FirstWord id="first-word-city" title={<>Be first when {origin.name} opens.</>} /> : null}
 

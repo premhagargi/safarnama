@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
@@ -107,8 +106,8 @@ export function Profile() {
             ) : (
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[0.9375rem] text-ink-muted">{field.label}</p>
-                  <p className={`mt-0.5 break-words text-base ${me[field.key] ? "font-semibold" : "text-ink-soft"}`}>{shown(field.key)}</p>
+                  <p>{field.label}</p>
+                  <p className="break-words text-sm text-ink-muted">{shown(field.key)}</p>
                 </div>
                 <button
                   type="button"
@@ -117,7 +116,7 @@ export function Profile() {
                     setEditing(field.key);
                   }}
                   aria-label={`${me[field.key] ? "Edit" : "Add"} ${field.label}`}
-                  className="min-h-11 shrink-0 cursor-pointer px-1 text-base font-semibold underline underline-offset-4"
+                  className="min-h-11 shrink-0 cursor-pointer text-sm font-semibold underline underline-offset-4"
                 >
                   {me[field.key] ? "Edit" : "Add"}
                 </button>
@@ -127,12 +126,12 @@ export function Profile() {
         ))}
         {readOnly.map((r) => (
           <li key={r.label} className="py-4">
-            <p className="text-[0.9375rem] text-ink-muted">{r.label}</p>
-            <p className="mt-0.5 break-words text-base font-semibold">{r.value}</p>
+            <p>{r.label}</p>
+            <p className="break-words text-sm text-ink-muted">{r.value}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-4 max-w-md text-base text-ink-soft">To change your email or mobile number, <Link href="/support/" className="font-semibold text-ink underline underline-offset-4">message us</Link>.</p>
+      <p className="mt-4 text-sm text-ink-muted">To change your email or mobile number, contact support.</p>
       {me.email && <YourData email={me.email} />}
     </>
   );
