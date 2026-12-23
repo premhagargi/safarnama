@@ -29,16 +29,16 @@ beforeAll(async () => {
   }
 });
 afterAll(async () => {
-  await remove(createMockRequest("/x", { method: "DELETE", token: admin, headers: { "idempotency-key": `rm-${Date.now()}` } }));
+  await remove(createMockRequest("/x", { method: "DELETE", token: admin, idempotencyKey: `rm-${Date.now()}` }));
   await prisma().user.deleteMany({ where: { email } });
   await prisma().package.deleteMany({ where: { id: { in: made } } });
 });
 
-const post = (key: string) => add(createMockRequest("/x", { method: "POST", token: admin, body: { email }, headers: { "idempotency-key": key } }));
+const post = (key: string) => add(createMockRequest("/x", { method: "POST", token: admin, body: { email }, idempotencyKey: key }));
 
 describe("Sample passports and visas", () => {
   it("adds five bookings covering every state, once, on an existing account", async () => {
-    expect((await add(createMockRequest("/x", { method: "POST", token: admin, body: { email: "nobody@guest-mail.in" }, headers: { "idempotency-key": "k0" } }))).status).toBe(404);
+    expect((await add(createMockRequest("/x", { method: "POST", token: admin, body: { email: "nobody@guest-mail.in" }, idempotencyKey: `k0-${Date.now()}-nobody` }))).status).toBe(404);
     const res = await post(`k1-${Date.now()}`);
     expect(res.status).toBe(201);
     const lines = (await res.json()).data.lines as { result: string }[];
@@ -66,7 +66,7 @@ describe("Sample passports and visas", () => {
   });
 
   it("removes them all, with their files", async () => {
-    const res = await remove(createMockRequest("/x", { method: "DELETE", token: admin, headers: { "idempotency-key": `rm1-${Date.now()}` } }));
+    const res = await remove(createMockRequest("/x", { method: "DELETE", token: admin, idempotencyKey: `rm1-${Date.now()}` }));
     expect((await res.json()).data.bookings).toBe(5);
     expect(await prisma().booking.count({ where: { bookingNumber: { startsWith: SAMPLE_DOCS_PREFIX } } })).toBe(0);
     expect(await prisma().inquiry.count({ where: { subject: { startsWith: SAMPLE_DOCS_PREFIX } } })).toBe(0);
