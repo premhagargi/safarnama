@@ -58,6 +58,7 @@ export default function RootLayout() {
               <Stack.Screen name="edit/[field]" options={over} />
               <Stack.Screen name="reveal/[id]" options={over} />
               <Stack.Screen name="sure" options={over} />
+              <Stack.Screen name="invite" options={over} />
               <Stack.Screen name="search" options={{ animation: "fade" }} />
               <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>

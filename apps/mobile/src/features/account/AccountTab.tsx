@@ -39,6 +39,7 @@ export default function AccountTab() {
       <View style={styles.rows}>
         <RowLink icon="user" title="Your details" detail="Name, home city, company for invoices" onPress={mine("/details")} />
         <RowLink icon="passport" title="People and passports" detail="Save them once, and booking fills itself in" onPress={mine("/people")} />
+        <RowLink icon="members" title="The Club" detail="One trip, and you’re a member" onPress={() => router.push("/club")} />
         <RowLink icon="support" title="Help" detail="Ask us, call, or see our answers" onPress={() => router.push("/help")} />
       </View>
       <View style={styles.small}>

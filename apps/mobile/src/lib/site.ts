@@ -6,3 +6,6 @@ export const PHONE = { display: "+91 93801 52451", dial: "+919380152451" } as co
 
 /** A page on the site, for what the app doesn't show itself. Site addresses end in a slash. */
 export const sitePage = (path: string) => `${SITE_URL}/${path.replace(/^\/|\/$/g, "")}/`;
+
+/** The privacy policy a guest agreed to, kept with what they send. The same as the site's src/lib/policy.ts, which a test checks. */
+export const POLICY_VERSION = "2026-12-17";
