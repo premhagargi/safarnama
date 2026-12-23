@@ -63,6 +63,13 @@ export type DocRow = {
   received: number;
   toCheck: number;
   lastSentAt: string | null;
+  visaRoute: VisaRoute;
+  /** False until the visa tables are in the database. */
+  visaTracked: boolean;
+  /** Travellers whose visa photo or visa the guest still has to send. */
+  visaFromGuest: number;
+  /** Travellers whose visa is with the team: apply, upload or check. */
+  visaForTeam: number;
 };
 export type DocList = {
   rows: DocRow[];
