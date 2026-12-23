@@ -49,11 +49,11 @@ export function DocumentsGate({ mode, accountHint, tripName }: { mode: "signin" 
       <div className="grid gap-3">
         <h1 className="t-display-m text-ink">Sign in to add passports</h1>
         <p className="measure text-ink-soft">
-          To keep passports safe, this page opens only for the account that booked {tripName}: <span className="font-semibold text-ink">{accountHint}</span>. We&rsquo;ll email you a code.
+          To keep passports safe, this page opens only for the account that booked {tripName}: <span className="font-semibold text-ink">{accountHint}</span>.
         </p>
       </div>
       <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6">
-        <AuthForm title="Sign in" subtitle="Use the email you booked with." onSuccess={() => router.refresh()} />
+        <AuthForm hideLogo title="Your booking email" subtitle="We'll email you a 6-digit code." onSuccess={() => router.refresh()} />
       </div>
     </div>
   );

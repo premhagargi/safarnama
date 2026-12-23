@@ -31,6 +31,8 @@ export interface AuthFormProps {
   defaultEmail?: string;
   defaultName?: string;
   defaultPhone?: string;
+  /** Leave the logo out where the page around the form already shows it. */
+  hideLogo?: boolean;
 }
 
 export interface AuthModalProps extends Omit<AuthFormProps, "onBusyChange" | "resetKey"> {
@@ -50,6 +52,7 @@ export function AuthForm({
   defaultEmail = "",
   defaultName = "",
   defaultPhone = "",
+  hideLogo = false,
 }: AuthFormProps) {
   const router = useRouter();
 
@@ -317,9 +320,11 @@ export function AuthForm({
     <>
       {/* Brand Header */}
       <div className="flex flex-col items-center text-center mb-6">
-        <div className="mb-3">
-          <Logo tone="paper" size="sm" priority />
-        </div>
+        {!hideLogo && (
+          <div className="mb-3">
+            <Logo tone="paper" size="sm" priority />
+          </div>
+        )}
 
         <h2
           id="auth-modal-title"
