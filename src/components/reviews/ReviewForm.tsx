@@ -1,5 +1,6 @@
 "use client";
 
+import { Spot } from "@/components/art/Spot";
 import { useRef, useState, type FormEvent } from "react";
 import { ApiError, api } from "@/lib/client-api";
 import { RATING_WORDS, REVIEW_MAX, REVIEW_NAME_MAX } from "@/lib/reviews/rules";
@@ -65,6 +66,7 @@ export function ReviewForm({
   if (phase === "sent") {
     return (
       <div className="grid justify-items-start gap-5">
+        <Spot name="traveller_wave" className="max-w-[200px]" />
         <h1 ref={thanksRef} tabIndex={-1} className="t-display-m text-ink outline-none">
           Thank you, we&rsquo;ve got it.
         </h1>

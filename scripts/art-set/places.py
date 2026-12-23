@@ -15,8 +15,11 @@ def desert():
 <circle cx="200" cy="128" r="54" fill="{C["am"]}"/>
 <path d="M0 210 C80 160 160 170 230 200 C300 170 360 176 400 196 V320 H0Z" fill="#e8b96a"/>
 <path d="M0 250 C100 214 200 224 290 250 C340 236 380 236 400 244 V320 H0Z" fill="#d99a4a"/>
-<g transform="translate(150 228)" fill="{C["fo2"]}"><rect x="-8" y="-56" width="16" height="64" rx="8"/><path d="M-8 -20 h-14 a8 8 0 0 1 -8 -8 v-18" fill="none" stroke="{C["fo2"]}" stroke-width="12" stroke-linecap="round"/><path d="M8 -30 h12 a8 8 0 0 0 8 -8 v-12" fill="none" stroke="{C["fo2"]}" stroke-width="12" stroke-linecap="round"/></g>
-<g transform="translate(286 236)" fill="{C["cr"]}"><rect x="-44" y="-40" width="88" height="44"/><path d="M-16 -40 a16 16 0 0 1 32 0Z"/><rect x="-50" y="-58" width="16" height="62"/><rect x="34" y="-58" width="16" height="62"/><path d="M-50 -58 l8 -10 l8 10Z M34 -58 l8 -10 l8 10Z"/><path d="M-8 4 v-18 a8 8 0 0 1 16 0 v18Z" fill="#d99a4a"/></g>''')
+<g transform="translate(96 240)"><path d="M0 0 C-4 -40 2 -76 14 -100" fill="none" stroke="#9a6a3a" stroke-width="10" stroke-linecap="round"/>
+<g transform="translate(14 -100)" fill="{C["fo2"]}"><path d="M0 0 C-26 -16 -52 -8 -60 8 C-36 -2 -18 0 0 0Z"/><path d="M0 0 C18 -26 46 -26 60 -8 C34 -12 18 -6 0 0Z"/><path d="M0 0 C-8 -28 -30 -40 -46 -34 C-26 -22 -12 -10 0 0Z"/><path d="M0 0 C26 -8 52 4 56 24 C34 8 18 4 0 0Z"/><path d="M0 0 C-22 4 -40 20 -40 38 C-24 20 -12 10 0 0Z"/></g>
+<g fill="{C["am"]}"><circle cx="8" cy="-92" r="5"/><circle cx="18" cy="-90" r="5"/><circle cx="12" cy="-84" r="5"/></g></g>
+<g transform="translate(176 250) scale(.9)" fill="#a8642a"><path d="M-26 -14 C-24 -34 -6 -40 6 -30 C14 -44 28 -42 30 -28 L32 -14 C40 -22 50 -20 50 -10 C50 2 40 4 34 0 L32 6 H-26Z"/><path d="M-20 4 v22 M-6 4 v22 M14 4 v22 M26 4 v22" stroke="#a8642a" stroke-width="6" stroke-linecap="round"/><path d="M50 -10 c8 -10 14 -22 6 -30 c-6 -4 -12 2 -10 8" fill="none" stroke="#a8642a" stroke-width="8" stroke-linecap="round"/><circle cx="54" cy="-38" r="9"/></g>
+<g transform="translate(300 236)" fill="{C["cr"]}"><rect x="-44" y="-40" width="88" height="44"/><path d="M-16 -40 a16 16 0 0 1 32 0Z"/><rect x="-50" y="-58" width="16" height="62"/><rect x="34" y="-58" width="16" height="62"/><path d="M-50 -58 l8 -10 l8 10Z M34 -58 l8 -10 l8 10Z"/><path d="M-8 4 v-18 a8 8 0 0 1 16 0 v18Z" fill="#d99a4a"/></g>''')
 def mountains():
     return place(3, f'''<rect width="400" height="320" fill="#dcecf0"/>
 <circle cx="290" cy="96" r="28" fill="{C["gold"]}"/>

@@ -24,7 +24,7 @@ export function Support() {
         ) : isError ? (
           <LoadError onRetry={() => void refetch()} />
         ) : tickets.length === 0 ? (
-          <EmptyState icon="message" title="No requests yet" text="Ask us about a booking, dates or anything else.">
+          <EmptyState icon="message" art="chat" title="No requests yet" text="Ask us about a booking, dates or anything else.">
             <Link href="/support/" className="btn btn-crimson">Contact support</Link>
           </EmptyState>
         ) : (

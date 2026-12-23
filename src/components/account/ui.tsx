@@ -1,5 +1,7 @@
 "use client";
 
+import { Spot } from "@/components/art/Spot";
+import type { SpotName } from "@/components/art/spots";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
@@ -81,10 +83,10 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function EmptyState({ icon, title, text, children }: { icon: HouseIconName; title: string; text: string; children?: ReactNode }) {
+export function EmptyState({ icon, art, title, text, children }: { icon: HouseIconName; art?: SpotName; title: string; text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-3xl border border-paper-line bg-paper-0 px-6 py-12 text-center">
-      <HouseIcon name={icon} size={32} className="text-crimson" />
+      {art ? <Spot name={art} className="max-w-[180px]" /> : <HouseIcon name={icon} size={32} className="text-crimson" />}
       <h2 className="mt-4 font-[family-name:var(--font-sans)] text-lg font-semibold text-ink">{title}</h2>
       <p className="mt-1 max-w-sm text-sm text-ink-muted">{text}</p>
       {children ? <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div> : null}

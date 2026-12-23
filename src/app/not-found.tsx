@@ -1,3 +1,4 @@
+import { Spot } from "@/components/art/Spot";
 import Link from "next/link";
 import { DESTINATIONS } from "@/data/destinations";
 
@@ -26,6 +27,7 @@ export default function NotFound() {
       {/* Centerpiece Content */}
       <section className="wrap relative z-10 my-auto py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
+          <Spot name="bird_lost" float className="mx-auto mb-4 max-w-[200px] sm:max-w-[240px]" />
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-paper-0 px-3.5 py-1 text-[0.6875rem] font-[family-name:var(--font-mono)] uppercase tracking-[0.18em] text-crimson">
             <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
             <span>Uncharted Coordinates</span>

@@ -75,24 +75,25 @@ export const EMAIL_ART = {
 export type EmailArt = keyof typeof EMAIL_ART;
 
 /**
- * Heroes: one picture holding the colour block, logo, headline and the bird.
+ * Heroes: one picture holding the colour block, logo, headline and a drawing
+ * chosen for the moment (the bird only for moments with feeling).
  * Its curved bottom is see-through, so the card shows below in light and dark.
  * The alt text carries the logo name and the headline, for blocked pictures.
  */
 export const EMAIL_HEROES = {
   booked: { file: "booked.png", headline: "You're going", bg: "#f3b94a" },
   visa: { file: "visa.png", headline: "Your visa is ready", bg: "#9cc3a5" },
-  code: { file: "plain-code.png", headline: "Your verification code", bg: "#f2e6d7" },
-  fix: { file: "plain-fix.png", headline: "One thing to fix", bg: "#f7c9d1" },
-  documents: { file: "plain-documents.png", headline: "Your travel documents", bg: "#f7c9d1" },
-  still_needed: { file: "plain-still-needed.png", headline: "Still needed for your trip", bg: "#f7c9d1" },
-  three_days: { file: "plain-three-days.png", headline: "Three days to go", bg: "#f8dfae" },
-  cancelled: { file: "plain-cancelled.png", headline: "Your booking is cancelled", bg: "#f2e6d7" },
-  refund: { file: "plain-refund.png", headline: "Part of your payment is coming back", bg: "#f2e6d7" },
-  review: { file: "plain-review.png", headline: "How was your trip?", bg: "#9cc3a5" },
-  request: { file: "plain-request.png", headline: "We have your request", bg: "#f2e6d7" },
-  request_closed: { file: "plain-request-closed.png", headline: "This request is now closed", bg: "#f2e6d7" },
-  membership: { file: "plain-membership.png", headline: "Your membership is confirmed", bg: "#f3b94a" },
+  documents: { file: "h-documents.png", headline: "Your travel documents", bg: "#f4b6c2" },
+  still_needed: { file: "h-still-needed.png", headline: "Still needed for your trip", bg: "#f4b6c2" },
+  fix: { file: "h-fix.png", headline: "One thing to fix", bg: "#f4b6c2" },
+  three_days: { file: "h-three-days.png", headline: "Three days to go", bg: "#f8d9a0" },
+  refund: { file: "h-refund.png", headline: "Part of your payment is coming back", bg: "#e9d8c3" },
+  cancelled: { file: "h-cancelled.png", headline: "Your booking is cancelled", bg: "#e9d8c3" },
+  code: { file: "h-code.png", headline: "Your verification code", bg: "#f2e6d7" },
+  request: { file: "h-request.png", headline: "We have your request", bg: "#f4b6c2" },
+  request_closed: { file: "h-request-closed.png", headline: "This request is now closed", bg: "#f4b6c2" },
+  review: { file: "h-review.png", headline: "How was your trip?", bg: "#a9d2da" },
+  membership: { file: "h-membership.png", headline: "Your membership is confirmed", bg: "#f3b94a" },
 } as const;
 export type EmailHero = keyof typeof EMAIL_HEROES;
 

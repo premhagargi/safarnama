@@ -1,3 +1,4 @@
+import { Spot } from "@/components/art/Spot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocumentForm } from "@/components/documents/DocumentForm";
@@ -120,6 +121,7 @@ export default async function DocumentsPage({
             ) : (
               <div className="grid gap-8">
                 <div className="grid gap-3">
+                  {found.window.state === "done" ? <Spot name="docs_received" className="max-w-[200px]" /> : null}
                   <h1 className="t-display-m text-ink">
                     Passports
                     {found.rule && found.rule.route !== "NONE"

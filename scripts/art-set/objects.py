@@ -55,10 +55,12 @@ def cancelled():
     return blob(C["sand"], wob=(1.04, 0.88)) + f'''
 <g transform="translate(200 182)">
  <ellipse cx="0" cy="66" rx="140" ry="14" fill="{C["sandD"]}"/>
- <path d="M-130 -38 l86 -18 l88 18 l86 -18 v104 l-86 18 l-88 -18 l-86 18Z" fill="{C["cream"]}"/>
- <path d="M-44 -56 v104 l88 18 v-104Z" fill="{C["white"]}"/>
- <path d="M-112 10 C-80 -20 -40 30 0 4 C30 -14 60 20 104 -6" fill="none" stroke="{C["sage"]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
- <circle cx="-96" cy="-6" r="10" fill="{C["sage"]}"/><circle cx="96" cy="-14" r="10" fill="{C["sandD"]}"/>
+ <path d="M-124 -30 l86 -18 l88 18 l86 -18 v104 l-86 18 l-88 -18 l-86 18Z" fill="{C["sandD"]}"/>
+ <path d="M-130 -38 l86 -18 l88 18 l86 -18 v104 l-86 18 l-88 -18 l-86 18Z" fill="#d6e8da"/>
+ <path d="M-44 -56 v104 l88 18 v-104Z" fill="{C["sageL"]}"/>
+ <path d="M-118 40 C-80 30 -60 60 -44 44 V-6 C-70 10 -96 -10 -118 6Z" fill="{C["sage"]}" opacity=".7"/>
+ <path d="M-112 10 C-80 -20 -40 30 0 4 C30 -14 60 20 104 -6" fill="none" stroke="{C["cr"]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+ <circle cx="-96" cy="-6" r="10" fill="{C["cr"]}"/><circle cx="96" cy="-14" r="10" fill="{C["fo2"]}"/>
 </g>'''
 def key():
     return blob(C["cream"]) + f'''
@@ -102,11 +104,12 @@ def empty_suitcase():
 def postcard():
     return blob(C["bl"]) + f'''
 <g transform="translate(200 166) rotate(-7)">
+ <rect x="-124" y="-78" width="260" height="172" rx="14" fill="{C["ro"]}"/>
  <rect x="-130" y="-86" width="260" height="172" rx="14" fill="{C["white"]}"/>
  <path d="M8 -64 v128" stroke="{C["sandD"]}" stroke-width="4"/>
- <rect x="76" y="-68" width="38" height="46" rx="6" fill="none" stroke="{C["ro"]}" stroke-width="4" stroke-dasharray="6 6"/>
+ <rect x="76" y="-68" width="38" height="46" rx="6" fill="{C["bl"]}" stroke="{C["cr"]}" stroke-width="4" stroke-dasharray="6 6"/>
  <rect x="30" y="6" width="84" height="7" rx="3.5" fill="{C["sandD"]}"/><rect x="30" y="26" width="84" height="7" rx="3.5" fill="{C["sandD"]}"/><rect x="30" y="46" width="60" height="7" rx="3.5" fill="{C["sandD"]}"/>
- <path d="M-58 -2 c-26 -26 -60 0 -34 28 l34 30 l34 -30 c26 -28 -8 -54 -34 -28Z" fill="{C["bl"]}"/>
+ <path d="M-58 -2 c-26 -26 -60 0 -34 28 l34 30 l34 -30 c26 -28 -8 -54 -34 -28Z" fill="none" stroke="{C["cr"]}" stroke-width="6" stroke-dasharray="2 10" stroke-linecap="round"/>
 </g>
 {spark(80,84,9,C["cr"])}'''
 def binoculars():
@@ -121,13 +124,14 @@ def binoculars():
 {spark(330,80,10,C["gold"])}'''
 def offline():
     return blob(C["sand"]) + f'''
-<path d="M110 210 C 130 196 146 206 160 196" fill="none" stroke="{C["inkS"]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14" opacity=".55"/>
-<g transform="translate(92 220) rotate(-24)"><path d="M-22 0 L22 -14 L8 14 Z" fill="{C["white"]}"/><path d="M8 14 L4 0 L22 -14Z" fill="{C["sandD"]}"/></g>
-{cloud(238,186,1.6,C["sky"])}
+<path d="M110 210 C 130 196 146 206 160 196" fill="none" stroke="{C["cr"]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+<g transform="translate(92 220) rotate(-24)"><path d="M-22 0 L22 -14 L8 14 Z" fill="{C["cr"]}"/><path d="M8 14 L4 0 L22 -14Z" fill="{C["crd"]}"/></g>
+{cloud(238,186,1.6,C["skyD"])}{cloud(224,176,1.1,C["sky"])}
 <path d="M316 214 l12 12 m0 -12 l-12 12" stroke="{C["ro"]}" stroke-width="7" stroke-linecap="round"/>'''
 def sent_back():
     return blob(C["bl"]) + f'''
 <g transform="translate(196 166) rotate(-4)">
+ <rect x="-88" y="-110" width="192" height="236" rx="16" fill="{C["ro"]}"/>
  <rect x="-96" y="-118" width="192" height="236" rx="16" fill="{C["white"]}"/>
  <rect x="-72" y="-94" width="62" height="76" rx="10" fill="{C["sand"]}"/>
  <rect x="4" y="-92" width="70" height="9" rx="4.5" fill="{C["sandD"]}"/><rect x="4" y="-70" width="56" height="9" rx="4.5" fill="{C["sandD"]}"/>
