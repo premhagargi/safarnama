@@ -2,10 +2,11 @@ import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { PassportForm } from "~/features/people/PassportForm";
 import { usePeople } from "~/features/people/data";
+import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
 import { space } from "~/theme/tokens";
 import { Page } from "~/ui/Page";
-import { Ghost, Notice } from "~/ui/States";
+import { Ghost, Notice, Trouble } from "~/ui/States";
 
 export default function PassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -13,10 +14,13 @@ export default function PassportScreen() {
   const back = goBack("/people");
   const person = people.rows?.find((p) => p.id === id);
   // Waits for the saved one, so the form never opens empty over a passport that is there.
-  if (person && !people.waiting) return <PassportForm person={person} onBack={back} />;
+  const error = (people.rows ? null : people.error) ?? people.passportsError;
+  if (person && !people.waiting && !error) return <PassportForm person={person} onBack={back} />;
   return (
     <Page title="Passport" onBack={back}>
-      {people.rows && !person ? (
+      {error ? (
+        <Trouble title="We couldn’t load this passport." text={explain(error)} onRetry={() => void people.refetch()} busy={people.busy} />
+      ) : people.rows && !person ? (
         <Notice title="We couldn’t find them." text="They may have been removed on another device." />
       ) : (
         <View style={styles.wait} accessible accessibilityRole="progressbar" accessibilityLabel="Loading">

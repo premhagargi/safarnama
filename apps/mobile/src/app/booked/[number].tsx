@@ -26,12 +26,17 @@ function NotYet({ bookings }: { bookings: ReturnType<typeof useBookings> }) {
   const guest = useGuest();
   if (guest !== null && (bookings.isPending || bookings.isFetching))
     return (
+      <View>
       <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading your booking">
         <Ghost style={{ height: hero, borderRadius: 0 }} />
         <View style={styles.ghost}>
           <Ghost style={{ height: 132, borderRadius: 24 }} />
           <Ghost style={{ height: 20, width: "60%" }} />
           <Ghost style={{ height: 20, width: "72%" }} />
+        </View>
+      </View>
+        <View style={[styles.over, { top: top + space.s }]}>
+          <RoundButton icon="arrowLeft" label="Back" onPress={close} />
         </View>
       </View>
     );
@@ -53,4 +58,4 @@ function NotYet({ bookings }: { bookings: ReturnType<typeof useBookings> }) {
   );
 }
 
-const styles = StyleSheet.create({ back: { paddingHorizontal: space.gutter }, ghost: { padding: space.gutter, gap: space.l } });
+const styles = StyleSheet.create({ back: { paddingHorizontal: space.gutter }, over: { position: "absolute", left: space.gutter }, ghost: { padding: space.gutter, gap: space.l } });

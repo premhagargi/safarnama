@@ -14,7 +14,7 @@ export function Page({ title, onBack, right, children }: { title: string; onBack
       <StatusBar style="dark" />
       <View style={[styles.bar, { paddingTop: top + space.s }]}>
         <RoundButton icon="arrowLeft" label="Back" onPress={onBack} />
-        <Txt as="heading" accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        <Txt as="heading" accessibilityRole="header" numberOfLines={2} style={styles.title}>
           {title}
         </Txt>
         {right}

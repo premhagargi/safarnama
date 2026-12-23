@@ -41,7 +41,7 @@ export interface OpenDate {
 /** Dates still on sale from a city, with the price and seats a guest would see right now. */
 export async function openDates(prisma: PrismaClient, trip: CatalogueTrip, city: string, today = indiaDay()): Promise<OpenDate[]> {
   const live = new Map(
-    (await prisma.package.findMany({ where: { slug: { startsWith: `${trip.slug}--` } }, select: { slug: true, priceFrom: true, seatsAvailable: true, seatsOnHold: true, isActive: true } })).map((p) => [p.slug, p])
+    (await prisma.package.findMany({ where: { slug: { startsWith: `${trip.slug}--` } }, select: { slug: true, priceFrom: true, seatsAvailable: true, isActive: true } })).map((p) => [p.slug, p])
   );
   return trip.departures
     .filter((d) => d.start > today)
@@ -51,7 +51,8 @@ export async function openDates(prisma: PrismaClient, trip: CatalogueTrip, city:
       if (!row || row.status === "full" || row.status === "closed") return [];
       const now = live.get(`${trip.slug}--${d.id}--${row.city}`);
       if (now && !now.isActive) return [];
-      const seats = now ? now.seatsAvailable - now.seatsOnHold : row.seatsAvailable;
+      // Seats someone is paying for right now are already out of this number.
+      const seats = now ? now.seatsAvailable : row.seatsAvailable;
       return seats > 0 ? [{ id: d.id, start: d.start, end: d.end, price: now ? Number(now.priceFrom) : row.pricePerPerson, seats }] : [];
     });
 }

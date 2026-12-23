@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import type { OriginCity } from "@/data/types";
 import { saveProfile } from "~/features/account/profile";
+import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { haptic } from "~/lib/haptics";
 import { cityStore, useCity } from "~/lib/prefs";
@@ -10,7 +11,7 @@ import { color, radius, space } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Sheet, useSheet } from "~/ui/Sheet";
-import { Notice } from "~/ui/States";
+import { Ghost, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
 
 export default function CityScreen() {
@@ -24,10 +25,20 @@ export default function CityScreen() {
 /** Each city says what it changes: how many trips, and the shortest one. */
 function Cities() {
   const { close } = useSheet();
-  const { data } = useCatalogue();
+  const catalogue = useCatalogue();
+  const { data } = catalogue;
   const live = useLive();
   const here = useCity();
-  if (!data) return <Notice title="No cities to show yet." text="They come with the trips. Go back and try again once you’re online." />;
+  if (!data)
+    return catalogue.isError ? (
+      <Trouble title="We couldn’t load the cities." text={explain(catalogue.error)} onRetry={() => void catalogue.refetch()} busy={catalogue.isFetching} />
+    ) : (
+      <View style={styles.wait} accessible accessibilityRole="progressbar" accessibilityLabel="Loading the cities">
+        {[0, 1, 2, 3, 4].map((n) => (
+          <Ghost key={n} style={{ height: 50, borderRadius: 14 }} />
+        ))}
+      </View>
+    );
 
   const pick = (city: OriginCity) => {
     haptic.tick();
@@ -60,6 +71,7 @@ function Cities() {
 }
 
 const styles = StyleSheet.create({
+  wait: { paddingHorizontal: space.gutter, gap: space.l },
   list: { paddingHorizontal: space.s },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 68, borderRadius: radius.field, paddingHorizontal: space.m, paddingVertical: space.m },
   on: { backgroundColor: color.sky },

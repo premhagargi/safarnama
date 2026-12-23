@@ -4,6 +4,7 @@ import { dateSpan } from "@/lib/leave";
 import { draftStore, setCount, change, startDraft } from "~/features/book/draft";
 import { total } from "~/features/book/rules";
 import { withGuest } from "~/features/signin/ask";
+import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { rupees } from "~/lib/money";
 import { useCity } from "~/lib/prefs";
@@ -12,7 +13,7 @@ import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Choice } from "~/ui/Choice";
 import { Sheet, useSheet } from "~/ui/Sheet";
-import { Notice } from "~/ui/States";
+import { Ghost, Notice, Trouble } from "~/ui/States";
 import { Stepper } from "~/ui/Stepper";
 import { Txt } from "~/ui/Txt";
 
@@ -21,14 +22,26 @@ const MOST = 20;
 
 export default function SeatsScreen() {
   const { slug, dep, change: changing } = useLocalSearchParams<{ slug: string; dep?: string; change?: string }>();
-  const { data } = useCatalogue();
+  const catalogue = useCatalogue();
+  const { data } = catalogue;
   const live = useLive();
   const city = useCity();
   const trip = data?.trips.find((t) => t.slug === slug);
   const date = trip ? openDates(trip, city, live).find((d) => d.departure.id === dep && !d.full) : undefined;
   return (
     <Sheet title={trip ? `${splitName(trip.name).place}, ${date ? dateSpan(date.departure.start, date.departure.end, false) : "sold out"}` : "Seats"}>
-      {trip && date ? <Seats trip={trip} date={date} changing={changing === "1"} /> : <Notice title="These seats just went." text="Pick another date on the trip page. They change as people book." />}
+      {!data ? (
+        catalogue.isError ? (
+          <Trouble title="We couldn’t load the seats." text={explain(catalogue.error)} onRetry={() => void catalogue.refetch()} busy={catalogue.isFetching} />
+        ) : (
+          <View style={styles.body} accessible accessibilityRole="progressbar" accessibilityLabel="Loading the seats">
+            <Ghost style={{ height: 56, borderRadius: 16 }} />
+            <Ghost style={{ height: 72, borderRadius: 16 }} />
+            <Ghost style={{ height: 72, borderRadius: 16 }} />
+          </View>
+        )
+      ) :
+       trip && date ? <Seats trip={trip} date={date} changing={changing === "1"} /> : <Notice title="These seats just went." text="Pick another date on the trip page. They change as people book." />}
     </Sheet>
   );
 }

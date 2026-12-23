@@ -4,16 +4,18 @@ import { visaRuleFor } from "@/lib/visas/rules";
 import { namesOf, placeOf, useBookings, useDocs } from "~/features/booked/bookings";
 import { IdForm } from "~/features/documents/IdForm";
 import { VisaForm } from "~/features/documents/VisaForm";
+import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
 import { useCatalogue } from "~/lib/catalogue";
 import { space } from "~/theme/tokens";
 import { Page } from "~/ui/Page";
-import { Ghost, Notice } from "~/ui/States";
+import { Ghost, Notice, Trouble } from "~/ui/States";
 
 /** One traveller's passport, ID or visa. */
 export default function DocumentScreen() {
   const { number, t, visa } = useLocalSearchParams<{ number: string; t?: string; visa?: string }>();
-  const { data } = useCatalogue();
+  const catalogue = useCatalogue();
+  const { data } = catalogue;
   const bookings = useBookings();
   const booking = bookings.data?.find((b) => b.bookingNumber === number);
   const papers = useDocs(booking);
@@ -27,9 +29,12 @@ export default function DocumentScreen() {
     if (visa === "1" && rule && rule.route !== "NONE") return <VisaForm booking={booking.bookingNumber} index={index} name={name} rule={rule} onBack={back} />;
     if (departure) return <IdForm booking={booking.bookingNumber} index={index} name={name} passportOnly={papers.data.passport} tripEnds={departure.end} onBack={back} />;
   }
+  const broken = [bookings, papers, catalogue].find((q) => q.isError && !q.data);
   return (
     <Page title="Add a document" onBack={back}>
-      {bookings.isPending || papers.isLoading || !data ? (
+      {broken ? (
+        <Trouble title="We couldn’t open this." text={explain(broken.error)} onRetry={() => void Promise.all([bookings, papers, catalogue].filter((q) => q.isError).map((q) => q.refetch()))} busy={broken.isFetching} />
+      ) : bookings.isPending || papers.isLoading || !data ? (
         <View style={styles.wait} accessible accessibilityRole="progressbar" accessibilityLabel="Loading">
           <Ghost style={{ height: 56, borderRadius: 16 }} />
           <Ghost style={{ height: 56, borderRadius: 16 }} />

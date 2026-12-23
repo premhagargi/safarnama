@@ -28,7 +28,7 @@ async function phone(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const p = await phone(req);
-    if ("response" in p) return p.response;
+    if (p.response) return p.response;
     const { token, platform } = p.body;
     if (typeof token !== "string" || !/^ExponentPushToken\[[\w:-]{10,200}\]$/.test(token)) return badRequest("That isn’t a phone’s address.");
     if (platform !== "ios" && platform !== "android") return badRequest("Say which kind of phone it is.");
@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const p = await phone(req);
-    if ("response" in p) return p.response;
+    if (p.response) return p.response;
     await p.prisma.pushDevice.deleteMany({ where: { sessionId: p.session.id } });
     return ok({ on: false });
   } catch (e) {

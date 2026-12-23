@@ -19,7 +19,7 @@ import { DateField } from "~/ui/DateField";
 import { Field } from "~/ui/Field";
 import { Page } from "~/ui/Page";
 import { RowLink } from "~/ui/RowLink";
-import { Ghost, Notice } from "~/ui/States";
+import { Ghost, Notice, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
 
 export default function PersonScreen() {
@@ -31,7 +31,9 @@ export default function PersonScreen() {
   if (person) return <Person key={person.id} person={person} passportsOff={people.off} first={false} onBack={back} />;
   return (
     <Page title="Person" onBack={back}>
-      {people.rows || people.error ? <Notice title="We couldn’t find them." text="They may have been removed on another device." /> : <Ghost style={{ height: 56, margin: space.gutter, borderRadius: radius.field }} />}
+      {people.error && !people.rows ? (
+        <Trouble title="We couldn’t load this." text={explain(people.error)} onRetry={() => void people.refetch()} busy={people.busy} />
+      ) : people.rows ? <Notice title="We couldn’t find them." text="They may have been removed on another device." /> : <Ghost style={{ height: 56, margin: space.gutter, borderRadius: radius.field }} />}
     </Page>
   );
 }

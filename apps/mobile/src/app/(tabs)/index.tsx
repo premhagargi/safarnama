@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { RefreshControl, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ExploreGhost } from "~/features/explore/ExploreGhost";
@@ -30,6 +30,7 @@ export default function Explore() {
 function Trips() {
   const insets = useSafeAreaInsets();
   const { hero } = useFrame();
+  const { width } = useWindowDimensions();
   const city = useCity();
   const catalogue = useCatalogue();
   const live = useLive();
@@ -102,10 +103,10 @@ function Trips() {
         <Animated.View style={[StyleSheet.absoluteFill, styles.solid, lead ? solid : null]} />
         <View accessible accessibilityRole="image" accessibilityLabel="One X Destiny">
           <Animated.View style={lead ? onPhoto : styles.gone}>
-            <Image source={require("~assets/logo-light.png")} style={styles.logo} contentFit="contain" />
+            <Image source={require("~assets/logo-light.png")} style={[styles.logo, width < 380 && styles.logoSmall]} contentFit="contain" />
           </Animated.View>
           <Animated.View style={[StyleSheet.absoluteFill, lead ? solid : null]}>
-            <Image source={require("~assets/logo-dark.png")} style={styles.logo} contentFit="contain" />
+            <Image source={require("~assets/logo-dark.png")} style={[styles.logo, width < 380 && styles.logoSmall]} contentFit="contain" />
           </Animated.View>
         </View>
         <View style={styles.right}>
@@ -139,7 +140,7 @@ function CityWords({ name, ink }: { name: string; ink: string }) {
   return (
     <>
       <Icon name="pin" size={18} color={ink} />
-      <Txt as="label" style={{ color: ink }}>
+      <Txt as="label" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: ink }}>
         {name}
       </Txt>
       <Icon name="chevronDown" size={16} color={ink} />
@@ -160,6 +161,7 @@ const styles = StyleSheet.create({
   bar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingBottom: space.s },
   solid: { backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   logo: { width: 116, height: 32 },
+  logoSmall: { width: 94, height: 26 },
   gone: { opacity: 0 },
   right: { flexDirection: "row", gap: space.s },
   search: { width: 44, height: 44, borderRadius: 22, overflow: "hidden" },

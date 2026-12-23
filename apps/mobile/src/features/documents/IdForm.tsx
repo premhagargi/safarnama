@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { checkDetails, DOC_TYPES, type DocType } from "@/lib/documents/rules";
@@ -29,6 +29,7 @@ const TYPES = [...DOC_TYPES].sort((a) => (a.value === "PASSPORT" ? 1 : -1));
 export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }: { booking: string; index: number; name: string; passportOnly: boolean; tripEnds: string; onBack: () => void }) {
   const { bottom } = useSafeAreaInsets();
   const { send, busy } = useSend(onBack);
+  const { fontScale } = useWindowDimensions();
   const [type, setType] = useState<DocType>(passportOnly ? "PASSPORT" : "VOTER_ID");
   const [fullName, setFullName] = useState(name);
   const [number, setNumber] = useState("");
@@ -186,7 +187,7 @@ export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }:
           </View>
         ) : null}
         <View onLayout={(e) => mark("dob", e)}>
-         <View style={styles.two}>
+         <View style={[styles.two, fontScale > 1.15 && styles.tall]}>
           <View style={styles.fill}>
             <DateField ref={(n) => keep("dob", n)} label="Date of birth" value={dob} onChangeText={set("dob", setDob)} error={error("dob")} below={<></>} editable={!busy} />
           </View>
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
   chip: { minHeight: 48, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, justifyContent: "center" },
   chipOn: { backgroundColor: color.ink },
-  two: { flexDirection: "row", gap: space.m },
+  two: { flexDirection: "row", gap: space.m }, tall: { flexDirection: "column", gap: 0 },
   wrong: { color: color.actionPressed, minHeight: 20, marginLeft: 36 },
   last: { marginLeft: 0 },
   dates: { minHeight: 20, marginTop: 6 },

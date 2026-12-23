@@ -37,7 +37,7 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
         <PageLip />
       </From>
       <View style={styles.words}>
-        <Txt as="label" tone="creamDim">
+        <Txt as="label" tone="creamDim" numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.over}>
           Fewest days of leave from {cityName}
         </Txt>
         <FromText source={source} part="place" as="place" ink={color.cream}>
@@ -70,6 +70,8 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
 }
 
 const styles = StyleSheet.create({
+  /** The highest line on the photo, where the blur is only starting. */
+  over: { textShadowColor: "rgba(20, 18, 24, 0.6)", textShadowRadius: 8 },
   words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: LIP + space.m },
   foot: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space.m, marginTop: space.xs },
   when: { flexShrink: 1 },

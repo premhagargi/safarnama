@@ -12,6 +12,7 @@ import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Field } from "~/ui/Field";
 import { Sheet, useSheet } from "~/ui/Sheet";
+import { Ghost, Trouble } from "~/ui/States";
 import { toast } from "~/ui/toast";
 
 type Key = "name" | "companyName" | "gstin";
@@ -24,6 +25,7 @@ const FIELDS: Record<Key, { title: string; label: string; hint?: string; placeho
 export default function EditScreen() {
   const { field } = useLocalSearchParams<{ field: string }>();
   const [busy, setBusy] = useState(false);
+  const profile = useProfile();
   if (field === "delete" || field === "download")
     return (
       <Sheet title={field === "delete" ? "Delete your account?" : "Get a copy of your data"} locked={busy}>
@@ -33,16 +35,24 @@ export default function EditScreen() {
   const key: Key = field === "companyName" || field === "gstin" ? field : "name";
   return (
     <Sheet title={FIELDS[key].title} locked={busy}>
-      <Edit field={key} busy={busy} onBusy={setBusy} />
+      {profile.data ? (
+        <Edit field={key} now={profile.data[key] ?? ""} busy={busy} onBusy={setBusy} />
+      ) : profile.isError ? (
+        <Trouble title="We couldn’t load what’s there now." text={explain(profile.error)} onRetry={() => void profile.refetch()} busy={profile.isFetching} />
+      ) : (
+        <View style={styles.body} accessible accessibilityRole="progressbar" accessibilityLabel="Loading">
+          <Ghost style={{ height: 84, borderRadius: 16 }} />
+          <Ghost style={{ height: 54, borderRadius: 27 }} />
+        </View>
+      )}
     </Sheet>
   );
 }
 
-function Edit({ field, busy, onBusy }: { field: Key; busy: boolean; onBusy: (on: boolean) => void }) {
+function Edit({ field, now, busy, onBusy }: { field: Key; /** What is saved. Saving never happens over something we couldn’t read. */ now: string; busy: boolean; onBusy: (on: boolean) => void }) {
   const { close } = useSheet();
-  const { data } = useProfile();
   const about = FIELDS[field];
-  const [text, setText] = useState(data?.[field] ?? "");
+  const [text, setText] = useState(now);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
     const value = field === "gstin" ? text.replace(/\s/g, "").toUpperCase() : text.trim().replace(/\s+/g, " ");

@@ -17,6 +17,7 @@ import { Button } from "~/ui/Button";
 import { Fold } from "~/ui/Fold";
 import { Icon } from "~/ui/Icon";
 import { Page } from "~/ui/Page";
+import { Ghost } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
 
 const STOPS = [
@@ -32,6 +33,8 @@ export default function ClubScreen() {
   const { data } = useCatalogue();
   const invited = invitedStore.useValue();
 
+  // Never "Explorer" to a member just because their trips didn't load.
+  const known = guest === null || bookings.data !== undefined;
   const done = (bookings.data ?? []).filter((b) => viewOf(b, data?.trips, null).stage === "done");
   const finished = done.length;
   const been = new Map(
@@ -42,21 +45,33 @@ export default function ClubScreen() {
     })
   );
   const standing = standingFor(finished);
-  const words = headline(finished);
+  const words = known ? headline(finished) : { title: "We couldn’t check your trips.", text: "Where you stand shows here once they load." };
+  const waiting = !known && !bookings.isError;
   const name = (guest && (realName(guest.name, guest.email) ?? bookings.data?.[0]?.leadName)) || "Your name";
 
   return (
     <Page title="The Club" onBack={goBack("/account")}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottom + space.xl }}>
         <View style={styles.top}>
-          <MemberCard name={name} standing={NAMES[standing]} />
-          <View style={styles.say}>
-            <Txt as="title" accessibilityRole="header">
-              {words.title}
-            </Txt>
-            <Txt tone="soft">{words.text}</Txt>
-          </View>
-          {standing === "explorer" ? (
+          <MemberCard name={name} standing={known ? NAMES[standing] : " "} />
+          {waiting ? (
+            <View style={styles.say} accessible accessibilityRole="progressbar" accessibilityLabel="Checking your trips">
+              <Ghost style={[styles.ghost, { height: 30, width: "80%" }]} />
+              <Ghost style={[styles.ghost, { height: 20, width: "60%" }]} />
+            </View>
+          ) : (
+            <View style={styles.say}>
+              <Txt as="title" accessibilityRole="header">
+                {words.title}
+              </Txt>
+              <Txt tone="soft">{words.text}</Txt>
+            </View>
+          )}
+          {waiting ? (
+            <Ghost style={[styles.ghost, { height: 54, borderRadius: 27 }]} />
+          ) : !known ? (
+            <Button label="Try again" busyLabel="Checking" busy={bookings.isFetching} onPress={() => void bookings.refetch()} />
+          ) : standing === "explorer" ? (
             invited ? (
               <View style={styles.asked} accessible>
                 <Icon name="check" size={20} color={color.ok} stroke={2.4} />
@@ -76,12 +91,12 @@ export default function ClubScreen() {
           </Txt>
           <View>
             {STOPS.map((s, i) => {
-              const reached = finished >= s.at;
+              const reached = known && finished >= s.at;
               return (
-                <View key={s.name} style={styles.stop} accessible accessibilityLabel={`${s.name}. ${s.text}. ${NAMES[standing] === s.name ? "You are here" : reached ? "Done" : "Ahead"}`}>
+                <View key={s.name} style={styles.stop} accessible accessibilityLabel={`${s.name}. ${s.text}. ${known && NAMES[standing] === s.name ? "You are here" : reached ? "Done" : "Ahead"}`}>
                   <View style={styles.rail}>
                     <View style={[styles.dot, reached && styles.dotOn]}>{reached ? <Icon name="check" size={14} color={color.cream} stroke={2.8} /> : null}</View>
-                    {i < STOPS.length - 1 ? <View style={[styles.line, finished >= (STOPS[i + 1]?.at ?? 0) && styles.lineOn]} /> : null}
+                    {i < STOPS.length - 1 ? <View style={[styles.line, known && finished >= (STOPS[i + 1]?.at ?? 0) && styles.lineOn]} /> : null}
                   </View>
                   <View style={styles.stopWords}>
                     <Txt as="strong">{s.name}</Txt>
@@ -95,7 +110,7 @@ export default function ClubScreen() {
           </View>
         </View>
 
-        {data ? (
+        {data && known ? (
           <View style={styles.wide}>
             <View style={styles.inset}>
               <Txt as="title" accessibilityRole="header">
@@ -135,6 +150,7 @@ export default function ClubScreen() {
 const styles = StyleSheet.create({
   top: { marginHorizontal: space.m, marginTop: space.s, padding: space.gutter, gap: space.gutter, borderRadius: radius.sheet, backgroundColor: color.honey },
   say: { gap: space.xs },
+  ghost: { backgroundColor: "rgba(39, 38, 45, 0.09)" },
   asked: { flexDirection: "row", gap: space.s, alignItems: "center", minHeight: 54 },
   ok: { color: color.ok, flex: 1 },
   part: { paddingHorizontal: space.gutter, paddingTop: 36, gap: space.l },

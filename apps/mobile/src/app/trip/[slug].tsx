@@ -46,7 +46,10 @@ function Missing({ title, text, retry }: { title: string; text: string; retry?: 
 /** Only seen when a link opens the app before its trips have loaded. */
 function TripGhost() {
   const { hero } = useFrame();
+  const { close } = useMorph();
+  const { top } = useSafeAreaInsets();
   return (
+    <View>
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading this trip">
       <Ghost style={{ height: hero, borderRadius: 0 }} />
       <View style={styles.ghost}>
@@ -57,10 +60,15 @@ function TripGhost() {
         <Ghost style={{ width: "60%", height: 16 }} />
       </View>
     </View>
+      <View style={[styles.over, { top: top + space.s }]}>
+        <RoundButton icon="arrowLeft" label="Back" onPress={close} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   back: { paddingHorizontal: space.gutter },
+  over: { position: "absolute", left: space.gutter },
   ghost: { padding: space.gutter, gap: space.m },
 });

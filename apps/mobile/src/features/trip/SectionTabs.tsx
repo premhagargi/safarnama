@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { BASE } from "~/theme/motion";
-import { color, space } from "~/theme/tokens";
+import { color, space, TAP } from "~/theme/tokens";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 
@@ -51,7 +51,7 @@ export function SectionTabs({ here, onPick, height }: { here: SectionId; onPick:
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: "row", gap: space.xl, paddingHorizontal: space.gutter, backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
-  tab: { justifyContent: "center" },
+  tabs: { flexDirection: "row", justifyContent: "space-between", gap: space.xs, paddingHorizontal: space.gutter, backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  tab: { justifyContent: "center", alignItems: "center", minWidth: TAP },
   line: { position: "absolute", left: 0, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: color.action },
 });
