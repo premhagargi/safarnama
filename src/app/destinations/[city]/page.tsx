@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Scene } from "@/components/art/Scene";
+import { CoverPhoto } from "@/components/art/CoverPhoto";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { LineRise, MaskReveal, Parallax, Reveal } from "@/components/scroll/primitives";
-import { HeroEntrance } from "@/components/layout/HeroEntrance";
 import { StoryCard } from "@/components/story/StoryCard";
 import { TripCard } from "@/components/trip/TripCard";
-import { Icon } from "@/components/ui/Icon";
-import { Fact, Meridian } from "@/components/ui/primitives";
+import { TripPhotos } from "@/components/trip/TripGallery";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { DESTINATIONS } from "@/data/destinations";
-import { mediaFor } from "@/data/media";
+import { photosFor } from "@/data/media";
 import { originName } from "@/data/origins";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
-import { destinationsWithTrips, originsForTrip, tripsForDestination } from "@/data/queries";
+import { destinationsWithTrips, originsForTrip, priceFrom, tripsForDestination } from "@/data/queries";
 import { STORIES } from "@/data/stories";
+import { rupees } from "@/lib/format";
 import { destinationOgImage, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
+
+/** Places outside India, for the address search engines read. */
+const COUNTRY: Record<string, string> = { thailand: "TH", dubai: "AE", malaysia: "MY", singapore: "SG", vietnam: "VN" };
+
+/** "Delhi, Mumbai or Bengaluru" */
+const listOr = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`);
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -44,7 +48,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
   if (!d) notFound();
   const trips = tripsForDestination(d.slug);
   const stories = STORIES.filter((s) => s.destination === d.slug);
-  const media = mediaFor(d.slug);
+  const photos = photosFor(d.slug, d.city);
   const leavesFrom = [...new Set(trips.flatMap((t) => (t.transit === null ? [] : originsForTrip(t))))];
 
   const all = destinationsWithTrips();
@@ -54,171 +58,115 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
   const lat = Number(d.coordinates.split("°")[0]);
   const lon = Number(d.coordinates.split(" ")[2].replace("°", ""));
 
-  return (
-    <div className="relative">
-      <SkeletonGate variant="destination-detail" />
-      {/* ── Opening shot ─────────────────────────────────────── */}
-      <HeroEntrance pageKey={`dest-${d.slug}`}>
-        <section className="surface-night relative isolate min-h-[100svh] overflow-hidden">
-          <div data-hero-bg className="absolute -inset-y-[10%] inset-x-0 -z-20">
-            <Parallax speed={0.32} className="absolute inset-0">
-              <Scene destination={d} priority video artDirected sizes="100vw" decorative className="absolute inset-0" />
-            </Parallax>
-          </div>
-          <div aria-hidden className="scrim-hero absolute inset-0 -z-10" />
-          <div className="wrap relative flex min-h-[100svh] flex-col justify-end gap-6 pb-10 pt-24 lg:gap-7 lg:pb-14">
-            <div data-hero-fade>
-              <Breadcrumbs
-                items={[
-                  { name: "Destinations", href: "/destinations/" },
-                  { name: d.city, href: `/destinations/${d.slug}/` },
-                ]}
-              />
-            </div>
-            <div data-hero-fade>
-              <Meridian lead end className="max-w-md">
-                Destination {d.number} · {d.coordinates}
-              </Meridian>
-            </div>
-            <h1 className="t-display-hero">
-              <span className="hero-line">
-                <span data-hero-line>{d.city}</span>
-              </span>
-            </h1>
-            <div data-hero-fade className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-              <p className="max-w-xl font-[family-name:var(--font-display)] text-[clamp(1.35rem,2.2vw,1.9rem)] font-extralight italic leading-snug text-ivory/90">{d.headline}</p>
-              <div className="flex flex-wrap items-center gap-4 justify-self-start">
-                <a href="#intro" className="link-arrow text-ivory">
-                  Read on <Icon name="arrowDown" size={16} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </HeroEntrance>
+  const prices = trips.map((t) => priceFrom(t)).filter((n) => n > 0);
+  const [lead, ...more] = d.overview;
 
-      {/* ── Editorial introduction ───────────────────────────── */}
-      <section id="intro" className="surface-paper section">
-        <div className="wrap grid gap-14 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
-          <Reveal as="dl" className="grid content-start gap-6 self-start border-t border-ink/80 pt-6 lg:sticky lg:top-28">
-            <div data-reveal-item><Fact label="Region" value={d.region} /></div>
-            <div data-reveal-item><Fact label="Coordinates" value={<span className="tnum">{d.coordinates}</span>} /></div>
-            <div data-reveal-item><Fact label="Journeys" value={trips.map((t) => `${t.name.split(": ")[1] ?? t.name} · ${t.days}d`).join("  /  ")} /></div>
-            {leavesFrom.length ? <div data-reveal-item><Fact label="Tours leave from" value={leavesFrom.map(originName).join(", ")} /></div> : null}
-          </Reveal>
-          <Reveal className="grid gap-7">
-            {d.overview.map((p, i) => (
-              <p
-                key={p}
-                data-reveal-item
-                className={i === 0 ? "font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.5vw,2.2rem)] font-normal leading-[1.22]" : "measure text-[1.125rem] leading-relaxed text-ink-muted"}
-              >
+  return (
+    <div className="surface-paper relative overflow-x-clip">
+
+      <header className="trip-cover relative isolate flex flex-col justify-end bg-night-900 text-ivory">
+        <CoverPhoto destination={d} />
+        <div className="wrap w-full px-5 pb-11 md:px-8 lg:pb-[72px] xl:px-14">
+          <h1 className="trip-cover__place text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ivory lg:text-[clamp(3.75rem,5.6vw,5.25rem)] lg:leading-[0.92]">{d.city}</h1>
+          <p className="mt-1.5 max-w-[34ch] text-lg font-semibold leading-snug tracking-[-0.02em] text-ivory lg:mt-3 lg:text-[1.625rem]">{d.headline}</p>
+          <div className="mt-4 flex items-center justify-between gap-5 lg:mt-5">
+            <p className="leading-tight">
+              <span className="tnum block text-xl font-bold tracking-[-0.02em] lg:text-3xl">{prices.length ? `From ${rupees(Math.min(...prices))}` : d.region}</span>
+              <span className="text-sm text-ivory/85">{prices.length ? "per person" : "New dates are being fixed"}</span>
+            </p>
+            <a href="#trips" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-crimson px-6 text-base font-semibold text-white transition-colors hover:bg-crimson-deep lg:min-h-14 lg:px-8">
+              {trips.length === 1 ? "See the trip" : `See ${trips.length} trips`}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <div className="trip-sheet">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-16 pt-9 md:px-8 lg:gap-24 lg:pb-28 lg:pt-8 xl:px-14">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-14">
+          <div className="hidden lg:block">
+            <Breadcrumbs
+              tone="paper"
+              items={[
+                { name: "Destinations", href: "/destinations/" },
+                { name: d.city, href: `/destinations/${d.slug}/` },
+              ]}
+            />
+          </div>
+          <div className="grid max-w-[62ch] gap-4">
+            <p className="text-xl font-semibold leading-snug tracking-[-0.015em] text-ink lg:text-[1.75rem] lg:leading-[1.25]">{lead}</p>
+            {more.map((p) => (
+              <p key={p} className="text-base leading-relaxed text-ink-soft lg:text-lg">
                 {p}
               </p>
             ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Photographs ──────────────────────────────────────── */}
-      <section className="surface-paper pb-16 lg:pb-28" aria-label={`${d.city} in photographs`}>
-        <div className="wrap grid gap-5 md:grid-cols-12 md:gap-8">
-          {media.heroPortrait ? (
-            <div className="oxd-card md:col-span-5">
-              <MaskReveal className="oxd-card__media photo-zoom aspect-[3/4] w-full">
-                <Scene destination={d} orientation="portrait" sizes="(min-width:768px) 40vw, 100vw" className="absolute inset-0" />
-              </MaskReveal>
-            </div>
-          ) : null}
-          <div className="grid content-start gap-5 md:col-span-7 md:gap-8">
-            <div className="oxd-card">
-              <MaskReveal className="oxd-card__media photo-zoom aspect-[16/10] w-full">
-                <Scene destination={d} sizes="(min-width:768px) 58vw, 100vw" className="absolute inset-0" />
-              </MaskReveal>
-            </div>
-            {media.credit ? (
-              <p className="t-meta text-ink-muted">
-                Photography · {media.credit.source}
-              </p>
-            ) : null}
           </div>
+          <TripPhotos photos={photos} title={d.city} />
         </div>
-      </section>
 
-      {/* ── Ways to go ───────────────────────────────────────── */}
-      <section className="surface-paper section border-t border-paper-line" aria-labelledby="ways-h">
-        <div className="wrap grid gap-12">
-          <Reveal className="grid gap-5">
-            <p data-reveal-item className="t-meta text-brass">{d.city} · {trips.length} {trips.length === 1 ? "trip" : "trips"}</p>
-            <h2 data-reveal-item id="ways-h" className="t-display-m">
-              Ways to <em className="font-normal italic">go.</em>
+        <section id="trips" aria-labelledby="ways-h" className="grid scroll-mt-24 gap-6 lg:gap-10">
+          <div className="grid gap-1.5">
+            <h2 id="ways-h" className="h-section text-ink">
+              {trips.length === 1 ? `The trip to ${d.city}` : `Trips to ${d.city}`}
             </h2>
-          </Reveal>
-          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {leavesFrom.length ? <p className="text-base text-ink-soft lg:text-lg">From {listOr(leavesFrom.map(originName))}.</p> : null}
+          </div>
+          <ul className={`grid gap-10 lg:gap-12 ${trips.length > 1 ? "sm:grid-cols-2" : ""} ${trips.length > 2 ? "xl:grid-cols-3" : "max-w-[1040px]"}`}>
             {trips.map((t) => (
-              <li key={t.slug}>
+              <li key={t.slug} className={trips.length === 1 ? "max-w-[520px]" : undefined}>
                 <TripCard trip={t} />
               </li>
             ))}
           </ul>
-          <p className="flex items-center gap-2 text-[0.875rem] text-ink-muted">
-            <Icon name="lock" size={15} className="text-brass" /> Full timings, stays and every date open on each trip page after saving your details once.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      {stories.length ? (
-        <section className="surface-paper section border-t border-paper-line">
-          <div className="wrap grid gap-12">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div className="grid gap-5">
-                <p className="t-meta text-brass">Stories</p>
-                <h2 className="t-display-m">Read before <em className="font-normal italic">you go.</em></h2>
-              </div>
-              <Link href="/stories/" className="link-arrow">
-                All stories <Icon name="arrow" size={16} />
+        {stories.length ? (
+          <section aria-labelledby="read-h" className="grid gap-6 lg:gap-10">
+            <div className="flex items-baseline justify-between gap-6">
+              <h2 id="read-h" className="h-section text-ink">Read before you go</h2>
+              <Link href="/stories/" className="inline-flex min-h-11 flex-none items-center text-base font-semibold text-crimson underline-offset-4 hover:underline">
+                All stories
               </Link>
             </div>
-            <div className="grid gap-12 md:grid-cols-2">
+            <div className="grid gap-10 md:grid-cols-2 lg:gap-12">
               {stories.map((s) => (
-                <StoryCard key={s.slug} story={s} />
+                <StoryCard key={s.slug} story={s} lead={stories.length === 1} />
               ))}
             </div>
-          </div>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
+      </div>
 
-      {/* ── Enquiry ──────────────────────────────────────────── */}
-      <section className="surface-paper bg-paper-100/50 section border-t border-paper-line" aria-labelledby="dest-enquire-h">
-        <div className="wrap grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
-          <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-crimson">Interested in {d.city}?</p>
-            <h2 data-reveal-item id="dest-enquire-h" className="t-display-l text-ink">
-              Ask us <em className="font-normal italic text-crimson">anything.</em>
-            </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
-              Dates, pace, who it suits, what to pack. Someone who knows the place will write back, usually within a day.
-            </p>
-          </Reveal>
-          <div className="oxd-card">
-            <div className="oxd-card__surface border border-paper-line/50 p-5 sm:p-7">
+      <section aria-labelledby="dest-enquire-h" className="bg-paper-0">
+        <div className="oxd-hill bg-sage-soft">
+          <div className="wrap grid items-start gap-8 px-5 py-16 md:px-8 lg:grid-cols-[1fr_minmax(0,540px)] lg:gap-24 lg:py-28 xl:px-14">
+            <div className="grid gap-4 lg:sticky lg:top-28">
+              <h2 id="dest-enquire-h" className="h-section text-ink">Ask us about {d.city}</h2>
+              <p className="max-w-[40ch] text-lg leading-normal text-ink-soft">
+                Dates, pace, who it suits, what to pack. Someone who knows the place will write back, usually within a day.
+              </p>
+            </div>
+            <div className="rounded-[28px] bg-paper-0 p-5 sm:p-8">
               <EnquiryForm tone="paper" id="dest-enquiry" defaultInterest={d.slug} trips={enquiryTrips()} places={enquiryPlaces()} />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Next destination ─────────────────────────────────── */}
-      <Link href={`/destinations/${next.slug}/`} className="surface-night group relative block isolate overflow-hidden border-t border-night-line">
-        <Scene destination={next} sizes="100vw" decorative className="absolute inset-0 -z-20 opacity-70" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-night-900/55" />
-        <div className="wrap grid min-h-[44svh] content-center gap-4 py-20">
-          <p className="t-meta text-champagne">Next · Destination {next.number}</p>
-          <p className="t-display-l flex items-center gap-6">
-            {next.city} <Icon name="arrow" size={40} className="transition-transform duration-slow group-hover:translate-x-3" />
-          </p>
-        </div>
-      </Link>
+      <div className="wrap px-5 py-14 md:px-8 lg:py-24 xl:px-14">
+        <Link href={`/destinations/${next.slug}/`} className="group relative isolate flex h-[300px] items-end overflow-hidden rounded-[28px] bg-night-900 text-ivory focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:h-[380px] lg:rounded-[36px]">
+          <CoverPhoto destination={next} later />
+          <span className="flex w-full items-end justify-between gap-6 p-6 lg:p-10">
+            <span>
+              <span className="block text-base text-ivory/85">Next place</span>
+              <span className="mt-0.5 block text-4xl font-bold leading-none tracking-[-0.04em] lg:text-6xl">{next.city}</span>
+            </span>
+            <HouseIcon name="arrowRight" size={28} className="mb-1 flex-none transition-transform duration-base ease-emphasis group-hover:translate-x-1.5 motion-reduce:transition-none" />
+          </span>
+        </Link>
+      </div>
+
+      </div>
 
       <JsonLd
         data={{
@@ -227,7 +175,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
           name: d.city,
           description: d.headline,
           url: absoluteUrl(`/destinations/${d.slug}/`),
-          address: { "@type": "PostalAddress", addressRegion: d.region, addressCountry: "IN" },
+          address: { "@type": "PostalAddress", addressRegion: d.region, addressCountry: COUNTRY[d.slug] ?? "IN" },
           geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lon },
         }}
       />

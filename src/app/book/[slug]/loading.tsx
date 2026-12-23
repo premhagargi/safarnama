@@ -2,12 +2,8 @@ import { BookingPageSkeleton } from "@/components/ui/PageSkeletons";
 
 export default function Loading() {
   return (
-    <section className="surface-paper section !pt-10">
-      <div className="wrap grid gap-10">
-        <div className="grid gap-3">
-          <div className="oxd-skeleton h-4 w-48 rounded-full" />
-          <div className="oxd-skeleton h-9 w-64 rounded-full" />
-        </div>
+    <section className="surface-paper pb-20 lg:pb-28 lg:pt-10">
+      <div className="wrap px-5 md:px-8 xl:px-14">
         <BookingPageSkeleton />
       </div>
     </section>

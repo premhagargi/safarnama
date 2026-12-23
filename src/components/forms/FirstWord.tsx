@@ -9,8 +9,7 @@ export function FirstWord({ id = "first-word", title, intro }: { id?: string; ti
       <div className="wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <SectionHead
           id={`${id}-title`}
-          label="Get first word"
-          title={title ?? <>New dates, <em className="font-normal italic">before anyone else.</em></>}
+          title={title ?? <>New dates, before anyone else.</>}
           intro={intro ?? "Tell us where you leave from and what you like. We’ll message you when a matching trip opens, and nothing else."}
         />
         <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">

@@ -15,11 +15,11 @@ export type Door = {
 };
 
 /**
- * The four things we do, as one quiet list.
- * Phones: each row is a photo and its words side by side, so all four fit
+ * The three things we do, as one quiet list.
+ * Phones: each row is a photo and its words side by side, so all three fit
  * in about one screen. Desktop: the list on the left; the photo beside it
  * follows whichever row you point at or tab to, or the row passing the
- * middle of the screen. Each title fills with ink as it scrolls up.
+ * middle of the screen.
  */
 export function SocietyIndex({ doors }: { doors: Door[] }) {
   const [active, setActive] = useState(0);
@@ -29,15 +29,6 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
     const list = listRef.current;
     if (!list) return;
     const mm = gsap.matchMedia(list);
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      list.querySelectorAll<HTMLElement>("[data-door-title]").forEach((title) => {
-        gsap.fromTo(
-          title,
-          { "--fill": "0%" },
-          { "--fill": "100%", ease: "none", scrollTrigger: { trigger: title, start: "top 90%", end: "top 52%", scrub: 0.4 } }
-        );
-      });
-    });
     mm.add("(min-width: 1024px)", () => {
       list.querySelectorAll<HTMLElement>(":scope > li").forEach((row, i) => {
         ScrollTrigger.create({
@@ -66,9 +57,9 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 className="group grid grid-cols-[6.5rem_1fr] items-center gap-4 py-4 sm:grid-cols-[8rem_1fr] sm:gap-5 lg:grid-cols-[1fr_auto] lg:gap-8 lg:py-7"
               >
                 {/* Phones and tablets: the photo sits beside its words */}
-                <span className="relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-paper-100 lg:hidden">
+                <span className="relative block aspect-square overflow-hidden rounded-[18px] bg-paper-100 lg:hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <img suppressHydrationWarning
                     src={`${d.image}-sm.webp`}
                     alt=""
                     width={480}
@@ -82,8 +73,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 <span className="grid min-w-0 gap-1.5 lg:gap-2">
                   <span className="flex items-center justify-between gap-3 lg:block">
                     <span
-                      data-door-title
-                      className="text-fill font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-[1.05] sm:text-[2rem] lg:text-[clamp(2.4rem,3.6vw,3.25rem)] lg:font-extralight"
+                      className="text-[1.375rem] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-2xl lg:text-[clamp(2rem,2.8vw,2.625rem)]"
                     >
                       {d.title}
                     </span>
@@ -114,7 +104,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
       {/* Desktop photo, held beside the list; nothing written over it */}
       <div className="relative hidden lg:block">
         <div className="sticky top-28">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-paper-100">
+          <div className="relative aspect-square w-full overflow-hidden rounded-[28px] bg-paper-100">
             {doors.map((d, i) => (
               <div
                 key={d.href}
@@ -123,7 +113,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <img suppressHydrationWarning
                   src={`${d.image}.webp`}
                   srcSet={`${d.image}-sm.webp 960w, ${d.image}.webp 2000w`}
                   sizes="40vw"

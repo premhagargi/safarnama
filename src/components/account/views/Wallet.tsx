@@ -24,11 +24,11 @@ export function Wallet() {
     <>
       <PageTitle title="Wallet" />
       <div className="grid max-w-2xl gap-8">
-        <div className="rounded-3xl bg-night-900 p-6 text-ivory">
-          <p className="text-sm text-ivory-muted">Travel credit</p>
-          <p className="mt-1 font-price text-4xl font-semibold">{rupees(wallet.creditBalance)}</p>
-          <p className="mt-6 text-sm text-ivory-muted">{wallet.tier}</p>
-          <button type="button" onClick={() => copy(wallet.memberNumber, "Member number")} className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-mono font-bold">
+        <div className="rounded-[1.75rem] bg-honey-soft p-6 text-ink sm:p-8">
+          <p className="text-base text-ink-soft">Travel credit</p>
+          <p className="mt-1 tnum text-[clamp(2.5rem,11vw,3.5rem)] font-bold leading-none tracking-[-0.035em]">{rupees(wallet.creditBalance)}</p>
+          <p className="mt-8 text-base font-semibold">{wallet.tier}</p>
+          <button type="button" onClick={() => copy(wallet.memberNumber, "Member number")} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-base text-ink-soft tnum">
             {wallet.memberNumber}
             <Icon name="copy" size={16} />
           </button>
@@ -37,16 +37,18 @@ export function Wallet() {
         {coupons.length ? (
           <section>
             <SectionTitle>Vouchers</SectionTitle>
-            <ul className="grid gap-3">
+            <ul className="divide-y divide-paper-line">
               {coupons.map((c) => (
-                <li key={c.code} className="rounded-3xl border border-paper-line bg-paper-0 p-5">
+                <li key={c.code} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5 first:pt-0">
+                  <span className="min-w-0 flex-[1_1_14rem]">
                   <p className="font-semibold">{c.title}</p>
-                  <p className="text-sm text-ink-muted">
+                  <p className="mt-1 text-[0.9375rem] text-ink-soft">
                     {c.discountType === "PERCENT" ? `${c.discountValue}% off` : `${rupees(c.discountValue)} off`}
                     {c.minOrderValue ? ` on bookings over ${rupees(c.minOrderValue)}` : ""}
-                    {c.expiresAt ? ` · until ${formatDate(c.expiresAt)}` : ""}
+                    {c.expiresAt ? `, until ${formatDate(c.expiresAt)}` : ""}
                   </p>
-                  <button type="button" onClick={() => copy(c.code, "Code")} className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-dashed border-crimson px-4 font-mono text-sm font-bold text-crimson">
+                  </span>
+                  <button type="button" onClick={() => copy(c.code, "Code")} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-paper-100 px-4 text-[0.9375rem] font-semibold tracking-[0.02em] text-ink transition-colors hover:bg-paper-line">
                     {c.code}
                     <Icon name="copy" size={16} />
                   </button>
@@ -62,10 +64,10 @@ export function Wallet() {
             {wallet.ledger.map((item) => (
               <li key={item.id} className="flex items-start justify-between gap-4 py-4">
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{item.title}</span>
-                  <span className="block text-sm text-ink-muted">{formatDate(item.date)}</span>
+                  <span className="block text-base">{item.title}</span>
+                  <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">{formatDate(item.date)}</span>
                 </span>
-                <span className={`font-price font-bold ${item.type === "CREDIT" ? "text-ok-paper" : "text-ink"}`}>
+                <span className={`shrink-0 whitespace-nowrap tnum text-base font-semibold ${item.type === "CREDIT" ? "text-ok-paper" : "text-ink"}`}>
                   {item.type === "CREDIT" ? "+" : "−"}
                   {rupees(item.amount)}
                 </span>

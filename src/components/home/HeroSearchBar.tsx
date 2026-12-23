@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { allDepartureMonths } from "@/data/queries";
 import { monthLabel, shortDate } from "@/lib/format";
 import { getSearchSuggestions, type SearchSuggestion } from "@/lib/search-suggestions";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import styles from "./HeroSearchBar.module.css";
@@ -22,27 +22,27 @@ const TRIP_TYPE_OPTIONS: TripTypeOption[] = [
   {
     id: "leisure",
     label: "Leisure",
-    subtitle: "Unhurried journeys, scenic stays & local culture",
+    subtitle: "Slow days, good stays, local food",
   },
   {
     id: "tour",
     label: "Guided Group Tour",
-    subtitle: "Hosted fixed-date tours · 20 travellers at most",
+    subtitle: "Fixed dates and a host, 20 people at most",
   },
   {
     id: "vacation",
     label: "Stay-led Vacation",
-    subtitle: "One remarkable base, at your own pace",
+    subtitle: "One great base, at your own pace",
   },
   {
     id: "adventure",
     label: "Adventure & Frontier",
-    subtitle: "High passes, trails & off-grid landscapes",
+    subtitle: "High passes, trails and quiet places",
   },
   {
     id: "heritage",
     label: "Culture & Heritage",
-    subtitle: "Historic forts, river ghats & craft trails",
+    subtitle: "Forts, river ghats and craft villages",
   },
 ];
 
@@ -65,28 +65,11 @@ function buildMonthGrid(year: number, monthIndex: number): (number | null)[] {
   return cells;
 }
 
-function formatTravelers(adults: number, children: number): string {
+function formatTravellers(adults: number, children: number): string {
   const adultPart = `${adults} ${adults === 1 ? "adult" : "adults"}`;
   if (children <= 0) return adultPart;
   const childPart = `${children} ${children === 1 ? "child" : "children"}`;
   return `${adultPart}, ${childPart}`;
-}
-
-function MobileSearchBarContent() {
-  const { pending } = useLinkStatus();
-  return (
-    <>
-      <span aria-hidden="true" className={styles.mobileBarIcon}>
-        <Icon name="search" size={17} strokeWidth={2} />
-      </span>
-      <span className={styles.mobileBarText}>
-        {pending ? "Opening search…" : "Search destinations & dates…"}
-      </span>
-      <span aria-hidden="true" className={styles.mobileBarCta}>
-        {pending ? <Spinner size={16} /> : <Icon name="arrow" size={16} strokeWidth={2.2} />}
-      </span>
-    </>
-  );
 }
 
 export function HeroSearchBar() {
@@ -143,7 +126,7 @@ export function HeroSearchBar() {
   }, [startDate, endDate, selectedMonth]);
 
   const travelersDisplay = useMemo(
-    () => formatTravelers(adults, children),
+    () => formatTravellers(adults, children),
     [adults, children]
   );
 
@@ -379,7 +362,7 @@ export function HeroSearchBar() {
             activeField === "dates"
               ? "Select travel dates"
               : activeField === "travelers"
-                ? "Select number of travelers"
+                ? "Select number of travellers"
                 : "Select trip type"
           }
           tabIndex={-1}
@@ -390,10 +373,7 @@ export function HeroSearchBar() {
             <div className="grid gap-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-ivory-muted">
-                    Flexible or Fixed
-                  </p>
-                  <p className="text-sm font-semibold text-ivory">Pick your travel dates</p>
+                  <p className="text-base font-semibold text-ink">When can you go?</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {startDate || selectedMonth ? (
@@ -404,7 +384,7 @@ export function HeroSearchBar() {
                         setEndDate("");
                         setSelectedMonth("");
                       }}
-                      className="text-xs font-medium text-champagne hover:underline cursor-pointer"
+                      className="text-xs font-medium text-crimson hover:underline cursor-pointer"
                     >
                       Reset
                     </button>
@@ -418,7 +398,7 @@ export function HeroSearchBar() {
                     }}
                     className={styles.popoverClose}
                   >
-                    ×
+                    <HouseIcon name="close" size={14} strokeWidth={2} />
                   </button>
                 </div>
               </div>
@@ -440,8 +420,8 @@ export function HeroSearchBar() {
                         }}
                         className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                           active
-                            ? "border-champagne bg-crimson/25 text-ivory"
-                            : "border-ivory/15 bg-ivory/[0.04] text-ivory-muted hover:bg-ivory/[0.1] hover:text-ivory"
+                            ? "border-crimson bg-crimson text-white"
+                            : "border-paper-line bg-paper-0 text-ink-muted hover:bg-paper-100 hover:text-ink"
                         }`}
                       >
                         {monthLabel(ym)}
@@ -451,7 +431,7 @@ export function HeroSearchBar() {
                 </div>
               ) : null}
 
-              <div className="rounded-xl border border-ivory/12 bg-ivory/[0.03] p-3">
+              <div className="rounded-xl border border-paper-line bg-paper-50/70 p-3">
                 <div className="mb-2.5 flex items-center justify-between">
                   <button
                     type="button"
@@ -459,9 +439,9 @@ export function HeroSearchBar() {
                     onClick={() => shiftCalendarMonth(-1)}
                     className={styles.popoverClose}
                   >
-                    ‹
+                    <HouseIcon name="chevronLeft" size={14} strokeWidth={2} />
                   </button>
-                  <span className="text-xs font-semibold tracking-wide text-ivory">
+                  <span className="text-xs font-semibold tracking-wide text-ink">
                     {calendarTitle}
                   </span>
                   <button
@@ -470,13 +450,13 @@ export function HeroSearchBar() {
                     onClick={() => shiftCalendarMonth(1)}
                     className={styles.popoverClose}
                   >
-                    ›
+                    <HouseIcon name="chevronRight" size={14} strokeWidth={2} />
                   </button>
                 </div>
 
                 <div className="mb-1 grid grid-cols-7 gap-1 text-center">
                   {WEEKDAYS.map((wd) => (
-                    <span key={wd} className="text-[0.65rem] font-semibold text-ivory-muted">
+                    <span key={wd} className="text-[0.65rem] font-semibold text-ink-muted">
                       {wd}
                     </span>
                   ))}
@@ -518,7 +498,7 @@ export function HeroSearchBar() {
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
-                <span className="text-xs text-ivory-muted">
+                <span className="text-xs text-ink-muted">
                   {dateDisplay ? dateDisplay : "Any upcoming departure"}
                 </span>
                 <button
@@ -539,29 +519,26 @@ export function HeroSearchBar() {
             <div className="grid gap-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-ivory-muted">
-                    Party Size
-                  </p>
-                  <p className="text-sm font-semibold text-ivory">Who is travelling?</p>
+                  <p className="text-base font-semibold text-ink">Who is coming?</p>
                 </div>
                 <button
                   type="button"
-                  aria-label="Close travelers picker"
+                  aria-label="Close travellers picker"
                   onClick={() => {
                     setActiveField(null);
                     fieldRefs.current.travelers?.focus();
                   }}
                   className={styles.popoverClose}
                 >
-                  ×
+                  <HouseIcon name="close" size={14} strokeWidth={2} />
                 </button>
               </div>
 
-              <div className="grid gap-3 rounded-xl border border-ivory/12 bg-ivory/[0.03] p-3">
+              <div className="grid gap-3 rounded-xl border border-paper-line bg-paper-50/70 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-ivory">Adults</p>
-                    <p className="text-xs text-ivory-muted">Ages 13 and above</p>
+                    <p className="text-sm font-medium text-ink">Adults</p>
+                    <p className="text-xs text-ink-muted">Ages 13 and above</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
@@ -571,9 +548,9 @@ export function HeroSearchBar() {
                       onClick={() => setAdults((n) => Math.max(1, n - 1))}
                       className={styles.stepperBtn}
                     >
-                      −
+                      <Icon name="minus" size={16} />
                     </button>
-                    <span className="w-5 text-center text-sm font-semibold tabular-nums text-ivory">
+                    <span className="w-5 text-center text-sm font-semibold tabular-nums text-ink">
                       {adults}
                     </span>
                     <button
@@ -583,17 +560,17 @@ export function HeroSearchBar() {
                       onClick={() => setAdults((n) => Math.min(12, n + 1))}
                       className={styles.stepperBtn}
                     >
-                      +
+                      <HouseIcon name="plus" size={16} />
                     </button>
                   </div>
                 </div>
 
-                <div className="h-px bg-ivory/[0.08]" />
+                <div className="h-px bg-paper-line" />
 
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-ivory">Children</p>
-                    <p className="text-xs text-ivory-muted">Ages 2 to 12</p>
+                    <p className="text-sm font-medium text-ink">Children</p>
+                    <p className="text-xs text-ink-muted">Ages 2 to 12</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
@@ -603,9 +580,9 @@ export function HeroSearchBar() {
                       onClick={() => setChildren((n) => Math.max(0, n - 1))}
                       className={styles.stepperBtn}
                     >
-                      −
+                      <Icon name="minus" size={16} />
                     </button>
-                    <span className="w-5 text-center text-sm font-semibold tabular-nums text-ivory">
+                    <span className="w-5 text-center text-sm font-semibold tabular-nums text-ink">
                       {children}
                     </span>
                     <button
@@ -615,14 +592,14 @@ export function HeroSearchBar() {
                       onClick={() => setChildren((n) => Math.min(8, n + 1))}
                       className={styles.stepperBtn}
                     >
-                      +
+                      <HouseIcon name="plus" size={16} />
                     </button>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-ivory-muted">{travelersDisplay}</span>
+                <span className="text-xs text-ink-muted">{travelersDisplay}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -641,10 +618,7 @@ export function HeroSearchBar() {
             <div className="grid gap-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-ivory-muted">
-                    Journey Style
-                  </p>
-                  <p className="text-sm font-semibold text-ivory">Choose trip type</p>
+                  <p className="text-base font-semibold text-ink">What kind of trip?</p>
                 </div>
                 <button
                   type="button"
@@ -655,7 +629,7 @@ export function HeroSearchBar() {
                   }}
                   className={styles.popoverClose}
                 >
-                  ×
+                  <HouseIcon name="close" size={14} strokeWidth={2} />
                 </button>
               </div>
 
@@ -674,13 +648,11 @@ export function HeroSearchBar() {
                       className={`${styles.popoverOption} ${selected ? styles.popoverOptionSelected : ""}`}
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-ivory">{opt.label}</p>
-                        <p className="truncate text-xs text-ivory-muted">{opt.subtitle}</p>
+                        <p className="text-sm font-medium text-ink">{opt.label}</p>
+                        <p className="truncate text-xs text-ink-muted">{opt.subtitle}</p>
                       </div>
                       {selected ? (
-                        <span aria-hidden="true" className="text-xs font-semibold text-champagne">
-                          ✓
-                        </span>
+                        <HouseIcon name="check" size={16} className="shrink-0 text-crimson" />
                       ) : null}
                     </button>
                   );
@@ -690,18 +662,6 @@ export function HeroSearchBar() {
           ) : null}
         </div>
       ) : null}
-
-      {/* Mobile Single-Row Frosted Capsule inside Hero -> routes to /search/ */}
-      <Link
-        href="/search/"
-        prefetch={true}
-        onTouchStart={() => router.prefetch("/search/")}
-        onPointerDown={() => router.prefetch("/search/")}
-        aria-label="Search destinations and travel dates"
-        className={styles.mobileBar}
-      >
-        <MobileSearchBarContent />
-      </Link>
 
       {/* Desktop Search Row */}
       <div className={styles.searchRow}>
@@ -731,7 +691,7 @@ export function HeroSearchBar() {
             aria-controls="hero-destination-listbox"
             aria-label="Where to? Type a destination"
             value={destinationQuery}
-            placeholder="Search destinations..."
+            placeholder="Anywhere"
             onFocus={() => {
               if (destinationQuery.trim().length >= 2) setActiveField("destination");
             }}
@@ -765,13 +725,13 @@ export function HeroSearchBar() {
         >
           <span className={styles.fieldLabel}>Travel dates</span>
           <span className={`${styles.fieldValue} ${!dateDisplay ? styles.fieldPlaceholder : ""}`}>
-            {dateDisplay || "Pick your dates"}
+            {dateDisplay || "Any dates"}
           </span>
         </div>
 
         <span aria-hidden="true" className={styles.divider} />
 
-        {/* 3. Travelers */}
+        {/* 3. Travellers */}
         <div
           ref={(el) => {
             fieldRefs.current.travelers = el;
@@ -780,12 +740,12 @@ export function HeroSearchBar() {
           tabIndex={0}
           aria-expanded={activeField === "travelers"}
           aria-haspopup="dialog"
-          aria-label={`Select number of travelers. Current: ${travelersDisplay}`}
+          aria-label={`Select number of travellers. Current: ${travelersDisplay}`}
           onClick={() => toggleField("travelers")}
           onKeyDown={(e) => handleFieldKeyDown(e, "travelers")}
           className={`${styles.field} ${activeField === "travelers" ? styles.fieldActive : ""}`}
         >
-          <span className={styles.fieldLabel}>Travelers</span>
+          <span className={styles.fieldLabel}>Travellers</span>
           <span className={styles.fieldValue}>{travelersDisplay}</span>
         </div>
 

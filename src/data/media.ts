@@ -86,7 +86,6 @@ export const MEDIA: Record<string, DestinationMedia> = {
     heroPortrait: "/media/jaisalmer/hero-portrait.jpg",
     gallery: [
       { src: "https://images.unsplash.com/photo-1767725885743-d3c4f8c2d570?auto=format&fit=crop&w=1600&q=80", alt: "Carved sandstone balconies of the Patwa havelis in Jaisalmer" },
-      { src: "https://images.unsplash.com/photo-1654245363109-b873bb61b2fa?auto=format&fit=crop&w=1600&q=80", alt: "Three saddled camels resting on the sand near Jaisalmer" },
     ],
     // video: "/media/jaisalmer/hero.mp4",
     video: null,
@@ -100,7 +99,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   udaipur: {
     hero: "/media/udaipur/hero.jpg",
     heroPortrait: "/media/udaipur/hero-portrait.jpg",
-    gallery: ["/media/udaipur/gallery-1.jpg", "/media/udaipur/gallery-2.jpg"],
+    gallery: [
+      { src: "/media/udaipur/gallery-1.jpg", alt: "White lakeside palaces of Udaipur at dusk, seen from the water" },
+      { src: "/media/udaipur/gallery-2.jpg", alt: "The white Lake Palace on Lake Pichola" },
+    ],
     // video: "/media/udaipur/hero.mp4",
     video: null,
     tone: "#5b6f84",
@@ -114,8 +116,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     hero: "/media/varanasi/hero.jpg",
     heroPortrait: "/media/varanasi/portrait-2.jpg",
     gallery: [
-      "/media/varanasi/portrait-1.jpg",
-      { src: "https://images.unsplash.com/photo-1561359313-0639aad49ca6?auto=format&fit=crop&w=1600&q=80", alt: "Boats on the Ganges below the stone ghats and temples of Varanasi" },
+      { src: "/media/varanasi/portrait-1.jpg", alt: "Boats on the Ganga below the stone ghats and temples of Varanasi" },
     ],
     // video: "/media/varanasi/hero.mp4",
     video: null,
@@ -129,7 +130,10 @@ export const MEDIA: Record<string, DestinationMedia> = {
   kutch: {
     hero: "/media/kutch/hero.jpg",
     heroPortrait: "/media/kutch/hero-portrait.jpg",
-    gallery: ["/media/kutch/gallery-1.jpg", "/media/kutch/gallery-2.jpg"],
+    gallery: [
+      { src: "/media/kutch/gallery-1.jpg", alt: "Camels and riders crossing the white salt desert of Kutch" },
+      { src: "/media/kutch/gallery-2.jpg", alt: "The sun touching the horizon over the Rann of Kutch" },
+    ],
     // video: "/media/kutch/hero.mp4",
     video: null,
     tone: "#a86a3c",
@@ -157,16 +161,15 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   thailand: {
     hero: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=1200&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&ar=3:4&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1664542777435-be75eb20ecd5?auto=format&fit=crop&w=1600&q=80", alt: "Longtail boats on Railay Beach below tall limestone cliffs" },
     ],
     video: null,
     tone: "#0e7072",
     alt: {
       hero: "Limestone karsts and turquoise waters of Phang Nga Bay, Thailand",
-      portrait: "The golden spires of Wat Arun at twilight along Bangkok's Chao Phraya river",
+      portrait: "Green limestone cliffs above a bay of boats at sunset in the Phi Phi islands",
     },
     credit: UNSPLASH,
   },
@@ -174,7 +177,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     hero: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1920&q=80",
     heroPortrait: "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?auto=format&fit=crop&w=1200&q=80", alt: "Burj Khalifa rising over the lake and palms of Downtown Dubai" },
       { src: "https://images.unsplash.com/photo-1705291700057-bcb1d22dc18c?auto=format&fit=crop&w=1600&q=80", alt: "A camel on the dunes of the Mleiha desert at sunset" },
     ],
     video: null,
@@ -187,9 +190,9 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   malaysia: {
     hero: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
+    // The towers again, cropped tall for phones.
+    heroPortrait: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&ar=3:4&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1582729845428-af749b248d56?auto=format&fit=crop&w=1600&q=80", alt: "The curved Langkawi Sky Bridge over forested peaks" },
       { src: "https://images.unsplash.com/photo-1589304122321-2344bad22557?auto=format&fit=crop&w=1600&q=80", alt: "The golden Murugan statue and painted stairs at Batu Caves" },
     ],
@@ -197,7 +200,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     tone: "#2a6a4e",
     alt: {
       hero: "Petronas Twin Towers illuminated against the Kuala Lumpur twilight sky",
-      portrait: "Colourful steps and towering golden Murugan statue at Batu Caves",
+      portrait: "Petronas Twin Towers lit up at dusk in Kuala Lumpur",
     },
     credit: UNSPLASH,
   },
@@ -205,7 +208,7 @@ export const MEDIA: Record<string, DestinationMedia> = {
     hero: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1920&q=80",
     heroPortrait: "https://images.unsplash.com/photo-1508964942454-1a56651d54ac?auto=format&fit=crop&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=1200&q=80",
+      { src: "https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=1200&q=80", alt: "The Merlion lit up at night with Marina Bay Sands across the water" },
       { src: "https://images.unsplash.com/photo-1768021807795-08e43cfceb8d?auto=format&fit=crop&w=1600&q=80", alt: "The misty planted mountain and walkway inside the Cloud Forest dome" },
     ],
     video: null,
@@ -218,16 +221,15 @@ export const MEDIA: Record<string, DestinationMedia> = {
   },
   vietnam: {
     hero: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1920&q=80",
-    heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80",
+    heroPortrait: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&crop=focalpoint&fp-x=0.6&ar=3:4&w=1200&q=80",
     gallery: [
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1787058218898-50204db1f92b?auto=format&fit=crop&w=1600&q=80", alt: "A busy Hoi An street strung with red lanterns" },
     ],
     video: null,
     tone: "#356859",
     alt: {
       hero: "Misty emerald waters and towering limestone karsts of Ha Long Bay, Vietnam",
-      portrait: "Lantern-lit wooden sampan boats along the Thu Bon river in Hoi An",
+      portrait: "The Golden Bridge held up by two giant stone hands near Da Nang",
     },
     credit: UNSPLASH,
   },
@@ -269,14 +271,79 @@ export function photosFor(slug: string, city: string): Photo[] {
   ];
   const seen = new Set<string>();
   return all.filter((p): p is Photo => {
-    if (!p || seen.has(p.src)) return false;
-    seen.add(p.src);
+    // The same photo in another crop is still the same photo.
+    const id = p?.src.split("?")[0];
+    if (!p || !id || seen.has(id)) return false;
+    seen.add(id);
     return true;
   });
 }
 
+/**
+ * Where to hold each photo inside a wide, short frame (the half-screen covers),
+ * so its landmark sits in the clear part above the words. `phone` and `wide`
+ * are CSS object-positions; `rise` makes the photo that much taller on phones
+ * and drops its top, for photos whose subject sits low.
+ */
+const FRAMING: Record<string, { phone?: string; wide?: string; rise?: number }> = {
+  "/media/spiti/hero.jpg": { wide: "50% 62%", rise: 0.15 },
+  "photo-1673246239376": { phone: "68% 50%", wide: "50% 78%", rise: 0.35 },
+  "photo-1617159156637": { phone: "42% 50%", wide: "50% 52%", rise: 0.15 },
+  "/media/spiti/hero-portrait.jpg": { phone: "50% 42%", wide: "50% 40%" },
+  "/media/jaisalmer/hero.jpg": { phone: "62% 50%", wide: "50% 62%", rise: 0.35 },
+  "photo-1767725885743": { wide: "50% 35%" },
+  "/media/jaisalmer/hero-portrait.jpg": { phone: "50% 100%", wide: "50% 66%" },
+  "/media/udaipur/hero.jpg": { wide: "50% 42%" },
+  "/media/udaipur/gallery-1.jpg": { phone: "50% 60%", wide: "50% 40%" },
+  "/media/udaipur/hero-portrait.jpg": { phone: "50% 78%", wide: "50% 74%" },
+  "/media/varanasi/hero.jpg": { phone: "60% 50%", wide: "50% 62%", rise: 0.15 },
+  "/media/varanasi/portrait-1.jpg": { phone: "50% 60%", wide: "50% 48%" },
+  "/media/varanasi/portrait-2.jpg": { phone: "50% 90%", wide: "50% 70%" },
+  "/media/kutch/hero.jpg": { wide: "50% 80%", rise: 0.4 },
+  "/media/kutch/gallery-1.jpg": { phone: "78% 50%", wide: "50% 60%", rise: 0.35 },
+  "/media/kutch/gallery-2.jpg": { wide: "50% 80%", rise: 0.5 },
+  "/media/kutch/hero-portrait.jpg": { phone: "50% 60%", wide: "50% 52%" },
+  "photo-1685346388921": { phone: "76% 50%", wide: "50% 48%" },
+  "photo-1552985721": { phone: "40% 50%", wide: "50% 72%", rise: 0.35 },
+  "/media/meghalaya/hero-portrait.jpg": { phone: "50% 60%", wide: "50% 52%" },
+  "photo-1552465011": { phone: "92% 50%", wide: "50% 45%" },
+  "photo-1664542777435": { phone: "62% 50%", wide: "50% 40%" },
+  "photo-1512453979798": { wide: "50% 25%" },
+  "photo-1506665531195": { wide: "50% 22%" },
+  "photo-1580674684081": { phone: "82% 50%", wide: "50% 45%" },
+  "photo-1705291700057": { phone: "38% 50%", wide: "50% 58%", rise: 0.3 },
+  "photo-1518684079": { phone: "50% 60%", wide: "50% 48%" },
+  "photo-1596422846543": { wide: "50% 22%" },
+  "photo-1582729845428": { phone: "38% 50%", wide: "50% 45%" },
+  "photo-1589304122321": { phone: "62% 50%", wide: "50% 48%", rise: 0.25 },
+  "photo-1525625293386": { wide: "50% 12%" },
+  "photo-1565967511849": { phone: "82% 50%", wide: "50% 45%" },
+  "photo-1768021807795": { phone: "50% 45%", wide: "50% 40%" },
+  "photo-1508964942454": { phone: "50% 40%", wide: "50% 34%" },
+  "photo-1528127269322": { phone: "68% 50%", wide: "50% 60%", rise: 0.15 },
+  "photo-1787058218898": { phone: "50% 88%", wide: "50% 74%" },
+  "photo-1559592413": { phone: "50% 40%", wide: "50% 36%" },
+};
+
+/** The framing above as CSS variables, read by `.trip-cover__photo`. */
+export function framing(src: string): Record<string, string> {
+  const f = FRAMING[src.match(/photo-\d+/)?.[0] ?? src] ?? {};
+  return { "--at-phone": f.phone ?? "50% 50%", "--at-wide": f.wide ?? "50% 50%", "--rise": `${(f.rise ?? 0) * 100}%` };
+}
+
 /** Responsive variants for a .jpg path produced by scripts/optimise-media.mjs. */
 export function variants(src: string) {
+  // Unsplash resizes on request, so a phone never downloads the desktop file.
+  if (src.startsWith("https://images.unsplash.com/")) {
+    const at = (w: number) => {
+      const u = new URL(src);
+      u.searchParams.delete("auto");
+      u.searchParams.set("fm", "webp");
+      u.searchParams.set("w", String(w));
+      return `${u.href} ${w}w`;
+    };
+    return { avif: "", webp: [640, 1080, 1600, 2000].map(at).join(", "), jpg: src, hasVariants: true };
+  }
   const base = src.replace(/\.(jpe?g|png)$/i, "");
   // Only advertise widths that were actually generated for this file.
   const widths = (manifest as Record<string, number[]>)[src] ?? [];

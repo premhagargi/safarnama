@@ -108,7 +108,7 @@ export function Travellers() {
   };
 
   const select = (key: keyof typeof SELECTS, title: string) => (
-    <label className="grid gap-1.5 text-sm font-semibold">
+    <label className="grid gap-1.5 text-[0.9375rem] font-semibold">
       {title}
       <select value={draft?.[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={fieldClass}>
         {key === "gender" ? <option value="">Not specified</option> : null}
@@ -122,7 +122,7 @@ export function Travellers() {
   );
 
   const input = (key: "fullName" | "dateOfBirth" | "phone" | "email" | "idNumber", title: string, type = "text", placeholder = "") => (
-    <label className="grid gap-1.5 text-sm font-semibold">
+    <label className="grid gap-1.5 text-[0.9375rem] font-semibold">
       {title}
       <input
         type={type}
@@ -152,16 +152,16 @@ export function Travellers() {
           <ul className="divide-y divide-paper-line">
             {travellers.map((t) => (
               <li key={t.id} className="flex items-center gap-4 py-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-100 font-bold">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose-soft font-bold">
                   {t.fullName[0].toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{t.fullName}</span>
-                  <span className="block text-sm text-ink-muted">
-                    {[label(SELECTS.relationship, t.relationship), t.dietary, t.isLead ? "Primary" : null].filter(Boolean).join(" · ")}
+                  <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">
+                    {[label(SELECTS.relationship, t.relationship), t.dietary, t.isLead ? "Primary" : null].filter(Boolean).join(", ")}
                   </span>
                 </span>
-                <button type="button" onClick={() => setDraft(toDraft(t))} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4">
+                <button type="button" onClick={() => setDraft(toDraft(t))} className="min-h-11 cursor-pointer px-1 text-base font-semibold underline underline-offset-4">
                   Edit
                 </button>
               </li>

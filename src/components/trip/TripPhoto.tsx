@@ -28,7 +28,7 @@ export function TripPhoto({
 
   return (
     <picture>
-      {v.hasVariants ? <source type="image/avif" srcSet={v.avif} sizes={sizes} /> : null}
+      {v.hasVariants && v.avif ? <source type="image/avif" srcSet={v.avif} sizes={sizes} /> : null}
       {v.hasVariants ? <source type="image/webp" srcSet={v.webp} sizes={sizes} /> : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

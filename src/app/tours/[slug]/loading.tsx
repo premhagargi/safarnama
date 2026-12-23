@@ -1,5 +1,5 @@
-import { TripDetailSkeleton } from "@/components/trip/TripSkeletons";
+import { TripLoading } from "@/components/trip/TripLoading";
 
 export default function TourDetailLoading() {
-  return <TripDetailSkeleton />;
+  return <TripLoading />;
 }

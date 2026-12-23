@@ -69,6 +69,10 @@ describe("Passport rules", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.details).toMatchObject({ surname: "RAO", givenNames: "ASHA", number: "K1234567" });
   });
+  it("accepts the two-letter numbers on newer Indian chip passports, typed any way", () => {
+    for (const number of ["AB123456", "AB1234567", "ab 123 456", "QX0123450"]) expect(checkPassport({ ...GOOD, number }, opts).ok, number).toBe(true);
+    for (const number of ["ABC12345", "AB12345", "AB12345678", "A1B23456", "12345678"]) expect(checkPassport({ ...GOOD, number }, opts), number).toMatchObject({ ok: false, field: "number" });
+  });
   it("refuses Aadhaar, bad Indian numbers, expired passports, impossible dates and no consent", () => {
     expect(checkPassport({ ...GOOD, number: "123412341234" }, opts)).toMatchObject({ ok: false, field: "number" });
     expect(checkPassport({ ...GOOD, number: "Q1234567" }, opts)).toMatchObject({ ok: false, field: "number" });

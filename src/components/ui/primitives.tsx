@@ -6,28 +6,13 @@ export function Placeholder({ show = false, label = "Placeholder" }: { show?: bo
   return null;
 }
 
-/** Meridian rule with optional mono metadata in the middle or at the start. */
-export function Meridian({
-  children,
-  lead,
-  end,
-  className = "",
-}: {
-  children?: ReactNode;
-  lead?: boolean;
-  end?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`meridian ${lead ? "meridian--lead" : ""} ${end ? "meridian--end" : ""} ${className}`}>
-      {children ? <span className="t-meta whitespace-nowrap">{children}</span> : null}
-    </div>
-  );
+/** A quiet label above something. */
+export function Meridian({ children, className = "" }: { children?: ReactNode; className?: string }) {
+  return children ? <p className={`text-base font-medium leading-snug opacity-75 ${className}`}>{children}</p> : null;
 }
 
-/** Section opener: label on the Meridian, then a display heading. */
+/** Section opener: a heading, and a line under it when it helps. */
 export function SectionHead({
-  label,
   title,
   intro,
   tone = "paper",
@@ -35,7 +20,6 @@ export function SectionHead({
   as: H = "h2",
   id,
 }: {
-  label: string;
   title: ReactNode;
   intro?: ReactNode;
   tone?: "paper" | "night";
@@ -44,11 +28,8 @@ export function SectionHead({
   id?: string;
 }) {
   return (
-    <header className={`rise grid gap-5 ${align === "center" ? "mx-auto max-w-3xl text-center" : ""}`}>
-      <Meridian lead={align === "left"} end={align === "left"} className={tone === "paper" ? "meridian--brass" : ""}>
-        {label}
-      </Meridian>
-      <H id={id} className="t-display-m">
+    <header className={`grid gap-3 ${align === "center" ? "mx-auto max-w-3xl text-center" : ""}`}>
+      <H id={id} className="h-section">
         {title}
       </H>
       {intro ? (
@@ -70,5 +51,5 @@ export function Fact({ label, value, tone = "paper" }: { label: string; value: R
 }
 
 export function TypeLabel({ type }: { type: "tour" | "vacation" }) {
-  return <span className="t-meta">{type === "tour" ? "TOUR" : "VACATION"}</span>;
+  return <span className="t-meta">{type === "tour" ? "Tour" : "Vacation"}</span>;
 }

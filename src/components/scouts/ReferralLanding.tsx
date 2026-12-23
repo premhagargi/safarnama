@@ -88,7 +88,7 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
           <>
             <p data-ref-in className="t-meta text-crimson">An invitation</p>
             <h1 data-ref-in className="t-display-l text-ink">
-              {info.referredBy} thought <em className="font-normal italic text-crimson">of you.</em>
+              {info.referredBy} thought of you.
             </h1>
             <p data-ref-in className="text-[1.0625rem] leading-relaxed text-ink-soft">
               {info.referredBy} is a One X Destiny Scout, and sent you here because they think you would love where we go: curated journeys across India, taken slowly.
@@ -107,7 +107,7 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
           </>
         ) : (
           <>
-            <h1 className="t-display-l text-ink">That link <em className="font-normal italic text-crimson">has wandered off.</em></h1>
+            <h1 className="t-display-l text-ink">That link has wandered off.</h1>
             <p className="text-ink-soft">We don&rsquo;t recognise this Scout link, but everything else works. Come and look around.</p>
             <Link href="/destinations/" className="btn btn-crimson">See the collection</Link>
           </>

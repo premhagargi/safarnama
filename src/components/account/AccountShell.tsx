@@ -35,34 +35,34 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const activeTab = TABS.find((t) => t.href !== "/" && t.href !== "/account/" && path.startsWith(t.href))?.href ?? "/account/";
 
   return (
-    <div className="min-h-svh bg-paper-50 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
+    <div className="min-h-svh bg-paper-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-0">
       {/* Padded by the top safe area so, when the site runs full screen on a phone,
           nothing here sits under the status bar where taps don't reach the page. */}
       <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 pt-[env(safe-area-inset-top)] print:hidden">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-4 lg:px-8">
-          <div className={isHome ? "" : "hidden lg:block"}>
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-5 lg:px-8">
+          <div className="flex items-center gap-1">
+            {!isHome ? (
+              <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
+                <HouseIcon name="arrowLeft" size={22} />
+              </Link>
+            ) : null}
             <Logo tone="paper" size="sm" priority />
           </div>
-          {!isHome ? (
-            <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
-              <HouseIcon name="arrowLeft" size={22} />
-            </Link>
-          ) : null}
           {/* A plain link on purpose: leaving the account area always does a full,
               fresh load of the home page, so the tap works whatever state the
-              account screen is in. */}
+              account screen is in. Phones have Explore in the tab bar for this. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="btn btn-ghost-paper relative z-10 touch-manipulation">
+          <a href="/" className="btn btn-ghost-paper relative z-10 hidden touch-manipulation lg:inline-flex">
             Back to home
           </a>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1120px] px-4 py-6 lg:px-8 lg:py-10 print:p-0">
+      <div className="mx-auto max-w-[1200px] px-5 py-7 lg:px-8 lg:py-10 print:p-0">
         {me === undefined ? (
           <Loading />
         ) : me === null ? (
-          <div className="mx-auto max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+          <div className="mx-auto max-w-md py-4 lg:py-10">
             <AuthForm
               title="Log in to your account"
               subtitle="See your trips, saved places and travellers."
@@ -80,8 +80,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
                       <Link
                         href={s.href}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
-                          active ? "bg-night-900 text-ivory" : "text-ink-soft hover:bg-paper-100"
+                        className={`flex min-h-12 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-semibold transition-colors ${
+                          active ? "bg-paper-100 text-ink" : "text-ink-soft hover:text-ink"
                         }`}
                       >
                         <HouseIcon name={s.icon} size={18} filled={active} />
@@ -99,7 +99,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+        className="tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <ul className="grid grid-cols-4">
           {TABS.map((t) => {

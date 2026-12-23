@@ -58,8 +58,12 @@ export function addMonths(day: string, months: number): string {
 
 export const isIndian = (nationality: string) => /^(indian|india|ind)$/i.test(nationality.trim());
 
-/** Indian passports: one letter (not Q or X), then 7 digits, the first and last not 0. */
-const INDIAN_NUMBER = /^[A-PR-WYZ][1-9]\d{5}[1-9]$/;
+/**
+ * Indian passports: one letter (not Q or X), then 7 digits, the first and last not 0.
+ * Newer chip passports are reported to start with two letters. No government page
+ * gives that form, so it is read loosely: any two letters, then 6 or 7 digits.
+ */
+const INDIAN_NUMBER = /^(?:[A-PR-WYZ][1-9]\d{5}[1-9]|[A-Z]{2}\d{6,7})$/;
 const OTHER_NUMBER = /^[A-Z0-9]{6,9}$/;
 
 export const cleanNumber = (raw: string) => raw.replace(/[\s-]+/g, "").toUpperCase();
@@ -101,7 +105,7 @@ export function checkPassport(
   if (d.number) {
     if (/^\d{12}$/.test(d.number)) return no("number", "That looks like an Aadhaar number. We need the passport number.");
     const indian = isIndian(d.nationality);
-    if (indian && !INDIAN_NUMBER.test(d.number)) return no("number", "An Indian passport number is 1 letter and 7 digits, like K1234567.");
+    if (indian && !INDIAN_NUMBER.test(d.number)) return no("number", "An Indian passport number starts with 1 or 2 letters, then digits, like K1234567.");
     if (!indian && !OTHER_NUMBER.test(d.number)) return no("number", "Enter the number from the top right of the photo page.");
   }
   if (d.nationality.length < 2 || d.nationality.length > 40 || !/^[A-Za-z .'-]+$/.test(d.nationality)) return no("nationality", "Enter the nationality on the passport.");

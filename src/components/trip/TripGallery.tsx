@@ -1,170 +1,88 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { moveInPlace, onScreen } from "@/lib/page-moves";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
 import type { Photo } from "@/data/media";
-import { gsap } from "@/lib/gsap";
 import { TripPhoto } from "./TripPhoto";
 
-/** Tile spans on the 4 × 2 desktop grid, keyed by how many photos are shown. */
-const LAYOUTS: Record<number, string[]> = {
-  1: ["col-span-4 row-span-2"],
-  2: ["col-span-2 row-span-2", "col-span-2 row-span-2"],
-  3: ["col-span-2 row-span-2", "col-span-2", "col-span-2"],
-  4: ["col-span-2 row-span-2", "col-span-1", "col-span-1", "col-span-2"],
-};
-
-const MOBILE_FRAME = "h-[min(88vw,420px)] rounded-3xl";
-
-/**
- * As the page scrolls past the photos: on wide screens the cover photo drifts
- * and pulls back inside its tile, on phones the photo frame eases back a
- * little. Transforms only, scrubbed to the scroll; off for reduced motion.
- */
-function useGalleryScroll(
-  mobileRef: React.RefObject<HTMLDivElement | null>,
-  gridRef: React.RefObject<HTMLDivElement | null>
-) {
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
-      const grid = gridRef.current;
-      const cover = grid?.querySelector<HTMLElement>("button:first-child img");
-      if (!grid || !cover) return;
-      gsap.fromTo(
-        cover,
-        { yPercent: 0, scale: 1.12 },
-        {
-          yPercent: 8,
-          scale: 1,
-          ease: "none",
-          scrollTrigger: { trigger: grid, start: "top 30%", end: "bottom top", scrub: 0.5 },
-        }
-      );
-    });
-    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
-      const frame = mobileRef.current;
-      if (!frame) return;
-      gsap.to(frame, {
-        scale: 0.92,
-        opacity: 0.55,
-        ease: "none",
-        scrollTrigger: { trigger: frame, start: "top 15%", end: "bottom top", scrub: 0.4 },
-      });
-    });
-    return () => mm.revert();
-  }, [mobileRef, gridRef]);
+const IN_VIEWER = "oxdPhotos";
+const OPEN_PHOTOS = "oxd-open-trip-photos";
+/** Sent when the viewer closes, with the photo it was on. */
+export const PHOTOS_CLOSED = "oxd-trip-photos-closed";
+/** Opens the full-screen viewer that lives with the photo strip, on this photo. */
+export function openPhotos(src?: string, from?: HTMLElement | null) {
+  window.dispatchEvent(new CustomEvent(OPEN_PHOTOS, { detail: { src, from } }));
 }
 
+const viewerPhoto = () => document.querySelector<HTMLElement>("dialog[open] [data-viewer-photo]");
+/** Where this photo is on the page behind the viewer, if it is on screen. */
+const pagePhoto = (src: string) => [...document.querySelectorAll<HTMLElement>(`[data-photo="${CSS.escape(src)}"]`)].find(onScreen) ?? null;
+
+/** Wide screens: one row whose photos take different widths, so it reads as pictures and not as a grid. */
+const WIDTHS: Record<number, string[]> = {
+  1: ["lg:flex-[1]"],
+  2: ["lg:flex-[1.5]", "lg:flex-[1]"],
+  3: ["lg:flex-[1.55]", "lg:flex-[0.85]", "lg:flex-[1.1]"],
+};
+
 /**
- * Desktop: one large photo, two small, one wide, with "Show all".
- * Mobile: an inset swipeable photo with a counter. Both open the full-screen viewer.
+ * The rest of the trip's photos, under the cover: big, swiped sideways on
+ * phones, one uneven row on wide screens. Any of them, and the cover's own
+ * photo button, opens the full-screen viewer. `photos[0]` is the cover.
  */
-export function TripGallery({
-  photos,
-  title,
-  mobileControls,
-}: {
-  photos: Photo[];
-  title: string;
-  /** Back / save / share, floated over the photo below lg. */
-  mobileControls?: React.ReactNode;
-}) {
+export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [open, setOpen] = useState<number | null>(null);
-  const [slide, setSlide] = useState(0);
+  const usable = useMemo(() => photos.filter((p) => !failed.includes(p.src)), [photos, failed]);
+  // The viewer gets its own step in the browser's history, so the phone's Back closes it and not the page.
+  const openAt = (i: number, from: HTMLElement | null) => {
+    window.history.pushState({ ...window.history.state, [IN_VIEWER]: true }, "");
+    // The photo grows from where it was tapped into the viewer.
+    moveInPlace(from, () => flushSync(() => setOpen(i)), viewerPhoto);
+  };
   const onFail = useCallback((src: string) => {
     setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
   }, []);
+  useEffect(() => {
+    const show = (e: Event) => {
+      const { src, from } = (e as CustomEvent<{ src?: string; from?: HTMLElement | null }>).detail ?? {};
+      openAt(Math.max(0, usable.findIndex((p) => p.src === src)), from ?? null);
+    };
+    window.addEventListener(OPEN_PHOTOS, show);
+    return () => window.removeEventListener(OPEN_PHOTOS, show);
+  }, [usable]);
 
-  const mobileRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useGalleryScroll(mobileRef, gridRef);
-
-  const usable = photos.filter((p) => !failed.includes(p.src));
-  const tiles = usable.slice(0, 4);
-  const spans = LAYOUTS[tiles.length];
+  const strip = usable.slice(1, 4);
+  const widths = WIDTHS[strip.length] ?? [];
 
   return (
     <>
-      {/* Mobile */}
-      <div ref={mobileRef} className="relative origin-top px-5 lg:hidden">
-        <PhotoStack
-          count={usable.length}
-          index={Math.min(slide, Math.max(0, usable.length - 1))}
-          onIndexChange={setSlide}
-          label={`${title} photos`}
-          onTap={(i) => setOpen(i)}
-          className={`bg-paper-100 ${MOBILE_FRAME}`}
-          slideClassName="rounded-3xl bg-paper-100"
-          renderSlide={(i, active) => (
-            <button
-              type="button"
-              aria-label={`Open photo ${i + 1} of ${usable.length}: ${usable[i].alt}`}
-              tabIndex={active ? 0 : -1}
-              className="relative block h-full w-full cursor-pointer"
-            >
-              <TripPhoto photo={usable[i]} priority={i === 0} eager sizes="(min-width: 1024px) 1px, 100vw" onFail={onFail} />
-            </button>
-          )}
-        />
-        {mobileControls ? (
-          <div className="pointer-events-none absolute inset-x-8 top-3 flex items-center justify-between [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-            {mobileControls}
-          </div>
-        ) : null}
-        {usable.length > 1 ? (
-          <button
-            type="button"
-            onClick={() => setOpen(slide)}
-            className="tnum absolute bottom-3 right-8 cursor-pointer rounded-full bg-night-900/75 px-3.5 py-2 t-body-sm font-semibold text-ivory backdrop-blur-xs"
-          >
-            {Math.min(slide + 1, usable.length)} / {usable.length} photos
-          </button>
-        ) : null}
-      </div>
-
-      {/* Desktop */}
-      <div className="relative hidden lg:block">
-        <div ref={gridRef} className="gallery-in grid h-[440px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[28px]">
-          {spans
-            ? tiles.map((photo, i) => (
-                <button
-                  key={photo.src}
-                  type="button"
-                  onClick={() => setOpen(i)}
-                  aria-label={`Open photo ${i + 1} of ${usable.length}: ${photo.alt}`}
-                  className={`photo-zoom relative min-h-0 cursor-pointer overflow-hidden bg-paper-100 ${spans[i]}`}
-                >
-                  <TripPhoto photo={photo} priority={i === 0} sizes="576px" onFail={onFail} />
-                </button>
-              ))
-            : null}
-        </div>
-        {usable.length > 1 ? (
-          <button
-            type="button"
-            onClick={() => setOpen(0)}
-            className="absolute bottom-4 right-4 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-paper-line bg-paper-0/95 px-4 t-body-sm font-semibold text-ink shadow-md transition-colors hover:bg-paper-100"
-          >
-            <Icon name="copy" size={16} />
-            Show all {usable.length} photos
-          </button>
-        ) : null}
-      </div>
-
+      {strip.length ? (
+        <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:gap-4 lg:overflow-visible lg:px-0">
+          {strip.map((photo, i) => (
+            <li key={photo.src} className={`w-[78%] flex-none snap-start md:w-[46%] lg:w-auto lg:min-w-0 ${widths[i]}`}>
+              <button
+                type="button"
+                data-photo={photo.src}
+                onClick={(e) => openAt(i + 1, e.currentTarget)}
+                aria-label={`Open photo: ${photo.alt}`}
+                className="photo-zoom relative block aspect-[4/3.6] w-full cursor-pointer overflow-hidden rounded-[28px] bg-paper-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:aspect-auto lg:h-[400px]"
+              >
+                <TripPhoto photo={photo} sizes="(min-width: 1024px) 560px, 78vw" onFail={onFail} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {open !== null && usable.length > 0 ? (
-        <Lightbox
-          photos={usable}
-          title={title}
-          start={Math.min(open, usable.length - 1)}
-          onClose={(last) => {
-            // The photo on the page follows the one you closed full screen on.
-            setSlide(last);
+        <Lightbox photos={usable} title={title} start={Math.min(open, usable.length - 1)} onClose={(at) => {
             setOpen(null);
-          }}
-        />
+            window.dispatchEvent(new CustomEvent(PHOTOS_CLOSED, { detail: { src: usable[at]?.src } }));
+            if (window.history.state?.[IN_VIEWER]) window.history.back();
+          }} />
       ) : null}
     </>
   );
@@ -196,6 +114,8 @@ function Lightbox({
   const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
   const panTouchRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
   const lastTouchTimeRef = useRef<number>(0);
+  const tapRef = useRef<{ t: number; x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const last = photos.length - 1;
 
   // Reset zoom and pan whenever index changes
@@ -218,15 +138,35 @@ function Lightbox({
   const step = useCallback((by: 1 | -1) => stackRef.current?.go(by), []);
   // Closing through the dialog (not by unmounting) returns focus to the opener.
   const close = () => {
-    resetZoom();
-    dialogRef.current?.close();
+    if (!dialogRef.current?.open) return;
+    const src = photos[index].src;
+    flushSync(resetZoom);
+    moveInPlace(
+      viewerPhoto(),
+      () => {
+        dialogRef.current?.close();
+        window.dispatchEvent(new CustomEvent(PHOTOS_CLOSED, { detail: { src } }));
+      },
+      () => pagePhoto(src)
+    );
   };
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
     document.documentElement.classList.add("lock-scroll");
     return () => document.documentElement.classList.remove("lock-scroll");
+  }, []);
+
+  // Back closes the viewer; the photo it was on is kept.
+  useEffect(() => {
+    const onBack = () => closeRef.current();
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
   }, []);
 
   useEffect(() => {
@@ -255,10 +195,14 @@ function Lightbox({
       return;
     }
 
+    zoomAt(e.clientX, e.clientY);
+  };
+
+  const zoomAt = (x: number, y: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (rect && rect.width > 0 && rect.height > 0) {
-      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      const xPct = Math.max(0, Math.min(100, ((x - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((y - rect.top) / rect.height) * 100));
       setOrigin({ x: xPct, y: yPct });
     } else {
       setOrigin({ x: 50, y: 50 });
@@ -267,8 +211,20 @@ function Lightbox({
     setScale(2.2);
   };
 
+  /** Two quick taps in the same spot zoom in there, and out again. */
+  const noteTap = (x: number, y: number) => {
+    const last = tapRef.current;
+    const now = Date.now();
+    if (last && now - last.t < 320 && Math.hypot(x - last.x, y - last.y) < 32) {
+      tapRef.current = null;
+      if (scale > 1) resetZoom();
+      else zoomAt(x, y);
+    } else tapRef.current = { t: now, x, y };
+  };
+
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     lastTouchTimeRef.current = Date.now();
+    touchStartRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     if (e.touches.length === 2) {
       const t1 = e.touches[0];
       const t2 = e.touches[1];
@@ -343,6 +299,10 @@ function Lightbox({
       pinchRef.current = null;
     }
     if (e.touches.length === 0) {
+      const t = e.changedTouches[0];
+      const from = touchStartRef.current;
+      if (t && from && Math.hypot(t.clientX - from.x, t.clientY - from.y) < 10) noteTap(t.clientX, t.clientY);
+      else tapRef.current = null;
       panTouchRef.current = null;
       setIsInteracting(false);
       // Swiping between photos is handled by the photo stack itself.
@@ -356,6 +316,10 @@ function Lightbox({
   return (
     <dialog
       ref={dialogRef}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClose={() => {
         resetZoom();
         onClose(index);
@@ -400,6 +364,7 @@ function Lightbox({
           renderSlide={(i, active) => (
             // Every card keeps the same elements, so the photo is never remounted when it becomes the top card.
             <div
+              data-viewer-photo={active ? "" : undefined}
               onClick={active ? handleDesktopZoomClick : undefined}
               className={`relative h-full w-full ${active ? (scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in") : ""} ${
                 active && !isInteracting ? "transition-transform duration-quick ease-standard" : ""
@@ -416,7 +381,8 @@ function Lightbox({
               <TripPhoto
                 photo={photos[i]}
                 eager
-                sizes="100vw"
+                // Zoomed in, the browser fetches a sharper copy.
+                sizes={active && scale > 1 ? "220vw" : "100vw"}
                 className="absolute inset-0 h-full w-full object-contain lg:px-24"
               />
             </div>
@@ -435,7 +401,10 @@ function Lightbox({
       </div>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 py-4">
-        <p className="px-4 text-center t-body-sm font-semibold">{title}</p>
+        <p className="px-4 text-center text-[0.9375rem] font-semibold">
+          {title}
+          <span className="block font-normal text-ivory-muted lg:hidden">Double-tap or pinch to zoom</span>
+        </p>
         <div ref={thumbsRef} className="no-scrollbar relative mx-auto flex max-w-full gap-3 overflow-x-auto px-4 py-1">
           {photos.map((p, i) => (
             <button

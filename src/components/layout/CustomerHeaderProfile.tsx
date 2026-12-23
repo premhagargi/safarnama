@@ -108,9 +108,9 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               ? "text-ivory hover:text-champagne"
               : "text-ink hover:text-crimson"
           }`}
-          aria-label="Login to your account"
+          aria-label="Sign in to your account"
         >
-          Login
+          Sign in
         </button>
 
         <button
@@ -121,10 +121,10 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               ? "border-ivory/30 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
               : "border-paper-line bg-paper-0 text-ink hover:border-ink"
           }`}
-          aria-label="Sign In or Access Account"
+          aria-label="Sign in to your account"
         >
           <Icon name="user" size={14} className="shrink-0" />
-          <span>Sign In</span>
+          <span>Sign in</span>
         </button>
 
         <AuthModal

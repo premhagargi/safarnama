@@ -108,7 +108,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
   if (me && me.role !== "SCOUT") {
     return (
       <Frame>
-        <h1 className="t-display-m">Scout home is for <em className="font-normal italic">Scouts.</em></h1>
+        <h1 className="t-display-m">Scout home is for Scouts.</h1>
         <Link href="/admin/" className="btn btn-primary-paper justify-self-start">Open the admin</Link>
       </Frame>
     );
@@ -133,7 +133,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
         <header className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="grid gap-4">
             <p className="t-meta text-brass">{board.season}{m.cohort ? ` · ${m.cohort}` : ""}</p>
-            <h1 className="t-display-m">Hello, <em className="font-normal italic">{first(m.user.name ?? "Scout")}.</em></h1>
+            <h1 className="t-display-m">Hello, {first(m.user.name ?? "Scout")}.</h1>
             {bm ? (
               <p className="measure text-[1.0625rem] text-ink-muted">
                 You&rsquo;re <strong className="tnum font-semibold text-ink">{ordinal(bm.rank)}</strong> of {bm.of}.{" "}
@@ -158,7 +158,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
         <section aria-labelledby="link-h" className="grid gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
           <div className="grid content-start gap-5">
             <p className="t-meta text-brass">Your link</p>
-            <h2 id="link-h" className="t-heading-l">Share this. <em className="font-normal italic">Everything else is automatic.</em></h2>
+            <h2 id="link-h" className="t-heading-l">Share this. Everything else is automatic.</h2>
             <p className="measure text-ink-muted">When someone opens it, we remember you for 30 days. If they leave their details or book in that time, you&rsquo;re credited.</p>
             <div className="flex flex-wrap items-stretch gap-3">
               <code className="tnum flex min-h-12 flex-1 items-center break-all rounded-full border border-paper-line bg-paper-0 px-5 font-[family-name:var(--font-mono)] text-[0.9375rem]">{url}</code>

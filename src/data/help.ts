@@ -10,7 +10,6 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
     group: "Choosing a trip",
     items: [
       { q: "What’s the difference between a Tour and a Vacation?", a: "A Tour is a guided group trip of two to four days on a fixed itinerary, with overnight transit from your city and a Host throughout. A Vacation is a longer, stay-led holiday: the stay is the point, with a few guided mornings and plenty of free time." },
-      { q: "Why do you ask for my details before showing the full plan?", a: "So we can send you the plan and answer questions about that trip. The facts that decide whether you’re interested — photos, highlights, starting price, the next date and seats available — are always public. Day-by-day timings, hotel names and every date and price open after you save your name, phone and city once. You’re never asked again on that device." },
       { q: "Do I have to be on WhatsApp?", a: "No. WhatsApp updates are a separate, optional tick and are never needed to see a trip." },
       { q: "Can I travel solo?", a: "Yes, and many people do. Choose “Pair me” to share a twin room with another solo traveller of the same gender, or take a room to yourself for a single supplement." },
     ],
@@ -21,7 +20,7 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
       { q: "When does booking open?", a: "Bookings are open for all listed departures. Select your preferred date and departure city on any trip page to reserve your place, or use “Get first word” for custom departures." },
       { q: "How will I pay?", a: "On this website, through Razorpay: UPI, cards, netbanking and EMI. A booking is confirmed only after the payment is verified, and you get a WhatsApp confirmation within a minute." },
       { q: "Will I pay a deposit or the full amount?", a: "The full amount is paid at booking, with flexible EMI options available at checkout." },
-      { q: "What if a departure doesn’t reach its minimum?", a: "Each city has a minimum group size, shown as “Confirms at 12 travellers · 09 in”. Seven days before departure, an under-minimum city is either moved onto another city’s transit at our cost or cancelled with a full refund." },
+      { q: "What if a departure doesn’t reach its minimum?", a: "Each date needs a minimum number of people from your city, shown under the dates on the trip’s page. If it isn’t reached, we tell you at least seven days before departure, and either move you onto another city’s transport at our cost or refund you in full." },
     ],
   },
   {

@@ -34,12 +34,13 @@ export function TripRating({ tripSlug }: { tripSlug: string }) {
 }
 
 /** The same line for the top of a trip page, from data the page already has. */
-export function TripRatingLink({ average, count }: RatingSummary) {
+export function TripRatingLink({ average, count, tone = "paper" }: RatingSummary & { tone?: "paper" | "night" }) {
+  const night = tone === "night";
   return (
-    <a href="#reviews" className="inline-flex min-h-10 items-center gap-2 justify-self-start text-[0.9375rem] text-ink">
-      <Stars rating={average} size={17} className="text-crimson" />
+    <a href="#reviews" className={`inline-flex min-h-11 items-center gap-2 justify-self-start text-[0.9375rem] ${night ? "text-ivory" : "text-ink"}`}>
+      <Stars rating={average} size={17} className={night ? "text-[#f3b94a]" : "text-crimson"} />
       <span className="tnum font-bold">{average.toFixed(1)}</span>
-      <span className="text-ink-muted underline underline-offset-4">
+      <span className={`underline underline-offset-4 ${night ? "text-ivory/90" : "text-ink-muted"}`}>
         {count} {count === 1 ? "review" : "reviews"}
       </span>
     </a>

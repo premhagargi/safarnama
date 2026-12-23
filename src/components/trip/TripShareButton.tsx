@@ -21,7 +21,7 @@ export function TripShareButton({
 }: {
   trip: Trip;
   destination: Destination;
-  variant?: "circle" | "pill" | "block";
+  variant?: "circle" | "bare" | "pill" | "block";
 }) {
   const { origin } = useOrigin();
 
@@ -70,8 +70,8 @@ export function TripShareButton({
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(whatsappText);
-        toast.success("Package share link copied", {
-          description: "Ready to paste with rich link preview.",
+        toast.success("Link copied", {
+          description: "Ready to paste.",
           action: {
             label: "WhatsApp",
             onClick: () => window.open(whatsappHref, "_blank", "noopener,noreferrer"),
@@ -92,15 +92,17 @@ export function TripShareButton({
       onClick={handleShare}
       aria-label={`Share ${trip.name}`}
       className={
-        variant === "circle"
-          ? "grid h-10 w-10 place-items-center rounded-full bg-paper-0 text-ink shadow-md transition-transform active:scale-95 cursor-pointer"
+        variant === "bare"
+          ? "grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink transition-colors hover:bg-paper-100"
+          : variant === "circle"
+          ? "grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-transform active:scale-95 cursor-pointer"
           : variant === "block"
-          ? "flex h-11 w-full items-center justify-center gap-2 rounded-full border border-paper-line bg-paper-0 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
+          ? "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-paper-0 text-base font-semibold text-ink hover:bg-white transition-colors cursor-pointer"
           : "inline-flex h-9 items-center gap-2 rounded-full border border-paper-line bg-paper-0 px-3 t-body-sm font-semibold text-ink hover:bg-paper-100 transition-colors cursor-pointer"
       }
     >
-      <Icon name="share" size={variant === "circle" ? 18 : 15} />
-      {variant !== "circle" ? <span>Share</span> : null}
+      <Icon name="share" size={variant === "bare" ? 21 : variant === "circle" ? 18 : 15} />
+      {variant !== "circle" && variant !== "bare" ? <span>Share</span> : null}
     </button>
   );
 }

@@ -114,6 +114,12 @@
   --color-ink-muted: #65626e;
   --color-brass: #b31e3c;
 
+  /* Moment colours: exploring, needs you, looking forward, all set. */
+  --color-sky-soft: #bfe0e6;
+  --color-rose-soft: #f7c9d1;
+  --color-honey-soft: #fbe6bd;
+  --color-sage-soft: #cfe3d2;
+
   --color-forest: #1f3a2e;
   --color-burgundy: #b31e3c;
   --color-midnight: #27262d;
@@ -561,7 +567,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     max-width: 100%;
   }
   body {
-    background: var(--color-paper-50);
+    background: var(--color-paper-0);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -577,6 +583,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     background: var(--color-crimson);
     color: var(--color-ivory);
   }
+  /* Sections we send people to are focused for the keyboard, not outlined. */
+  :where(section, main, div)[tabindex="-1"]:focus-visible { outline: none; }
   :focus-visible {
     outline: 2px solid var(--color-champagne);
     outline-offset: 3px;
@@ -609,7 +617,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   color: var(--color-ivory);
 }
 .surface-paper {
-  background: var(--color-paper-50);
+  background: var(--color-paper-0);
   color: var(--color-ink);
 }
 
@@ -624,10 +632,10 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 /* 1. Display LG */
 .t-display-l {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1.04;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.034em;
 }
 /* 2. Display MD */
 .t-display-m {
@@ -635,23 +643,23 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   font-weight: 700;
   font-size: clamp(2rem, 4.2vw, 3rem);
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.032em;
 }
 /* 3. Headline LG */
 .t-heading-l {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 680;
   font-size: clamp(1.625rem, 3vw, 2.25rem);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.028em;
 }
 /* 4. Headline MD */
 .t-heading-m {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 650;
   font-size: clamp(1.375rem, 2.2vw, 1.75rem);
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 /* 5. Title LG (modal headers, key cards) */
 .t-title-l {
@@ -693,18 +701,15 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .t-label {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
 }
 .t-meta {
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 .font-accent,
@@ -793,30 +798,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   z-index: 2;
 }
 
-/* ── Unified Framed Card System (all cards site-wide) ─────────────────── */
+/* ── Cards: no frame round a frame. The photo or the coloured surface is the card. ── */
 .oxd-card {
   position: relative;
-  background-color: #ffffff;
-  border: 1px solid rgb(224 210 192 / 0.85);
-  border-radius: 26px;
-  padding: 8px;
-  box-shadow:
-    0 4px 16px -4px rgb(39 38 45 / 0.08),
-    0 1px 4px rgb(39 38 45 / 0.04);
-  transition:
-    box-shadow var(--transition-duration-base) var(--ease-emphasis),
-    border-color var(--transition-duration-base) var(--ease-standard);
-}
-/* The card never moves under the pointer: a lift or a press-shrink shifts the
-   click target, so a click that starts on the edge can end outside it and never
-   open the trip. Hover and press are shown with border, shadow and tone only. */
-@media (hover: hover) and (pointer: fine) {
-  .oxd-card--interactive:hover {
-    border-color: rgb(199 168 107 / 0.65);
-    box-shadow:
-      0 20px 38px -12px rgb(39 38 45 / 0.16),
-      0 4px 12px rgb(39 38 45 / 0.05);
-  }
 }
 .oxd-card--interactive:active .oxd-card__media {
   opacity: 0.92;
@@ -825,12 +809,12 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   position: relative;
   overflow: hidden;
   transition: opacity var(--transition-duration-quick) var(--ease-standard);
-  border-radius: 18px;
+  border-radius: 28px;
   background-color: var(--color-paper-100);
 }
 .oxd-card__surface {
-  border-radius: 18px;
-  background-color: var(--color-paper-0);
+  border-radius: 28px;
+  background-color: var(--color-paper-50);
 }
 
 /* ── Buttons ──────────────────────────────────────────────── */
@@ -843,9 +827,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   padding: 0 22px;
   border-radius: var(--radius-control);
   font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  letter-spacing: -0.005em;
   border: 1px solid transparent;
   transition:
     background-color var(--transition-duration-base) var(--ease-standard),
@@ -888,10 +871,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  font-size: 0.8125rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid currentColor;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   padding-bottom: 3px;
   transition: gap var(--transition-duration-base) var(--ease-emphasis), opacity var(--transition-duration-quick) var(--ease-standard);
 }
@@ -958,10 +939,8 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   gap: 6px;
 }
 .field label {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .field input,
 .field select,
@@ -1553,12 +1532,24 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   font-weight: 500 !important;
 }
 
+/* The guest site's own notes: a dark pill with a coloured mark, readable over any page. */
+.onex-inter-toast {
+  background: var(--color-ink) !important;
+  color: var(--color-ivory) !important;
+  border: 0 !important;
+  box-shadow: 0 10px 30px rgb(39 38 45 / 0.22) !important;
+}
+.onex-inter-toast[data-type="success"] [data-icon] { color: #a9d6b8; }
+.onex-inter-toast[data-type="error"] [data-icon] { color: #f7a3b4; }
+.onex-inter-toast[data-type="info"] [data-icon] { color: #bfe0e6; }
+.onex-inter-toast [data-description] { color: rgb(255 250 242 / 0.78) !important; }
+
 /* ── Compact toast sizing — sonner defaults to a full-width mobile banner;
    this trims it to a small floating pill so it stops dominating the screen. */
 [data-sonner-toast] {
   padding: 11px 14px !important;
-  border-radius: 14px !important;
-  gap: 9px !important;
+  border-radius: 18px !important;
+  gap: 10px !important;
   min-height: 0 !important;
 }
 [data-sonner-toast] [data-icon] {
@@ -1581,8 +1572,13 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     --width: min(380px, calc(100vw - 24px)) !important;
   }
   [data-sonner-toaster] [data-sonner-toast] {
+    /* The toaster itself is offset from the left, so pushing the toast right ran it off the screen. */
     width: var(--width) !important;
-    margin-left: auto !important;
+    margin-left: 0 !important;
+  }
+  /* Guests have a tab bar or a pay bar down there: stay above it. */
+  [data-sonner-toaster].oxd-guest-toaster {
+    --mobile-offset-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   }
   [data-sonner-toaster][data-x-position="left"] [data-sonner-toast],
   [data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {
@@ -1743,49 +1739,61 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   animation: oxdShimmer 1.25s ease-in-out infinite;
 }
 
-/* ── Scroll scenes (home first) ─────────────────────────────── */
-/* Masked line rise: each line slides up out of its own clip. */
-.mask-line {
-  display: block;
-  overflow: clip;
-  padding-block: 0.06em 0.12em;
-  margin-block: -0.06em -0.12em;
+/* ── The coloured block: what's next, in words, with a photo of the place behind its curved edge ── */
+.oxd-hero,
+.oxd-block,
+.oxd-hill {
+  --bend: clamp(28px, 4.5vw, 64px);
 }
-.mask-line > * {
-  display: block;
-  animation: mask-line-rise var(--transition-duration-scene) var(--ease-emphasis) both;
+.oxd-hero,
+.oxd-block {
+  border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
 }
-@keyframes mask-line-rise {
-  from { transform: translateY(108%); }
+.oxd-hero__words {
+  border-radius: 0 0 50% 50% / 0 0 var(--bend) var(--bend);
+}
+@media (min-width: 1024px) {
+  /* Widest at the top, so the logo in the middle of the header stays on the colour, never on the photo. */
+  .oxd-hero__words {
+    border-radius: 0 0 26% 0 / 0 0 100% 0;
+  }
+  .oxd-block {
+    border-radius: 32px;
+  }
+}
+/* A quieter band further down a page, curved top and bottom. */
+.oxd-hill {
+  border-radius: 50% / var(--bend);
+}
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 680;
+  font-size: clamp(1.375rem, 3vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+/* A section heading inside a page, one step below .h-section. */
+.h-block {
+  margin-bottom: 1.125rem;
+  font-weight: 680;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+.oxd-swap-in { animation: oxd-swap-in var(--transition-duration-base) var(--ease-standard); }
+@keyframes oxd-swap-in {
+  from { transform: translateY(8px); }
   to { transform: none; }
 }
-.hero-copy > .hero-title { animation: none; }
-
-/* Words that fill with ink as they scroll past (--fill set by script). */
-.text-fill {
-  color: transparent;
-  background-image: linear-gradient(90deg, var(--color-ink) var(--fill, 100%), rgb(39 38 45 / 0.2) var(--fill, 100%));
-  -webkit-background-clip: text;
-  background-clip: text;
+@media (prefers-reduced-motion: reduce) {
+  .oxd-swap-in { animation: none; }
 }
 
-/* Joining steps: a line drawn from one step to the next (--p set by script). */
-.join-line { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
-@media (min-width: 768px) {
-  .join-line { transform: scaleX(var(--p, 1)); }
-}
-.join-step { transition: opacity var(--transition-duration-base) var(--ease-standard); }
-.join-step[data-on="false"] { opacity: 0.4; }
-
+/* ── Scroll scenes (home first) ─────────────────────────────── */
 /* The membership card turns with the scroll (rotation set by script). */
 .card3d-turn { transform-style: preserve-3d; }
 
-@media (prefers-reduced-motion: reduce) {
-  .mask-line > * { animation: none; }
-  .text-fill { --fill: 100% !important; }
-  .join-line { --p: 1 !important; }
-  .join-step[data-on="false"] { opacity: 1; }
-}
 
 /* Trip page: day-by-day line (--p set by script) */
 .itinerary-line__drawn { transform-origin: 0 0; transform: scaleY(var(--p, 1)); }
@@ -1794,20 +1802,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: scale(0); }
 .itinerary-day[data-on="false"] .itinerary-day__dot { border-color: var(--color-paper-line); }
 
-/* Trip page: the photo grid opens out on arrival and the smaller tiles
-   follow (clip only, so nothing moves the layout). */
-.gallery-in { animation: gallery-settle var(--transition-duration-scene) var(--ease-emphasis) both; }
-@keyframes gallery-settle { from { clip-path: inset(5% 4% 5% 4% round 40px); } to { clip-path: inset(0 0 0 0 round 28px); } }
-.gallery-in > :not(:first-child) { animation: tile-open var(--transition-duration-slow) var(--ease-emphasis) both; }
-.gallery-in > :nth-child(2) { animation-delay: 120ms; }
-.gallery-in > :nth-child(3) { animation-delay: 200ms; }
-.gallery-in > :nth-child(4) { animation-delay: 280ms; }
-@keyframes tile-open { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-
 @media (prefers-reduced-motion: reduce) {
   .itinerary-line__drawn { --p: 1 !important; }
   .itinerary-day[data-on="false"] .itinerary-day__dot > span { transform: none; }
-  .gallery-in, .gallery-in > * { animation: none; }
 }
 
 /* Gentle float for hand-drawn art on success pages. */
@@ -1818,4 +1815,249 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
 .oxd-float { animation: oxd-float 5s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   .oxd-float { animation: none; }
+}
+
+/* ── Trip cover: a full-screen photo that softens towards the words on it ──
+   Two blurred copies of the same photo fade in down the page, a light blur then
+   a deeper one, so there is no edge where the softness starts. They are plain
+   filtered images rather than a backdrop filter: the phone paints them once
+   and scrolling stays smooth. The shade alone is enough for the words to read
+   if a copy never arrives. */
+.trip-cover__photo {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(100% + var(--rise, 0%));
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--at-phone, 50% 50%);
+}
+@media (min-width: 768px) {
+  .trip-cover__photo { height: 100%; object-position: var(--at-wide, 50% 50%); }
+}
+.trip-cover__soft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Only the sharp photo fades in. Moving the soft copies would redraw the blur on every frame. */
+.trip-cover__soft img.oxd-photo { opacity: 1; scale: 1; transition: none; }
+img.oxd-photo.trip-cover__photo { scale: 1; }
+.trip-cover__soft--near {
+  filter: blur(5px);
+  /* A hair larger, so the blur's own edge never shows at the sides. */
+  transform: scale(1.02);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 60%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 60%);
+}
+.trip-cover__soft--deep {
+  filter: blur(20px) saturate(1.15);
+  transform: scale(1.06);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 76%);
+  mask-image: linear-gradient(to bottom, transparent 50%, #000 76%);
+}
+.trip-cover__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Buttons and menu at the top, by the pixel; the name at the bottom, by the photo's height. */
+  --shade-top: linear-gradient(to bottom, rgb(28 27 33 / 0.64), rgb(28 27 33 / 0.5) 56px, rgb(28 27 33 / 0) 140px);
+  background:
+    var(--shade-top),
+    linear-gradient(to bottom, rgb(28 27 33 / 0) 36%, rgb(28 27 33 / 0.34) 52%, rgb(28 27 33 / 0.62) 68%, rgb(28 27 33 / 0.76) 100%);
+}
+@media (min-width: 1024px) {
+  .trip-cover__soft--near {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 42%, #000 62%);
+    mask-image: linear-gradient(to bottom, transparent 42%, #000 62%);
+  }
+  .trip-cover__soft--deep {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
+    mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
+  }
+  /* The name is taller here for the same half screen, so it starts higher on the photo. Most of the
+     shade gathers behind it, on the left, and leaves the rest of the picture its own light. */
+  .trip-cover__shade {
+    background:
+      var(--shade-top),
+      radial-gradient(ellipse 62% 86% at 14% 78%, rgb(28 27 33 / 0.56), rgb(28 27 33 / 0.4) 48%, rgb(28 27 33 / 0) 100%),
+      linear-gradient(to bottom, rgb(28 27 33 / 0) 40%, rgb(28 27 33 / 0.3) 66%, rgb(28 27 33 / 0.66) 100%);
+  }
+}
+
+/* The photo never takes more than half the screen, so the details start on the first one. */
+.trip-cover { height: 50vh; height: 50svh; min-height: 300px; max-height: 600px; }
+/* The page rises over the photo's lower edge on a soft curve. */
+.trip-sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: -28px;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-paper-0);
+}
+@media (min-width: 1024px) {
+  .trip-sheet { margin-top: -44px; border-radius: 44px 44px 0 0; }
+}
+/* Home's words start higher than a trip's name, so the soft shade does too. */
+@media (max-width: 1023px) {
+  .home-cover .trip-cover__shade {
+    background:
+      var(--shade-top),
+      linear-gradient(to bottom, rgb(28 27 33 / 0.06) 18%, rgb(28 27 33 / 0.5) 42%, rgb(28 27 33 / 0.68) 72%, rgb(28 27 33 / 0.8) 100%);
+  }
+}
+/* Home draws the curve on the photo instead, so the list of cities can open over what is below. */
+.home-cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 29px;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-paper-0);
+}
+@media (min-width: 1024px) { .home-cover::after { height: 45px; border-radius: 44px 44px 0 0; } }
+.trip-topbar {
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition: transform var(--transition-duration-base) var(--ease-emphasis), visibility 0s linear var(--transition-duration-base);
+}
+.trip-topbar[data-shown="true"] {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--transition-duration-base) var(--ease-emphasis);
+}
+.trip-tabs { top: calc(56px + env(safe-area-inset-top, 0px)); }
+@media (min-width: 1024px) {
+  .trip-tabs { top: 0; transition: top var(--transition-duration-slow) var(--ease-emphasis); }
+  .trip-tabs[data-header="true"] { top: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-topbar, .trip-topbar[data-shown="true"], .trip-tabs { transition: none; }
+}
+.trip-tabs__line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100px;
+  height: 3px;
+  background: var(--color-crimson);
+  opacity: 0;
+  transform-origin: left;
+  transition: transform var(--transition-duration-base) var(--ease-emphasis);
+}
+.trip-bar-mark { position: absolute; left: 0; top: calc(var(--name-end, 240px) - 52px); width: 1px; height: 1px; }
+.trip-cover__stage { transform-origin: 50% 0; }
+.trip-cover__dusk { position: absolute; inset: 0; background: rgb(28 27 33 / 0.5); opacity: 0; pointer-events: none; }
+
+/* ── Scroll motion on the trip page ──
+   Tied to the scroll position by the browser itself, so it follows the finger
+   exactly and costs the page's own code nothing. Only transform and opacity
+   move. A browser without scroll timelines shows the still version. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .trip-cover__stage {
+      animation: cover-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    .trip-cover__dusk {
+      animation: cover-dusk linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 45vh;
+    }
+    .trip-cover__tagline, .trip-cover__aside {
+      animation: cover-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 calc(var(--name-end, 240px) * 0.45);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+    .trip-cover__place {
+      transform-origin: 0 50%;
+      animation: name-shrink linear both, name-hand-over linear both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range: 0 var(--name-end, 240px), calc(var(--name-end, 240px) - 10px) var(--name-end, 240px);
+    }
+    /* The bar's own name appears only as the big one lands on it, so the two are never seen together. */
+    .trip-topbar [data-bar-name] {
+      animation: bar-arrive linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--name-end, 240px) - 10px) var(--name-end, 240px);
+    }
+    .trip-topbar, .trip-topbar[data-shown="true"] {
+      transform: none;
+      transition: none;
+      animation: bar-arrive linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--name-end, 240px) - 44px) var(--name-end, 240px);
+    }
+  }
+}
+@keyframes cover-drift { to { transform: translateY(18%); } }
+@keyframes cover-dusk { to { opacity: 1; } }
+@keyframes cover-leave { to { opacity: 0; } }
+@keyframes name-shrink { to { transform: translateX(var(--name-x, 38px)) scale(var(--name-scale, 0.4)); } }
+@keyframes name-hand-over { to { opacity: 0; } }
+@keyframes bar-arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* Rows and cards settle as they come up from the bottom edge, and are still by the time they can be read. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes settle { from { opacity: 0.35; transform: translateY(20px); } }
+
+/* ── Moving between pages ──
+   See lib/page-moves.ts. The parts both screens show travel; the rest fades.
+   Under 400ms, and taps go through to the new page while it plays. */
+::view-transition { pointer-events: none; }
+/* Starts gently, so the eye can follow the photo off its card, and lands softly. */
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+::view-transition-image-pair(move-photo) { overflow: clip; border-radius: 24px; }
+::view-transition-old(move-photo), ::view-transition-new(move-photo) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: normal; }
+/* The photo they tapped stays solid underneath while the other crop comes in over it: no dip, no flash.
+   Naming the animations replaces the browser's own, which add the two pictures' light together. */
+::view-transition-old(move-photo) { animation: none; }
+::view-transition-new(move-photo) { animation: bar-arrive 220ms ease-out both; }
+/* On a slow network the small picture they tapped stands in until the big one has loaded over it. */
+.trip-cover [data-move^="photo:"] { background-image: var(--moved-photo, none); background-size: cover; background-position: 50% 30%; }
+/* A photo that is already here when a page opens is simply there. */
+[data-moving] img.oxd-photo { transition: none; }
+/* Words keep their shape and grow from their own left edge, so nothing stretches. They change colour
+   once on the way, quickly, instead of two sets of letters fading through each other. */
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates), ::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { width: auto; height: 100%; object-fit: contain; object-position: 0 50%; }
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates) { animation: word-out 380ms linear both; }
+::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { animation: word-in 380ms linear both; }
+::view-transition-new(move-name):only-child, ::view-transition-new(move-price):only-child, ::view-transition-new(move-dates):only-child { animation: bar-arrive 200ms 60ms ease-out both; }
+::view-transition-old(move-name):only-child, ::view-transition-old(move-price):only-child, ::view-transition-old(move-dates):only-child { animation: cover-leave 120ms ease-in both; }
+/* The words, the buttons, the page and the bars sit on top of the travelling photo, not under it. */
+.trip-cover__words { view-transition-name: trip-words; }
+.trip-cover__buttons { view-transition-name: trip-buttons; }
+.trip-sheet--moves { view-transition-name: trip-sheet; }
+.trip-paybar { view-transition-name: trip-paybar; }
+.tab-bar { view-transition-name: tab-bar; }
+::view-transition-group(move-name), ::view-transition-group(move-price), ::view-transition-group(move-dates) { z-index: 3; }
+::view-transition-group(trip-paybar), ::view-transition-group(tab-bar) { z-index: 2; }
+::view-transition-new(trip-sheet):only-child { animation: rise-in 340ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-old(trip-sheet):only-child { animation: cover-leave 110ms ease-out both; }
+::view-transition-new(trip-paybar):only-child { animation: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-old(trip-paybar):only-child { animation: rise-in 160ms ease-in both reverse; }
+::view-transition-new(trip-words):only-child, ::view-transition-new(trip-buttons):only-child { animation: bar-arrive 180ms 120ms ease-out both; }
+::view-transition-old(trip-words):only-child, ::view-transition-old(trip-buttons):only-child { animation: cover-leave 120ms ease-in both; }
+@keyframes word-out { 0%, 32% { opacity: 1; } 44%, 100% { opacity: 0; } }
+@keyframes word-in { 0%, 32% { opacity: 0; } 44%, 100% { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(64px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Short phones: the dates are one tap away, the price and the button are not. */
+@media (max-height: 640px) { .home-cover__when { display: none; } }
+@media (max-height: 480px) { .home-cover { min-height: 248px; } .home-cover h1 { font-size: 1.75rem; } }
+/* A phone on its side: the photo keeps enough room for the buttons and the name. */
+@media (max-height: 480px) {
+  .trip-cover { min-height: 230px; }
+  .trip-cover__place { font-size: 2.25rem; }
 }

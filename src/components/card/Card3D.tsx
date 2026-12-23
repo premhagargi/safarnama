@@ -86,6 +86,7 @@ export function Card3D({
     setInteracting(false);
   }
 
+  const shade = tone === "paper" ? "shadow-[0_24px_48px_-12px_rgb(39_38_45/0.35)]" : "shadow-[0_40px_80px_rgb(0_0_0/0.55)]";
   const idle = !reduced && !interacting && !flipped;
 
   return (
@@ -94,11 +95,11 @@ export function Card3D({
         <div ref={turnRef} className="card3d-turn">
           <div ref={ref} className={`card3d ${idle ? "is-idle" : ""} ${interacting ? "is-active" : ""} ${flipped ? "is-flipped" : ""}`}>
             <div className="card3d__edge" />
-            <div className="card3d__face shadow-[0_40px_80px_rgb(0_0_0/0.55)]">
+            <div className={`card3d__face ${shade}`}>
               {front}
               <div className="card3d__sheen" />
             </div>
-            <div className="card3d__face card3d__face--back shadow-[0_40px_80px_rgb(0_0_0/0.55)]">{back}</div>
+            <div className={`card3d__face card3d__face--back ${shade}`}>{back}</div>
           </div>
         </div>
         <div className="card-shadow" aria-hidden />
@@ -107,12 +108,13 @@ export function Card3D({
         type="button"
         onClick={() => setFlipped((f) => !f)}
         aria-pressed={flipped}
+        aria-label={flipped ? "Show the front" : `Turn over ${label}`}
         className={`inline-flex min-h-11 items-center gap-2 px-3 transition-colors ${
           tone === "paper" ? "text-ink-muted hover:text-ink" : "text-ivory-muted hover:text-ivory"
         }`}
       >
         <Icon name="flip" size={16} />
-        <span className="t-meta">{flipped ? "Show the front" : `Turn over ${label}`}</span>
+        <span className="text-[0.9375rem] font-medium">{flipped ? "Show the front" : "Turn it over"}</span>
       </button>
     </div>
   );

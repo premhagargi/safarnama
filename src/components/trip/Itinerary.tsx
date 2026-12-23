@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
-import type { Photo } from "@/data/media";
+import { photosForHighlights, type Photo } from "@/data/media";
 import { originName } from "@/data/origins";
 import { originsForTrip } from "@/data/queries";
 import type { ItineraryDay, OriginCity, Trip } from "@/data/types";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { clock12 } from "@/lib/trip-stage";
 import { TripPhoto } from "./TripPhoto";
 
 /** Stops previewed on a day card before "See all". */
@@ -30,8 +31,19 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
   const total = trip.itinerary.length;
   // `day` is kept while closing so the dialog's exit animation has content.
   const current = trip.itinerary[day];
-  const photoFor = (i: number) => (photos.length ? photos[i % photos.length] : null);
-  const photo = photoFor(day);
+  // Under a day on phones: only a photo of something that day holds, and never the same one twice.
+  const shown = useMemo(() => {
+    const used = new Set<string>();
+    return trip.itinerary.map((d) => {
+      const left = photos.filter((p) => !used.has(p.src));
+      const hit = photosForHighlights([{ name: d.title, line: d.rows.filter((r) => r.kind === "experience").map((r) => `${r.title} ${r.line ?? ""}`).join(" ") }], left)?.[0] ?? null;
+      if (hit) used.add(hit.src);
+      return hit;
+    });
+  }, [trip.itinerary, photos]);
+  // Beside the list there is always a picture of the place, the day's own when it has one.
+  const photoFor = (i: number) => shown[i] ?? (photos.length ? photos[i % photos.length] : null);
+  const photo = shown[day];
 
   useEffect(() => {
     topRef.current?.parentElement?.scrollTo({ top: 0 });
@@ -82,53 +94,43 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
   return (
     <>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
-        <ol ref={listRef} className="itinerary-line relative grid gap-5 pl-9">
+        <ol ref={listRef} className="itinerary-line relative grid gap-6 pl-9">
           <span aria-hidden className="absolute bottom-8 left-[11px] top-7 w-px bg-paper-line" />
           <span aria-hidden className="itinerary-line__drawn absolute bottom-8 left-[10.5px] top-7 w-[2px] bg-crimson" />
           {trip.itinerary.map((d, i) => {
-            const strip = photoFor(i);
+            const strip = shown[i];
             return (
-              <li key={d.day} data-day className="itinerary-day relative">
-                <span aria-hidden className="itinerary-day__dot absolute -left-9 top-[18px] grid h-[23px] w-[23px] place-items-center rounded-full border-2 border-crimson bg-paper-50">
+              <li key={d.day} data-day className="itinerary-day relative pb-3">
+                <span aria-hidden className="itinerary-day__dot absolute -left-9 top-[3px] grid h-[23px] w-[23px] place-items-center rounded-full border-2 border-crimson bg-paper-0">
                   <span className="h-2 w-2 rounded-full bg-crimson" />
                 </span>
-                <div className="relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-paper-line bg-paper-0 transition-colors hover:border-ink/35">
-                  {strip ? (
-                    <div className="relative aspect-[5/2] bg-paper-100 lg:hidden">
-                      <TripPhoto photo={strip} sizes="100vw" />
-                    </div>
-                  ) : null}
-                  <div className="grid gap-3 p-5">
-                    <p className="t-meta text-ink-muted">Day {d.day}</p>
-                    <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-tight text-ink">{d.title}</h3>
-                    <ul className="grid gap-3 text-[0.9375rem] leading-snug">
-                      {d.rows.slice(0, PREVIEW).map((r) => (
-                        <li key={r.time + r.title} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2.5">
-                          <span className="tnum font-semibold text-ink-muted">{r.time}</span>
-                          <span className={r.kind === "experience" ? "font-bold text-ink" : "text-ink-soft"}>
-                            {r.title}
-                            {r.kind === "experience" ? (
-                              <Icon name="star" size={11} filled className="ml-1 inline-block align-baseline text-crimson" />
-                            ) : null}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDay(i);
-                        setOpen(true);
-                      }}
-                      aria-haspopup="dialog"
-                      className="mt-1 inline-flex cursor-pointer items-center gap-2 self-start pt-1 t-body-sm font-bold text-ink after:absolute after:inset-0 after:rounded-3xl"
-                    >
-                      {/* The dialog adds photos and details, so it is worth opening even when every stop already shows. */}
-                      {d.rows.length > PREVIEW ? `See all ${d.rows.length} stops` : "See the day in full"} <Icon name="arrow" size={14} />
-                      <span className="sr-only">for day {d.day}</span>
-                    </button>
+                <p className="text-base leading-7 text-ink-muted">Day {d.day}</p>
+                <h3 className="text-xl font-bold leading-snug tracking-[-0.02em] text-ink lg:text-2xl">{d.title}</h3>
+                {strip ? (
+                  <div className="relative mt-3 aspect-[16/10] overflow-hidden rounded-[24px] bg-paper-100 lg:hidden">
+                    <TripPhoto photo={strip} sizes="90vw" />
                   </div>
-                </div>
+                ) : null}
+                <ul className="mt-3 grid gap-2.5 text-base leading-snug">
+                  {d.rows.slice(0, PREVIEW).map((r) => (
+                    <li key={r.time + r.title} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3">
+                      <span className="tnum text-ink-muted">{clock12(r.time)}</span>
+                      <span className={r.kind === "experience" ? "font-semibold text-ink" : "text-ink-soft"}>{r.title}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDay(i);
+                    setOpen(true);
+                  }}
+                  aria-haspopup="dialog"
+                  className="mt-1.5 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-base font-semibold text-crimson underline-offset-4 hover:underline"
+                >
+                  {d.rows.length > PREVIEW ? `See all ${d.rows.length} stops` : "See the whole day"}
+                  <span className="sr-only"> of day {d.day}</span>
+                </button>
               </li>
             );
           })}
@@ -138,7 +140,7 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
         {photos.length ? (
           <div className="relative hidden lg:block">
             <div className="sticky top-28">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[24px] bg-paper-100">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-paper-100">
                 {trip.itinerary.map((d, i) => {
                   const p = photoFor(i);
                   return p ? (
@@ -152,7 +154,7 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
                     </div>
                   ) : null;
                 })}
-                <p className="tnum absolute bottom-4 left-4 rounded-full bg-night-900/75 px-3.5 py-1.5 t-body-sm font-semibold text-ivory">
+                <p className="tnum absolute bottom-4 left-4 rounded-full bg-paper-0 px-3.5 py-1.5 text-sm font-semibold text-ink">
                   Day {trip.itinerary[active]?.day ?? 1} of {total}
                 </p>
               </div>
@@ -204,10 +206,10 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
             </div>
           ) : null}
           <div className={`grid gap-4 p-5 sm:p-7 ${photo ? "" : "pt-16"}`}>
-            <p className="t-meta text-ink-muted">
+            <p className="text-base text-ink-muted">
               Day {current.day} of {total}
             </p>
-            <h2 id="day-dialog-title" className="t-heading-l text-ink">
+            <h2 id="day-dialog-title" className="-mt-3 text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-ink">
               {current.title}
             </h2>
             {day === 0 ? <GettingThere trip={trip} /> : null}
@@ -219,6 +221,14 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
   );
 }
 
+/** "Day 0 · 17:25" reads as "the day before at 5:25 pm"; "Day 1 · 12:30 · The fort" as "day 1 at 12:30 pm, The fort". */
+function legTime(raw: string): string {
+  const m = /^Day\s+(\d+)\s*·\s*(from\s+)?(\d{2}:\d{2})(?:\s*·\s*(.+))?$/.exec(raw);
+  if (!m) return raw;
+  const day = m[1] === "0" ? "the day before" : `day ${m[1]}`;
+  return `${day} ${m[2] ? "from" : "at"} ${clock12(m[3])}${m[4] ? `, ${m[4]}` : ""}`;
+}
+
 /** Transit from the visitor's city and the meeting point, shown on day one. */
 function GettingThere({ trip }: { trip: Trip }) {
   const { origin } = useOrigin();
@@ -227,7 +237,7 @@ function GettingThere({ trip }: { trip: Trip }) {
   const legs = trip.transit?.[active] ?? [];
 
   return (
-    <div className="grid gap-3 rounded-2xl border border-paper-line bg-paper-50 p-4 t-body-sm text-ink-soft">
+    <div className="grid gap-3 rounded-[20px] bg-honey-soft p-5 text-base leading-snug text-ink-soft">
       {trip.transit ? (
         <>
           {!origins.includes(origin) ? (
@@ -239,10 +249,10 @@ function GettingThere({ trip }: { trip: Trip }) {
             {legs.map((l) => (
               <li key={l.depart + l.from}>
                 <span className="font-semibold text-ink">
-                  {l.from} → {l.to}
+                  {l.from} to {l.to}
                 </span>
-                <span className="block text-ink-muted">
-                  {l.mode} · leaves {l.depart}, arrives {l.arrive}
+                <span className="block">
+                  {l.mode}. Leaves {legTime(l.depart)}, arrives {legTime(l.arrive)}
                 </span>
               </li>
             ))}
@@ -254,8 +264,8 @@ function GettingThere({ trip }: { trip: Trip }) {
           book.
         </p>
       )}
-      <p className="border-t border-paper-line pt-3">
-        <span className="font-semibold text-ink">Assembly:</span> {trip.assembly}
+      <p className="border-t border-ink/10 pt-3">
+        <span className="font-semibold text-ink">You meet the group:</span> {legTime(trip.assembly)}
       </p>
     </div>
   );
@@ -265,8 +275,8 @@ function Timeline({ day }: { day: ItineraryDay }) {
   return (
     <ol className="grid">
       {day.rows.map((r, i) => (
-        <li key={r.time + r.title} className="grid grid-cols-[52px_16px_minmax(0,1fr)] gap-x-3">
-          <span className="tnum pt-0.5 t-body-sm font-semibold text-ink-muted">{r.time}</span>
+        <li key={r.time + r.title} className="grid grid-cols-[4.5rem_16px_minmax(0,1fr)] gap-x-3">
+          <span className="tnum text-[0.9375rem] leading-6 text-ink-muted">{clock12(r.time)}</span>
           <span aria-hidden className="flex flex-col items-center">
             <span
               className={`mt-1.5 h-2.5 w-2.5 flex-none rounded-full border ${
@@ -276,9 +286,8 @@ function Timeline({ day }: { day: ItineraryDay }) {
             {i < day.rows.length - 1 ? <span className="mt-1 w-px flex-1 bg-paper-line" /> : null}
           </span>
           <span className="grid content-start gap-1 pb-5">
-            <span className="font-bold text-ink">{r.title}</span>
-            {r.line ? <span className="t-body-sm text-ink-muted">{r.line}</span> : null}
-            {r.duration ? <span className="t-meta text-ink-muted">{r.duration}</span> : null}
+            <span className="text-base font-semibold leading-6 text-ink">{r.title}</span>
+            {r.line ? <span className="text-base leading-snug text-ink-muted">{r.line}</span> : null}
           </span>
         </li>
       ))}
