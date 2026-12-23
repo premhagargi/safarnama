@@ -8,13 +8,11 @@ import {
   DestinationsListingSkeleton,
   StoriesListingSkeleton,
   StoryDetailSkeleton,
-  TripDetailSkeleton,
   TripListingSkeleton,
 } from "./PageSkeletons";
 
 export type SkeletonVariant =
   | "trip-listing"
-  | "trip-detail"
   | "destinations-listing"
   | "destination-detail"
   | "stories-listing"
@@ -34,8 +32,6 @@ function renderSkeleton(variant: SkeletonVariant) {
   switch (variant) {
     case "trip-listing":
       return <TripListingSkeleton />;
-    case "trip-detail":
-      return <TripDetailSkeleton />;
     case "destinations-listing":
       return <DestinationsListingSkeleton />;
     case "destination-detail":

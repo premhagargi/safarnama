@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, ViewTransition } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { TripRating } from "./TripRating";
@@ -56,6 +56,8 @@ export const TripCard = memo(function TripCard({
 
   return (
     <article className="photo-zoom group relative">
+      {/* On a tap, this photo grows into the one at the top of the trip's page. */}
+      <ViewTransition name={`trip-photo-${trip.slug}`} share={{ "open-trip": "trip-photo", default: "none" }} default="none">
       <div className="relative aspect-[4/3.3] w-full overflow-hidden rounded-[28px] bg-paper-100">
         <Scene
           destination={getDestination(trip.destination)}
@@ -71,12 +73,14 @@ export const TripCard = memo(function TripCard({
           </span>
         ) : null}
       </div>
+      </ViewTransition>
       <div className="grid gap-0.5 px-1 pt-4">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="min-w-0 truncate text-xl font-bold leading-snug tracking-[-0.02em] text-ink">
             {/* The link covers the whole card, photo included. */}
             <Link
               href={hrefQuery ? `${base}?${hrefQuery}` : base}
+              transitionTypes={["open-trip"]}
               className="after:absolute after:inset-0 after:z-10 after:rounded-[28px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ink"
             >
               {place.trim()}

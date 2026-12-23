@@ -16,12 +16,15 @@ export function OriginPicker({
   look = "chip",
   align = "right",
   drop = "down",
+  shown,
 }: {
   tone?: "night" | "paper";
   compact?: boolean;
   /** "plain" reads as part of the page, "From Mumbai", with no outline. */
-  look?: "chip" | "plain";
+  look?: "chip" | "plain" | "value";
   align?: "left" | "right";
+  /** With look "value": the city to show when a trip doesn't leave from theirs. */
+  shown?: string;
   /** Opens upwards where the picker sits near the bottom of the screen. */
   drop?: "down" | "up";
 }) {
@@ -58,24 +61,25 @@ export function OriginPicker({
 
   const night = tone === "night";
   const plain = look === "plain";
+  const value = look === "value";
 
   return (
     <div className="relative" onKeyDown={onKey}>
       <button
         ref={btn}
         type="button"
-        className={plain ? `-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-base transition-colors ${night ? "text-ivory hover:bg-ivory/15" : "text-ink hover:bg-paper-0/50"}` : `chip cursor-pointer ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
+        className={value ? "-mx-2 inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1 rounded-full px-2 text-ink underline-offset-4 hover:underline" : plain ? `-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-base transition-colors ${night ? "text-ivory hover:bg-ivory/15" : "text-ink hover:bg-paper-0/50"}` : `chip cursor-pointer ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
       >
-        {plain ? <HouseIcon name="pin" size={18} /> : <Icon name="pin" size={15} className={night ? "text-champagne" : "text-crimson"} />}
+        {value ? null : plain ? <HouseIcon name="pin" size={18} /> : <Icon name="pin" size={15} className={night ? "text-champagne" : "text-crimson"} />}
         <span>
-          {plain ? "From " : compact ? null : <span className={night ? "text-ivory-muted" : "text-ink-muted"}>Leaving from </span>}
-          <span className={plain ? "font-bold" : undefined}>{originName(origin)}</span>
+          {value ? <span className="sr-only">From </span> : plain ? "From " : compact ? null : <span className={night ? "text-ivory-muted" : "text-ink-muted"}>Leaving from </span>}
+          <span className={plain ? "font-bold" : value ? "font-[inherit]" : undefined}>{shown ?? originName(origin)}</span>
         </span>
-        {plain ? (
+        {plain || value ? (
           <HouseIcon name="chevronDown" size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
         ) : (
           <Icon name="chevron" size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />

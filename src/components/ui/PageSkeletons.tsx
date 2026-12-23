@@ -37,27 +37,6 @@ export function TripListingSkeleton() {
   );
 }
 
-/** The trip page's first screen: the photo's space, with the words waiting at the bottom. */
-export function TripDetailSkeleton() {
-  const bar = "rounded-full bg-ivory/15";
-  return (
-    <div className="surface-paper" aria-busy="true" aria-label="Loading the trip">
-      <div className="trip-cover flex h-[100svh] max-h-[1100px] min-h-[540px] animate-pulse flex-col justify-end bg-night-900 motion-reduce:animate-none">
-        <div className="wrap grid w-full gap-4 px-5 pb-6 md:px-8 lg:pb-14 xl:px-14">
-          <div className={`${bar} h-14 w-2/3 max-w-[420px] lg:h-24`} />
-          <div className={`${bar} h-5 w-1/2 max-w-[260px]`} />
-          <div className={`${bar} h-4 w-4/5 max-w-[380px]`} />
-          <div className="mt-4 flex items-end justify-between">
-            <div className={`${bar} h-8 w-28`} />
-            <div className={`${bar} h-13 w-36`} />
-          </div>
-        </div>
-      </div>
-      <div className="min-h-[60svh]" />
-    </div>
-  );
-}
-
 export function DestinationsListingSkeleton() {
   return (
     <div className="surface-paper min-h-[85svh] py-10 lg:py-14" aria-busy="true" aria-label="Loading destinations">

@@ -148,9 +148,9 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
               aria-label="Sort trips"
               value={sortBy}
               onChange={(e) => startTransition(() => setSortBy(e.target.value as SortOrder))}
-              className="h-12 w-full cursor-pointer appearance-none rounded-full bg-paper-100 pl-5 pr-11 text-base font-semibold text-ink outline-none transition-colors hover:bg-paper-line focus-visible:shadow-[inset_0_0_0_2px_var(--color-ink)]"
+              className="h-12 w-full cursor-pointer appearance-none rounded-full bg-paper-100 pl-5 pr-10 text-base font-semibold text-ink outline-none transition-colors hover:bg-paper-line focus-visible:shadow-[inset_0_0_0_2px_var(--color-ink)]"
             >
-              <option value="soonest">Soonest first</option>
+              <option value="soonest">Soonest</option>
               <option value="price-asc">Lowest price</option>
               <option value="price-desc">Highest price</option>
               <option value="seats">Filling up</option>

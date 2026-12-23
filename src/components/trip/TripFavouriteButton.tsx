@@ -10,7 +10,7 @@ export function TripFavouriteButton({
 }: {
   tripSlug: string;
   tripName: string;
-  variant?: "circle" | "pill" | "block";
+  variant?: "circle" | "bare" | "pill" | "block";
 }) {
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(tripSlug);
@@ -22,7 +22,9 @@ export function TripFavouriteButton({
       aria-pressed={saved}
       aria-label={saved ? `Remove ${tripName} from saved trips` : `Save ${tripName} to favourites`}
       className={
-        variant === "circle"
+        variant === "bare"
+          ? `grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-paper-100 ${saved ? "text-crimson" : "text-ink"}`
+          : variant === "circle"
           ? `grid h-11 w-11 place-items-center rounded-full transition-all active:scale-95 cursor-pointer ${
               saved ? "bg-crimson text-ivory" : "bg-paper-0 text-ink"
             }`
@@ -33,8 +35,8 @@ export function TripFavouriteButton({
             }`
       }
     >
-      <HouseIcon name="saved" size={variant === "circle" ? 18 : 16} filled={saved} />
-      {variant !== "circle" ? <span>{saved ? "Saved" : "Save"}</span> : null}
+      <HouseIcon name="saved" size={variant === "bare" ? 22 : variant === "circle" ? 18 : 16} filled={saved} />
+      {variant !== "circle" && variant !== "bare" ? <span>{saved ? "Saved" : "Save"}</span> : null}
     </button>
   );
 }

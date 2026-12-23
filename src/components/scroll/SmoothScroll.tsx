@@ -50,7 +50,9 @@ export function SmoothScroll() {
       const el = document.querySelector<HTMLElement>(hash);
       if (!el) return;
       e.preventDefault();
-      scrollTo(el, { offset: -80, immediate: reduced });
+      // Pages with bars of their own say how much room they need with scroll-margin-top.
+      const room = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 80;
+      scrollTo(el, { offset: -room, immediate: reduced });
       // The next Tab starts from where they landed.
       if (el.tabIndex < 0 && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });

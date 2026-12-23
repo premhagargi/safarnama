@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { TripCard } from "./TripCard";
 import { TripCover } from "./TripCover";
 import { TripPhotos } from "./TripGallery";
@@ -11,7 +10,8 @@ import { TripPhoto } from "./TripPhoto";
 import { TripRatingLink } from "./TripRating";
 import { TripReviews } from "./TripReviews";
 import { ItineraryDays } from "./Itinerary";
-import { MobileBookingBar, ReadMore, TripDates, TripPriceCard } from "./TripInteractive";
+import { TripTabs, TripTopBar, type TripTab } from "./TripBars";
+import { MobileBookingBar, ReadMore, TripDates, TripGlance, TripPriceCard } from "./TripInteractive";
 import { getDestination } from "@/data/destinations";
 import { photosFor, photosForHighlights } from "@/data/media";
 import { relatedTripsFor, tripPath } from "@/data/queries";
@@ -26,9 +26,15 @@ function whenText(when: string): string {
   return m ? `Day ${m[1]}, ${clock12(m[2])}` : when;
 }
 
+/** "Day 1 · from 13:00 · Shillong, Laitumkhrah" as "Shillong, Laitumkhrah, from 1 pm". */
+function meetText(raw: string): [string, string] | null {
+  const m = /^Day\s+0*(\d+)\s*·\s*(from\s+)?(\d{2}:\d{2})\s*·\s*(.+)$/.exec(raw);
+  return m ? [`You meet on day ${m[1]}`, `${m[4]}, ${m[2] ?? ""}${clock12(m[3])}`] : null;
+}
+
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-5 lg:gap-7">
+    <section id={id} aria-labelledby={`${id}-h`} className="grid scroll-mt-[124px] grid-cols-[minmax(0,1fr)] gap-5 lg:gap-7">
       <h2 id={`${id}-h`} className="h-section text-ink">
         {title}
       </h2>
@@ -48,11 +54,12 @@ export async function TripDetail({ trip }: { trip: Trip }) {
   // Pictures only when each highlight has one that shows it; otherwise the one-line stories carry it.
   const highlightPhotos = photosForHighlights(highlights, photos);
 
+  const meet = meetText(trip.assembly);
   const facts: [string, string][] = [
-    ["How long", `${trip.days} days, ${trip.nights} nights`],
     ["Pace", trip.pace],
     [trip.type === "tour" ? "Group" : "Who", trip.groupSize],
     ["Good for", trip.bestFor],
+    ...(meet ? [meet] : []),
   ];
 
   const included: { title: string; items: string[]; muted?: boolean }[] = [
@@ -65,21 +72,35 @@ export async function TripDetail({ trip }: { trip: Trip }) {
     { title: "Not included", items: trip.excluded, muted: true },
   ];
 
+  const tabs: TripTab[] = [
+    { id: "dates", label: "Dates" },
+    { id: "overview", label: "The trip" },
+    ...(photos.length > 1 ? [{ id: "photos", label: "Photos", count: photos.length }] : []),
+    { id: "itinerary", label: "Day by day" },
+    ...(reviews ? [{ id: "reviews", label: "Reviews" }] : []),
+    { id: "stay", label: "Included" },
+    { id: "faq", label: "Questions" },
+  ];
+
   return (
     <div className="surface-paper relative overflow-x-clip">
-      <SkeletonGate variant="trip-detail" />
       <JsonLd data={tripLd(trip, dest)} />
 
-      <TripCover trip={trip} destination={dest} section={section} photoCount={photos.length}>
+      <TripCover trip={trip} destination={dest} section={section} photos={photos}>
         {reviews ? <TripRatingLink average={reviews.average} count={reviews.count} tone="night" /> : null}
       </TripCover>
 
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-20 pt-10 md:px-8 lg:gap-20 lg:pb-28 lg:pt-8 xl:px-14">
-        <div className="hidden lg:-mb-8 lg:block">
+      <TripTopBar trip={trip} destination={dest} back={section} />
+
+      <div className="trip-sheet">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-20 pt-5 md:px-8 lg:gap-20 lg:pb-28 lg:pt-8 xl:px-14">
+        <div className="hidden lg:-mb-14 lg:block">
           <Breadcrumbs items={[section, { name: trip.name.split(":")[0].trim(), href: tripPath(trip) }]} tone="paper" />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 xl:gap-24">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-14 lg:gap-20">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:gap-20">
+            <div className="lg:-mb-12"><TripGlance trip={trip} /></div>
+            <div className="-mt-12 contents"><TripTabs tabs={tabs} /></div>
             <Section id="dates" title="Pick a date">
               <TripDates trip={trip} />
             </Section>
@@ -106,7 +127,9 @@ export async function TripDetail({ trip }: { trip: Trip }) {
               </dl>
             </Section>
 
-            <TripPhotos photos={photos} title={trip.name} />
+            <section id="photos" aria-label="Photos" className="min-w-0 scroll-mt-[124px]">
+              <TripPhotos photos={photos} title={trip.name} />
+            </section>
 
             <Section id="experiences" title="What you’ll remember">
               <ul className={`grid gap-x-8 gap-y-7 ${highlightPhotos ? "sm:grid-cols-3" : ""}`}>
@@ -191,6 +214,7 @@ export async function TripDetail({ trip }: { trip: Trip }) {
             ))}
           </ul>
         </section>
+      </div>
       </div>
 
       <MobileBookingBar trip={trip} />

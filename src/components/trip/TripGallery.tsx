@@ -1,11 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
 import type { Photo } from "@/data/media";
-import { OPEN_PHOTOS } from "./TripInteractive";
 import { TripPhoto } from "./TripPhoto";
+
+const IN_VIEWER = "oxdPhotos";
+const OPEN_PHOTOS = "oxd-open-trip-photos";
+/** Sent when the viewer closes, with the photo it was on. */
+export const PHOTOS_CLOSED = "oxd-trip-photos-closed";
+/** Opens the full-screen viewer that lives with the photo strip, on this photo. */
+export function openPhotos(src?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_PHOTOS, { detail: { src } }));
+}
 
 /** Wide screens: one row whose photos take different widths, so it reads as pictures and not as a grid. */
 const WIDTHS: Record<number, string[]> = {
@@ -22,16 +30,24 @@ const WIDTHS: Record<number, string[]> = {
 export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [open, setOpen] = useState<number | null>(null);
+  const usable = useMemo(() => photos.filter((p) => !failed.includes(p.src)), [photos, failed]);
+  // The viewer gets its own step in the browser's history, so the phone's Back closes it and not the page.
+  const openAt = (i: number) => {
+    window.history.pushState({ ...window.history.state, [IN_VIEWER]: true }, "");
+    setOpen(i);
+  };
   const onFail = useCallback((src: string) => {
     setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
   }, []);
   useEffect(() => {
-    const show = () => setOpen(0);
+    const show = (e: Event) => {
+      const src = (e as CustomEvent<{ src?: string }>).detail?.src;
+      openAt(Math.max(0, usable.findIndex((p) => p.src === src)));
+    };
     window.addEventListener(OPEN_PHOTOS, show);
     return () => window.removeEventListener(OPEN_PHOTOS, show);
-  }, []);
+  }, [usable]);
 
-  const usable = photos.filter((p) => !failed.includes(p.src));
   const strip = usable.slice(1, 4);
   const widths = WIDTHS[strip.length] ?? [];
 
@@ -43,7 +59,7 @@ export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }
             <li key={photo.src} className={`w-[78%] flex-none snap-start md:w-[46%] lg:w-auto lg:min-w-0 ${widths[i]}`}>
               <button
                 type="button"
-                onClick={() => setOpen(i + 1)}
+                onClick={() => openAt(i + 1)}
                 aria-label={`Open photo: ${photo.alt}`}
                 className="photo-zoom relative block aspect-[4/3.6] w-full cursor-pointer overflow-hidden rounded-[28px] bg-paper-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:aspect-auto lg:h-[400px]"
               >
@@ -54,7 +70,11 @@ export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }
         </ul>
       ) : null}
       {open !== null && usable.length > 0 ? (
-        <Lightbox photos={usable} title={title} start={Math.min(open, usable.length - 1)} onClose={() => setOpen(null)} />
+        <Lightbox photos={usable} title={title} start={Math.min(open, usable.length - 1)} onClose={(at) => {
+            setOpen(null);
+            window.dispatchEvent(new CustomEvent(PHOTOS_CLOSED, { detail: { src: usable[at]?.src } }));
+            if (window.history.state?.[IN_VIEWER]) window.history.back();
+          }} />
       ) : null}
     </>
   );
@@ -86,6 +106,8 @@ function Lightbox({
   const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
   const panTouchRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
   const lastTouchTimeRef = useRef<number>(0);
+  const tapRef = useRef<{ t: number; x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const last = photos.length - 1;
 
   // Reset zoom and pan whenever index changes
@@ -119,6 +141,13 @@ function Lightbox({
     return () => document.documentElement.classList.remove("lock-scroll");
   }, []);
 
+  // Back closes the viewer; the photo it was on is kept.
+  useEffect(() => {
+    const onBack = () => dialogRef.current?.close();
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") step(-1);
@@ -145,10 +174,14 @@ function Lightbox({
       return;
     }
 
+    zoomAt(e.clientX, e.clientY);
+  };
+
+  const zoomAt = (x: number, y: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (rect && rect.width > 0 && rect.height > 0) {
-      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      const xPct = Math.max(0, Math.min(100, ((x - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((y - rect.top) / rect.height) * 100));
       setOrigin({ x: xPct, y: yPct });
     } else {
       setOrigin({ x: 50, y: 50 });
@@ -157,8 +190,20 @@ function Lightbox({
     setScale(2.2);
   };
 
+  /** Two quick taps in the same spot zoom in there, and out again. */
+  const noteTap = (x: number, y: number) => {
+    const last = tapRef.current;
+    const now = Date.now();
+    if (last && now - last.t < 320 && Math.hypot(x - last.x, y - last.y) < 32) {
+      tapRef.current = null;
+      if (scale > 1) resetZoom();
+      else zoomAt(x, y);
+    } else tapRef.current = { t: now, x, y };
+  };
+
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     lastTouchTimeRef.current = Date.now();
+    touchStartRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     if (e.touches.length === 2) {
       const t1 = e.touches[0];
       const t2 = e.touches[1];
@@ -233,6 +278,10 @@ function Lightbox({
       pinchRef.current = null;
     }
     if (e.touches.length === 0) {
+      const t = e.changedTouches[0];
+      const from = touchStartRef.current;
+      if (t && from && Math.hypot(t.clientX - from.x, t.clientY - from.y) < 10) noteTap(t.clientX, t.clientY);
+      else tapRef.current = null;
       panTouchRef.current = null;
       setIsInteracting(false);
       // Swiping between photos is handled by the photo stack itself.
@@ -306,7 +355,8 @@ function Lightbox({
               <TripPhoto
                 photo={photos[i]}
                 eager
-                sizes="100vw"
+                // Zoomed in, the browser fetches a sharper copy.
+                sizes={active && scale > 1 ? "220vw" : "100vw"}
                 className="absolute inset-0 h-full w-full object-contain lg:px-24"
               />
             </div>
@@ -325,7 +375,10 @@ function Lightbox({
       </div>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 py-4">
-        <p className="px-4 text-center t-body-sm font-semibold">{title}</p>
+        <p className="px-4 text-center text-[0.9375rem] font-semibold">
+          {title}
+          <span className="block font-normal text-ivory-muted lg:hidden">Double-tap or pinch to zoom</span>
+        </p>
         <div ref={thumbsRef} className="no-scrollbar relative mx-auto flex max-w-full gap-3 overflow-x-auto px-4 py-1">
           {photos.map((p, i) => (
             <button
