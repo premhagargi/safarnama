@@ -16,7 +16,7 @@ function siteUrl(): string {
   if (set) return set.replace(/\/+$/, "");
   const host = (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)?.trim();
   if (host) return `https://${host.replace(/\/+$/, "")}`;
-  return "https://onexdestiny.com";
+  return "https://onexdestiny.vercel.app";
 }
 
 export const SITE = {
@@ -27,8 +27,8 @@ export const SITE = {
   /**
    * The address search engines and shared links should use. NEXT_PUBLIC_SITE_URL wins when set.
    * Otherwise it is the project's production address on Vercel: the custom domain once one is
-   * added there, and the vercel.app address until then. onexdestiny.com is only the last
-   * fallback for local builds, because it does not serve this site yet.
+   * added there, and the vercel.app address until then (Prem chose the vercel.app address,
+   * 24 Dec 2026). The last fallback, for local builds, is that same address.
    */
   url: siteUrl(),
   locale: "en_IN",

@@ -13,14 +13,15 @@ import {
   quote,
   renderEmail,
 } from "./email-template";
-import { supportPhone } from "@/lib/site";
+import { supportPhone, SITE } from "@/lib/site";
 
 const SMTP_USER = process.env.SMTP_USER || "";
 const SMTP_PASS = process.env.SMTP_PASS || "";
 const SMTP_HOST = process.env.SMTP_HOST || "smtp.gmail.com";
 const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
 const SMTP_SECURE = process.env.SMTP_SECURE === "true" || SMTP_PORT === 465;
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
+// The site's own address: NEXT_PUBLIC_SITE_URL when set, otherwise Vercel's production address.
+const SITE_URL = SITE.url;
 
 const CONCIERGE_HOURS =
   "Our team replies within three hours between 08:00 and 22:00 IST.";

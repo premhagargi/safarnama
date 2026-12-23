@@ -13,6 +13,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getAdminAuthFromRequest, getAuthFromRequest } from "@/lib/auth";
 import { ok, unauthorized, forbidden, notFound, serverError } from "@/lib/api";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest) {
       referral: scout.referralLink
         ? {
             code: scout.referralLink.code,
-            link: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/r/${scout.referralLink.code}`,
+            link: `${SITE.url}/r/${scout.referralLink.code}`,
             clicks: scout.referralLink.clicks,
             conversions: scout.totalConverted,
             unlockPayload: scout.referralLink.unlockPayload,

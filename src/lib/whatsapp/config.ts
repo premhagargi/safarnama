@@ -12,6 +12,7 @@
  * start messaging customers by accident.
  */
 import { normalizePhoneNumber } from "@/lib/phone";
+import { SITE } from "@/lib/site";
 
 export type WhatsAppMode = "sandbox" | "test" | "live";
 
@@ -64,5 +65,5 @@ export function maskPhone(phone: string): string {
 }
 
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com").replace(/\/+$/, "");
+  return SITE.url.replace(/\/+$/, "");
 }
