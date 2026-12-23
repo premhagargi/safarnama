@@ -41,10 +41,10 @@ export function TripHero({ view, place, refund, children }: { view: TripView; pl
       </div>
       {spot ? (
         <svg
-          viewBox="60 40 280 240"
+          viewBox="52 34 304 256"
           aria-hidden="true"
           focusable="false"
-          className="-mb-2 -mr-4 ml-auto mt-1 h-auto w-[56%] max-w-[240px] lg:absolute lg:bottom-6 lg:right-6 lg:m-0 lg:w-[17rem] lg:max-w-none"
+          className="ml-auto mr-5 mt-1 h-auto w-[54%] max-w-[230px] lg:absolute lg:bottom-6 lg:right-6 lg:m-0 lg:w-[17rem] lg:max-w-none"
           // Our own static artwork; no user input reaches it.
           dangerouslySetInnerHTML={{ __html: TRIP_SPOTS[spot] }}
         />

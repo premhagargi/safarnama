@@ -120,7 +120,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
           <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
         ) : view.stage === "pay" && canPay ? (
           <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
-        ) : onTheWay ? (
+        ) : onTheWay || view.stage === "pay" ? (
           <a href={`tel:${phone.e164}`} className={view.tone === "night" ? `${pill} bg-ivory text-ink hover:bg-white` : primary}>
             <Icon name="phone" size={18} />
             Call us

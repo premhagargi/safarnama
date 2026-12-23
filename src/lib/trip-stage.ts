@@ -161,7 +161,7 @@ function docSteps(docs: TripDocs | null, names: string[], rule: ReturnType<typeo
     const of = (...s: VisaStatus[]) => docs.people!.filter((p) => p.visa && s.includes(p.visa)).length;
     const title = `${visaWord(rule.country)} ${n === 1 ? "visa" : "visas"}`;
     const by = shortDay(visaDoneBy(rule, start));
-    if (of("APPROVED") === n) steps.push({ title, detail: n === 1 ? "Approved" : `All ${n} approved`, state: "done" });
+    if (of("APPROVED") === n) steps.push({ title, detail: n === 1 ? "Approved" : n === 2 ? "Both approved" : `All ${n} approved`, state: "done" });
     else if (rule.route === "TEAM") {
       if (of("NOT_STARTED", "REJECTED") > 0) {
         const ready = docs.people.every((p) => p.doc === "SUBMITTED" || p.doc === "CHECKED");

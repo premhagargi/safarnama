@@ -31,11 +31,11 @@ export function TripSteps({ steps }: { steps: Step[] }) {
               {s.title}
               <span className="sr-only">{s.state === "done" ? ", done" : s.state === "now" ? ", in progress" : ", later"}</span>
             </span>
-            {s.detail ? <span className="block text-[0.9375rem] leading-snug text-ink-muted">{s.detail}</span> : null}
           </span>
           {s.who && s.state !== "done" ? (
             <span className={`text-sm font-semibold leading-6 ${s.who === "you" && s.state === "now" ? "text-crimson-deep" : "text-ink-muted"}`}>{WHO[s.who]}</span>
           ) : null}
+          {s.detail ? <span className="col-span-2 col-start-2 text-[0.9375rem] leading-snug text-ink-muted">{s.detail}</span> : null}
         </li>
       ))}
     </ol>
