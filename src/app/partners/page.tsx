@@ -1,9 +1,9 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { PartnerApply } from "@/components/forms/PartnerApply";
-import { SectionHead, Meridian } from "@/components/ui/primitives";
-import { Icon } from "@/components/ui/Icon";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
+import { Rows, SplitSection } from "@/components/ui/Rows";
 import { ORIGINS } from "@/data/origins";
-import { DESTINATIONS } from "@/data/destinations";
+import { DESTINATIONS, getDestination } from "@/data/destinations";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -19,6 +19,19 @@ const CATEGORIES = [
   ["Wellness", "Spas and treatment houses"],
   ["Transport", "Coaches, tempo travellers and car services"],
   ["Activities", "Guides, naturalists, boats, walks and workshops"],
+] as const;
+
+const STEPS = [
+  ["Tell us", "A short form: who you are, what you do and where."],
+  ["We look", "The team checks your business, and may ask for more or come and see it."],
+  ["You’re in", "You become a partner for stays, meals, transport or activities."],
+  ["On the trip", "We add you to the trips that fit, and photograph you properly."],
+] as const;
+
+const TERMS = [
+  "We take or edit every photo ourselves, so you look as good as you are.",
+  "Partners aren’t listed on the site. Guests meet you as part of the trip.",
+  "Guests pay One X Destiny. We agree the terms with you directly.",
 ];
 
 export default function PartnersPage() {
@@ -26,76 +39,45 @@ export default function PartnersPage() {
     <>
       <PageHero
         crumbs={[{ name: "Partners", href: "/partners/" }]}
-        title={
-          <>
-            Be part of the itinerary.
-          </>
-        }
-        intro="We build trips around places that are genuinely good at what they do. If that’s you, tell us about your business. We review every application, and approved partners are used in our Tours and Vacations."
+        title="Be part of the trip."
+        intro="We build trips around places that are good at what they do. If that’s you, tell us about your business."
+        art={getDestination("kutch")}
+        tone="honey"
       />
-
-      <section className="surface-paper section">
-        <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead title={<>Five kinds of partner</>} />
-          <ul className="grid border-t border-paper-line">
-            {CATEGORIES.map(([k, v]) => (
-              <li key={k} className="grid gap-1 border-b border-paper-line py-5 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-6">
-                <span className="t-heading-m">{k}</span>
-                <span className="text-ink-muted">{v}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="surface-paper bg-paper-100/50 section border-y border-paper-line">
-        <div className="wrap grid gap-12">
-          <div className="grid gap-6">
-            <Meridian>How it works</Meridian>
-            <h2 className="t-display-m text-ink">
-              Sign up, we review, we build you in.
-            </h2>
-          </div>
-          <ol className="grid gap-px overflow-hidden rounded-3xl border border-paper-line bg-paper-line md:grid-cols-4">
-            {[
-              ["Sign up", "A short form: who you are, what you do, where."],
-              ["Review", "The team checks your business and may ask for more detail or a visit."],
-              ["Approved", "You become a One X Destiny partner for stays, meals, transport or activities."],
-              ["In the itinerary", "We attach you to the trips that fit — and photograph you properly."],
-            ].map(([k, v], i) => (
-              <li key={k} className="grid content-start gap-3 bg-paper-0 p-6">
-                <span className="font-[family-name:var(--font-mono)] text-[1.75rem] leading-none text-crimson">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="t-heading-m text-ink">{k}</h3>
-                <p className="text-[0.9375rem] text-ink-muted">{v}</p>
-              </li>
-            ))}
-          </ol>
-          <ul className="grid gap-4 md:grid-cols-3">
-            {[
-              "We photograph or grade every image ourselves, so you look as good as you are.",
-              "Partners aren’t listed publicly — guests meet you as part of the trip.",
-              "Guests pay One X Destiny. Commercial terms are agreed with you directly.",
-            ].map((x) => (
-              <li key={x} className="flex gap-3 text-ink-soft">
-                <Icon name="check" size={18} className="mt-0.5 flex-none text-crimson" />
-                {x}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="apply" className="surface-paper section">
-        <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead title={<>Tell us about your business</>} intro="We review every application carefully and reply within seven business days." />
-          <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10">
-            <PartnerApply
-              categories={CATEGORIES.map(([k]) => k)}
-              places={[...new Set([...ORIGINS.map((o) => o.name), ...DESTINATIONS.map((d) => d.city)])]}
-            />
+      <SplitSection id="kinds" title="Who we work with">
+        <Rows items={CATEGORIES} />
+      </SplitSection>
+      <section aria-labelledby="works-h" className="bg-paper-0">
+        <div className="oxd-hill bg-sage-soft">
+          <div className="wrap grid gap-10 px-5 py-20 md:px-8 lg:gap-14 lg:py-32 xl:px-14">
+            <h2 id="works-h" className="h-section text-ink">How it works</h2>
+            <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+              {STEPS.map(([k, v]) => (
+                <li key={k} className="grid content-start gap-1.5">
+                  <h3 className="text-xl font-bold leading-snug tracking-[-0.02em] text-ink">{k}</h3>
+                  <p className="text-base leading-normal text-ink-soft">{v}</p>
+                </li>
+              ))}
+            </ol>
+            <ul className="grid gap-4 border-t border-ink/10 pt-8 md:grid-cols-3 md:gap-10 lg:pt-10">
+              {TERMS.map((x) => (
+                <li key={x} className="flex items-start gap-3 text-base leading-snug text-ink">
+                  <HouseIcon name="check" size={20} className="mt-px flex-none text-crimson" />
+                  {x}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
+      <div id="apply" className="scroll-mt-20">
+        <SplitSection id="apply-form" title="Tell us about your business" intro="We read every application and reply within seven working days.">
+          <PartnerApply
+            categories={CATEGORIES.map(([k]) => k)}
+            places={[...new Set([...ORIGINS.map((o) => o.name), ...DESTINATIONS.map((d) => d.city)])]}
+          />
+        </SplitSection>
+      </div>
     </>
   );
 }
