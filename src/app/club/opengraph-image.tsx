@@ -6,5 +6,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default async function Image() {
-  return renderCard({ ...siteCard("Perks from your first trip", "Early dates, journey credit and a members' card for people who travel with us."), kicker: "The One X Destiny Club", photo: "/media/club-hero-bg.webp" });
+  return renderCard({ ...siteCard("Perks from your first trip", "Early dates, journey credit and a members' card for people who travel with us."), kicker: "The One X Destiny Club", photo: "/media/home/first-light-friends.webp" });
 }

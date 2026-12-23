@@ -8,7 +8,8 @@ import { ClubDeskModal } from "@/components/club/ClubDeskModal";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "The One X Destiny Club — Member Privileges & Priority Departures",
+  title: "One X Destiny Club: member perks and early dates",
+  absoluteTitle: true,
   description:
     "Private travel membership earned after your first completed journey: small groups of 20 at most, unlisted seasonal departures, ₹5,000 journey credits, and priority booking.",
   path: "/club/",
