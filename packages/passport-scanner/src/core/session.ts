@@ -30,9 +30,12 @@ const TURNS = [180, 90, 270] as const;
 
 export class ScanSession {
   private hints = new HintKeeper();
-  private tally = new Tally();
+  private tally: Tally;
   private start: number | null = null;
   private last: Look | null = null;
+  /** What the reading before this one found, for readers so slow that one odd reading would fill a whole hint window. */
+  private before: Look["problems"] = {};
+  private reading: Look["problems"] = {};
   private steady = 0;
   private lastFound = -Infinity;
   private clearSince: number | null = null;
@@ -41,7 +44,10 @@ export class ScanSession {
   private hasText = false;
   private state: ScanState = { phase: "looking", hint: null, quad: null, offerSelf: false, offerAll: false, turn: 0, draft: null, spots: {} };
 
-  constructor(private today: string, private view: View = WHOLE) {}
+  /** `agree`: how many live frames must say the same before the photo. */
+  constructor(private today: string, private view: View = WHOLE, agree?: number) {
+    this.tally = new Tally(agree);
+  }
 
   get current() {
     return this.state;
@@ -50,7 +56,7 @@ export class ScanSession {
   push(f: Frame): ScanState {
     if (this.state.phase !== "looking" && this.state.phase !== "reading") return this.state;
     this.start ??= f.at;
-    this.frames++;
+    if (!f.repeat) this.frames++;
     const l = look(f, this.view);
     const turned = !!f.turn && !readable(l);
     if (readable(l)) this.lastFound = f.at;
@@ -59,15 +65,16 @@ export class ScanSession {
       ...this.state,
       offerSelf: waited >= PATIENCE.self,
       offerAll: waited >= PATIENCE.all,
-      turn: this.nextTurn(f, l),
+      turn: f.repeat ? this.state.turn : this.nextTurn(f, l),
     };
     // A sideways try that found nothing says nothing about the picture.
     if (turned) return (this.state = base);
 
     this.relax(l);
-    this.track(l, f.width);
+    this.sureOfCover(f, l);
     this.hasText = l.text;
-    if (this.steady >= 0) this.tally.add(l.first, l.second, l.printed);
+    if (!f.repeat) this.track(l, f.width);
+    if (!f.repeat && this.steady >= 0) this.tally.add(l.first, l.second, l.printed);
     const proven = this.tally.proven();
     const shoot = proven && ready(l) && this.steady >= 1 && l.second && lineKey(l.second) === lineKey(proven);
     const hint = shoot ? null : this.hints.step({ at: l.at, problems: l.problems, detail: details(l) });
@@ -76,6 +83,11 @@ export class ScanSession {
     if (!shoot && this.isWorn(l)) return (this.state = { ...base, phase: "worn", hint: null, quad: share(l, f), draft: this.tally.draft(this.today) });
     if (shoot) this.hints.clear();
     return (this.state = { ...base, phase: shoot ? "shoot" : l.second || l.first ? "reading" : "looking", hint, quad: share(l, f) });
+  }
+
+  /** Not yet: the phone moved just before the photo. The next frame that sits well asks again. */
+  wait() {
+    if (this.state.phase === "shoot" || this.state.phase === "worn") this.state = { ...this.state, phase: "reading" };
   }
 
   /**
@@ -109,6 +121,16 @@ export class ScanSession {
   /** After a glare tip the guest is meant to tilt the phone, so allow more tilt before complaining about that too. */
   private relax(l: Look) {
     if (this.glareShown && l.page && l.page.tilt < LIMITS.tiltAfterGlare && Math.abs(l.page.turn) <= LIMITS.turn) delete l.problems.tilted;
+  }
+
+  /** "Something covers the lines" can also be one bad reading, so a slow reader has to find it twice. */
+  private sureOfCover(f: Frame, l: Look) {
+    if (f.repeat === undefined) return;
+    if (!f.repeat) {
+      this.before = this.reading;
+      this.reading = { ...l.problems };
+    }
+    if (!this.before.covered || this.before.far) delete l.problems.covered;
   }
 
   private track(l: Look, width: number) {

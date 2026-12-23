@@ -103,6 +103,19 @@ function readTail(tail: string): { optional: string; optionalDigit: string; last
   return null;
 }
 
+/** With an optional field in use, a filler the reader skipped is put back only where that makes both remaining check digits right. */
+function mendTail(tail: string, right: (optional: string, digit: string, last: string) => boolean): ReturnType<typeof readTail> {
+  const short = 16 - tail.length;
+  if (short < 1 || short > 3) return null;
+  for (let i = 0; i < tail.length; i++) {
+    if (tail.charAt(i) !== "<" || tail.charAt(i - 1) === "<") continue;
+    const whole = tail.slice(0, i) + "<".repeat(short) + tail.slice(i);
+    const t = { optional: whole.slice(0, 14), optionalDigit: asDigits(whole.charAt(14)), last: asDigits(whole.charAt(15)) };
+    if (right(t.optional, t.optionalDigit, t.last)) return t;
+  }
+  return null;
+}
+
 /** Reads the second line. Returns the best reading found, or null when the text isn't one. */
 export function readLine2(text: string): Line2 | null {
   const s = cleanLine(text);
@@ -119,11 +132,11 @@ export function readLine2(text: string): Line2 | null {
     const dobDigit = asDigits(g.charAt(19)), expiryDigit = asDigits(g.charAt(27));
     const dobOk = validYYMMDD(dob) && String(checkDigit(dob)) === dobDigit.replace("<", "0");
     const expiryOk = validYYMMDD(expiry) && String(checkDigit(expiry)) === expiryDigit;
-    const tail = readTail(g.slice(28));
+    const core = `${n.value}${asDigits(g.charAt(9))}${dob}${dobDigit}${expiry}${expiryDigit}`;
+    const tail = readTail(g.slice(28)) ?? mendTail(g.slice(28), (o, d, last) => /^\d$/.test(d) && checkDigit(o) === +d && String(checkDigit(core + o + d)) === last);
     const optional = tail?.optional ?? "";
     // An unused field may carry 0 or the filler as its digit: both count as zero.
     const optionalOk = !!tail && /^[0-9<]$/.test(tail.optionalDigit) && checkDigit(tail.optional) === VALUE(tail.optionalDigit);
-    const core = `${n.value}${asDigits(g.charAt(9))}${dob}${dobDigit}${expiry}${expiryDigit}`;
     const all = n.ok && dobOk && expiryOk && optionalOk && String(checkDigit(core + optional + tail!.optionalDigit)) === tail!.last;
     const ok = { number: n.ok, dob: dobOk, expiry: expiryOk, optional: optionalOk, all };
     const score = +n.ok + +dobOk + +expiryOk + +optionalOk + (all ? 2 : 0) - at * 0.1;
@@ -171,9 +184,10 @@ function splitNames(field: string): { surname: string; givenNames: string; cut: 
 export function otherDocument(lines: string[]): boolean {
   const codes = lines.map(cleanLine).filter((l) => l.length >= 14 && /<</.test(l));
   if (codes.some((l) => l.startsWith("P") && readLine1(l))) return false;
+  // An O often comes back as a 0, so zeros don't rule out a line of letters.
   const country = (l: string, at: number) => isCountryCode(asLetters(l.slice(at, at + 3)).replace(/</g, ""));
   // A visa's first line, an ID card's first line with its number, or a card's line that starts with the birth date.
-  return codes.some((l) => (/^V[A-Z<]/.test(l) && country(l, 2) && !/\d/.test(l)) || (/^[ACI]/.test(l) && l.length <= 38 && /^.{4,5}[A-Z0-9]*\d{4}/.test(l) && (country(l, 2) || country(l, 1))) || /^\d{7}[MFX<]\d{7}[A-Z]{3}<{3}/.test(l));
+  return codes.some((l) => (/^V[A-Z<]/.test(l) && country(l, 2) && !/[1-9]/.test(l)) || (/^[ACI]/.test(l) && l.length <= 38 && /^.{4,5}[A-Z0-9]*\d{4}/.test(l) && (country(l, 2) || country(l, 1))) || /^\d{7}[MFX<]\d{7}[A-Z0]{3}<{3}/.test(l));
 }
 
 /** YYMMDD to YYYY-MM-DD. Unknown parts give "". Birth years after today's belong to the last century. */

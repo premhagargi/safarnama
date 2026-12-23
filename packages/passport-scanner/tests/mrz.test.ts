@@ -21,6 +21,16 @@ describe("published specimen lines", () => {
     expect(readLine1("PTCHNCESHI<<YANGBEN<<<<<<<<<<<<<<<<<<<<<<<<<")).toMatchObject({ type: "PT", issuer: "CHN", surname: "CESHI" });
     expect(readLine2("G622925996CHN8310291F1904220LCOCMKNENBPJB984")).toMatchObject({ number: "G62292599", ok: { all: true } });
   });
+  it("puts back a filler the reader skipped, only where both check digits agree", () => {
+    expect(readLine2("A123456784MYS9602142F2902131960214015678<<12")).toMatchObject({ optional: "960214015678<<", ok: { all: true } });
+    expect(readLine2("A123456784MYS9602142F2902131960214015678<12")).toMatchObject({ optional: "960214015678<<", ok: { all: true } });
+    expect(readLine2("A123456784MYS9602142F2902131960214015679<12")?.ok.all).toBe(false);
+  });
+  it("knows a visa and an ID card even when an O came back as a zero", () => {
+    expect(otherDocument(["V<UT0ERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<"])).toBe(true);
+    expect(otherDocument(["7408122F1204159UT0<<<<<<<<<<<6"])).toBe(true);
+    expect(otherDocument(["P<UT0ERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<"])).toBe(false);
+  });
   it("reads an Indian passport with no surname", () => {
     expect(readLine1("P<IND<<FIRST<NAME<<<<<<<<<<<<<<<<<<<<<<<<<<<")).toMatchObject({ issuer: "IND", surname: "", givenNames: "FIRST NAME" });
   });
