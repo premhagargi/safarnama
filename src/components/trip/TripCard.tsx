@@ -27,11 +27,14 @@ export const TripCard = memo(function TripCard({
   origin,
   priority = false,
   hrefQuery,
+  showType = true,
 }: {
   trip: Trip;
   origin?: OriginCity;
   priority?: boolean;
   hrefQuery?: string;
+  /** Off on a page that lists only one kind. */
+  showType?: boolean;
 }) {
   const next = nextDeparture(trip, origin);
   const price = priceFrom(trip, origin);
@@ -62,9 +65,11 @@ export const TripCard = memo(function TripCard({
           decorative
           className="absolute inset-0 h-full w-full"
         />
-        <span className="absolute left-3.5 top-3.5 rounded-full bg-paper-0 px-3.5 py-1.5 text-sm font-semibold text-ink">
-          {trip.type === "tour" ? "Hosted tour" : "Vacation"}
-        </span>
+        {showType ? (
+          <span className="absolute left-3.5 top-3.5 rounded-full bg-paper-0 px-3.5 py-1.5 text-sm font-semibold text-ink">
+            {trip.type === "tour" ? "Hosted tour" : "Vacation"}
+          </span>
+        ) : null}
       </div>
       <div className="grid gap-0.5 px-1 pt-4">
         <div className="flex items-baseline justify-between gap-4">

@@ -180,7 +180,8 @@ const FIRST_DATES = 4;
 
 /** Every open date as a row: when, the leave it takes, seats and price. A tap goes to checkout with it chosen. */
 export function TripDates({ trip }: { trip: Trip }) {
-  const { origin, liveBySlug, preset, own, deps } = useChosen(trip);
+  const { origin, liveBySlug, preset, own, deps, chosen } = useChosen(trip);
+  const least = !own && chosen ? chosen.o.minSeats : 0;
   const [all, setAll] = useState(false);
 
   if (deps.length === 0) {
@@ -240,7 +241,10 @@ export function TripDates({ trip }: { trip: Trip }) {
         </button>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[0.9375rem] text-ink-muted">
-        <span>Prices are per person, twin share.</span>
+        <span className="max-w-[52ch] leading-snug">
+          Prices are per person, twin share.
+          {least > 1 && chosen ? ` A date runs once ${least} people from ${originName(chosen.o.city)} have booked. If they haven’t, we tell you at least 7 days before, and move you onto another city’s transport at our cost or refund you in full.` : ""}
+        </span>
         <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
       </div>
     </div>

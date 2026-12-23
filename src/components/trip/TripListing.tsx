@@ -190,7 +190,7 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
           {list.map((t, idx) => (
             <li key={t.slug}>
-              <TripCard trip={t} origin={activeOrigin} priority={idx < 3} />
+              <TripCard showType={false} trip={t} origin={activeOrigin} priority={idx < 3} />
             </li>
           ))}
         </ul>
