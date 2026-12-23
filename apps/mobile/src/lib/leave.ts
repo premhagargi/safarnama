@@ -1,4 +1,5 @@
 import { forgetDraft } from "~/features/book/draft";
+import { forgetPhone } from "~/features/notify/notify";
 import { invitedStore } from "~/features/club/invited";
 import { forgetSaved } from "./savedSync";
 import { signOut } from "./session";
@@ -8,5 +9,6 @@ export async function leaveAccount() {
   forgetDraft();
   forgetSaved();
   invitedStore.set(false);
+  await forgetPhone();
   await signOut();
 }

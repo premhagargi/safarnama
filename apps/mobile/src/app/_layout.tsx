@@ -11,6 +11,7 @@ import { StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useNotifications } from "~/features/notify/notify";
 import { welcomedStore } from "~/lib/prefs";
 import { persistOptions, queryClient } from "~/lib/query";
 import { report } from "~/lib/report";
@@ -59,15 +60,24 @@ export default function RootLayout() {
               <Stack.Screen name="reveal/[id]" options={over} />
               <Stack.Screen name="sure" options={over} />
               <Stack.Screen name="invite" options={over} />
+              <Stack.Screen name="trip-news" options={over} />
               <Stack.Screen name="search" options={{ animation: "fade" }} />
               <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>
+            <Notifications />
             <ToastHost />
           </PersistQueryClientProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Inside the query provider, because it reads the guest's bookings. */
+function Notifications() {
+  const welcomed = welcomedStore.useValue();
+  useNotifications(welcomed);
+  return null;
 }
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {

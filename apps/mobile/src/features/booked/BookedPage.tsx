@@ -29,6 +29,7 @@ import { RowLink } from "~/ui/RowLink";
 import { Ghost } from "~/ui/States";
 import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
+import { AskCard } from "../notify/AskCard";
 import { shareTrip } from "../trip/shareTrip";
 import { TripHero } from "../trip/TripHero";
 import { DayByDay } from "../trip/TripSections";
@@ -103,6 +104,10 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
                 <Txt tone={night ? "creamDim" : "soft"}>{view.lead}</Txt>
                 <NextAct booking={booking} stage={view.stage} slug={trip?.slug} refresh={refresh} />
               </View>
+
+              {booking.status === "CONFIRMED" && view.stage !== "done" && !waiting ? (
+                <AskCard what={docs.data ? `When a ${docs.data.visa ? "passport or visa" : "document"} is due, when to set off, and if anything changes.` : "When to set off, what each morning starts with, and if anything changes."} />
+              ) : null}
 
               {waiting ? (
                 <View style={styles.ghosts} accessible accessibilityRole="progressbar" accessibilityLabel="Checking what this trip needs">

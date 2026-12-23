@@ -37,6 +37,7 @@ const config: ExpoConfig = {
     // The scanner's plugin words the camera question. Choosing a photo or a file needs no permission.
     "@onexdestiny/passport-scanner",
     ["expo-image-picker", { photosPermission: false, cameraPermission: false, microphonePermission: false }],
+    ["expo-notifications", { icon: "./assets/notification.png", color: "#c42746", defaultChannel: "bookings" }],
     ["expo-splash-screen", { backgroundColor: "#fff6ea", image: "./assets/splash.png", imageWidth: 220 }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },

@@ -23,9 +23,10 @@ import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
+import { leftCheckout } from "../notify/looked";
 import { realName } from "../account/profile";
 import { TripPhoto } from "../TripPhoto";
-import { change, nobody, type Person } from "./draft";
+import { change, draftStore, nobody, type Person } from "./draft";
 import { AgeAndGender, FillIn, type SavedPerson } from "./PersonFields";
 import { firstProblem, total, type FieldId } from "./rules";
 import { usePay } from "./usePay";
@@ -57,6 +58,15 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
     if (!draft.phone && guest.phone) change({ phone: guest.phone });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only for the guest who just arrived
   }, [guest.id]);
+
+  // Any way out counts: Back, a swipe, the phone's own button. A finished booking has cleared the draft by then.
+  useEffect(
+    () => () => {
+      const d = draftStore.get();
+      if (d.trip === trip.slug && d.departure === date.departure.id) leftCheckout(trip.slug, splitName(trip.name).place, date.departure.id);
+    },
+    [trip.slug, trip.name, date.departure.id]
+  );
 
   // Leaving while a booking is on its way would hide its answer.
   useEffect(() => {

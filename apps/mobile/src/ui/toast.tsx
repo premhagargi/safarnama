@@ -59,7 +59,7 @@ export function ToastHost() {
 }
 
 const styles = StyleSheet.create({
-  toast: { position: "absolute", left: space.gutter, right: space.gutter, minHeight: 56, borderRadius: radius.field, backgroundColor: color.ink, flexDirection: "row", alignItems: "center", paddingLeft: space.l, paddingRight: space.s },
+  toast: { position: "absolute", left: space.gutter, right: space.gutter, minHeight: 56, borderRadius: radius.field, backgroundColor: color.ink, boxShadow: "0 0 0 3px rgba(255, 253, 249, 0.9), 0 10px 24px -8px rgba(28, 27, 33, 0.45)", flexDirection: "row", alignItems: "center", paddingLeft: space.l, paddingRight: space.s },
   text: { flex: 1, paddingVertical: space.m },
   action: { minHeight: TAP, minWidth: TAP, paddingHorizontal: space.m, alignItems: "center", justifyContent: "center" },
 });
