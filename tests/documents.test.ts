@@ -26,6 +26,7 @@ import { docsUrl, readDocsToken, signDocsToken } from "@/lib/documents/link";
 import { purgeDocuments } from "@/lib/documents/service";
 import { runDocumentRequests } from "@/lib/documents/requests";
 import { createMockRequest } from "./helpers";
+import { COOKIE_NAME, signToken } from "@/lib/auth";
 
 const prisma = () => getPrisma()!;
 const admin = { sub: "admin_1", role: "SUPER_ADMIN" };
@@ -72,14 +73,16 @@ async function booking(opts: { trip?: string; start?: string; status?: "CONFIRME
   return b;
 }
 
+// The booking's own account, signed in on the site. The link alone opens nothing.
+const GUEST = `${COOKIE_NAME}=${signToken({ sub: "admin_1", role: "MEMBER" })}`;
 const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6]);
 const passport = { traveller: "0", docType: "PASSPORT", fullName: "Ravi Menon", number: "Z1234567", nationality: "Indian", dob: "1990-04-02", expiry: "2032-01-01", consent: "yes" };
 let calls = 0;
-async function send(bookingNumber: string, fields: Record<string, string> = {}, file: Buffer | null = JPG, token = signDocsToken(bookingNumber, START)) {
+async function send(bookingNumber: string, fields: Record<string, string> = {}, file: Buffer | null = JPG, token = signDocsToken(bookingNumber, START), cookie: string | null = GUEST) {
   const form = new FormData();
   for (const [k, v] of Object.entries({ ...passport, ...fields })) form.set(k, v);
   if (file) form.set("file", new File([new Uint8Array(file)], "p.jpg", { type: "image/jpeg" }));
-  const req = new NextRequest("http://localhost:3000/api/documents/x", { method: "POST", body: form, headers: { "x-forwarded-for": `10.9.0.${++calls}` } });
+  const req = new NextRequest("http://localhost:3000/api/documents/x", { method: "POST", body: form, headers: { "x-forwarded-for": `10.9.0.${++calls}`, ...(cookie ? { cookie } : {}) } });
   return upload(req, { params: Promise.resolve({ token }) });
 }
 const docOf = (bookingId: string, i = 0) => prisma().travellerDocument.findUniqueOrThrow({ where: { bookingId_travellerIndex: { bookingId, travellerIndex: i } } });
@@ -104,6 +107,15 @@ describe("Sending documents", () => {
     expect(readDocsToken(signDocsToken(b.bookingNumber, addDays(indiaDay(), -1)))).toBeNull();
     const pending = await booking({ status: "PENDING" });
     expect((await send(pending.bookingNumber)).status).toBe(409);
+  });
+
+  it("takes nothing from the link alone: it needs the booking's own account signed in", async () => {
+    const b = await booking();
+    const token = signDocsToken(b.bookingNumber, START);
+    expect((await send(b.bookingNumber, {}, JPG, token, null)).status).toBe(401);
+    const other = `${COOKIE_NAME}=${signToken({ sub: "someone_else", role: "MEMBER" })}`;
+    expect((await send(b.bookingNumber, {}, JPG, token, other)).status).toBe(401);
+    expect(await prisma().travellerDocument.count({ where: { bookingId: b.id } })).toBe(0);
   });
 
   it("checks the details and the file", async () => {

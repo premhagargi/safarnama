@@ -5,12 +5,14 @@
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
+import { getAuthFromRequest } from "@/lib/auth";
 import { err, ok, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { piiReady } from "@/lib/pii";
 import { readDocsToken } from "@/lib/documents/link";
 import { MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking } from "@/lib/documents/service";
+import { isBookingOwner } from "@/lib/documents/service";
 import { saveVisaFile, visaFor, visaRuleOf } from "@/lib/visas/service";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
     const booking = await findDocBooking(prisma, bookingNumber);
     if (!booking || !canCollect(booking)) return err("This booking isn't taking documents any more.", 409, "CLOSED");
+    if (!isBookingOwner(booking, getAuthFromRequest(req))) return err("Sign in to the account that made this booking.", 401, "SIGN_IN");
     const rule = visaRuleOf(booking);
     if (!rule || rule.route === "NONE") return err("This trip doesn't need a visa from us.", 400);
 

@@ -5,7 +5,10 @@ import { getPrisma } from "@/lib/prisma";
 import { piiReady } from "@/lib/pii";
 import { readDocsToken } from "@/lib/documents/link";
 import { docLabel, KEEP_DAYS_AFTER_TRIP } from "@/lib/documents/rules";
-import { canCollect, findDocBooking, tripOf } from "@/lib/documents/service";
+import { canCollect, findDocBooking, isBookingOwner, maskEmail, tripOf } from "@/lib/documents/service";
+import { cookies } from "next/headers";
+import { COOKIE_NAME, customerFromCookie } from "@/lib/auth";
+import { DocumentsGate } from "@/components/documents/DocumentsGate";
 import { visaRuleOf } from "@/lib/visas/service";
 import { VisaPanel } from "@/components/visas/VisaPanel";
 import { VisaRuleCard } from "@/components/visas/VisaRuleCard";
@@ -23,6 +26,12 @@ async function load(token: string) {
   if (!bookingNumber || !prisma || !piiReady()) return null;
   const booking = await findDocBooking(prisma, bookingNumber);
   if (!booking || !canCollect(booking)) return null;
+  // The link alone shows nothing: only the account that made the booking sees or sends passports.
+  const auth = customerFromCookie((await cookies()).get(COOKIE_NAME)?.value);
+  if (!isBookingOwner(booking, auth)) {
+    const owner = await prisma.user.findUnique({ where: { id: booking.userId }, select: { email: true } });
+    return { gate: auth ? ("other" as const) : ("signin" as const), hint: maskEmail(owner?.email ?? booking.leadEmail), tripName: tripOf(booking).name };
+  }
   const docs = await prisma.travellerDocument.findMany({
     where: { bookingId: booking.id, purgedAt: null },
     select: { travellerIndex: true, docType: true, last4: true, status: true, note: true },
@@ -34,7 +43,7 @@ async function load(token: string) {
         .findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true, note: true } })
         .catch(() => null)
     : [];
-  return { booking, docs, rule, visas };
+  return { gate: null, booking, docs, rule, visas };
 }
 
 export default async function DocumentsPage({ params }: { params: Promise<{ token: string }> }) {
@@ -52,6 +61,8 @@ export default async function DocumentsPage({ params }: { params: Promise<{ toke
                 Get in touch
               </Link>
             </div>
+          ) : found.gate ? (
+            <DocumentsGate mode={found.gate} accountHint={found.hint} tripName={found.tripName} />
           ) : (
             <div className="grid gap-8">
               <div className="grid gap-3">

@@ -11,6 +11,7 @@ import { piiReady } from "@/lib/pii";
 import { readDocsToken } from "@/lib/documents/link";
 import { checkDetails, MAX_FILE_BYTES, sniffFile } from "@/lib/documents/rules";
 import { canCollect, findDocBooking, saveDocument, tripOf } from "@/lib/documents/service";
+import { isBookingOwner } from "@/lib/documents/service";
 import { getAuthFromRequest } from "@/lib/auth";
 import { markPassportUsed, readPassport } from "@/lib/passports/service";
 
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
     const booking = await findDocBooking(prisma, bookingNumber);
     if (!booking || !canCollect(booking)) return err("This booking isn't taking documents any more.", 409, "CLOSED");
+    if (!isBookingOwner(booking, getAuthFromRequest(req))) return err("Sign in to the account that made this booking.", 401, "SIGN_IN");
 
     const form = await req.formData().catch(() => null);
     if (!form) return err("We couldn't read that. Try again with a smaller file.", 400);

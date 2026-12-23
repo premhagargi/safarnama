@@ -11,6 +11,10 @@ import { signDocsToken } from "@/lib/documents/link";
 import { visaRuleFor, visaDoneBy } from "@/lib/visas/rules";
 import { purgeVisas } from "@/lib/visas/service";
 import { createMockRequest } from "./helpers";
+import { COOKIE_NAME, signToken } from "@/lib/auth";
+
+const GUEST = `${COOKIE_NAME}=${signToken({ sub: "admin_1", role: "MEMBER" })}`;
+const OTHER = `${COOKIE_NAME}=${signToken({ sub: "someone_else", role: "MEMBER" })}`;
 
 const prisma = () => getPrisma()!;
 const admin = { sub: "admin_1", role: "SUPER_ADMIN" };
@@ -57,11 +61,11 @@ async function booking(trip: string, start = START) {
   return { booking: b, token: signDocsToken(b.bookingNumber, start) };
 }
 
-const upload = (token: string, fields: Record<string, string>, bytes: Uint8Array<ArrayBuffer>, name = "f.jpg", type = "image/jpeg") => {
+const upload = (token: string, fields: Record<string, string>, bytes: Uint8Array<ArrayBuffer>, name = "f.jpg", type = "image/jpeg", cookie: string | null = GUEST) => {
   const f = new FormData();
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   f.set("file", new File([bytes], name, { type }));
-  const req = new NextRequest(`http://localhost:3000/api/documents/${token}/visa`, { method: "POST", body: f, headers: { "x-forwarded-for": `10.40.0.${++n}` } });
+  const req = new NextRequest(`http://localhost:3000/api/documents/${token}/visa`, { method: "POST", body: f, headers: { "x-forwarded-for": `10.40.0.${++n}`, ...(cookie ? { cookie } : {}) } });
   return guestUpload(req, { params: Promise.resolve({ token }) });
 };
 const at = (bookingNumber: string, index: number) => ({ params: Promise.resolve({ bookingNumber, index: String(index) }) });
@@ -85,6 +89,16 @@ describe("Visa rules for Indian passports", () => {
   it("gives a done-by date before the trip", () => {
     const rule = visaRuleFor("vietnam", "2027-03-01")!;
     expect(visaDoneBy(rule, "2027-03-01") < "2027-03-01").toBe(true);
+  });
+});
+
+describe("Only the booking's own account", () => {
+  it("can send or download anything: the link alone opens nothing", async () => {
+    const { token } = await booking("dubai-skylines-and-desert-dunes");
+    expect((await upload(token, { traveller: "0", consent: "yes" }, JPG, "f.jpg", "image/jpeg", null)).status).toBe(401);
+    expect((await upload(token, { traveller: "0", consent: "yes" }, JPG, "f.jpg", "image/jpeg", OTHER)).status).toBe(401);
+    const nobody = await guestDownload(new NextRequest("http://localhost/x"), { params: Promise.resolve({ token, index: "0" }) });
+    expect(nobody.status).toBe(401);
   });
 });
 
@@ -113,7 +127,7 @@ describe("Visas where we apply (Dubai)", () => {
     expect((await decide(b.bookingNumber, 0, { action: "applied" })).status).toBe(200);
     expect((await upload(token, { traveller: "0", consent: "yes" }, JPG)).status).toBe(409);
     // Not ready yet, so the guest can't download anything.
-    expect((await guestDownload(new NextRequest("http://localhost/x"), { params: Promise.resolve({ token, index: "0" }) })).status).toBe(404);
+    expect((await guestDownload(new NextRequest("http://localhost/x", { headers: { cookie: GUEST } }), { params: Promise.resolve({ token, index: "0" }) })).status).toBe(404);
 
     const f = new FormData();
     f.set("file", new File([PDF], "visa.pdf", { type: "application/pdf" }));
@@ -121,7 +135,7 @@ describe("Visas where we apply (Dubai)", () => {
     const up = await teamUpload(new NextRequest("http://localhost/x", { method: "POST", body: f, headers: { cookie: createMockRequest("/x", { token: admin }).headers.get("cookie")! } }), at(b.bookingNumber, 0));
     expect(up.status).toBe(201);
 
-    const got = await guestDownload(new NextRequest("http://localhost/x"), { params: Promise.resolve({ token, index: "0" }) });
+    const got = await guestDownload(new NextRequest("http://localhost/x", { headers: { cookie: GUEST } }), { params: Promise.resolve({ token, index: "0" }) });
     expect(got.status).toBe(200);
     expect(got.headers.get("cache-control")).toContain("no-store");
     expect(Buffer.from(await got.arrayBuffer()).equals(Buffer.from(PDF))).toBe(true);

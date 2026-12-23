@@ -138,3 +138,17 @@ export async function purgeDocuments(prisma: PrismaClient, now = new Date()): Pr
   }
   return due.length;
 }
+
+/**
+ * Passports and visas open only for the account that made the booking. The emailed
+ * link says which booking; signing in proves who is looking. A forwarded or leaked
+ * link on its own shows nothing.
+ */
+export const isBookingOwner = (b: Pick<DocBooking, "userId">, auth: { sub: string } | null) => !!auth && auth.sub === b.userId;
+
+/** "pr•••@gmail.com", so the right account can be recognised without showing it in full. */
+export function maskEmail(email: string): string {
+  const [name, domain] = email.split("@");
+  if (!domain) return "your account";
+  return `${name.slice(0, Math.min(2, name.length))}${"\u2022".repeat(3)}@${domain}`;
+}

@@ -535,10 +535,10 @@ export async function sendDocumentRequestEmail({
       heading("Your travel documents"),
       lede(`Hello ${escapeHtml(first)}, ${escapeHtml(ask)}`),
       button(url, "Add details securely"),
-      note(`${escapeHtml(warning)} The link works until the day you leave.`),
+      note(`You'll sign in with the account you booked with, so only you can see them. ${escapeHtml(warning)} The link works until the day you leave.`),
     ].join("\n"),
   });
-  const text = plainText([`Your travel documents`, ``, `Hello ${first}, ${ask}`, ``, `Add details securely: ${url}`, ``, warning, `The link works until the day you leave.`]);
+  const text = plainText([`Your travel documents`, ``, `Hello ${first}, ${ask}`, ``, `Add details securely: ${url}`, ``, `You'll sign in with the account you booked with, so only you can see them.`, warning, `The link works until the day you leave.`]);
 
   try {
     await transporter.sendMail({

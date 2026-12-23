@@ -79,6 +79,14 @@ export function getAuthFromRequest(req: NextRequest): JwtPayload | null {
   return payload;
 }
 
+/** The customer session from a cookie value, for server components. Same rules as getAuthFromRequest. */
+export function customerFromCookie(token: string | undefined | null): JwtPayload | null {
+  if (!token) return null;
+  const payload = verifyToken(token);
+  if (!payload || payload.scope === ADMIN_SCOPE || isTeamRole(payload.role)) return null;
+  return payload;
+}
+
 /* ─── CRM (team) session ───────────────────────────────────────────────────
  * The CRM has its own cookie and its own token scope, so a customer sign-in can
  * never open it and a team sign-in never shows up as a customer on the site.
