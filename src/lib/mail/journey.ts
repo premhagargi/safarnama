@@ -4,6 +4,7 @@
  * and team alerts. Each goes through the outbox, so it's sent once, never holds
  * up the request, and a failure is retried by the daily job.
  */
+import { isDemoPaymentId } from "@/lib/razorpay";
 import type { PrismaClient } from "@prisma/client";
 import { button, dataTable, escapeHtml, heading, lede, note, plainText, renderEmail, passCard, paragraph } from "@/lib/email-template";
 import { liveSiteUrl } from "@/lib/reviews/link";
@@ -184,7 +185,7 @@ async function teamAlert(prisma: PrismaClient, a: { key: string; subject: string
 export async function emailRefundIssued(prisma: PrismaClient, refundId: string) {
   const r = await prisma.refund.findUnique({
     where: { id: refundId },
-    select: { id: true, amount: true, deductionAmount: true, status: true, booking: { select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, travellers: true } } },
+    select: { id: true, amount: true, deductionAmount: true, status: true, payment: { select: { gatewayPaymentId: true } }, booking: { select: { id: true, bookingNumber: true, status: true, leadName: true, leadEmail: true, travellers: true } } },
   });
   if (!r || r.status === "FAILED") return;
   const b = await findDocBooking(prisma, r.booking.bookingNumber);
@@ -194,7 +195,13 @@ export async function emailRefundIssued(prisma: PrismaClient, refundId: string) 
   const amount = Number(r.amount);
   const kept = Number(r.deductionAmount);
   const title = cancelled ? "Your booking is cancelled" : "Part of your payment is coming back";
-  const line = cancelled
+  // Demo-checkout bookings moved no money, so the email must not promise a bank credit.
+  const demo = isDemoPaymentId(r.payment?.gatewayPaymentId);
+  const line = demo
+    ? cancelled
+      ? `your booking is cancelled. It was a demo booking, so no money was taken and nothing comes back to your bank.`
+      : `${inr(amount)} is marked as refunded. It was a demo booking, so no money moved. Your booking stays confirmed.`
+    : cancelled
     ? `your booking is cancelled and ${inr(amount)} is on its way back to the way you paid.${kept > 0 ? ` ${inr(kept)} is kept as the cancellation fee under the policy.` : ""}`
     : `${inr(amount)} is on its way back to the way you paid. Your booking stays confirmed.`;
   const html = renderEmail({
@@ -205,10 +212,10 @@ export async function emailRefundIssued(prisma: PrismaClient, refundId: string) 
       heading(title),
       lede(`Hello ${escapeHtml(first(b.leadName))}, ${escapeHtml(line)}`),
       dataTable([...rows, { label: "Refund", value: escapeHtml(inr(amount)), accent: true }]),
-      note("Banks usually take 5 to 7 working days to show it. If you didn't ask for this, reply to this email straight away."),
+      note(`${demo ? "" : "Banks usually take 5 to 7 working days to show it. "}If you didn't ask for this, reply to this email straight away.`),
     ].join("\n"),
   });
-  const text = plainText([title, "", `Hello ${first(b.leadName)}, ${line}`, `Booking: ${b.bookingNumber}`, "", "Banks usually take 5 to 7 working days to show it."]);
+  const text = plainText([title, "", `Hello ${first(b.leadName)}, ${line}`, `Booking: ${b.bookingNumber}`, "", demo ? "" : "Banks usually take 5 to 7 working days to show it."]);
   await sendOnce(prisma, { dedupeKey: `refund:${r.id}`, kind: "REFUND_ISSUED", to: b.leadEmail, subject: `${cancelled ? "Cancelled" : "Refund"}: ${trip.name} · ${b.bookingNumber}`, html, text, bookingId: b.id });
 }
 
