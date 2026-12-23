@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/layout/PageHero";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { COMPANY, POLICY_DATE } from "@/lib/policy";
 
 const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -35,46 +35,47 @@ export function CompanyDetails() {
   );
 }
 
+/**
+ * Policy pages: a short header, the answer most people came for (when the page
+ * has one), then plain sections in one reading column. No contents list: the
+ * sections are short, and the summary carries what's usually looked up.
+ */
 export function LegalPage({
   title,
   slug,
-  label,
   intro,
+  summary,
   sections,
 }: {
   title: string;
   slug: string;
-  label: string;
+  /** Kept for callers; the short header has no label line. */
+  label?: string;
   intro: string;
+  summary?: React.ReactNode;
   sections: { h: string; p: React.ReactNode }[];
 }) {
   return (
-    <>
-      <PageHero crumbs={[{ name: title, href: slug }]} label={label} title={title} intro={intro} />
-      <section className="surface-paper section">
-        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20">
-          <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">
-            <p className="t-body-sm text-ink-muted">In force from {POLICY_DATE}</p>
-            <ul className="mt-3 grid gap-1 text-[0.875rem]">
-              {sections.map((s) => (
-                <li key={s.h}>
-                  <a href={`#${anchor(s.h)}`} className="inline-block py-1 text-ink-soft underline-offset-4 hover:underline">
-                    {s.h}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="prose-onex no-dropcap min-w-0 max-w-[720px]">
-            {sections.map((s) => (
-              <section key={s.h} id={anchor(s.h)} className="scroll-mt-28">
-                <h2>{s.h}</h2>
-                <div className="mt-3 grid gap-3 text-ink-muted">{s.p}</div>
-              </section>
-            ))}
-          </div>
+    <div className="surface-paper">
+      <div className="wrap">
+      <div className="mx-auto max-w-[720px] pb-20 pt-8 lg:pb-28 lg:pt-14">
+        <header className="grid gap-4 border-b border-paper-line pb-8 lg:pb-10">
+          <Breadcrumbs items={[{ name: title, href: slug }]} tone="paper" />
+          <h1 className="t-display-m text-ink">{title}</h1>
+          <p className="t-body-l text-ink-soft">{intro}</p>
+          <p className="t-body-sm text-ink-muted">In force from {POLICY_DATE}</p>
+        </header>
+        {summary ? <div className="pt-8 lg:pt-10">{summary}</div> : null}
+        <div className="prose-onex no-dropcap min-w-0">
+          {sections.map((s) => (
+            <section key={s.h} id={anchor(s.h)} className="scroll-mt-28">
+              <h2>{s.h}</h2>
+              <div className="mt-3 grid gap-3 text-ink-muted">{s.p}</div>
+            </section>
+          ))}
         </div>
-      </section>
-    </>
+      </div>
+      </div>
+    </div>
   );
 }

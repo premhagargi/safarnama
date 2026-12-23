@@ -11,6 +11,45 @@ export const metadata = pageMetadata({
 
 const fee = `${PROCESSING_FEE_RATE * 100}% (at most ₹${PROCESSING_FEE_MAX.toLocaleString("en-IN")})`;
 
+/**
+ * The answer most people come for, first: what comes back, by how far off the
+ * trip is. Read from the same tiers the cancel button and refunds use.
+ */
+function RefundSchedule() {
+  return (
+    <section aria-labelledby="refund-schedule" className="rounded-2xl border border-paper-line bg-paper-0 p-5 sm:p-7">
+      <h2 id="refund-schedule" className="t-heading-m text-ink">
+        What you get back
+      </h2>
+      <ol className="mt-5 grid gap-5">
+        {REFUND_TIERS.map((t, i) => (
+          <li key={t.minDays} className="grid gap-2">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="text-[0.9375rem] leading-snug text-ink-soft">{tierLabel(i)}</span>
+              <span className={`shrink-0 text-[1.125rem] font-semibold tabular-nums ${t.percent === 0 ? "text-ink-muted" : "text-ink"}`}>
+                {t.percent === 0 ? "No refund" : `${t.percent}%`}
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-paper-line" aria-hidden>
+              <div className="h-full rounded-full bg-ink" style={{ width: `${t.percent}%` }} />
+            </div>
+            {t.fee ? <p className="text-[0.8125rem] text-ink-muted">Less a {fee} processing fee.</p> : null}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-6 border-t border-paper-line pt-5 text-[0.9375rem] leading-relaxed text-ink-soft">
+        Cancel within {COOLING_HOURS} hours of booking, with the trip at least {COOLING_MIN_DAYS} days away, and you get everything back with no fee.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Link href="/account/trips/" className="btn btn-primary-paper">
+          Cancel a booking
+        </Link>
+        <p className="text-[0.8125rem] text-ink-muted">You see the exact amount before you confirm.</p>
+      </div>
+    </section>
+  );
+}
+
 export default function Page() {
   return (
     <LegalPage
@@ -18,33 +57,14 @@ export default function Page() {
       slug="/policies/cancellation/"
       label="Policies"
       intro="What you get back depends on how many days are left before your trip leaves."
+      summary={<RefundSchedule />}
       sections={[
         {
           h: "If you cancel",
           p: (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-paper-line">
-                      <th scope="col" className="py-2 pr-4 font-semibold text-ink">When you cancel</th>
-                      <th scope="col" className="py-2 font-semibold text-ink">You get back</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {REFUND_TIERS.map((t, i) => (
-                      <tr key={t.minDays} className="border-b border-paper-line">
-                        <td className="py-2 pr-4">{tierLabel(i)}</td>
-                        <td className="py-2">{t.percent === 0 ? "No refund" : t.fee ? `${t.percent}%, less a ${fee} processing fee` : `${t.percent}%`}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p>
-                If you cancel within {COOLING_HOURS} hours of booking, and the trip is at least {COOLING_MIN_DAYS} days away, you get everything back with no fee. Percentages apply to what you have paid. Days are counted by the calendar in India.
-              </p>
-            </>
+            <p>
+              Percentages apply to what you have paid. Days are counted by the calendar in India.
+            </p>
           ),
         },
         {
