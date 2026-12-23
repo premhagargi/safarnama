@@ -139,6 +139,13 @@ export default async function DocumentsPage({
                   <VisaRuleCard
                     rule={found.rule}
                     tripStart={tripOf(found.booking).dates!.start}
+                    allSent={
+                      found.docs.filter((d) => d.status !== "REJECTED").length >= found.booking.travellers &&
+                      !!found.visas &&
+                      Array.from({ length: found.booking.travellers }, (_, i) => found.visas!.find((v) => v.travellerIndex === i)?.status).every(
+                        (st) => !!st && st !== "NOT_STARTED" && st !== "REJECTED"
+                      )
+                    }
                   />
                 )}
                 <ol className="grid gap-4">

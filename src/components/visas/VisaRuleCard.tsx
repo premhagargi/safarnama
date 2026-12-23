@@ -15,11 +15,14 @@ const ROUTE_LINE = {
   GUEST: "You apply, we check",
 } as const;
 
-export function VisaRuleCard({ rule, tripStart }: { rule: VisaRule; tripStart: string }) {
+export function VisaRuleCard({ rule, tripStart, allSent = false }: { rule: VisaRule; tripStart: string; allSent?: boolean }) {
   const by = visaDoneBy(rule, tripStart);
   const late = by < indiaDay();
-  const when =
-    rule.route === "NONE"
+  const when = allSent && rule.route !== "NONE"
+    ? rule.route === "TEAM"
+      ? "Everything's in. We'll put the visa here as soon as it's approved."
+      : "Everything's in. We'll check each visa and tell you if anything needs fixing."
+    : rule.route === "NONE"
       ? `Arrival card: in the ${rule.doneDaysBefore} days before you land.`
       : late
         ? rule.route === "TEAM"
@@ -45,7 +48,7 @@ export function VisaRuleCard({ rule, tripStart }: { rule: VisaRule; tripStart: s
             </li>
           ))}
         </ol>
-        <p className={`text-sm font-semibold ${late && rule.route !== "NONE" ? "text-crimson-deep" : "text-ink"}`}>{when}</p>
+        <p className={`text-sm font-semibold ${late && !allSent && rule.route !== "NONE" ? "text-crimson-deep" : "text-ink"}`}>{when}</p>
         <div className="grid gap-1 border-t border-paper-line pt-3 text-sm text-ink-muted">
           <p>
             Official {rule.official.length > 1 ? "sites" : "site"}:{" "}
