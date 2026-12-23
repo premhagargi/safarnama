@@ -222,8 +222,8 @@ export function AuthForm({
             : err instanceof ApiError
             ? err.message
             : "Invalid or expired verification code. Please try again.";
+        // Shown under the code boxes; a toast as well would say it twice.
         setError(msg);
-        toast.error("Verification failed", { description: msg });
       } finally {
         verifyingRef.current = false;
         setBusy(false);
@@ -504,7 +504,7 @@ export function AuthForm({
                         }
                       }}
                       aria-invalid={error ? true : undefined}
-                      className={`h-14 w-11 sm:w-12 rounded-xl border bg-paper-0 text-center tnum text-2xl font-semibold text-ink caret-crimson outline-none transition-[border-color,box-shadow] duration-150 focus:border-ink focus:ring-4 focus:ring-ink/10 disabled:opacity-60 ${
+                      className={`h-14 w-11 sm:w-12 rounded-xl border bg-paper-0 text-center tnum text-2xl font-semibold text-ink caret-crimson outline-none selection:bg-transparent selection:text-ink transition-[border-color,box-shadow] duration-150 focus:border-ink focus:ring-4 focus:ring-ink/10 disabled:opacity-60 ${
                         error ? "border-crimson" : digit ? "border-ink/70" : "border-paper-line"
                       }`}
                     />
