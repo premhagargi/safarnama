@@ -74,7 +74,7 @@ export function siteCard(title = "Small-group trips in India and abroad", line?:
   return {
     kicker: "One X Destiny",
     title,
-    line: line ?? "Fixed dates, small groups, and the days of leave each trip needs from your city.",
+    line: line ?? "Fixed dates and small groups, from Spiti and Kutch to Singapore and Vietnam.",
     photo: lead ? stillFor(lead.slug, "landscape") : null,
     tone: lead ? mediaFor(lead.slug).tone : undefined,
   };

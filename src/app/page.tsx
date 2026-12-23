@@ -28,7 +28,7 @@ import { SITE } from "@/lib/site";
 export const metadata = pageMetadata({
   title: `${SITE.name}: small-group trips in India and abroad`,
   description:
-    "Small-group tours and private holidays in India and abroad, with the days of leave each one needs from your city. Fixed dates, and member perks from your first trip.",
+    "Small-group tours and private holidays on fixed dates: Spiti, Jaisalmer, Kutch and Varanasi in India, and Thailand, Dubai, Singapore and Vietnam abroad.",
   path: "/",
   absoluteTitle: true,
 });
