@@ -7,6 +7,12 @@ import { toast } from "sonner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { PassportArt, PassportPage, type PageField, type PageValues } from "@/components/passports/PassportPage";
+import { Doubt } from "@/components/passports/scan/Doubt";
+import { PagePhoto } from "@/components/passports/scan/PagePhoto";
+import { ScanEntry } from "@/components/passports/scan/ScanEntry";
+import { plainNationality } from "@passport/core/countries";
+import type { Field } from "@passport/core/types";
+import type { Scan } from "@/lib/passport-scan/page-reader";
 import { api, ApiError } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { useIntentKey } from "@/lib/use-intent-key";
@@ -237,6 +243,14 @@ function HowWeKeepIt() {
 
 const EMPTY: PageValues = { surname: "", givenNames: "", number: "", nationality: "Indian", sex: "", dob: "", placeOfBirth: "", placeOfIssue: "", issuedOn: "", expiresOn: "" };
 
+/** What a scan read, in the form's own words. Places of birth and issue aren't in the code lines, so those stay as they were. */
+function fromScan({ draft }: Scan, now: PageValues): PageValues {
+  const d = draft.details;
+  return { ...now, surname: d.surname, givenNames: d.givenNames, number: d.number, nationality: plainNationality(d.nationality), sex: draft.missing.includes("sex") ? "" : d.sex, dob: d.dob, issuedOn: d.issuedOn, expiresOn: d.expiresOn };
+}
+const SCANNED: Field[] = ["number", "surname", "givenNames", "nationality", "sex", "dob", "issuedOn", "expiresOn"];
+const isScanned = (f: PageField | null): f is Field => !!f && (SCANNED as string[]).includes(f);
+
 function fromRow(row: Row): PageValues {
   const p = row.passport;
   if (p) {
@@ -255,6 +269,9 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
   const [active, setActive] = useState<PageField | null>(null);
   const [problem, setProblem] = useState<{ field: PassportField | "form"; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scan, setScan] = useState<Scan | null>(null);
+  /** Scanned details the passport can't prove by itself, still waiting for the guest's yes. */
+  const [doubts, setDoubts] = useState<Field[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const saved = row?.passport ?? null;
 
@@ -270,12 +287,23 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
       setConsent(false);
       setActive(null);
       setProblem(null);
+      setScan(null);
+      setDoubts([]);
     }
   }
 
+  const settle = (field: string) => setDoubts((all) => all.filter((f) => f !== field));
   const set = (field: keyof PageValues, value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
+    settle(field);
     if (problem) setProblem(null);
+  };
+  const takeScan = (result: Scan) => {
+    setScan(result);
+    setValues((now) => fromScan(result, now));
+    setDoubts(SCANNED.filter((f) => result.draft.confirm.includes(f) || result.draft.missing.includes(f)));
+    setProblem(null);
+    setActive(null);
   };
 
   const fail = (field: PassportField | "form", message: string) => {
@@ -291,6 +319,11 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy || !row) return;
+    if (doubts.length) {
+      const ask = document.getElementById(`pp-${doubts[0]}-check`);
+      ask?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return ask?.focus({ preventScroll: true });
+    }
     // The server checks again; this only shows mistakes sooner.
     const checked = checkPassport({ ...values, consent }, { today: todayInIndia(), keepNumber: !!saved });
     if (!checked.ok) return fail(checked.field, checked.message);
@@ -307,6 +340,9 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
       setBusy(false);
     }
   };
+
+  const doubtFor = (field: PageField) =>
+    isScanned(field) && doubts.includes(field) ? <Doubt id={`pp-${field}-check`} field={field} value={values[field]} onYes={() => settle(field)} onLook={() => setActive(field)} /> : null;
 
   const errorFor = (field: PassportField | "form") =>
     problem?.field === field ? (
@@ -330,7 +366,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
     <div className={`field ${wide ? "sm:col-span-2" : ""}`}>
       <label htmlFor={`pp-${field}`}>{label}</label>
       <input {...fieldProps(field)} autoComplete="off" spellCheck={false} {...extra} />
-      {errorFor(field)}
+      {errorFor(field) ?? doubtFor(field)}
     </div>
   );
 
@@ -347,7 +383,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
           <h2 id="passport-title" className="t-title text-ink">
             {(row ?? last)?.passport ? `Edit ${(row ?? last)?.fullName}'s passport` : `Add ${(row ?? last)?.fullName ?? ""}'s passport`}
           </h2>
-          <p className="mt-0.5 text-sm text-ink-muted">Copy each line from the photo page. The page below fills in as you type.</p>
+          <p className="mt-0.5 text-sm text-ink-muted">{scan ? "Check every line against your photo. Tap a line to see it up close." : "Scan the photo page, or copy each line as it’s printed."}</p>
         </div>
       }
       footer={
@@ -355,19 +391,27 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
           <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost-paper">
             Cancel
           </button>
-          <button type="submit" form="passport-form" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-40">
+          <button type="submit" form="passport-form" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-52">
             {busy ? <Spinner size={14} className="text-ivory" /> : null}
-            {busy ? "Saving securely" : "Save passport"}
+            {busy ? "Saving securely" : scan ? "It matches, save it" : "Save passport"}
           </button>
         </ModalFooter>
       }
     >
       <div className="grid gap-6">
-        <div className="rounded-2xl bg-paper-50 p-3 sm:p-4">
-          <PassportPage values={values} active={active} maskedNumber={saved ? `••••${saved.last4}` : undefined} />
-        </div>
+        {scan ? (
+          // Stays in view while the form scrolls under it, so every line can be compared.
+          <div className="sticky -top-5 z-10 -mx-5 -mt-5 bg-paper-0 px-5 pb-3 pt-5 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+            <PagePhoto page={scan.page} spots={scan.spots} field={isScanned(active) ? active : (doubts[0] ?? null)} />
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-paper-50 p-3 sm:p-4">
+            <PassportPage values={values} active={active} maskedNumber={saved ? `••••${saved.last4}` : undefined} />
+          </div>
+        )}
+        <ScanEntry traveller={(row ?? last)?.fullName.trim().split(/\s+/)[0]} promise="The picture never leaves this device." done={!!scan} onScan={takeScan} />
 
-        <form id="passport-form" ref={formRef} onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-2">
+        <form id="passport-form" ref={formRef} onSubmit={submit} noValidate className="grid items-start gap-5 sm:grid-cols-2">
           {text(
             "number",
             "Passport number",
@@ -388,7 +432,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
                 <option key={n} value={n} />
               ))}
             </datalist>
-            {errorFor("nationality")}
+            {errorFor("nationality") ?? doubtFor("nationality")}
           </div>
           <div className="field">
             <label htmlFor="pp-sex">Sex</label>
@@ -400,7 +444,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
                 </option>
               ))}
             </select>
-            {errorFor("sex")}
+            {errorFor("sex") ?? doubtFor("sex")}
           </div>
           {text("dob", "Date of birth", { type: "date" })}
           {text("placeOfBirth", "Place of birth (optional)", { autoCapitalize: "characters", maxLength: 60 })}

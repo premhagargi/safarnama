@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@passport/*": [
+        "./packages/passport-scanner/src/*"
       ]
     }
   },
@@ -38,7 +41,8 @@
   "exclude": [
     "node_modules",
     "out",
-    "scripts"
+    "scripts",
+    "packages"
   ],
   "ts-node": {
     "compilerOptions": {
