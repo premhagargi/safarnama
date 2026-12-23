@@ -163,7 +163,7 @@ export function PhotoGuide({ visaPhoto, bookingNumber, closesAt }: { visaPhoto: 
             <Example scene={s.good} good note={s.goodNote} />
             <Example scene={s.bad} good={false} note={s.badNote} />
           </div>
-          <ul className="grid gap-2 text-ink-soft">
+          <ul className="grid min-h-[6.5rem] content-start gap-2 text-ink-soft">
             {s.tips.map((t) => (
               <li key={t} className="flex gap-2.5">
                 <span aria-hidden="true" className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-ink-muted" />
