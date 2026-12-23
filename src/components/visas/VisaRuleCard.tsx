@@ -4,6 +4,7 @@
  * a promise. Server-safe: no state.
  */
 import { CHECKED_ON, visaDoneBy, type VisaRule } from "@/lib/visas/rules";
+import { indiaDay } from "@/lib/attribution";
 
 const shown = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -16,9 +17,18 @@ const ROUTE_LINE = {
 
 export function VisaRuleCard({ rule, tripStart }: { rule: VisaRule; tripStart: string }) {
   const by = visaDoneBy(rule, tripStart);
+  const late = by < indiaDay();
+  const when =
+    rule.route === "NONE"
+      ? `Arrival card: in the ${rule.doneDaysBefore} days before you land.`
+      : late
+        ? rule.route === "TEAM"
+          ? "Your trip is close, so please send these today."
+          : "Your trip is close, so please apply today."
+        : `Have it done by ${shown(by)}.`;
   return (
     <section aria-labelledby="visa-rule-title" className="grid gap-4 rounded-3xl border border-paper-line bg-paper-0 p-5 sm:grid-cols-[auto_1fr] sm:gap-5 sm:p-6">
-      <VisaStamp code={rule.country.slice(0, 3).toUpperCase()} route={rule.route} />
+      <VisaStamp code={rule.code} route={rule.route} />
       <div className="grid min-w-0 gap-3">
         <div>
           <p className="t-meta text-ink-muted">{ROUTE_LINE[rule.route]}</p>
@@ -35,9 +45,7 @@ export function VisaRuleCard({ rule, tripStart }: { rule: VisaRule; tripStart: s
             </li>
           ))}
         </ol>
-        <p className="text-sm font-semibold text-ink">
-          {rule.route === "NONE" ? `Arrival card: in the ${rule.doneDaysBefore} days before you land.` : `Have it done by ${shown(by)}.`}
-        </p>
+        <p className={`text-sm font-semibold ${late && rule.route !== "NONE" ? "text-crimson-deep" : "text-ink"}`}>{when}</p>
         <div className="grid gap-1 border-t border-paper-line pt-3 text-sm text-ink-muted">
           <p>
             Official {rule.official.length > 1 ? "sites" : "site"}:{" "}

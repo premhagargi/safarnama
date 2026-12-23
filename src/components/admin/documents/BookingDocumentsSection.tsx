@@ -154,7 +154,13 @@ function VisaRuleLine({ visa }: { visa: NonNullable<BookingDocuments["visa"]> })
     <div className="grid gap-1 rounded-lg border border-stone-200 p-3 text-[13px]">
       <p className="font-medium text-stone-900">
         {visa.country}: {who}
-        {visa.doneBy && visa.route !== "NONE" ? <span className="font-normal text-stone-600">, done by {formatDate(visa.doneBy)}</span> : null}
+        {visa.doneBy && visa.route !== "NONE" ? (
+          visa.doneBy < new Date().toISOString().slice(0, 10) ? (
+            <span className="font-normal text-red-700">, was due {formatDate(visa.doneBy)}</span>
+          ) : (
+            <span className="font-normal text-stone-600">, done by {formatDate(visa.doneBy)}</span>
+          )
+        ) : null}
       </p>
       <p className="text-stone-600">{visa.summary}</p>
       <p className="text-xs text-stone-500">

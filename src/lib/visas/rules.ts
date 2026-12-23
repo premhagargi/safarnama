@@ -18,6 +18,8 @@ export type Official = { label: string; url: string };
 
 export type VisaRule = {
   country: string;
+  /** Short code for the stamp, as people know it (UAE, not ARE). */
+  code: string;
   route: VisaRoute;
   /** One line for the guest, in plain words. */
   summary: string;
@@ -44,6 +46,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
     case "thailand":
       return {
         country: "Thailand",
+        code: "THA",
         route: "NONE",
         summary: "No visa needed for Indian passports: tourists get 30 days visa-free.",
         steps: ["Fill the Thailand Digital Arrival Card online in the 3 days before you land. It's free.", "Carry proof of funds and your return ticket, in case immigration asks."],
@@ -54,6 +57,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
       return tripStart <= MALAYSIA_VISA_FREE_UNTIL
         ? {
             country: "Malaysia",
+        code: "MYS",
             route: "NONE",
             summary: "No visa needed for Indian passports for trips until 31 Dec 2026: 30 days visa-free.",
             steps: ["Fill the Malaysia Digital Arrival Card online in the 3 days before you land. It's free."],
@@ -62,6 +66,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
           }
         : {
             country: "Malaysia",
+        code: "MYS",
             route: "GUEST",
             summary: "From 1 Jan 2027, Indian passports need a Malaysia eVISA before travel.",
             steps: [
@@ -75,6 +80,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
     case "singapore":
       return {
         country: "Singapore",
+        code: "SGP",
         route: "TEAM",
         summary: "Indian passports need a Singapore visa, applied for through an authorised agent. We arrange it.",
         steps: [
@@ -88,6 +94,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
     case "vietnam":
       return {
         country: "Vietnam",
+        code: "VNM",
         route: "GUEST",
         summary: "Indian passports need a Vietnam e-visa, applied for online before travel.",
         steps: [
@@ -100,6 +107,7 @@ export function visaRuleFor(destination: string, tripStart: string): VisaRule | 
     case "dubai":
       return {
         country: "United Arab Emirates",
+        code: "UAE",
         route: "TEAM",
         summary: "Indian passports need a UAE tourist visa before travel. We arrange it.",
         steps: [
