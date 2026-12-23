@@ -1550,12 +1550,24 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   font-weight: 500 !important;
 }
 
+/* The guest site's own notes: a dark pill with a coloured mark, readable over any page. */
+.onex-inter-toast {
+  background: var(--color-ink) !important;
+  color: var(--color-ivory) !important;
+  border: 0 !important;
+  box-shadow: 0 10px 30px rgb(39 38 45 / 0.22) !important;
+}
+.onex-inter-toast[data-type="success"] [data-icon] { color: #a9d6b8; }
+.onex-inter-toast[data-type="error"] [data-icon] { color: #f7a3b4; }
+.onex-inter-toast[data-type="info"] [data-icon] { color: #bfe0e6; }
+.onex-inter-toast [data-description] { color: rgb(255 250 242 / 0.78) !important; }
+
 /* ── Compact toast sizing — sonner defaults to a full-width mobile banner;
    this trims it to a small floating pill so it stops dominating the screen. */
 [data-sonner-toast] {
   padding: 11px 14px !important;
-  border-radius: 14px !important;
-  gap: 9px !important;
+  border-radius: 18px !important;
+  gap: 10px !important;
   min-height: 0 !important;
 }
 [data-sonner-toast] [data-icon] {
@@ -1578,8 +1590,13 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
     --width: min(380px, calc(100vw - 24px)) !important;
   }
   [data-sonner-toaster] [data-sonner-toast] {
+    /* The toaster itself is offset from the left, so pushing the toast right ran it off the screen. */
     width: var(--width) !important;
-    margin-left: auto !important;
+    margin-left: 0 !important;
+  }
+  /* Guests have a tab bar or a pay bar down there: stay above it. */
+  [data-sonner-toaster].oxd-guest-toaster {
+    --mobile-offset-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   }
   [data-sonner-toaster][data-x-position="left"] [data-sonner-toast],
   [data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {

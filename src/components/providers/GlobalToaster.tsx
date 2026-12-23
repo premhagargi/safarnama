@@ -44,9 +44,7 @@ export function GlobalToaster() {
   return (
     <Toaster
       position="bottom-right"
-      mobileOffset={{ bottom: 88 }}
-      richColors
-      closeButton
+      className="oxd-guest-toaster"
       expand={false}
       toastOptions={{
         style: { fontFamily: SANS_STACK },
