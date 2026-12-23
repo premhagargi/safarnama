@@ -39,7 +39,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       {/* Padded by the top safe area so, when the site runs full screen on a phone,
           nothing here sits under the status bar where taps don't reach the page. */}
       <header className="sticky top-0 z-40 border-b border-paper-line bg-paper-0 pt-[env(safe-area-inset-top)] print:hidden">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-3 px-4 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-5 lg:px-8">
           <div className="flex items-center gap-1">
             {!isHome ? (
               <Link href={parent} aria-label="Back" className="-ml-3 grid h-11 w-11 place-items-center rounded-full lg:hidden">
@@ -58,11 +58,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1120px] px-4 py-6 lg:px-8 lg:py-10 print:p-0">
+      <div className="mx-auto max-w-[1200px] px-5 py-7 lg:px-8 lg:py-10 print:p-0">
         {me === undefined ? (
           <Loading />
         ) : me === null ? (
-          <div className="mx-auto max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+          <div className="mx-auto max-w-md py-4 lg:py-10">
             <AuthForm
               title="Log in to your account"
               subtitle="See your trips, saved places and travellers."
@@ -80,8 +80,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
                       <Link
                         href={s.href}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
-                          active ? "bg-night-900 text-ivory" : "text-ink-soft hover:bg-paper-100"
+                        className={`flex min-h-12 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-semibold transition-colors ${
+                          active ? "bg-paper-100 text-ink" : "text-ink-soft hover:text-ink"
                         }`}
                       >
                         <HouseIcon name={s.icon} size={18} filled={active} />

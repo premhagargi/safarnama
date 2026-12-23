@@ -260,7 +260,7 @@ function TripSkeleton() {
   const bar = "rounded-full bg-paper-100";
   return (
     <div role="status" aria-label="Loading your trip" className="grid animate-pulse gap-9 motion-reduce:animate-none">
-      <div className="oxd-block -mx-4 -mt-6 h-[27rem] bg-paper-100 lg:mx-0 lg:mt-0 lg:h-[340px]" />
+      <div className="oxd-block -mx-5 -mt-7 h-[27rem] bg-paper-100 lg:mx-0 lg:mt-0 lg:h-[340px]" />
       <div className="grid max-w-md gap-5">
         <span className={`h-6 w-48 ${bar}`} />
         {[0, 1, 2, 3].map((i) => (

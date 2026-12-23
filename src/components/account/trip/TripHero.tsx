@@ -47,7 +47,7 @@ export function TripHero({
   const words = night ? "text-ivory" : "text-ink";
   const soft = night ? "text-ivory-muted" : "text-ink-soft";
   return (
-    <header className={`oxd-block relative -mx-4 -mt-6 overflow-hidden lg:mx-0 lg:mt-0 print:hidden ${TONE[view.tone]} ${words} ${spot || !place ? "" : "lg:grid lg:min-h-[340px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"}`}>
+    <header className={`oxd-block relative -mx-5 -mt-7 overflow-hidden lg:mx-0 lg:mt-0 print:hidden ${TONE[view.tone]} ${words} ${spot || !place ? "" : "lg:grid lg:min-h-[340px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"}`}>
       <div className={`relative z-10 px-5 pt-6 lg:px-10 lg:pb-12 lg:pt-10 ${spot ? "lg:pr-[19rem]" : place ? `oxd-hero__words pb-9 ${TONE[view.tone]}` : "pb-10"}`}>
         <p className={`text-[0.9375rem] font-medium ${soft}`}>{view.eyebrow}</p>
         <h1 className="mt-1.5 max-w-[17ch] text-[clamp(1.75rem,7.8vw,2.25rem)] font-bold leading-[1.08] tracking-[-0.032em] text-balance lg:max-w-[20ch] lg:text-[2.625rem]">{view.title}</h1>

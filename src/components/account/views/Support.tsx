@@ -30,17 +30,17 @@ export function Support() {
         ) : (
           <section>
             <SectionTitle>Your requests</SectionTitle>
-            <ul className="grid gap-3">
+            <ul className="-mt-3 divide-y divide-paper-line">
               {tickets.map((t) => (
                 <li key={t.id}>
-                  <Link href={`/support/${encodeURIComponent(t.ticketNumber)}/`} className="grid justify-items-start gap-1 rounded-3xl border border-paper-line bg-paper-0 p-5">
+                  <Link href={`/support/${encodeURIComponent(t.ticketNumber)}/`} className="group grid justify-items-start gap-1.5 py-5">
                     <Badge tone={t.status === "RESOLVED" || t.status === "CLOSED" ? "ok" : "warn"}>
                       {STATUS_LABEL[t.status] ?? t.status.replace(/_/g, " ").toLowerCase()}
                     </Badge>
-                    <span className="font-semibold">{t.subject}</span>
-                    {t.lastMessage ? <span className="line-clamp-1 text-sm text-ink-muted">{t.lastMessage.message}</span> : null}
-                    <span className="text-xs text-ink-muted">
-                      {t.ticketNumber} · {formatDate(t.createdAt)}
+                    <span className="font-semibold underline-offset-4 group-hover:underline">{t.subject}</span>
+                    {t.lastMessage ? <span className="line-clamp-1 text-[0.9375rem] text-ink-soft">{t.lastMessage.message}</span> : null}
+                    <span className="text-sm text-ink-muted">
+                      {t.ticketNumber}, {formatDate(t.createdAt)}
                     </span>
                   </Link>
                 </li>
@@ -49,10 +49,10 @@ export function Support() {
             <Link href="/support/" className="btn btn-crimson mt-4">New request</Link>
           </section>
         )}
-        <RowList>
+        {isPending ? null : <RowList>
           <LinkRow href="/help/" icon="help" label="Help centre" />
           <LinkRow href="/policies/cancellation/" icon="document" label="Cancellation policy" />
-        </RowList>
+        </RowList>}
       </div>
     </>
   );

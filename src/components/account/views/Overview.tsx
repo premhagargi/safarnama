@@ -9,45 +9,16 @@ import { bookingGroup, useBookings, useSignOut, useWallet } from "../data";
 import { ACCOUNT_SECTIONS } from "../sections";
 import { LinkRow, RowList, SectionTitle } from "../ui";
 
-type PassHalf = { href: string; icon: HouseIconName; label: string; note: string };
-
-/**
- * Trips and Saved as the two halves of one boarding pass: the account's one
- * travel flourish. A dotted tear line and two notches split it; nothing else
- * on the page is decorated.
- */
-function TripPass({ halves }: { halves: [PassHalf, PassHalf] }) {
+/** Trips and Saved, the two places people come here for, on one block of colour. */
+function Shortcut({ href, icon, label, note }: { href: string; icon: HouseIconName; label: string; note: string }) {
   return (
-    <div className="relative">
-      <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-paper-line bg-paper-0 shadow-sm">
-        {halves.map((h) => (
-          <Link
-            key={h.href}
-            href={h.href}
-            className="flex min-h-32 flex-col justify-between gap-5 p-5 transition-colors hover:bg-paper-100/60 sm:p-6"
-          >
-            <HouseIcon name={h.icon} size={26} className="text-ink" />
-            <span className="min-w-0">
-              <span className="block font-semibold">{h.label}</span>
-              <span className="mt-0.5 block truncate text-sm text-ink-muted">{h.note}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-      {/* Tear line and the two notches sit over the seam and never take a click. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-5 left-1/2 w-1 -translate-x-1/2 bg-[radial-gradient(circle,var(--color-paper-line)_1.4px,transparent_1.6px)] bg-[length:4px_9px] bg-repeat-y"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-2.5 w-5 -translate-x-1/2 rounded-b-full border border-t-0 border-paper-line bg-paper-50"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-2.5 w-5 -translate-x-1/2 rounded-t-full border border-b-0 border-paper-line bg-paper-50"
-      />
-    </div>
+    <Link href={href} className="group flex min-h-32 flex-col justify-between gap-5 p-5 sm:p-6">
+      <HouseIcon name={icon} size={26} />
+      <span className="min-w-0">
+        <span className="block text-lg font-semibold underline-offset-4 group-hover:underline">{label}</span>
+        <span className="mt-0.5 block text-base text-ink-soft">{note}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -66,41 +37,16 @@ export function Overview() {
   const credit = wallet ? rupees(wallet.creditBalance) : undefined;
   const values: Record<string, string | undefined> = { "/account/wallet/": credit };
 
-  const halves: [PassHalf, PassHalf] = [
-    {
-      href: "/account/trips/",
-      icon: "ticket",
-      label: "Trips",
-      note: upcoming ? `${upcoming} upcoming` : "Your bookings",
-    },
-    {
-      href: "/account/saved/",
-      icon: "saved",
-      label: "Saved",
-      note: favourites.length ? `${favourites.length} saved` : "Your shortlist",
-    },
-  ];
-
   return (
-    <div className="grid max-w-2xl gap-8">
-      <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-medium leading-tight">Account</h1>
+    <div className="grid max-w-2xl gap-10">
+      <div>
+        <h1 className="text-[clamp(1.875rem,8vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink text-balance">{name}</h1>
+        <p className="mt-2 break-words text-base text-ink-soft">{me.email}</p>
+      </div>
 
-      <div className="grid gap-3">
-        <Link
-          href="/account/profile/"
-          className="flex items-center gap-4 rounded-3xl border border-paper-line bg-paper-0 p-5 shadow-sm transition-colors hover:bg-paper-100/60"
-        >
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-night-900 text-xl font-bold text-ivory">
-            {name[0].toUpperCase()}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-lg font-semibold">{name}</span>
-            <span className="block truncate text-sm text-ink-muted">{me.email}</span>
-          </span>
-          <HouseIcon name="chevronRight" size={18} className="shrink-0 text-ink-muted" />
-        </Link>
-
-        <TripPass halves={halves} />
+      <div className="grid grid-cols-2 overflow-hidden rounded-[1.75rem] bg-sky-soft text-ink">
+        <Shortcut href="/account/trips/" icon="ticket" label="Trips" note={upcoming ? `${upcoming} upcoming` : "Your bookings"} />
+        <Shortcut href="/account/saved/" icon="saved" label="Saved" note={favourites.length ? `${favourites.length} saved` : "Your shortlist"} />
       </div>
 
       <section>
@@ -124,7 +70,7 @@ export function Overview() {
           type="button"
           onClick={signOut}
           disabled={signingOut}
-          className="mt-6 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-ink font-semibold disabled:opacity-50 sm:w-56"
+          className="mt-6 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-paper-line text-base font-semibold transition-colors hover:border-ink disabled:opacity-50 sm:w-56"
         >
           <HouseIcon name="logout" size={18} />
           {signingOut ? "Logging out…" : "Log out"}
