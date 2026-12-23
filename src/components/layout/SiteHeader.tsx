@@ -164,7 +164,7 @@ export function SiteHeader() {
   const night = isTransparent;
 
   const linkTone = (active: boolean) =>
-    night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active ? "text-ink" : "text-ink-soft hover:text-ink";
+    night ? "text-ivory" : active ? "text-ink" : "text-ink-soft hover:text-ink";
   const underline = (active: boolean) =>
     `absolute inset-x-2 xl:inset-x-3 bottom-2 h-px origin-left transition-transform duration-slow ${
       night ? "bg-champagne" : "bg-ink"

@@ -99,8 +99,8 @@ export async function TripDetail({ trip }: { trip: Trip }) {
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 xl:gap-24">
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:gap-20">
-            <div className="lg:-mb-12"><TripGlance trip={trip} /></div>
-            <div className="-mt-12 contents"><TripTabs tabs={tabs} /></div>
+            <div className="-mb-6 lg:-mb-12"><TripGlance trip={trip} /></div>
+            <TripTabs tabs={tabs} />
             <Section id="dates" title="Pick a date">
               <TripDates trip={trip} />
             </Section>

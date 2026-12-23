@@ -67,7 +67,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
       <header className="trip-cover relative isolate flex flex-col justify-end bg-night-900 text-ivory">
         <CoverPhoto destination={d} />
         <div className="wrap w-full px-5 pb-11 md:px-8 lg:pb-[72px] xl:px-14">
-          <h1 className="trip-cover__place text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ivory lg:text-[clamp(4rem,6.4vw,6.25rem)] lg:leading-[0.92]">{d.city}</h1>
+          <h1 className="trip-cover__place text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ivory lg:text-[clamp(3.75rem,5.6vw,5.25rem)] lg:leading-[0.92]">{d.city}</h1>
           <p className="mt-1.5 max-w-[34ch] text-lg font-semibold leading-snug tracking-[-0.02em] text-ivory lg:mt-3 lg:text-[1.625rem]">{d.headline}</p>
           <div className="mt-4 flex items-center justify-between gap-5 lg:mt-5">
             <p className="leading-tight">

@@ -1859,8 +1859,10 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Buttons and menu at the top, by the pixel; the name at the bottom, by the photo's height. */
+  --shade-top: linear-gradient(to bottom, rgb(28 27 33 / 0.64), rgb(28 27 33 / 0.5) 56px, rgb(28 27 33 / 0) 140px);
   background:
-    linear-gradient(to bottom, rgb(28 27 33 / 0.42), rgb(28 27 33 / 0) 20%),
+    var(--shade-top),
     linear-gradient(to bottom, rgb(28 27 33 / 0) 36%, rgb(28 27 33 / 0.34) 52%, rgb(28 27 33 / 0.62) 68%, rgb(28 27 33 / 0.76) 100%);
 }
 @media (min-width: 1024px) {
@@ -1872,10 +1874,13 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
     -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
     mask-image: linear-gradient(to bottom, transparent 54%, #000 80%);
   }
+  /* The name is taller here for the same half screen, so it starts higher on the photo. Most of the
+     shade gathers behind it, on the left, and leaves the rest of the picture its own light. */
   .trip-cover__shade {
     background:
-      linear-gradient(to bottom, rgb(28 27 33 / 0.42), rgb(28 27 33 / 0) 22%),
-      linear-gradient(to bottom, rgb(28 27 33 / 0) 42%, rgb(28 27 33 / 0.36) 60%, rgb(28 27 33 / 0.66) 78%, rgb(28 27 33 / 0.78) 100%);
+      var(--shade-top),
+      radial-gradient(ellipse 62% 86% at 14% 78%, rgb(28 27 33 / 0.56), rgb(28 27 33 / 0.4) 48%, rgb(28 27 33 / 0) 100%),
+      linear-gradient(to bottom, rgb(28 27 33 / 0) 40%, rgb(28 27 33 / 0.3) 66%, rgb(28 27 33 / 0.66) 100%);
   }
 }
 
@@ -1891,6 +1896,14 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
 }
 @media (min-width: 1024px) {
   .trip-sheet { margin-top: -44px; border-radius: 44px 44px 0 0; }
+}
+/* Home's words start higher than a trip's name, so the soft shade does too. */
+@media (max-width: 1023px) {
+  .home-cover .trip-cover__shade {
+    background:
+      var(--shade-top),
+      linear-gradient(to bottom, rgb(28 27 33 / 0.06) 18%, rgb(28 27 33 / 0.5) 42%, rgb(28 27 33 / 0.68) 72%, rgb(28 27 33 / 0.8) 100%);
+  }
 }
 /* Home draws the curve on the photo instead, so the list of cities can open over what is below. */
 .home-cover::after {
@@ -1998,7 +2011,8 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
    See lib/page-moves.ts. The parts both screens show travel; the rest fades.
    Under 400ms, and taps go through to the new page while it plays. */
 ::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+/* Starts gently, so the eye can follow the photo off its card, and lands softly. */
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
 ::view-transition-image-pair(move-photo) { overflow: clip; border-radius: 24px; }
 ::view-transition-old(move-photo), ::view-transition-new(move-photo) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: normal; }
@@ -2013,8 +2027,8 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
 /* Words keep their shape and grow from their own left edge, so nothing stretches. They change colour
    once on the way, quickly, instead of two sets of letters fading through each other. */
 ::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates), ::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { width: auto; height: 100%; object-fit: contain; object-position: 0 50%; }
-::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates) { animation: word-out 320ms linear both; }
-::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { animation: word-in 320ms linear both; }
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates) { animation: word-out 380ms linear both; }
+::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { animation: word-in 380ms linear both; }
 ::view-transition-new(move-name):only-child, ::view-transition-new(move-price):only-child, ::view-transition-new(move-dates):only-child { animation: bar-arrive 200ms 60ms ease-out both; }
 ::view-transition-old(move-name):only-child, ::view-transition-old(move-price):only-child, ::view-transition-old(move-dates):only-child { animation: cover-leave 120ms ease-in both; }
 /* The words, the buttons, the page and the bars sit on top of the travelling photo, not under it. */
@@ -2025,7 +2039,7 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
 .tab-bar { view-transition-name: tab-bar; }
 ::view-transition-group(move-name), ::view-transition-group(move-price), ::view-transition-group(move-dates) { z-index: 3; }
 ::view-transition-group(trip-paybar), ::view-transition-group(tab-bar) { z-index: 2; }
-::view-transition-new(trip-sheet):only-child { animation: rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-new(trip-sheet):only-child { animation: rise-in 340ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 ::view-transition-old(trip-sheet):only-child { animation: cover-leave 110ms ease-out both; }
 ::view-transition-new(trip-paybar):only-child { animation: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 ::view-transition-old(trip-paybar):only-child { animation: rise-in 160ms ease-in both reverse; }

@@ -28,7 +28,7 @@ export function TripFavouriteButton({
           ? `grid h-11 w-11 place-items-center rounded-full transition-all active:scale-95 cursor-pointer ${
               saved ? "bg-crimson text-ivory" : "bg-paper-0 text-ink"
             }`
-          : `${variant === "block" ? "flex h-12 w-full justify-center" : "inline-flex h-9 px-3.5"} items-center gap-2 rounded-full border t-body-sm font-semibold transition-colors cursor-pointer ${
+          : `${variant === "block" ? "flex h-12 w-full justify-center" : "inline-flex h-9 px-3.5"} items-center gap-2 rounded-full border text-base font-semibold transition-colors cursor-pointer ${
               saved
                 ? "border-crimson bg-crimson text-ivory"
                 : "border-transparent bg-paper-0 text-ink hover:bg-white"

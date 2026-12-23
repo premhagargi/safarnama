@@ -27,7 +27,7 @@ export function TripLoading() {
           <div className="trip-cover__shade" />
         </div>
         <div className="trip-cover__words wrap w-full px-5 pb-11 md:px-8 lg:pb-[4.5rem] xl:px-14">
-          <p data-move={`name:${slug}`} className="trip-cover__place w-fit text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-none tracking-[-0.045em] lg:text-[clamp(4rem,6.4vw,6.25rem)] lg:leading-[0.95]">{place.trim()}</p>
+          <p data-move={`name:${slug}`} className="trip-cover__place w-fit text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-none tracking-[-0.045em] lg:text-[clamp(3.75rem,5.6vw,5.25rem)] lg:leading-[0.95]">{place.trim()}</p>
           {tagline ? <p className="mt-1 max-w-[70%] text-lg font-semibold leading-snug tracking-[-0.02em] lg:mt-2.5 lg:text-[1.625rem]">{tagline}</p> : null}
         </div>
       </div>
