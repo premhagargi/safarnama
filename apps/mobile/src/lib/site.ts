@@ -1,0 +1,8 @@
+/** Where the site and its API live. Empty in the browser tests, which share one address with the site. */
+export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://onexdestiny.vercel.app").replace(/\/$/, "");
+
+/** The team's number, as shown on the site. */
+export const PHONE = { display: "+91 93801 52451", dial: "+919380152451" } as const;
+
+/** A page on the site, for what the app doesn't show itself. Site addresses end in a slash. */
+export const sitePage = (path: string) => `${SITE_URL}/${path.replace(/^\/|\/$/g, "")}/`;

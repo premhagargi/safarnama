@@ -18,6 +18,12 @@ describe("GET /api/catalogue", () => {
     }
   });
 
+  it("starts every trip on a photo of its own", async () => {
+    const { data } = await (await ask()).json();
+    const covers = data.trips.map((t: { photos: { src: string }[] }) => t.photos[0]!.src);
+    expect(new Set(covers).size).toBe(covers.length);
+  });
+
   it("answers 304 to an app that already has this version", async () => {
     const etag = (await ask()).headers.get("etag")!;
     expect((await ask({ "if-none-match": etag })).status).toBe(304);

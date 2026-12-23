@@ -1,0 +1,72 @@
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { color, radius, space } from "~/theme/tokens";
+import { Icon, type IconName } from "./Icon";
+import { Press } from "./Press";
+import { Txt } from "./Txt";
+
+type Kind = "primary" | "quiet" | "plain" | "danger";
+
+const FILL: Record<Kind, string> = { primary: color.action, quiet: color.sunk, plain: "transparent", danger: "transparent" };
+const INK: Record<Kind, string> = { primary: color.onAction, quiet: color.ink, plain: color.ink, danger: color.actionPressed };
+
+/** While it works, the label stays in place unseen, so the button never changes width. */
+export function Button({
+  label,
+  busyLabel,
+  onPress,
+  kind = "primary",
+  icon,
+  busy = false,
+  disabled = false,
+  hint,
+  style,
+}: {
+  label: string;
+  /** Said to a screen reader while busy, like "Sending the code". */
+  busyLabel?: string;
+  onPress: () => void;
+  kind?: Kind;
+  icon?: IconName;
+  busy?: boolean;
+  disabled?: boolean;
+  hint?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const ink = INK[kind];
+  return (
+    <Press
+      onPress={onPress}
+      disabled={busy || disabled}
+      accessibilityLabel={busy ? (busyLabel ?? label) : label}
+      accessibilityHint={hint}
+      accessibilityState={{ disabled: busy || disabled, busy }}
+      style={[styles.button, { backgroundColor: FILL[kind], opacity: disabled && !busy ? 0.45 : 1 }, style]}
+    >
+      <View style={[styles.inside, busy && styles.unseen]}>
+        <Txt as="strong" numberOfLines={1} style={{ color: ink }}>
+          {label}
+        </Txt>
+        {icon ? <Icon name={icon} size={20} color={ink} /> : null}
+      </View>
+      {busy ? <ActivityIndicator color={ink} style={StyleSheet.absoluteFill} /> : null}
+    </Press>
+  );
+}
+
+const GROUND = { page: color.sunk, photo: color.onPhoto, row: "transparent" } as const;
+
+/** A round button that is only an icon. `on` says where it sits: on a photo, on the page, or in a list, where it stays quiet. */
+export function RoundButton({ icon, label, onPress, on = "page", filled, selected }: { icon: IconName; label: string; onPress: () => void; on?: "page" | "photo" | "row"; filled?: boolean; selected?: boolean }) {
+  return (
+    <Press onPress={onPress} give={0.92} accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} hitSlop={4} style={[styles.round, { backgroundColor: GROUND[on] }]}>
+      <Icon name={icon} size={21} color={on === "photo" ? color.cream : color.ink} filled={filled} />
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { minHeight: 54, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: "center", justifyContent: "center" },
+  inside: { flexDirection: "row", alignItems: "center", gap: space.s },
+  unseen: { opacity: 0 },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+});

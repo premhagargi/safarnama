@@ -44,11 +44,24 @@ function toCatalogueTrip({ seo: _seo, provisional: _provisional, ...trip }: Trip
   return { ...trip, photos: photos(trip.destination, city), tone: mediaFor(trip.destination).tone };
 }
 
+/** Trips to the same place share its photos, so each starts on a different one: two rows never look like one trip. */
+function ownCovers(trips: CatalogueTrip[]): CatalogueTrip[] {
+  const taken = new Set<string>();
+  return trips.map((trip) => {
+    // Files on our own site first, since a cover has to be there when the page opens.
+    const free = trip.photos.filter((p) => !taken.has(p.src));
+    const cover = free.find((p) => p.widths.length > 0) ?? free[0] ?? trip.photos[0];
+    if (!cover) return trip;
+    taken.add(cover.src);
+    return { ...trip, photos: [cover, ...trip.photos.filter((p) => p !== cover)] };
+  });
+}
+
 function build(): Catalogue {
   const body = {
     origins: ORIGINS.map(({ slug, name }) => ({ slug, name })),
     destinations: DESTINATIONS.map(({ slug, city, region }) => ({ slug, city, region })),
-    trips: allTrips().map(toCatalogueTrip),
+    trips: ownCovers(allTrips().map(toCatalogueTrip)),
   };
   const version = crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 16);
   return { version, ...body };

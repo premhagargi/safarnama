@@ -1,0 +1,40 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { QueryClient, focusManager, onlineManager } from "@tanstack/react-query";
+import * as Network from "expo-network";
+import { AppState, Platform } from "react-native";
+import { ApiError } from "./api";
+
+const DAY = 86_400_000;
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 30 * DAY,
+      retry: (count, error) => count < 2 && error instanceof ApiError && error.retryable && !error.offline,
+      retryDelay: (n) => Math.min(800 * 2 ** n, 5000),
+    },
+    mutations: { retry: false },
+  },
+});
+
+export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: "oxd.cache", throttleTime: 1500 });
+
+/** Kept on the phone so the app opens with no signal. Only queries that ask for it: see `meta`. */
+export const persistOptions = {
+  persister,
+  maxAge: 30 * DAY,
+  buster: "1",
+  dehydrateOptions: {
+    shouldDehydrateQuery: (q: { meta?: Record<string, unknown>; state: { status: string } }) => q.meta?.keep === true && q.state.status === "success",
+  },
+};
+
+if (Platform.OS !== "web") {
+  onlineManager.setEventListener((setOnline) => {
+    const sub = Network.addNetworkStateListener((s) => setOnline(s.isConnected !== false));
+    return () => sub.remove();
+  });
+  AppState.addEventListener("change", (s) => focusManager.setFocused(s === "active"));
+}

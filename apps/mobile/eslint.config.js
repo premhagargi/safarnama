@@ -1,3 +1,4 @@
+/* global __dirname */
 const { defineConfig } = require("eslint/config");
 const expo = require("eslint-config-expo/flat");
 

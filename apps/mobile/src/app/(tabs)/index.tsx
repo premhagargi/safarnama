@@ -1,0 +1,153 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useMemo, useState } from "react";
+import { RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ExploreGhost } from "~/features/explore/ExploreGhost";
+import { Filters } from "~/features/explore/Filters";
+import { LeadTrip } from "~/features/explore/LeadTrip";
+import { TripRow } from "~/features/TripRow";
+import { explain } from "~/lib/api";
+import { useCatalogue, useLive } from "~/lib/catalogue";
+import { useCity } from "~/lib/prefs";
+import { monthsFrom, offersFrom, type Filter } from "~/lib/trips";
+import { between } from "~/morph/math";
+import { useFrame } from "~/theme/frame";
+import { color, radius, space, TAP } from "~/theme/tokens";
+import { Icon } from "~/ui/Icon";
+import { Press } from "~/ui/Press";
+import { Notice, Trouble } from "~/ui/States";
+import { Txt } from "~/ui/Txt";
+
+export default function Explore() {
+  const insets = useSafeAreaInsets();
+  const { hero } = useFrame();
+  const city = useCity();
+  const catalogue = useCatalogue();
+  const live = useLive();
+  const client = useQueryClient();
+  const [filter, setFilter] = useState<Filter>({ month: null, where: "all" });
+  const [pulling, setPulling] = useState(false);
+  const scroll = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => scroll.set(e.contentOffset.y));
+
+  const trips = catalogue.data?.trips;
+  const months = useMemo(() => (trips ? monthsFrom(trips, city, live) : []), [trips, city, live]);
+  const offers = useMemo(() => (trips ? offersFrom(trips, city, live, filter) : []), [trips, city, live, filter]);
+  const cityName = catalogue.data?.origins.find((o) => o.slug === city)?.name ?? "";
+  const [lead, ...rest] = offers;
+
+  const refresh = async () => {
+    setPulling(true);
+    await Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }), client.refetchQueries({ queryKey: ["live"] })]);
+    setPulling(false);
+  };
+
+  // The bar turns solid as the words on the photo reach it.
+  const barTop = insets.top + 60;
+  const turn = hero - barTop - 180;
+  const solid = useAnimatedStyle(() => ({ opacity: between(scroll.get(), turn, turn + 36) }));
+  const onPhoto = useAnimatedStyle(() => ({ opacity: 1 - between(scroll.get(), turn, turn + 36) }));
+
+  if (!trips) {
+    if (catalogue.isError)
+      return (
+        <View style={[styles.page, { paddingTop: insets.top + space.xxl }]}>
+          <StatusBar style="dark" />
+          <Trouble title="We couldn’t load the trips." text={explain(catalogue.error)} onRetry={() => void catalogue.refetch()} busy={catalogue.isFetching} />
+        </View>
+      );
+    return <ExploreGhost />;
+  }
+
+  return (
+    <View style={styles.page}>
+      <StatusBar style="light" />
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: space.xxl }}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void refresh()} tintColor={color.cream} colors={[color.action]} progressViewOffset={insets.top + 48} />}
+      >
+        {lead ? <LeadTrip key={lead.trip.slug} offer={lead} cityName={cityName} /> : <View style={{ height: barTop }} />}
+        <Filters filter={filter} months={months} onChange={setFilter} />
+        {lead ? (
+          <>
+            {rest.length > 0 ? (
+              <Txt as="heading" accessibilityRole="header" style={styles.heading}>
+                More, by days of leave
+              </Txt>
+            ) : null}
+            {rest.map((o) => (
+              <TripRow key={o.trip.slug} offer={o} list="explore" />
+            ))}
+          </>
+        ) : (
+          <Notice title="Nothing leaves then." text={`No trip from ${cityName} fits what you picked. Try another month, or see them all.`}>
+            <ClearFilters onPress={() => setFilter({ month: null, where: "all" })} />
+          </Notice>
+        )}
+      </Animated.ScrollView>
+
+      <View pointerEvents="box-none" style={[styles.bar, { paddingTop: insets.top + space.s }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.solid, lead ? solid : null]} />
+        <View accessible accessibilityRole="image" accessibilityLabel="One X Destiny">
+          <Animated.View style={lead ? onPhoto : styles.gone}>
+            <Image source={require("~assets/logo-light.png")} style={styles.logo} contentFit="contain" />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, lead ? solid : null]}>
+            <Image source={require("~assets/logo-dark.png")} style={styles.logo} contentFit="contain" />
+          </Animated.View>
+        </View>
+        <Press onPress={() => router.push("/city")} accessibilityLabel={`Leaving from ${cityName}. Change city`} style={styles.city}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPhoto, lead ? onPhoto : styles.gone]} />
+          <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPage, lead ? solid : null]} />
+          <Animated.View style={[styles.cityWords, lead ? onPhoto : styles.gone]}>
+            <CityWords name={cityName} ink={color.cream} />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.cityWords, lead ? solid : null]}>
+            <CityWords name={cityName} ink={color.ink} />
+          </Animated.View>
+        </Press>
+      </View>
+    </View>
+  );
+}
+
+function CityWords({ name, ink }: { name: string; ink: string }) {
+  return (
+    <>
+      <Icon name="pin" size={18} color={ink} />
+      <Txt as="label" style={{ color: ink }}>
+        {name}
+      </Txt>
+      <Icon name="chevronDown" size={16} color={ink} />
+    </>
+  );
+}
+
+function ClearFilters({ onPress }: { onPress: () => void }) {
+  return (
+    <Press onPress={onPress} style={styles.clear}>
+      <Txt as="strong">Show every trip</Txt>
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: color.surface },
+  bar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingBottom: space.s },
+  solid: { backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  logo: { width: 116, height: 32 },
+  gone: { opacity: 0 },
+  city: { height: 44, borderRadius: radius.pill, overflow: "hidden" },
+  cityOnPhoto: { backgroundColor: color.onPhoto },
+  cityOnPage: { backgroundColor: color.sunk },
+  cityWords: { flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: space.m },
+  heading: { paddingHorizontal: space.gutter, paddingTop: space.l, paddingBottom: space.s },
+  clear: { minHeight: TAP, borderRadius: radius.pill, backgroundColor: color.sunk, paddingHorizontal: space.xl, alignItems: "center", justifyContent: "center" },
+});

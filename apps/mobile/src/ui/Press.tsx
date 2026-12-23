@@ -1,0 +1,33 @@
+import type { ReactNode } from "react";
+import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import { QUICK } from "~/theme/motion";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/** Anything that can be tapped. It gives a little under the finger, and that is all the feedback an ordinary tap gets. */
+export function Press({ children, style, give = 0.97, ...rest }: Omit<PressableProps, "style" | "children"> & { children?: ReactNode; style?: StyleProp<ViewStyle>; give?: number }) {
+  const down = useSharedValue(0);
+  const still = useReducedMotion();
+  const moving = useAnimatedStyle(() => ({
+    transform: [{ scale: still ? 1 : 1 - (1 - give) * down.get() }],
+    opacity: still ? 1 - 0.25 * down.get() : 1,
+  }));
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      {...rest}
+      onPressIn={(e) => {
+        down.set(withTiming(1, QUICK));
+        rest.onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        down.set(withTiming(0, QUICK));
+        rest.onPressOut?.(e);
+      }}
+      style={[style, moving]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
