@@ -83,6 +83,23 @@ model User {
   savedTravellers SavedTraveller[]
   savedTrips      SavedTrip[]
   userCoupons     UserCoupon[]
+  appSessions     AppSession[]
+}
+
+/// One phone signed in to the app. Only fingerprints of its refresh token are kept, never the token.
+model AppSession {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String   @unique
+  /// The token before it, still good once: the phone may have lost the answer that carried the new one.
+  previousHash String?  @unique
+  device       String?
+  expiresAt    DateTime
+  lastUsedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
 }
 
 enum UserRole {

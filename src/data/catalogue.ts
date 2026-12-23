@@ -6,19 +6,14 @@
  * app release. Everything in it is already public on the trip pages.
  */
 import crypto from "crypto";
+import { frameOf } from "./app-framing";
 import { DESTINATIONS } from "./destinations";
 import manifest from "./media-manifest.json" with { type: "json" };
-import { framing, mediaFor, photosFor } from "./media";
+import { mediaFor, photosFor } from "./media";
 import { ORIGINS } from "./origins";
 import { allTrips } from "./queries";
 import type { Catalogue, CataloguePhoto, CatalogueTrip } from "./catalogue-types";
 import type { Trip } from "./types";
-
-function frameOf(src: string): CataloguePhoto["frame"] {
-  const f = framing(src);
-  const [x = 50, y = 50] = (f["--at-phone"] ?? "").split(" ").map(parseFloat);
-  return { x, y, rise: parseFloat(f["--rise"] ?? "0") };
-}
 
 function photos(slug: string, city: string): CataloguePhoto[] {
   const widths = manifest as Record<string, number[]>;

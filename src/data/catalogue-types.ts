@@ -7,7 +7,7 @@ export interface CataloguePhoto {
   alt: string;
   /** Widths that exist as `-<width>.webp` beside a site photo; empty when the host resizes by itself. */
   widths: number[];
-  /** Where to hold it in a short, wide frame, so the landmark stays clear of the words. The site's own framing for phones. */
+  /** Where to hold it in a short, wide frame, so the landmark stays clear of the words. See app-framing.ts. */
   frame: { x: number; y: number; rise: number };
 }
 

@@ -32,8 +32,8 @@ export type JwtPayload = {
   exp?: number;
 };
 
-export function signToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_EXPIRY });
+export function signToken(payload: Omit<JwtPayload, "iat" | "exp">, seconds?: number): string {
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: seconds ?? TOKEN_EXPIRY });
 }
 
 /**

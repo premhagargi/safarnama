@@ -8,6 +8,7 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 import { verifyOtpChallenge, signToken, buildAuthCookie, otpFingerprint } from "@/lib/auth";
+import { isAppClient, startAppSession, wantsTripNews } from "@/lib/app-session";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
@@ -142,6 +143,13 @@ export async function POST(req: NextRequest) {
         },
         include: { scout: { select: { id: true } } },
       });
+    }
+
+    // The phone app keeps its own session, in the phone's secure storage. It never gets a cookie.
+    if (isAppClient(req)) {
+      const session = await startAppSession(prisma, user, typeof body.device === "string" ? body.device : null);
+      if (body.tripNews === true) await wantsTripNews(prisma, user);
+      return ok({ id: user.id, email: user.email, name: user.name, phone: user.phone, role: user.role, session });
     }
 
     // Sign standard user session JWT
