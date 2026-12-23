@@ -20,7 +20,7 @@ SCALE = 2          # drawn at twice the size it shows, for sharp phones
 SIZE = 32          # shown size in px
 MAX_W = 520        # shown width the text may take
 TRACK = -0.022     # letter spacing, in em
-INK = (196, 39, 70, 255)  # brand crimson: reads on white and on a darkened card
+INK = (212, 57, 92, 255)  # #d4395c, a lighter crimson: 4.6:1 on white, 3.6:1 on a darkened card
 
 font_path = sys.argv[1]
 font = ImageFont.truetype(font_path, SIZE * SCALE)
@@ -59,6 +59,9 @@ def render(text):
         for c in line:
             d.text((x, y), c, font=font, fill=INK)
             x += font.getlength(c) + TRACK * SIZE * SCALE
+    # Trim to the letters so the picture lines up with the text margin below.
+    box = im.getbbox()
+    im = im.crop((box[0], 0, box[2] + SCALE, h))
     return im, len(lines)
 
 entries = {}

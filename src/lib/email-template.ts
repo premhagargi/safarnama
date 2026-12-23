@@ -29,6 +29,8 @@ export const palette = {
   inkMuted: "#5f5b68",
   crimson: "#c42746",
   crimsonDeep: "#b31e3c",
+  /** Headlines: a touch lighter than crimson so it reads on a darkened card too. */
+  headline: "#d4395c",
   blush: "#f7c9d1",
   night: "#27262d",
   nightDeep: "#1d1c22",
@@ -115,9 +117,9 @@ export function meridian(label: string): string {
  */
 export function heading(text: string): string {
   const art = EMAIL_HEADLINES[text];
-  const style = `${T.h1}color:${palette.crimson};margin:0 0 14px 0;`;
+  const style = `${T.h1}color:${palette.headline};margin:0 0 14px 0;`;
   if (!art) return `<h1 class="oxd-h1" style="${style}">${escapeHtml(text)}</h1>`;
-  return `<h1 style="${style}"><img src="${ASSET_URL}/email/h/${art.file}" width="${art.width}" height="${art.height}" alt="${escapeHtml(text)}" style="display:block;border:0;max-width:100%;height:auto;${T.h1}color:${palette.crimson};" /></h1>`;
+  return `<h1 style="${style}"><img src="${ASSET_URL}/email/h/${art.file}" width="${art.width}" height="${art.height}" alt="${escapeHtml(text)}" style="display:block;border:0;width:${art.width}px;max-width:100%;height:auto;${T.h1}color:${palette.headline};" /></h1>`;
 }
 
 /** Opening paragraph. Slightly larger than body: it carries the message. */
@@ -130,7 +132,7 @@ export function paragraph(html: string): string {
 }
 
 export function rule(space = 28): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${space}px 0;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:${space}px 0;">
   <tr><td class="oxd-rule" style="border-top:1px solid ${palette.paperLine};font-size:0;line-height:0;">&nbsp;</td></tr>
 </table>`;
 }
@@ -162,9 +164,9 @@ export function dataTable(rows: Array<DataRow | null | undefined>): string {
     })
     .join("\n");
 
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
-  <tr><td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:6px 20px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 26px 0;">
+  <tr><td class="oxd-plate" width="100%" bgcolor="${palette.cream}" style="width:100%;background:${palette.cream};border-radius:16px;padding:6px 20px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
 ${body}
     </table>
   </td></tr>
@@ -173,7 +175,7 @@ ${body}
 
 /** Quoted or forwarded prose, on cream with a crimson edge. */
 export function quote(label: string, html: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 26px 0;">
   <tr>
     <td class="oxd-plate" bgcolor="${palette.cream}" style="background:${palette.cream};border-radius:16px;padding:16px 20px;">
       <p class="oxd-label" style="${T.label}color:${palette.inkMuted};margin:0 0 6px 0;">${escapeHtml(label)}</p>
@@ -185,7 +187,7 @@ export function quote(label: string, html: string): string {
 
 /** A labelled block of content. Used to group answers in digest mail. */
 export function section(label: string, html: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 20px 0;">
   <tr><td style="padding:0 0 6px 0;"><span class="oxd-label" style="${T.label}font-weight:600;color:${palette.inkMuted};">${escapeHtml(label)}</span></td></tr>
   <tr><td class="oxd-body" style="${T.body}color:${palette.ink};">${html}</td></tr>
 </table>`;
@@ -256,7 +258,7 @@ const DARK_RULES = `
   .oxd-ground { background:${palette.nightDeep} !important; }
   .oxd-card { background:${palette.night} !important; }
   .oxd-value, .oxd-code { color:${palette.ivory} !important; }
-  .oxd-h1 { color:${palette.champagne} !important; }
+  .oxd-h1 { color:${palette.headline} !important; }
   .oxd-body { color:${palette.ivoryMuted} !important; }
   .oxd-label, .oxd-foot, .oxd-foot a { color:#a9a3b1 !important; }
   .oxd-eyebrow { color:${palette.ivoryMuted} !important; }
@@ -290,7 +292,7 @@ export function renderEmail({ preheader, eyebrow, title, content, art, accentBan
   a { text-decoration:none; }
   @media (prefers-color-scheme: dark) { ${DARK_RULES} }
   [data-ogsc] .oxd-value, [data-ogsc] .oxd-code { color:${palette.ivory} !important; }
-  [data-ogsc] .oxd-h1 { color:${palette.champagne} !important; }
+  [data-ogsc] .oxd-h1 { color:${palette.headline} !important; }
   [data-ogsc] .oxd-body { color:${palette.ivoryMuted} !important; }
   [data-ogsc] .oxd-eyebrow { color:${palette.ivoryMuted} !important; }
   [data-ogsc] .oxd-accent { color:${palette.champagne} !important; }
