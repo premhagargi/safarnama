@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "regions": ["bom1"],
   "crons": [{ "path": "/api/cron/daily/", "schedule": "30 4 * * *" }]
 }
