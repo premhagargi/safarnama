@@ -193,7 +193,7 @@ export function BookingStatus() {
       {/* 2. The trip itself: the thing they'll look for first */}
       <section aria-label="Your trip" className="overflow-hidden rounded-3xl border border-paper-line bg-paper-0 lg:col-start-1">
         {trip ? (
-          <div className="relative aspect-[16/9] bg-paper-100 sm:aspect-[2/1]">
+          <div className="relative aspect-[16/9] bg-paper-100 sm:aspect-[5/2] lg:aspect-[2/1]">
             <Scene destination={getDestination(trip.destination)} decorative priority sizes="(min-width: 1024px) 600px, 100vw" className="absolute inset-0 h-full w-full object-cover" />
           </div>
         ) : null}
