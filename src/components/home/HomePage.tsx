@@ -4,9 +4,9 @@ import { Card3D } from "@/components/card/Card3D";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Signpost } from "@/components/art/Signpost";
 import { CoverPhoto } from "@/components/art/CoverPhoto";
-import { Scene } from "@/components/art/Scene";
+import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { HomeCover } from "./HomeCover";
-import { HomeHero } from "./HomeHero";
+import { HeroSearchBar } from "./HeroSearchBar";
 import { LeaveList } from "./LeaveList";
 import { SocietyIndex, type Door } from "./SocietyIndex";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -72,22 +72,11 @@ const HOME_FAQ: FaqItem[] = [
   { q: "How fit do I need to be?", a: "Each trip lists its pace and the longest day on foot. Udaipur and Jaisalmer are easy. Varanasi is moderate. Spiti and Meghalaya involve real walking at altitude or on steps." },
 ];
 
-/**
- * Home. `photo` opens on the place filling the screen; `split` on the words
- * in a block of colour beside it. Everything below is the same.
- */
-export function HomePage({ look = "split" }: { look?: "split" | "photo" }) {
+export function HomePage() {
   const byCity = leaveTripsByCity();
   // Only the photos some city opens on are sent to the browser, and only the one on show is downloaded.
   const leads = [...new Set(Object.values(byCity).flatMap((trips) => (trips[0] ? [trips[0].destination] : [])))];
-  const photos = Object.fromEntries(leads.map((place) => [
-      place,
-      look === "photo" ? (
-        <CoverPhoto key={place} destination={getDestination(place)} />
-      ) : (
-        <Scene key={place} destination={getDestination(place)} decorative priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-0 h-full w-full" />
-      ),
-    ]));
+  const photos = Object.fromEntries(leads.map((place) => [place, <CoverPhoto key={place} destination={getDestination(place)} />]));
 
   const sample = getTrip("spiti-high-desert-circuit");
   const sampleDest = getDestination(sample.destination);
@@ -105,8 +94,19 @@ export function HomePage({ look = "split" }: { look?: "split" | "photo" }) {
 
   return (
     <>
-      {look === "photo" ? <HomeCover byCity={byCity} photos={photos} /> : <HomeHero byCity={byCity} photos={photos} />}
-      <LeaveList byCity={byCity} />
+      <HomeCover byCity={byCity} photos={photos} />
+      <div className="relative bg-paper-0">
+        <div className="wrap relative z-10 px-5 md:px-8 md:pt-2 xl:px-14">
+          <Link href="/search/" className="flex min-h-14 items-center gap-3.5 rounded-full bg-paper-100 px-5 text-base text-ink-soft transition-[background-color,transform] hover:bg-paper-line active:scale-[0.985] md:hidden">
+            <HouseIcon name="search" size={21} className="flex-none text-ink" />
+            Where do you want to go?
+          </Link>
+          <div className="hidden md:block">
+            <HeroSearchBar />
+          </div>
+        </div>
+        <LeaveList byCity={byCity} />
+      </div>
 
       {/* What we do */}
       <section id="society" className="scroll-mt-16 bg-paper-0 pb-16 lg:pb-28" aria-labelledby="society-h">

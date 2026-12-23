@@ -1,7 +1,6 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { ViewTransition } from "react";
 import { SoftPhoto } from "@/components/art/CoverPhoto";
 import { getDestination } from "@/data/destinations";
 import { mediaFor, photosFor } from "@/data/media";
@@ -23,14 +22,12 @@ export function TripLoading() {
   return (
     <div className="surface-paper min-h-[100svh]" aria-busy="true" aria-label={trip ? `Loading ${trip.name}` : "Loading the trip"}>
       <div className="trip-cover relative isolate flex flex-col justify-end overflow-hidden text-ivory">
-        <ViewTransition name={`trip-photo-${slug}`} share={{ "open-trip": "trip-photo", default: "none" }} default="none">
-          <div className="absolute inset-0 -z-10 bg-night-900" style={trip ? { background: mediaFor(trip.destination).tone } : undefined}>
-            {photo ? <SoftPhoto photo={{ ...photo, alt: "" }} priority /> : null}
-            <div className="trip-cover__shade" />
-          </div>
-        </ViewTransition>
+        <div data-move={`photo:${slug}`} className="absolute inset-0 -z-10 bg-night-900" style={trip ? { backgroundColor: mediaFor(trip.destination).tone } : undefined}>
+          {photo ? <SoftPhoto photo={{ ...photo, alt: "" }} priority /> : null}
+          <div className="trip-cover__shade" />
+        </div>
         <div className="trip-cover__words wrap w-full px-5 pb-11 md:px-8 lg:pb-[4.5rem] xl:px-14">
-          <p className="trip-cover__place text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-none tracking-[-0.045em] lg:text-[clamp(4rem,6.4vw,6.25rem)] lg:leading-[0.95]">{place.trim()}</p>
+          <p data-move={`name:${slug}`} className="trip-cover__place w-fit text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-none tracking-[-0.045em] lg:text-[clamp(4rem,6.4vw,6.25rem)] lg:leading-[0.95]">{place.trim()}</p>
           {tagline ? <p className="mt-1 max-w-[70%] text-lg font-semibold leading-snug tracking-[-0.02em] lg:mt-2.5 lg:text-[1.625rem]">{tagline}</p> : null}
         </div>
       </div>

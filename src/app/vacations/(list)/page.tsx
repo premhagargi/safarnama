@@ -1,6 +1,5 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { TripListing } from "@/components/trip/TripListing";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { tripPath, tripsByType } from "@/data/queries";
 import { countWord } from "@/lib/leave";
@@ -24,7 +23,6 @@ export default function VacationsPage() {
         intro="Five to eight nights somewhere remarkable, on fixed dates. You make your own way there, and we arrange the rest."
       />
       <section className="surface-paper relative pb-20 pt-8 lg:pb-28 lg:pt-12">
-        <SkeletonGate variant="trip-listing" />
         <div className="wrap px-5 md:px-8 xl:px-14">
           <TripListing trips={trips} showLength={false} />
         </div>

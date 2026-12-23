@@ -21,7 +21,7 @@ function NextTrip({ booking }: { booking: CustomerBooking }) {
 
   return (
     <Link href={bookingHref(booking)} className="group grid max-w-3xl gap-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:items-center sm:gap-7">
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-paper-100">
+      <span data-move={`photo:${booking.bookingNumber}`} className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-paper-100">
         {trip ? (
           <Scene destination={getDestination(trip.destination)} decorative priority sizes="(min-width: 640px) 440px, 92vw" className="absolute inset-0 h-full w-full object-cover" />
         ) : null}
@@ -41,7 +41,7 @@ function BookingRow({ booking }: { booking: CustomerBooking }) {
 
   return (
     <Link href={bookingHref(booking)} className="group flex items-center gap-4 py-4">
-      <span className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-paper-100">
+      <span data-move={`photo:${booking.bookingNumber}`} className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-paper-100">
         {trip ? (
           <Scene destination={getDestination(trip.destination)} decorative sizes="80px" className="absolute inset-0 h-full w-full object-cover" />
         ) : null}

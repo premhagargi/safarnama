@@ -1,4 +1,5 @@
 import { firstDayAway, leaveDays, leavesOn, holidayWithin } from "@/lib/leave";
+import { mediaFor } from "./media";
 import { ORIGINS } from "./origins";
 import { allTrips, departsFrom, isOwnWay, originRow, tripPath, upcomingDepartures } from "./queries";
 import type { OriginCity } from "./types";
@@ -21,6 +22,8 @@ export interface LeaveTrip {
   start: string;
   end: string;
   price: number;
+  /** The place, for the small picture in a list. */
+  photo: string | null;
   /** The trip page, opened on this very date. */
   href: string;
 }
@@ -55,6 +58,7 @@ export function leaveTripsFrom(city: OriginCity): LeaveTrip[] {
             start: d.start,
             end: d.end,
             price: row.pricePerPerson,
+            photo: mediaFor(t.destination).hero,
             href: `${tripPath(t)}?dep=${encodeURIComponent(d.id)}`,
           } satisfies LeaveTrip,
         ];

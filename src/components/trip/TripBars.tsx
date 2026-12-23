@@ -26,7 +26,7 @@ export function TripTopBar({ trip, destination, back }: { trip: Trip; destinatio
     <span id="trip-bar-mark" aria-hidden className="trip-bar-mark" />
     <div data-shown={shown} inert={!shown || undefined} className="trip-topbar fixed inset-x-0 top-0 z-40 bg-paper-0 pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-14 items-center gap-1 px-2.5 md:px-6">
-        <Link href={back.href} aria-label={`Back to ${back.name.toLowerCase()}`} className="grid h-11 w-11 flex-none place-items-center rounded-full text-ink">
+        <Link href={back.href} data-back aria-label={`Back to ${back.name.toLowerCase()}`} className="grid h-11 w-11 flex-none place-items-center rounded-full text-ink">
           <HouseIcon name="arrowLeft" size={22} />
         </Link>
         <p data-bar-name className="min-w-0 flex-1 truncate px-1 text-[1.0625rem] font-bold tracking-[-0.015em] text-ink">{trip.name.split(":")[0].trim()}</p>

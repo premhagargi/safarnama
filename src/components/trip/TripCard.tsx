@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, ViewTransition } from "react";
+import { memo } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { TripRating } from "./TripRating";
@@ -57,8 +57,7 @@ export const TripCard = memo(function TripCard({
   return (
     <article className="photo-zoom group relative">
       {/* On a tap, this photo grows into the one at the top of the trip's page. */}
-      <ViewTransition name={`trip-photo-${trip.slug}`} share={{ "open-trip": "trip-photo", default: "none" }} default="none">
-      <div className="relative aspect-[4/3.3] w-full overflow-hidden rounded-[28px] bg-paper-100">
+      <div data-move={`photo:${trip.slug}`} className="relative aspect-[4/3.3] w-full overflow-hidden rounded-[28px] bg-paper-100">
         <Scene
           destination={getDestination(trip.destination)}
           orientation="landscape"
@@ -73,17 +72,15 @@ export const TripCard = memo(function TripCard({
           </span>
         ) : null}
       </div>
-      </ViewTransition>
       <div className="grid gap-0.5 px-1 pt-4">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="min-w-0 truncate text-xl font-bold leading-snug tracking-[-0.02em] text-ink">
             {/* The link covers the whole card, photo included. */}
             <Link
               href={hrefQuery ? `${base}?${hrefQuery}` : base}
-              transitionTypes={["open-trip"]}
               className="after:absolute after:inset-0 after:z-10 after:rounded-[28px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ink"
             >
-              {place.trim()}
+              <span data-move={`name:${trip.slug}`} className="inline-block max-w-full truncate align-bottom">{place.trim()}</span>
               {tagline ? <span className="sr-only">, {tagline}</span> : null}
             </Link>
           </h3>
@@ -97,7 +94,7 @@ export const TripCard = memo(function TripCard({
         <p className="mt-2 text-[0.9375rem] text-ink-muted">
           {price ? (
             <>
-              <span className="tnum text-lg font-bold tracking-[-0.01em] text-ink">{rupees(price)}</span> per person
+              <span data-move={`price:${trip.slug}`} className="tnum inline-block text-lg font-bold tracking-[-0.01em] text-ink">{rupees(price)}</span> per person
             </>
           ) : (
             "Price with the next dates"

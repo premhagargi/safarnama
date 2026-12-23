@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SoftPhoto } from "@/components/art/CoverPhoto";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import type { Photo } from "@/data/media";
@@ -160,8 +160,7 @@ export function TripCoverStage({
 
   return (
     <header ref={header} id="trip-cover" className="trip-cover relative isolate flex flex-col justify-between overflow-hidden text-ivory">
-      <ViewTransition name={`trip-photo-${slug}`} share={{ "open-trip": "trip-photo", default: "none" }} default="none">
-        <div ref={stage} className="trip-cover__stage absolute inset-0 -z-10" style={{ background: tone }}>
+        <div ref={stage} data-move={`photo:${slug}`} className="trip-cover__stage absolute inset-0 -z-10" style={{ backgroundColor: tone }}>
           <div
             ref={row}
             role="group"
@@ -181,9 +180,10 @@ export function TripCoverStage({
             {usable.map((photo, i) => (
               <button
                 key={photo.src}
+                data-photo={photo.src}
                 type="button"
                 tabIndex={i === index ? 0 : -1}
-                onClick={() => openPhotos(photo.src)}
+                onClick={(e) => openPhotos(photo.src, e.currentTarget)}
                 aria-label={`Open photo ${i + 1} of ${count}: ${photo.alt}`}
                 className="trip-cover__slide relative isolate h-full w-full flex-none cursor-zoom-in snap-center snap-always overflow-hidden"
               >
@@ -194,7 +194,6 @@ export function TripCoverStage({
           <div aria-hidden className="trip-cover__shade" />
           <div aria-hidden className="trip-cover__dusk" />
         </div>
-      </ViewTransition>
 
       <div className="trip-cover__buttons pointer-events-none relative">{top}</div>
 
@@ -211,7 +210,7 @@ export function TripCoverStage({
               </button>
               <button
                 type="button"
-                onClick={() => openPhotos(usable[index].src)}
+                onClick={() => openPhotos(usable[index].src, row.current?.children[index] as HTMLElement)}
                 aria-label={`Photo ${index + 1} of ${count}. Open the gallery`}
                 className="pointer-events-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-night-900/55 px-4 text-[0.9375rem] font-semibold text-ivory transition-colors hover:bg-night-900/80 lg:min-h-12 lg:px-5 lg:text-base"
               >

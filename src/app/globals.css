@@ -1892,6 +1892,16 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
 @media (min-width: 1024px) {
   .trip-sheet { margin-top: -44px; border-radius: 44px 44px 0 0; }
 }
+/* Home draws the curve on the photo instead, so the list of cities can open over what is below. */
+.home-cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 29px;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-paper-0);
+}
+@media (min-width: 1024px) { .home-cover::after { height: 45px; border-radius: 44px 44px 0 0; } }
 .trip-topbar {
   visibility: hidden;
   transform: translateY(-100%);
@@ -1976,31 +1986,61 @@ img.oxd-photo.trip-cover__photo { scale: 1; }
 @keyframes name-hand-over { to { opacity: 0; } }
 @keyframes bar-arrive { from { opacity: 0; } to { opacity: 1; } }
 
-/* A tapped trip's photo grows into its page's top photo. */
-::view-transition-group(.trip-photo) {
-  animation-duration: 360ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Rows and cards settle as they come up from the bottom edge, and are still by the time they can be read. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
 }
-::view-transition-image-pair(.trip-photo) { overflow: clip; animation: trip-photo-corners 360ms ease-out both; }
-@keyframes trip-photo-corners { from { border-radius: 28px; } to { border-radius: 0; } }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
-/* The words, the buttons and the page below travel on top of the photo, not under it. */
+@keyframes settle { from { opacity: 0.35; transform: translateY(20px); } }
+
+/* ── Moving between pages ──
+   See lib/page-moves.ts. The parts both screens show travel; the rest fades.
+   Under 400ms, and taps go through to the new page while it plays. */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+::view-transition-image-pair(move-photo) { overflow: clip; border-radius: 24px; }
+::view-transition-old(move-photo), ::view-transition-new(move-photo) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: normal; }
+/* The photo they tapped stays solid underneath while the other crop comes in over it: no dip, no flash.
+   Naming the animations replaces the browser's own, which add the two pictures' light together. */
+::view-transition-old(move-photo) { animation: none; }
+::view-transition-new(move-photo) { animation: bar-arrive 220ms ease-out both; }
+/* On a slow network the small picture they tapped stands in until the big one has loaded over it. */
+.trip-cover [data-move^="photo:"] { background-image: var(--moved-photo, none); background-size: cover; background-position: 50% 30%; }
+/* A photo that is already here when a page opens is simply there. */
+[data-moving] img.oxd-photo { transition: none; }
+/* Words keep their shape and grow from their own left edge, so nothing stretches. They change colour
+   once on the way, quickly, instead of two sets of letters fading through each other. */
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates), ::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { width: auto; height: 100%; object-fit: contain; object-position: 0 50%; }
+::view-transition-old(move-name), ::view-transition-old(move-price), ::view-transition-old(move-dates) { animation: word-out 320ms linear both; }
+::view-transition-new(move-name), ::view-transition-new(move-price), ::view-transition-new(move-dates) { animation: word-in 320ms linear both; }
+::view-transition-new(move-name):only-child, ::view-transition-new(move-price):only-child, ::view-transition-new(move-dates):only-child { animation: bar-arrive 200ms 60ms ease-out both; }
+::view-transition-old(move-name):only-child, ::view-transition-old(move-price):only-child, ::view-transition-old(move-dates):only-child { animation: cover-leave 120ms ease-in both; }
+/* The words, the buttons, the page and the bars sit on top of the travelling photo, not under it. */
 .trip-cover__words { view-transition-name: trip-words; }
 .trip-cover__buttons { view-transition-name: trip-buttons; }
-.trip-sheet { view-transition-name: trip-sheet; }
-::view-transition-new(trip-sheet):only-child { animation: trip-sheet-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-::view-transition-new(trip-words):only-child, ::view-transition-new(trip-buttons):only-child { animation: bar-arrive 200ms 120ms ease-out both; }
-@keyframes trip-sheet-in { from { opacity: 0; transform: translateY(64px); } }
-::view-transition-old(.trip-photo), ::view-transition-new(.trip-photo) {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-}
+.trip-sheet--moves { view-transition-name: trip-sheet; }
+.trip-paybar { view-transition-name: trip-paybar; }
+.tab-bar { view-transition-name: tab-bar; }
+::view-transition-group(move-name), ::view-transition-group(move-price), ::view-transition-group(move-dates) { z-index: 3; }
+::view-transition-group(trip-paybar), ::view-transition-group(tab-bar) { z-index: 2; }
+::view-transition-new(trip-sheet):only-child { animation: rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-old(trip-sheet):only-child { animation: cover-leave 110ms ease-out both; }
+::view-transition-new(trip-paybar):only-child { animation: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-old(trip-paybar):only-child { animation: rise-in 160ms ease-in both reverse; }
+::view-transition-new(trip-words):only-child, ::view-transition-new(trip-buttons):only-child { animation: bar-arrive 180ms 120ms ease-out both; }
+::view-transition-old(trip-words):only-child, ::view-transition-old(trip-buttons):only-child { animation: cover-leave 120ms ease-in both; }
+@keyframes word-out { 0%, 32% { opacity: 1; } 44%, 100% { opacity: 0; } }
+@keyframes word-in { 0%, 32% { opacity: 0; } 44%, 100% { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(64px); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
+/* Short phones: the dates are one tap away, the price and the button are not. */
+@media (max-height: 640px) { .home-cover__when { display: none; } }
+@media (max-height: 480px) { .home-cover { min-height: 248px; } .home-cover h1 { font-size: 1.75rem; } }
 /* A phone on its side: the photo keeps enough room for the buttons and the name. */
 @media (max-height: 480px) {
   .trip-cover { min-height: 230px; }

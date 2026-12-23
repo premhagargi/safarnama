@@ -15,9 +15,9 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/home-photo\/?$|^\/(?:destinations|tours|vacations)\/[^/]+\/?$|^\/events\/?$/;
-/** Of those, the ones that open on a light drawing: dark text, no scrim. Home also has its own city picker. */
-const LIGHT_TOP = /^\/$/;
+const OVERLAY = /^\/$|^\/(?:destinations|tours|vacations)\/[^/]+\/?$|^\/events\/?$/;
+/** Home has a city picker of its own. */
+const OWN_PICKER = /^\/$/;
 /** Search and trip pages bring their own top bar on phones. */
 const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)\/[^/]+\/?$|^\/search\/?$/;
 
@@ -161,11 +161,10 @@ export function SiteHeader() {
   }, [menuOpen, closeMenu]);
 
   const isTransparent = overlay && !scrolled;
-  const lightTop = LIGHT_TOP.test(pathname);
-  const night = isTransparent && !lightTop;
+  const night = isTransparent;
 
   const linkTone = (active: boolean) =>
-    night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active || isTransparent ? "text-ink" : "text-ink-soft hover:text-ink";
+    night ? (active ? "text-ivory" : "text-ivory/70 hover:text-ivory") : active ? "text-ink" : "text-ink-soft hover:text-ink";
   const underline = (active: boolean) =>
     `absolute inset-x-2 xl:inset-x-3 bottom-2 h-px origin-left transition-transform duration-slow ${
       night ? "bg-champagne" : "bg-ink"
@@ -234,12 +233,12 @@ export function SiteHeader() {
           <div className="flex items-center justify-end gap-1.5 lg:gap-2.5 xl:gap-3">
             <nav
               aria-label="More"
-              className={`hidden items-center lg:flex ${lightTop && isTransparent ? "rounded-full bg-paper-0 px-2" : ""}`}
+              className={`hidden items-center lg:flex `}
             >
               {PRIMARY_NAV.slice(3).map(navLink)}
             </nav>
 
-            <div className={lightTop ? "hidden" : "hidden shrink-0 lg:block"}>
+            <div className={OWN_PICKER.test(pathname) ? "hidden" : "hidden shrink-0 lg:block"}>
               <OriginPicker compact tone={night ? "night" : "paper"} />
             </div>
 

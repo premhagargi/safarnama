@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BookingFlow, type BookableTrip } from "@/components/booking/BookingFlow";
 import { BookingPageSkeleton } from "@/components/ui/PageSkeletons";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { Scene } from "@/components/art/Scene";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
@@ -67,7 +66,6 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   return (
     <section className="surface-paper pb-20 lg:pb-28 lg:pt-10">
       <div className="wrap relative px-5 md:px-8 xl:px-14">
-        <SkeletonGate variant="booking" />
         {upcoming.length ? (
           <Suspense fallback={<BookingPageSkeleton />}>
             <BookingFlow trip={bookable} tripHref={tripPath(trip)} thumb={thumb} photo={photo} />

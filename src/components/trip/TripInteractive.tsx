@@ -137,7 +137,7 @@ export function TripPriceCard({ trip, destination }: { trip: Trip; destination: 
       {chosen ? (
         <>
           <p className="leading-tight text-ink-soft">
-            <span className="tnum block text-[2.5rem] font-bold leading-none tracking-[-0.035em] text-ink">{rupees(chosen.o.pricePerPerson)}</span>
+            <span data-move={`price:${trip.slug}`} className="tnum block w-fit text-[2.5rem] font-bold leading-none tracking-[-0.035em] text-ink">{rupees(chosen.o.pricePerPerson)}</span>
             <span className="mt-1.5 block text-base">per person, twin share</span>
           </p>
           <p className="text-base leading-snug text-ink">
@@ -262,13 +262,13 @@ export function TripDates({ trip }: { trip: Trip }) {
 export function MobileBookingBar({ trip }: { trip: Trip }) {
   const { chosen, href } = useChosen(trip);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-paper-line/70 bg-paper-0 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:px-8 lg:hidden">
+    <div className="trip-paybar fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-paper-line/70 bg-paper-0 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:px-8 lg:hidden">
       <p className="min-w-0 flex-1 leading-tight">
         <span className="block whitespace-nowrap text-ink">
-          <span className="tnum text-xl font-bold tracking-[-0.02em]">{chosen ? rupees(chosen.o.pricePerPerson) : "Dates soon"}</span>
+          <span data-move={`price:${trip.slug}`} className="tnum inline-block text-xl font-bold tracking-[-0.02em]">{chosen ? rupees(chosen.o.pricePerPerson) : "Dates soon"}</span>
           {chosen ? <span className="hidden text-sm text-ink-muted min-[375px]:inline"> a person</span> : null}
         </span>
-        <span className="block truncate text-sm text-ink-muted">{chosen ? dateSpan(chosen.departure.start, chosen.departure.end, false) : "Tell us when suits you"}</span>
+        <span data-move={`dates:${trip.slug}`} className="block w-fit max-w-full truncate text-sm text-ink-muted">{chosen ? dateSpan(chosen.departure.start, chosen.departure.end, false) : "Tell us when suits you"}</span>
       </p>
       {chosen ? (
         <Link href={`/enquire/?trip=${trip.slug}`} aria-label="Ask us about this trip" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper-100 text-ink transition-colors hover:bg-paper-line">

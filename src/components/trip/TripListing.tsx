@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { Icon } from "@/components/ui/Icon";
-import { TripCardSkeletonGrid } from "@/components/ui/PageSkeletons";
 import { TripCard } from "./TripCard";
 import { destinationName } from "@/data/destinations";
 import { ORIGINS, originName } from "@/data/origins";
@@ -27,34 +26,45 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
   const [query, setQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortOrder>("soonest");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [refining, setRefining] = useState(false);
-  const didMount = useRef(false);
+  const restored = useRef(false);
   const [, startTransition] = useTransition();
 
   const months = useMemo(() => [...new Set(trips.flatMap(departureMonths))].sort(), [trips]);
   const activeOrigin: OriginCity | undefined = ready && useOriginFilter ? origin : undefined;
 
-  useEffect(() => {
+  // What they picked lives in the address, so Back from a trip finds the same list.
+  // Read before the first paint, or the full list would show for a moment. The server
+  // renders the full list, so this cannot be the starting state.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useLayoutEffect(() => {
     const sp = new URLSearchParams(window.location.search);
-    const qParam = sp.get("q");
-    const monthParam = sp.get("month");
-    const paceParam = sp.get("pace")?.toLowerCase();
-    if (qParam) setQuery(qParam);
-    if (monthParam && months.includes(monthParam)) setMonth(monthParam);
-    if (paceParam && (paceParam === "easy" || paceParam === "moderate" || paceParam === "active")) {
-      setPace(paceParam);
-    }
+    const [q, m, p, l, s] = ["q", "month", "pace", "length", "sort"].map((k) => sp.get(k) ?? "");
+    if (q) setQuery(q);
+    if (months.includes(m)) setMonth(m);
+    if (["easy", "moderate", "active"].includes(p.toLowerCase())) setPace(p.toLowerCase());
+    if (l === "short" || l === "long") setLength(l);
+    if (s === "price-asc" || s === "price-desc" || s === "seats") setSortBy(s);
+    if (sp.get("from") === "mine") setUseOriginFilter(true);
   }, [months]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
-    if (!didMount.current) {
-      didMount.current = true;
+    // The first pass still holds the defaults, not what was read above.
+    if (!restored.current) {
+      restored.current = true;
       return;
     }
-    setRefining(true);
-    const t = setTimeout(() => setRefining(false), 260);
-    return () => clearTimeout(t);
-  }, [useOriginFilter, origin, month, length, pace, query, sortBy]);
+    const sp = new URLSearchParams(window.location.search);
+    const put = (key: string, value: string, off: string) => (value === off ? sp.delete(key) : sp.set(key, value));
+    put("q", query.trim(), "");
+    put("month", month, "all");
+    put("pace", pace, "all");
+    put("length", length, "all");
+    put("sort", sortBy, "soonest");
+    put("from", useOriginFilter ? "mine" : "", "");
+    const qs = sp.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [query, month, pace, length, sortBy, useOriginFilter]);
 
   const list = trips
     .filter((t) => (activeOrigin ? departsFrom(t, activeOrigin) : true))
@@ -184,12 +194,10 @@ export function TripListing({ trips, showLength = true }: { trips: Trip[]; showL
         ) : null}
       </div>
 
-      {refining ? (
-        <TripCardSkeletonGrid count={Math.min(6, Math.max(3, list.length))} />
-      ) : list.length ? (
+      {list.length ? (
         <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
           {list.map((t, idx) => (
-            <li key={t.slug}>
+            <li key={t.slug} className="settle">
               <TripCard showType={false} trip={t} origin={activeOrigin} priority={idx < 3} />
             </li>
           ))}

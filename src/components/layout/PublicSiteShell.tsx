@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { GsapObserver } from "@/components/layout/GsapObserver";
-import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMoves } from "@/components/scroll/PageMoves";
 import { VisitTracker } from "@/components/layout/VisitTracker";
 import { SmoothScroll } from "@/components/scroll/SmoothScroll";
 
@@ -38,7 +38,7 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
         <FavouritesProvider>
           <VisitTracker />
           <SmoothScroll />
-          <ScrollToTop />
+          <PageMoves />
           <GsapObserver />
           {isAccount ? null : <SiteHeader />}
           <main id="main">{children}</main>

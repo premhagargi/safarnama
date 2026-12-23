@@ -653,12 +653,12 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
               </h1>
               {chosen ? (
                 <p className="mt-2 text-base leading-snug text-ink-soft lg:text-lg">
-                  {when}
+                  <span data-move={`dates:${trip.slug}`} className="inline-block">{when}</span>
                   {trip.own ? "" : `, from ${chosen.o.cityName}`}
                 </p>
               ) : null}
             </div>
-            <div aria-hidden className="relative h-[84px] w-[84px] flex-none overflow-hidden rounded-full bg-paper-100 lg:hidden">{thumb}</div>
+            <div aria-hidden data-move={`photo:${trip.slug}`} className="relative h-[84px] w-[84px] flex-none overflow-hidden rounded-full bg-paper-100 lg:hidden">{thumb}</div>
           </div>
         </header>
 

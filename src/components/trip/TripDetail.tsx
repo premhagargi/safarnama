@@ -92,7 +92,7 @@ export async function TripDetail({ trip }: { trip: Trip }) {
 
       <TripTopBar trip={trip} destination={dest} back={section} />
 
-      <div className="trip-sheet">
+      <div className="trip-sheet trip-sheet--moves">
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-20 pt-5 md:px-8 lg:gap-20 lg:pb-28 lg:pt-8 xl:px-14">
         <div className="hidden lg:-mb-14 lg:block">
           <Breadcrumbs items={[section, { name: trip.name.split(":")[0].trim(), href: tripPath(trip) }]} tone="paper" />

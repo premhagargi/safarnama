@@ -123,7 +123,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
 
   return (
     <article className="grid gap-9 lg:gap-12">
-      <TripHero view={view} place={trip?.destination ?? null} photo={photo} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
+      <TripHero view={view} moveId={booking.bookingNumber} place={trip?.destination ?? null} photo={photo} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
         {view.stage === "act" && docs ? (
           <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
         ) : view.stage === "pay" && canPay ? (

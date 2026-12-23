@@ -9,7 +9,6 @@ import { StoryCard } from "@/components/story/StoryCard";
 import { TripCard } from "@/components/trip/TripCard";
 import { TripPhotos } from "@/components/trip/TripGallery";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { DESTINATIONS } from "@/data/destinations";
 import { photosFor } from "@/data/media";
 import { originName } from "@/data/origins";
@@ -64,26 +63,26 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
 
   return (
     <div className="surface-paper relative overflow-x-clip">
-      <SkeletonGate variant="destination-detail" />
 
-      <header className="trip-cover relative isolate flex h-[100svh] max-h-[1100px] min-h-[540px] flex-col justify-end bg-night-900 text-ivory">
+      <header className="trip-cover relative isolate flex flex-col justify-end bg-night-900 text-ivory">
         <CoverPhoto destination={d} />
-        <div className="wrap w-full px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:px-8 lg:pb-14 xl:px-14">
-          <h1 className="trip-cover__place text-[clamp(2.75rem,14vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ivory lg:text-[clamp(5rem,8.4vw,8rem)] lg:leading-[0.92]">{d.city}</h1>
-          <p className="mt-2 max-w-[30ch] text-xl font-semibold leading-snug tracking-[-0.02em] text-ivory lg:mt-4 lg:text-[1.75rem]">{d.headline}</p>
-          <div className="mt-6 flex items-center justify-between gap-5 lg:mt-7">
+        <div className="wrap w-full px-5 pb-11 md:px-8 lg:pb-[72px] xl:px-14">
+          <h1 className="trip-cover__place text-[clamp(2.375rem,11.5vw,3.25rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ivory lg:text-[clamp(4rem,6.4vw,6.25rem)] lg:leading-[0.92]">{d.city}</h1>
+          <p className="mt-1.5 max-w-[34ch] text-lg font-semibold leading-snug tracking-[-0.02em] text-ivory lg:mt-3 lg:text-[1.625rem]">{d.headline}</p>
+          <div className="mt-4 flex items-center justify-between gap-5 lg:mt-5">
             <p className="leading-tight">
-              <span className="tnum block text-2xl font-bold tracking-[-0.02em] lg:text-3xl">{prices.length ? `From ${rupees(Math.min(...prices))}` : d.region}</span>
+              <span className="tnum block text-xl font-bold tracking-[-0.02em] lg:text-3xl">{prices.length ? `From ${rupees(Math.min(...prices))}` : d.region}</span>
               <span className="text-sm text-ivory/85">{prices.length ? "per person" : "New dates are being fixed"}</span>
             </p>
-            <a href="#trips" className="inline-flex min-h-13 items-center whitespace-nowrap rounded-full bg-crimson px-6 text-base font-semibold text-white transition-colors hover:bg-crimson-deep lg:min-h-14 lg:px-8">
+            <a href="#trips" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-crimson px-6 text-base font-semibold text-white transition-colors hover:bg-crimson-deep lg:min-h-14 lg:px-8">
               {trips.length === 1 ? "See the trip" : `See ${trips.length} trips`}
             </a>
           </div>
         </div>
       </header>
 
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-16 pt-10 md:px-8 lg:gap-24 lg:pb-28 lg:pt-8 xl:px-14">
+      <div className="trip-sheet">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-16 pt-9 md:px-8 lg:gap-24 lg:pb-28 lg:pt-8 xl:px-14">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-14">
           <div className="hidden lg:block">
             <Breadcrumbs
@@ -165,6 +164,8 @@ export default async function DestinationPage({ params }: { params: Promise<{ ci
             <HouseIcon name="arrowRight" size={28} className="mb-1 flex-none transition-transform duration-base ease-emphasis group-hover:translate-x-1.5 motion-reduce:transition-none" />
           </span>
         </Link>
+      </div>
+
       </div>
 
       <JsonLd

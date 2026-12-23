@@ -1,6 +1,5 @@
 /**
  * Shared layout-matched loading skeletons for all public listing & detail routes,
- * plus `<SkeletonGate>` which ensures brief visible shimmer even on fast/static routes.
  */
 
 export function TripCardSkeletonGrid({ count = 6 }: { count?: number }) {
@@ -64,16 +63,13 @@ export function DestinationsListingSkeleton() {
 
 export function DestinationDetailSkeleton() {
   return (
-    <div className="surface-paper min-h-[85svh]" aria-busy="true" aria-label="Loading destination details">
-      <div className="oxd-skeleton h-[58svh] min-h-[360px] w-full" />
-      <div className="wrap grid gap-10 py-12 lg:grid-cols-12">
-        <div className="grid gap-4 lg:col-span-7">
-          <div className="oxd-skeleton h-3 w-32 rounded-full" />
-          <div className="oxd-skeleton h-9 w-4/5 rounded-full" />
-          <div className="oxd-skeleton h-28 w-full rounded-3xl" />
-        </div>
-        <div className="lg:col-span-5">
-          <div className="oxd-skeleton h-56 w-full rounded-3xl" />
+    <div className="surface-paper min-h-[100svh]" aria-busy="true" aria-label="Loading destination details">
+      <div className="trip-cover oxd-skeleton w-full" />
+      <div className="trip-sheet">
+        <div className="wrap grid gap-4 px-5 pt-9 md:px-8 xl:px-14">
+          <div className="oxd-skeleton h-8 w-3/5 rounded-full" />
+          <div className="oxd-skeleton h-5 w-full max-w-xl rounded-full" />
+          <div className="oxd-skeleton h-5 w-4/5 max-w-md rounded-full" />
         </div>
       </div>
     </div>

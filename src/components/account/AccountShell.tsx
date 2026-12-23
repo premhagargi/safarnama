@@ -99,7 +99,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+        className="tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-0 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <ul className="grid grid-cols-4">
           {TABS.map((t) => {

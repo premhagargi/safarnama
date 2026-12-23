@@ -1,5 +1,7 @@
 "use client";
 
+import { flushSync } from "react-dom";
+import { moveInPlace, onScreen } from "@/lib/page-moves";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
@@ -11,9 +13,13 @@ const OPEN_PHOTOS = "oxd-open-trip-photos";
 /** Sent when the viewer closes, with the photo it was on. */
 export const PHOTOS_CLOSED = "oxd-trip-photos-closed";
 /** Opens the full-screen viewer that lives with the photo strip, on this photo. */
-export function openPhotos(src?: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_PHOTOS, { detail: { src } }));
+export function openPhotos(src?: string, from?: HTMLElement | null) {
+  window.dispatchEvent(new CustomEvent(OPEN_PHOTOS, { detail: { src, from } }));
 }
+
+const viewerPhoto = () => document.querySelector<HTMLElement>("dialog[open] [data-viewer-photo]");
+/** Where this photo is on the page behind the viewer, if it is on screen. */
+const pagePhoto = (src: string) => [...document.querySelectorAll<HTMLElement>(`[data-photo="${CSS.escape(src)}"]`)].find(onScreen) ?? null;
 
 /** Wide screens: one row whose photos take different widths, so it reads as pictures and not as a grid. */
 const WIDTHS: Record<number, string[]> = {
@@ -32,17 +38,18 @@ export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }
   const [open, setOpen] = useState<number | null>(null);
   const usable = useMemo(() => photos.filter((p) => !failed.includes(p.src)), [photos, failed]);
   // The viewer gets its own step in the browser's history, so the phone's Back closes it and not the page.
-  const openAt = (i: number) => {
+  const openAt = (i: number, from: HTMLElement | null) => {
     window.history.pushState({ ...window.history.state, [IN_VIEWER]: true }, "");
-    setOpen(i);
+    // The photo grows from where it was tapped into the viewer.
+    moveInPlace(from, () => flushSync(() => setOpen(i)), viewerPhoto);
   };
   const onFail = useCallback((src: string) => {
     setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
   }, []);
   useEffect(() => {
     const show = (e: Event) => {
-      const src = (e as CustomEvent<{ src?: string }>).detail?.src;
-      openAt(Math.max(0, usable.findIndex((p) => p.src === src)));
+      const { src, from } = (e as CustomEvent<{ src?: string; from?: HTMLElement | null }>).detail ?? {};
+      openAt(Math.max(0, usable.findIndex((p) => p.src === src)), from ?? null);
     };
     window.addEventListener(OPEN_PHOTOS, show);
     return () => window.removeEventListener(OPEN_PHOTOS, show);
@@ -59,7 +66,8 @@ export function TripPhotos({ photos, title }: { photos: Photo[]; title: string }
             <li key={photo.src} className={`w-[78%] flex-none snap-start md:w-[46%] lg:w-auto lg:min-w-0 ${widths[i]}`}>
               <button
                 type="button"
-                onClick={() => openAt(i + 1)}
+                data-photo={photo.src}
+                onClick={(e) => openAt(i + 1, e.currentTarget)}
                 aria-label={`Open photo: ${photo.alt}`}
                 className="photo-zoom relative block aspect-[4/3.6] w-full cursor-pointer overflow-hidden rounded-[28px] bg-paper-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:aspect-auto lg:h-[400px]"
               >
@@ -130,9 +138,22 @@ function Lightbox({
   const step = useCallback((by: 1 | -1) => stackRef.current?.go(by), []);
   // Closing through the dialog (not by unmounting) returns focus to the opener.
   const close = () => {
-    resetZoom();
-    dialogRef.current?.close();
+    if (!dialogRef.current?.open) return;
+    const src = photos[index].src;
+    flushSync(resetZoom);
+    moveInPlace(
+      viewerPhoto(),
+      () => {
+        dialogRef.current?.close();
+        window.dispatchEvent(new CustomEvent(PHOTOS_CLOSED, { detail: { src } }));
+      },
+      () => pagePhoto(src)
+    );
   };
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -143,7 +164,7 @@ function Lightbox({
 
   // Back closes the viewer; the photo it was on is kept.
   useEffect(() => {
-    const onBack = () => dialogRef.current?.close();
+    const onBack = () => closeRef.current();
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
   }, []);
@@ -295,6 +316,10 @@ function Lightbox({
   return (
     <dialog
       ref={dialogRef}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClose={() => {
         resetZoom();
         onClose(index);
@@ -339,6 +364,7 @@ function Lightbox({
           renderSlide={(i, active) => (
             // Every card keeps the same elements, so the photo is never remounted when it becomes the top card.
             <div
+              data-viewer-photo={active ? "" : undefined}
               onClick={active ? handleDesktopZoomClick : undefined}
               className={`relative h-full w-full ${active ? (scale > 1 ? "cursor-zoom-out" : "cursor-zoom-in") : ""} ${
                 active && !isInteracting ? "transition-transform duration-quick ease-standard" : ""

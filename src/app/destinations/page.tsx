@@ -2,7 +2,6 @@ import Link from "next/link";
 import { PageHero } from "@/components/layout/PageHero";
 import { Scene } from "@/components/art/Scene";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { destinationsWithTrips, tripsForDestination } from "@/data/queries";
 import { getDestination } from "@/data/destinations";
 import type { Destination } from "@/data/types";
@@ -55,7 +54,6 @@ export default function DestinationsPage() {
         art={getDestination("kutch")}
       />
       <div className="surface-paper relative">
-        <SkeletonGate variant="destinations-listing" />
         <div className="wrap grid gap-14 px-5 pb-20 pt-10 md:px-8 lg:gap-24 lg:pb-32 lg:pt-16 xl:px-14">
           {groups.map((g, gi) => (
             <section key={g.id} aria-labelledby={`${g.id}-h`} className="grid gap-6 lg:gap-10">

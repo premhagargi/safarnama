@@ -35,7 +35,11 @@ export function SmoothScroll() {
     if (reduced) document.documentElement.classList.add("no-smooth");
     // Keep GSAP synced to native high-refresh display timing without 33ms step clamping.
     else gsap.ticker.lagSmoothing(0);
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      // It puts the browser's own scroll memory back on; PageMoves looks after that here.
+      ScrollTrigger.clearScrollMemory("manual");
+    });
 
     // Handled here with motion off too: a plain jump leaves a history entry the router
     // doesn't know, and coming back to it later would keep showing the page left behind.

@@ -33,6 +33,7 @@ export function TripHero({
   place,
   refund,
   photo,
+  moveId,
   children,
 }: {
   view: TripView;
@@ -40,6 +41,8 @@ export function TripHero({
   refund: boolean;
   /** A photo of what the headline is about, when there is one. Otherwise the place itself. */
   photo?: Photo | null;
+  /** The booking number: the photo travels here from the trips list. */
+  moveId?: string;
   children?: ReactNode;
 }) {
   const night = view.tone === "night";
@@ -64,7 +67,7 @@ export function TripHero({
           dangerouslySetInnerHTML={{ __html: TRIP_SPOTS[spot] }}
         />
       ) : place ? (
-        <div className="relative -mt-[var(--bend)] aspect-[360/230] w-full overflow-hidden sm:aspect-[16/7] lg:-ml-[72px] lg:mt-0 lg:aspect-auto lg:w-[calc(100%+72px)]">
+        <div data-move={moveId ? `photo:${moveId}` : undefined} className="relative -mt-[var(--bend)] aspect-[360/230] w-full overflow-hidden sm:aspect-[16/7] lg:-ml-[72px] lg:mt-0 lg:aspect-auto lg:w-[calc(100%+72px)]">
           {photo ? (
             <TripPhoto photo={photo} priority sizes="(min-width: 1024px) 460px, 100vw" />
           ) : (

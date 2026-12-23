@@ -8,7 +8,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
 import { SplitSection } from "@/components/ui/Rows";
 import { SectionHead } from "@/components/ui/primitives";
-import { SkeletonGate } from "@/components/ui/SkeletonGate";
 import { ORIGINS, getOrigin, originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
 import type { FaqItem, OriginCity } from "@/data/types";
@@ -92,7 +91,6 @@ export default async function FromCityPage({ params }: { params: Promise<{ city:
       />
 
       <section className="relative bg-paper-0 py-12 lg:py-20">
-        <SkeletonGate variant="trip-listing" />
         <div className="wrap grid gap-7 px-5 md:px-8 lg:gap-10 xl:px-14">
           <SectionHead
             title={withTransit.length ? <>We pick you up in {origin.name}</> : <>Nothing leaves from {origin.name} yet</>}
