@@ -260,8 +260,11 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
 
   // Start fresh each time it opens for a traveller (adjusting state during render, not in an effect).
   const [openedFor, setOpenedFor] = useState<Row | null>(null);
+  // Keeps the name and title steady while the sheet animates closed.
+  const [last, setLast] = useState<Row | null>(null);
   if (row !== openedFor) {
     setOpenedFor(row);
+    if (row) setLast(row);
     if (row) {
       setValues(fromRow(row));
       setConsent(false);
@@ -277,7 +280,12 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
 
   const fail = (field: PassportField | "form", message: string) => {
     setProblem({ field, message });
-    if (field !== "form") formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
+    if (field !== "form") {
+      const el = formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`);
+      el?.focus({ preventScroll: true });
+      // Bring the message under the field into view too, not just the field.
+      requestAnimationFrame(() => (document.getElementById(`pp-${field}-error`) ?? el)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    }
   };
 
   const submit = async (e: FormEvent) => {
@@ -337,7 +345,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
       header={
         <div>
           <h2 id="passport-title" className="t-title text-ink">
-            {saved ? `Edit ${row?.fullName}'s passport` : `Add ${row?.fullName ?? ""}'s passport`}
+            {(row ?? last)?.passport ? `Edit ${(row ?? last)?.fullName}'s passport` : `Add ${(row ?? last)?.fullName ?? ""}'s passport`}
           </h2>
           <p className="mt-0.5 text-sm text-ink-muted">Copy each line from the photo page. The page below fills in as you type.</p>
         </div>
@@ -432,8 +440,11 @@ function RevealNumber({ row, onClose }: { row: Row | null; onClose: () => void }
   const [problem, setProblem] = useState<string | null>(null);
 
   const [openedFor, setOpenedFor] = useState<Row | null>(null);
+  // Keeps the name and title steady while the sheet animates closed.
+  const [last, setLast] = useState<Row | null>(null);
   if (row !== openedFor) {
     setOpenedFor(row);
+    if (row) setLast(row);
     if (row) {
       setToken(null);
       setCode("");
@@ -483,7 +494,7 @@ function RevealNumber({ row, onClose }: { row: Row | null; onClose: () => void }
       size="sm"
       labelledBy="reveal-title"
       busy={busy}
-      header={<h2 id="reveal-title" className="t-title text-ink">{row?.fullName}&rsquo;s passport number</h2>}
+      header={<h2 id="reveal-title" className="t-title text-ink">{(row ?? last)?.fullName}&rsquo;s passport number</h2>}
       footer={
         number ? (
           <ModalFooter>
@@ -558,8 +569,11 @@ function DeletePassport({ row, onClose }: { row: Row | null; onClose: () => void
   const [problem, setProblem] = useState<string | null>(null);
 
   const [openedFor, setOpenedFor] = useState<Row | null>(null);
+  // Keeps the name and title steady while the sheet animates closed.
+  const [last, setLast] = useState<Row | null>(null);
   if (row !== openedFor) {
     setOpenedFor(row);
+    if (row) setLast(row);
     if (row) setProblem(null);
   }
 
@@ -586,7 +600,7 @@ function DeletePassport({ row, onClose }: { row: Row | null; onClose: () => void
       size="sm"
       labelledBy="delete-passport-title"
       busy={busy}
-      header={<h2 id="delete-passport-title" className="t-title text-ink">Delete {row?.fullName}&rsquo;s passport?</h2>}
+      header={<h2 id="delete-passport-title" className="t-title text-ink">Delete {(row ?? last)?.fullName}&rsquo;s passport?</h2>}
       footer={
         <ModalFooter>
           <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost-paper">
