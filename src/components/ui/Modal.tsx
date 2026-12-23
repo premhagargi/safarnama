@@ -250,7 +250,10 @@ export function Modal({
           className={
             mediaTop && !hasHeader
               ? "absolute inset-x-0 top-0 z-20 mx-auto flex w-28 justify-center pt-2.5 pb-3 sm:hidden touch-none"
-              : "flex justify-center pt-3 pb-1 sm:hidden shrink-0 touch-none"
+              : hasHeader
+                ? // Same surface as the header under it, so the top of the sheet reads as one piece.
+                  "flex justify-center bg-paper-50/75 pt-3 pb-1 sm:hidden shrink-0 touch-none"
+                : "flex justify-center pt-3 pb-1 sm:hidden shrink-0 touch-none"
           }
           aria-hidden="true"
           onTouchStart={handleSheetTouchStart}
@@ -268,7 +271,7 @@ export function Modal({
 
         {hasHeader ? (
           <div
-            className="border-b border-paper-line bg-paper-50/75 px-5 py-3.5 sm:py-4 sm:px-6 shrink-0 touch-none sm:touch-auto"
+            className="border-b border-paper-line bg-paper-50/75 px-5 pt-1.5 pb-3.5 sm:py-4 sm:px-6 shrink-0 touch-none sm:touch-auto"
             onTouchStart={handleSheetTouchStart}
             onTouchMove={handleSheetTouchMove}
             onTouchEnd={handleSheetTouchEnd}
