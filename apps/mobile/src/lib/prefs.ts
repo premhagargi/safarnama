@@ -10,4 +10,4 @@ export const cityStore = createStore<OriginCity | null>(null, {
 });
 
 export const DEFAULT_CITY: OriginCity = "mumbai";
-export const useCity = (): OriginCity => cityStore.use() ?? DEFAULT_CITY;
+export const useCity = (): OriginCity => cityStore.useValue() ?? DEFAULT_CITY;

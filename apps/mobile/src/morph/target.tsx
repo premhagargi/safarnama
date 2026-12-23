@@ -106,7 +106,7 @@ function Backdrop() {
   return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.surface }, style]} />;
 }
 
-function useLanding(part: Part, fixed: boolean, after: number, startScale: (from: Box, to: Box) => number) {
+function useLanding(part: Part, fixed: boolean, during: readonly [number, number], startScale: (from: Box, to: Box) => number) {
   const { flight, t, scroll } = useMorph();
   const ref = useRef<HostInstance>(null);
   const to = useSharedValue<Box | null>(null);
@@ -122,11 +122,13 @@ function useLanding(part: Part, fixed: boolean, after: number, startScale: (from
     const place = to.get();
     // Unseen until it can sit exactly over the card.
     if (!place || (now === 0 && away.get() !== source)) return { opacity: 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
-    const p = pose(between(now, after, 1), box, place, startScale(box, place), fixed ? 0 : scroll.get());
+    const p = pose(between(now, during[0], during[1]), box, place, startScale(box, place), fixed ? 0 : scroll.get());
     return { opacity: 1, transform: [{ translateX: p.translateX }, { translateY: p.translateY }, { scale: p.scale }] };
   });
   return { ref, from, to, style };
 }
+
+const WHOLE = [0, 1] as const;
 
 const byWidth = (from: Box, to: Box) => {
   "worklet";
@@ -136,7 +138,7 @@ const byWidth = (from: Box, to: Box) => {
 /** The photo, landing. Its corners go from the card's to `radius`, counted against the scale so they look right all the way. */
 export function ToPhoto({ radius = 0, style, children }: { radius?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const { t } = useMorph();
-  const { ref, from, to, style: moving } = useLanding("photo", false, 0, byWidth);
+  const { ref, from, to, style: moving } = useLanding("photo", false, WHOLE, byWidth);
   const start = from?.look.radius ?? radius;
   const box = from?.box;
   const stays = from?.look.soft === true;
@@ -158,20 +160,21 @@ export function ToPhoto({ radius = 0, style, children }: { radius?: number; styl
 
 /**
  * A line of text, landing. `fixed` is for parts outside the scrolling page, like the price bar.
- * `after` holds it on the card until the list it would cross has faded.
+ * `during` is the stretch of the move it travels in. A line that crosses the screen goes in the gap between the
+ * list leaving and the page arriving, so it never runs over other words.
  */
-export function ToText({ part, as, ink, fixed = false, after = 0, style, children, ...text }: { part: Part; as: TypeName; ink: string; fixed?: boolean; after?: number; style?: StyleProp<ViewStyle> } & Omit<TextProps, "style">) {
+export function ToText({ part, as, ink, fixed = false, during = WHOLE, style, children, ...text }: { part: Part; as: TypeName; ink: string; fixed?: boolean; during?: readonly [number, number]; style?: StyleProp<ViewStyle> } & Omit<TextProps, "style">) {
   const { t, flight } = useMorph();
   const size = type[as].fontSize;
   const from = flight?.parts[part]?.look;
   const k0 = (from?.fontSize ?? size) / size;
-  const { ref, style: moving } = useLanding(part, fixed, after, () => {
+  const { ref, style: moving } = useLanding(part, fixed, during, () => {
     "worklet";
     return k0;
   });
   const startInk = from?.color ?? ink;
   // The colour changes over a short stretch, where the words cross from the page to the photo or back.
-  const [a, b] = fixed ? [after, after + 0.12] : [0.22, 0.42];
+  const [a, b] = fixed ? [during[0], during[0] + 0.1] : [0.22, 0.42];
   const inked = useAnimatedStyle(() => ({ color: interpolateColor(t.get(), [a, b], [startInk, ink]) }));
   return (
     <Animated.View ref={ref} collapsable={false} style={[styles.corner, styles.hug, style, moving]}>
@@ -183,7 +186,7 @@ export function ToText({ part, as, ink, fixed = false, after = 0, style, childre
 }
 
 /** What is new on this screen. It rises a little into place once the shared parts are on their way. */
-export function Arrive({ after = 0.45, rise = 22, style, children, ...rest }: { after?: number; rise?: number; style?: StyleProp<ViewStyle>; children: ReactNode } & Pick<ViewProps, "pointerEvents" | "onLayout">) {
+export function Arrive({ after = 0.5, rise = 22, style, children, ...rest }: { after?: number; rise?: number; style?: StyleProp<ViewStyle>; children: ReactNode } & Pick<ViewProps, "pointerEvents" | "onLayout">) {
   const { t } = useMorph();
   const coming = useAnimatedStyle(() => {
     const k = between(t.get(), after, 1);

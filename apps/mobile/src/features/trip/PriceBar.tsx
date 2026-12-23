@@ -16,7 +16,7 @@ import { call } from "~/lib/call";
 export function PriceBar({ trip, date }: { trip: CatalogueTrip; date: OpenDate | undefined }) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useMorph();
-  const ground = useAnimatedStyle(() => ({ opacity: between(t.get(), 0.45, 1) }));
+  const ground = useAnimatedStyle(() => ({ opacity: between(t.get(), 0.4, 0.7) }));
   const open = date && !date.full;
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(bottom, space.m) }]}>
@@ -24,7 +24,7 @@ export function PriceBar({ trip, date }: { trip: CatalogueTrip; date: OpenDate |
       {open ? (
         <>
           <View style={styles.cost} accessible accessibilityLabel={`${rupees(date.price)} per person`}>
-            <ToText part="price" as="title" ink={color.ink} fixed after={0.26}>
+            <ToText part="price" as="title" ink={color.ink} fixed during={[0.2, 0.64]}>
               {rupees(date.price)}
             </ToText>
             <Arrive rise={0}>

@@ -15,7 +15,7 @@ import { Txt } from "~/ui/Txt";
 
 export default function Saved() {
   const { top } = useSafeAreaInsets();
-  const saved = savedStore.use();
+  const saved = savedStore.useValue();
   const catalogue = useCatalogue();
   const live = useLive();
   const city = useCity();

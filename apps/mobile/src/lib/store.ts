@@ -6,7 +6,8 @@ import { report } from "./report";
 export interface Store<T> {
   get: () => T;
   set: (next: T | ((now: T) => T)) => void;
-  use: () => T;
+  /** The value, live. Named like a hook so React Compiler doesn't remember an old answer. */
+  useValue: () => T;
   /** Resolves once the kept value has been read. */
   ready: Promise<void>;
 }
@@ -45,6 +46,6 @@ export function createStore<T>(initial: T, kept?: { key: string; read: (raw: unk
       tell();
       if (kept) AsyncStorage.setItem(kept.key, JSON.stringify(to)).catch((e) => report(e, { where: "store.write", key: kept.key }));
     },
-    use: () => useSyncExternalStore(subscribe, get, get),
+    useValue: () => useSyncExternalStore(subscribe, get, get),
   };
 }

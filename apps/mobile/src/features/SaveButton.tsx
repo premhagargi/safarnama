@@ -16,6 +16,6 @@ export function toggleSaved(slug: string, place: string) {
 }
 
 export function SaveButton({ slug, place, on }: { slug: string; place: string; on: "page" | "photo" | "row" }) {
-  const saved = savedStore.use().includes(slug);
+  const saved = savedStore.useValue().includes(slug);
   return <RoundButton icon="saved" filled={saved} selected={saved} on={on} label={saved ? `${place} is saved. Remove it` : `Save ${place}`} onPress={() => toggleSaved(slug, place)} />;
 }

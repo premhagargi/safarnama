@@ -23,7 +23,7 @@ export function toast(text: string, action?: Note["action"]) {
 }
 
 export function ToastHost() {
-  const note = noteStore.use();
+  const note = noteStore.useValue();
   const { bottom } = useSafeAreaInsets();
   useEffect(() => {
     if (!note) return;
