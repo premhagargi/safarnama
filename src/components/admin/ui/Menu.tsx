@@ -22,7 +22,7 @@ export type MenuAction = {
   onSelect: () => void;
 };
 
-export function Menu({ label, actions, icon = "more" }: { label: string; actions: MenuAction[]; icon?: AdminIconName }) {
+export function Menu({ label, actions, icon = "more", size = "md" }: { label: string; actions: MenuAction[]; icon?: AdminIconName; size?: "sm" | "md" }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const id = useId();
@@ -76,7 +76,7 @@ export function Menu({ label, actions, icon = "more" }: { label: string; actions
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        className={buttonClasses({ variant: "secondary", size: "md", iconOnly: true })}
+        className={buttonClasses({ variant: size === "sm" ? "ghost" : "secondary", size, iconOnly: true })}
         onClick={() => (open ? close(false) : openAt(enabled[0] ?? 0))}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -85,7 +85,7 @@ export function Menu({ label, actions, icon = "more" }: { label: string; actions
           }
         }}
       >
-        <Icon name={icon} size={16} />
+        <Icon name={icon} size={size === "sm" ? 15 : 16} />
       </button>
       {open && (
         <div

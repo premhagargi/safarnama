@@ -13,6 +13,8 @@ import type { BookingStatus, PaymentStatus, PrismaClient } from "@prisma/client"
 import { TRIPS } from "../data/trips";
 
 export const SAMPLE_PREFIX = "OXD-BK-DEMO-";
+/** Sample passports and visas (lib/sample-documents.ts) have their own card, so these leave them alone. */
+const NOT_DOCS = { NOT: { bookingNumber: { startsWith: `${SAMPLE_PREFIX}PV` } } };
 
 const DAY = 86_400_000;
 const at = (iso: string, offsetDays: number) => new Date(new Date(`${iso}T10:30:00+05:30`).getTime() + offsetDays * DAY);
@@ -28,14 +30,14 @@ export interface SampleLine {
 
 export async function countSampleBookings(prisma: PrismaClient) {
   const rows = await prisma.booking.findMany({
-    where: { bookingNumber: { startsWith: SAMPLE_PREFIX } },
+    where: { bookingNumber: { startsWith: SAMPLE_PREFIX }, ...NOT_DOCS },
     select: { leadEmail: true },
   });
   return { count: rows.length, email: rows[0]?.leadEmail ?? null };
 }
 
 export async function removeSampleBookings(prisma: PrismaClient) {
-  const bookings = await prisma.booking.findMany({ where: { bookingNumber: { startsWith: SAMPLE_PREFIX } }, select: { id: true } });
+  const bookings = await prisma.booking.findMany({ where: { bookingNumber: { startsWith: SAMPLE_PREFIX }, ...NOT_DOCS }, select: { id: true } });
   const ids = bookings.map((b) => b.id);
   // The invoice tables may not exist yet before the database update.
   const invoices = await prisma.invoice.deleteMany({ where: { bookingNumber: { startsWith: SAMPLE_PREFIX } } }).catch(() => ({ count: 0 }));
@@ -48,7 +50,7 @@ export async function removeSampleBookings(prisma: PrismaClient) {
   await prisma.documentRequest.deleteMany({ where: { bookingId: { in: ids } } }).catch(() => undefined);
   await prisma.refund.deleteMany({ where: { bookingId: { in: ids } } });
   await prisma.payment.deleteMany({ where: { bookingId: { in: ids } } });
-  await prisma.inquiry.deleteMany({ where: { kind: "TRIP", subject: { startsWith: SAMPLE_PREFIX } } });
+  await prisma.inquiry.deleteMany({ where: { kind: "TRIP", subject: { startsWith: SAMPLE_PREFIX }, NOT: { subject: { startsWith: `${SAMPLE_PREFIX}PV` } } } });
   const done = await prisma.booking.deleteMany({ where: { id: { in: ids } } });
   return { bookings: done.count, invoices: invoices.count };
 }

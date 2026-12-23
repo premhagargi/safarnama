@@ -13,6 +13,7 @@ export const crmKeys = {
   paymentHealth: () => ["admin", "payment-health"] as const,
   systemHealth: () => ["admin", "system-health"] as const,
   sampleBookings: () => ["admin", "sample-bookings"] as const,
+  sampleDocuments: () => ["admin", "sample-documents"] as const,
   seatRecount: () => ["admin", "seat-recount"] as const,
   testData: () => ["admin", "test-data"] as const,
   newsletters: (params: Record<string, string | number | undefined>) => ["admin", "newsletters", params] as const,
