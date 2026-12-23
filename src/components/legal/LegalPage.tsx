@@ -7,7 +7,7 @@ const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replac
 /** Who to write to. Lines appear as the company's details are filled in. */
 export function CompanyDetails() {
   const rows: [string, string | null][] = [
-    ["Business", COMPANY.legalName ?? "One X Destiny, Bengaluru, Karnataka, India"],
+    ["Business", COMPANY.legalName ?? "One X Destiny"],
     ["Address", COMPANY.address],
     ["GSTIN", COMPANY.gstin],
     ["Email", COMPANY.email],
@@ -22,7 +22,15 @@ export function CompanyDetails() {
             v && (
               <div key={k} className="grid grid-cols-[9rem_minmax(0,1fr)] gap-3">
                 <dt className="font-semibold text-ink">{k}</dt>
-                <dd className="break-words">{v}</dd>
+                <dd className="break-words">
+                  {k === "Phone" ? (
+                    <a href={`tel:${v.replace(/[^\d+]/g, "")}`} className="tnum">
+                      {v}
+                    </a>
+                  ) : (
+                    v
+                  )}
+                </dd>
               </div>
             )
         )}

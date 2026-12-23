@@ -3,9 +3,10 @@ import { Logo } from "@/components/brand/Logo";
 import { Meridian } from "@/components/ui/primitives";
 import { DESTINATIONS } from "@/data/destinations";
 import { LEGAL_NAV, MEMBERS_NAV, PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
-import { GOOGLE_REVIEWS, SITE } from "@/lib/site";
+import { GOOGLE_REVIEWS, SITE, officeLines, supportPhone } from "@/lib/site";
 
 export function SiteFooter() {
+  const phone = supportPhone();
   const col = "grid content-start gap-1";
   const head = "t-meta mb-3 text-crimson";
   const link = "inline-flex min-h-10 items-center text-[0.9375rem] text-ink-muted transition-colors hover:text-ink";
@@ -22,6 +23,18 @@ export function SiteFooter() {
             <Link href="/club/#join" className="btn btn-crimson justify-self-start">
               Join the club
             </Link>
+            <address className="grid gap-1 text-[0.875rem] not-italic leading-relaxed text-ink-muted">
+              <span>
+                {officeLines().map((l) => (
+                  <span key={l} className="block">
+                    {l}
+                  </span>
+                ))}
+              </span>
+              <a href={`tel:${phone.e164}`} className="tnum inline-flex min-h-10 items-center justify-self-start text-ink underline-offset-4 hover:underline">
+                {phone.display}
+              </a>
+            </address>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
             <nav aria-label="Travel" className={col}>

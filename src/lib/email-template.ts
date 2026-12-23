@@ -1,3 +1,5 @@
+import { supportPhone } from "@/lib/site";
+
 /**
  * One X Destiny — transactional email design system.
  *
@@ -41,7 +43,7 @@ const MONO = `'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Cour
 export const emailFonts = { display: DISPLAY, sans: SANS, mono: MONO } as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
-const CONCIERGE_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || "";
+const CONCIERGE_PHONE = supportPhone().display;
 export const EMAIL_SITE_URL = SITE_URL;
 
 export function escapeHtml(value: unknown): string {

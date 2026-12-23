@@ -4,7 +4,7 @@ import { getDestination } from "@/data/destinations";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { allTrips } from "@/data/queries";
 import { pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { SITE, officeAddress, supportPhone } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Enquire — ask us about a trip",
@@ -35,12 +35,17 @@ export default async function EnquirePage({ searchParams }: { searchParams: Prom
             <p className="measure text-[1.0625rem] leading-relaxed">
               We read every enquiry. Tell us what you can: dates, who is travelling, anything about food or pace. The more we know, the more useful the reply.
             </p>
-            {SITE.contact.email || SITE.contact.whatsapp ? (
-              <ul className="grid gap-2 border-t border-paper-line pt-6">
-                {SITE.contact.whatsapp ? <li>WhatsApp · <span className="text-ink">{SITE.contact.whatsapp}</span></li> : null}
-                {SITE.contact.email ? <li>Email · <span className="text-ink">{SITE.contact.email}</span></li> : null}
-              </ul>
-            ) : null}
+            <ul className="grid gap-2 border-t border-paper-line pt-6">
+              <li>
+                Call ·{" "}
+                <a href={`tel:${supportPhone().e164}`} className="tnum text-ink underline-offset-4 hover:underline">
+                  {supportPhone().display}
+                </a>
+              </li>
+              {SITE.contact.whatsapp ? <li>WhatsApp · <span className="text-ink">{SITE.contact.whatsapp}</span></li> : null}
+              {SITE.contact.email ? <li>Email · <span className="text-ink">{SITE.contact.email}</span></li> : null}
+              <li>Office · <span className="text-ink">{officeAddress()}</span></li>
+            </ul>
           </div>
           <div className="oxd-card">
             <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-8">

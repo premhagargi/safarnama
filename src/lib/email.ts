@@ -13,6 +13,7 @@ import {
   quote,
   renderEmail,
 } from "./email-template";
+import { supportPhone } from "@/lib/site";
 
 const SMTP_USER = process.env.SMTP_USER || "";
 const SMTP_PASS = process.env.SMTP_PASS || "";
@@ -24,7 +25,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com";
 const CONCIERGE_HOURS =
   "Our team replies within three hours between 08:00 and 22:00 IST.";
 /** The team's real number (NEXT_PUBLIC_SUPPORT_PHONE). Unset leaves the phone line out of every mail. */
-const CONCIERGE_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || "";
+const CONCIERGE_PHONE = supportPhone().display;
 
 function getTransporter() {
   if (!SMTP_USER || !SMTP_PASS) return null;

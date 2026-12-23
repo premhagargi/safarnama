@@ -23,6 +23,8 @@ export const SITE = {
     "Small-group tours and stay-led vacations in India and abroad, from Spiti and Varanasi to Dubai and Vietnam. Fixed dates and a Host on the ground.",
   /** Contact channels are not confirmed yet — keep null until they are. */
   contact: {
+    /** The team's number (Prem, 23 Dec 2026). Calls only: not confirmed for WhatsApp. NEXT_PUBLIC_SUPPORT_PHONE takes its place when set. */
+    phone: { display: "+91 93801 52451", e164: "+919380152451" },
     whatsapp: null as string | null,
     email: null as string | null,
   },
@@ -34,9 +36,22 @@ export const SITE = {
   },
   /** Google Business Profile. Every Google review link stays hidden until this is set. */
   googlePlaceId: process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID?.trim() || null,
-  /** Base city, used on the footer Meridian. */
-  base: "Bengaluru",
-  homeCoordinates: "12.9716° N 77.5946° E",
+  /** The office, used on the footer Meridian. */
+  base: "Bagalkot",
+  homeCoordinates: "16.1780° N 75.6573° E",
+  /**
+   * The office address (Prem, 23 Dec 2026). Shown on policy pages, emails,
+   * structured data and invoices. The COMPANY_ADDRESS and
+   * NEXT_PUBLIC_COMPANY_ADDRESS variables, when set, take its place.
+   */
+  office: {
+    lines: ["Plot No. 34, Subashaya Building, 2nd Floor", "12th Cross, Vidyagiri", "Bagalkot 587102, Karnataka, India"],
+    street: "Plot No. 34, Subashaya Building, 2nd Floor, 12th Cross, Vidyagiri",
+    locality: "Bagalkot",
+    region: "Karnataka",
+    postalCode: "587102",
+    country: "IN",
+  },
 };
 
 /** Our reviews on Google, and the form to write one. Null until the Business Profile is verified. */
@@ -51,4 +66,22 @@ export function absoluteUrl(path = "/"): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
   const withSlash = clean.endsWith("/") ? clean : `${clean}/`;
   return `${SITE.url}${withSlash === "//" ? "/" : withSlash}`;
+}
+
+/** The number to show and dial: the Vercel setting when there is one, otherwise the office number. */
+export function supportPhone(): { display: string; e164: string } {
+  const raw = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
+  const digits = raw?.replace(/\D/g, "") ?? "";
+  return raw && digits.length >= 10 ? { display: raw, e164: `+${digits}` } : SITE.contact.phone;
+}
+
+/** The office address as one line, or the Vercel setting when there is one. */
+export function officeAddress(): string {
+  return officeLines().join(", ");
+}
+
+/** The office address in lines, for blocks with room for more than one. */
+export function officeLines(): string[] {
+  const set = process.env.NEXT_PUBLIC_COMPANY_ADDRESS?.trim();
+  return set ? set.split("|").map((l) => l.trim()).filter(Boolean) : SITE.office.lines;
 }

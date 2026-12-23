@@ -12,13 +12,10 @@ import { toast } from "sonner";
 import { rememberTicketToken } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { useSession } from "@/lib/scout-session";
+import { supportPhone } from "@/lib/site";
 
 /** The team's real number for travellers on a trip, e.g. "+91 80 1234 5678". Unset hides the on-trip card. */
-const SUPPORT_PHONE = (() => {
-  const raw = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
-  const digits = raw?.replace(/\D/g, "") ?? "";
-  return raw && digits.length >= 10 ? { display: raw, digits } : null;
-})();
+const SUPPORT_PHONE = supportPhone();
 
 const CATEGORIES = [
   { value: "GENERAL_CONCIERGE", label: "A question about a trip" },
@@ -719,24 +716,15 @@ function SupportContent() {
               <div className="rounded-3xl border border-paper-line bg-night-900 text-ivory p-6 shadow-xs">
                 <h3 className="text-[1.25rem] font-medium text-ivory leading-tight">Travelling right now?</h3>
                 <p className="text-[0.8125rem] text-ivory-muted mt-2 leading-relaxed">
-                  For a missed transfer, a delay or a medical problem on your trip, call or message the team directly.
+                  For a missed transfer, a delay or a medical problem on your trip, call the team directly.
                 </p>
                 <div className="mt-4 grid gap-2">
                   <a
-                    href={`tel:+${SUPPORT_PHONE.digits}`}
+                    href={`tel:${SUPPORT_PHONE.e164}`}
                     className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
                   >
                     <span>Call</span>
                     <span className="tnum text-brass">{SUPPORT_PHONE.display}</span>
-                  </a>
-                  <a
-                    href={`https://wa.me/${SUPPORT_PHONE.digits}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
-                  >
-                    <span>WhatsApp</span>
-                    <span className="text-ok-night">Open chat</span>
                   </a>
                 </div>
               </div>

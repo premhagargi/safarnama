@@ -108,7 +108,15 @@ export function organizationLd() {
     slogan: SITE.tagline,
     description: SITE.description,
     areaServed: { "@type": "Country", name: "India" },
-    address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
+    telephone: SITE.contact.phone.e164,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: SITE.office.street,
+      addressLocality: SITE.office.locality,
+      addressRegion: SITE.office.region,
+      postalCode: SITE.office.postalCode,
+      addressCountry: SITE.office.country,
+    },
     ...(SOCIAL.length ? { sameAs: SOCIAL } : {}),
   };
 }

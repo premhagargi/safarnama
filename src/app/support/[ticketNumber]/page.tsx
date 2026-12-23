@@ -9,9 +9,10 @@ import { rupees } from "@/lib/format";
 import { toast } from "sonner";
 import { absorbTicketTokenFromUrl, rememberTicketToken, ticketHeaders } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
+import { supportPhone } from "@/lib/site";
 
 /** The team's real number, set in NEXT_PUBLIC_SUPPORT_PHONE. Unset hides the phone line. */
-const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || null;
+const SUPPORT_PHONE = supportPhone();
 
 const CATEGORY_LABEL: Record<string, string> = {
   GENERAL_CONCIERGE: "Question about a trip",
@@ -598,7 +599,7 @@ export default function TicketChatPage({
         {/* Hotline note: only once the team's real number is set. */}
         {SUPPORT_PHONE && (
           <p className="text-center text-[0.8125rem] text-ink-muted">
-            Travelling today and it can&apos;t wait? Call <strong className="tnum text-ink">{SUPPORT_PHONE}</strong> and quote <strong className="text-ink">{ticket.ticketNumber}</strong>.
+            Travelling today and it can&apos;t wait? Call <a href={`tel:${SUPPORT_PHONE.e164}`} className="tnum font-semibold text-ink underline underline-offset-2">{SUPPORT_PHONE.display}</a> and quote <strong className="text-ink">{ticket.ticketNumber}</strong>.
           </p>
         )}
       </div>

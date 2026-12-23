@@ -30,7 +30,7 @@ export function LaunchFooter() {
           </p>
 
           <Meridian className="w-full max-w-md">
-            BENGALURU · {CAMPAIGN_CONFIG.homeCoordinates}
+            {SITE.base.toUpperCase()} · {SITE.homeCoordinates}
           </Meridian>
 
           <div className="flex flex-col items-center gap-2 text-[0.75rem] text-ivory-muted/70 sm:flex-row sm:gap-6">

@@ -5,7 +5,7 @@
  * payment receipt with no tax lines.
  *
  *   COMPANY_LEGAL_NAME   Registered name, e.g. "One X Destiny Travels Private Limited"
- *   COMPANY_ADDRESS      Registered address; separate lines with "|"
+ *   COMPANY_ADDRESS      Registered address; separate lines with "|". Unset uses the office (lib/site.ts)
  *   COMPANY_GSTIN        15-character GSTIN (its first two digits give the state)
  *   COMPANY_PAN          Optional
  *   COMPANY_EMAIL        Optional, printed in the footer
@@ -31,7 +31,7 @@ const clean = (v: string | undefined) => (v ?? "").trim();
 
 export function sellerConfig(env: NodeJS.ProcessEnv = process.env): SellerConfig {
   const legalName = clean(env.COMPANY_LEGAL_NAME);
-  const address = clean(env.COMPANY_ADDRESS)
+  const address = (clean(env.COMPANY_ADDRESS) || SITE.office.lines.join("|"))
     .split("|")
     .map((l) => l.trim())
     .filter(Boolean);
@@ -56,7 +56,7 @@ export function sellerConfig(env: NodeJS.ProcessEnv = process.env): SellerConfig
       pan: /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan) ? pan : null,
       state: gstin ? stateOfGstin(gstin) : null,
       email: clean(env.COMPANY_EMAIL) || null,
-      phone: clean(env.COMPANY_PHONE) || clean(env.NEXT_PUBLIC_SUPPORT_PHONE) || null,
+      phone: clean(env.COMPANY_PHONE) || clean(env.NEXT_PUBLIC_SUPPORT_PHONE) || SITE.contact.phone.display,
       website: SITE.url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
     },
     canIssueTaxInvoice: !!(gstin && legalName && address.length),
