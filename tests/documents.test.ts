@@ -199,6 +199,22 @@ describe("In the CRM", () => {
   });
 });
 
+describe("What the guest's app is told", () => {
+  it("says where the window stands, and why something came back only to the account that booked", async () => {
+    const b = await booking({ travellers: 1 });
+    const ask = async (token: { sub: string; role: string }) => (await (await mine(createMockRequest("/api/documents/mine", { token, searchParams: { booking: b.bookingNumber } }))).json()).data?.needed;
+    expect((await ask({ sub: "admin_1", role: "MEMBER" })).window.state).toBe("open");
+    await send(b.bookingNumber);
+    expect((await ask({ sub: "admin_1", role: "MEMBER" })).window.state).toBe("done");
+    await prisma().travellerDocument.update({ where: { bookingId_travellerIndex: { bookingId: b.id, travellerIndex: 0 } }, data: { status: "REJECTED", note: "Too dark" } });
+    const back = await ask({ sub: "admin_1", role: "MEMBER" });
+    expect(back.window.state).toBe("open");
+    expect(back.people[0]).toMatchObject({ doc: "REJECTED", docNote: "Too dark" });
+    expect(JSON.stringify(back)).not.toContain("Z1234567");
+    expect(await ask({ sub: "someone_else", role: "MEMBER" })).toBeUndefined();
+  });
+});
+
 describe("Reminders and deletion", () => {
   const to = (email: string) => mail.send.mock.calls.filter(([m]) => m.to === email).length;
 

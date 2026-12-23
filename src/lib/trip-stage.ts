@@ -87,6 +87,7 @@ export function clock12(hhmm: string): string {
 /** Hours ahead of UTC where the trip happens. India unless listed. */
 const OFFSET: Record<string, number> = { dubai: 4, thailand: 7, vietnam: 7, malaysia: 8, singapore: 8 };
 const isAbroad = (destination: string) => destination in OFFSET;
+export const hoursAhead = (destination: string) => OFFSET[destination] ?? 5.5;
 
 function localNow(now: Date, hours: number): { date: string; time: string } {
   const shifted = new Date(now.getTime() + hours * 3_600_000).toISOString();

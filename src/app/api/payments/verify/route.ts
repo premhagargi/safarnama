@@ -13,6 +13,7 @@
 import { NextRequest } from "next/server";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { emailBookingConfirmed } from "@/lib/mail/journey";
+import { pushBookingConfirmed } from "@/lib/push/events";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { getPrisma } from "@/lib/prisma";
 import { verifyPaymentSignature } from "@/lib/razorpay";
@@ -122,6 +123,7 @@ export async function POST(req: NextRequest) {
       afterResponse("booking email", () =>
         emailBookingConfirmed(prisma, booking.id),
       );
+      afterResponse("booking on the phone", () => pushBookingConfirmed(prisma, booking.id));
       afterResponse("invoice", () => issueInvoiceFor(prisma, booking.id));
     }
     return ok({

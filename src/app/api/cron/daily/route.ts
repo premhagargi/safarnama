@@ -13,6 +13,9 @@ import { purgeDocuments } from "@/lib/documents/service";
 import { runDocumentRequests } from "@/lib/documents/requests";
 import { retryFailedEmails } from "@/lib/mail/outbox";
 import { runBeforeYouFly } from "@/lib/mail/journey";
+import { runLooked } from "@/lib/push/looked";
+import { runReminders } from "@/lib/push/reminders";
+import { tidyPush } from "@/lib/push/send";
 import { purgeOldContacts } from "@/lib/retention";
 import { purgeSavedPassports } from "@/lib/passports/service";
 import { purgeVisas } from "@/lib/visas/service";
@@ -45,10 +48,14 @@ export async function GET(req: NextRequest) {
     retryFailedEmails(prisma),
     runBeforeYouFly(prisma, indiaDay()),
   ]);
+  // After the emails, so the phone knows which ones went today and stays quiet about the same thing.
+  const [waiting, reminders, looked] = await Promise.allSettled([tidyPush(prisma), runReminders(prisma, indiaDay()), runLooked(prisma)]);
+  jobs.push(waiting as never, reminders as never, looked as never);
+  const value = (r: PromiseSettledResult<unknown>) => (r.status === "fulfilled" ? r.value : null);
   for (const r of jobs) if (r.status === "rejected") console.error("[cron/daily]", r.reason);
   const [documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted, emails, beforeYouFly] = jobs.map((r) => (r.status === "fulfilled" ? r.value : "failed"));
   return NextResponse.json(
-    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted, emails, beforeYouFly },
+    { documentsDeleted, documentRequests, reviewRequests, oldVisitsCleared, oldContactsCleared, savedPassportsDeleted, visasDeleted, emails, beforeYouFly, phones: { waiting: value(waiting), reminders: value(reminders), looked: value(looked) } },
     { status: jobs.some((r) => r.status === "rejected") ? 500 : 200 }
   );
 }
