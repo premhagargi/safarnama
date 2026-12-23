@@ -23,6 +23,7 @@ import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
+import { realName } from "../account/profile";
 import { TripPhoto } from "../TripPhoto";
 import { change, nobody, type Person } from "./draft";
 import { AgeAndGender, FillIn, type SavedPerson } from "./PersonFields";
@@ -51,7 +52,8 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
 
   // What the account already knows, once, and never over something typed.
   useEffect(() => {
-    if (!draft.you.name && guest.name && guest.name !== guest.email.split("@")[0]) change({ you: { ...draft.you, name: guest.name } });
+    const name = realName(guest.name, guest.email);
+    if (!draft.you.name && name) change({ you: { ...draft.you, name } });
     if (!draft.phone && guest.phone) change({ phone: guest.phone });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only for the guest who just arrived
   }, [guest.id]);

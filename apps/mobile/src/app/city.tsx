@@ -1,9 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import type { OriginCity } from "@/data/types";
+import { saveProfile } from "~/features/account/profile";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { haptic } from "~/lib/haptics";
 import { cityStore, useCity } from "~/lib/prefs";
 import { leaveText, offersFrom, splitName } from "~/lib/trips";
+import { currentGuest } from "~/lib/session";
 import { color, radius, space } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
@@ -30,6 +32,8 @@ function Cities() {
   const pick = (city: OriginCity) => {
     haptic.tick();
     cityStore.set(city);
+    // Kept on the account too, so the site and another phone know. If it doesn't get there, this phone still does.
+    if (currentGuest()) void saveProfile({ originCity: city }).catch(() => {});
     close();
   };
   return (

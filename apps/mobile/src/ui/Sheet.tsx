@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
-import { BackHandler, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -113,7 +113,7 @@ export function Sheet({ title, children, locked = false }: { title: string; chil
             {children}
           </ScrollView>
           {/* More of the panel below the screen's edge, so the keyboard never shows a gap under it. */}
-          <View style={styles.under} />
+          {Platform.OS === "web" ? null : <View style={styles.under} />}
         </Animated.View>
       </View>
     </SheetContext.Provider>

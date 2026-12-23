@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Keyboard, Platform } from "react-native";
 import { api } from "~/lib/api";
 import { haptic } from "~/lib/haptics";
+import { joinSaved } from "~/lib/savedSync";
 import { signedIn, type Guest, type Tokens } from "~/lib/session";
 import { lastEmailStore, waitingStore } from "./waiting";
 import { cleanEmail, isEmail, troubleWith, waitWords, type CodeTrouble } from "./words";
@@ -106,6 +107,7 @@ export function useSignIn(onDone: () => void) {
         });
         await signedIn({ id: guest.id, email: guest.email, name: guest.name, phone: guest.phone }, session);
         lastEmailStore.set(w.email);
+        void joinSaved();
         haptic.done();
         setDone(true);
         // Long enough to see the tick, short enough not to wait for it.

@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { api, ApiError, explain } from "~/lib/api";
 import { haptic } from "~/lib/haptics";
-import { toast } from "~/ui/toast";
 import { attach, type Picked } from "./files";
 
 export type Wrong = { field: string; text: string } | null;
@@ -25,7 +24,6 @@ export function useSend(done: () => void) {
       await api(path, { form, timeoutMs: 90_000 });
       haptic.done();
       await client.invalidateQueries({ queryKey: ["mine", "docs"] });
-      toast("Sent. We’re checking it.");
       done();
       return null;
     } catch (e) {

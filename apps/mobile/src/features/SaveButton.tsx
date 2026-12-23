@@ -1,5 +1,6 @@
 import { haptic } from "~/lib/haptics";
-import { savedStore, withSaved, withoutSaved } from "~/lib/saved";
+import { savedStore } from "~/lib/saved";
+import { restoreSaved, setSaved } from "~/lib/savedSync";
 import { RoundButton } from "~/ui/Button";
 import { toast } from "~/ui/toast";
 
@@ -7,12 +8,9 @@ import { toast } from "~/ui/toast";
 export function toggleSaved(slug: string, place: string) {
   const before = savedStore.get();
   haptic.tick();
-  if (before.includes(slug)) {
-    savedStore.set(withoutSaved(before, slug));
-    toast(`${place} is off your saved trips`, { label: "Undo", run: () => savedStore.set(before) });
-  } else {
-    savedStore.set(withSaved(before, slug));
-  }
+  const on = !before.includes(slug);
+  setSaved(slug, on);
+  if (!on) toast(`${place} is off your saved trips`, { label: "Undo", run: () => restoreSaved(before, slug) });
 }
 
 export function SaveButton({ slug, place, on }: { slug: string; place: string; on: "page" | "photo" | "row" }) {

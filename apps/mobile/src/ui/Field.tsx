@@ -37,7 +37,7 @@ export function Field({ label, error, hint, below, onFocus, onBlur, ref, ...inpu
           setOn(false);
           onBlur?.(e);
         }}
-        style={[styles.input, on && styles.on, error ? styles.wrong : null]}
+        style={[styles.input, input.multiline && styles.tall, on && styles.on, error ? styles.wrong : null]}
       />
       {below ?? (
         <Txt as="small" style={[styles.line, error ? styles.fix : null]} accessibilityLiveRegion="polite" accessibilityRole={error ? "alert" : undefined}>
@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
   label: { marginBottom: space.s },
   // The border keeps its width and only changes colour, so the words inside never shift.
   input: { ...type.body, fontSize: 17, lineHeight: undefined, minHeight: 56, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff", color: color.ink, outlineStyle: "none" as never },
+  tall: { minHeight: 144, paddingTop: space.m },
   on: { borderColor: color.ink },
   wrong: { borderColor: color.action },
   line: { minHeight: 20, marginTop: 6, color: color.inkMuted },

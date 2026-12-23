@@ -108,6 +108,17 @@ function Trips() {
             <Image source={require("~assets/logo-dark.png")} style={styles.logo} contentFit="contain" />
           </Animated.View>
         </View>
+        <View style={styles.right}>
+        <Press onPress={() => router.push("/search")} give={0.92} hitSlop={4} accessibilityLabel="Search trips" style={styles.search}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPhoto, lead ? onPhoto : styles.gone]} />
+          <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPage, lead ? solid : null]} />
+          <Animated.View style={[StyleSheet.absoluteFill, styles.middle, lead ? onPhoto : styles.gone]}>
+            <Icon name="search" size={20} color={color.cream} />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.middle, lead ? solid : null]}>
+            <Icon name="search" size={20} color={color.ink} />
+          </Animated.View>
+        </Press>
         <Press onPress={() => router.push("/city")} accessibilityLabel={`Leaving from ${cityName}. Change city`} style={styles.city}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPhoto, lead ? onPhoto : styles.gone]} />
           <Animated.View style={[StyleSheet.absoluteFill, styles.cityOnPage, lead ? solid : null]} />
@@ -118,6 +129,7 @@ function Trips() {
             <CityWords name={cityName} ink={color.ink} />
           </Animated.View>
         </Press>
+        </View>
       </View>
     </View>
   );
@@ -149,6 +161,9 @@ const styles = StyleSheet.create({
   solid: { backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   logo: { width: 116, height: 32 },
   gone: { opacity: 0 },
+  right: { flexDirection: "row", gap: space.s },
+  search: { width: 44, height: 44, borderRadius: 22, overflow: "hidden" },
+  middle: { alignItems: "center", justifyContent: "center" },
   city: { height: 44, borderRadius: radius.pill, overflow: "hidden" },
   cityOnPhoto: { backgroundColor: color.onPhoto },
   cityOnPage: { backgroundColor: color.sunk },

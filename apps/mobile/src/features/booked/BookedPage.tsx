@@ -151,6 +151,7 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
               <View style={styles.rows}>
                 {booking.paidAmount > 0 ? <RowLink icon="invoice" title="Invoice" onPress={() => router.push({ pathname: "/invoice/[number]", params: { number: booking.bookingNumber } })} /> : null}
                 {trip && view.stage !== "closed" ? <RowLink icon="upload" title="Share the trip" onPress={() => void shareTrip(trip)} /> : null}
+                <RowLink icon="message" title="Ask about this trip" onPress={() => router.push({ pathname: "/help/new", params: { booking: booking.bookingNumber } })} />
                 <RowLink icon="phone" title="Call us" detail={PHONE.display} onPress={() => void call()} />
                 {["set", "act", "eve", "pay"].includes(view.stage) ? <RowLink icon="close" title="Cancel this trip" detail="See what you’d get back first" onPress={() => router.push({ pathname: "/cancel/[number]", params: { number: booking.bookingNumber } })} /> : null}
               </View>
