@@ -1,8 +1,9 @@
 import { Metadata } from "next";
+import { SITE } from "@/lib/site";
 import ExplorerForm from "./ExplorerForm";
 
 export const metadata: Metadata = {
-  title: "Explorer Profile · Your Next Great Story Starts Here ✨ | One X Destiny",
+  title: { absolute: "Explorer profile: find your travel style · One X Destiny" },
   description:
     "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and discover your explorer personality! Early access Batch Nº 001.",
   keywords: [
@@ -30,19 +31,19 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://onexdestiny.com/explorer-profile/",
+    canonical: `${SITE.url}/explorer-profile/`,
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://onexdestiny.com/explorer-profile/",
+    url: `${SITE.url}/explorer-profile/`,
     siteName: "One X Destiny",
-    title: "Explorer Profile · Your Next Great Story Starts Here ✨",
+    title: "Explorer profile: find your travel style · One X Destiny",
     description:
       "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
     images: [
       {
-        url: "https://onexdestiny.com/travel-v2.png",
+        url: `${SITE.url}/travel-v2.png`,
         width: 1200,
         height: 630,
         alt: "One X Destiny Explorer Profile",
@@ -51,10 +52,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Explorer Profile · Your Next Great Story Starts Here ✨",
+    title: "Explorer profile: find your travel style · One X Destiny",
     description:
       "We're building something exclusive for people who want more than ordinary trips. Unlock priority invitations with One X Destiny.",
-    images: ["https://onexdestiny.com/travel-v2.png"],
+    images: [`${SITE.url}/travel-v2.png`],
   },
 };
 
@@ -63,9 +64,9 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://onexdestiny.com/explorer-profile/#webpage",
-      "url": "https://onexdestiny.com/explorer-profile/",
-      "name": "Explorer Profile · Your Next Great Story Starts Here ✨ | One X Destiny",
+      "@id": `${SITE.url}/explorer-profile/#webpage`,
+      "url": `${SITE.url}/explorer-profile/`,
+      "name": "Explorer profile: find your travel style",
       "description":
         "We're building something exclusive for people who want more than ordinary trips. Tell us what makes you tick, and let's discover your explorer personality!",
       "breadcrumb": {
@@ -75,28 +76,21 @@ const jsonLd = {
             "@type": "ListItem",
             "position": 1,
             "name": "Home",
-            "item": "https://onexdestiny.com/"
+            "item": `${SITE.url}/`
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "Explorer Profile",
-            "item": "https://onexdestiny.com/explorer-profile/"
+            "item": `${SITE.url}/explorer-profile/`
           }
         ]
       },
       "potentialAction": {
         "@type": "RegisterAction",
         "name": "Join Founding Explorer Cohort",
-        "target": "https://onexdestiny.com/explorer-profile/"
+        "target": `${SITE.url}/explorer-profile/`
       }
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://onexdestiny.com/#organization",
-      "name": "One X Destiny",
-      "url": "https://onexdestiny.com/",
-      "logo": "https://onexdestiny.com/travel-v2.png"
     }
   ]
 };

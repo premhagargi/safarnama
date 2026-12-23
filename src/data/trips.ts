@@ -219,9 +219,9 @@ export const TRIPS: Trip[] = [
       { q: "Can I join solo?", a: "Yes, and about half of this trip usually does. Choose “Pair me” to share a twin with another solo traveller of the same gender, or pay the single supplement." },
     ],
     seo: {
-      title: "Spiti Valley tour, 9 days from Delhi — properly acclimatised",
+      title: "Spiti Valley group tour from Delhi, 9 days",
       description:
-        "A 9-day Spiti Valley trip from Delhi, Mumbai, Bengaluru and Hyderabad. Staged acclimatisation, Tabo and Key monasteries, the Pin valley, Komic and Langza, with a Host and oxygen throughout.",
+        "Nine days in Spiti Valley, gaining height slowly: Kinnaur, Nako, Tabo, Dhankar lake, the Pin valley, Langza and Key. Small groups, June to September dates.",
     },
     provisional: true,
   },
@@ -396,9 +396,9 @@ export const TRIPS: Trip[] = [
       { q: "Do we ride camels?", a: "One hour is included on Day 4 if you want it, at the dunes. Nobody is required to, and nothing in the itinerary depends on it." },
     ],
     seo: {
-      title: "Jaisalmer and Thar desert tour, 6 days — inside the living fort",
+      title: "Jaisalmer tour with desert camp, 6 days",
       description:
-        "A 6-day Jaisalmer trip from Delhi, Mumbai, Bengaluru and Hyderabad: three nights in a haveli inside the fort, two in a small desert camp, Kuldhara and Bada Bagh at last light, a Host throughout.",
+        "Six days in Jaisalmer: three nights in a haveli inside the fort, two at a desert camp near Khuri, and the Sam dunes at dawn. Small groups, December to February.",
     },
     provisional: true,
   },
@@ -569,9 +569,9 @@ export const TRIPS: Trip[] = [
       { q: "Why so many 5 a.m. starts?", a: "Because the ghats between 05:15 and 08:00 are the entire reason to come. You can sleep in the afternoon; the river will not wait." },
     ],
     seo: {
-      title: "Varanasi tour, 6 days — the ghats at first light",
+      title: "Varanasi tour package, 6 days with Sarnath",
       description:
-        "A 6-day Varanasi trip from Delhi, Kolkata, Mumbai and Bengaluru: four dawn mornings on the river, the old city lanes, Sarnath, a weaver's workshop and the aarti from a boat.",
+        "Six days in Varanasi: dawn boats on the Ganga, the aarti seen from the river, the old lanes, Sarnath and a Banarasi weaver. River-facing rooms.",
     },
     provisional: true,
   },
@@ -741,9 +741,9 @@ export const TRIPS: Trip[] = [
       { q: "Is it cold?", a: "The days are 24–28 degrees. The nights at the Rann's edge drop to 8–12 and there is wind with nothing to stop it. Bring a proper jacket." },
     ],
     seo: {
-      title: "Rann of Kutch tour, 6 days — white desert and craft villages",
+      title: "Rann of Kutch tour from Mumbai, 6 days",
       description:
-        "A 6-day Kutch trip from Mumbai, Delhi, Bengaluru and Hyderabad: the Great Rann at dusk and dawn, Ajrakh block printing, bandhani, rogan and bell-metal workshops, staying in bhungas.",
+        "Six days in Kutch in the Rann Utsav season: the white Rann at sunset and before dawn, Kala Dungar, and Ajrakh, bandhani and rogan workshops near Bhuj.",
     },
     provisional: true,
   },
@@ -898,9 +898,9 @@ export const TRIPS: Trip[] = [
       { q: "Can you book our flights?", a: "No. Vacations are stay-led and you make your own way, which is also why they cost less than the equivalent Tour. We will tell you which arrival times work best." },
     ],
     seo: {
-      title: "Udaipur lake house, 6 days — a stay-led vacation on Pichola",
+      title: "Udaipur lake-view stay, 6 days on Pichola",
       description:
-        "Five nights in a lake-facing haveli suite on east Lake Pichola, Udaipur. Private boat, car and driver on call, City Palace guide, a Mewari dinner, and nothing else scheduled.",
+        "Five nights in a lake-facing suite on Lake Pichola, Udaipur: a private boat, a car and driver on call, a City Palace guide and a Mewari dinner. For 2 to 6.",
     },
     provisional: true,
   },
@@ -1078,9 +1078,9 @@ export const TRIPS: Trip[] = [
       { q: "Do we need permits?", a: "Indian nationals need none for Meghalaya. Foreign nationals need to register at Dawki for the border stretch; we handle it." },
     ],
     seo: {
-      title: "Meghalaya trip, 9 days — root bridges, gorges and the Khasi hills",
+      title: "Meghalaya trip, 9 days: root bridges and Dawki",
       description:
-        "A 9-day stay-led Meghalaya vacation: the Nongriat double-decker root bridge with a night in the gorge, Nohkalikai, Mawlynnong, the Umngot at Dawki and sunrise at Laitlum.",
+        "Nine days in Meghalaya from Guwahati: a night by the double-decker root bridge at Nongriat, Nohkalikai, Mawlynnong, the Umngot at Dawki and Laitlum.",
     },
     provisional: true,
   },
@@ -1255,9 +1255,9 @@ export const TRIPS: Trip[] = [
       { q: "Is it suitable for children?", a: "From about eight upwards, comfortably. The fort lanes are stepped, the drive is long, and the desert night is cold — but there is nothing on this trip a reasonably game eight-year-old cannot do." },
     ],
     seo: {
-      title: "Rajasthan: Jaisalmer and Udaipur, 9 days with a private driver",
+      title: "Jaisalmer and Udaipur trip, 9 days with a driver",
       description:
-        "A 9-day stay-led Rajasthan vacation: four nights inside Jaisalmer fort, a night in the Thar, the Pokhran road with a driver via Ranakpur, and four nights on Lake Pichola in Udaipur.",
+        "Nine private days in Rajasthan: Jaisalmer fort and a night in the Thar, the drive to Udaipur by way of Ranakpur, then four nights on Lake Pichola. For 2 to 6.",
     },
     provisional: true,
   },
@@ -1395,7 +1395,11 @@ export const TRIPS: Trip[] = [
       },
     ],
     faqs: [{ q: "Do Indians need a visa for Thailand?", a: "No. As of December 2026, Indian passport holders get 30 days visa-free as tourists. You fill the free Thailand Digital Arrival Card online in the 3 days before you land, and carry your return ticket and proof of funds. We'll remind you on your booking page." }],
-    seo: { title: "Thailand: Islands of the Andaman & Bangkok 6 Days", description: "Boutique 6-day Thailand journey: Bangkok shophouses, dawn river crossings, and Krabi limestone bays." },
+    seo: {
+      title: "Thailand tour: Bangkok and Krabi, 6 days",
+      description:
+        "Six days in Thailand for 8 to 10 people: Bangkok's old quarters and street food, then Krabi, the Phang Nga lagoons by private boat and Railay at sunset.",
+    },
     provisional: false,
   },
   {
@@ -1521,7 +1525,11 @@ export const TRIPS: Trip[] = [
       },
     ],
     faqs: [{ q: "Do Indians need a visa for Dubai?", a: "Yes. Indian passport holders need a UAE tourist visa before they fly, and we apply for it for you. After booking, you add your passport and a passport-size photo on your booking page, and we upload the approved visa there for you to download." }],
-    seo: { title: "Dubai: Skylines & Desert Oasis 5 Days", description: "Curated 5-day Dubai trip: old creek dhows, private red dunes, and skyline yacht cruise." },
+    seo: {
+      title: "Dubai group tour, 5 days with a desert camp",
+      description:
+        "Five days in Dubai for 8 to 10 people: Al Fahidi and the creek souks, a private red-dune desert camp, and a yacht cruise off Dubai Marina.",
+    },
     provisional: false,
   },
   {
@@ -1645,7 +1653,11 @@ export const TRIPS: Trip[] = [
       },
     ],
     faqs: [{ q: "Do Indians need a visa for Malaysia?", a: "It depends on the date. Until 31 December 2026, Indian passport holders get 30 days visa-free. From 1 January 2027, Malaysia asks Indian travellers for an eVISA, applied for online before the trip. Either way, you fill the free Malaysia Digital Arrival Card in the 3 days before you land. Your booking page shows what your dates need and where to apply." }],
-    seo: { title: "Malaysia: Rainforests & Twin Towers 6 Days", description: "6-day boutique Malaysia journey: Petronas towers, night hawker lanes, and Langkawi geoforest." },
+    seo: {
+      title: "Malaysia tour: Kuala Lumpur and Langkawi, 6 days",
+      description:
+        "Six days in Malaysia for 8 to 10 people: the Petronas Towers and Jalan Alor in Kuala Lumpur, then Langkawi's Kilim mangroves and the SkyBridge.",
+    },
     provisional: false,
   },
   {
@@ -1764,7 +1776,11 @@ export const TRIPS: Trip[] = [
       { q: "How easy is Singapore for Indian travellers?", a: "Extremely easy — English is primary, food options are abundant, and transit is world-class." },
       { q: "Do Indians need a visa for Singapore?", a: "Yes. Indian passport holders need a Singapore visa, and it's applied for through an authorised agent, so we do it for you. After booking, you add your passport and a passport-size photo on your booking page. You also fill the free SG Arrival Card online in the 3 days before you land." },
     ],
-    seo: { title: "Singapore: The Garden City & Marina Bay 5 Days", description: "Boutique 5-day Singapore tour: Supertrees, Michelin hawkers, canopy walks, and Marina Bay." },
+    seo: {
+      title: "Singapore group tour, 5 days",
+      description:
+        "Five days in Singapore for 8 to 10 people: Gardens by the Bay and the Cloud Forest, a hawker food trail, the Southern Ridges walk and Marina Bay at sunset.",
+    },
     provisional: false,
   },
   {
@@ -1897,7 +1913,11 @@ export const TRIPS: Trip[] = [
       },
     ],
     faqs: [{ q: "How does the Vietnam e-visa work?", a: "You apply on Vietnam's official e-visa site, evisa.gov.vn, with your passport and a photo. It usually takes about 3 working days. Apply at least 3 weeks before the trip, then upload the approved e-visa on your booking page so we can check it." }],
-    seo: { title: "Vietnam: Ha Long Bay & Ancient Hanoi 7 Days", description: "Boutique 7-day Vietnam tour: Hanoi street food, overnight Ha Long Bay cruise, and Hoi An lanterns." },
+    seo: {
+      title: "Vietnam tour: Hanoi, Ha Long Bay and Hoi An, 7 days",
+      description:
+        "Seven days in Vietnam for 8 to 10 people: a food walk in Hanoi's Old Quarter, an overnight Ha Long Bay cruise, then lantern-lit Hoi An by way of Da Nang.",
+    },
     provisional: false,
   },
 ];

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { SITE } from "@/lib/site";
 import { ClubHero } from "@/components/club/ClubHero";
 import { ClubPerks } from "@/components/club/ClubPerks";
 import { ClubTiers } from "@/components/club/ClubTiers";
@@ -11,7 +12,8 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Private travel membership earned after your first completed journey: small groups of 20 at most, unlisted seasonal departures, ₹5,000 journey credits, and priority booking.",
   path: "/club/",
-  image: "/media/club-hero-bg.webp",
+  image: "/club/opengraph-image/",
+  imageAlt: "The One X Destiny Club",
 });
 
 const jsonLd = {
@@ -19,8 +21,8 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://onexdestiny.com/club/#webpage",
-      "url": "https://onexdestiny.com/club/",
+      "@id": `${SITE.url}/club/#webpage`,
+      "url": `${SITE.url}/club/`,
       "name": "The One X Destiny Club — Member Privileges & Priority Departures",
       "description":
         "Private travel membership earned after your first completed journey: small groups of 20 at most, unlisted seasonal departures, ₹5,000 journey credits, and priority booking.",
@@ -31,13 +33,13 @@ const jsonLd = {
             "@type": "ListItem",
             "position": 1,
             "name": "Home",
-            "item": "https://onexdestiny.com/",
+            "item": `${SITE.url}/`,
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "The Club",
-            "item": "https://onexdestiny.com/club/",
+            "item": `${SITE.url}/club/`,
           },
         ],
       },

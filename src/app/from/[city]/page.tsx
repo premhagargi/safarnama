@@ -10,7 +10,7 @@ import { SectionHead } from "@/components/ui/primitives";
 import { ORIGINS, getOrigin, originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
 import type { FaqItem, OriginCity } from "@/data/types";
-import { faqLd, itemListLd, pageMetadata } from "@/lib/seo";
+import { faqLd, itemListLd, ogCard, pageMetadata } from "@/lib/seo";
 
 /**
  * "Trips from your city" — long-tail landing pages (plan §3, §11):
@@ -21,6 +21,8 @@ export function generateStaticParams() {
   return ORIGINS.map((o) => ({ city: o.slug }));
 }
 const isOrigin = (s: string): s is OriginCity => ORIGINS.some((o) => o.slug === s);
+/** The city as people type it into search: most still write Bangalore. */
+const searchName = (c: OriginCity) => (c === "bengaluru" ? "Bengaluru (Bangalore)" : originName(c));
 
 function data(city: OriginCity) {
   const withTransit = allTrips().filter((t) => !isOwnWay(t) && t.departures.some((d) => d.origins.some((o) => o.city === city)));
@@ -38,12 +40,13 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { withTransit } = data(c);
   const places = withTransit.map((t) => t.name.split(":")[0]).slice(0, 4).join(", ");
   return pageMetadata({
-    title: `Trips from ${name} — guided Tours and Vacations`,
+    title: `Group trips from ${searchName(c)}`,
     description: withTransit.length
-      ? `Guided trips leaving from ${name}: ${places}. Fixed dates, transit from ${name}, a Host on the ground and a numbered card from every trip.`
-      : `Guided trips leaving from ${name} are coming. See trips you can join from nearby cities, and get first word when one opens.`,
+      ? `Small-group trips with dates from ${name}: ${places}. See the dates and the price from ${name} for each one.`
+      : `Small-group trips from ${name} are coming. See trips you can join from nearby cities, and get first word when one opens.`,
     path: `/from/${c}/`,
-    image: `/og/from-${c}.png`,
+    image: ogCard(`/from/${c}/`),
+    imageAlt: `Small-group trips from ${name} with One X Destiny`,
   });
 }
 

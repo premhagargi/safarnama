@@ -6,10 +6,12 @@ import { tripPath, tripsByType } from "@/data/queries";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Stay-led Vacations in Udaipur, Meghalaya and Rajasthan",
+  title: "Private holidays in Udaipur, Meghalaya and Rajasthan",
   description:
-    "Longer, stay-focused holidays on fixed dates: a lake-facing haveli suite on Pichola, eight nights walking the Khasi hills, a fort and a lake in Rajasthan. You make your own way; the arranging is done.",
+    "Holidays for just your party of 2 to 6: a lake-facing suite in Udaipur, eight nights walking the Khasi hills of Meghalaya, and Jaisalmer with Udaipur by car.",
   path: "/vacations/",
+  image: "/vacations/opengraph-image/",
+  imageAlt: "Private holidays in Udaipur, Meghalaya and Rajasthan with One X Destiny",
 });
 
 export default function VacationsPage() {

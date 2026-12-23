@@ -11,45 +11,12 @@
  *  - While INDEXABLE is false every page is noindex and robots.txt
  *    disallows all — the preview build stays out of search.
  */
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
 import { INDEXABLE, SITE, absoluteUrl } from "./site";
 import type { Destination, FaqItem, Story, Trip } from "@/data/types";
 import { stillFor } from "@/data/media";
 import { nextDeparture, priceFrom, tripPath } from "@/data/queries";
 import { originName } from "@/data/origins";
-
-/** Resolve a guaranteed non-404 OG image URL for a trip or destination. */
-export function resolveOgImage(localOgPath: string, destinationSlug?: string): string {
-  const cleanRel = localOgPath.replace(/^\/+/, "");
-  if (cleanRel && existsSync(join(process.cwd(), "public", cleanRel))) {
-    return localOgPath;
-  }
-  const still = destinationSlug ? stillFor(destinationSlug, "landscape") : null;
-  if (!still) return "/og/default.png";
-  if (still.includes("images.unsplash.com")) {
-    try {
-      const u = new URL(still);
-      u.searchParams.set("w", "1200");
-      u.searchParams.set("h", "630");
-      u.searchParams.set("fit", "crop");
-      u.searchParams.set("q", "85");
-      return u.toString();
-    } catch {
-      return still;
-    }
-  }
-  return still;
-}
-
-export function tripOgImage(trip: Trip): string {
-  return resolveOgImage(`/og/trip-${trip.slug}.png`, trip.destination);
-}
-
-export function destinationOgImage(dest: Pick<Destination, "slug">): string {
-  return resolveOgImage(`/og/dest-${dest.slug}.png`, dest.slug);
-}
 
 export const robots: Metadata["robots"] = INDEXABLE
   ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } }
@@ -59,20 +26,28 @@ export function pageMetadata({
   title,
   description,
   path,
-  image = "/og/default.png",
+  image = SITE_CARD,
+  imageAlt,
   type = "website",
   absoluteTitle = false,
 }: {
   title: string;
   description: string;
   path: string;
+  /**
+   * The link preview. Defaults to the site's card. Pages with their own card pass its address
+   * (see ogCard), written with the trailing slash so apps get the picture without a redirect.
+   */
   image?: string;
+  imageAlt?: string;
   type?: "website" | "article";
   absoluteTitle?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ? title : `${title} · ${SITE.name}`;
-  const ogImageDescriptor = { url: image, width: 1200, height: 630, alt: fullTitle };
+  const alt = imageAlt ?? fullTitle;
+  const isCard = image.includes("opengraph-image");
+  const images = { images: [{ url: image, width: 1200, height: 630, alt, ...(isCard ? { type: "image/jpeg" } : {}) }] };
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -84,11 +59,19 @@ export function pageMetadata({
       description,
       siteName: SITE.name,
       locale: SITE.locale,
-      images: [ogImageDescriptor],
+      ...images,
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [image] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: image, alt }] },
     robots,
   };
+}
+
+/** The site-wide preview card, from src/app/opengraph-image.tsx. */
+export const SITE_CARD = "/opengraph-image/";
+
+/** A page's own preview card, from the opengraph-image file next to it. */
+export function ogCard(path: string): string {
+  return `${path.endsWith("/") ? path : `${path}/`}opengraph-image/card/`;
 }
 
 /* ── JSON-LD builders ─────────────────────────────────────── */
@@ -147,11 +130,14 @@ export function breadcrumbLd(items: { name: string; href: string }[]) {
   };
 }
 
+/** Country of each place abroad, for structured data. Places in India are left out and default to IN. */
+const COUNTRY: Record<string, string> = { thailand: "TH", dubai: "AE", malaysia: "MY", singapore: "SG", vietnam: "VN" };
+
 export function tripLd(trip: Trip, dest: Destination) {
   const url = absoluteUrl(tripPath(trip));
   const next = nextDeparture(trip);
-  const ogImg = tripOgImage(trip);
-  const resolvedImageUrl = ogImg.startsWith("http") ? ogImg : absoluteUrl(ogImg).replace(/\/$/, "");
+  const still = stillFor(trip.destination, "landscape");
+  const resolvedImageUrl = still ? (still.startsWith("http") ? still : absoluteUrl(still).replace(/\/$/, "")) : undefined;
   const base: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -159,8 +145,9 @@ export function tripLd(trip: Trip, dest: Destination) {
     name: trip.name,
     description: trip.seo.description,
     url,
-    image: resolvedImageUrl,
+    ...(resolvedImageUrl ? { image: resolvedImageUrl } : {}),
     touristType: trip.bestFor,
+    ...(trip.days ? { duration: `P${trip.days}D` } : {}),
     provider: { "@id": ORG_ID },
     // Public half only: day titles, never timings or hotel names.
     itinerary: {
@@ -175,7 +162,7 @@ export function tripLd(trip: Trip, dest: Destination) {
     subjectOf: {
       "@type": "TouristDestination",
       name: dest.city,
-      address: { "@type": "PostalAddress", addressRegion: dest.region, addressCountry: "IN" },
+      address: { "@type": "PostalAddress", addressRegion: dest.region, addressCountry: COUNTRY[dest.slug] ?? "IN" },
     },
   };
   if (!trip.provisional && next) {
@@ -193,6 +180,12 @@ export function tripLd(trip: Trip, dest: Destination) {
   return base;
 }
 
+function storyImage(story: Story) {
+  const still = stillFor(story.destination, "landscape");
+  if (!still) return {};
+  return { image: still.startsWith("http") ? still : absoluteUrl(still).replace(/\/$/, "") };
+}
+
 export function articleLd(story: Story) {
   const url = absoluteUrl(`/stories/${story.slug}/`);
   return {
@@ -205,7 +198,7 @@ export function articleLd(story: Story) {
     author: { "@type": "Organization", name: story.author },
     publisher: { "@id": ORG_ID },
     mainEntityOfPage: url,
-    image: absoluteUrl(`/og/story-${story.slug}.png`).replace(/\/$/, ""),
+    ...storyImage(story),
     inLanguage: "en-IN",
   };
 }

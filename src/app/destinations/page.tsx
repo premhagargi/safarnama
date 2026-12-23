@@ -9,9 +9,9 @@ import { getDestination } from "@/data/destinations";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Destinations — India, Dubai, Thailand, Vietnam and more",
+  title: "Where we travel: India, Thailand, Dubai, Vietnam and more",
   description:
-    "Every place One X Destiny travels to, numbered: Spiti Valley, Jaisalmer, Udaipur, Varanasi, the Rann of Kutch and Meghalaya, with Tours and Vacations from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata.",
+    "Every place One X Destiny goes: Spiti Valley, Jaisalmer, Udaipur, Varanasi, the Rann of Kutch and Meghalaya in India, and Thailand, Dubai, Malaysia, Singapore and Vietnam.",
   path: "/destinations/",
 });
 

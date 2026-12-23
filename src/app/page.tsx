@@ -26,9 +26,9 @@ import { faqLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: `${SITE.name} — A members' travel club`,
+  title: `${SITE.name}: small-group trips in India and abroad`,
   description:
-    "One X Destiny is a members' travel club: hosted small-group tours and stay-led vacations across India and beyond, and member perks that start with your first trip. Fixed dates, small groups, a host on the ground.",
+    "Small-group tours and private holidays in India and abroad, with the days of leave each one needs from your city. Fixed dates, and member perks from your first trip.",
   path: "/",
   absoluteTitle: true,
 });

@@ -9,7 +9,7 @@ import { Meridian, Placeholder } from "@/components/ui/primitives";
 import { getDestination } from "@/data/destinations";
 import { STORIES } from "@/data/stories";
 import { getTrip } from "@/data/queries";
-import { articleLd, pageMetadata } from "@/lib/seo";
+import { articleLd, ogCard, pageMetadata } from "@/lib/seo";
 import { HeroEntrance } from "@/components/layout/HeroEntrance";
 
 export const dynamicParams = false;
@@ -21,7 +21,16 @@ const find = (s: string) => STORIES.find((x) => x.slug === s);
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = find((await params).slug);
   if (!s) return {};
-  return pageMetadata({ title: s.title, description: s.dek, path: `/stories/${s.slug}/`, image: `/og/story-${s.slug}.png`, type: "article" });
+  const meta = pageMetadata({
+    title: s.title,
+    description: s.dek,
+    path: `/stories/${s.slug}/`,
+    type: "article",
+    image: ogCard(`/stories/${s.slug}/`),
+    imageAlt: `${s.title}, a story from One X Destiny`,
+  });
+  // Draft stories have illustrative scenes and quotes, so they stay out of search until real reporting replaces them.
+  return s.provisional ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {

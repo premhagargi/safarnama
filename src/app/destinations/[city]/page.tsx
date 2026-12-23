@@ -17,7 +17,7 @@ import { originName } from "@/data/origins";
 import { enquiryPlaces, enquiryTrips } from "@/data/options";
 import { destinationsWithTrips, originsForTrip, tripsForDestination } from "@/data/queries";
 import { STORIES } from "@/data/stories";
-import { destinationOgImage, pageMetadata } from "@/lib/seo";
+import { ogCard, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -31,10 +31,11 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (!d) return {};
   const trips = tripsForDestination(d.slug);
   return pageMetadata({
-    title: `${d.city}, ${d.region} — Tours and Vacations`,
-    description: `${d.headline} ${trips.length} One X Destiny ${trips.length === 1 ? "trip" : "trips"} to ${d.city}, ${d.region}, with fixed dates and a Host on the ground.`,
+    title: `${d.city} tour packages: ${trips.length} ${trips.length === 1 ? "trip" : "trips"} with fixed dates`,
+    description: `${d.headline} See ${trips.length === 1 ? "the One X Destiny trip" : `all ${trips.length} One X Destiny trips`} to ${d.city}, ${d.region}, with dates, days and what's included.`,
     path: `/destinations/${d.slug}/`,
-    image: destinationOgImage(d),
+    image: ogCard(`/destinations/${d.slug}/`),
+    imageAlt: `${d.city} trips with One X Destiny`,
   });
 }
 

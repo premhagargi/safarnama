@@ -11,16 +11,30 @@
 export const INDEXABLE = true;
 export const PREVIEW_NOTICE = false;
 
+function siteUrl(): string {
+  const set = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (set) return set.replace(/\/+$/, "");
+  const host = (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)?.trim();
+  if (host) return `https://${host.replace(/\/+$/, "")}`;
+  return "https://onexdestiny.com";
+}
+
 export const SITE = {
   name: "One X Destiny",
   shortName: "One X Destiny",
   /** Other ways people write the name. Structured data only, never page copy. */
   alternateNames: ["OneXDestiny", "ONE-X-DESTINY", "onexdestiny.com"],
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com",
+  /**
+   * The address search engines and shared links should use. NEXT_PUBLIC_SITE_URL wins when set.
+   * Otherwise it is the project's production address on Vercel: the custom domain once one is
+   * added there, and the vercel.app address until then. onexdestiny.com is only the last
+   * fallback for local builds, because it does not serve this site yet.
+   */
+  url: siteUrl(),
   locale: "en_IN",
   tagline: "Places worth keeping.",
   description:
-    "Small-group tours and stay-led vacations in India and abroad, from Spiti and Varanasi to Dubai and Vietnam. Fixed dates and a Host on the ground.",
+    "Small-group tours and private holidays in India and abroad, from Spiti and Varanasi to Dubai and Vietnam, on fixed dates.",
   /** Contact channels are not confirmed yet — keep null until they are. */
   contact: {
     /** The team's number (Prem, 23 Dec 2026). Calls only: not confirmed for WhatsApp. NEXT_PUBLIC_SUPPORT_PHONE takes its place when set. */

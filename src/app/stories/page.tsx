@@ -4,8 +4,8 @@ import { STORIES } from "@/data/stories";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Stories — travel writing from South India",
-  description: "Reported stories and photo essays from the places One X Destiny travels to. Each one tied to a trip you can take.",
+  title: "Stories from the places we travel to",
+  description: "Writing about the places One X Destiny travels to, from acclimatising in Spiti to the craft villages of Kutch. Each one is tied to a trip you can take.",
   path: "/stories/",
 });
 

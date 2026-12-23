@@ -6,10 +6,12 @@ import { tripPath, tripsByType } from "@/data/queries";
 import { itemListLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Guided group Tours across India",
+  title: "Small-group tours in India and abroad",
   description:
-    "Guided small-group Tours to Spiti, Jaisalmer, Varanasi and the Rann of Kutch from Delhi, Mumbai, Bengaluru, Hyderabad and Kolkata: fixed itineraries, transit from your city, a Host throughout and a numbered card at the end.",
+    "Group tours on fixed dates: Spiti, Jaisalmer, Varanasi and the Rann of Kutch in India, and Thailand, Dubai, Malaysia, Singapore and Vietnam abroad. Small groups.",
   path: "/tours/",
+  image: "/tours/opengraph-image/",
+  imageAlt: "Small-group tours in India and abroad with One X Destiny",
 });
 
 export default function ToursPage() {
