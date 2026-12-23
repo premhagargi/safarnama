@@ -54,6 +54,18 @@ export function firstDayAway(start: string, depart: string | undefined): string 
   return off && off.date < start && Number(off.time.slice(0, 2)) < EVENING ? off.date : start;
 }
 
+/**
+ * The day they leave home, when that is before the trip's first date: "Thu 11 Feb",
+ * or "Thu 14 Jan evening" when it's after work. Null when they leave on the first date.
+ */
+export function leavesOn(start: string, depart: string | undefined): string | null {
+  const off = setOffAt(start, depart);
+  if (!off || off.date >= start) return null;
+  const d = new Date(`${off.date}T00:00:00Z`);
+  const evening = Number(off.time.slice(0, 2)) >= EVENING ? " evening" : "";
+  return `${WEEKDAY[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH[d.getUTCMonth()]}${evening}`;
+}
+
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /** "Two", "Five"; larger counts stay as figures. */

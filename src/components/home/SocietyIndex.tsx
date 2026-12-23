@@ -59,7 +59,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 {/* Phones and tablets: the photo sits beside its words */}
                 <span className="relative block aspect-square overflow-hidden rounded-[18px] bg-paper-100 lg:hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <img suppressHydrationWarning
                     src={`${d.image}-sm.webp`}
                     alt=""
                     width={480}
@@ -113,7 +113,7 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
                 style={{ opacity: active === i ? 1 : 0, transform: active === i ? "scale(1)" : "scale(1.06)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <img suppressHydrationWarning
                   src={`${d.image}.webp`}
                   srcSet={`${d.image}-sm.webp 960w, ${d.image}.webp 2000w`}
                   sizes="40vw"

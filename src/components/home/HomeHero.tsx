@@ -11,13 +11,14 @@ import { rupees } from "@/lib/format";
 import { countWord, dateSpan } from "@/lib/leave";
 import { HeroSearchBar } from "./HeroSearchBar";
 
-function leaveLine(t: LeaveTrip): string {
+export function leaveLine(t: LeaveTrip): string {
   if (t.leave === 0) return "No leave needed.";
   return `${countWord(t.leave)} ${t.leave === 1 ? "day" : "days"} of leave.`;
 }
 
-function whenLine(t: LeaveTrip): string {
+export function whenLine(t: LeaveTrip): string {
   const when = `${dateSpan(t.start, t.end, false)}${t.holiday ? `, over ${t.holiday}` : ""}.`;
+  if (t.leavesOn) return `${when} You leave home on ${t.leavesOn}.`;
   return `${when} ${t.type === "tour" ? "A small group, and a host all the way." : "One great stay, just your own group."}`;
 }
 
@@ -79,7 +80,7 @@ export function HomeHero({ byCity, photos }: { byCity: LeaveTripsByCity; photos:
           <div className="px-5 pb-10 pt-[68px] md:px-8 md:pb-12 lg:pb-[104px] lg:pl-[max(32px,calc((100vw-1440px)/2+32px))] lg:pr-12 lg:pt-[72px] xl:pl-[max(56px,calc((100vw-1440px)/2+56px))]">
             <div className="flex min-h-[15.75rem] flex-col lg:min-h-0">
               <div className="mb-1.5 flex h-12 items-center justify-between lg:mb-3">
-                <OriginPicker look="plain" align="left" />
+                <OriginPicker look="plain" tone="paper" align="left" />
                 <Link href="/search/" aria-label="Search trips" className="grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-colors hover:bg-white md:hidden">
                   <HouseIcon name="search" size={20} />
                 </Link>

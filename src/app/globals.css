@@ -1831,6 +1831,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   bottom: 0;
   height: calc(100% + var(--lift));
 }
+@media (max-width: 767px) {
+  .trip-cover__photo img { object-position: 50% 0; }
+}
 @media (min-width: 768px) {
   .trip-cover__photo { --lift: var(--lift-wide, 0%); }
 }
@@ -1839,6 +1842,9 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   inset: 0;
   pointer-events: none;
 }
+/* Only the sharp photo fades in. Moving the soft copies would redraw the blur on every frame. */
+.trip-cover__soft img.oxd-photo { opacity: 1; scale: 1; transition: none; }
+.trip-cover__photo img.oxd-photo { scale: 1; }
 .trip-cover__soft--near {
   filter: blur(5px);
   /* A hair larger, so the blur's own edge never shows at the sides. */

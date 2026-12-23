@@ -20,7 +20,7 @@ export function Photo({
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <img suppressHydrationWarning
       src={`${src}.webp`}
       srcSet={`${src}-sm.webp 960w, ${src}.webp 2000w`}
       sizes={sizes}

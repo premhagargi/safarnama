@@ -16,7 +16,7 @@ function Row({ trip }: { trip: LeaveTrip }) {
     <li className="border-b border-paper-line/70">
       <Link
         href={trip.href}
-        className="group -mx-3 flex min-h-[74px] items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors hover:bg-paper-50 lg:min-h-[92px] lg:gap-6"
+        className="group -mx-3 flex min-h-[86px] items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors hover:bg-paper-50 lg:min-h-[104px] lg:gap-6"
       >
         <span className="w-10 flex-none text-center text-crimson lg:w-14">
           <span className="tnum block text-[1.75rem] font-bold leading-none tracking-[-0.04em] lg:text-[2.375rem]">{trip.leave}</span>
@@ -28,7 +28,10 @@ function Row({ trip }: { trip: LeaveTrip }) {
             {trip.place}
             {trip.tagline ? <span className="hidden font-normal text-ink-muted lg:inline">, {trip.tagline}</span> : null}
           </span>
-          <span className="block text-sm leading-snug text-ink-muted lg:text-[0.9375rem]">{dateSpan(trip.start, trip.end)}</span>
+          <span className="block text-sm leading-snug text-ink-muted lg:text-[0.9375rem]">
+            {dateSpan(trip.start, trip.end)}
+            {trip.leavesOn ? <span className="block">You leave {trip.leavesOn}</span> : null}
+          </span>
         </span>
         <span className="flex-none text-right">
           <span className="tnum block text-[1.0625rem] font-semibold leading-snug text-ink lg:text-xl">{rupees(trip.price)}</span>
@@ -54,7 +57,7 @@ export function LeaveList({ byCity }: { byCity: LeaveTripsByCity }) {
     <section aria-labelledby="leave-h" className="relative -mt-px bg-paper-0 pb-16 pt-9 text-ink lg:pb-24 lg:pt-20">
       <div className="wrap px-5 md:px-8 xl:px-14">
         <h2 id="leave-h" className="h-section">
-          More from {originName(origin)}, by days of leave
+          More from {originName(origin)}, <span className="block sm:inline">by days of leave</span>
         </h2>
         <ul className="mt-3 lg:mt-6 lg:grid lg:grid-cols-2 lg:gap-x-16">
           {shown.map((t) => (

@@ -9,7 +9,7 @@ import { Scene } from "@/components/art/Scene";
 import { getDestination } from "@/data/destinations";
 import { originName } from "@/data/origins";
 import { allTrips, isOwnWay, tripPath } from "@/data/queries";
-import { firstDayAway, leaveDays } from "@/lib/leave";
+import { firstDayAway, leaveDays, leavesOn } from "@/lib/leave";
 
 export const dynamicParams = false;
 // Rebuilt hourly so departures drop off the form once they have started.
@@ -56,6 +56,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         status: o.status,
         pickup: o.pickup,
         leave: leaveDays(firstDayAway(d.start, trip.transit?.[o.city]?.[0]?.depart), d.end),
+        leavesOn: leavesOn(d.start, trip.transit?.[o.city]?.[0]?.depart),
       })),
     })),
   };

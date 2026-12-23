@@ -15,7 +15,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/(?:destinations|tours|vacations)\/[^/]+\/?$|^\/events\/?$/;
+const OVERLAY = /^\/$|^\/home-photo\/?$|^\/(?:destinations|tours|vacations)\/[^/]+\/?$|^\/events\/?$/;
 /** Of those, the ones that open on a light drawing: dark text, no scrim. Home also has its own city picker. */
 const LIGHT_TOP = /^\/$/;
 /** Search and trip pages bring their own top bar on phones. */

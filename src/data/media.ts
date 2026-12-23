@@ -92,13 +92,15 @@ export const MEDIA: Record<string, DestinationMedia> = {
   jaisalmer: {
     hero: "/media/jaisalmer/hero.jpg",
     heroPortrait: "/media/jaisalmer/hero-portrait.jpg",
+    // The wide photo cut tall, with plain sand carried on below for the words.
+    coverPhone: "/media/jaisalmer/cover-phone.jpg",
     gallery: [
       { src: "https://images.unsplash.com/photo-1767725885743-d3c4f8c2d570?auto=format&fit=crop&w=1600&q=80", alt: "Carved sandstone balconies of the Patwa havelis in Jaisalmer" },
       { src: "https://images.unsplash.com/photo-1654245363109-b873bb61b2fa?auto=format&fit=crop&w=1600&q=80", alt: "Three saddled camels resting on the sand near Jaisalmer" },
     ],
     // video: "/media/jaisalmer/hero.mp4",
     video: null,
-    lift: { phone: 0.55, wide: 0.35 },
+    lift: { phone: 0, wide: 0.35 },
     tone: "#c9962f",
     alt: {
       hero: "Three decorated camels resting on the golden dunes of the Thar desert",
@@ -172,12 +174,13 @@ export const MEDIA: Record<string, DestinationMedia> = {
   thailand: {
     hero: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1920&q=80",
     heroPortrait: "https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&ar=3:4&w=1200&q=80",
+    coverPhone: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&crop=focalpoint&fp-x=0.78&ar=3:4&w=1200&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
       { src: "https://images.unsplash.com/photo-1664542777435-be75eb20ecd5?auto=format&fit=crop&w=1600&q=80", alt: "Longtail boats on Railay Beach below tall limestone cliffs" },
     ],
     video: null,
-    lift: { phone: 0.25, wide: 0.12 },
+    lift: { phone: 0.12, wide: 0.12 },
     tone: "#0e7072",
     alt: {
       hero: "Limestone karsts and turquoise waters of Phang Nga Bay, Thailand",

@@ -15,12 +15,15 @@ export function OriginPicker({
   compact = false,
   look = "chip",
   align = "right",
+  drop = "down",
 }: {
   tone?: "night" | "paper";
   compact?: boolean;
   /** "plain" reads as part of the page, "From Mumbai", with no outline. */
   look?: "chip" | "plain";
   align?: "left" | "right";
+  /** Opens upwards where the picker sits near the bottom of the screen. */
+  drop?: "down" | "up";
 }) {
   const { origin, setOrigin, detectOrigin, detecting } = useOrigin();
   const [open, setOpen] = useState(false);
@@ -61,7 +64,7 @@ export function OriginPicker({
       <button
         ref={btn}
         type="button"
-        className={plain ? "-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-base text-ink transition-colors hover:bg-paper-0/50" : `chip cursor-pointer ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
+        className={plain ? `-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-base transition-colors ${night ? "text-ivory hover:bg-ivory/15" : "text-ink hover:bg-paper-0/50"}` : `chip cursor-pointer ${night ? "text-ivory hover:border-champagne" : "chip--paper text-ink hover:border-ink"}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
@@ -84,7 +87,7 @@ export function OriginPicker({
           id={id}
           role="listbox"
           aria-label="Where do you leave from?"
-          className={`absolute z-50 mt-2 w-64 rounded-3xl border border-paper-line bg-paper-0 p-2 text-ink shadow-xl ${align === "left" ? "left-0" : "right-0"}`}
+          className={`absolute z-50 w-64 ${drop === "up" ? "bottom-full mb-2" : "mt-2"} rounded-3xl border border-paper-line bg-paper-0 p-2 text-ink shadow-xl ${align === "left" ? "left-0" : "right-0"}`}
         >
           <li className="px-3.5 pb-1.5 pt-2 text-sm text-ink-muted" role="presentation">
             Where do you leave from?

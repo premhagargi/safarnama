@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
+import { CoverPhoto } from "@/components/art/CoverPhoto";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
-import { mediaFor } from "@/data/media";
 import type { Destination, Trip } from "@/data/types";
 import { tripPath } from "@/data/queries";
 import { TripFavouriteButton } from "./TripFavouriteButton";
@@ -29,19 +28,10 @@ export function TripCover({
 }) {
   const [place, ...rest] = trip.name.split(":");
   const tagline = rest.join(":").trim();
-  // The same photo at the same size each time, so the soft copies come from the browser's cache.
-  const media = mediaFor(destination.slug);
-  const photo = { destination, artDirected: true, phoneSrc: media.coverPhone, priority: true, decorative: true, sizes: "100vw", className: "trip-cover__photo" } as const;
-  const lift = media.lift ?? { phone: 0, wide: 0 };
 
   return (
     <header id="trip-cover" className="relative isolate flex trip-cover h-[100svh] max-h-[1100px] min-h-[540px] flex-col justify-between overflow-hidden bg-night-900 text-ivory">
-      <div className="absolute inset-0 -z-10" style={{ ["--lift-phone" as string]: `${lift.phone * 100}%`, ["--lift-wide" as string]: `${lift.wide * 100}%` }}>
-        <Scene {...photo} />
-        <div aria-hidden className="trip-cover__soft trip-cover__soft--near"><Scene {...photo} /></div>
-        <div aria-hidden className="trip-cover__soft trip-cover__soft--deep"><Scene {...photo} /></div>
-        <div aria-hidden className="trip-cover__shade" />
-      </div>
+      <CoverPhoto destination={destination} />
 
       <div className="flex items-center justify-between px-5 pt-[max(0.875rem,env(safe-area-inset-top))] md:px-8 lg:invisible lg:h-[76px]">
         <Link href={section.href} aria-label={`Back to ${section.name.toLowerCase()}`} className="grid h-11 w-11 place-items-center rounded-full bg-paper-0 text-ink transition-transform active:scale-95">

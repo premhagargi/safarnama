@@ -10,7 +10,7 @@ import { originName } from "@/data/origins";
 import { isOwnWay, nextDeparture, tripPath, upcomingDepartures } from "@/data/queries";
 import type { Departure, Destination, OriginCity, Trip } from "@/data/types";
 import { rupees } from "@/lib/format";
-import { dateSpan, firstDayAway, holidayWithin, leaveDays } from "@/lib/leave";
+import { dateSpan, firstDayAway, holidayWithin, leaveDays, leavesOn } from "@/lib/leave";
 import { absoluteUrl } from "@/lib/site";
 import { TripFavouriteButton } from "./TripFavouriteButton";
 import { TripShareButton } from "./TripShareButton";
@@ -44,11 +44,24 @@ function departureFor(trip: Trip, departure: Departure, city: OriginCity, liveBy
   const key = `${trip.slug}--${departure.id}--${o.city}`;
   const seats = liveBySlug && key in liveBySlug ? liveBySlug[key].seatsLeft : o.seatsAvailable;
   const full = o.status === "full" || o.status === "closed" || seats < 1;
-  const away = firstDayAway(departure.start, trip.transit?.[o.city]?.[0]?.depart);
-  return { departure, o, seats, full, leave: leaveDays(away, departure.end), holiday: holidayWithin(away, departure.end) };
+  const depart = trip.transit?.[o.city]?.[0]?.depart;
+  const away = firstDayAway(departure.start, depart);
+  return { departure, o, seats, full, leave: leaveDays(away, departure.end), holiday: holidayWithin(away, departure.end), on: leavesOn(departure.start, depart) };
 }
 
 const leaveText = (n: number) => (n === 0 ? "No leave needed" : `${n} ${n === 1 ? "day" : "days"} of leave`);
+
+/** "From Mumbai on Thu 11 Feb, 5 days of leave": the day is there when they leave before the trip's first date. */
+function LeaveLine({ own, d }: { own: boolean; d: { o: { city: OriginCity }; on: string | null; leave: number; holiday: string | null } }) {
+  const over = d.holiday ? `, over ${d.holiday}` : "";
+  if (own) return `${leaveText(d.leave)}${over}`;
+  return (
+    <>
+      From {originName(d.o.city)}
+      {d.on ? ` on ${d.on}` : ""}, <span className="inline-block">{leaveText(d.leave).toLowerCase()}{over}</span>
+    </>
+  );
+}
 
 /** The departure this page is about: the one in the address, else the next from the visitor's city. */
 function useChosen(trip: Trip) {
@@ -72,11 +85,9 @@ export function TripCoverFacts({ trip, photoCount }: { trip: Trip; photoCount: n
       {chosen ? (
         <p className="text-base leading-snug text-ivory lg:text-lg">
           <span className="font-semibold">{dateSpan(chosen.departure.start, chosen.departure.end)}</span>
-          {/* Two lines on phones whenever a holiday is named, so nothing moves when their city loads. */}
-          <span className={`block text-ivory/85 ${chosen.holiday && !own ? "min-h-[2lh] sm:min-h-0" : ""}`}>
-            {own ? "" : `From ${originName(chosen.o.city)}, `}
-            {own ? leaveText(chosen.leave) : leaveText(chosen.leave).toLowerCase()}
-            {chosen.holiday ? `, over ${chosen.holiday}` : ""}
+          {/* Two lines on phones whenever a holiday or an earlier day is named, so nothing moves when their city loads. */}
+          <span className={`block text-ivory/85 ${(chosen.holiday || chosen.on) && !own ? "min-h-[2lh] sm:min-h-0" : ""}`}>
+            <LeaveLine own={own} d={chosen} />
           </span>
         </p>
       ) : (
@@ -114,7 +125,10 @@ function OpenPhotos({ count }: { count: number }) {
       className="inline-flex min-h-13 min-w-13 cursor-pointer items-center justify-center gap-2 rounded-full bg-ivory/20 px-3.5 text-base font-semibold text-ivory transition-colors hover:bg-ivory/30 lg:min-h-14 lg:px-6"
     >
       <HouseIcon name="photos" size={22} />
-      <span className="hidden lg:inline">{count} photos</span>
+      <span>
+        {count}
+        <span className="hidden lg:inline"> photos</span>
+      </span>
     </button>
   );
 }
@@ -133,7 +147,7 @@ export function TripPriceCard({ trip, destination }: { trip: Trip; destination: 
           <p className="text-base leading-snug text-ink">
             <span className="block font-semibold">{dateSpan(chosen.departure.start, chosen.departure.end)}</span>
             <span className="block text-ink-soft">
-              {own ? leaveText(chosen.leave) : `From ${originName(chosen.o.city)}, ${leaveText(chosen.leave).toLowerCase()}`}
+              <LeaveLine own={own} d={chosen} />
             </span>
             {deps.length > 1 ? (
               <a href="#dates" className="mt-1 inline-flex min-h-8 items-center font-semibold underline underline-offset-4">
@@ -182,7 +196,8 @@ export function TripDates({ trip }: { trip: Trip }) {
     <div className="grid gap-4">
       <ul className="border-t border-paper-line/70">
         {(all ? deps : deps.slice(0, FIRST_DATES)).map((d) => {
-          const { o, seats, full, leave, holiday } = departureFor(trip, d, origin, liveBySlug);
+          const dep = departureFor(trip, d, origin, liveBySlug);
+          const { o, seats, full } = dep;
           return (
             <li key={d.id} className="border-b border-paper-line/70">
               <Link
@@ -194,9 +209,7 @@ export function TripDates({ trip }: { trip: Trip }) {
                     {dateSpan(d.start, d.end)} {d.start.slice(0, 4)}
                   </span>
                   <span className="block text-base leading-snug text-ink-muted">
-                    {own ? "" : `From ${originName(o.city)}, `}
-                    {own ? leaveText(leave) : leaveText(leave).toLowerCase()}
-                    {holiday ? `, over ${holiday}` : ""}
+                    <LeaveLine own={own} d={dep} />
                   </span>
                   <span className="block text-base leading-snug text-ink-muted">
                     {full ? (

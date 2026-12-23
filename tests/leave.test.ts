@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { leaveTripsByCity, leaveTripsFrom } from "@/data/leave-trips";
 import { getTrip } from "@/data/queries";
-import { countWord, dateSpan, firstDayAway, holidayWithin, leaveDays } from "@/lib/leave";
+import { countWord, dateSpan, firstDayAway, holidayWithin, leaveDays, leavesOn } from "@/lib/leave";
 
 describe("Days of leave", () => {
   it("counts Monday to Friday only", () => {
@@ -72,5 +72,16 @@ describe("Setting off the day before", () => {
     expect(firstDayAway("2027-01-22", "Day 0 · 23:45")).toBe("2027-01-22");
     expect(firstDayAway("2027-02-10", "Day 1 · 09:00")).toBe("2027-02-10");
     expect(firstDayAway("2027-02-12", undefined)).toBe("2027-02-12");
+  });
+});
+
+describe("leavesOn", () => {
+  it("names the day before when the trip sets off then", () => {
+    expect(leavesOn("2027-02-12", "Day 0 · 14:15")).toBe("Thu 11 Feb");
+    expect(leavesOn("2027-01-15", "Day 0 · 21:30")).toBe("Thu 14 Jan evening");
+  });
+  it("says nothing when they leave on the first date, or there is no transport", () => {
+    expect(leavesOn("2027-01-15", "Day 1 · 06:00")).toBeNull();
+    expect(leavesOn("2027-01-15", undefined)).toBeNull();
   });
 });

@@ -27,6 +27,8 @@ export interface BookableOrigin {
   pickup: string;
   /** Working days away, from this city on these dates. */
   leave: number;
+  /** The day they leave home, when it is before the first date. */
+  leavesOn: string | null;
 }
 export interface BookableDeparture {
   id: string;
@@ -676,7 +678,8 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
                     "Full"
                   ) : (
                     <>
-                      {row && !trip.own && row.city !== city ? <span className="block">From {row.cityName}</span> : null}
+                      {row && !trip.own && row.city !== city && !row.leavesOn ? <span className="block">From {row.cityName}</span> : null}
+                      {row?.leavesOn ? <span className="block">You leave {row.cityName} {row.leavesOn}</span> : null}
                       <span className="inline-block">{row?.leave === 0 ? "No leave needed," : `${row?.leave} ${row?.leave === 1 ? "day" : "days"} of leave,`}</span>{" "}
                       {live ? (
                         `${left} ${left === 1 ? "seat" : "seats"} left`
