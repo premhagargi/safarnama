@@ -20,6 +20,7 @@ import { rupeesToPaise, verifyWebhookSignature } from "@/lib/razorpay";
 import { capturePayment } from "@/lib/payment-capture";
 import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { emailBookingConfirmed } from "@/lib/mail/journey";
+import { pushBookingConfirmed, pushRefund } from "@/lib/push/events";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
 import { appendPaymentEvent, generateRefundNumber, lockPayment, settlePaymentRefunds } from "@/lib/refund-ledger";
 
@@ -144,6 +145,7 @@ async function handlePaymentCaptured(
   const { bookingId } = await prisma.payment.findUniqueOrThrow({ where: { id: payment.id }, select: { bookingId: true } });
   afterResponse("booking confirmed", () => notifyBookingConfirmed(prisma, bookingId));
     afterResponse("booking email", () => emailBookingConfirmed(prisma, bookingId));
+  afterResponse("booking on the phone", () => pushBookingConfirmed(prisma, bookingId));
   afterResponse("invoice", () => issueInvoiceFor(prisma, bookingId));
 }
 
@@ -255,4 +257,10 @@ async function handleRefund(prisma: Db, rawPayload: Record<string, unknown>, eve
     await settlePaymentRefunds(tx, payment.id, now);
     await appendPaymentEvent(tx, payment.id, { event, gatewayRefundId, status, source: "webhook", timestamp: now.toISOString() });
   });
+  if (isProcessed && !isFailed) {
+    afterResponse("refund on the phone", async () => {
+      const refund = await prisma.refund.findFirst({ where: { paymentId: payment.id, gatewayRefundId }, select: { id: true } });
+      if (refund) await pushRefund(prisma, refund.id);
+    });
+  }
 }

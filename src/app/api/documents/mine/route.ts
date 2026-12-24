@@ -2,10 +2,12 @@
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { err, ok, serverError } from "@/lib/api";
+import { getAuthFromRequest } from "@/lib/auth";
 import { hasBookingAccess } from "@/lib/booking-access";
 import { piiReady } from "@/lib/pii";
+import { uploadWindow } from "@/lib/documents/window";
 import { docsUrl } from "@/lib/documents/link";
-import { canCollect, findDocBooking, tripOf } from "@/lib/documents/service";
+import { canCollect, findDocBooking, isBookingOwner, tripOf } from "@/lib/documents/service";
 import { visaReady, visaRuleOf } from "@/lib/visas/service";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +22,11 @@ export async function GET(req: NextRequest) {
     const asked = await prisma.documentRequest.findUnique({ where: { bookingId: booking.id } });
     const trip = tripOf(booking);
     if (!trip.passportOnly && !asked) return ok({ needed: null });
-    const docs = await prisma.travellerDocument.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true } });
+    const docs = await prisma.travellerDocument.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true, note: true } });
     const good = docs.filter((d) => d.status !== "REJECTED");
     const rule = visaRuleOf(booking);
     const visas = rule && rule.route !== "NONE"
-      ? await prisma.travellerVisa.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true } }).catch(() => [])
+      ? await prisma.travellerVisa.findMany({ where: { bookingId: booking.id, purgedAt: null }, select: { travellerIndex: true, status: true, note: true } }).catch(() => [])
       : [];
     // Ready: this traveller's passport is in, and their visa needs nothing more.
     const ready = Array.from({ length: booking.travellers }, (_, i) => i).filter(
@@ -37,6 +39,10 @@ export async function GET(req: NextRequest) {
       const st = visas.find((v) => v.travellerIndex === i)?.status;
       return !!st && st !== "NOT_STARTED" && st !== "REJECTED";
     }).length;
+    // Why something was sent back is for the account that booked, as on the documents page itself.
+    const owner = isBookingOwner(booking, getAuthFromRequest(req));
+    const win = await uploadWindow(prisma, booking);
+    const why = (row?: { status: string; note: string | null }) => (owner && row?.status === "REJECTED" ? row.note : null);
     return ok({
       needed: {
         url: new URL(docsUrl(booking.bookingNumber, trip.dates!.start)).pathname,
@@ -45,10 +51,13 @@ export async function GET(req: NextRequest) {
         travellers: booking.travellers,
         passport: trip.passportOnly,
         visa: !!rule && rule.route !== "NONE",
+        window: { state: win.state, closesAt: win.closesAt.toISOString() },
         // Where each traveller stands, in the order they were booked. States only, never what a document says.
         people: Array.from({ length: booking.travellers }, (_, i) => ({
           doc: docs.find((d) => d.travellerIndex === i)?.status ?? "NONE",
           visa: rule && rule.route !== "NONE" ? (visas.find((v) => v.travellerIndex === i)?.status ?? "NOT_STARTED") : null,
+          docNote: why(docs.find((d) => d.travellerIndex === i)),
+          visaNote: why(visas.find((v) => v.travellerIndex === i)),
         })),
       },
     });

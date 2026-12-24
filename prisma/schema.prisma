@@ -83,6 +83,100 @@ model User {
   savedTravellers SavedTraveller[]
   savedTrips      SavedTrip[]
   userCoupons     UserCoupon[]
+  appSessions     AppSession[]
+  pushDevices     PushDevice[]
+  pushChoices     PushChoices?
+  pushMessages    PushMessage[]
+  lookedTrips     LookedTrip[]
+}
+
+/// One phone signed in to the app. Only fingerprints of its refresh token are kept, never the token.
+model AppSession {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String   @unique
+  /// The token before it, still good once: the phone may have lost the answer that carried the new one.
+  previousHash String?  @unique
+  device       String?
+  expiresAt    DateTime
+  lastUsedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  push PushDevice?
+
+  @@index([userId])
+}
+
+/// Where to send a signed-in phone's notifications. Belongs to its session, so signing out removes it.
+model PushDevice {
+  sessionId String     @id
+  session   AppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String     @unique
+  platform  String
+  updatedAt DateTime   @updatedAt
+
+  @@index([userId])
+}
+
+/// One switch a kind. No row means the defaults in src/lib/push/rules.ts.
+model PushChoices {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings    Boolean   @default(true)
+  refunds     Boolean   @default(true)
+  documents   Boolean   @default(true)
+  travel      Boolean   @default(true)
+  help        Boolean   @default(true)
+  /// Trips they looked at. Marketing, so off until they agree, with when and to what.
+  looked      Boolean   @default(false)
+  lookedAt    DateTime?
+  lookedWords String?
+  updatedAt   DateTime  @updatedAt
+}
+
+model PushMessage {
+  id        String    @id @default(cuid())
+  dedupeKey String    @unique
+  kind      String
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  path      String
+  image     String?
+  hush      Boolean   @default(false)
+  status    String    @default("QUEUED") // QUEUED, SENT, FAILED
+  notBefore DateTime
+  attempts  Int       @default(0)
+  tickets   Json?
+  lastError String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status, notBefore])
+  @@index([userId, kind, sentAt])
+}
+
+/// A trip someone saved or started booking, kept only while they want news of it, and 60 days at most.
+model LookedTrip {
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripSlug       String
+  city           String
+  /// The lowest price from their city, and the dates on sale, when they looked.
+  priceSeen      Int
+  datesSeen      String[]
+  /// The date they had picked at checkout.
+  departureId    String?
+  leftCheckoutAt DateTime?
+  muted          Boolean   @default(false)
+  lookedAt       DateTime  @default(now())
+
+  @@id([userId, tripSlug])
+  @@index([lookedAt])
 }
 
 enum UserRole {

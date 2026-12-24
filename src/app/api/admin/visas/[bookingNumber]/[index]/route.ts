@@ -10,6 +10,7 @@
  */
 import { afterResponse } from "@/lib/whatsapp/outbox";
 import { emailSentBack, emailVisaReady } from "@/lib/mail/journey";
+import { pushSentBack, pushVisaReady } from "@/lib/push/events";
 import { NextRequest, NextResponse } from "next/server";
 import { publicErrorMessage, requireAdmin } from "@/lib/admin/guard";
 import { err, notFound, ok, serverError } from "@/lib/api";
@@ -93,6 +94,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     if (data.status === "REJECTED") {
       const reason = data.note ?? "";
       afterResponse("visa sent back email", () => emailSentBack(prisma, booking.id, visa.travellerIndex, "visa", reason, `${visa.id}:${Date.now()}`));
+      afterResponse("visa sent back on the phone", () => pushSentBack(prisma, booking.id, visa.travellerIndex, "visa", `${visa.id}:${Date.now()}`));
     }
     return ok({ status: data.status });
   } catch (e) {
@@ -120,6 +122,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     await prisma.travellerVisa.update({ where: { id: visa.id }, data: { status: "APPROVED", note: null, validUntil } });
     await logAccess(prisma, { action: "VISA_UPLOAD", bookingId: booking.id, documentId: visa.id, adminId: admin.id, adminEmail: admin.email });
     afterResponse("visa ready email", () => emailVisaReady(prisma, booking.id, visa.travellerIndex, `${visa.id}:${Date.now()}`));
+    afterResponse("visa ready on the phone", () => pushVisaReady(prisma, booking.id, visa.travellerIndex, `${visa.id}:${Date.now()}`));
     return ok({ status: "APPROVED" }, 201);
   } catch (e) {
     console.error("[admin/visas:POST]", e instanceof Error ? e.name : "unknown");
