@@ -8,6 +8,8 @@ import { useIntentKey } from "@/lib/use-intent-key";
 import { holdsSeats } from "@/lib/booking-status";
 import { REFUND_REASONS, displayReasonLabel } from "@/lib/admin/status";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
+import { focusFirstErrorIn } from "@/lib/admin/ui/focus-first-error";
 import { invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
 import { formatInr, pluralize } from "@/lib/admin/ui/format";
 import { Modal } from "@/components/admin/ui/Modal";
@@ -83,9 +85,19 @@ function RefundDialog({
       api<RefundResult>("/api/admin/refunds", { body, idempotencyKey: intent.keyFor(body), timeoutMs: 45000 }),
     onSuccess: async (result) => {
       intent.reset();
+      announceRefund(result, target, cancelling);
       await onCompleted(result);
     },
-    onError: (err) => toast.error("Refund not issued", { description: errorMessage(err) }),
+    onError: (err) =>
+      toastError(resend ? "Couldn't send the refund again" : cancelling ? "Couldn't cancel and refund" : "Couldn't send the refund", err, {
+        state: resend
+          ? "The trip stays cancelled and the money still shows as owed."
+          : cancelling
+            ? "Nothing changed: the booking isn't cancelled and no refund was sent."
+            : "No refund was sent.",
+        ifUnsure:
+          "The answer was lost on the way back, so it may have gone through. Press the button again to find out: the same refund is never sent twice.",
+      }),
   });
 
   const remaining = preview.data?.payment.remainingRefundable ?? 0;
@@ -101,7 +113,8 @@ function RefundDialog({
   const effectivelyFull = scope === "full" || (amount !== null && amount >= remaining);
   const kept = cancelling && amount !== null ? Math.max(0, Math.round((remaining - amount) * 100) / 100) : 0;
   const canDropTravellers = !cancelling && scope === "partial" && !effectivelyFull && stillHoldsSeats && target.travellers > 1;
-  const canSubmit = Boolean(preview.data) && remaining > 0 && amount !== null && !backRefMissing && !submit.isPending;
+  const ready = Boolean(preview.data) && remaining > 0;
+  const canSubmit = ready && amount !== null && !backRefMissing && !submit.isPending;
 
   // The cancellation policy only applies when the booking is being cancelled.
   // The amount starts at the policy amount; this puts it back after an edit.
@@ -112,12 +125,15 @@ function RefundDialog({
     setTouched(false);
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setTouched(true);
-    if (!canSubmit || amount === null) return;
-    const releaseSeats = canDropTravellers ? dropouts : 0;
     if (submit.isPending) return;
+    setTouched(true);
+    if (!canSubmit || amount === null) {
+      focusFirstErrorIn(event);
+      return;
+    }
+    const releaseSeats = canDropTravellers ? dropouts : 0;
     submit.mutate({
       bookingNumber: target.bookingNumber,
       amount,
@@ -207,6 +223,7 @@ function RefundDialog({
     <Modal
       open
       onClose={onClose}
+      busy={submit.isPending}
       size="lg"
       tone={cancelling && !resend ? "danger" : "default"}
       title={resend ? "Send the refund again" : cancelling ? "Cancel and refund" : "Issue refund"}
@@ -226,7 +243,7 @@ function RefundDialog({
             form={FORM_ID}
             variant={cancelling && !resend ? "danger" : "primary"}
             loading={submit.isPending}
-            disabled={!canSubmit}
+            disabled={!ready || (touched && !canSubmit && !submit.isPending)}
           >
             {resend
               ? amount === null
@@ -249,12 +266,12 @@ function RefundDialog({
     >
       {preview.isLoading ? (
         <LoadingArea label="Checking refundable balance" className="min-h-32" />
-      ) : preview.error || !preview.data || !quote ? (
+      ) : !preview.data || !quote ? (
         <div className="space-y-3">
           <Callout tone="danger" title="Can't refund this booking yet">
             {errorMessage(preview.error, "The refundable balance couldn't be calculated.")}
           </Callout>
-          <Button size="sm" icon="refresh" onClick={() => preview.refetch()}>
+          <Button size="sm" icon="refresh" loading={preview.isFetching} onClick={() => preview.refetch()}>
             Check again
           </Button>
         </div>
@@ -515,17 +532,27 @@ function CancelWithoutRefund({
       api(`/api/admin/bookings/${encodeURIComponent(target.bookingNumber)}`, { method: "PATCH", body, idempotencyKey: intent.keyFor(body) }),
     onSuccess: async () => {
       intent.reset();
-      toast.success(`${target.bookingNumber} cancelled`, { description: "No refund was issued. The reason is on the payment record." });
+      toast.success(`${target.bookingNumber} cancelled for ${target.guestName}`, {
+        description: `No refund was sent and the ${pluralize(target.travellers, "seat")} are back on sale. The reason is on the payment record.`,
+      });
       await Promise.all([qc.invalidateQueries({ queryKey: ["admin"] }), invalidateCustomerViews(qc)]);
       onClose();
     },
-    onError: (e) => toast.error("Booking not cancelled", { description: errorMessage(e) }),
+    onError: (e) =>
+      toastError(`Couldn't cancel ${target.bookingNumber}`, e, {
+        state: "Nothing changed: the booking isn't cancelled and its seats are still held.",
+        ifUnsure: "The answer was lost on the way back, so it may have been cancelled. Press Cancel booking again to find out: it won't cancel twice.",
+      }),
   });
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (cancel.isPending) return;
     setTouched(true);
-    if (!valid || cancel.isPending) return;
+    if (!valid) {
+      focusFirstErrorIn(event);
+      return;
+    }
     cancel.mutate({ status: "CANCELLED", noRefundReason: trimmed });
   };
 
@@ -533,6 +560,7 @@ function CancelWithoutRefund({
     <Modal
       open
       onClose={onClose}
+      busy={cancel.isPending}
       size="md"
       tone="danger"
       title="Cancel without a refund?"
@@ -576,3 +604,30 @@ function CancelWithoutRefund({
 }
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** One toast that says exactly what happened to the money, whether or not the dialog is still open. */
+function announceRefund(result: RefundResult, target: RefundTarget, cancelling: boolean) {
+  const amount = formatInr(result.refund.amount);
+  const cancelled = result.booking.status === "CANCELLED" || result.booking.status === "REFUND_PENDING" || result.booking.status === "REFUNDED";
+  if (result.refund.status === "FAILED") {
+    toast.error(`Couldn't send the refund to ${target.guestName}`, {
+      duration: 10000,
+      description:
+        cancelled && cancelling
+          ? `The gateway refused ${amount}, so no money moved. The booking stays cancelled and the money shows as owed. Send it again from the booking.`
+          : cancelling
+            ? `The gateway refused ${amount}, so no money moved. The booking isn't cancelled.`
+            : `The gateway refused ${amount}, so no money moved. Check the payment in the gateway dashboard before trying again.`,
+    });
+    return;
+  }
+  const prefix = cancelling && cancelled ? `${target.bookingNumber} cancelled. ` : "";
+  if (result.refund.speedProcessed === "offline") {
+    toast.success(`${prefix}${amount} recorded as paid back to ${target.guestName}`);
+    return;
+  }
+  const demo = Boolean(result.refund.gatewayRefundId?.startsWith("rfnd_demo_"));
+  toast.success(`${prefix}Refund of ${amount} sent to ${target.guestName}`, {
+    description: demo ? "Demo mode: recorded only, no money moved." : `Refund ${result.refund.refundNumber}. The bank reference usually arrives within a day.`,
+  });
+}

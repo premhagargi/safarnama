@@ -8,7 +8,7 @@ import { api } from "@/lib/client-api";
 import { invalidateInquiryDomain } from "@/lib/admin-query";
 import { displayKindLabel, getStatusMeta } from "@/lib/admin/status";
 import { invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
 import { formatDateTime, humanize, whatsappHref } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
@@ -27,7 +27,16 @@ type InquiryPatch = { status?: InquiryStatus; adminNotes?: string };
 function payloadValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (Array.isArray(value)) return value.map(String).join(", ");
-  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") {
+    // Nested answers read as "Adults: 2 · Children: 1", never as raw JSON.
+    return (
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, v]) => v !== null && v !== undefined && v !== "")
+        .map(([k, v]) => `${humanize(k.replace(/([a-z])([A-Z])/g, "$1_$2"))}: ${typeof v === "object" ? payloadValue(v) : String(v)}`)
+        .join(" · ") || "—"
+    );
+  }
   return String(value);
 }
 
@@ -69,15 +78,25 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
     mutationFn: (patch: InquiryPatch) =>
       api(`/api/admin/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "PATCH", body: patch }),
     onSuccess: async (_res, patch) => {
-      toast.success(patch.status ? `Marked ${getStatusMeta(patch.status).label.toLowerCase()}` : "Note saved");
+      toast.success(
+        patch.status
+          ? `${inquiry.name} marked ${getStatusMeta(patch.status).label.toLowerCase()}`
+          : `Team note saved on ${inquiry.name}'s inquiry`
+      );
       await Promise.all([invalidateInquiryDomain(queryClient), invalidateCustomerViews(queryClient)]);
       if (patch.adminNotes !== undefined) noteFlash.succeed();
     },
     onError: (err, patch) => {
       if (patch.adminNotes !== undefined) noteFlash.fail();
-      toast.error("Inquiry not updated", { description: errorMessage(err) });
+      toastError(
+        patch.status ? `Couldn't move ${inquiry.name}'s inquiry` : "Couldn't save the team note",
+        err,
+        { state: patch.status ? `It's still ${getStatusMeta(inquiry.status).label.toLowerCase()}.` : "Your text is still in the box." }
+      );
     },
   });
+  // Show the stage being saved straight away, and keep the rest of the group still until it lands.
+  const stage = update.isPending && update.variables?.status ? update.variables.status : inquiry.status;
 
   const payload = Object.entries(inquiry.payload ?? {});
 
@@ -87,7 +106,8 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
         <SegmentedControl
           label="Inquiry stage"
           options={INQUIRY_STATUSES.map((s) => ({ value: s, label: getStatusMeta(s).label }))}
-          value={inquiry.status}
+          value={stage}
+          disabled={update.isPending}
           onChange={(status) => update.mutate({ status })}
           className="flex-wrap"
         />
@@ -154,7 +174,7 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            update.mutate({ adminNotes: notes });
+            if (!update.isPending) update.mutate({ adminNotes: notes });
           }}
           className="space-y-2"
         >

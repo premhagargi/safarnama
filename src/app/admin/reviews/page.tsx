@@ -80,7 +80,7 @@ export default function ReviewsPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(r) => setOpenId(r.id)}
         rowLabel={(r) => `Open ${r.guest}'s review`}
         toolbar={

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/client-api";
 import { invalidateTicketDomain } from "@/lib/admin-query";
 import { displayCategoryLabel, getStatusMeta } from "@/lib/admin/status";
 import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
+import { useSessionDraft } from "@/lib/admin/ui/use-session-draft";
 import { formatDateTime, whatsappHref } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
@@ -54,14 +54,25 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
       api(`/api/admin/tickets/${encodeURIComponent(ticketNumber ?? "")}`, { method: "PATCH", body: patch }),
     onSuccess: async (_res, patch) => {
       const what = patch.status
-        ? `Status: ${getStatusMeta(patch.status).label.toLowerCase()}`
+        ? patch.status === "CLOSED"
+          ? `${ticketNumber} closed`
+          : `${ticketNumber} marked ${getStatusMeta(patch.status).label.toLowerCase()}`
         : patch.priority
-          ? `Priority: ${getStatusMeta(patch.priority).label.toLowerCase()}`
-          : "Ticket updated";
+          ? `${ticketNumber} is now ${getStatusMeta(patch.priority).label.toLowerCase()} priority`
+          : `${ticketNumber} updated`;
       toast.success(what);
       await refreshAll();
     },
-    onError: (err) => toast.error("Ticket not updated", { description: errorMessage(err) }),
+    onError: (err, patch) =>
+      toastError(
+        patch.status === "CLOSED"
+          ? `Couldn't close ${ticketNumber}`
+          : patch.priority
+            ? `Couldn't change the priority of ${ticketNumber}`
+            : `Couldn't change the status of ${ticketNumber}`,
+        err,
+        { state: "It's unchanged." }
+      ),
   });
 
   return (
@@ -80,6 +91,7 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
           <Button
             icon="checkCircle"
             loading={update.isPending && update.variables?.status === "CLOSED"}
+            disabled={update.isPending}
             onClick={() => update.mutate({ status: "CLOSED" })}
           >
             Close ticket
@@ -89,14 +101,16 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
     >
       {detail.isLoading ? (
         <LoadingArea label="Loading ticket" className="min-h-64" />
-      ) : detail.error || !ticket ? (
+      ) : !ticket ? (
         <ErrorState title="Couldn't load this ticket" error={detail.error} onRetry={() => detail.refetch()} />
       ) : (
         <TicketBody
           key={ticket.ticketNumber}
           ticket={ticket}
-          updating={update.isPending}
-          onUpdate={(patch) => update.mutate(patch)}
+          updating={update.isPending ? (update.variables?.priority ? "priority" : "status") : null}
+          onUpdate={(patch) => {
+            if (!update.isPending) update.mutate(patch);
+          }}
           onChanged={refreshAll}
         />
       )}
@@ -111,11 +125,13 @@ function TicketBody({
   onChanged,
 }: {
   ticket: DeepTicketDetail;
-  updating: boolean;
+  /** Which control is saving right now, if any. */
+  updating: "priority" | "status" | null;
   onUpdate: (patch: TicketPatch) => void;
   onChanged: () => Promise<void>;
 }) {
-  const [draft, setDraft] = useState("");
+  // Kept for this tab even if the drawer closes, so a half-written reply isn't lost.
+  const [draft, setDraft] = useSessionDraft(`ticket-reply:${ticket.ticketNumber}`);
 
   return (
     <div className="space-y-3">
@@ -157,7 +173,8 @@ function TicketBody({
                 <Select
                   {...control}
                   value={ticket.priority}
-                  disabled={updating}
+                  loading={updating === "priority"}
+                  disabled={updating !== null}
                   onChange={(e) => onUpdate({ priority: e.target.value as TicketPriority })}
                 >
                   {PRIORITIES.map((p) => (
@@ -173,7 +190,8 @@ function TicketBody({
                 <Select
                   {...control}
                   value={ticket.status}
-                  disabled={updating}
+                  loading={updating === "status"}
+                  disabled={updating !== null}
                   onChange={(e) => onUpdate({ status: e.target.value as TicketStatus })}
                 >
                   {STATUSES.map((s) => (

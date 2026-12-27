@@ -7,6 +7,9 @@ import { api } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
+import { focusFirstError } from "@/lib/admin/ui/focus-first-error";
 import { pluralize } from "@/lib/admin/ui/format";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
@@ -49,10 +52,12 @@ export function SampleDocumentsCard() {
 
   const refreshLists = () => Promise.all([qc.invalidateQueries({ queryKey: ["admin", "documents"] }), qc.invalidateQueries({ queryKey: ["admin", "bookings"] })]);
 
-  const add = async () => {
+  const add = async (form: HTMLFormElement) => {
+    if (busy) return;
     const value = email.trim().toLowerCase();
     if (!EMAIL.test(value)) {
       setFieldError("Enter the email address they sign in with");
+      focusFirstError(form);
       return;
     }
     setFieldError(null);
@@ -68,6 +73,7 @@ export function SampleDocumentsCard() {
       qc.setQueryData<Summary>(crmKeys.sampleDocuments(), (old) => ({ ...old, count: res.count, email: res.email }));
       await refreshLists();
     } catch (e) {
+      reportIfSessionExpired(e);
       setFailure(errorMessage(e, "Couldn't add them. Try again."));
     } finally {
       setBusy(null);
@@ -75,6 +81,7 @@ export function SampleDocumentsCard() {
   };
 
   const remove = async () => {
+    if (busy) return;
     setBusy("remove");
     try {
       const res = await api<{ bookings: number }>(ENDPOINT, { method: "DELETE", idempotencyKey: removeIntent.keyFor("remove") });
@@ -85,7 +92,10 @@ export function SampleDocumentsCard() {
       qc.setQueryData<Summary>(crmKeys.sampleDocuments(), (old) => ({ ...old, count: 0, email: null }));
       await refreshLists();
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't remove them. Try again."));
+      toastError("Couldn't remove the sample bookings", e, {
+        fallback: "Try again.",
+        ifUnsure: "The answer was lost on the way back, so they may be gone. Refresh the page to check.",
+      });
     } finally {
       setBusy(null);
     }
@@ -101,8 +111,9 @@ export function SampleDocumentsCard() {
         description="Five bookings abroad on one account, with passports and visas in every state, for checking the guest pages and this CRM. Scans are drawings stamped SAMPLE; no email goes out for them."
       />
       <CardBody>
-        {summary.error ? (
+        {summary.error && !summary.data ? (
           <Callout tone="danger" title="Couldn't check for sample passports">
+            {errorMessage(summary.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => summary.refetch()}>
               Try again
             </button>
@@ -138,7 +149,7 @@ export function SampleDocumentsCard() {
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              void add();
+              void add(e.currentTarget);
             }}
           >
             <Covers />
@@ -166,7 +177,8 @@ export function SampleDocumentsCard() {
 
       <Modal
         open={confirming}
-        onClose={() => busy !== "remove" && setConfirming(false)}
+        busy={busy === "remove"}
+        onClose={() => setConfirming(false)}
         size="sm"
         tone="danger"
         title="Remove the sample passports?"

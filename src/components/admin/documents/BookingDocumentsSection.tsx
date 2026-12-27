@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, formatDateTime } from "@/lib/admin/ui/format";
@@ -109,6 +110,7 @@ function TravellerRow({
   const liveVisa = visa && !visa.purgedAt ? visa : undefined;
 
   const run = async (name: string, job: () => Promise<unknown>, done?: string) => {
+    if (busy) return;
     setBusy(name);
     try {
       await job();
@@ -118,7 +120,9 @@ function TravellerRow({
       setNote("");
       setValidUntil("");
     } catch (e) {
-      toast.error(errorMessage(e, "That didn't go through."));
+      toastError(FAILED_TITLE[name] ?? "That didn't go through", e, {
+        state: name === "reveal" ? undefined : "Nothing changed for the guest.",
+      });
     } finally {
       setBusy(null);
     }
@@ -366,6 +370,14 @@ function pageLine(d: BookingDocuments): string {
   return w ? `${sent} Their page is open until ${formatDate(w.closesAt)}.` : sent;
 }
 
+const FAILED_TITLE: Record<string, string> = {
+  step: "Couldn't update this traveller's documents",
+  reveal: "Couldn't show the passport details",
+  upload: "The visa didn't upload",
+  reject: "Couldn't send it back to the guest",
+  approve: "Couldn't mark the visa as checked",
+};
+
 export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: string }) {
   const qc = useQueryClient();
   const key = crmKeys.bookingDocuments(bookingNumber);
@@ -376,13 +388,14 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ["admin", "documents"] })]);
 
   const send = async () => {
+    if (sending) return;
     setSending(true);
     try {
       await documentApi.request(bookingNumber, intent.keyFor({ bookingNumber }));
       intent.reset();
       toast.success("Upload link sent");
     } catch (e) {
-      toast.error(errorMessage(e, "The email didn't go out."));
+      toastError("The upload link email didn't go out", e);
     } finally {
       await refresh();
       setSending(false);
@@ -405,7 +418,7 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
     >
       {query.isLoading ? (
         <p className="text-[13px] text-stone-500">Checking…</p>
-      ) : query.error || !d ? (
+      ) : !d ? (
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] text-stone-700">{errorMessage(query.error, "Couldn't load the documents.")}</p>
           <Button size="sm" variant="secondary" loading={query.isFetching} onClick={() => void query.refetch()}>

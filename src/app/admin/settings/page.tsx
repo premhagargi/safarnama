@@ -55,7 +55,7 @@ export default function AdminSettingsPage() {
         />
         {!data ? (
           <CardBody>
-            <LoadingArea label="Loading team" className="min-h-28" />
+            <LoadingArea label="Checking services" className="min-h-36" />
           </CardBody>
         ) : (
           <ul className="divide-y divide-stone-100" aria-live="polite">

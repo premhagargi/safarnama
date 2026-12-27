@@ -28,13 +28,14 @@ export default function ItineraryPage() {
     );
   }
 
-  if (query.error || !query.data) {
+  // A failed background refresh keeps what is on screen (and anything being typed); only a first load that failed shows the error.
+  if (!query.data) {
     return (
       <Card>
         {isNotFound(query.error) ? (
           <EmptyState icon="route" title="This itinerary isn't here" description="It may have been deleted." action={<ButtonLink href="/admin/itineraries">All itineraries</ButtonLink>} />
         ) : (
-          <ErrorState title="Couldn't load this itinerary" error={query.error} onRetry={() => void query.refetch()} />
+          <ErrorState title="Couldn't load this itinerary" error={query.error} onRetry={() => query.refetch()} />
         )}
       </Card>
     );

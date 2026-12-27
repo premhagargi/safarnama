@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
 import { getStatusMeta } from "@/lib/admin/status";
 import { cn } from "@/lib/admin/ui/cn";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
@@ -69,7 +69,12 @@ export function ReplyComposer({
     },
     onError: (err) => {
       flash.fail();
-      toast.error(isNote ? "Note not saved" : "Reply not sent", { description: errorMessage(err) });
+      toastError(isNote ? "Couldn't save the note" : `Couldn't send your reply to ${customerName}`, err, {
+        state: "Your message is still in the box.",
+        ifUnsure: isNote
+          ? "The answer was lost on the way back, so it may be saved. Press Save note again: it won't be added twice."
+          : `The answer was lost on the way back, so it may have been sent. Press Send reply again: ${customerName} won't get it twice.`,
+      });
     },
   });
 
@@ -80,7 +85,14 @@ export function ReplyComposer({
 
   return (
     <form onSubmit={submit} className="space-y-2.5">
-      <SegmentedControl label="Message type" options={MODES} value={mode} onChange={setMode} />
+      <SegmentedControl
+        label="Message type"
+        options={MODES}
+        value={mode}
+        onChange={(next) => {
+          if (!send.isPending) setMode(next);
+        }}
+      />
       <Field
         label={isNote ? "Note for the team" : `Message to ${customerName}`}
         hint={isNote ? "Only staff can see internal notes." : "The guest is emailed this reply."}
@@ -90,6 +102,7 @@ export function ReplyComposer({
             {...control}
             rows={4}
             value={draft}
+            readOnly={send.isPending}
             onChange={(e) => onDraftChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
@@ -103,7 +116,7 @@ export function ReplyComposer({
         {!isNote ? (
           <label className="flex items-center gap-2 text-xs text-stone-600">
             Then set ticket to
-            <Select value={after} onChange={(e) => setAfter(e.target.value as After)} className="w-48">
+            <Select value={after} disabled={send.isPending} onChange={(e) => setAfter(e.target.value as After)} className="w-48">
               <option value="WAITING_ON_CUSTOMER">Waiting on customer</option>
               <option value="RESOLVED">Resolved</option>
               <option value="keep">Leave status as is</option>

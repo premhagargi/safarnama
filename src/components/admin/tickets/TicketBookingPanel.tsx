@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, formatInr, pluralize } from "@/lib/admin/ui/format";
 import { bookingHref, refundHref } from "@/lib/admin/ui/record-links";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import type { TicketBooking, TicketRefund } from "./types";
+import type { RefundSyncResult } from "@/components/admin/refunds/types";
+import { getStatusMeta } from "@/lib/admin/status";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 
 /** ARN summary a concierge can paste into a reply. */
@@ -39,15 +41,18 @@ export function TicketBookingPanel({
 }) {
   const flash = useFeedbackFlash();
   const sync = useMutation({
-    mutationFn: (refundId: string) => api(`/api/admin/refunds/${encodeURIComponent(refundId)}/sync`, { method: "POST" }),
-    onSuccess: async () => {
-      toast.success("Refund status refreshed from the gateway");
+    mutationFn: (refund: TicketRefund) =>
+      api<RefundSyncResult>(`/api/admin/refunds/${encodeURIComponent(refund.id)}/sync`, { method: "POST" }),
+    onSuccess: async (res, refund) => {
+      toast.success(`${refund.refundNumber}: ${getStatusMeta(res.status).label.toLowerCase()}`, {
+        description: res.arn ? `Bank reference ${res.arn}` : "The bank hasn't assigned a reference yet.",
+      });
       await onRefundSynced();
       flash.succeed();
     },
     onError: (err) => {
       flash.fail();
-      toast.error("Couldn't refresh refund", { description: errorMessage(err) });
+      toastError("Couldn't refresh the refund from the gateway", err, { state: "The refund itself is unchanged." });
     },
   });
 
@@ -91,10 +96,12 @@ export function TicketBookingPanel({
                   size="sm"
                   variant="ghost"
                   icon="refresh"
-                  loading={sync.isPending && sync.variables === rf.id}
-                  done={flash.done && sync.variables === rf.id}
-                  failed={flash.failed && sync.variables === rf.id}
-                  onClick={() => sync.mutate(rf.id)}
+                  loading={sync.isPending && sync.variables?.id === rf.id}
+                  disabled={sync.isPending && sync.variables?.id !== rf.id}
+                  done={flash.done && sync.variables?.id === rf.id}
+                  failed={flash.failed && sync.variables?.id === rf.id}
+                  onClick={() => sync.mutate(rf)}
+                  aria-label={`Refresh ${rf.refundNumber} from the gateway`}
                 >
                   Refresh
                 </Button>

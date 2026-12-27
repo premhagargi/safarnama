@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { toast } from "sonner";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
 import { formatCount, formatDate } from "@/lib/admin/ui/format";
 import { LINK_MEDIUMS, sourceLabel, withUtms } from "@/lib/campaign-sources";
 import { QrCode } from "@/components/scouts/QrCode";
@@ -59,14 +59,17 @@ export default function CampaignLinksPage() {
   const filtered = list.debouncedSearch !== "" || list.filters.state !== "active";
 
   const setArchived = async (l: CampaignLinkRow) => {
+    if (busy) return;
     setBusy(true);
     try {
       await campaignApi.setArchived(l.id, !l.archived);
-      toast.success(l.archived ? "Back on the list" : "Archived", { description: l.archived ? l.name : "Anyone who still has it can open it." });
+      toast.success(l.archived ? `${l.name} is back on the list` : `${l.name} archived`, {
+        description: l.archived ? undefined : "Anyone who still has the link can open it.",
+      });
       setOpenId(null);
       await refresh();
     } catch (e) {
-      toast.error(errorMessage(e, "That didn't go through."));
+      toastError(l.archived ? `Couldn't put ${l.name} back on the list` : `Couldn't archive ${l.name}`, e, { state: "The link is unchanged." });
     } finally {
       setBusy(false);
     }
@@ -97,7 +100,7 @@ export default function CampaignLinksPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(l) => setOpenId(l.id)}
         rowLabel={(l) => `Open ${l.name}`}
         toolbar={
@@ -153,7 +156,7 @@ export default function CampaignLinksPage() {
         onClose={() => setCreating(false)}
         onCreated={async (id) => {
           setCreating(false);
-          toast.success("Link ready to share");
+          toast.success("Link ready to share", { description: "Copy it or download the QR code below." });
           list.resetFilters();
           await refresh();
           setOpenId(id);

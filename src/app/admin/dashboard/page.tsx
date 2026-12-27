@@ -13,21 +13,41 @@ import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { displayKindLabel } from "@/lib/admin/status";
 import { formatCount, formatInr, formatShortDate, humanize, pluralize } from "@/lib/admin/ui/format";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
+import { Callout } from "@/components/admin/ui/Callout";
+import { errorMessage } from "@/lib/admin/ui/errors";
+
+const formatTime = (ms: number) => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
 export default function AdminDashboardPage() {
-  const { data, isLoading, error, refetch } = useOverview();
+  const { data, isLoading, error, refetch, isRefetchError, isFetching, dataUpdatedAt } = useOverview();
 
   return (
     <>
       <PageHeader title="Dashboard" description="Who is waiting on us first, then how the business is doing." />
       {isLoading ? (
         <LoadingArea label="Loading dashboard" className="min-h-[24rem]" />
-      ) : error || !data ? (
+      ) : !data ? (
         <Card>
           <ErrorState title="Couldn't load the dashboard" error={error} onRetry={() => refetch()} />
         </Card>
       ) : (
-        <DashboardContent data={data} />
+        <>
+          {isRefetchError && (
+            // The figures below still show; say they are from the last good load and offer a retry.
+            <Callout tone="warning" title="Couldn't refresh the dashboard">
+              {errorMessage(error)} These figures are from {formatTime(dataUpdatedAt)}.{" "}
+              <button
+                type="button"
+                disabled={isFetching}
+                className="font-medium underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+                onClick={() => refetch()}
+              >
+                {isFetching ? "Trying…" : "Try again"}
+              </button>
+            </Callout>
+          )}
+          <DashboardContent data={data} />
+        </>
       )}
     </>
   );

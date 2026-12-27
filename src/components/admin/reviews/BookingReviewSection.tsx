@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, pluralize } from "@/lib/admin/ui/format";
@@ -35,13 +36,17 @@ export function BookingReviewSection({ bookingNumber }: { bookingNumber: string 
   const d = query.data;
 
   const run = async (action: "send" | "optout" | "optin", done: string) => {
+    if (busy) return;
     setBusy(action);
     try {
       await reviewApi.bookingAction(bookingNumber, action, action === "send" ? intent.keyFor({ bookingNumber, action }) : undefined);
       intent.reset();
       toast.success(done);
     } catch (e) {
-      toast.error(errorMessage(e, "That didn't go through."));
+      toastError(
+        action === "send" ? "The review email didn't go out" : action === "optout" ? "Couldn't stop review emails for them" : "Couldn't turn review emails back on",
+        e
+      );
     } finally {
       await qc.invalidateQueries({ queryKey: key });
       setBusy(null);
@@ -53,7 +58,7 @@ export function BookingReviewSection({ bookingNumber }: { bookingNumber: string 
       <div className="grid min-h-16 content-start gap-3">
         {query.isLoading ? (
           <p className="text-[13px] text-stone-500">Checking…</p>
-        ) : query.error || !d ? (
+        ) : !d ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] text-stone-700">{errorMessage(query.error, "Couldn't load the review.")}</p>
             <Button size="sm" variant="secondary" loading={query.isFetching} onClick={() => void query.refetch()}>
@@ -72,13 +77,13 @@ export function BookingReviewSection({ bookingNumber }: { bookingNumber: string 
                   Read it
                 </ButtonLink>
               ) : d.optedOut ? (
-                <Button size="sm" variant="secondary" loading={busy === "optin"} onClick={() => run("optin", "We can ask them again")}>
+                <Button size="sm" variant="secondary" loading={busy === "optin"} disabled={busy !== null} onClick={() => run("optin", "We can ask them again")}>
                   Ask them after all
                 </Button>
               ) : (
                 <>
                   {d.canReview && d.emailReady && (
-                    <Button size="sm" variant="secondary" icon="mail" loading={busy === "send"} disabled={busy !== null} onClick={() => run("send", "Review email sent")}>
+                    <Button size="sm" variant="secondary" icon="mail" loading={busy === "send"} disabled={busy !== null} onClick={() => run("send", `Review email sent for ${bookingNumber}`)}>
                       {d.lastSentAt ? "Send it again" : "Send review email"}
                     </Button>
                   )}

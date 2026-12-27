@@ -2,12 +2,12 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
 import { adminQueryKeys, invalidateRefundDomain } from "@/lib/admin-query";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { displayReasonLabel, getStatusMeta, REFUND_REASONS } from "@/lib/admin/status";
 import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { fetchPaymentHealth } from "@/lib/admin/ui/health";
 import { formatCount, formatInr, formatRelative } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
@@ -70,7 +70,7 @@ export default function AdminRefundsPage() {
     },
     onError: (err) => {
       syncFlash.fail();
-      toast.error("Couldn't refresh refund", { description: errorMessage(err) });
+      toastError("Couldn't refresh the refund from the gateway", err, { state: "The refund itself is unchanged." });
     },
   });
 

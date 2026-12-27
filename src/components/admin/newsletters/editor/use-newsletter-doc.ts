@@ -16,6 +16,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import type { NewsletterBlock } from "@/lib/newsletter/blocks";
 import { newsletterApi } from "../api";
 import type { NewsletterDetail } from "../types";
@@ -63,6 +66,7 @@ export function useNewsletterDoc(initial: NewsletterDetail) {
       intent.reset();
       version.current = newsletter.version;
       savedJson.current = json;
+      toast.dismiss(`autosave-${initial.id}`);
       setDetail(newsletter);
       setState(dirty() ? "pending" : "saved");
       return newsletter;
@@ -75,7 +79,13 @@ export function useNewsletterDoc(initial: NewsletterDetail) {
         setState("locked");
       } else {
         setState("error");
-        setError(e instanceof Error ? e.message : "Couldn't save");
+        setError(errorMessage(e, "Couldn't save your latest changes."));
+        // One toast per editor, replaced rather than stacked while typing goes on.
+        // An ended sign-in asks for the password over the editor; the text stays here.
+        toastError("Your latest changes aren't saved", e, {
+          id: `autosave-${initial.id}`,
+          state: "They're still on screen. Press Retry save at the top, or keep editing and it tries again.",
+        });
       }
       throw e;
     }

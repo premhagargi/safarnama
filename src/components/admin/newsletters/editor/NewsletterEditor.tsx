@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Input, Select } from "@/components/admin/ui/Field";
 import { Menu } from "@/components/admin/ui/Menu";
@@ -16,7 +17,6 @@ import { Modal } from "@/components/admin/ui/Modal";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { cn } from "@/lib/admin/ui/cn";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { useIntentKey } from "@/lib/use-intent-key";
 import type { NewsletterBlock } from "@/lib/newsletter/blocks";
 import { newsletterApi, uploadApi } from "../api";
@@ -78,6 +78,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
   };
 
   const duplicate = async () => {
+    if (busy) return;
     setBusy("duplicate");
     try {
       await nd.flush();
@@ -87,13 +88,14 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
       toast.success("Copy made", { description: "You're now editing the copy." });
       router.push(`/admin/newsletters/${id}`);
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't make a copy."));
+      toastError("Couldn't make a copy", e);
     } finally {
       setBusy(null);
     }
   };
 
   const setArchived = async (value: boolean) => {
+    if (busy) return;
     setBusy("archive");
     try {
       await nd.flush().catch(() => undefined);
@@ -102,13 +104,14 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
       refreshLists();
       toast.success(value ? "Archived" : "Back in drafts");
     } catch (e) {
-      toast.error(errorMessage(e, value ? "Couldn't archive it." : "Couldn't restore it."));
+      toastError(value ? "Couldn't archive it" : "Couldn't restore it", e);
     } finally {
       setBusy(null);
     }
   };
 
   const unschedule = async () => {
+    if (busy) return;
     setBusy("unschedule");
     try {
       const { newsletter } = await newsletterApi.schedule(detail.id, null, intent.keyFor({ unschedule: detail.id, at: detail.scheduledAt }));
@@ -117,13 +120,14 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
       refreshLists();
       toast.success("Unscheduled", { description: "It's a draft again. Nothing was sent." });
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't unschedule it."));
+      toastError("Couldn't unschedule it", e);
     } finally {
       setBusy(null);
     }
   };
 
   const remove = async () => {
+    if (busy) return;
     setBusy("delete");
     try {
       await newsletterApi.remove(detail.id);
@@ -131,7 +135,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
       toast.success("Draft deleted");
       router.replace("/admin/newsletters");
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't delete it."));
+      toastError("Couldn't delete it", e);
       setBusy(null);
     }
   };
@@ -160,7 +164,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
           onChange={(e) => nd.update(() => ({ name: e.target.value }))}
           className="h-9 min-w-0 flex-1 basis-48 rounded-md border border-transparent bg-transparent px-2 text-lg font-semibold tracking-tight text-stone-900 outline-none placeholder:text-stone-400 hover:border-stone-200 focus:border-stone-300 focus:bg-white"
         />
-        <SaveStatus state={nd.state} onRetry={nd.retry} />
+        <SaveStatus state={nd.state} error={nd.error} onRetry={nd.retry} />
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" icon="send" onClick={openTest} disabled={readOnly}>
             Send a test
@@ -199,10 +203,10 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
       {/* Banners: one at a time, the most important first */}
       {nd.state === "conflict" ? (
         <Banner tone="warning" icon="alertTriangle" text="Someone else saved this newsletter while you were editing. Your latest changes aren't saved yet.">
-          <Button size="sm" variant="secondary" onClick={() => void nd.loadLatest().catch((e) => toast.error(errorMessage(e, "Couldn't load it.")))}>
+          <Button size="sm" variant="secondary" onClick={() => void nd.loadLatest().catch((e) => toastError("Couldn't load the latest version", e))}>
             Load their version
           </Button>
-          <Button size="sm" variant="primary" onClick={() => void nd.keepMine().catch((e) => toast.error(errorMessage(e, "Couldn't save.")))}>
+          <Button size="sm" variant="primary" onClick={() => void nd.keepMine().catch((e) => toastError("Couldn't save your version", e))}>
             Keep mine
           </Button>
         </Banner>
