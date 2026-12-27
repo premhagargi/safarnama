@@ -11,8 +11,8 @@ import { Badge, EmptyState, LoadError, Loading, PageTitle, SectionTitle } from "
 
 type Group = BookingGroup | "recent";
 
-// A trip cancelled in the last two weeks is news, so it sits above everything else.
-const RECENT_DAYS = 14;
+// A trip cancelled in the last few days is news, so it sits above everything else.
+const RECENT_DAYS = 3;
 
 const GROUPS: { id: Group; title: string }[] = [
   { id: "recent", title: "Recently cancelled" },
