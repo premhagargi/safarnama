@@ -32,6 +32,23 @@ function viewerBox(img: HTMLImageElement): Box {
 
 const MOBILE_FRAME = "h-[min(88vw,420px)] rounded-3xl";
 
+/** The "double-tap or pinch" hint shows the first time the viewer opens in a browser session. */
+const ZOOM_HINT_KEY = "oxd:zoom-hint";
+function zoomHintSeen(): boolean {
+  try {
+    return sessionStorage.getItem(ZOOM_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function markZoomHintSeen() {
+  try {
+    sessionStorage.setItem(ZOOM_HINT_KEY, "1");
+  } catch {
+    /* storage blocked: the hint simply shows again */
+  }
+}
+
 /**
  * As the page scrolls past the photos: on wide screens the cover photo drifts
  * and pulls back inside its tile, on phones the photo frame eases back a
@@ -253,6 +270,9 @@ function Lightbox({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
   const [isInteracting, setIsInteracting] = useState(false);
+  // The viewer only mounts in the browser, so storage can be read straight away.
+  const [showZoomHint] = useState(() => !zoomHintSeen());
+  useEffect(() => markZoomHintSeen(), []);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -589,7 +609,7 @@ function Lightbox({
       <div data-viewer-part className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 pt-3">
         <p className="px-4 text-center t-body-sm font-semibold">
           <span className="block truncate">{title}</span>
-          <span className="block font-normal text-ivory-muted lg:hidden">Double-tap or pinch to zoom</span>
+          {showZoomHint ? <span className="block font-normal text-ivory-muted lg:hidden">Double-tap or pinch to zoom</span> : null}
         </p>
         <div ref={thumbsRef} className="no-scrollbar relative mx-auto flex max-w-full gap-3 overflow-x-auto px-4 py-1">
           {photos.map((p, i) => (
