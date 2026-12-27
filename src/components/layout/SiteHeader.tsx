@@ -48,7 +48,15 @@ export function MobileMenuTrigger({ variant = "circle" }: { variant?: "circle" |
 
 export function SiteHeader() {
   const pathname = usePathname() || "/";
-  const overlay = OVERLAY.test(pathname);
+  // On a fresh load of the home page the router's pathname could read differently from the
+  // address bar, which drew the solid bar over the photo until the first scroll. The address bar,
+  // read for the current route, decides; during a route change the router's value stands in.
+  const [live, setLive] = useState(() =>
+    typeof window === "undefined" ? null : { for: pathname, path: window.location.pathname }
+  );
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- re-reads the address bar after each route change
+  useEffect(() => setLive({ for: pathname, path: window.location.pathname }), [pathname]);
+  const overlay = OVERLAY.test(live && live.for === pathname ? live.path : pathname);
   const hideMobileHeader = HIDE_MOBILE_HEADER.test(pathname);
 
   const [menuOpen, setMenuOpen] = useState(false);
