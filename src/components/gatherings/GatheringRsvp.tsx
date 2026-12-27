@@ -2,11 +2,12 @@
 
 import { ConsentCheck, CONSENT_MISSING, hasConsent } from "@/components/legal/ConsentCheck";
 import { useEffect, useId, useState } from "react";
-import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
+import { getReferral, submitInquiry, guestMessage } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { ORIGINS } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
 import { toast } from "sonner";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Option = { slug: string; title: string };
 
@@ -53,20 +54,15 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
     const name = String(f.get("name") || "").trim();
     const phone = String(f.get("phone") || "").trim();
     const email = String(f.get("email") || "").trim();
-    if (!hasConsent(e.currentTarget)) {
-      setError(CONSENT_MISSING);
-      return;
-    }
-    if (name.length < 2) {
-      setError("Please tell us your name.");
-      toast.error("Invalid name", { description: "Please tell us your name." });
-      return;
-    }
-    if (!phone) {
-      setError("A phone number (with country code) lets us confirm your seat.");
-      toast.error("Invalid phone", { description: "A phone number (with country code) lets us confirm your seat." });
-      return;
-    }
+    if (state === "sending") return;
+    const form = e.currentTarget;
+    const stop = (message: string, field?: string) => {
+      setError(message);
+      if (field) form.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
+    };
+    if (name.length < 2) return stop("Tell us your name, so we know who's coming.", "name");
+    if (phone.replace(/\D/g, "").length < 8) return stop("Add your phone or WhatsApp number with its country code. We confirm seats there.", "phone");
+    if (!hasConsent(form)) return stop(CONSENT_MISSING);
     const chosen = options.find((o) => o.slug === gathering);
 
     setState("sending");
@@ -89,11 +85,11 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
         },
       });
       setState("sent");
-      toast.success("RSVP received", { description: "Your name is on the list. We'll reach out to confirm." });
+      toast.success("Seat requested", { description: "We'll confirm on WhatsApp, usually within a day." });
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      const msg = guestMessage(err, "That didn't go through. Try again.");
       setError(msg);
-      toast.error("RSVP not sent", { description: msg });
+      toast.error("Your seat request wasn't sent", { description: msg });
       setState("idle");
     }
   }
@@ -172,8 +168,9 @@ export function GatheringRsvp({ options }: { options: Option[] }) {
       )}
       <ConsentCheck />
       <div className="flex flex-wrap items-center gap-4 pt-1">
-        <button type="submit" disabled={state === "sending"} className="btn btn-primary-night">
-          {state === "sending" ? "Sending…" : "Request a seat"}
+        <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="btn btn-primary-night min-w-40">
+          {state === "sending" ? <Spinner size={14} /> : null}
+          {state === "sending" ? "Sending" : "Request a seat"}
         </button>
         <p className="text-[0.8125rem] text-ivory-muted">Seats are confirmed personally. No payment now.</p>
       </div>
