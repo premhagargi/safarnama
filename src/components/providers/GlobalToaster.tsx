@@ -5,9 +5,6 @@ import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { useCrmTheme } from "@/lib/admin/ui/theme";
 
-const SANS_STACK =
-  "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-
 /** The site's own body face (DM Sans, from app/layout.tsx), so guest toasts read like the page. */
 const SITE_FONT = "var(--font-sans)";
 const GAP = 12;
@@ -71,9 +68,11 @@ export function GlobalToaster() {
         closeButton
         expand={false}
         theme={crmTheme}
+        // Clear the CRM's 56px top bar on phones so the menu and search stay tappable.
+        mobileOffset={{ top: 64 }}
         toastOptions={{
           style: {
-            fontFamily: SANS_STACK,
+            fontFamily: SITE_FONT,
             borderRadius: "0.75rem",
             fontSize: "0.84rem",
             fontWeight: 500,
