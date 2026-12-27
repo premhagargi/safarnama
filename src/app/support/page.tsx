@@ -4,7 +4,7 @@ import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { api, ApiError } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { rupees } from "@/lib/format";
@@ -33,6 +33,19 @@ const PRIORITIES = [
   { value: "HIGH", label: "High · Trip starts within 7 days" },
   { value: "URGENT", label: "Urgent · Active travel emergency / transit delay" },
 ];
+
+const BOOKING_STATUS: Record<string, string> = {
+  PENDING: "Awaiting payment",
+  PAYMENT_INITIATED: "Awaiting payment",
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Trip completed",
+  CANCELLED: "Cancelled",
+  EXPIRED: "Hold expired",
+  REFUND_PENDING: "Refund on its way",
+  REFUNDED: "Refunded",
+};
+const bookingStatusLabel = (s: string) => BOOKING_STATUS[s] ?? "Being updated";
+const refundStatusLabel = (s: string) => ({ PENDING: "Being sent", PROCESSED: "Sent", FAILED: "Bank returned it, resending" })[s] ?? "Being updated";
 
 interface BookingStatusResult {
   bookingNumber: string;
@@ -155,6 +168,7 @@ function SupportContent() {
   // Raise Ticket Submission
   async function handleSubmitTicket(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitError(null);
     setSubmitting(true);
 
@@ -182,9 +196,9 @@ function SupportContent() {
       });
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Unable to submit ticket. Please check your network connection.";
+      const msg = guestMessage(err, "We couldn't send it. Check your connection and try again.");
       setSubmitError(msg);
-      toast.error("Message not sent", { description: msg });
+      toast.error("Your message wasn't sent", { description: msg });
       setSubmitting(false);
     }
   }
@@ -199,16 +213,14 @@ function SupportContent() {
     const contact = chkContact.trim();
 
     if (!ref) {
-      const msg = "Please enter your Booking Reference (e.g. OXD-BK-2026-00001).";
-      setBookingError(msg);
-      toast.error("Missing reference", { description: msg });
+      setBookingError("Enter your booking reference. It's in your confirmation email, like OXD-BK-2026-000123.");
+      document.getElementById("chk-ref")?.focus();
       return;
     }
 
     if (!contact) {
-      const msg = "Please provide your registered Email or Mobile number for verification.";
-      setBookingError(msg);
-      toast.error("Missing contact", { description: msg });
+      setBookingError("Enter the email or mobile number you booked with, so we know it's you.");
+      document.getElementById("chk-contact")?.focus();
       return;
     }
 
@@ -221,16 +233,14 @@ function SupportContent() {
         },
       });
       setBookingResult(res.booking);
-      toast.success("Reservation verified", {
-        description: `Booking #${res.booking.bookingNumber} · Status: ${res.booking.status}`,
+      toast.success(`Booking ${res.booking.bookingNumber} found`, {
+        description: bookingStatusLabel(res.booking.status),
       });
     } catch (err) {
       const msg =
-        err instanceof ApiError
-          ? err.message
-          : "We could not verify this reservation. Please verify your reference number and contact information.";
+        guestMessage(err, "We couldn't check that just now. Check your connection and try again.");
       setBookingError(msg);
-      toast.error("Reservation not found", { description: msg });
+      toast.error("Couldn't find that booking", { description: msg });
     } finally {
       setCheckingBooking(false);
     }
@@ -238,12 +248,16 @@ function SupportContent() {
 
   // Copy Bank ARN
   const handleCopyArn = (arn: string) => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(arn);
-      setCopiedArn(true);
-      toast.success("Bank reference copied", { description: arn });
-      setTimeout(() => setCopiedArn(false), 3000);
-    }
+    const failed = () => toast.error("Couldn't copy the reference", { description: `Select ${arn} and copy it yourself.` });
+    if (!navigator.clipboard?.writeText) return failed();
+    navigator.clipboard
+      .writeText(arn)
+      .then(() => {
+        setCopiedArn(true);
+        toast.success("Bank reference copied", { description: arn });
+        setTimeout(() => setCopiedArn(false), 3000);
+      })
+      .catch(failed);
   };
 
   // Prefill Raise Ticket from Booking Result
@@ -286,7 +300,7 @@ function SupportContent() {
       rememberTicketToken(res.ticketNumber, res.accessToken);
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      setLookupError(err instanceof ApiError ? err.message : "We couldn't check that just now. Try again.");
+      setLookupError(guestMessage(err, "We couldn't check that just now. Try again."));
       setSearchingTickets(false);
     }
   }
@@ -323,16 +337,16 @@ function SupportContent() {
             </div>
 
             {submitError && (
-              <div className="mb-6 rounded-2xl border border-terracotta/40 bg-terracotta/5 p-4 text-[0.875rem] text-terracotta">
-                {submitError}
-              </div>
+              <p role="alert" className="mb-6 rounded-2xl bg-paper-100 p-4 text-[0.9375rem] text-ink">
+                {submitError} What you typed is still here.
+              </p>
             )}
 
             <form onSubmit={handleSubmitTicket} className="grid gap-5">
               {/* Linked Booking ID */}
               <div className="field">
                 <label htmlFor="t-booking">
-                  Booking Number <span className="text-ink-muted font-normal">(Optional, if regarding a booked trip)</span>
+                  Booking number <span className="text-ink-muted font-normal">(optional, if it&rsquo;s about a booking)</span>
                 </label>
                 <input
                   id="t-booking"
@@ -346,7 +360,7 @@ function SupportContent() {
               {/* Contact Details */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="field">
-                  <label htmlFor="t-name">Your Full Name *</label>
+                  <label htmlFor="t-name">Your full name</label>
                   <input
                     id="t-name"
                     required
@@ -356,7 +370,7 @@ function SupportContent() {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="t-email">Email Address *</label>
+                  <label htmlFor="t-email">Email</label>
                   <input
                     id="t-email"
                     type="email"
@@ -370,7 +384,7 @@ function SupportContent() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="field">
-                  <label htmlFor="t-phone">Mobile Phone (for SMS/WhatsApp alerts)</label>
+                  <label htmlFor="t-phone">Mobile <span className="text-ink-muted font-normal">(optional, for WhatsApp updates)</span></label>
                   <input
                     id="t-phone"
                     type="tel"
@@ -380,7 +394,7 @@ function SupportContent() {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="t-cat">Category *</label>
+                  <label htmlFor="t-cat">What it&rsquo;s about</label>
                   <select
                     id="t-cat"
                     value={category}
@@ -397,7 +411,7 @@ function SupportContent() {
 
               {/* Priority & Subject */}
               <div className="field">
-                <label htmlFor="t-pri">Urgency / Priority *</label>
+                <label htmlFor="t-pri">How urgent</label>
                 <select
                   id="t-pri"
                   value={priority}
@@ -412,7 +426,7 @@ function SupportContent() {
               </div>
 
               <div className="field">
-                <label htmlFor="t-sub">Subject *</label>
+                <label htmlFor="t-sub">Subject</label>
                 <input
                   id="t-sub"
                   required
@@ -424,7 +438,7 @@ function SupportContent() {
 
               {/* Message */}
               <div className="field">
-                <label htmlFor="t-msg">Detailed Message *</label>
+                <label htmlFor="t-msg">Your message</label>
                 <textarea
                   id="t-msg"
                   required
@@ -444,7 +458,7 @@ function SupportContent() {
                 className="btn btn-primary-paper w-full text-center mt-2 flex items-center justify-center gap-2"
               >
                 {submitting && <Spinner size={16} />}
-                <span>{submitting ? "Sending…" : "Send message"}</span>
+                <span>{submitting ? "Sending" : "Send message"}</span>
               </button>
 
               <p className="text-[0.75rem] text-ink-muted text-center">
@@ -490,9 +504,9 @@ function SupportContent() {
                     See your payment, any cancellation and where your refund is.
                   </p>
 
-                  <form onSubmit={handleCheckBookingStatus} className="grid gap-3">
+                  <form onSubmit={handleCheckBookingStatus} noValidate className="grid gap-3">
                     <div className="field">
-                      <label htmlFor="chk-ref">Booking Reference *</label>
+                      <label htmlFor="chk-ref">Booking reference</label>
                       <input
                         id="chk-ref"
                         required
@@ -504,20 +518,21 @@ function SupportContent() {
                     </div>
 
                     <div className="field">
-                      <label htmlFor="chk-contact">Email or Mobile Phone *</label>
+                      <label htmlFor="chk-contact">Email or mobile you booked with</label>
                       <input
                         id="chk-contact"
                         required
-                        placeholder="e.g. vikram@example.com or +91..."
+                        autoComplete="email"
+                        placeholder="name@gmail.com or +91 98765 43210"
                         value={chkContact}
                         onChange={(e) => setChkContact(e.target.value)}
                       />
                     </div>
 
                     {bookingError && (
-                      <div className="rounded-2xl border border-terracotta/40 bg-terracotta/5 p-3 text-xs text-terracotta">
+                      <p role="alert" className="text-[0.8125rem] text-crimson">
                         {bookingError}
-                      </div>
+                      </p>
                     )}
 
                     <button
@@ -526,118 +541,100 @@ function SupportContent() {
                       className="btn btn-ghost-paper w-full text-center flex items-center justify-center gap-2 mt-1 cursor-pointer"
                     >
                       {checkingBooking && <Spinner size={14} />}
-                      <span>{checkingBooking ? "Verifying Record…" : "Check Booking & Refund Status →"}</span>
+                      <span>{checkingBooking ? "Checking" : "Check booking and refund"}</span>
                     </button>
                   </form>
 
                   {/* Booking & Refund Live Result Card */}
                   {bookingResult && (
-                    <div className="mt-5 border border-paper-line bg-paper-50/70 p-4 rounded-3xl space-y-4 text-xs">
-                      {/* Header */}
-                      <div className="flex items-center justify-between border-b border-paper-line pb-2.5">
-                        <div>
-                          <span className="font-mono font-bold text-ink text-sm">
-                            {bookingResult.bookingNumber}
-                          </span>
-                          <p className="text-[0.6875rem] text-ink-muted">
+                    <div role="status" className="mt-5 space-y-4 rounded-3xl border border-paper-line bg-paper-0 p-4 text-sm">
+                      <div className="flex items-start justify-between gap-3 border-b border-paper-line pb-3">
+                        <div className="min-w-0">
+                          <span className="font-semibold text-ink">{bookingResult.bookingNumber}</span>
+                          <p className="text-[0.8125rem] text-ink-muted">
                             {bookingResult.package.name} ({bookingResult.package.duration})
                           </p>
                         </div>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase ${
-                            bookingResult.status === "CONFIRMED"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : bookingResult.status === "REFUNDED"
-                              ? "bg-paper-100 text-ink"
-                              : bookingResult.status === "CANCELLED"
-                              ? "bg-rose-100 text-rose-800"
-                              : "bg-amber-100 text-amber-800"
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            bookingResult.status === "CONFIRMED" || bookingResult.status === "COMPLETED"
+                              ? "bg-ok-paper/10 text-ok-paper"
+                              : bookingResult.status === "CANCELLED" || bookingResult.status === "REFUNDED" || bookingResult.status === "EXPIRED"
+                                ? "bg-paper-100 text-ink-soft"
+                                : "bg-warn-paper/10 text-warn-paper"
                           }`}
                         >
-                          {bookingResult.status.replace(/_/g, " ")}
+                          {bookingStatusLabel(bookingResult.status)}
                         </span>
                       </div>
 
-                      {/* Financial info */}
-                      <div className="grid grid-cols-2 gap-2 text-ink-muted">
+                      <dl className="grid grid-cols-2 gap-3">
                         <div>
-                          <span>Traveller:</span>
-                          <p className="font-medium text-ink">{bookingResult.leadName}</p>
+                          <dt className="text-ink-muted">Lead traveller</dt>
+                          <dd className="font-medium text-ink">{bookingResult.leadName}</dd>
                         </div>
                         <div>
-                          <span>Booking Value:</span>
-                          <p className="font-price font-medium text-ink">{rupees(bookingResult.financials.totalAmount)}</p>
+                          <dt className="text-ink-muted">Booking total</dt>
+                          <dd className="font-price font-medium text-ink">{rupees(bookingResult.financials.totalAmount)}</dd>
                         </div>
-                      </div>
+                      </dl>
 
-                      {/* Dedicated Refund Card (If present) */}
                       {bookingResult.refund ? (
-                        <div className="rounded-2xl border border-purple-200 bg-purple-50/60 p-3.5 space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-[0.75rem] text-purple-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
-                              Refund Details
-                            </span>
-                            <span className="rounded bg-purple-200 px-2 py-0.5 text-[0.625rem] font-bold text-purple-900 uppercase">
-                              {bookingResult.refund.status}
+                        <div className="space-y-3 rounded-2xl bg-paper-100 p-3.5">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="font-semibold text-ink">Refund</span>
+                            <span className="rounded-full bg-paper-0 px-2.5 py-1 text-xs font-semibold text-ink-soft">
+                              {refundStatusLabel(bookingResult.refund.status)}
                             </span>
                           </div>
-
-                          <div className="space-y-1 font-mono text-[0.6875rem]">
-                            <div className="flex justify-between">
-                              <span className="text-purple-700">Refund Reference:</span>
-                              <span className="font-bold text-purple-950">{bookingResult.refund.refundNumber}</span>
+                          <dl className="space-y-1.5">
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">Refund reference</dt>
+                              <dd className="font-medium text-ink">{bookingResult.refund.refundNumber}</dd>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-purple-700">Disbursed to Bank:</span>
-                              <span className="font-bold text-emerald-700 font-price text-xs">
-                                ₹{bookingResult.refund.amount.toLocaleString("en-IN")}
-                              </span>
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">Amount</dt>
+                              <dd className="font-price font-semibold text-ink">{rupees(bookingResult.refund.amount)}</dd>
                             </div>
                             {bookingResult.refund.deductionAmount > 0 && (
-                              <div className="flex justify-between text-ink-muted">
-                                <span>Retained Cancellation Fee:</span>
-                                <span className="font-price">₹{bookingResult.refund.deductionAmount.toLocaleString("en-IN")}</span>
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-ink-muted">Cancellation fee kept</dt>
+                                <dd className="font-price text-ink">{rupees(bookingResult.refund.deductionAmount)}</dd>
                               </div>
                             )}
-                            <div className="flex justify-between">
-                              <span className="text-purple-700">Transfer Speed:</span>
-                              <span className="font-medium text-purple-950">
-                                {bookingResult.refund.speed === "optimum" ? "⚡ Instant UPI/IMPS" : "Standard 3–5 Days"}
-                              </span>
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">How it&rsquo;s sent</dt>
+                              <dd className="text-ink">{bookingResult.refund.speed === "optimum" ? "Instant, by UPI or IMPS" : "Standard, 3 to 5 working days"}</dd>
                             </div>
-                          </div>
+                          </dl>
 
-                          {/* Bank ARN Box */}
-                          <div className="rounded-2xl border border-purple-200 bg-white p-2.5 space-y-1.5">
-                            <span className="text-[0.6875rem] text-purple-800 font-semibold block uppercase tracking-wider">
-                              Bank reference for your refund
-                            </span>
-                            <div className="flex items-center justify-between">
-                              <span className="font-mono text-xs font-bold text-ink">
-                                {bookingResult.refund.arn || "Not issued yet"}
-                              </span>
+                          <div className="space-y-1.5 rounded-2xl bg-paper-0 p-3">
+                            <span className="block text-[0.8125rem] font-semibold text-ink-soft">Bank reference for your refund</span>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="font-medium text-ink">{bookingResult.refund.arn || "Not issued yet"}</span>
                               {bookingResult.refund.arn && (
                                 <button
                                   type="button"
                                   onClick={() => handleCopyArn(bookingResult.refund?.arn || "")}
-                                  className="text-[0.6875rem] font-semibold text-brass hover:underline cursor-pointer"
+                                  className="min-h-11 cursor-pointer text-[0.8125rem] font-semibold text-brass hover:underline"
                                 >
                                   {copiedArn ? "Copied" : "Copy reference"}
                                 </button>
                               )}
                             </div>
                             {bookingResult.refund.bankGuidance && (
-                              <p className="text-[0.6875rem] text-purple-950/80 leading-relaxed font-sans pt-1 border-t border-purple-100">
+                              <p className="border-t border-paper-line pt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
                                 {bookingResult.refund.bankGuidance}
                               </p>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-2xl border border-paper-line bg-paper-100 p-2.5 text-center text-ink-muted text-[0.75rem]">
-                          No refund or cancellation on file for this booking. Reservation is active.
-                        </div>
+                        <p className="rounded-2xl bg-paper-100 p-3 text-center text-[0.8125rem] text-ink-soft">
+                          {["CANCELLED", "EXPIRED"].includes(bookingResult.status)
+                            ? "No refund is on file. If you paid for this booking, ask the team below."
+                            : "No cancellation or refund on file for this booking."}
+                        </p>
                       )}
 
                       {/* Action to raise pre-filled ticket */}

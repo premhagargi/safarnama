@@ -2,7 +2,7 @@
 
 import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { rupees } from "@/lib/format";
@@ -128,7 +128,7 @@ export default function TicketChatPage({
         setLocked(true);
         setTicket(null);
       } else if (!silent) {
-        setError(err instanceof ApiError ? err.message : "Ticket not found or network error.");
+        setError(guestMessage(err, "Check your connection and try again."));
       }
     } finally {
       if (!silent) setLoading(false);
@@ -180,14 +180,15 @@ export default function TicketChatPage({
           : null
       );
       setReplyText("");
+      setActionMsg(null);
       toast.success("Message sent", {
-        description: "Your operations host has received your update.",
+        description: "The team replies here, and we email you when they do.",
       });
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Failed to deliver message.";
+      // Stays on screen until the next try; the message stays in the box.
+      const msg = guestMessage(err, "We couldn't send it. Check your connection and try again.");
       setActionMsg(msg);
-      toast.error("Message failed", { description: msg });
-      setTimeout(() => setActionMsg(null), 4000);
+      toast.error("Your message wasn't sent", { description: msg });
     } finally {
       setSending(false);
     }
@@ -202,14 +203,15 @@ export default function TicketChatPage({
         headers: ticketHeaders(ticketNumber),
       });
       setCloseModalOpen(false);
+      setActionMsg(null);
       toast.success("Ticket closed", {
-        description: "Your inquiry has been marked as resolved. Thank you.",
+        description: "Thanks for letting us know it's sorted.",
       });
       fetchTicket();
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Failed to close ticket.";
+      const msg = guestMessage(err, "We couldn't close it. Check your connection and try again.");
       setActionMsg(msg);
-      toast.error("That didn't work", { description: msg });
+      toast.error("Ticket not closed", { description: msg });
     } finally {
       setClosing(false);
     }
@@ -251,7 +253,7 @@ export default function TicketChatPage({
       rememberTicketToken(ticketNumber, res.accessToken);
       await fetchTicket();
     } catch (err) {
-      setGateError(err instanceof ApiError ? err.message : "We couldn't check that just now. Try again.");
+      setGateError(guestMessage(err, "We couldn't check that just now. Try again."));
     } finally {
       setUnlocking(false);
     }
@@ -301,12 +303,17 @@ export default function TicketChatPage({
     return (
       <div className="surface-paper min-h-[80svh] py-16">
         <div className="wrap max-w-lg text-center grid gap-4">
-          <p className="t-meta text-terracotta">Ticket Not Found</p>
-          <h1 className="t-display-m">Unable to load ticket.</h1>
-          <p className="text-ink-muted">{error || "Please verify your ticket reference number."}</p>
-          <Link href="/support" className="btn btn-primary-paper justify-self-center mt-2">
-            ← Back to Support Hub
-          </Link>
+          <p className="t-meta text-ink-muted">Ticket {ticketNumber}</p>
+          <h1 className="t-display-m">We couldn&rsquo;t open this ticket.</h1>
+          <p role="alert" className="text-ink-soft">{error || "Check the reference against the email we sent you."}</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => void fetchTicket()} className="btn btn-primary-paper">
+              Try again
+            </button>
+            <Link href="/support" className="btn btn-ghost-paper">
+              Back to support
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -527,7 +534,7 @@ export default function TicketChatPage({
 
           {/* Action Notification */}
           {actionMsg && (
-            <div className="border-t border-paper-line bg-paper-50 px-5 py-2 text-[0.8125rem] text-terracotta">
+            <div role="alert" className="border-t border-paper-line bg-paper-50 px-5 py-2 text-[0.8125rem] text-crimson">
               {actionMsg}
             </div>
           )}

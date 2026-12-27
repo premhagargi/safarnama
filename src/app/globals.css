@@ -993,6 +993,10 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   border-color: var(--color-ink);
   box-shadow: 0 0 0 3px rgb(196 39 70 / 0.16);
 }
+/* A field the guest needs to fix, named by its error message (aria-describedby). */
+.field [aria-invalid="true"] {
+  border-color: var(--color-crimson);
+}
 .surface-night .field input,
 .surface-night .field select,
 .surface-night .field textarea {
