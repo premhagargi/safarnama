@@ -72,8 +72,10 @@ export default function WhatsAppPage() {
             <LoadingArea label="Checking WhatsApp setup" className="min-h-28" />
           </CardBody>
         </Card>
-      ) : setup.isError ? (
-        <ErrorState error={setup.error} onRetry={() => setup.refetch()} />
+      ) : !setup.data ? (
+        <Card>
+          <ErrorState title="Couldn't check the WhatsApp setup" error={setup.error} onRetry={() => setup.refetch()} />
+        </Card>
       ) : (
         <SetupCard setup={setup.data} />
       )}
@@ -223,7 +225,7 @@ function TestSender({ numbers }: { numbers: Setup["testNumbers"] }) {
       className="grid gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        send.mutate();
+        if (!send.isPending) send.mutate();
       }}
     >
       <div className="flex flex-wrap items-end gap-2">
@@ -246,7 +248,7 @@ function TestSender({ numbers }: { numbers: Setup["testNumbers"] }) {
         {result
           ? result.status === "SENT"
             ? "Sent. Meta's hello_world template should arrive in a few seconds."
-            : result.reason
+            : plainText(result.reason, "WhatsApp didn't accept it. Check the number and the setup above.")
           : "Uses Meta's built-in hello_world template, so it works before your own templates are approved."}
       </p>
     </form>

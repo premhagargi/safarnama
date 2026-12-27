@@ -57,6 +57,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
   const refreshLists = useCallback(() => void qc.invalidateQueries({ queryKey: ["admin", "itineraries"] }), [qc]);
 
   const duplicate = async () => {
+    if (busy) return;
     setBusy("duplicate");
     try {
       await it.flush().catch(() => undefined);
@@ -72,13 +73,14 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
   };
 
   const setArchived = async (value: boolean) => {
+    if (busy) return;
     setBusy("archive");
     try {
       await it.flush().catch(() => undefined);
       const { itinerary } = await itineraryApi.archive(detail.id, value);
       it.replaceAll(itinerary);
       refreshLists();
-      toast.success(value ? "Archived" : "Restored");
+      toast.success(value ? `"${doc.title || "Untitled itinerary"}" archived` : `"${doc.title || "Untitled itinerary"}" restored`);
     } catch (e) {
       toastError(value ? "Couldn't archive it" : "Couldn't restore it", e);
     } finally {
@@ -87,6 +89,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
   };
 
   const newLink = async () => {
+    if (busy) return;
     setBusy("link");
     try {
       const { itinerary } = await itineraryApi.newLink(detail.id, intent.keyFor({ link: detail.id, v: detail.version }));
@@ -102,11 +105,12 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
   };
 
   const remove = async () => {
+    if (busy) return;
     setBusy("delete");
     try {
       await itineraryApi.remove(detail.id);
       refreshLists();
-      toast.success("Itinerary deleted");
+      toast.success(`"${doc.title || "Untitled itinerary"}" deleted`);
       router.replace("/admin/itineraries");
     } catch (e) {
       toastError("Couldn't delete it", e);

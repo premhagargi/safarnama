@@ -78,6 +78,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
   };
 
   const duplicate = async () => {
+    if (busy) return;
     setBusy("duplicate");
     try {
       await nd.flush();
@@ -94,6 +95,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
   };
 
   const setArchived = async (value: boolean) => {
+    if (busy) return;
     setBusy("archive");
     try {
       await nd.flush().catch(() => undefined);
@@ -109,6 +111,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
   };
 
   const unschedule = async () => {
+    if (busy) return;
     setBusy("unschedule");
     try {
       const { newsletter } = await newsletterApi.schedule(detail.id, null, intent.keyFor({ unschedule: detail.id, at: detail.scheduledAt }));
@@ -124,6 +127,7 @@ export function NewsletterEditor({ initial, mode }: { initial: NewsletterDetail;
   };
 
   const remove = async () => {
+    if (busy) return;
     setBusy("delete");
     try {
       await newsletterApi.remove(detail.id);
