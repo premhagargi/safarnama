@@ -89,10 +89,12 @@ function RefundDialog({
       await onCompleted(result);
     },
     onError: (err) =>
-      toastError(cancelling ? "Couldn't cancel and refund" : "Couldn't send the refund", err, {
-        state: cancelling
-          ? "The booking is still confirmed and no refund was sent. Fix the problem and press the button again."
-          : "No refund was sent. Fix the problem and press the button again.",
+      toastError(resend ? "Couldn't send the refund again" : cancelling ? "Couldn't cancel and refund" : "Couldn't send the refund", err, {
+        state: resend
+          ? "The trip stays cancelled and the money still shows as owed."
+          : cancelling
+            ? "Nothing changed: the booking isn't cancelled and no refund was sent."
+            : "No refund was sent.",
         ifUnsure:
           "The answer was lost on the way back, so it may have gone through. Press the button again to find out: the same refund is never sent twice.",
       }),
@@ -538,7 +540,7 @@ function CancelWithoutRefund({
     },
     onError: (e) =>
       toastError(`Couldn't cancel ${target.bookingNumber}`, e, {
-        state: "The booking is still confirmed and its seats are still held.",
+        state: "Nothing changed: the booking isn't cancelled and its seats are still held.",
         ifUnsure: "The answer was lost on the way back, so it may have been cancelled. Press Cancel booking again to find out: it won't cancel twice.",
       }),
   });
@@ -614,7 +616,7 @@ function announceRefund(result: RefundResult, target: RefundTarget, cancelling: 
         cancelled && cancelling
           ? `The gateway refused ${amount}, so no money moved. The booking stays cancelled and the money shows as owed. Send it again from the booking.`
           : cancelling
-            ? `The gateway refused ${amount}, so no money moved. The booking is still confirmed.`
+            ? `The gateway refused ${amount}, so no money moved. The booking isn't cancelled.`
             : `The gateway refused ${amount}, so no money moved. Check the payment in the gateway dashboard before trying again.`,
     });
     return;
