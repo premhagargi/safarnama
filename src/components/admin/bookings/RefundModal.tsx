@@ -269,7 +269,7 @@ function RefundDialog({
           <Callout tone="danger" title="Can't refund this booking yet">
             {errorMessage(preview.error, "The refundable balance couldn't be calculated.")}
           </Callout>
-          <Button size="sm" icon="refresh" onClick={() => preview.refetch()}>
+          <Button size="sm" icon="refresh" loading={preview.isFetching} onClick={() => preview.refetch()}>
             Check again
           </Button>
         </div>
