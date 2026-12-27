@@ -139,10 +139,17 @@ export async function refreshSession(force = false): Promise<Me | null> {
   }
 }
 
+/**
+ * Signs out on the server, then here. If the server can't be reached the
+ * cookie may still be set, so the site stays signed in and the caller says so,
+ * rather than looking signed out while it isn't.
+ */
 export const logout = async () => {
   try {
     await api("/api/auth/logout", { method: "POST", body: {} });
-  } finally {
-    notify(null);
+  } catch (e) {
+    // Already signed out on the server: nothing left to undo.
+    if (!(e instanceof ApiError && e.status === 401)) throw e;
   }
+  notify(null);
 };

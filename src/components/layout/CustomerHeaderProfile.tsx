@@ -84,12 +84,12 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     setIsSigningOut(true);
     try {
       await logout();
-      toast.success("Signed out", { description: "Session ended securely." });
+      toast.success("Signed out");
       setDropdownOpen(false);
       refresh();
       router.push("/");
     } catch {
-      toast.error("Sign out failed");
+      toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
     } finally {
       setIsSigningOut(false);
     }

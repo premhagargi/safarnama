@@ -158,7 +158,14 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
               </p>
             ) : null}
           </div>
-          <button type="button" className="link-arrow justify-self-start" onClick={async () => { await logout().catch(() => null); router.replace("/scouts/"); }}>Sign out</button>
+          <button type="button" className="link-arrow justify-self-start" onClick={async () => {
+            try {
+              await logout();
+              router.replace("/scouts/");
+            } catch {
+              toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
+            }
+          }}>Sign out</button>
         </header>
 
         {/* Numbers */}

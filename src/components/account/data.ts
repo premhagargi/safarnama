@@ -62,7 +62,7 @@ export function useSignOut() {
       toast.success("Signed out");
       router.push("/");
     } catch {
-      toast.error("Could not sign out. Please try again.");
+      toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
     } finally {
       setSigningOut(false);
     }
