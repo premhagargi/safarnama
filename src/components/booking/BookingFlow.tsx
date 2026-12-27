@@ -5,7 +5,7 @@ import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ApiError, api, getReferral } from "@/lib/client-api";
+import { ApiError, api, getReferral, guestMessage } from "@/lib/client-api";
 import { rupees, year } from "@/lib/format";
 import { countWord, dateSpan } from "@/lib/leave";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
@@ -488,7 +488,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
         } catch (payErr) {
           // The booking itself is saved. Send the guest to it rather than leave them on a form.
           toast.error("Payment didn't finish", {
-            description: `${payErr instanceof ApiError ? payErr.message : "Please try again."} Booking ${b.bookingNumber} is saved in your account.`,
+            description: `${guestMessage(payErr, "Please try again.")} Booking ${b.bookingNumber} is saved in your account.`,
           });
           router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
           return;
@@ -578,8 +578,8 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
         err instanceof ApiError
           ? /gateway not configured/i.test(err.message)
             ? "Online payment isn't switched on yet. Your seats are held for 15 minutes. Message the team to pay another way."
-            : err.message
-          : "Something went wrong. Please try again.";
+            : guestMessage(err)
+          : "That didn't go through. Nothing was charged. Try again.";
       setError(msg);
       toast.error("Booking not held", {
         description: msg,
