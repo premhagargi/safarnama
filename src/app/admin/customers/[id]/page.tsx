@@ -52,7 +52,8 @@ export default function CustomerDetailPage() {
     );
   }
 
-  if (query.error || !query.data) {
+  // A failed background refresh keeps what is on screen (and anything being typed); only a first load that failed shows the error.
+  if (!query.data) {
     return (
       <div className="space-y-6">
         <BackLink />

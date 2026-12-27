@@ -53,7 +53,7 @@ export function BookingReviewSection({ bookingNumber }: { bookingNumber: string 
       <div className="grid min-h-16 content-start gap-3">
         {query.isLoading ? (
           <p className="text-[13px] text-stone-500">Checking…</p>
-        ) : query.error || !d ? (
+        ) : !d ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] text-stone-700">{errorMessage(query.error, "Couldn't load the review.")}</p>
             <Button size="sm" variant="secondary" loading={query.isFetching} onClick={() => void query.refetch()}>

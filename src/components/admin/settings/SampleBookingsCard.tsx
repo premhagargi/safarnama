@@ -107,7 +107,7 @@ export function SampleBookingsCard() {
         description="Five bookings on one account for checking the trips list and invoices: two travelled, one confirmed, one with a deposit paid and one refunded."
       />
       <CardBody>
-        {summary.error ? (
+        {summary.error && !summary.data ? (
           <Callout tone="danger" title="Couldn't check for sample bookings">
             {errorMessage(summary.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => summary.refetch()}>

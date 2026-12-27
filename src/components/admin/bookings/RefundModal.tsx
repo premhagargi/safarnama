@@ -264,7 +264,7 @@ function RefundDialog({
     >
       {preview.isLoading ? (
         <LoadingArea label="Checking refundable balance" className="min-h-32" />
-      ) : preview.error || !preview.data || !quote ? (
+      ) : !preview.data || !quote ? (
         <div className="space-y-3">
           <Callout tone="danger" title="Can't refund this booking yet">
             {errorMessage(preview.error, "The refundable balance couldn't be calculated.")}

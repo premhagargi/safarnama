@@ -28,7 +28,8 @@ export default function ItineraryPage() {
     );
   }
 
-  if (query.error || !query.data) {
+  // A failed background refresh keeps what is on screen (and anything being typed); only a first load that failed shows the error.
+  if (!query.data) {
     return (
       <Card>
         {isNotFound(query.error) ? (

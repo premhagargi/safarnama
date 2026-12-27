@@ -85,7 +85,7 @@ export function TestDataCard() {
         description="Every address with bookings or tickets. Tick the ones to keep; bookings and tickets on the others go, with their payments, refunds and invoices. Made-up test addresses start unticked."
       />
       <CardBody>
-        {preview.error ? (
+        {preview.error && !preview.data ? (
           <Callout tone="danger" title="Couldn't load the addresses">
             {errorMessage(preview.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => preview.refetch()}>

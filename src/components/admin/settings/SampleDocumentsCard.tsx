@@ -111,7 +111,7 @@ export function SampleDocumentsCard() {
         description="Five bookings abroad on one account, with passports and visas in every state, for checking the guest pages and this CRM. Scans are drawings stamped SAMPLE; no email goes out for them."
       />
       <CardBody>
-        {summary.error ? (
+        {summary.error && !summary.data ? (
           <Callout tone="danger" title="Couldn't check for sample passports">
             {errorMessage(summary.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => summary.refetch()}>

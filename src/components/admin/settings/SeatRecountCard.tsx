@@ -77,7 +77,7 @@ export function SeatRecountCard() {
         description="Compares each departure's free and held seats with its bookings. Seats sold outside the site, as set in the trip data, stay taken."
       />
       <CardBody>
-        {check.error ? (
+        {check.error && !check.data ? (
           <Callout tone="danger" title="Couldn't check the seat counts">
             {errorMessage(check.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => check.refetch()}>

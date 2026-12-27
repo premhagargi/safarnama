@@ -132,7 +132,7 @@ export function BookingDrawer({ bookingNumber, onClose, onRequestStatus, onReque
     >
       {detail.isLoading ? (
         <LoadingArea label="Loading booking" className="min-h-64" />
-      ) : detail.error || !booking ? (
+      ) : !booking ? (
         <ErrorState title="Couldn't load this booking" error={detail.error} onRetry={() => detail.refetch()} />
       ) : (
         <BookingBody

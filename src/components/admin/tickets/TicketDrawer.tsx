@@ -101,7 +101,7 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
     >
       {detail.isLoading ? (
         <LoadingArea label="Loading ticket" className="min-h-64" />
-      ) : detail.error || !ticket ? (
+      ) : !ticket ? (
         <ErrorState title="Couldn't load this ticket" error={detail.error} onRetry={() => detail.refetch()} />
       ) : (
         <TicketBody
