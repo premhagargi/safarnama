@@ -97,7 +97,7 @@ export default function CampaignLinksPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(l) => setOpenId(l.id)}
         rowLabel={(l) => `Open ${l.name}`}
         toolbar={

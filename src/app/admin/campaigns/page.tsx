@@ -113,7 +113,7 @@ export default function CampaignResultsPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3 p-3">
             <SegmentedControl label="Period" value={list.filters.days} onChange={(v) => list.setFilter("days", v)} options={PERIODS} />

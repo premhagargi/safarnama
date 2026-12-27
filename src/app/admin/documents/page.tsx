@@ -91,7 +91,7 @@ export default function DocumentsPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(r) => setOpen(r.bookingNumber)}
         rowLabel={(r) => `Open ${r.guest}'s passports and visas`}
         toolbar={

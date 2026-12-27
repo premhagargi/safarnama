@@ -72,7 +72,7 @@ export default function WhatsAppPage() {
           </CardBody>
         </Card>
       ) : setup.isError ? (
-        <ErrorState error={setup.error} onRetry={() => void setup.refetch()} />
+        <ErrorState error={setup.error} onRetry={() => setup.refetch()} />
       ) : (
         <SetupCard setup={setup.data} />
       )}
@@ -324,7 +324,7 @@ function MessageLog() {
       isLoading={query.isLoading}
       isFetching={query.isFetching}
       error={query.error}
-      onRetry={() => void query.refetch()}
+      onRetry={() => query.refetch()}
       toolbar={
         <ListToolbar
           search={list.searchInput}

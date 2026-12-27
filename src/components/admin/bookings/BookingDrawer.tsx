@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
 import { ADMIN_BOOKING_TRANSITIONS, isAwaitingPayment } from "@/lib/booking-status";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, formatDateTime, formatDuration, formatInr, pluralize, whatsappHref } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { Drawer } from "@/components/admin/ui/Drawer";
@@ -347,13 +347,13 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
     mutationFn: () =>
       api(`/api/admin/bookings/${encodeURIComponent(bookingNumber)}`, { method: "PATCH", body: { adminNotes: notes } }),
     onSuccess: async () => {
-      toast.success("Note saved");
+      toast.success(notes.trim() ? `Team note saved on ${bookingNumber}` : `Team note cleared on ${bookingNumber}`);
       await queryClient.invalidateQueries({ queryKey: crmKeys.bookingDetail(bookingNumber) });
       flash.succeed();
     },
     onError: (err) => {
       flash.fail();
-      toast.error("Note not saved", { description: errorMessage(err) });
+      toastError("Couldn't save the team note", err, { state: "Your text is still in the box.", retry: () => save.mutate() });
     },
   });
 
@@ -362,7 +362,7 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate();
+          if (!save.isPending) save.mutate();
         }}
         className="space-y-2"
       >

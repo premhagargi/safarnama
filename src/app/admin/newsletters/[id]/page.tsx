@@ -45,7 +45,7 @@ export default function NewsletterPage() {
             action={<ButtonLink href="/admin/newsletters">All newsletters</ButtonLink>}
           />
         ) : (
-          <ErrorState title="Couldn't load this newsletter" error={query.error} onRetry={() => void query.refetch()} />
+          <ErrorState title="Couldn't load this newsletter" error={query.error} onRetry={() => query.refetch()} />
         )}
       </Card>
     );

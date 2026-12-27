@@ -34,7 +34,7 @@ export default function ItineraryPage() {
         {isNotFound(query.error) ? (
           <EmptyState icon="route" title="This itinerary isn't here" description="It may have been deleted." action={<ButtonLink href="/admin/itineraries">All itineraries</ButtonLink>} />
         ) : (
-          <ErrorState title="Couldn't load this itinerary" error={query.error} onRetry={() => void query.refetch()} />
+          <ErrorState title="Couldn't load this itinerary" error={query.error} onRetry={() => query.refetch()} />
         )}
       </Card>
     );

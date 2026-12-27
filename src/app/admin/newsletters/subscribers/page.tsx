@@ -91,7 +91,7 @@ export default function SubscribersPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(s) => setOpenId(s.id)}
         rowLabel={(s) => `Open ${s.email}`}
         toolbar={

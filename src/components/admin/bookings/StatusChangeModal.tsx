@@ -11,6 +11,7 @@ import { Button } from "@/components/admin/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/admin/ui/Field";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { checkReceivedAmount } from "./refund-validation";
+import { focusFirstErrorIn } from "@/lib/admin/ui/focus-first-error";
 
 export type StatusChange = {
   bookingNumber: string;
@@ -73,6 +74,7 @@ export function StatusChangeModal({
     <Modal
       open
       onClose={onClose}
+      busy={pending}
       size="sm"
       tone={destructive ? "danger" : "default"}
       title={`${transitionLabel(change.to)}?`}
@@ -82,7 +84,14 @@ export function StatusChangeModal({
           <Button variant="ghost" onClick={onClose} disabled={pending}>
             {destructive ? "Keep booking" : "Not now"}
           </Button>
-          <Button variant={destructive ? "danger" : "primary"} loading={pending} onClick={() => onConfirm(change)}>
+          <Button
+            variant={destructive ? "danger" : "primary"}
+            loading={pending}
+            onClick={() => {
+              if (!pending) onConfirm(change);
+            }}
+            data-autofocus
+          >
             {transitionLabel(change.to)}
           </Button>
         </>
@@ -128,10 +137,14 @@ function ConfirmWithPayment({
   const reasonOk = reason.trim().length >= 5;
   const valid = paid === "received" ? amount.ok && !refMissing && Boolean(receivedOn) : reasonOk;
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     setTouched(true);
-    if (!valid || pending) return;
+    if (!valid) {
+      focusFirstErrorIn(event);
+      return;
+    }
     if (paid === "nothing") {
       onConfirm(change, { noPaymentReason: reason.trim() });
       return;
@@ -146,6 +159,7 @@ function ConfirmWithPayment({
     <Modal
       open
       onClose={onClose}
+      busy={pending}
       size="md"
       title="Mark confirmed"
       description={`${change.guestName} · ${change.bookingNumber}`}
