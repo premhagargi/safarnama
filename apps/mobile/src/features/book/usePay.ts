@@ -13,7 +13,7 @@ export type PayTrouble = { text: string; next: "again" | "seats" };
 
 function troubleOf(e: unknown): PayTrouble {
   const code = e instanceof ApiError ? e.code : undefined;
-  if (code === "SEATS_UNAVAILABLE") return { text: `${e instanceof Error ? e.message.replace("seat(s)", "seats") : "Those seats just went"}. Nothing was charged. Pick fewer people or another date.`, next: "seats" };
+  if (code === "SEATS_UNAVAILABLE") return { text: `${e instanceof Error ? e.message.replace(/\b1 seat\(s\)/, "1 seat").replace("seat(s)", "seats").replace(/\.$/, "") : "Those seats just went"}. Nothing was charged. Pick fewer people or another date.`, next: "seats" };
   if (code === "DEPARTURE_PASSED") return { text: "This date has left. Pick another one.", next: "seats" };
   if (code === "PRICE_CHANGED") return { text: "The price changed while you were here. This is the new total, so check it and pay again.", next: "again" };
   if (code === "TIMEOUT") return { text: "This is taking longer than usual. Try again, and we’ll pick up the same booking. You won’t book twice.", next: "again" };

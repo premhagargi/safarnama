@@ -60,10 +60,41 @@ export function apiUrl(path: string): string {
   return `${SITE_URL}${route.endsWith("/") ? route : `${route}/`}${query ? `?${query}` : ""}`;
 }
 
+/** The site's stock answers, which say nothing a guest can act on. */
+const STOCK = new Set(["bad request", "unauthorized", "forbidden", "not found", "internal server error"]);
+
+/**
+ * The site's own words, when they read like a sentence for a guest: "That file is over 3.5 MB."
+ * Field names ("leadPhone is required"), codes, markup and stock answers come back undefined.
+ */
+export function plainWords(text: string | undefined): string | undefined {
+  const t = text?.trim();
+  if (!t || t.length > 200) return undefined;
+  if (STOCK.has(t.toLowerCase().replace(/[.!]$/, ""))) return undefined;
+  if (!/^[A-Z0-9“"‘']/.test(t)) return undefined;
+  if (/[{}<>[\]`\\]|[a-z][A-Z]|\w_\w|\bnull\b|\bundefined\b|\bError\b|\bnot found\b|\(it is /.test(t)) return undefined;
+  return t;
+}
+
+/** "Wait 432s" from the site, in minutes. */
+function waitFor(seconds: number) {
+  return seconds <= 90 ? `Too many tries. Wait ${seconds} seconds, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.`;
+}
+
 export function messageFor(status: number, fromServer?: string): string {
-  if (status === 429) return fromServer ?? "Too many tries just now. Wait a minute, then try again.";
+  const said = plainWords(fromServer);
+  if (status === 429) {
+    const seconds = Number(/(\d+)\s*s\b/.exec(fromServer ?? "")?.[1]);
+    return seconds ? waitFor(seconds) : (said ?? "Too many tries just now. Wait a minute, then try again.");
+  }
+  // "Notifications aren’t switched on yet" is ours to say; a crash is not.
+  if (status === 503 && said) return said;
   if (status >= 500) return "Something went wrong on our side. Try again in a moment.";
-  return fromServer ?? "That didn’t work. Try again.";
+  if (status === 401) return said ?? "You’ve been signed out. Sign in again to carry on.";
+  if (status === 403) return said ?? "This isn’t open to your account. Sign in with the email you booked with.";
+  if (status === 404) return said ?? "We couldn’t find that. It may have changed, so go back and open it again.";
+  if (status === 413) return said ?? "That file is too big. Choose a smaller one.";
+  return said ?? "That didn’t work. Try again.";
 }
 
 async function send(path: string, opts: ApiOptions, token: string | null): Promise<Response> {

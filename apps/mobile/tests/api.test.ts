@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError, connectSession, explain } from "~/lib/api";
+import { api, ApiError, connectSession, explain, messageFor } from "~/lib/api";
 
 const answer = (status: number, body: unknown) => vi.fn(async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status }));
 afterEach(() => {
@@ -26,6 +26,17 @@ describe("talking to the site", () => {
     expect(e.retryable).toBe(true);
     vi.stubGlobal("fetch", answer(502, "<html>"));
     expect(explain(await api("/api/x").catch((x: unknown) => x))).toMatch(/our side/);
+  });
+
+  it("keeps the site's sentences for guests, and drops field names and stock answers", () => {
+    expect(messageFor(413, "That file is over 3.5 MB. Choose a smaller one.")).toBe("That file is over 3.5 MB. Choose a smaller one.");
+    expect(messageFor(400, "leadPhone is required")).toBe("That didn’t work. Try again.");
+    expect(messageFor(400, "travellers must be an integer between 1 and 20")).toBe("That didn’t work. Try again.");
+    expect(messageFor(404, "Booking not found")).toMatch(/couldn’t find/);
+    expect(messageFor(403, "Forbidden")).not.toMatch(/Forbidden/);
+    expect(messageFor(401, "Unauthorized")).toMatch(/signed out/);
+    expect(messageFor(503, "Saved passports aren't switched on yet.")).toBe("Saved passports aren't switched on yet.");
+    expect(messageFor(429, "Too many tries. Wait 432s and try again.")).toBe("Too many tries. Wait 8 minutes, then try again.");
   });
 
   it("says so when the phone is offline", async () => {
