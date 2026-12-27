@@ -98,8 +98,8 @@ const STATUS: Record<CustomerBooking["status"], { label: string; tone: "ok" | "w
   COMPLETED: { label: "Completed", tone: "ok" },
   CANCELLED: { label: "Cancelled", tone: "off" },
   EXPIRED: { label: "Expired", tone: "off" },
-  REFUND_PENDING: { label: "Refund pending", tone: "warn" },
-  REFUNDED: { label: "Refunded", tone: "off" },
+  REFUND_PENDING: { label: "Cancelled, refund on its way", tone: "warn" },
+  REFUNDED: { label: "Cancelled, refunded", tone: "off" },
 };
 
 export const bookingStatus = (booking: CustomerBooking) =>

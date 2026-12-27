@@ -60,6 +60,13 @@ function BookingRow({ booking }: { booking: CustomerBooking }) {
 const bookingHref = (b: CustomerBooking) => `/account/trips/${encodeURIComponent(b.bookingNumber)}/`;
 const bookingName = (b: CustomerBooking) => tripFor(b).trip?.name ?? b.package?.name ?? "Your trip";
 const startOf = (b: CustomerBooking) => tripFor(b).departure?.start ?? "9999";
+const closedAt = (b: CustomerBooking) => b.cancelledAt ?? b.createdAt;
+
+const ORDER: Record<BookingGroup, (a: CustomerBooking, b: CustomerBooking) => number> = {
+  upcoming: (a, b) => startOf(a).localeCompare(startOf(b)),
+  past: (a, b) => startOf(b).localeCompare(startOf(a)),
+  cancelled: (a, b) => closedAt(b).localeCompare(closedAt(a)),
+};
 
 export function Trips() {
   const { data: bookings, isPending, isError, error, isFetching, refetch } = useBookings();
@@ -79,10 +86,9 @@ export function Trips() {
       ) : (
         <div className="grid gap-12">
           {GROUPS.map((group) => {
-            // Upcoming reads soonest first; what's behind you reads latest first.
-            const items = bookings
-              .filter((b) => bookingGroup(b) === group.id)
-              .sort((a, b) => (group.id === "upcoming" ? startOf(a).localeCompare(startOf(b)) : startOf(b).localeCompare(startOf(a))));
+            // Upcoming reads soonest first, past trips latest first, and cancelled
+            // ones by when they were cancelled, so the one you just cancelled leads.
+            const items = bookings.filter((b) => bookingGroup(b) === group.id).sort(ORDER[group.id]);
             const lead = group.id === "upcoming" ? items[0] : undefined;
             const rest = lead ? items.slice(1) : items;
             return items.length ? (
