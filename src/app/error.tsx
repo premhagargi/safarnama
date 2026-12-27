@@ -4,10 +4,10 @@ import { RouteErrorFallback } from "@/components/ui/RouteErrorFallback";
 
 export default function AppError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
-  return <RouteErrorFallback error={error} reset={reset} />;
+  return <RouteErrorFallback error={error} retry={retry} />;
 }

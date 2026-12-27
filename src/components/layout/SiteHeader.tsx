@@ -148,11 +148,14 @@ export function SiteHeader() {
     };
     const mq = window.matchMedia("(min-width: 1024px)");
     const onMq = () => mq.matches && setMenuOpen(false);
-    mq.addEventListener("change", onMq);
+    // Safari before 14 only has the older addListener; without this the whole site errors there.
+    if (mq.addEventListener) mq.addEventListener("change", onMq);
+    else mq.addListener(onMq);
     document.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
-      mq.removeEventListener("change", onMq);
+      if (mq.removeEventListener) mq.removeEventListener("change", onMq);
+      else mq.removeListener(onMq);
       document.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("lock-scroll");
     };
