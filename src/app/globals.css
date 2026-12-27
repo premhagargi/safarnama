@@ -994,7 +994,10 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   box-shadow: 0 0 0 3px rgb(196 39 70 / 0.16);
 }
 /* A field the guest needs to fix, named by its error message (aria-describedby). */
-.field [aria-invalid="true"] {
+.field [aria-invalid="true"],
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
   border-color: var(--color-crimson);
 }
 .surface-night .field input,
@@ -1591,7 +1594,7 @@ html[data-oxd-theme="dark"] .oxd-admin .oxd-only-light { display: none; }
   [data-sonner-toaster] {
     --mobile-offset-left: 12px !important;
     --mobile-offset-right: 12px !important;
-    --mobile-offset-bottom: 20px !important;
+    /* Bottom offset is left to the toaster, which lifts toasts above any bar pinned to the bottom. */
     --width: min(380px, calc(100vw - 24px)) !important;
   }
   [data-sonner-toaster] [data-sonner-toast] {

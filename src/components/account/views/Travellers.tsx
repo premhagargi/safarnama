@@ -57,6 +57,10 @@ export function Travellers() {
   const [pending, setPending] = useState<"save" | "remove" | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const busy = pending !== null;
+  // The sheet keeps showing the traveller it was opened for while it slides away.
+  const [view, setView] = useState<Draft | null>(null);
+  if (draft && draft !== view) setView(draft);
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   const set = (key: keyof Draft, value: string | boolean) => {
     if (key === "fullName") setNameError(null);
@@ -64,6 +68,7 @@ export function Travellers() {
   };
   const open = (next: Draft) => {
     setNameError(null);
+    setConfirmRemove(false);
     setDraft(next);
   };
   const add = () => {
@@ -125,7 +130,8 @@ export function Travellers() {
 
   const remove = (confirmed = false) => {
     if (!draft?.id || busy) return;
-    if (!confirmed && !window.confirm(`Remove ${draft.fullName} from your travellers?`)) return;
+    // The first press asks in the sheet itself; the second removes.
+    if (!confirmed && !confirmRemove) return setConfirmRemove(true);
     const { id, fullName } = draft;
     void run("remove", () => api(`/api/user/travellers/${id}`, { method: "DELETE" }), `${fullName} removed`, `Couldn't remove ${fullName}`, () => remove(true));
   };
@@ -133,10 +139,10 @@ export function Travellers() {
   const select = (key: keyof typeof SELECTS, title: string) => (
     <label className="grid gap-1.5 text-sm font-semibold">
       {title}
-      <select value={draft?.[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={fieldClass}>
+      <select value={view?.[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={fieldClass}>
         {key === "gender" ? <option value="">Not specified</option> : null}
         {/* Older entries may still hold a passport number here; keep it readable until it's moved. */}
-        {key === "idType" && draft?.idType === "PASSPORT" ? <option value="PASSPORT">Passport (move it to Passports)</option> : null}
+        {key === "idType" && view?.idType === "PASSPORT" ? <option value="PASSPORT">Passport (move it to Passports)</option> : null}
         {SELECTS[key].map(([value, text]) => (
           <option key={value} value={value}>{text}</option>
         ))}
@@ -152,7 +158,7 @@ export function Travellers() {
         <input
           id={`traveller-${key}`}
           type={type}
-          value={draft?.[key] ?? ""}
+          value={view?.[key] ?? ""}
           onChange={(e) => set(key, e.target.value)}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
@@ -211,11 +217,25 @@ export function Travellers() {
         labelledBy="traveller-title"
         busy={busy}
         closeOnBackdrop={false}
-        header={<h2 id="traveller-title" className="t-title text-ink">{draft?.id ? "Edit traveller" : "Add traveller"}</h2>}
+        header={<h2 id="traveller-title" className="t-title text-ink">{view?.id ? "Edit traveller" : "Add traveller"}</h2>}
         footer={
+          confirmRemove && view?.id ? (
+            <ModalFooter layout="between">
+              <p className="text-sm font-semibold text-ink" role="alert">Remove {view.fullName} from your travellers?</p>
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={() => setConfirmRemove(false)} disabled={busy} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4">
+                  Keep
+                </button>
+                <button type="button" onClick={() => remove(true)} disabled={busy} aria-busy={pending === "remove"} className="btn btn-crimson min-w-32">
+                  {pending === "remove" ? <Spinner size={14} className="text-ivory" /> : null}
+                  {pending === "remove" ? "Removing" : "Remove"}
+                </button>
+              </div>
+            </ModalFooter>
+          ) : (
           <ModalFooter layout="between">
-            {draft?.id ? (
-              <button type="button" onClick={() => remove()} disabled={busy} aria-busy={pending === "remove"} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-crimson underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-60">
+            {view?.id ? (
+              <button type="button" onClick={() => remove()} disabled={busy} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-crimson underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-60">
                 {pending === "remove" ? <Spinner size={14} /> : null}
                 {pending === "remove" ? "Removing" : "Remove"}
               </button>
@@ -229,6 +249,7 @@ export function Travellers() {
               {pending === "save" ? "Saving" : "Save"}
             </button>
           </ModalFooter>
+          )
         }
       >
         <form id="traveller-form" onSubmit={save} noValidate className="grid gap-4 sm:grid-cols-2">
@@ -240,19 +261,19 @@ export function Travellers() {
           {input("phone", "Phone", "tel")}
           {input("email", "Email", "email")}
           {select("idType", "ID for trips in India")}
-          {input("idNumber", "ID number (optional)", "text", draft?.savedLast4 && !draft.removeId ? `Saved, ends ${draft.savedLast4}` : "")}
+          {input("idNumber", "ID number (optional)", "text", view?.savedLast4 && !view.removeId ? `Saved, ends ${view.savedLast4}` : "")}
           <p className="text-sm text-ink-muted sm:col-span-2">
             Passports have their own page, with every detail a trip abroad needs.{" "}
             <Link href="/account/passports/" className="font-semibold text-ink underline underline-offset-4">Open Passports</Link>
           </p>
-          {draft?.savedLast4 ? (
+          {view?.savedLast4 ? (
             <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
-              <input type="checkbox" checked={draft.removeId ?? false} onChange={(e) => set("removeId", e.target.checked)} className="h-5 w-5 accent-crimson" />
+              <input type="checkbox" checked={view.removeId ?? false} onChange={(e) => set("removeId", e.target.checked)} className="h-5 w-5 accent-crimson" />
               Remove the saved ID number
             </label>
           ) : null}
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
-            <input type="checkbox" checked={draft?.isLead ?? false} onChange={(e) => set("isLead", e.target.checked)} className="h-5 w-5 accent-crimson" />
+            <input type="checkbox" checked={view?.isLead ?? false} onChange={(e) => set("isLead", e.target.checked)} className="h-5 w-5 accent-crimson" />
             Primary traveller at checkout
           </label>
         </form>
