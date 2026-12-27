@@ -35,18 +35,19 @@ A push that only touches `apps/` doesn't rebuild the site (`scripts/vercel-ignor
 
 ## Put a test version on a phone
 
-The site has to be live with the changes on the `app-server` branch, and both files in `docs/db/2026-12-24-*.sql` run once in
-Supabase, app sessions first. Then:
+The first build starts from your own computer, because it asks you to sign in to Expo:
 
     cd apps/mobile
     npm install
     npx eas-cli@latest login
-    npx eas-cli@latest init
     npx eas-cli@latest build --platform android --profile preview
 
-`init` links this folder to a project in the Expo account and writes its id into `app.json`; commit that. The build ends with a
-link to open on the phone. Android needs no Play Store account. An iPhone build needs a paid Apple Developer account and
-`npx eas-cli@latest device:create` first.
+Say yes to creating the project and to a new Android keystore. The project's id is written into `app.json`; commit that. The
+build ends with a link to open on the phone. Android needs no Play Store account. An iPhone build needs a paid Apple Developer
+account and `npx eas-cli@latest device:create` first.
+
+The build doesn't need the two files in `docs/db/2026-12-24-*.sql`. Until they are run in Supabase, app sessions first, the app
+asks people to sign in again after 7 days and no notifications go out.
 
 ## Notifications
 
