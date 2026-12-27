@@ -2,10 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { errorMessage, plainText } from "@/lib/admin/ui/errors";
 import { formatDateTime } from "@/lib/admin/ui/format";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
@@ -74,12 +75,12 @@ function MessageRow({ m }: { m: WhatsAppMessageView }) {
       }),
     onSuccess: async ({ message }) => {
       intent.reset();
-      if (message.status === "FAILED") toast.error("Still not sent", { description: message.reason ?? undefined });
+      if (message.status === "FAILED") toast.error("Still not sent", { description: plainText(message.reason, "WhatsApp didn't accept it again. Check the guest's number.") });
       else if (message.status === "SKIPPED") toast("Not sent", { description: message.reason ?? undefined });
       else toast.success(`${message.kindLabel} sent again`);
       await qc.invalidateQueries({ queryKey: ["admin", "whatsapp"] });
     },
-    onError: (e) => toast.error("Couldn't send it again", { description: errorMessage(e) }),
+    onError: (e) => toastError("Couldn't send it again", e),
   });
 
   return (

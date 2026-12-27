@@ -9,6 +9,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Field, Input, Textarea, type FieldControlProps } from "@/components/admin/ui/Field";
 import { Menu } from "@/components/admin/ui/Menu";
@@ -18,7 +19,6 @@ import { StatusBadge } from "@/components/admin/ui/Badge";
 import { SaveStatus } from "@/components/admin/ui/SaveStatus";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { cn } from "@/lib/admin/ui/cn";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatRelative } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { useIntentKey } from "@/lib/use-intent-key";
@@ -66,7 +66,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
       toast.success("Copy made", { description: "You're now editing the copy. It has its own link." });
       router.push(`/admin/itineraries/${id}`);
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't make a copy."));
+      toastError("Couldn't make a copy", e);
       setBusy(null);
     }
   };
@@ -80,7 +80,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
       refreshLists();
       toast.success(value ? "Archived" : "Restored");
     } catch (e) {
-      toast.error(errorMessage(e, value ? "Couldn't archive it." : "Couldn't restore it."));
+      toastError(value ? "Couldn't archive it" : "Couldn't restore it", e);
     } finally {
       setBusy(null);
     }
@@ -95,7 +95,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
       setDialog(null);
       toast.success("New link made", { description: "The old link no longer opens the plan." });
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't make a new link."));
+      toastError("Couldn't make a new link", e);
     } finally {
       setBusy(null);
     }
@@ -109,7 +109,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
       toast.success("Itinerary deleted");
       router.replace("/admin/itineraries");
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't delete it."));
+      toastError("Couldn't delete it", e);
       setBusy(null);
     }
   };
@@ -147,7 +147,7 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
             <span className="oxd-num">{detail.reference}</span>
           </p>
         </div>
-        <SaveStatus state={it.state} onRetry={it.retry} />
+        <SaveStatus state={it.state} error={it.error} onRetry={it.retry} />
         <div className="flex items-center gap-2">
           {shared && <CopyButton value={link} what="Guest link" label="Copy link" />}
           {primary}
@@ -191,10 +191,10 @@ export function ItineraryEditor({ initial, emailConfigured }: { initial: Itinera
       <StatusBanner detail={detail} state={it.state} guest={guest} now={now}>
         {it.state === "conflict" ? (
           <>
-            <Button size="sm" variant="secondary" onClick={() => void it.loadLatest().catch((e) => toast.error(errorMessage(e, "Couldn't load it.")))}>
+            <Button size="sm" variant="secondary" onClick={() => void it.loadLatest().catch((e) => toastError("Couldn't load the latest version", e))}>
               Load their version
             </Button>
-            <Button size="sm" variant="primary" onClick={() => void it.keepMine().catch((e) => toast.error(errorMessage(e, "Couldn't save.")))}>
+            <Button size="sm" variant="primary" onClick={() => void it.keepMine().catch((e) => toastError("Couldn't save your version", e))}>
               Keep mine
             </Button>
           </>

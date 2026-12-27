@@ -9,6 +9,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import type { PlanDay } from "@/lib/itinerary/days";
 import type { ItineraryDetail } from "@/lib/itinerary/types";
 import { itineraryApi } from "./api";
@@ -96,6 +99,7 @@ export function useItineraryDoc(initial: ItineraryDetail) {
       intent.reset();
       version.current = itinerary.version;
       savedJson.current = json;
+      toast.dismiss(`autosave-${initial.id}`);
       setDetail(itinerary);
       setState(dirty() ? "pending" : "saved");
       return itinerary;
@@ -108,7 +112,13 @@ export function useItineraryDoc(initial: ItineraryDetail) {
         setState("locked");
       } else {
         setState("error");
-        setError(e instanceof Error ? e.message : "Couldn't save");
+        setError(errorMessage(e, "Couldn't save your latest changes."));
+        // One toast per editor, replaced rather than stacked while typing goes on.
+        // An ended sign-in asks for the password over the editor; the text stays here.
+        toastError("Your latest changes aren't saved", e, {
+          id: `autosave-${initial.id}`,
+          state: "They're still on screen. Press Retry save at the top, or keep editing and it tries again.",
+        });
       }
       throw e;
     }

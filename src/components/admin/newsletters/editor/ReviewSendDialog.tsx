@@ -16,7 +16,8 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { Icon } from "@/components/admin/ui/Icon";
 import { cn } from "@/lib/admin/ui/cn";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { errorMessage, outcomeUnknown } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { formatCount } from "@/lib/admin/ui/format";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { useNow } from "@/lib/admin/ui/use-now";
@@ -100,6 +101,7 @@ export function ReviewSendDialog({
   const ready = checked && checked.issues.length === 0 && count !== undefined && count > 0 && !slotProblem;
 
   const go = async () => {
+    if (busy) return;
     setBusy(true);
     setFailure(null);
     try {
@@ -117,7 +119,12 @@ export function ReviewSendDialog({
         onClose();
       }
     } catch (e) {
-      setFailure(errorMessage(e, "That didn't go through."));
+      reportIfSessionExpired(e);
+      setFailure(
+        outcomeUnknown(e)
+          ? `${errorMessage(e)} It may have gone through: press the button again to find out. It won't send twice.`
+          : errorMessage(e, when === "now" ? "It didn't send. Try again." : "It wasn't scheduled. Try again.")
+      );
     } finally {
       setBusy(false);
     }
@@ -133,7 +140,8 @@ export function ReviewSendDialog({
   return (
     <Modal
       open={open}
-      onClose={busy ? () => {} : onClose}
+      onClose={onClose}
+      busy={busy}
       size="md"
       title="Review and send"
       footer={

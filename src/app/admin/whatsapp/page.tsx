@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { plainText } from "@/lib/admin/ui/errors";
 import { formatCount, formatDateTime } from "@/lib/admin/ui/format";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
@@ -203,10 +204,10 @@ function TestSender({ numbers }: { numbers: Setup["testNumbers"] }) {
       intent.reset();
       setResult(message);
       if (message.status === "SENT") toast.success("Test message sent", { description: `To ${message.to}. It should arrive in a few seconds.` });
-      else toast.error("Test message not sent", { description: message.reason ?? undefined });
+      else toast.error("Test message not sent", { description: plainText(message.reason, "WhatsApp didn't accept it. Check the number and the setup above.") });
       await qc.invalidateQueries({ queryKey: ["admin", "whatsapp"] });
     },
-    onError: (e) => toast.error("Couldn't send the test message", { description: errorMessage(e) }),
+    onError: (e) => toastError("Couldn't send the test message", e),
   });
 
   if (numbers.length === 0) {

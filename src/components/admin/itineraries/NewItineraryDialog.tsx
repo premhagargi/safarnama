@@ -1,16 +1,16 @@
 "use client";
 
 /** Start an itinerary: from one of the site's trips (days filled in) or from a blank day. */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
+import { focusFirstError } from "@/lib/admin/ui/focus-first-error";
 import { Modal } from "@/components/admin/ui/Modal";
 import { Button } from "@/components/admin/ui/Button";
 import { Field, Input, Select } from "@/components/admin/ui/Field";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { isEmail } from "@/lib/itinerary/days";
 import { itineraryApi } from "./api";
@@ -34,9 +34,14 @@ export function NewItineraryDialog({ open, onClose, inquiryId }: { open: boolean
   const tripError = tried && start === "trip" && !trip ? "Pick a trip, or start blank" : null;
   const emailError = tried && email.trim() && !isEmail(email.trim()) ? "This email doesn't look right" : null;
 
+  const formRef = useRef<HTMLFormElement>(null);
   const create = async () => {
+    if (busy) return;
     setTried(true);
-    if ((start === "trip" && !trip) || (email.trim() && !isEmail(email.trim()))) return;
+    if ((start === "trip" && !trip) || (email.trim() && !isEmail(email.trim()))) {
+      focusFirstError(formRef.current);
+      return;
+    }
     setBusy(true);
     const body = {
       ...(start === "trip" ? { fromTrip: trip } : {}),
@@ -50,7 +55,7 @@ export function NewItineraryDialog({ open, onClose, inquiryId }: { open: boolean
       void qc.invalidateQueries({ queryKey: ["admin", "itineraries"] });
       router.push(`/admin/itineraries/${id}`);
     } catch (e) {
-      toast.error("Couldn't start the itinerary", { description: errorMessage(e) });
+      toastError("Couldn't start the itinerary", e);
       setBusy(false);
     }
   };
@@ -58,7 +63,8 @@ export function NewItineraryDialog({ open, onClose, inquiryId }: { open: boolean
   return (
     <Modal
       open={open}
-      onClose={busy ? () => {} : onClose}
+      onClose={onClose}
+      busy={busy}
       title="New itinerary"
       description={inquiryId ? "For the guest on this enquiry. Their name and email come across." : "A day-by-day plan you can tailor and share with a guest."}
       footer={
@@ -73,6 +79,8 @@ export function NewItineraryDialog({ open, onClose, inquiryId }: { open: boolean
       }
     >
       <form
+        ref={formRef}
+        noValidate
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();

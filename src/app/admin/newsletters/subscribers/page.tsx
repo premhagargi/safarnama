@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
@@ -193,7 +194,7 @@ function SubscriberDrawer({ subscriber: s, onClose, onChanged }: { subscriber: S
       onChanged();
       onClose();
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't erase them."));
+      toastError("Couldn't erase them", e);
     } finally {
       setBusy(null);
     }

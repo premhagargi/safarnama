@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
 import { formatDate, formatDateTime } from "@/lib/admin/ui/format";
@@ -382,7 +383,7 @@ export function BookingDocumentsSection({ bookingNumber }: { bookingNumber: stri
       intent.reset();
       toast.success("Upload link sent");
     } catch (e) {
-      toast.error(errorMessage(e, "The email didn't go out."));
+      toastError("The upload link email didn't go out", e);
     } finally {
       await refresh();
       setSending(false);
