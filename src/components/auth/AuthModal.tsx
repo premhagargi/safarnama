@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, guestMessage } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
@@ -153,11 +153,11 @@ export function AuthForm({
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      const msg = "Please enter a valid email address.";
-      setError(msg);
-      toast.error("Invalid email", { description: msg });
+      setError(cleanEmail ? "That email doesn't look complete. Check it, for example name@gmail.com." : "Enter your email address to get a sign-in code.");
+      document.getElementById("auth-email")?.focus();
       return;
     }
+    const resending = step === "otp";
 
     setBusy(true);
     try {
@@ -173,11 +173,11 @@ export function AuthForm({
       setOtpCode("");
       setResendSeconds(30);
       setStep("otp");
-      toast.success("Verification code sent", { description: `A 6-digit code was sent to ${cleanEmail}` });
+      toast.success(resending ? "New code sent" : "Code sent", { description: `Check ${cleanEmail}. It works for 10 minutes.` });
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to send verification code. Please try again.";
+      const msg = guestMessage(err, "We couldn't send the code. Check your connection and try again.");
       setError(msg);
-      toast.error("Failed to send code", { description: msg });
+      toast.error("Couldn't send the code", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -188,9 +188,8 @@ export function AuthForm({
     async (rawCode: string) => {
       const cleanOtp = rawCode.replace(/\D/g, "").slice(0, 6);
       if (cleanOtp.length < 6) {
-        const msg = "Please enter the complete 6-digit verification code.";
-        setError(msg);
-        toast.error("Invalid code", { description: msg });
+        setError("Enter all 6 digits from the email.");
+        otpRefs.current[Math.min(5, cleanOtp.length)]?.focus();
         return;
       }
       if (verifyingRef.current) return;
@@ -209,7 +208,7 @@ export function AuthForm({
           timeoutMs: 30_000,
         });
 
-        toast.success("You're signed in", { description: `Signed in as ${userRes.email}` });
+        toast.success("You're signed in", { description: userRes.email });
 
         const hasProperName = userRes.name && userRes.name !== userRes.email.split("@")[0];
         if (!hasProperName) {
@@ -222,9 +221,7 @@ export function AuthForm({
         const msg =
           err instanceof ApiError && err.code === "TIMEOUT"
             ? "Signing in is taking longer than usual. Press Verify to try the same code again."
-            : err instanceof ApiError
-            ? err.message
-            : "Invalid or expired verification code. Please try again.";
+            : guestMessage(err, "Invalid or expired verification code. Please try again.");
         // Shown under the code boxes; a toast as well would say it twice.
         setError(msg);
       } finally {
@@ -244,9 +241,11 @@ export function AuthForm({
   async function handleCompleteName(e: FormEvent) {
     e.preventDefault();
     if (!newName.trim() || newName.trim().length < 2) {
-      setError("Please enter your name (minimum 2 characters).");
+      setError("Enter your full name, at least two letters.");
+      document.getElementById("auth-new-name")?.focus();
       return;
     }
+    setError(null);
 
     setBusy(true);
     try {
@@ -258,7 +257,7 @@ export function AuthForm({
         },
       });
 
-      toast.success("Profile updated", { description: `Welcome to the cohort, ${newName.trim()}!` });
+      toast.success(`Welcome, ${newName.trim().split(/\s+/)[0]}`, { description: "Your name is saved to your account." });
 
       if (authenticatedUser) {
         finalizeAuthentication({
@@ -272,7 +271,8 @@ export function AuthForm({
         router.refresh();
       }
     } catch {
-      // Continue anyway if profile update fails
+      // They're signed in either way; say the name didn't stick so it can be added later.
+      toast.warning("You're signed in, but your name didn't save", { description: "Add it any time in Account, Personal information." });
       if (authenticatedUser) finalizeAuthentication(authenticatedUser);
     } finally {
       setBusy(false);
@@ -286,11 +286,13 @@ export function AuthForm({
 
     const identifier = passwordEmailOrPhone.trim();
     if (!identifier) {
-      setError("Please enter your email or phone number.");
+      setError("Enter your email or phone number.");
+      document.getElementById("pwd-ident")?.focus();
       return;
     }
     if (!password.trim()) {
-      setError("Please enter your password.");
+      setError("Enter your password.");
+      document.getElementById("pwd-val")?.focus();
       return;
     }
 
@@ -300,17 +302,15 @@ export function AuthForm({
         body: { email: identifier, password: password.trim() },
       });
 
-      toast.success("Signed in", { description: "Welcome back." });
+      toast.success("You're signed in", { description: "Welcome back." });
       finalizeAuthentication(userRes);
     } catch (err: unknown) {
       const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
-          ? "Invalid email, phone number, or password."
-          : err instanceof ApiError
-          ? err.message
-          : "Authentication failed. Please check your credentials.";
+          ? "That email or phone and password don't match. Check both, or sign in with a code instead."
+          : guestMessage(err, "We couldn't sign you in. Check your connection and try again.");
       setError(msg);
-      toast.error("Sign in failed", { description: msg });
+      toast.error("Couldn't sign you in", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -337,18 +337,18 @@ export function AuthForm({
             : step === "otp"
             ? "Check your email"
             : mode === "password"
-            ? "Sign In With Password"
-            : title || (tripName ? "Sign in to reserve your seat" : "Sign In or Register")}
+            ? "Sign in with your password"
+            : title || (tripName ? "Sign in to reserve your seat" : "Sign in or create an account")}
         </h2>
 
         <p className="mt-1 t-body-sm text-ink-muted max-w-xs">
           {step === "welcome_name"
-            ? "Let us know your name so we can personalize your journey documents."
+            ? "Your name goes on your tickets and trip documents."
             : step === "otp"
             ? "Enter the 6-digit code we sent to"
             : mode === "password"
-            ? "Enter your credentials to access your account."
-            : subtitle || (tripName ? `Proceed with your reservation for ${tripName}.` : "Enter your email address to continue.")}
+            ? "Use the email or phone on your account."
+            : subtitle || (tripName ? `Then carry on booking ${tripName}.` : "We'll email you a 6-digit code. No password needed.")}
         </p>
         {step === "otp" && mode === "otp" && (
           <p className="mt-1 flex max-w-full items-center justify-center gap-2 t-body-sm">
@@ -371,7 +371,7 @@ export function AuthForm({
 
       {/* Error Alert */}
       {error && !(mode === "otp" && step === "otp") && (
-        <div className="mb-4 rounded-2xl border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
+        <div role="alert" id="auth-form-error" className="mb-4 rounded-2xl border border-crimson/30 bg-crimson/5 p-3 t-body-sm text-crimson-deep flex items-start gap-2">
           <Icon name="alert" size={16} strokeWidth={2} className="shrink-0 text-crimson mt-0.5" />
           <span>{error}</span>
         </div>
@@ -381,18 +381,23 @@ export function AuthForm({
       {mode === "otp" ? (
         step === "identify" ? (
           /* STEP 1: Single Email Input */
-          <form onSubmit={handleSendOtp} className="grid gap-4">
+          <form onSubmit={handleSendOtp} noValidate className="grid gap-4">
             <div className="grid gap-1.5">
               <label htmlFor="auth-email" className="t-body-sm font-semibold text-ink-soft">
-                Email Address
+                Email address
               </label>
               <input
                 id="auth-email"
                 type="email"
-                required
+                autoComplete="email"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "auth-form-error" : undefined}
                 placeholder="e.g. name@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError(null);
+                }}
                 className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
               />
             </div>
@@ -408,7 +413,7 @@ export function AuthForm({
                   <span>Sending code…</span>
                 </>
               ) : (
-                <span>Continue →</span>
+                <span>Email me a code</span>
               )}
             </button>
 
@@ -558,16 +563,17 @@ export function AuthForm({
           </form>
         ) : (
           /* STEP 3: Only for New Users — Full Name */
-          <form onSubmit={handleCompleteName} className="grid gap-4">
+          <form onSubmit={handleCompleteName} noValidate className="grid gap-4">
             <div className="grid gap-1.5">
               <label htmlFor="auth-new-name" className="t-body-sm font-semibold text-ink-soft">
-                Your Full Name <span className="text-crimson">*</span>
+                Your full name
               </label>
               <input
                 id="auth-new-name"
                 type="text"
-                required
-                placeholder="e.g. Prem Hagaragi"
+                autoComplete="name"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "auth-form-error" : undefined}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
@@ -576,12 +582,13 @@ export function AuthForm({
 
             <div className="grid gap-1.5">
               <label htmlFor="auth-new-phone" className="t-body-sm font-semibold text-ink-soft">
-                Mobile Number <span className="text-ink-muted font-normal">(Optional for updates)</span>
+                Mobile number <span className="text-ink-muted font-normal">(optional, for trip updates)</span>
               </label>
               <input
                 id="auth-new-phone"
                 type="tel"
-                placeholder="e.g. +91 98765 43210"
+                autoComplete="tel"
+                placeholder="+91 98765 43210"
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
                 className="h-11 w-full rounded-full border border-paper-line bg-paper-0 px-4.5 text-base text-ink placeholder:text-ink-muted/60 outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink"
@@ -599,21 +606,21 @@ export function AuthForm({
                   <span>Saving…</span>
                 </>
               ) : (
-                <span>Complete Setup & Enter →</span>
+                <span>Save and continue</span>
               )}
             </button>
           </form>
         )
       ) : (
         /* Mode: Password Login */
-        <form onSubmit={handlePasswordLogin} className="grid gap-4">
+        <form onSubmit={handlePasswordLogin} noValidate className="grid gap-4">
           <div className="grid gap-1.5">
             <label htmlFor="pwd-ident" className="t-body-sm font-semibold text-ink-soft">
-              Email Address or Phone
+              Email or phone
             </label>
             <input
               id="pwd-ident"
-              required
+              autoComplete="username"
               value={passwordEmailOrPhone}
               onChange={(e) => setPasswordEmailOrPhone(e.target.value)}
               placeholder="e.g. name@example.com or +91 98765 43210"
@@ -629,7 +636,7 @@ export function AuthForm({
               <input
                 id="pwd-val"
                 type={showPassword ? "text" : "password"}
-                required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -657,7 +664,7 @@ export function AuthForm({
                 <span>Signing in…</span>
               </>
             ) : (
-              <span>Sign In →</span>
+              <span>Sign in</span>
             )}
           </button>
 
@@ -672,7 +679,7 @@ export function AuthForm({
               }}
               className="t-body-sm text-ink-muted hover:text-ink underline underline-offset-2 cursor-pointer"
             >
-              Sign in with one-time verification code instead
+              Sign in with an email code instead
             </button>
           </div>
         </form>
