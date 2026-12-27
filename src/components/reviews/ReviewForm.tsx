@@ -2,7 +2,7 @@
 
 import { Spot } from "@/components/art/Spot";
 import { useRef, useState, type FormEvent } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import { RATING_WORDS, REVIEW_MAX, REVIEW_NAME_MAX } from "@/lib/reviews/rules";
 
 const STAR = "M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45 6.19 20.5l1.11-6.47L2.6 9.45l6.5-.95Z";
@@ -59,7 +59,7 @@ export function ReviewForm({
       requestAnimationFrame(() => thanksRef.current?.focus());
     } catch (err) {
       setPhase("write");
-      setProblem({ field: "form", message: err instanceof ApiError ? err.message : "We couldn't save your review. Please try again." });
+      setProblem({ field: "form", message: guestMessage(err, "We couldn't save your review. Please try again.") });
     }
   };
 
