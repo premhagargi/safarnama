@@ -34,6 +34,12 @@ export const persistOptions = {
 if (Platform.OS !== "web") {
   onlineManager.setEventListener((setOnline) => {
     const sub = Network.addNetworkStateListener((s) => setOnline(s.isConnected !== false));
+    // The listener only hears changes. An app opened with no signal has to ask once.
+    Network.getNetworkStateAsync()
+      .then((s) => setOnline(s.isConnected !== false))
+      .catch(() => {
+        /* Unknown: stay with "online", and let a failed call say otherwise. */
+      });
     return () => sub.remove();
   });
   AppState.addEventListener("change", (s) => focusManager.setFocused(s === "active"));

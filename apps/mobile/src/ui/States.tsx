@@ -1,8 +1,10 @@
+import { onlineManager } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { color, space } from "~/theme/tokens";
 import { Button } from "./Button";
+import { toast } from "./toast";
 import { Txt } from "./Txt";
 
 /** A calm message with one way forward. For empty screens and for things that went wrong. */
@@ -18,10 +20,15 @@ export function Notice({ title, text, children, style }: { title: string; text?:
   );
 }
 
-export function Trouble({ title, text, onRetry, busy }: { title: string; text?: string; onRetry: () => void; busy?: boolean }) {
+export function Trouble({ title, text, onRetry, busy, network = true }: { title: string; text?: string; onRetry: () => void; busy?: boolean; /** Loading something from the site, so a lost signal is the likely reason. */ network?: boolean }) {
+  const retry = () => {
+    // With no signal the retry waits for one. Say so, rather than seem to do nothing.
+    if (network && !onlineManager.isOnline()) toast("You’re offline. This loads by itself once you’re back online.");
+    onRetry();
+  };
   return (
     <Notice title={title} text={text}>
-      <Button label="Try again" onPress={onRetry} busy={busy} />
+      <Button label="Try again" busyLabel="Trying again" onPress={retry} busy={busy} />
     </Notice>
   );
 }

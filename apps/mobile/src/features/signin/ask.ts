@@ -10,6 +10,7 @@ export const WHY = {
   saved: "Then your saved trips are on any phone you use.",
   club: "Then we can put the Club on your name.",
   help: "Then you can see our answers and your past questions.",
+  again: "You were signed out on this phone. Sign in again and you’ll carry on where you were.",
 } as const;
 export type Why = keyof typeof WHY;
 

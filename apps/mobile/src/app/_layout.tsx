@@ -12,10 +12,13 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useNotifications } from "~/features/notify/notify";
+import { withGuest } from "~/features/signin/ask";
 import { welcomedStore } from "~/lib/prefs";
 import { persistOptions, queryClient } from "~/lib/query";
 import { report } from "~/lib/report";
+import { sessionEndedSeen, useSessionEnded } from "~/lib/session";
 import { color } from "~/theme/tokens";
+import { OfflineNote } from "~/ui/Offline";
 import { Trouble } from "~/ui/States";
 import { ToastHost } from "~/ui/toast";
 
@@ -65,6 +68,8 @@ export default function RootLayout() {
               <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>
             <Notifications />
+            <SessionEnded />
+            <OfflineNote />
             <ToastHost />
           </PersistQueryClientProvider>
         </KeyboardProvider>
@@ -80,11 +85,26 @@ function Notifications() {
   return null;
 }
 
+/** The site ended the session: ask once to sign in again, over the screen they were on. */
+function SessionEnded() {
+  const ended = useSessionEnded();
+  useEffect(() => {
+    if (!ended) return;
+    // After the screen that noticed has drawn its signed-out state, so the sheet opens over it.
+    const frame = requestAnimationFrame(() => {
+      sessionEndedSeen();
+      withGuest("again");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ended]);
+  return null;
+}
+
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => report(error, { where: "screen" }), [error]);
   return (
     <View style={[styles.fill, styles.page]}>
-      <Trouble title="This screen stopped working." text="Your bookings are safe. Try it again, and if it keeps happening, call us." onRetry={() => void retry()} />
+      <Trouble title="This screen stopped working." text="Your bookings are safe. Try it again, and if it keeps happening, call us." onRetry={() => void retry()} network={false} />
     </View>
   );
 }

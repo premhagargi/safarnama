@@ -29,8 +29,14 @@ let tokens: Tokens | null = null;
 export const useGuest = () => guestStore.useValue();
 export const currentGuest = () => guestStore.get();
 
+/** True when the site ended the session by itself, until the app has asked them to sign in again. Never after Sign out. */
+const endedStore = createStore(false);
+export const useSessionEnded = () => endedStore.useValue();
+export const sessionEndedSeen = () => endedStore.set(false);
+
 async function keep(guest: Guest, next: Tokens) {
   tokens = next;
+  endedStore.set(false);
   guestStore.set(guest);
   await vault.write(KEY, JSON.stringify({ guest, tokens: next })).catch((e) => report(e, { where: "session.keep" }));
 }
@@ -97,6 +103,12 @@ const ready = (async () => {
   }
 })();
 
+/** Signed out by the site, not by them: the app says so once and offers to sign in again. */
+async function ended() {
+  await forget();
+  endedStore.set(true);
+}
+
 let renewing: Promise<string | null> | null = null;
 
 /** Every call that finds the token old waits for the same new one. */
@@ -105,7 +117,7 @@ function renew(): Promise<string | null> {
     const guest = guestStore.get();
     const refreshToken = tokens?.refreshToken;
     if (!guest || !refreshToken) {
-      if (guest) await forget();
+      if (guest) await ended();
       return null;
     }
     try {
@@ -115,7 +127,7 @@ function renew(): Promise<string | null> {
     } catch (e) {
       // Only a clear "sign in again" ends the session. No signal, or trouble on our side, leaves it be.
       if (!(e instanceof ApiError) || e.status !== 401) throw e;
-      await forget();
+      await ended();
       return null;
     }
   })().finally(() => {
