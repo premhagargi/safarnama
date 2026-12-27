@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { Icon } from "@/components/ui/Icon";
 import { QrCode } from "./QrCode";
@@ -69,9 +69,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       ]);
       setData({ me: m, refs, board });
     } catch (e) {
-      const msg = e instanceof ApiError ? e.message : "Something went wrong.";
-      setErr(msg);
-      toast.error("Failed to load scout data", { description: msg });
+      setErr(guestMessage(e, "Check your connection and try again."));
     }
   }, []);
 
@@ -86,10 +84,10 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       await navigator.clipboard.writeText(text);
       setCopied(key);
       const isCode = key === "code" || (!text.startsWith("http") && text.length < 20);
-      toast.success(isCode ? "Referral Code Copied" : "Referral Link Copied", { description: text });
+      toast.success(isCode ? "Referral code copied" : "Referral link copied", { description: text });
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
     } catch {
-      toast.error("Could not copy link", { description: "Please copy it directly from your screen." });
+      toast.error("Couldn't copy it", { description: `Select it and copy it yourself: ${text}` });
     }
   };
 
@@ -113,7 +111,26 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       </Frame>
     );
   }
-  if (err) return <Frame><p role="alert" className="text-ink">{err}</p></Frame>;
+  if (err) {
+    return (
+      <Frame>
+        <div role="alert" className="grid justify-items-start gap-4">
+          <h1 className="t-display-m">We couldn&rsquo;t load your trail.</h1>
+          <p className="text-ink-soft">{err}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setErr(null);
+              void load();
+            }}
+            className="btn btn-primary-paper"
+          >
+            Try again
+          </button>
+        </div>
+      </Frame>
+    );
+  }
   if (!data) return <Frame><p className="text-ink-muted" role="status">Loading your trail…</p></Frame>;
 
   const { me: m, refs, board } = data;

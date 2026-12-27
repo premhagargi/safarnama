@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { api, rememberReferral } from "@/lib/client-api";
+import { ApiError, api, guestMessage, rememberReferral } from "@/lib/client-api";
 import { toast } from "sonner";
 import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
@@ -26,8 +26,10 @@ const SAFE = /^(tours|vacations|destinations)\/[a-z0-9-]+$/i;
  *  4. Takes you where the link pointed, after a beat to read who invited you.
  */
 export function ReferralLanding({ code, rest }: { code: string; rest: string[] }) {
-  const [state, setState] = useState<"loading" | "valid" | "invalid">("loading");
+  const [state, setState] = useState<"loading" | "valid" | "invalid" | "failed">("loading");
   const [info, setInfo] = useState<Unlock | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const dest = rest.join("/");
   const target = SAFE.test(dest) ? `/${dest}/` : "/destinations/";
@@ -46,29 +48,31 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
         }
         const [track, unlock] = await Promise.all([
           first ? api<{ valid: boolean }>("/api/scouts/referrals/track", { body: { code } }) : Promise.resolve({ valid: true }),
-          api<Unlock>(`/api/scouts/${encodeURIComponent(code)}/unlock`).catch(() => null),
+          // Only "no such code" means the link is wrong; anything else is worth another try.
+          api<Unlock>(`/api/scouts/${encodeURIComponent(code)}/unlock`).catch((e) => {
+            if (e instanceof ApiError && e.status === 404) return null;
+            throw e;
+          }),
         ]);
         if (off) return;
         if (track.valid && unlock) {
           rememberReferral(code);
           setInfo(unlock);
           setState("valid");
-          toast.success("Scout invitation activated", { description: `Referred by ${unlock.referredBy}. Benefits unlocked.` });
+          toast.success(`Invitation from ${unlock.referredBy}`, { description: "We'll remember who sent you for 30 days." });
         } else {
           setState("invalid");
-          toast.error("Invalid invitation", { description: "This referral link is unrecognized or expired." });
         }
-      } catch {
-        if (!off) {
-          setState("invalid");
-          toast.error("Invitation error", { description: "Could not verify referral code." });
-        }
+      } catch (e) {
+        if (off) return;
+        setFailure(guestMessage(e, "Check your connection and try again."));
+        setState("failed");
       }
     })();
     return () => {
       off = true;
     };
-  }, [code]);
+  }, [code, attempt]);
 
   useEffect(() => {
     if (state !== "valid") return;
@@ -105,6 +109,24 @@ export function ReferralLanding({ code, rest }: { code: string; rest: string[] }
             </div>
             <p data-ref-in className="text-[0.8125rem] text-ink-muted">We&rsquo;ll remember who sent you for 30 days, so they&rsquo;re credited if you book.</p>
           </>
+        ) : state === "failed" ? (
+          <div role="alert" className="grid justify-items-start gap-6">
+            <h1 className="t-display-l text-ink">We couldn&rsquo;t open your invitation.</h1>
+            <p className="text-ink-soft">{failure}</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setState("loading");
+                  setAttempt((a) => a + 1);
+                }}
+                className="btn btn-crimson"
+              >
+                Try again
+              </button>
+              <Link href={target} className="btn btn-ghost-paper">Go to the site</Link>
+            </div>
+          </div>
         ) : (
           <>
             <h1 className="t-display-l text-ink">That link <em className="font-normal italic text-crimson">has wandered off.</em></h1>

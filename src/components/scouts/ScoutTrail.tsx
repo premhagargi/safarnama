@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { ApiError, api } from "@/lib/client-api";
+import { ApiError, api, guestMessage } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { ORIGINS } from "@/data/origins";
 import { Icon } from "@/components/ui/Icon";
@@ -207,7 +207,7 @@ export function ScoutTrail({ places }: { places: TrailPlace[] }) {
         setStage("done");
         toast.success("Welcome back", { description: "Your Scout passport is active." });
       } else {
-        const msg = e instanceof ApiError ? e.message : "Something went wrong. Please try again.";
+        const msg = guestMessage(e, "That didn't go through. Try again.");
         setError(msg);
         toast.error("Onboarding failed", { description: msg });
       }

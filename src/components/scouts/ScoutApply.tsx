@@ -3,7 +3,7 @@
 import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
-import { ApiError, submitInquiry } from "@/lib/client-api";
+import { submitInquiry, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
 
@@ -34,9 +34,9 @@ export function ScoutApply() {
       toast.success("Application submitted", { description: "We review every application and will send your access code." });
     } catch (err) {
       setState("idle");
-      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      const msg = guestMessage(err, "That didn't go through. Try again.");
       setError(msg);
-      toast.error("Application failed", { description: msg });
+      toast.error("Your application wasn't sent", { description: msg });
     }
   }
 
