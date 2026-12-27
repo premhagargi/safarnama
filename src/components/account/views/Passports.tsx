@@ -13,7 +13,7 @@ import { ScanEntry } from "@/components/passports/scan/ScanEntry";
 import { plainNationality } from "@passport/core/countries";
 import type { Field } from "@passport/core/types";
 import type { Scan } from "@/lib/passport-scan/page-reader";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, guestMessage } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { checkPassport, NATIONALITIES, SEXES, type PassportField, type PassportStatus, type PassportView } from "@/lib/passports/rules";
@@ -42,7 +42,7 @@ function usePassports() {
 }
 
 export function Passports() {
-  const { data: rows, isPending, isError, error, refetch } = usePassports();
+  const { data: rows, isPending, isError, error, isFetching, refetch } = usePassports();
   const [editing, setEditing] = useState<Row | null>(null);
   const [revealing, setRevealing] = useState<Row | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
@@ -57,7 +57,7 @@ export function Passports() {
       ) : notReady ? (
         <Intro art title="Saved passports aren't open yet" text="We're finishing the last safety checks. Your trips can still collect passports from the link we email you." />
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="your passports" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
         <StartWithYours onReady={setEditing} />
       ) : (
@@ -109,7 +109,7 @@ function StartWithYours({ onReady }: { onReady: (row: Row) => void }) {
       await qc.invalidateQueries({ queryKey: KEY });
       onReady({ id: res.traveller.id, fullName: res.traveller.fullName, relationship: "SELF", isLead: true, passport: null, unreadable: false });
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+      setProblem(guestMessage(err, "That didn't work. Try again."));
     } finally {
       setBusy(false);
     }
@@ -335,7 +335,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
       onClose();
     } catch (err) {
       if (err instanceof ApiError && err.code?.startsWith("FIELD_")) fail(err.code.slice(6) as PassportField, err.message);
-      else fail("form", err instanceof ApiError ? err.message : "We couldn't save it. Try again.");
+      else fail("form", guestMessage(err, "We couldn't save it. Try again."));
     } finally {
       setBusy(false);
     }
@@ -525,7 +525,7 @@ function RevealNumber({ row, onClose }: { row: Row | null; onClose: () => void }
       setNumber(res.number);
       setLeft(SHOW_FOR);
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+      setProblem(guestMessage(err, "That didn't work. Try again."));
     } finally {
       setBusy(false);
     }
@@ -631,7 +631,7 @@ function DeletePassport({ row, onClose }: { row: Row | null; onClose: () => void
       toast.success("Passport deleted");
       onClose();
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "We couldn't delete it. Try again.");
+      setProblem(guestMessage(err, "We couldn't delete it. Try again."));
     } finally {
       setBusy(false);
     }

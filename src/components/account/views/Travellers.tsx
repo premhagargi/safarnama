@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
-import { api, ApiError } from "@/lib/client-api";
+import { Spinner } from "@/components/ui/Spinner";
+import { api } from "@/lib/client-api";
+import { toastError } from "@/lib/error-toast";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { useTravellers } from "../data";
 import type { SavedTravellerItem } from "../types";
@@ -50,37 +52,51 @@ const toDraft = (t: SavedTravellerItem): Draft => ({
 const label = (options: string[][], value: string | null) => options.find(([v]) => v === value)?.[1];
 
 export function Travellers() {
-  const { data: travellers, isPending, isError, refetch } = useTravellers();
+  const { data: travellers, isPending, isError, error, isFetching, refetch } = useTravellers();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"save" | "remove" | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const busy = pending !== null;
 
-  const set = (key: keyof Draft, value: string | boolean) => setDraft((d) => (d ? { ...d, [key]: value } : d));
+  const set = (key: keyof Draft, value: string | boolean) => {
+    if (key === "fullName") setNameError(null);
+    setDraft((d) => (d ? { ...d, [key]: value } : d));
+  };
+  const open = (next: Draft) => {
+    setNameError(null);
+    setDraft(next);
+  };
   const add = () => {
     const first = !travellers?.length;
-    setDraft({ ...BLANK, relationship: first ? "SELF" : "FRIEND", isLead: first });
+    open({ ...BLANK, relationship: first ? "SELF" : "FRIEND", isLead: first });
   };
 
   const intent = useIntentKey();
 
-  const run = async (request: () => Promise<unknown>, done: string) => {
-    setBusy(true);
+  // On failure the dialog stays open with everything typed, and the toast offers the same step again.
+  const run = async (kind: "save" | "remove", request: () => Promise<unknown>, done: string, failed: string, again: () => void) => {
+    setPending(kind);
     try {
       await request();
       toast.success(done);
       intent.reset();
       setDraft(null);
-      await refetch();
+      void refetch();
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : "Something went wrong.");
+      toastError(failed, e, { retry: again });
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   };
 
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!draft) return;
-    if (draft.fullName.trim().length < 2) return void toast.error("Enter the full name.");
+  const save = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!draft || busy) return;
+    if (draft.fullName.trim().length < 2) {
+      setNameError("Enter their full name, as it is on their ID.");
+      document.getElementById("traveller-fullName")?.focus();
+      return;
+    }
     const { id, savedLast4: _saved, removeId, idNumber: typed, idType, ...fields } = draft;
     const idNumber = typed.trim();
     const body = {
@@ -93,18 +109,25 @@ export function Travellers() {
       // Sent only when it changes: an empty box keeps the saved number.
       ...(idNumber ? { idType, idNumber } : removeId ? { idNumber: "" } : {}),
     };
+    const name = body.fullName;
     void run(
+      "save",
       () =>
         id
           ? api(`/api/user/travellers/${id}`, { method: "PATCH", body })
           : api("/api/user/travellers", { method: "POST", body, idempotencyKey: intent.keyFor(body) }),
-      id ? "Traveller updated" : "Traveller added",
+      id ? `${name}'s details saved` : `${name} added to your travellers`,
+      `Couldn't save ${name}`,
+      // Sends the form as it is now, so anything changed since is included.
+      () => (document.getElementById("traveller-form") as HTMLFormElement | null)?.requestSubmit(),
     );
   };
 
-  const remove = () => {
-    if (!draft?.id || !window.confirm(`Remove ${draft.fullName}?`)) return;
-    void run(() => api(`/api/user/travellers/${draft.id}`, { method: "DELETE" }), "Traveller removed");
+  const remove = (confirmed = false) => {
+    if (!draft?.id || busy) return;
+    if (!confirmed && !window.confirm(`Remove ${draft.fullName} from your travellers?`)) return;
+    const { id, fullName } = draft;
+    void run("remove", () => api(`/api/user/travellers/${id}`, { method: "DELETE" }), `${fullName} removed`, `Couldn't remove ${fullName}`, () => remove(true));
   };
 
   const select = (key: keyof typeof SELECTS, title: string) => (
@@ -121,19 +144,29 @@ export function Travellers() {
     </label>
   );
 
-  const input = (key: "fullName" | "dateOfBirth" | "phone" | "email" | "idNumber", title: string, type = "text", placeholder = "") => (
-    <label className="grid gap-1.5 text-sm font-semibold">
-      {title}
-      <input
-        type={type}
-        required={key === "fullName"}
-        value={draft?.[key] ?? ""}
-        onChange={(e) => set(key, e.target.value)}
-        placeholder={placeholder}
-        className={fieldClass}
-      />
-    </label>
-  );
+  const input = (key: "fullName" | "dateOfBirth" | "phone" | "email" | "idNumber", title: string, type = "text", placeholder = "") => {
+    const error = key === "fullName" ? nameError : null;
+    return (
+      <label className="grid gap-1.5 text-sm font-semibold">
+        {title}
+        <input
+          id={`traveller-${key}`}
+          type={type}
+          value={draft?.[key] ?? ""}
+          onChange={(e) => set(key, e.target.value)}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `traveller-${key}-error` : undefined}
+          className={`${fieldClass} ${error ? "border-crimson" : ""}`}
+        />
+        {error ? (
+          <span id={`traveller-${key}-error`} role="alert" className="text-sm font-normal text-crimson">
+            {error}
+          </span>
+        ) : null}
+      </label>
+    );
+  };
 
   return (
     <>
@@ -142,7 +175,7 @@ export function Travellers() {
       {isPending ? (
         <Loading />
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="your travellers" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : travellers.length === 0 ? (
         <EmptyState icon="customers" title="No travellers yet" text="Add yourself first, then anyone you travel with.">
           <button type="button" onClick={add} className="btn btn-crimson">Add traveller</button>
@@ -161,7 +194,7 @@ export function Travellers() {
                     {[label(SELECTS.relationship, t.relationship), t.dietary, t.isLead ? "Primary" : null].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                <button type="button" onClick={() => setDraft(toDraft(t))} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4">
+                <button type="button" onClick={() => open(toDraft(t))} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4">
                   Edit
                 </button>
               </li>
@@ -182,21 +215,23 @@ export function Travellers() {
         footer={
           <ModalFooter layout="between">
             {draft?.id ? (
-              <button type="button" onClick={remove} disabled={busy} className="min-h-11 cursor-pointer text-sm font-semibold text-crimson underline underline-offset-4">
-                Remove
+              <button type="button" onClick={() => remove()} disabled={busy} aria-busy={pending === "remove"} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-crimson underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-60">
+                {pending === "remove" ? <Spinner size={14} /> : null}
+                {pending === "remove" ? "Removing" : "Remove"}
               </button>
             ) : (
               <button type="button" onClick={() => setDraft(null)} disabled={busy} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4">
                 Cancel
               </button>
             )}
-            <button type="submit" form="traveller-form" disabled={busy} className="btn btn-crimson">
-              {busy ? "Saving…" : "Save"}
+            <button type="submit" form="traveller-form" disabled={busy} aria-busy={pending === "save"} className="btn btn-crimson min-w-32">
+              {pending === "save" ? <Spinner size={14} className="text-ivory" /> : null}
+              {pending === "save" ? "Saving" : "Save"}
             </button>
           </ModalFooter>
         }
       >
-        <form id="traveller-form" onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+        <form id="traveller-form" onSubmit={save} noValidate className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">{input("fullName", "Full name, as on their ID")}</div>
           {select("relationship", "Relationship")}
           {select("gender", "Gender")}

@@ -62,7 +62,7 @@ const bookingName = (b: CustomerBooking) => tripFor(b).trip?.name ?? b.package?.
 const startOf = (b: CustomerBooking) => tripFor(b).departure?.start ?? "9999";
 
 export function Trips() {
-  const { data: bookings, isPending, isError, refetch } = useBookings();
+  const { data: bookings, isPending, isError, error, isFetching, refetch } = useBookings();
 
   return (
     <>
@@ -70,7 +70,7 @@ export function Trips() {
       {isPending ? (
         <Loading />
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="your trips" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : bookings.length === 0 ? (
         <EmptyState icon="ticket" art="empty_suitcase" title="No trips booked yet" text="When you book a trip, its dates, travellers and receipt appear here.">
           <Link href="/tours/" className="btn btn-crimson">Browse tours</Link>

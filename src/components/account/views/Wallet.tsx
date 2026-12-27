@@ -6,13 +6,13 @@ import { useWallet } from "../data";
 import { copy, formatDate, LoadError, Loading, PageTitle, SectionTitle } from "../ui";
 
 export function Wallet() {
-  const { data: wallet, isPending, isError, refetch } = useWallet();
+  const { data: wallet, isPending, isError, error, isFetching, refetch } = useWallet();
 
   if (isPending || isError) {
     return (
       <>
         <PageTitle title="Wallet" />
-        {isPending ? <Loading /> : <LoadError onRetry={() => void refetch()} />}
+        {isPending ? <Loading /> : <LoadError what="your wallet" error={error} retrying={isFetching} onRetry={() => void refetch()} />}
       </>
     );
   }
@@ -58,6 +58,9 @@ export function Wallet() {
 
         <section>
           <SectionTitle>Activity</SectionTitle>
+          {wallet.ledger.length === 0 ? (
+            <p className="text-sm text-ink-soft">Credit you earn or spend on trips shows up here, with the date.</p>
+          ) : null}
           <ul className="divide-y divide-paper-line">
             {wallet.ledger.map((item) => (
               <li key={item.id} className="flex items-start justify-between gap-4 py-4">

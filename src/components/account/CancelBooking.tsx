@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, guestMessage } from "@/lib/client-api";
+import { toastError } from "@/lib/error-toast";
+import { Spinner } from "@/components/ui/Spinner";
 import { REFUND_BANK_DAYS, REFUND_START_DAYS } from "@/lib/cancellation-policy";
 import { useIntentKey } from "@/lib/use-intent-key";
 import type { CancelQuote } from "@/lib/guest-cancel";
@@ -31,8 +33,13 @@ export function CancelBooking({ bookingNumber }: { bookingNumber: string }) {
       setOpen(false);
       await qc.invalidateQueries();
     } catch (e) {
-      intent.reset();
-      toast.error(e instanceof ApiError ? e.message : "We couldn't cancel that. Please try again.");
+      // A dropped connection may still have cancelled it: keep the same key so
+      // pressing again can't act twice, and show the booking as it now stands.
+      const unsure = !(e instanceof ApiError) || e.status === 0 || e.status === 408;
+      if (!unsure) intent.reset();
+      toastError(unsure ? "We couldn't confirm the cancellation" : `Booking ${bookingNumber} wasn't cancelled`, e, {
+        fallback: "Check your connection, then look at the booking before trying again.",
+      });
       await query.refetch();
     } finally {
       setBusy(false);
@@ -60,6 +67,7 @@ export function CancelBooking({ bookingNumber }: { bookingNumber: string }) {
             </button>
             {q?.allowed ? (
               <button type="button" onClick={confirm} disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-44 disabled:cursor-wait disabled:opacity-70">
+                {busy ? <Spinner size={14} className="text-ivory" /> : null}
                 {busy ? "Cancelling" : "Cancel booking"}
               </button>
             ) : q?.askTeam ? (
@@ -72,12 +80,17 @@ export function CancelBooking({ bookingNumber }: { bookingNumber: string }) {
       >
         <div className="grid min-h-40 content-start gap-4">
           {query.isPending ? (
-            <p className="text-ink-muted">Working out your refund…</p>
+            <p role="status" className="flex items-center gap-2 text-ink-muted">
+              <Spinner size={14} />
+              Working out your refund
+            </p>
           ) : query.isError || !q ? (
-            <div className="grid justify-items-start gap-3">
-              <p role="alert">We couldn&rsquo;t work out your refund. Nothing has been cancelled.</p>
-              <button type="button" onClick={() => void query.refetch()} className="btn btn-ghost-paper">
-                Try again
+            <div role="alert" className="grid justify-items-start gap-3">
+              <p>We couldn&rsquo;t work out your refund. Nothing has been cancelled.</p>
+              <p className="text-sm text-ink-soft">{guestMessage(query.error, "Check your connection and try again.")}</p>
+              <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} aria-busy={query.isFetching} className="btn btn-ghost-paper min-w-32">
+                {query.isFetching ? <Spinner size={14} /> : null}
+                {query.isFetching ? "Trying again" : "Try again"}
               </button>
             </div>
           ) : !q.allowed ? (

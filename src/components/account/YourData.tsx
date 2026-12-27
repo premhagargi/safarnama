@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { api, ApiError } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
+import { Spinner } from "@/components/ui/Spinner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { fieldClass } from "./ui";
 
@@ -24,7 +25,8 @@ function saveFile(data: unknown) {
   a.href = url;
   a.download = "onexdestiny-my-data.json";
   a.click();
-  URL.revokeObjectURL(url);
+  // Revoking straight away can cancel the download in Safari and Firefox.
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 /** Download or delete, each confirmed with a code sent to the account's email. */
@@ -51,6 +53,7 @@ export function YourData({ email }: { email: string }) {
       if (!token) {
         const sent = await api<{ challengeToken: string }>("/api/auth/otp/send", { body: { email, purpose: "account" } });
         setToken(sent.challengeToken);
+        toast.success("Code sent", { description: `Check ${email}. It works for 10 minutes.` });
         return;
       }
       const body = { code: code.trim(), challengeToken: token };
@@ -64,7 +67,7 @@ export function YourData({ email }: { email: string }) {
         window.location.assign("/?account=deleted");
       }
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "That didn't work. Please try again.");
+      setProblem(guestMessage(err, "That didn't work. Try again."));
     } finally {
       setBusy(false);
     }
@@ -114,7 +117,8 @@ export function YourData({ email }: { email: string }) {
               Close
             </button>
             <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-44 disabled:cursor-wait disabled:opacity-70">
-              {busy ? "Working…" : token ? copy?.done : "Email me a code"}
+              {busy ? <Spinner size={14} className="text-ivory" /> : null}
+              {busy ? (!token ? "Sending code" : action === "delete" ? "Deleting" : "Preparing file") : token ? copy?.done : "Email me a code"}
             </button>
           </ModalFooter>
         </form>

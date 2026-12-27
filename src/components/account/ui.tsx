@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { HouseIcon, type HouseIconName } from "@/components/ui/house-icons/HouseIcon";
 import { Spinner } from "@/components/ui/Spinner";
+import { guestMessage } from "@/lib/client-api";
 
 export const fieldClass =
   "h-12 w-full rounded-2xl border border-paper-line bg-paper-0 px-4 text-base text-ink outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink";
@@ -15,10 +16,12 @@ export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export function copy(text: string, label: string) {
+  const failed = () => toast.error(`Couldn't copy the ${label.toLowerCase()}`, { description: `Select ${text} and copy it yourself.` });
+  if (!navigator.clipboard?.writeText) return failed();
   navigator.clipboard
-    ?.writeText(text)
-    .then(() => toast.success(`${label} copied`))
-    .catch(() => toast.error("Could not copy"));
+    .writeText(text)
+    .then(() => toast.success(`${label} copied`, { description: text }))
+    .catch(failed);
 }
 
 export function PageTitle({ title, intro, action }: { title: string; intro?: string; action?: ReactNode }) {
@@ -72,12 +75,16 @@ export function Loading() {
   );
 }
 
-export function LoadError({ onRetry }: { onRetry: () => void }) {
+/** A load that failed: what happened, in plain words, and a retry that shows it's working. */
+export function LoadError({ onRetry, error, retrying = false, what = "this" }: { onRetry: () => void; error?: unknown; retrying?: boolean; what?: string }) {
+  const reason = guestMessage(error, "Check your connection and try again.");
   return (
-    <div className="rounded-3xl border border-paper-line bg-paper-0 p-6">
-      <p className="text-sm text-ink">We couldn&rsquo;t load this. Check your connection and try again.</p>
-      <button type="button" onClick={onRetry} className="btn btn-ghost-paper mt-4">
-        Try again
+    <div role="alert" className="rounded-3xl border border-paper-line bg-paper-0 p-6">
+      <p className="text-base font-semibold text-ink">We couldn&rsquo;t load {what}</p>
+      <p className="mt-1 text-sm text-ink-soft">{reason}</p>
+      <button type="button" onClick={onRetry} disabled={retrying} aria-busy={retrying} className="btn btn-ghost-paper mt-4 min-w-32">
+        {retrying ? <Spinner size={14} /> : null}
+        {retrying ? "Trying again" : "Try again"}
       </button>
     </div>
   );

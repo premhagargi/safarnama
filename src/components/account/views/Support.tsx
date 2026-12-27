@@ -13,7 +13,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function Support() {
-  const { data: tickets, isPending, isError, refetch } = useTickets();
+  const { data: tickets, isPending, isError, error, isFetching, refetch } = useTickets();
 
   return (
     <>
@@ -22,7 +22,7 @@ export function Support() {
         {isPending ? (
           <Loading />
         ) : isError ? (
-          <LoadError onRetry={() => void refetch()} />
+          <LoadError what="your requests" error={error} retrying={isFetching} onRetry={() => void refetch()} />
         ) : tickets.length === 0 ? (
           <EmptyState icon="message" art="chat" title="No requests yet" text="Ask us about a booking, dates or anything else.">
             <Link href="/support/" className="btn btn-crimson">Contact support</Link>

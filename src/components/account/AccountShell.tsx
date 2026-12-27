@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { AuthForm } from "@/components/auth/AuthModal";
 import { HouseIcon, type HouseIconName } from "@/components/ui/house-icons/HouseIcon";
@@ -29,6 +29,12 @@ const withSlash = (path: string) => (path.endsWith("/") ? path : `${path}/`);
 export function AccountShell({ children }: { children: ReactNode }) {
   const path = withSlash(usePathname() ?? "/account/");
   const { me, refresh } = useSession();
+  // Once this tab has shown the account, a sign-in that runs out mid-task
+  // shows the sign-in form above the page instead of replacing it, so a
+  // half-filled form is still there after signing back in.
+  const [wasSignedIn, setWasSignedIn] = useState(false);
+  if (me && !wasSignedIn) setWasSignedIn(true);
+  const signInAgain = me === null && wasSignedIn;
 
   const isHome = path === "/account/";
   const parent = path.startsWith("/account/trips/") && path !== "/account/trips/" ? "/account/trips/" : "/account/";
@@ -64,13 +70,14 @@ export function AccountShell({ children }: { children: ReactNode }) {
         ) : me === null ? (
           <div className="mx-auto max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
             <AuthForm
-              title="Log in to your account"
-              subtitle="See your trips, saved places and travellers."
+              title={signInAgain ? "Sign in again" : "Log in to your account"}
+              subtitle={signInAgain ? "Your sign-in ended. Anything you were filling in is kept." : "See your trips, saved places and travellers."}
               onSuccess={() => void refresh()}
             />
           </div>
-        ) : (
-          <div className="grid items-start gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+        ) : null}
+        {me || signInAgain ? (
+          <div hidden={!me} className="grid items-start gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
             <nav aria-label="Account" className="sticky top-24 hidden lg:block print:hidden">
               <ul className="grid gap-1">
                 {[{ href: "/account/", label: "Overview", icon: "dashboard" as HouseIconName }, ...ACCOUNT_SECTIONS].map((s) => {
@@ -94,7 +101,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
             </nav>
             <div className="min-w-0">{children}</div>
           </div>
-        )}
+        ) : null}
       </div>
 
       <nav
