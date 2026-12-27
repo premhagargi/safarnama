@@ -1,11 +1,12 @@
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ANSWERS, STATE, useQuestions } from "~/features/help/data";
 import { withGuest } from "~/features/signin/ask";
 import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
 import { call } from "~/lib/call";
+import { usePull } from "~/lib/pull";
 import { useGuest } from "~/lib/session";
 import { PHONE } from "~/lib/site";
 import { color, radius, space } from "~/theme/tokens";
@@ -20,10 +21,11 @@ export default function HelpScreen() {
   const { bottom } = useSafeAreaInsets();
   const guest = useGuest();
   const questions = useQuestions();
+  const { pulling, refresh } = usePull(() => questions.refetch({ throwOnError: true }));
   const write = () => withGuest("help", () => router.push("/help/new"));
   return (
     <Page title="Help" onBack={goBack("/account")}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bottom + space.xl }]}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bottom + space.xl }]} refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} enabled={Boolean(guest)} colors={[color.action]} />}>
         <View style={styles.two}>
           <Press onPress={write} accessibilityLabel="Write to us" style={[styles.way, { backgroundColor: color.sky }]}>
             <Icon name="message" size={26} />

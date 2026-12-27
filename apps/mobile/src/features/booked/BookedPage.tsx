@@ -15,6 +15,8 @@ import { call } from "~/lib/call";
 import { useCatalogue } from "~/lib/catalogue";
 import { haptic } from "~/lib/haptics";
 import { rupees } from "~/lib/money";
+import { usePull } from "~/lib/pull";
+import { report } from "~/lib/report";
 import { PHONE } from "~/lib/site";
 import { splitName } from "~/lib/trips";
 import { between } from "~/morph/math";
@@ -38,15 +40,17 @@ import { Steps } from "./Steps";
 
 const GROUND: Record<TripTone, string> = { rose: color.rose, honey: color.honey, sage: color.sage, sky: color.sky, night: color.ink, cream: color.sunk };
 
+/** Fetches the booking again. With `throwOnError`, a failure throws instead of passing quietly. */
+type Refresh = (opts?: { throwOnError: boolean }) => Promise<unknown>;
+
 /** A booked trip: what happens next in one sentence, then where things stand, then the plan and the papers. */
-export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** They paid a moment ago. */ fresh: boolean; refresh: () => Promise<unknown> }) {
+export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** They paid a moment ago. */ fresh: boolean; refresh: Refresh }) {
   const insets = useSafeAreaInsets();
   const { hero } = useFrame();
   const { t, scroll, close } = useMorph();
   const { page, edge } = useDragBack();
   const { data } = useCatalogue();
   const docs = useDocs(booking);
-  const [pulling, setPulling] = useState(false);
   const [dark, setDark] = useState(false);
 
   const { trip, departure } = placeOf(booking, data?.trips);
@@ -68,15 +72,16 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
     }
   );
 
-  const pull = async () => {
-    setPulling(true);
-    await Promise.all([refresh(), docs.refetch()]);
-    setPulling(false);
-  };
+  const { pulling, refresh: pull } = usePull(() => Promise.all([refresh({ throwOnError: true }), booking.status === "CONFIRMED" ? docs.refetch({ throwOnError: true }) : null]));
   const copy = async () => {
-    await Clipboard.setStringAsync(booking.bookingNumber);
-    haptic.tick();
-    toast("Booking number copied");
+    try {
+      await Clipboard.setStringAsync(booking.bookingNumber);
+      haptic.tick();
+      toast("Booking number copied");
+    } catch (e) {
+      report(e, { where: "booked.copy" });
+      toast(`We couldn’t copy it. Your booking number is ${booking.bookingNumber}.`);
+    }
   };
   const title = fresh && view.stage !== "act" ? `You’re going to ${place}.` : view.title;
 
@@ -92,7 +97,7 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
             overScrollMode="never"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}
-            refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} colors={[color.action]} progressViewOffset={barHeight} />}
+            refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} colors={[color.action]} progressViewOffset={barHeight} />}
           >
             {trip ? <TripHero trip={trip} words={{ place, tagline: "", dates, leave: whenWords(view, place), over: "" }} /> : <View style={{ height: barHeight }} />}
             <Arrive style={styles.body}>
@@ -181,7 +186,7 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
 }
 
 /** The one thing to do now, when there is one. */
-function NextAct({ booking, stage, slug, refresh }: { booking: Booking; stage: string; slug?: string; refresh: () => Promise<unknown> }) {
+function NextAct({ booking, stage, slug, refresh }: { booking: Booking; stage: string; slug?: string; refresh: Refresh }) {
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   if (stage === "act") return <Button label="Add documents" onPress={() => router.push({ pathname: "/documents/[number]", params: { number: booking.bookingNumber } })} style={styles.act} />;
@@ -192,6 +197,7 @@ function NextAct({ booking, stage, slug, refresh }: { booking: Booking; stage: s
     try {
       await api("/api/payments/demo", { body: { bookingNumber: booking.bookingNumber, paymentChoice: "full" }, timeoutMs: 60_000 });
       haptic.done();
+      toast("Paid. Your seats are confirmed.");
       await Promise.all([refresh(), client.invalidateQueries({ queryKey: ["live"] })]);
     } catch (e) {
       haptic.fix();

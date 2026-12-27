@@ -16,7 +16,7 @@ export default function BookedScreen() {
   const { number, fresh } = useLocalSearchParams<{ number: string; fresh?: string }>();
   const bookings = useBookings();
   const booking = bookings.data?.find((b) => b.bookingNumber === number);
-  return <MorphScreen>{booking ? <BookedPage booking={booking} fresh={fresh === "1"} refresh={() => bookings.refetch()} /> : <NotYet bookings={bookings} />}</MorphScreen>;
+  return <MorphScreen>{booking ? <BookedPage booking={booking} fresh={fresh === "1"} refresh={(opts) => bookings.refetch(opts)} /> : <NotYet bookings={bookings} />}</MorphScreen>;
 }
 
 function NotYet({ bookings }: { bookings: ReturnType<typeof useBookings> }) {

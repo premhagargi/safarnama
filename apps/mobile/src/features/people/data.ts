@@ -34,7 +34,7 @@ export function usePeople() {
     const p = passports.data?.find((x) => x.id === t.id);
     return { ...t, passport: p?.passport ?? null, unreadable: p?.unreadable ?? false };
   });
-  return { rows, off, error: people.error, busy: people.isFetching || passports.isFetching, waiting: passports.isPending && !off, /** Their passports couldn't be read, so none may be shown as missing. */ passportsError: off || passports.data ? null : passports.error, refetch: () => Promise.all([people.refetch(), passports.refetch()]) };
+  return { rows, off, error: people.error, busy: people.isFetching || passports.isFetching, waiting: passports.isPending && !off, /** Their passports couldn't be read, so none may be shown as missing. */ passportsError: off || passports.data ? null : passports.error, /** With `throwOnError`, only the people can fail it: passports have their own words on each row. */ refetch: (opts?: { throwOnError: boolean }) => Promise.all([people.refetch(opts), passports.refetch()]) };
 }
 
 export const refreshPeople = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["mine", "people"] }), queryClient.invalidateQueries({ queryKey: ["mine", "passports"] })]);

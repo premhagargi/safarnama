@@ -1,10 +1,10 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { passportWords, usePeople } from "~/features/people/data";
 import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
+import { usePull } from "~/lib/pull";
 import { color, radius, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
@@ -16,7 +16,7 @@ import { Txt } from "~/ui/Txt";
 export default function PeopleScreen() {
   const { bottom } = useSafeAreaInsets();
   const people = usePeople();
-  const [pulling, setPulling] = useState(false);
+  const { pulling, refresh } = usePull(() => people.refetch({ throwOnError: true }));
   const add = () => router.push({ pathname: "/people/[id]", params: { id: "new" } });
   return (
     <Page title="People and passports" onBack={goBack("/account")}>
@@ -27,10 +27,7 @@ export default function PeopleScreen() {
             <RefreshControl
               refreshing={pulling}
               colors={[color.action]}
-              onRefresh={() => {
-                setPulling(true);
-                void people.refetch().finally(() => setPulling(false));
-              }}
+              onRefresh={refresh}
             />
           }
         >
@@ -43,14 +40,14 @@ export default function PeopleScreen() {
               {people.rows.map((p) => {
                 const words = p.passport ? passportWords(p.passport) : null;
                 return (
-                  <Press key={p.id} onPress={() => router.push({ pathname: "/people/[id]", params: { id: p.id } })} give={0.985} accessibilityLabel={`${p.fullName}. ${words ? `Passport ${words.text}` : "No passport saved"}`} style={styles.row}>
+                  <Press key={p.id} onPress={() => router.push({ pathname: "/people/[id]", params: { id: p.id } })} give={0.985} accessibilityLabel={`${p.fullName}. ${words ? `Passport ${words.text}` : people.passportsError ? "Passport not checked" : "No passport saved"}`} style={styles.row}>
                     <View style={[styles.face, { backgroundColor: p.isLead ? color.sky : color.sunk }]}>
                       <Txt as="row">{p.fullName.trim().charAt(0).toUpperCase()}</Txt>
                     </View>
                     <View style={styles.fill}>
                       <Txt as="strong">{p.fullName}</Txt>
                       <Txt as="small" tone="muted" style={words?.tone === "over" ? styles.over : words?.tone === "soon" ? styles.soon : null}>
-                        {words ? words.text : people.off ? "Details saved" : people.waiting ? " " : "No passport saved"}
+                        {words ? words.text : people.off ? "Details saved" : people.waiting ? " " : people.passportsError ? "Passport not checked. Pull down to try again." : "No passport saved"}
                       </Txt>
                     </View>
                     <Icon name="chevronRight" size={18} color={color.inkMuted} />

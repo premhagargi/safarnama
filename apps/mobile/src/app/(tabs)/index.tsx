@@ -13,6 +13,7 @@ import { TripRow } from "~/features/TripRow";
 import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { useCity, welcomedStore } from "~/lib/prefs";
+import { usePull } from "~/lib/pull";
 import { monthsFrom, offersFrom, type Filter } from "~/lib/trips";
 import { between } from "~/morph/math";
 import { useFrame } from "~/theme/frame";
@@ -36,7 +37,6 @@ function Trips() {
   const live = useLive();
   const client = useQueryClient();
   const [filter, setFilter] = useState<Filter>({ month: null, where: "all" });
-  const [pulling, setPulling] = useState(false);
   const scroll = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scroll.set(e.contentOffset.y));
 
@@ -46,11 +46,7 @@ function Trips() {
   const cityName = catalogue.data?.origins.find((o) => o.slug === city)?.name ?? "";
   const [lead, ...rest] = offers;
 
-  const refresh = async () => {
-    setPulling(true);
-    await Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }), client.refetchQueries({ queryKey: ["live"] })]);
-    setPulling(false);
-  };
+  const { pulling, refresh } = usePull(() => Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }, { throwOnError: true }), client.refetchQueries({ queryKey: ["live"] }, { throwOnError: true })]));
 
   // The bar turns solid as the words on the photo reach it.
   const barTop = insets.top + 60;
@@ -77,7 +73,7 @@ function Trips() {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: space.xxl }}
-        refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void refresh()} tintColor={color.cream} colors={[color.action]} progressViewOffset={insets.top + 48} />}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={color.cream} colors={[color.action]} progressViewOffset={insets.top + 48} />}
       >
         {lead ? <LeadTrip key={lead.trip.slug} offer={lead} cityName={cityName} /> : <View style={{ height: barTop }} />}
         <Filters filter={filter} months={months} onChange={setFilter} />

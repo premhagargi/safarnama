@@ -1,11 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TripRow } from "~/features/TripRow";
 import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { useCity } from "~/lib/prefs";
+import { usePull } from "~/lib/pull";
 import { savedStore } from "~/lib/saved";
 import { offersFrom } from "~/lib/trips";
 import { color, space } from "~/theme/tokens";
@@ -19,13 +21,19 @@ export default function Saved() {
   const catalogue = useCatalogue();
   const live = useLive();
   const city = useCity();
+  const client = useQueryClient();
+  const { pulling, refresh } = usePull(() => Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }, { throwOnError: true }), client.refetchQueries({ queryKey: ["live"] }, { throwOnError: true })]));
   const offers = catalogue.data ? offersFrom(catalogue.data.trips, city, live) : [];
   // In the order they were saved, newest first.
   const kept = saved.flatMap((slug) => offers.filter((o) => o.trip.slug === slug));
   const closed = catalogue.data ? saved.length - kept.length : 0;
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={{ paddingTop: top + space.l, paddingBottom: space.xxl }}>
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={{ paddingTop: top + space.l, paddingBottom: space.xxl }}
+      refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} enabled={saved.length > 0} colors={[color.action]} progressViewOffset={top} />}
+    >
       <StatusBar style="dark" />
       <Txt as="display" accessibilityRole="header" style={styles.title}>
         Saved

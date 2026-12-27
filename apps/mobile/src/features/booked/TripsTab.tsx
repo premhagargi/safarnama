@@ -1,11 +1,11 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dateSpan } from "@/lib/leave";
 import { explain } from "~/lib/api";
 import { useCatalogue } from "~/lib/catalogue";
+import { usePull } from "~/lib/pull";
 import { useGuest } from "~/lib/session";
 import { splitName } from "~/lib/trips";
 import { From, FromText, lift } from "~/morph/source";
@@ -25,7 +25,7 @@ export default function TripsTab() {
   const guest = useGuest();
   const bookings = useBookings();
   const { data } = useCatalogue();
-  const [pulling, setPulling] = useState(false);
+  const { pulling, refresh } = usePull(() => bookings.refetch({ throwOnError: true }));
   const all = (bookings.data ?? []).map((booking) => ({ booking, view: viewOf(booking, data?.trips, null), start: placeOf(booking, data?.trips).departure?.start ?? "" }));
   const ahead = all.filter((b) => !isOver(b.view)).sort((a, b) => a.start.localeCompare(b.start));
   const behind = all.filter((b) => isOver(b.view)).sort((a, b) => b.start.localeCompare(a.start));
@@ -40,10 +40,7 @@ export default function TripsTab() {
           enabled={Boolean(guest)}
           colors={[color.action]}
           progressViewOffset={top}
-          onRefresh={() => {
-            setPulling(true);
-            void bookings.refetch().finally(() => setPulling(false));
-          }}
+          onRefresh={refresh}
         />
       }
     >

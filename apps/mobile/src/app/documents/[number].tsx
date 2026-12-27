@@ -1,7 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KEEP_DAYS_AFTER_TRIP } from "@/lib/documents/rules";
@@ -13,9 +11,11 @@ import { openVisa } from "~/features/documents/openVisa";
 import { withGuest } from "~/features/signin/ask";
 import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
+import { openUrl } from "~/lib/openPage";
 import { call } from "~/lib/call";
 import { indiaToday } from "~/lib/dates";
 import { useCatalogue } from "~/lib/catalogue";
+import { usePull } from "~/lib/pull";
 import { useGuest } from "~/lib/session";
 import { splitName } from "~/lib/trips";
 import { color, radius, space } from "~/theme/tokens";
@@ -38,7 +38,7 @@ export default function DocumentsScreen() {
   return (
     <Page title="Documents" onBack={goBack({ pathname: "/booked/[number]", params: { number } })}>
       {booking && papers.data?.people ? (
-        <Documents booking={booking} papers={papers.data} refresh={() => papers.refetch()} />
+        <Documents booking={booking} papers={papers.data} refresh={(opts) => papers.refetch(opts)} />
       ) : guest === null ? (
         <Notice title="Sign in to add documents." text="They open only for the account that booked.">
           <Button label="Sign in" onPress={() => withGuest("trips")} />
@@ -58,11 +58,11 @@ export default function DocumentsScreen() {
   );
 }
 
-function Documents({ booking, papers, refresh }: { booking: Booking; papers: Papers; refresh: () => Promise<unknown> }) {
+function Documents({ booking, papers, refresh }: { booking: Booking; papers: Papers; refresh: (opts: { throwOnError: boolean }) => Promise<unknown> }) {
   const { bottom } = useSafeAreaInsets();
   const client = useQueryClient();
   const { data } = useCatalogue();
-  const [pulling, setPulling] = useState(false);
+  const { pulling, refresh: pull } = usePull(() => Promise.all([refresh({ throwOnError: true }), client.invalidateQueries({ queryKey: ["mine", "bookings"] }, { throwOnError: true })]));
   const { trip, departure } = placeOf(booking, data?.trips);
   const place = splitName(trip?.name ?? booking.package?.name.split(" · ")[0] ?? "this trip").place;
   const names = namesOf(booking);
@@ -88,10 +88,7 @@ function Documents({ booking, papers, refresh }: { booking: Booking; papers: Pap
         <RefreshControl
           refreshing={pulling}
           colors={[color.action]}
-          onRefresh={() => {
-            setPulling(true);
-            void Promise.all([refresh(), client.invalidateQueries({ queryKey: ["mine", "bookings"] })]).finally(() => setPulling(false));
-          }}
+          onRefresh={pull}
         />
       }
     >
@@ -208,7 +205,7 @@ function Rule({ rule, start }: { rule: VisaRule; start: string }) {
         </View>
       ))}
       {rule.official.map((o) => (
-        <Press key={o.url} onPress={() => void WebBrowser.openBrowserAsync(o.url).catch(() => toast("We couldn’t open that page."))} accessibilityRole="link" style={styles.link}>
+        <Press key={o.url} onPress={() => void openUrl(o.url)} accessibilityRole="link" style={styles.link}>
           <Txt as="label" tone="action" style={styles.fill}>
             {o.label}
           </Txt>
