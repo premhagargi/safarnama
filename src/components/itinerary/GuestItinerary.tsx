@@ -6,7 +6,7 @@
  * height in every state so nothing on the page jumps when it changes.
  */
 import { useId, useState } from "react";
-import { api } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
@@ -53,7 +53,7 @@ export function GuestItinerary({ initial, token }: { initial: PublicItinerary; t
       setNote("");
       window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That didn't go through. Try again.");
+      setError(guestMessage(e, "That didn't go through. Try again."));
     } finally {
       setBusy(null);
     }
@@ -119,7 +119,7 @@ export function GuestItinerary({ initial, token }: { initial: PublicItinerary; t
       </div>
 
       {open && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-50">
+        <div data-toast-clearance className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-50">
           <div className="wrap flex min-h-[5.5rem] max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <p className="min-w-0 flex-1 basis-56 text-[0.9375rem] text-ink" aria-live="polite">
               {error && !dialog ? (

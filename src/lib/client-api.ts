@@ -80,9 +80,60 @@ function networkErrorMessage(timedOut: boolean) {
 
 function httpErrorMessage(status: number, serverMsg?: string) {
   if (serverMsg) return serverMsg;
-  if (status === 429) return "Too many requests right now. Please wait a moment and try again.";
-  if (status >= 502 && status <= 504) return "Our servers are temporarily busy. Please try again in a moment.";
-  return `Something went wrong (${status}).`;
+  return statusMessage(status);
+}
+
+/** A plain sentence for an HTTP status, for when the server gave no message of its own. */
+function statusMessage(status: number): string {
+  if (status === 401) return "Your sign-in has ended. Sign in again to carry on.";
+  if (status === 403) return "This isn't open to your account.";
+  if (status === 404) return "We couldn't find that. It may have moved or been removed.";
+  if (status === 408) return "That took too long. Check your connection and try again.";
+  if (status === 413) return "That file is too large. Choose a smaller one.";
+  if (status === 429) return "Too many tries in a short time. Wait a minute and try again.";
+  if (status >= 502 && status <= 504) return "Our servers are busy right now. Try again in a moment.";
+  if (status >= 500) return "Something went wrong on our side. Try again in a moment.";
+  return "That didn't go through. Try again.";
+}
+
+/**
+ * The words our routes fall back on (see src/lib/api.ts) and checks written
+ * for developers. They read fine in the CRM, not to a guest.
+ */
+const TECHNICAL = /^(unauthorized|forbidden|not found|bad request|internal server error|invalid request body|send a json body|request body required|user not found|unknown action\.?)$/i;
+const DEVELOPER_WORDING = /\b[a-z]+[A-Z]\w*\b|\b[A-Z]{2,}_[A-Z_]+\b|\bmust be (an? )?(integer|iso|string|text)\b/;
+
+/**
+ * What to tell a guest about any failure: the server's own sentence when it is
+ * written for people, otherwise a plain one for the status. Never a code,
+ * stack or JSON.
+ */
+export function guestMessage(err: unknown, fallback = "That didn't go through. Try again."): string {
+  if (err instanceof ApiError) {
+    if (err.code === "ABORTED") return fallback;
+    const msg = err.message.trim();
+    if (err.status === 401 && (err.code === "UNAUTHORIZED" || TECHNICAL.test(msg))) return statusMessage(401);
+    if (!msg || TECHNICAL.test(msg) || DEVELOPER_WORDING.test(msg)) {
+      return err.status ? statusMessage(err.status) : fallback;
+    }
+    return msg;
+  }
+  return fallback;
+}
+
+/** True when the failure was the guest's own session running out. */
+export function isSignedOut(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 401 && err.code === "UNAUTHORIZED";
+}
+
+/** Fired on window when a signed-in call comes back 401; the session store listens. */
+export const SESSION_ENDED_EVENT = "oxd:session-ended";
+
+function noteSignedOut(path: string, status: number, code?: string) {
+  if (status !== 401 || code !== "UNAUTHORIZED" || typeof window === "undefined") return;
+  // Signing in, and the CRM, have their own handling.
+  if (path.startsWith("/api/auth/") || path.startsWith("/api/admin/")) return;
+  window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
 }
 
 /**
@@ -181,6 +232,40 @@ export async function api<T = unknown>(
   }
 
   if (!res.ok || !json || json.success === false) {
+    noteSignedOut(path, res.status, json?.code);
+    throw new ApiError(httpErrorMessage(res.status, json?.error), res.status, json?.code);
+  }
+  return json.data as T;
+}
+
+/**
+ * Send a multipart form (file uploads) to an API route, with the same timeout,
+ * offline detection and error shape as `api`. Uploads get longer by default.
+ */
+export async function apiUpload<T = unknown>(
+  path: string,
+  form: FormData,
+  opts: { method?: string; signal?: AbortSignal; timeoutMs?: number } = {}
+): Promise<T> {
+  const { signal, wasTimedOut, cleanup } = buildTimeoutSignal(opts.signal, opts.timeoutMs ?? 60_000);
+  let res: Response;
+  try {
+    res = await fetch(slashed(path), { method: opts.method ?? "POST", credentials: "include", body: form, signal, cache: "no-store" });
+  } catch (err) {
+    if (opts.signal?.aborted && !wasTimedOut()) throw new ApiError("Request cancelled.", 499, "ABORTED");
+    const info = networkErrorMessage(wasTimedOut() || (err instanceof DOMException && err.name === "TimeoutError"));
+    throw new ApiError(info.msg, info.status, info.code);
+  } finally {
+    cleanup();
+  }
+  let json: { success?: boolean; data?: T; error?: string; code?: string } | null = null;
+  try {
+    json = await res.json();
+  } catch {
+    /* non-JSON body, e.g. the host refusing a large upload */
+  }
+  if (!res.ok || !json || json.success === false) {
+    noteSignedOut(path, res.status, json?.code);
     throw new ApiError(httpErrorMessage(res.status, json?.error), res.status, json?.code);
   }
   return json.data as T;

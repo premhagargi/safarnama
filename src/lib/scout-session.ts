@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { ApiError, api } from "./client-api";
+import { toast } from "sonner";
+import { ApiError, SESSION_ENDED_EVENT, api } from "./client-api";
 
 export interface Me {
   id: string;
@@ -101,6 +102,23 @@ export function useSession() {
   }, []);
 
   return { me, loading: me === undefined, refresh };
+}
+
+/**
+ * A signed-in call came back "not signed in": the session ran out or was
+ * signed out elsewhere. Say so once, then switch the site to signed out, so
+ * the header and the account area offer sign-in again. Account screens keep
+ * what was typed while the guest signs back in (see AccountShell).
+ */
+if (typeof window !== "undefined") {
+  window.addEventListener(SESSION_ENDED_EVENT, () => {
+    if (!globalMe) return;
+    toast.info("You've been signed out", {
+      id: "session-ended",
+      description: "Your sign-in ended. Sign in again to carry on.",
+    });
+    notify(null);
+  });
 }
 
 export async function refreshSession(force = false): Promise<Me | null> {
