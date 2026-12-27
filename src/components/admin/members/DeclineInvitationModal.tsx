@@ -42,6 +42,7 @@ function DeclineDialog({
     <Modal
       open
       onClose={onClose}
+      busy={decline.isPending}
       size="sm"
       tone="danger"
       title={`Decline ${invitation.name}?`}
@@ -50,7 +51,7 @@ function DeclineDialog({
           <Button variant="ghost" onClick={onClose} disabled={decline.isPending}>
             Keep request
           </Button>
-          <Button variant="danger" loading={decline.isPending} onClick={() => decline.mutate()}>
+          <Button variant="danger" loading={decline.isPending} onClick={() => !decline.isPending && decline.mutate()}>
             Decline request
           </Button>
         </>
@@ -60,7 +61,11 @@ function DeclineDialog({
         <p className="text-[13px] leading-relaxed text-stone-600">
           The request is marked declined. No email is sent — let them know personally if you&apos;d like to.
         </p>
-        {decline.isError && <Callout tone="danger">{errorMessage(decline.error, "The request wasn't declined.")}</Callout>}
+        {decline.isError && (
+          <Callout tone="danger" title="The request wasn't declined">
+            {errorMessage(decline.error, "Try again.")}
+          </Callout>
+        )}
       </div>
     </Modal>
   );

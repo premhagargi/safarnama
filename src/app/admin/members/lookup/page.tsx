@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { fetchJsonWithTimeout } from "@/lib/client-api";
+import { errorMessage } from "@/lib/admin/ui/errors";
+import { focusFirstErrorIn } from "@/lib/admin/ui/focus-first-error";
 import { formatCount } from "@/lib/admin/ui/format";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Card, CardBody } from "@/components/admin/ui/Card";
@@ -12,28 +15,29 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { DetailList } from "@/components/admin/ui/DetailList";
 import type { MemberLookupRecord } from "@/components/admin/members/types";
 
-/** /api/club/status answers plain JSON (not the API envelope), with `error` on 4xx/5xx. */
-async function lookupMember(phone: string): Promise<MemberLookupRecord> {
-  try {
-    const res = await fetch("/api/club/status/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
-    });
-    return (await res.json()) as MemberLookupRecord;
-  } catch {
-    return { found: false, error: "The membership service couldn't be reached. Try again." };
-  }
+/**
+ * /api/club/status answers plain JSON (not the API envelope), with `error` on
+ * 4xx/5xx; those come back as a thrown ApiError carrying that message.
+ */
+function lookupMember(phone: string): Promise<MemberLookupRecord> {
+  return fetchJsonWithTimeout<MemberLookupRecord>("/api/club/status/", { method: "POST", body: { phone }, timeoutMs: 15_000 });
 }
 
 export default function AdminMemberLookupPage() {
   const [phone, setPhone] = useState("");
+  const [missing, setMissing] = useState(false);
   const lookup = useMutation({ mutationFn: lookupMember });
-  const result = lookup.data;
+  const result = lookup.isError ? undefined : lookup.data;
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (phone.trim()) lookup.mutate(phone.trim());
+    if (lookup.isPending) return;
+    if (!phone.trim()) {
+      setMissing(true);
+      focusFirstErrorIn(e);
+      return;
+    }
+    lookup.mutate(phone.trim());
   };
 
   return (
@@ -50,20 +54,39 @@ export default function AdminMemberLookupPage() {
 
       <Card className="max-w-xl">
         <CardBody>
-          <form onSubmit={submit} className="flex items-end gap-2">
-            <Field label="Phone number, with country code" className="flex-1">
+          <form onSubmit={submit} noValidate>
+            <Field label="Phone number, with country code" error={missing ? "Enter the caller's phone number." : null}>
               {(control) => (
-                <Input {...control} type="tel" required autoComplete="off" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                // The button sits beside the box, so an error line below never pushes it out of line.
+                <div className="flex gap-2">
+                  <Input
+                    {...control}
+                    type="tel"
+                    autoComplete="off"
+                    placeholder="+91 98765 43210"
+                    value={phone}
+                    className="flex-1"
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (missing) setMissing(false);
+                    }}
+                  />
+                  <Button type="submit" variant="primary" icon="search" loading={lookup.isPending}>
+                    Look up
+                  </Button>
+                </div>
               )}
             </Field>
-            <Button type="submit" variant="primary" icon="search" loading={lookup.isPending}>
-              Look up
-            </Button>
           </form>
         </CardBody>
       </Card>
 
       <div aria-live="polite" className="max-w-xl">
+        {lookup.isError && (
+          <Callout tone="danger" title="Couldn't look that number up">
+            {errorMessage(lookup.error, "Try again in a moment.")}
+          </Callout>
+        )}
         {result &&
           (result.found ? (
             <Card>
