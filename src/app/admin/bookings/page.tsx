@@ -15,11 +15,12 @@ import { formatDate, formatInr, formatRelative, pluralize } from "@/lib/admin/ui
 import { useNow } from "@/lib/admin/ui/use-now";
 import { useOpenParam } from "@/lib/admin/ui/use-open-param";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { StatusBadge } from "@/components/admin/ui/Badge";
-import { Button, ButtonLink } from "@/components/admin/ui/Button";
+import { Button } from "@/components/admin/ui/Button";
 import { BookingDrawer } from "@/components/admin/bookings/BookingDrawer";
 import { RefundModal } from "@/components/admin/bookings/RefundModal";
 import { StatusChangeModal, transitionLabel, type StatusChange, type StatusExtras } from "@/components/admin/bookings/StatusChangeModal";
@@ -186,9 +187,9 @@ export default function AdminBookingsPage() {
         title="Bookings"
         description="Every reservation with its payment state. Open a booking to confirm, cancel, refund or call the guest."
         actions={
-          <ButtonLink href="/api/admin/bookings/export/" icon="download" download>
+          <DownloadButton href="/api/admin/bookings/export/" fallbackName="onex-bookings.csv" what="the bookings export">
             Export all (CSV)
-          </ButtonLink>
+          </DownloadButton>
         }
       />
       <DataTable
