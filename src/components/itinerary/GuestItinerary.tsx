@@ -6,6 +6,7 @@
  * height in every state so nothing on the page jumps when it changes.
  */
 import { useId, useState } from "react";
+import { toast } from "sonner";
 import { api, guestMessage } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { Icon } from "@/components/ui/Icon";
@@ -15,6 +16,12 @@ import type { PlanDay } from "@/lib/itinerary/days";
 import type { PublicItinerary } from "@/lib/itinerary/types";
 
 type Action = "accept" | "changes" | "decline";
+
+const DONE: Record<Action, { title: string; description: string }> = {
+  accept: { title: "Plan accepted", description: "We'll be in touch to book it." },
+  changes: { title: "Changes sent", description: "The team will send you a new version." },
+  decline: { title: "Plan declined", description: "Thanks for letting us know." },
+};
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -51,9 +58,12 @@ export function GuestItinerary({ initial, token }: { initial: PublicItinerary; t
       setConfirming(false);
       setDialog(null);
       setNote("");
+      toast.success(DONE[action].title, { description: DONE[action].description });
       window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } catch (e) {
-      setError(guestMessage(e, "That didn't go through. Try again."));
+      const message = guestMessage(e, "That didn't go through. Try again.");
+      setError(message);
+      toast.error("Your answer wasn't sent", { description: message });
     } finally {
       setBusy(null);
     }
