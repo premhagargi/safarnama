@@ -7,6 +7,7 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { InvoiceParty, InvoiceView } from "@/lib/invoice/types";
 import { exact, invoiceHtml, onDay, partyLines, sums, titleOf } from "~/features/booked/invoice";
+import { withGuest } from "~/features/signin/ask";
 import { api, ApiError, explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
 import { haptic } from "~/lib/haptics";
@@ -42,7 +43,9 @@ export default function InvoiceScreen() {
       {invoice.data ? (
         <Invoice view={invoice.data} />
       ) : guest === null || unpaid ? (
-        <Notice title={unpaid ? "No invoice yet." : "Sign in to see this invoice."} text={unpaid ? "It’s here as soon as your payment is in." : "Use the email you booked with."} />
+        <Notice title={unpaid ? "No invoice yet." : "Sign in to see this invoice."} text={unpaid ? "It’s here as soon as your payment is in." : "Use the email you booked with."}>
+          {unpaid ? null : <Button label="Sign in" onPress={() => withGuest("trips")} />}
+        </Notice>
       ) : invoice.isError ? (
         <Trouble title="We couldn’t load the invoice." text={explain(invoice.error)} onRetry={() => void invoice.refetch()} busy={invoice.isFetching} />
       ) : (

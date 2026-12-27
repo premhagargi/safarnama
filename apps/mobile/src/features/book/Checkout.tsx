@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactNode } from "react";
@@ -13,7 +12,7 @@ import { useCatalogue } from "~/lib/catalogue";
 import { haptic } from "~/lib/haptics";
 import { rupees } from "~/lib/money";
 import type { Guest } from "~/lib/session";
-import { sitePage } from "~/lib/site";
+import { openPage } from "~/lib/openPage";
 import { isOwnWay, splitName, type CatalogueTrip, type OpenDate } from "~/lib/trips";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
@@ -31,7 +30,7 @@ import { AgeAndGender, FillIn, type SavedPerson } from "./PersonFields";
 import { firstProblem, total, type FieldId } from "./rules";
 import { usePay } from "./usePay";
 
-const read = (path: string) => void WebBrowser.openBrowserAsync(sitePage(path)).catch(() => {});
+const read = (path: string) => void openPage(path);
 
 /** One page, top to bottom: who is going, who to call, what it costs. The total and the button stay in reach. */
 export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; date: OpenDate; guest: Guest; onBack: () => void }) {

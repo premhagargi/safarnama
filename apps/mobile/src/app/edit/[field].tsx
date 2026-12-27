@@ -16,10 +16,10 @@ import { Ghost, Trouble } from "~/ui/States";
 import { toast } from "~/ui/toast";
 
 type Key = "name" | "companyName" | "gstin";
-const FIELDS: Record<Key, { title: string; label: string; hint?: string; placeholder?: string; wrong: (v: string) => string | null }> = {
-  name: { title: "Your name", label: "Full name, as on your ID", wrong: (v) => (v.length < 2 ? "Type your full name." : null) },
-  companyName: { title: "Company for invoices", label: "Company name", hint: "Leave it empty to take it off.", wrong: () => null },
-  gstin: { title: "GSTIN", label: "GSTIN", hint: "15 characters. Leave it empty to take it off.", placeholder: "29AAAAA0000A1Z5", wrong: (v) => (v && !GSTIN.test(v) ? "That isn’t a GSTIN. It has 15 characters, like 29AAAAA0000A1Z5." : null) },
+const FIELDS: Record<Key, { title: string; label: string; hint?: string; placeholder?: string; wrong: (v: string) => string | null; saved: string; gone?: string }> = {
+  name: { title: "Your name", label: "Full name, as on your ID", wrong: (v) => (v.length < 2 ? "Type your full name." : null), saved: "Your name is saved" },
+  companyName: { title: "Company for invoices", label: "Company name", hint: "Leave it empty to take it off.", wrong: () => null, saved: "Company saved for your invoices", gone: "Company taken off your invoices" },
+  gstin: { title: "GSTIN", label: "GSTIN", hint: "15 characters. Leave it empty to take it off.", placeholder: "29AAAAA0000A1Z5", wrong: (v) => (v && !GSTIN.test(v) ? "That isn’t a GSTIN. It has 15 characters, like 29AAAAA0000A1Z5." : null), saved: "GSTIN saved for your invoices", gone: "GSTIN taken off your invoices" },
 };
 
 export default function EditScreen() {
@@ -65,7 +65,8 @@ function Edit({ field, now, busy, onBusy }: { field: Key; /** What is saved. Sav
     try {
       await saveProfile({ [field]: field === "gstin" ? value : value || null });
       haptic.done();
-      close();
+      const said = value ? about.saved : (about.gone ?? about.saved);
+      close(() => toast(said));
     } catch (e) {
       haptic.fix();
       setError(explain(e));

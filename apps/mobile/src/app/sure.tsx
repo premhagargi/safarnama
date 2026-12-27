@@ -7,6 +7,7 @@ import { color, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Sheet, useSheet } from "~/ui/Sheet";
 import { Notice } from "~/ui/States";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 
 export default function SureScreen() {
@@ -28,7 +29,8 @@ function Ask({ ask, busy, onBusy }: { ask: Sure; busy: boolean; onBusy: (on: boo
     try {
       await ask.run();
       haptic.done();
-      close();
+      const said = ask.done;
+      close(said ? () => toast(said) : undefined);
     } catch (e) {
       haptic.fix();
       setError(explain(e));

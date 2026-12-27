@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DEFAULTS, LOOKED_CONSENT, type Kind } from "@/lib/push/rules";
@@ -7,12 +8,15 @@ import { allowedStore, turnOn } from "~/features/notify/notify";
 import { openPhoneSettings } from "~/features/notify/phone";
 import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
+import { haptic } from "~/lib/haptics";
+import { report } from "~/lib/report";
 import { savedStore } from "~/lib/saved";
 import { color, radius, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Page } from "~/ui/Page";
 import { Ghost, Trouble } from "~/ui/States";
 import { Switch } from "~/ui/Switch";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 
 const NEEDED: { kind: Kind; title: string; detail: string }[] = [
@@ -47,7 +51,7 @@ export default function NotificationsScreen() {
               This phone isn’t showing them yet
             </Txt>
             <Txt tone="soft">{phone === "ask" ? "Turn them on, then choose what we may send below." : "They’re switched off for One X Destiny in your phone’s settings."}</Txt>
-            {phone === "ask" ? <Button label="Turn on" onPress={() => void turnOn()} style={styles.on} /> : <Button label="Open phone settings" onPress={() => void openPhoneSettings()} style={styles.on} />}
+            {phone === "ask" ? <TurnOn /> : <Button label="Open phone settings" onPress={() => void openPhoneSettings().catch(() => toast("We couldn’t open your settings. Open them yourself and find One X Destiny."))} style={styles.on} />}
           </View>
         ) : null}
         {choices.isError && !choices.data ? (
@@ -79,6 +83,27 @@ export default function NotificationsScreen() {
       </ScrollView>
     </Page>
   );
+}
+
+/** The phone's own question, with an answer either way. */
+function TurnOn() {
+  const [busy, setBusy] = useState(false);
+  const ask = async () => {
+    setBusy(true);
+    try {
+      if ((await turnOn()) === "yes") {
+        haptic.done();
+        toast("Notifications are on for this phone");
+      }
+    } catch (e) {
+      report(e, { where: "notify.turnOn" });
+      haptic.fix();
+      toast("Your phone didn’t answer. Try again, or turn them on in your phone’s settings.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <Button label="Turn on" busyLabel="Asking your phone" busy={busy} onPress={() => void ask()} style={styles.on} />;
 }
 
 const styles = StyleSheet.create({

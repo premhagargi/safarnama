@@ -20,6 +20,7 @@ import { Field } from "~/ui/Field";
 import { Page } from "~/ui/Page";
 import { RowLink } from "~/ui/RowLink";
 import { Ghost, Notice, Trouble } from "~/ui/States";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 
 export default function PersonScreen() {
@@ -67,6 +68,7 @@ function Person({ person, passportsOff = false, first, onBack }: { person: Perso
       else await api("/api/user/travellers", { body: { ...body, isLead: first, relationship: first ? "SELF" : "OTHER" }, idempotencyKey: `${key}-${fullName.length}-${born}` });
       await refreshPeople();
       haptic.done();
+      toast(person ? `${fullName} is saved` : `${fullName} is added`);
       onBack();
     } catch (e) {
       fail("form", explain(e));
@@ -83,6 +85,7 @@ function Person({ person, passportsOff = false, first, onBack }: { person: Perso
       yes: `Remove ${called}`,
       busy: "Removing",
       no: "Keep them",
+      done: `${person.fullName} is removed`,
       run: async () => {
         await api(`/api/user/travellers/${person.id}`, { method: "DELETE" });
         await refreshPeople();
@@ -97,6 +100,7 @@ function Person({ person, passportsOff = false, first, onBack }: { person: Perso
       yes: "Delete the passport",
       busy: "Deleting",
       no: "Keep it",
+      done: `${called}’s passport is deleted`,
       run: async () => {
         await api(`/api/user/passports/${person.id}`, { method: "DELETE" });
         await refreshPeople();

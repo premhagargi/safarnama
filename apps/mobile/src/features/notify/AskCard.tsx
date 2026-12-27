@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeOut, ReduceMotion } from "react-native-reanimated";
 import { haptic } from "~/lib/haptics";
+import { report } from "~/lib/report";
 import { createStore } from "~/lib/store";
 import { color, radius, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
@@ -20,12 +21,19 @@ export function AskCard({ what }: { /** What this trip will need, in a few words
   if (state !== "ask" || declined) return null;
   const yes = async () => {
     setBusy(true);
-    const now = await turnOn();
-    setBusy(false);
-    if (now === "yes") {
-      haptic.done();
-      toast("Done. We’ll tell you when it matters.");
-    } else declinedStore.set(true);
+    try {
+      const now = await turnOn();
+      if (now === "yes") {
+        haptic.done();
+        toast("Done. We’ll tell you when it matters.");
+      } else declinedStore.set(true);
+    } catch (e) {
+      report(e, { where: "notify.ask" });
+      haptic.fix();
+      toast("Your phone didn’t answer. You can turn these on in Account, under Notifications.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Animated.View exiting={FadeOut.duration(140).reduceMotion(ReduceMotion.System)} style={styles.card}>

@@ -9,6 +9,8 @@ export interface Sure {
   busy: string;
   no: string;
   run: () => Promise<void>;
+  /** Said once it's done, like "Riya is removed". */
+  done?: string;
 }
 
 let asked: Sure | null = null;

@@ -1,7 +1,6 @@
-import * as WebBrowser from "expo-web-browser";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { haptic } from "~/lib/haptics";
-import { sitePage } from "~/lib/site";
+import { openPage } from "~/lib/openPage";
 import { color, radius, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
@@ -11,7 +10,7 @@ import { Txt } from "~/ui/Txt";
 import type { SignIn } from "./useSignIn";
 import { betterEmail, endings, withEnding } from "./words";
 
-const open = (path: string) => void WebBrowser.openBrowserAsync(sitePage(path)).catch(() => {});
+const open = (path: string) => void openPage(path);
 
 /** One field. New or not, the guest does the same thing, so nobody has to remember whether they signed up. */
 export function EmailStep({ flow }: { flow: SignIn }) {

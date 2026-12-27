@@ -7,6 +7,7 @@ import { color, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Page } from "~/ui/Page";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { drop, type Picked } from "./files";
 import { PhotoPick } from "./PhotoPick";
@@ -15,13 +16,16 @@ import { useSend, type Wrong } from "./send";
 /** Where we apply, a photo of the traveller. Where they apply, the approved visa. */
 export function VisaForm({ booking, index, name, rule, onBack }: { booking: string; index: number; name: string; rule: VisaRule; onBack: () => void }) {
   const { bottom } = useSafeAreaInsets();
-  const { send, busy } = useSend(onBack);
-  const [file, setFile] = useState<Picked | null>(null);
-  const [consent, setConsent] = useState(false);
-  const [wrong, setWrong] = useState<Wrong>(null);
   const country = rule.country === "United Arab Emirates" ? "UAE" : rule.country;
   const team = rule.route === "TEAM";
   const first = name.split(" ")[0];
+  const { send, busy } = useSend(() => {
+    toast(`${first ? `${first}’s ` : "The "}${team ? "visa photo" : `${country} visa`} is in. We’re checking it.`);
+    onBack();
+  });
+  const [file, setFile] = useState<Picked | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [wrong, setWrong] = useState<Wrong>(null);
   const photo = useRef<string | undefined>(undefined);
   useEffect(() => {
     photo.current = file?.uri;

@@ -15,6 +15,7 @@ import { Icon } from "~/ui/Icon";
 import { Page } from "~/ui/Page";
 import { Pills } from "~/ui/Pills";
 import { Press } from "~/ui/Press";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
 import { Scanner, scannerTheme } from "../documents/scanner";
@@ -62,6 +63,7 @@ export function PassportForm({ person, onBack }: { person: PersonRow; onBack: ()
     await api(`/api/user/passports/${person.id}`, { method: "PUT", body: { ...details, consent: true } });
     await refreshPeople();
     haptic.done();
+    toast(called ? `${called}’s passport is saved` : "The passport is saved");
   };
 
   const submit = async () => {
@@ -87,7 +89,13 @@ export function PassportForm({ person, onBack }: { person: PersonRow; onBack: ()
         bookedName={person.fullName}
         theme={scannerTheme}
         onSave={async (d) => {
-          await put({ surname: d.surname, givenNames: d.givenNames, number: d.number, nationality: d.nationality, sex: d.sex, dob: d.dob, issuedOn: d.issuedOn, expiresOn: d.expiresOn, placeOfBirth: "", placeOfIssue: "" });
+          try {
+            await put({ surname: d.surname, givenNames: d.givenNames, number: d.number, nationality: d.nationality, sex: d.sex, dob: d.dob, issuedOn: d.issuedOn, expiresOn: d.expiresOn, placeOfBirth: "", placeOfIssue: "" });
+          } catch (e) {
+            // The scanner only says it didn't save. This says why.
+            toast(explain(e));
+            throw e;
+          }
           onBack();
         }}
         onType={() => setScanning(false)}

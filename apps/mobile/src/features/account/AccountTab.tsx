@@ -1,4 +1,3 @@
-import * as WebBrowser from "expo-web-browser";
 import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -6,18 +5,17 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leaveAccount } from "~/lib/leave";
 import { useGuest } from "~/lib/session";
-import { sitePage } from "~/lib/site";
+import { openPage } from "~/lib/openPage";
 import { color, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Press } from "~/ui/Press";
 import { RowLink } from "~/ui/RowLink";
-import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { realName } from "./profile";
 import { withGuest } from "../signin/ask";
 import { sure } from "../sure";
 
-const page = (path: string) => () => void WebBrowser.openBrowserAsync(sitePage(path)).catch(() => toast("We couldn’t open that page."));
+const page = (path: string) => () => void openPage(path);
 
 export default function AccountTab() {
   const { top } = useSafeAreaInsets();
@@ -66,6 +64,7 @@ export default function AccountTab() {
                 yes: "Sign out",
                 busy: "Signing out",
                 no: "Stay signed in",
+                done: "You’re signed out",
                 run: leaveAccount,
               })
             }

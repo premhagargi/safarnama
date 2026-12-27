@@ -41,8 +41,17 @@ export default function SeatsScreen() {
           </View>
         )
       ) :
-       trip && date ? <Seats trip={trip} date={date} changing={changing === "1"} /> : <Notice title="These seats just went." text="Pick another date on the trip page. They change as people book." />}
+       trip && date ? <Seats trip={trip} date={date} changing={changing === "1"} /> : <Gone />}
     </Sheet>
+  );
+}
+
+function Gone() {
+  const { close } = useSheet();
+  return (
+    <Notice title="These seats just went." text="Pick another date on the trip page. They change as people book.">
+      <Button label="Pick another date" onPress={() => close()} />
+    </Notice>
   );
 }
 

@@ -15,6 +15,7 @@ import { Icon } from "~/ui/Icon";
 import { Page } from "~/ui/Page";
 import { Pills } from "~/ui/Pills";
 import { Press } from "~/ui/Press";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
 import { useSavedPassports, type SavedPassport } from "./data";
@@ -28,7 +29,11 @@ const TYPES = [...DOC_TYPES].sort((a) => (a.value === "PASSPORT" ? 1 : -1));
 /** A passport or an ID: scan it, fill it from a saved one, or type it. All of them end in the same check and the same send. */
 export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }: { booking: string; index: number; name: string; passportOnly: boolean; tripEnds: string; onBack: () => void }) {
   const { bottom } = useSafeAreaInsets();
-  const { send, busy } = useSend(onBack);
+  const first = name.split(" ")[0];
+  const { send, busy } = useSend(() => {
+    toast(`${first ? `${first}’s ${passportOnly ? "passport" : "ID"}` : "It"} is in. We’re checking it.`);
+    onBack();
+  });
   const { fontScale } = useWindowDimensions();
   const [type, setType] = useState<DocType>(passportOnly ? "PASSPORT" : "VOTER_ID");
   const [fullName, setFullName] = useState(name);
@@ -45,7 +50,6 @@ export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }:
   const passport = type === "PASSPORT";
   const passports = useSavedPassports();
   const ready = (passports.data ?? []).filter((p) => p.passport && p.passport.status !== "EXPIRED");
-  const first = name.split(" ")[0];
 
   // Whatever way they leave, the app's own copy of the photo goes.
   const photo = useRef<string | undefined>(undefined);
@@ -105,13 +109,20 @@ export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }:
         bookedName={name}
         theme={scannerTheme}
         onSave={async (d, scan) => {
-          if (!scan) throw new Error("no photo");
+          if (!scan) {
+            toast("The scan has no photo of the page. Scan it again, or type it in and add a photo.");
+            throw new Error("no photo");
+          }
           const next = await send(
             `/api/documents/${encodeURIComponent(booking)}`,
             { docType: "PASSPORT", fullName: fullNameOf(d), number: d.number, nationality: d.nationality, dob: d.dob, expiry: d.expiresOn, traveller: String(index), consent: "yes" },
             { uri: scan.uri, name: "passport.jpg", mime: "image/jpeg" }
           );
-          if (next) throw new Error(next.text);
+          if (next) {
+            // The scanner only says it didn't save. This says why.
+            toast(next.text);
+            throw new Error(next.text);
+          }
         }}
         onType={() => setScanning(false)}
         onUpload={() => setScanning(false)}

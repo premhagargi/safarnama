@@ -67,11 +67,14 @@ function Reveal({ id }: { id: string }) {
       <Button
         label="Copy"
         kind="quiet"
-        onPress={() => {
-          void Clipboard.setStringAsync(number);
-          haptic.tick();
-          toast("Copied");
-        }}
+        onPress={() =>
+          void Clipboard.setStringAsync(number)
+            .then(() => {
+              haptic.tick();
+              toast("Passport number copied");
+            })
+            .catch(() => toast("We couldn’t copy it. Press and hold the number to copy it yourself."))
+        }
       />
       <Button label="Hide it now" onPress={() => close()} />
     </View>

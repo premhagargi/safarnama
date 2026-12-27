@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { placeOf, useBookings } from "~/features/booked/bookings";
 import { ABOUT } from "~/features/help/data";
+import { withGuest } from "~/features/signin/ask";
 import { api, explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
 import { call } from "~/lib/call";
@@ -21,6 +22,7 @@ import { Page } from "~/ui/Page";
 import { Pills } from "~/ui/Pills";
 import { Press } from "~/ui/Press";
 import { Notice } from "~/ui/States";
+import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 
 type About = (typeof ABOUT)[number]["value"];
@@ -45,7 +47,9 @@ export default function AskScreen() {
   if (guest === null)
     return (
       <Page title="Write to us" onBack={back}>
-        <Notice title="Sign in to write to us." text="Our answer then shows up here, and in your mail." />
+        <Notice title="Sign in to write to us." text="Our answer then shows up here, and in your mail.">
+          <Button label="Sign in" onPress={() => withGuest("help")} />
+        </Notice>
       </Page>
     );
 
@@ -66,6 +70,7 @@ export default function AskScreen() {
         timeoutMs: 30_000,
       });
       haptic.done();
+      toast("Sent. We answer here and by email.");
       await queryClient.invalidateQueries({ queryKey: ["mine", "questions"] });
       router.replace({ pathname: "/help/[number]", params: { number: made.ticketNumber } });
     } catch (e) {
