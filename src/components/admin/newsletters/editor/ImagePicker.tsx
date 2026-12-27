@@ -149,18 +149,19 @@ function LibraryPane({ ready, onPick }: { ready: boolean; onPick: (img: PickedIm
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: crmKeys.uploads("newsletter", page), queryFn: () => uploadApi.library("newsletter", page), placeholderData: keepPreviousData });
   if (!ready && q.data && q.data.items.length === 0) return <NotSetUp />;
-  if (q.error)
-    return (
-      <Callout tone="danger" title="Couldn't load your uploads">
-        {errorMessage(q.error)}{" "}
-        <button type="button" className="font-medium underline" onClick={() => q.refetch()}>
-          Try again
-        </button>
-      </Callout>
-    );
+  const failed = q.error ? (
+    <Callout tone="danger" title={q.data ? "Couldn't load that page of uploads" : "Couldn't load your uploads"}>
+      {errorMessage(q.error)}{" "}
+      <button type="button" className="font-medium underline disabled:opacity-60" disabled={q.isFetching} onClick={() => q.refetch()}>
+        {q.isFetching ? "Trying…" : "Try again"}
+      </button>
+    </Callout>
+  ) : null;
+  if (failed && !q.data) return failed;
   const items = q.data?.items;
   return (
     <div className="grid gap-3">
+      {failed}
       {!items ? (
         <LoadingArea label="Loading your photos" className="min-h-48" />
       ) : (
