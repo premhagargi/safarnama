@@ -467,9 +467,11 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
     setSigningOut(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
-      toast.success("Signed out", { description: "Session ended." });
-    } finally {
+      toast.success("Signed out");
       onSignedOut();
+    } catch (err) {
+      toast.error("Couldn't sign you out", { description: guestMessage(err, "Check your connection and try again.") });
+    } finally {
       setSigningOut(false);
     }
   }
