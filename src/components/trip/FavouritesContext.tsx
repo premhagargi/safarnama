@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { toastError } from "@/lib/error-toast";
 import { api } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 
@@ -16,10 +17,13 @@ export interface FavouriteItem {
 interface FavouritesContextValue {
   favourites: FavouriteItem[];
   loading: boolean;
+  /** The signed-in list couldn't be loaded, so an empty list may not mean nothing is saved. */
+  loadError: unknown;
   isFavourite: (slug: string) => boolean;
   getNote: (slug: string) => string | null;
   toggleFavourite: (slug: string, title?: string) => Promise<void>;
-  updateNote: (slug: string, note: string | null) => Promise<void>;
+  /** Resolves false when the note didn't save, so the editor can keep what was typed. */
+  updateNote: (slug: string, note: string | null) => Promise<boolean>;
   removeFavourite: (slug: string, title?: string) => Promise<void>;
   refreshFavourites: () => Promise<void>;
 }
@@ -29,10 +33,11 @@ const LOCAL_KEY = "onex.favourites";
 const FavouritesContext = createContext<FavouritesContextValue>({
   favourites: [],
   loading: false,
+  loadError: null,
   isFavourite: () => false,
   getNote: () => null,
   toggleFavourite: async () => {},
-  updateNote: async () => {},
+  updateNote: async () => false,
   removeFavourite: async () => {},
   refreshFavourites: async () => {},
 });
@@ -71,10 +76,14 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
   const { me, loading: sessionLoading } = useSession();
   const [favourites, setFavourites] = useState<FavouriteItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const syncedUserRef = useRef<string | null>(null);
+  /** The latest add and remove, for a toast's Try again pressed after the list has moved on. */
+  const latest = useRef<{ toggle: (slug: string, title?: string) => Promise<void>; remove: (slug: string, title?: string) => Promise<void> } | null>(null);
 
   const loadFromServer = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const localItems = readLocalFavourites();
       if (localItems.length > 0 && syncedUserRef.current !== me?.id) {
@@ -92,8 +101,9 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         setFavourites(res.favourites ?? []);
         syncedUserRef.current = me?.id ?? null;
       }
-    } catch {
-      // If API fails transiently, preserve current state
+    } catch (err) {
+      // Keep what's on screen; the Saved page shows the failure with a retry.
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -127,16 +137,16 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
 
       if (!me) {
         writeLocalFavourites(next);
-        toast.info("Removed from favourites", { description: title });
+        toast.info("Removed from Saved", { description: title });
         return;
       }
 
       try {
         await api(`/api/user/favourites/${encodeURIComponent(slug)}`, { method: "DELETE" });
-        toast.info("Removed from favourites", { description: title });
-      } catch {
+        toast.info("Removed from Saved", { description: title });
+      } catch (err) {
         setFavourites(prev);
-        toast.error("Could not remove favourite");
+        toastError(title ? `Couldn't remove ${title} from Saved` : "Couldn't remove it from Saved", err, { retry: () => void latest.current?.remove(slug, title) });
       }
     },
     [favourites, me]
@@ -163,8 +173,8 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
 
       if (!me) {
         writeLocalFavourites(next);
-        toast.success("Saved to favourites", {
-          description: title ? `${title} · Sign in anytime to sync across devices.` : undefined,
+        toast.success(title ? `${title} saved` : "Trip saved", {
+          description: "It's kept on this device. Sign in to see it on your other devices too.",
         });
         return;
       }
@@ -177,14 +187,18 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         setFavourites((curr) =>
           curr.map((item) => (item.tripSlug === slug ? res.favourite : item))
         );
-        toast.success("Saved to favourites", { description: title });
-      } catch {
+        toast.success(title ? `${title} saved` : "Trip saved", { description: "Find it under Account, Saved." });
+      } catch (err) {
         setFavourites(prev);
-        toast.error("Could not save favourite");
+        toastError(title ? `Couldn't save ${title}` : "Couldn't save that trip", err, { retry: () => void latest.current?.toggle(slug, title) });
       }
     },
     [favourites, isFavourite, me, removeFavourite]
   );
+
+  useEffect(() => {
+    latest.current = { toggle: toggleFavourite, remove: removeFavourite };
+  }, [toggleFavourite, removeFavourite]);
 
   const updateNote = useCallback(
     async (slug: string, note: string | null) => {
@@ -197,8 +211,8 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
 
       if (!me) {
         writeLocalFavourites(next);
-        toast.success("Note updated");
-        return;
+        toast.success(cleaned ? "Note saved" : "Note removed");
+        return true;
       }
 
       try {
@@ -212,10 +226,12 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         setFavourites((curr) =>
           curr.map((item) => (item.tripSlug === slug ? res.favourite : item))
         );
-        toast.success("Trip note saved");
-      } catch {
+        toast.success(cleaned ? "Note saved" : "Note removed");
+        return true;
+      } catch (err) {
         setFavourites(prev);
-        toast.error("Could not update note");
+        toastError("Couldn't save your note", err, { fallback: "Your note is still in the box. Try again." });
+        return false;
       }
     },
     [favourites, me]
@@ -234,6 +250,7 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
       value={{
         favourites,
         loading,
+        loadError,
         isFavourite,
         getNote,
         toggleFavourite,
