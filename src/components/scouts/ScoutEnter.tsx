@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, api, guestMessage } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { toast } from "sonner";
+import { useFormCheck } from "@/lib/form-check";
 
 /**
  * Sign in for Scouts (and the team). Scout accounts are created by an admin,
@@ -17,6 +18,7 @@ export function ScoutEnter() {
   const params = useSearchParams();
   const { me } = useSession();
   const [busy, setBusy] = useState(false);
+  const formCheck = useFormCheck();
   const [error, setError] = useState<string | null>(null);
 
   const go = (role: string, onboarded: boolean) => {
@@ -32,6 +34,7 @@ export function ScoutEnter() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!formCheck.check(e.currentTarget)) return;
     setError(null);
     setBusy(true);
     const f = new FormData(e.currentTarget);
@@ -56,10 +59,11 @@ export function ScoutEnter() {
           <h1 className="t-display-m text-ink">Enter the <em className="font-normal italic text-crimson">trail.</em></h1>
           <p className="text-ink-muted">Use the email and temporary password the One X Destiny team sent you.</p>
         </div>
-        <form onSubmit={onSubmit} className="grid gap-5">
+        <form onSubmit={onSubmit} onChange={formCheck.clear} noValidate className="grid gap-5">
           <div className="field"><label htmlFor="e-email">Email</label><input id="e-email" name="email" type="email" autoComplete="email" required /></div>
           <div className="field"><label htmlFor="e-pw">Password</label><input id="e-pw" name="password" type="password" autoComplete="current-password" required /></div>
           {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
+          {formCheck.error ? <p role="alert" className="text-[0.8125rem] text-crimson">{formCheck.error}</p> : null}
           <button type="submit" disabled={busy} className="btn btn-crimson">{busy ? "Checking…" : "Sign in"}</button>
         </form>
         <p className="text-[0.875rem] text-ink-muted">

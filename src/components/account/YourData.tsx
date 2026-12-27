@@ -7,6 +7,7 @@ import { api, guestMessage } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { fieldClass } from "./ui";
+import { useFormCheck } from "@/lib/form-check";
 
 type Action = "download" | "delete";
 
@@ -32,6 +33,7 @@ function saveFile(data: unknown) {
 /** Download or delete, each confirmed with a code sent to the account's email. */
 export function YourData({ email }: { email: string }) {
   const [action, setAction] = useState<Action | null>(null);
+  const formCheck = useFormCheck();
   const [token, setToken] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,9 +46,10 @@ export function YourData({ email }: { email: string }) {
     setProblem(null);
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || !action) return;
+    if (!formCheck.check(e.currentTarget)) return;
     setBusy(true);
     setProblem(null);
     try {
@@ -97,7 +100,7 @@ export function YourData({ email }: { email: string }) {
       </div>
 
       <Modal isOpen={action !== null} onClose={() => setAction(null)} size="sm" labelledBy="data-title" busy={busy} header={<h2 id="data-title" className="t-title text-ink">{copy?.title}</h2>}>
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={submit} onChange={formCheck.clear} noValidate className="grid gap-4">
           <p className="text-ink-soft">{copy?.body}</p>
           {token ? (
             <label className="grid gap-1.5 font-semibold">
@@ -107,6 +110,7 @@ export function YourData({ email }: { email: string }) {
           ) : (
             <p className="text-sm text-ink-muted">We&rsquo;ll email a code to {email} to check it&rsquo;s you.</p>
           )}
+          {formCheck.error ? <p role="alert" className="text-sm text-crimson">{formCheck.error}</p> : null}
           {problem && (
             <p role="alert" className="text-sm text-crimson">
               {problem}

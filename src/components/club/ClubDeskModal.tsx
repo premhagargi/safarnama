@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { fetchJsonWithTimeout, submitInquiry, guestMessage } from "@/lib/client-api";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { useSession } from "@/lib/scout-session";
+import { useFormCheck } from "@/lib/form-check";
 
 interface MemberResult {
   found: boolean;
@@ -35,6 +36,8 @@ export function ClubDeskModal() {
   const { me } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [tab, setTab] = useState<"join" | "status">("join");
+  const joinCheck = useFormCheck();
+  const lookupCheck = useFormCheck();
 
   // Form: Invitation
   const [name, setName] = useState("");
@@ -126,8 +129,9 @@ export function ClubDeskModal() {
     };
   }, []);
 
-  const handleJoinSubmit = async (e: React.FormEvent) => {
+  const handleJoinSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!joinCheck.check(e.currentTarget)) return;
     if (!name.trim() || !phone.trim()) {
       setJoinError("Please provide your name and phone number.");
       return;
@@ -167,8 +171,9 @@ export function ClubDeskModal() {
     }
   };
 
-  const handleStatusLookup = async (e: React.FormEvent) => {
+  const handleStatusLookup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!lookupCheck.check(e.currentTarget)) return;
     if (!lookupPhone.trim()) return;
 
     setLookupLoading(true);
@@ -305,7 +310,7 @@ export function ClubDeskModal() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleJoinSubmit} className="grid gap-4">
+            <form onSubmit={handleJoinSubmit} onChange={joinCheck.clear} noValidate className="grid gap-4">
               <div className="grid gap-1.5">
                 <label htmlFor="j-name" className="t-body-sm font-semibold text-ink-soft">
                   Full Name <span className="text-crimson">*</span>
@@ -420,6 +425,7 @@ export function ClubDeskModal() {
               )}
 
               <ConsentCheck />
+              {joinCheck.error ? <p role="alert" className="text-[0.8125rem] text-crimson">{joinCheck.error}</p> : null}
 
               <button
                 type="submit"
@@ -447,7 +453,7 @@ export function ClubDeskModal() {
       {/* TAB 2: Check Member Status */}
       {tab === "status" && (
         <div>
-          <form onSubmit={handleStatusLookup} className="grid gap-4">
+          <form onSubmit={handleStatusLookup} onChange={lookupCheck.clear} noValidate className="grid gap-4">
             <div className="grid gap-1.5">
               <label htmlFor="s-phone" className="t-body-sm font-semibold text-ink-soft">
                 Phone number
@@ -472,6 +478,7 @@ export function ClubDeskModal() {
                   {lookupLoading ? <Spinner size={14} className="text-ivory" /> : "Check"}
                 </button>
               </div>
+              {lookupCheck.error ? <p role="alert" className="text-[0.8125rem] text-crimson">{lookupCheck.error}</p> : null}
               <p className="t-body-sm text-ink-muted">
                 Enter the phone number used when booking your tour or membership.
               </p>

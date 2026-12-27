@@ -6,6 +6,7 @@ import { ORIGINS } from "@/data/origins";
 import { submitInquiry, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
+import { useFormCheck } from "@/lib/form-check";
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate", "Recently graduated"];
 
@@ -14,9 +15,11 @@ export function ScoutApply() {
   const uid = useId();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const formCheck = useFormCheck();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!formCheck.check(e.currentTarget)) return;
     setError(null);
     setState("sending");
     const f = new FormData(e.currentTarget);
@@ -51,7 +54,7 @@ export function ScoutApply() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
+    <form onSubmit={onSubmit} onChange={formCheck.clear} noValidate className="grid gap-5">
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${uid}-hp`}>Company website</label>
         <input id={`${uid}-hp`} name="company_website" tabIndex={-1} autoComplete="off" />
@@ -68,6 +71,7 @@ export function ScoutApply() {
       </div>
       {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
       <ConsentCheck />
+      {formCheck.error ? <p role="alert" className="text-[0.8125rem] text-crimson">{formCheck.error}</p> : null}
       <button type="submit" disabled={state === "sending"} className="btn btn-crimson justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
     </form>
   );
