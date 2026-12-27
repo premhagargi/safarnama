@@ -331,7 +331,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
     try {
       await api(`/api/user/passports/${row.id}`, { method: "PUT", body: { ...values, consent } });
       await qc.invalidateQueries({ queryKey: KEY });
-      toast.success(saved ? "Passport updated" : "Passport saved");
+      toast.success(`${row.fullName}’s passport ${saved ? "updated" : "saved"}`);
       onClose();
     } catch (err) {
       if (err instanceof ApiError && err.code?.startsWith("FIELD_")) fail(err.code.slice(6) as PassportField, err.message);
@@ -628,7 +628,7 @@ function DeletePassport({ row, onClose }: { row: Row | null; onClose: () => void
     try {
       await api(`/api/user/passports/${row.id}`, { method: "DELETE" });
       await qc.invalidateQueries({ queryKey: KEY });
-      toast.success("Passport deleted");
+      toast.success(`${row.fullName}’s passport deleted`);
       onClose();
     } catch (err) {
       setProblem(guestMessage(err, "We couldn't delete it. Try again."));

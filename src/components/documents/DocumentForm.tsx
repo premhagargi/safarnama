@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ApiError, apiUpload, guestMessage } from "@/lib/client-api";
 import { plainNationality } from "@passport/core/countries";
 import type { Field } from "@passport/core/types";
 import { Doubt } from "@/components/passports/scan/Doubt";
@@ -173,15 +175,14 @@ export function DocumentForm({
       form.set("traveller", String(index));
       if (usingSaved && useSaved) form.set("savedPassport", useSaved.id);
       else form.delete("savedPassport");
-      const res = await fetch(`/api/documents/${token}/`, { method: "POST", body: form });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
-        return fail(body?.code?.startsWith("FIELD_") ? body.code.slice(6) : "form", body?.error ?? "We couldn't save that. Please try again.");
-      }
+      await apiUpload(`/api/documents/${token}`, form);
       setOpen(false);
+      const who = String(form.get("fullName") ?? "").trim() || title.replace(/ \(lead\)$/, "");
+      toast.success(`${passport ? "Passport" : "ID"} for ${who} sent securely`, { description: "We'll check it and tell you if anything needs changing." });
       router.refresh();
-    } catch {
-      fail("form", "You seem to be offline. Check your connection and try again.");
+    } catch (err) {
+      const field = err instanceof ApiError && err.code?.startsWith("FIELD_") ? err.code.slice(6) : "form";
+      fail(field, guestMessage(err, "We couldn't save that. Try again."));
     } finally {
       setBusy(false);
     }

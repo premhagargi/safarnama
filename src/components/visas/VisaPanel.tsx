@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { apiUpload, guestMessage } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { MAX_FILE_BYTES } from "@/lib/documents/rules";
 import { visaStatusText, type VisaRoute, type VisaStatus } from "@/lib/visas/rules";
@@ -71,15 +73,12 @@ export function VisaPanel({
       if (small.size > MAX_FILE_BYTES) return setProblem("That file is over 3.5 MB. Choose a smaller one.");
       form.set("file", small);
       form.set("traveller", String(index));
-      const res = await fetch(`/api/documents/${token}/visa/`, { method: "POST", body: form });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        return setProblem(body?.error ?? "We couldn't save that. Please try again.");
-      }
+      await apiUpload(`/api/documents/${token}/visa`, form);
       setOpen(false);
+      toast.success(team ? `Photo for the ${country} visa sent` : `${country} visa sent`, { description: "We'll check it and tell you if anything needs changing." });
       router.refresh();
-    } catch {
-      setProblem("You seem to be offline. Check your connection and try again.");
+    } catch (err) {
+      setProblem(guestMessage(err, "We couldn't save that. Try again."));
     } finally {
       setBusy(false);
     }
