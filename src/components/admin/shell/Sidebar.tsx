@@ -36,9 +36,10 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
   const counts = useQueueCounts();
   const roleLabel = adminRole === "SUPER_ADMIN" ? "Super admin" : "Admin";
   const closeRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const touchStartX = useRef<number | null>(null);
 
-  useMobileDrawer(isOpen, onClose, closeRef);
+  useMobileDrawer(isOpen, onClose, closeRef, asideRef);
 
   // Leaving the page (link, back button, command palette) closes the phone menu.
   const lastPath = useRef(pathname);
@@ -55,7 +56,10 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
         <div className="oxd-fade-in fixed inset-0 z-40 bg-crm-scrim/30 lg:hidden" onClick={onClose} aria-hidden="true" />
       )}
       <aside
+        ref={asideRef}
         aria-label="Admin navigation"
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen || undefined}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
         }}
@@ -159,7 +163,12 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
  * button when it closes. Desktop (lg and up) shows the menu inline, so this
  * only acts while the menu is open.
  */
-function useMobileDrawer(isOpen: boolean, onClose: () => void, focusTarget: React.RefObject<HTMLButtonElement | null>) {
+function useMobileDrawer(
+  isOpen: boolean,
+  onClose: () => void,
+  focusTarget: React.RefObject<HTMLButtonElement | null>,
+  panel: React.RefObject<HTMLElement | null>
+) {
   useEffect(() => {
     if (!isOpen) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -168,7 +177,28 @@ function useMobileDrawer(isOpen: boolean, onClose: () => void, focusTarget: Reac
     focusTarget.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      // Tab stays inside the open menu, as in any other dialog.
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = Array.from(
+        panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!panel.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -176,5 +206,5 @@ function useMobileDrawer(isOpen: boolean, onClose: () => void, focusTarget: Reac
       document.body.style.overflow = overflow;
       opener?.focus();
     };
-  }, [isOpen, onClose, focusTarget]);
+  }, [isOpen, onClose, focusTarget, panel]);
 }

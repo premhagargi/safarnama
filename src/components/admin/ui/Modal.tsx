@@ -14,29 +14,52 @@ type ModalProps = {
   size?: "sm" | "md" | "lg";
   /** Destructive confirmations get a red title accent. */
   tone?: "default" | "danger";
+  /**
+   * While an action is in flight (a refund, a payment being recorded), the
+   * dialog can't be dismissed, so its outcome is always seen.
+   */
+  busy?: boolean;
+  /** For dialogs that must be answered (signing in again): no close button, Escape does nothing. */
+  dismissible?: boolean;
   children?: ReactNode;
 };
 
 const SIZES = { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-xl" } as const;
 
 /** Centered dialog; a bottom sheet on phones. Escape closes, focus moves in and back. */
-export function Modal({ open, onClose, title, description, footer, size = "md", tone = "default", children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  footer,
+  size = "md",
+  tone = "default",
+  busy = false,
+  dismissible = true,
+  children,
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
-  const onKeyDown = useDialog(open, panelRef, onClose);
+  const canClose = dismissible && !busy;
+  const requestClose = () => {
+    if (canClose) onClose();
+  };
+  const onKeyDown = useDialog(open, panelRef, requestClose);
 
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <div className="oxd-fade-in absolute inset-0 bg-crm-scrim/30" onClick={onClose} aria-hidden="true" />
+      <div className="oxd-fade-in absolute inset-0 bg-crm-scrim/30" onClick={requestClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
+        aria-busy={busy || undefined}
         tabIndex={-1}
         onKeyDown={onKeyDown}
         className={cn(
@@ -58,7 +81,9 @@ export function Modal({ open, onClose, title, description, footer, size = "md", 
               </p>
             )}
           </div>
-          <Button variant="ghost" size="sm" icon="close" onClick={onClose} aria-label="Close dialog" />
+          {dismissible && (
+            <Button variant="ghost" size="sm" icon="close" onClick={onClose} disabled={busy} aria-label="Close dialog" />
+          )}
         </header>
         {children && <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>}
         {footer && (
