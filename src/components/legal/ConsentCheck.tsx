@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 /** The tick every form that takes contact details carries. Never ticked for you. */
-export function ConsentCheck({ className = "" }: { className?: string }) {
+export function ConsentCheck({ className = "", id }: { className?: string; id?: string }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 text-left text-[0.8125rem] leading-relaxed ${className}`}>
-      <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-5 w-5 shrink-0 accent-crimson" />
+      <input id={id} type="checkbox" name="consent" value="yes" required className="mt-0.5 h-5 w-5 shrink-0 accent-crimson" />
       <span>
         One X Destiny may use these details to reply to me about this, as set out in the{" "}
         <Link href="/privacy/" target="_blank" className="underline underline-offset-2">

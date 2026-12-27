@@ -1,6 +1,6 @@
 "use client";
 
-import { ConsentCheck } from "@/components/legal/ConsentCheck";
+import { CONSENT_MISSING, ConsentCheck, hasConsent } from "@/components/legal/ConsentCheck";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +13,26 @@ import { rememberTicketToken } from "@/lib/ticket-token-client";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { useSession } from "@/lib/scout-session";
 import { supportPhone } from "@/lib/site";
+
+type TicketField = "name" | "email" | "subject" | "message" | "consent";
+const TICKET_FIELD_IDS: Record<TicketField, string> = {
+  name: "t-name",
+  email: "t-email",
+  subject: "t-sub",
+  message: "t-msg",
+  consent: "t-consent",
+};
+
+/** The first thing to fix before the message can go, in the order the fields appear. */
+function checkTicket(v: { name: string; email: string; subject: string; message: string; consent: boolean }) {
+  if (!v.name) return { field: "name" as const, message: "Add your name, so the team knows who to reply to." };
+  if (!v.email) return { field: "email" as const, message: "Add your email. Replies and your conversation link go there." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return { field: "email" as const, message: "That email doesn't look complete. Check it, like name@gmail.com." };
+  if (!v.subject) return { field: "subject" as const, message: "Add a short subject, like \"When will my refund arrive?\"" };
+  if (!v.message) return { field: "message" as const, message: "Tell us what you need, so the team can help on the first reply." };
+  if (!v.consent) return { field: "consent" as const, message: CONSENT_MISSING };
+  return null;
+}
 
 /** The team's real number for travellers on a trip, e.g. "+91 80 1234 5678". Unset hides the on-trip card. */
 const SUPPORT_PHONE = supportPhone();
@@ -141,6 +161,7 @@ function SupportContent() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [ticketField, setTicketField] = useState<{ field: TicketField; message: string } | null>(null);
 
   // Booking & Refund Status state
   const [chkBookingRef, setChkBookingRef] = useState(prefillBooking);
@@ -170,6 +191,18 @@ function SupportContent() {
     e.preventDefault();
     if (submitting) return;
     setSubmitError(null);
+    const problem = checkTicket({
+      name: customerName.trim(),
+      email: customerEmail.trim(),
+      subject: subject.trim(),
+      message: message.trim(),
+      consent: hasConsent(e.currentTarget as HTMLFormElement),
+    });
+    setTicketField(problem);
+    if (problem) {
+      document.getElementById(TICKET_FIELD_IDS[problem.field])?.focus();
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -342,7 +375,7 @@ function SupportContent() {
               </p>
             )}
 
-            <form onSubmit={handleSubmitTicket} className="grid gap-5">
+            <form onSubmit={handleSubmitTicket} onChange={() => ticketField && setTicketField(null)} noValidate className="grid gap-5">
               {/* Linked Booking ID */}
               <div className="field">
                 <label htmlFor="t-booking">
@@ -363,22 +396,32 @@ function SupportContent() {
                   <label htmlFor="t-name">Your full name</label>
                   <input
                     id="t-name"
+                    aria-invalid={ticketField?.field === "name" || undefined}
+                    aria-describedby={ticketField?.field === "name" ? "t-name-error" : undefined}
                     required
                     placeholder="e.g. Vikramaditya Sharma"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                   />
+                  {ticketField?.field === "name" ? (
+                    <p id="t-name-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
                 </div>
                 <div className="field">
                   <label htmlFor="t-email">Email</label>
                   <input
                     id="t-email"
+                    aria-invalid={ticketField?.field === "email" || undefined}
+                    aria-describedby={ticketField?.field === "email" ? "t-email-error" : undefined}
                     type="email"
                     required
                     placeholder="e.g. vikram@example.com"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                   />
+                  {ticketField?.field === "email" ? (
+                    <p id="t-email-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
                 </div>
               </div>
 
@@ -429,11 +472,16 @@ function SupportContent() {
                 <label htmlFor="t-sub">Subject</label>
                 <input
                   id="t-sub"
+                    aria-invalid={ticketField?.field === "subject" || undefined}
+                    aria-describedby={ticketField?.field === "subject" ? "t-subject-error" : undefined}
                   required
                   placeholder="e.g. When will my refund arrive?"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                 />
+                  {ticketField?.field === "subject" ? (
+                    <p id="t-subject-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
               </div>
 
               {/* Message */}
@@ -441,6 +489,8 @@ function SupportContent() {
                 <label htmlFor="t-msg">Your message</label>
                 <textarea
                   id="t-msg"
+                    aria-invalid={ticketField?.field === "message" || undefined}
+                    aria-describedby={ticketField?.field === "message" ? "t-message-error" : undefined}
                   required
                   rows={5}
                   placeholder="Tell us what you need. Include dates or names if they help."
@@ -448,9 +498,17 @@ function SupportContent() {
                   onChange={(e) => setMessage(e.target.value)}
                   className="leading-relaxed"
                 />
+                  {ticketField?.field === "message" ? (
+                    <p id="t-message-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
               </div>
 
-              <ConsentCheck />
+              <div className="grid gap-1.5">
+                <ConsentCheck id="t-consent" />
+                {ticketField?.field === "consent" ? (
+                  <p role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                ) : null}
+              </div>
 
               <button
                 type="submit"
