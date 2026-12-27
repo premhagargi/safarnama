@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { pluralize } from "@/lib/admin/ui/format";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Button } from "@/components/admin/ui/Button";
@@ -49,6 +50,7 @@ export function TestDataCard() {
   if (preview.error instanceof ApiError && preview.error.status === 403) return null;
 
   const remove = async () => {
+    if (busy) return;
     setBusy(true);
     setFailure(null);
     const body = { keep: keepList.map((a) => a.email) };
@@ -67,6 +69,7 @@ export function TestDataCard() {
       void qc.invalidateQueries({ queryKey: ["admin"], predicate: (q) => q.queryKey[1] !== "test-data" });
       toast.success(`Removed ${pluralize(res.removed.bookings, "booking")} and ${pluralize(res.removed.tickets, "ticket")}`);
     } catch (e) {
+      reportIfSessionExpired(e);
       setConfirming(false);
       setFailure(errorMessage(e, "Couldn't remove them. Some may be gone already, so check the list before trying again."));
       void preview.refetch();
@@ -84,6 +87,7 @@ export function TestDataCard() {
       <CardBody>
         {preview.error ? (
           <Callout tone="danger" title="Couldn't load the addresses">
+            {errorMessage(preview.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => preview.refetch()}>
               Try again
             </button>
@@ -161,7 +165,8 @@ export function TestDataCard() {
 
       <Modal
         open={confirming}
-        onClose={() => !busy && setConfirming(false)}
+        busy={busy}
+        onClose={() => setConfirming(false)}
         size="sm"
         tone="danger"
         title="Remove them for good?"

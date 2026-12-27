@@ -47,6 +47,11 @@ function readable(message: string | undefined): string {
   return text;
 }
 
+/** Free text from a server (a health check's reason, a gateway's failure note), or `fallback` if it isn't fit to show. */
+export function plainText(message: string | undefined | null, fallback: string): string {
+  return readable(message ?? undefined) || fallback;
+}
+
 export function errorKind(err: unknown): ErrorKind {
   if (!(err instanceof ApiError)) return "unknown";
   if (err.code === "TIMEOUT" || err.status === 408) return "timeout";
