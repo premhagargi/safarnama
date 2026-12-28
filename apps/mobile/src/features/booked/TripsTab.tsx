@@ -111,13 +111,15 @@ function BookedRow({ booking }: { booking: Booking }) {
   };
   return (
     <Press onPress={open} give={0.985} accessibilityLabel={`${place}, ${dates}. ${when}. ${needs ?? ""}`} style={styles.row}>
-      {photo && trip ? (
-        <From source={source} part="photo" look={{ radius: radius.photo }} style={[styles.thumb, { width: THUMB, height: THUMB / ratio }]}>
-          <TripPhoto photo={photo} tone={trip.tone} />
-        </From>
-      ) : (
-        <View style={[styles.thumb, { width: THUMB, height: THUMB / ratio, backgroundColor: color.sunk }]} />
-      )}
+      <View style={view.stage === "closed" && styles.off}>
+        {photo && trip ? (
+          <From source={source} part="photo" look={{ radius: radius.photo }} style={[styles.thumb, { width: THUMB, height: THUMB / ratio }]}>
+            <TripPhoto photo={photo} tone={trip.tone} />
+          </From>
+        ) : (
+          <View style={[styles.thumb, { width: THUMB, height: THUMB / ratio, backgroundColor: color.sunk }]} />
+        )}
+      </View>
       <View style={styles.words}>
         <FromText source={source} part="place" as="row" ink={color.ink}>
           {place}
@@ -146,6 +148,8 @@ const styles = StyleSheet.create({
   wait: { paddingHorizontal: space.gutter, gap: space.l },
   row: { flexDirection: "row", alignItems: "center", gap: space.l, paddingHorizontal: space.gutter, paddingVertical: 10 },
   thumb: { borderRadius: radius.photo, overflow: "hidden" },
+  // Cancelled, among trips that are still on.
+  off: { opacity: 0.45 },
   words: { flex: 1, gap: 1 },
   needs: { marginTop: space.xs },
 });

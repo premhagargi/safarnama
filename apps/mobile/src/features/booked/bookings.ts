@@ -5,7 +5,7 @@ import { tripView, type StageBooking, type TripDocs, type TripView } from "@/lib
 import type { Papers } from "../documents/data";
 import { api } from "~/lib/api";
 import { useGuest } from "~/lib/session";
-import type { CatalogueTrip } from "~/lib/trips";
+import { todayInIndia, type CatalogueTrip } from "~/lib/trips";
 
 export interface Booking extends Omit<StageBooking, "names"> {
   bookingNumber: string;
@@ -83,20 +83,17 @@ export interface Listed {
   start: string;
 }
 
-/** Days a cancelled trip stays on top, as on the site: it is news, and people look for its refund. */
-const RECENT_DAYS = 3;
-
-/** The guest's trips in the site's order: just cancelled, ahead, done, cancelled. Empty groups are left out. */
-export function grouped(all: Listed[], now = Date.now()): { title: string; list: Listed[] }[] {
-  const since = new Date(now - RECENT_DAYS * 86_400_000).toISOString();
-  const soonest = (a: Listed, b: Listed) => a.start.localeCompare(b.start);
-  const latest = (a: Listed, b: Listed) => b.start.localeCompare(a.start);
-  const over = all.filter((b) => b.view.stage === "closed");
-  const fresh = (b: Listed) => Boolean(b.booking.cancelledAt && b.booking.cancelledAt >= since);
+/**
+ * The guest's trips by the day they set off, and nothing else: what's ahead
+ * soonest first, then what's behind latest first. A cancelled trip keeps its
+ * place by date and says so on its row. Empty groups are left out.
+ */
+export function grouped(all: Listed[], today = todayInIndia()): { title: string; list: Listed[] }[] {
+  const ahead = (b: Listed) => (b.view.stage === "closed" ? b.start >= today : !isOver(b.view));
+  // A trip whose day we no longer know goes last.
+  const soonest = (a: Listed, b: Listed) => (a.start || "9999").localeCompare(b.start || "9999");
   return [
-    { title: "Recently cancelled", list: over.filter(fresh).sort((a, b) => (b.booking.cancelledAt ?? "").localeCompare(a.booking.cancelledAt ?? "")) },
-    { title: "Upcoming", list: all.filter((b) => !isOver(b.view)).sort(soonest) },
-    { title: "Past trips", list: all.filter((b) => b.view.stage === "done").sort(latest) },
-    { title: "Cancelled", list: over.filter((b) => !fresh(b)).sort(latest) },
+    { title: "Upcoming", list: all.filter(ahead).sort(soonest) },
+    { title: "Past trips", list: all.filter((b) => !ahead(b)).sort((a, b) => b.start.localeCompare(a.start)) },
   ].filter((g) => g.list.length > 0);
 }
