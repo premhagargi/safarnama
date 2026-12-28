@@ -86,7 +86,7 @@ export default function AdminTicketsPage() {
       key: "ticket",
       header: "Ticket",
       render: (t) => (
-        <div className="min-w-0 max-w-sm">
+        <div className="min-w-0 max-w-[13rem] sm:max-w-sm">
           <p className="truncate font-medium text-stone-900">{t.subject}</p>
           <p className="truncate text-xs text-stone-500">
             <span className="oxd-num">{t.ticketNumber}</span> · {t.customerName} · {displayCategoryLabel(t.category)}

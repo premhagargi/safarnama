@@ -327,9 +327,9 @@ export function BookingPanel({ trip }: { trip: Trip }) {
           <div className="oxd-collapse__inner">
             <div className="grid gap-1.5 border-t border-paper-line bg-paper-50/70 p-3">
               {upcoming.map((dep) => {
-                const o = dep.origins.find((x) => x.city === origin) ?? dep.origins[0];
+                // Same live seat count as the dates on the page, so the two never disagree.
+                const { seats, full } = departureFor(trip, dep, origin, liveBySlug);
                 const isSelected = dep.id === activeDepId;
-                const full = o ? o.status === "full" || o.status === "closed" || o.seatsAvailable < 1 : false;
                 return (
                   <button
                     key={dep.id}
@@ -350,7 +350,7 @@ export function BookingPanel({ trip }: { trip: Trip }) {
                       {dateRange(dep.start, dep.end)} {year(dep.start)}
                     </span>
                     <span className="t-meta text-ink-muted">
-                      {full ? "Full" : `${o?.seatsAvailable ?? 0} left`}
+                      {full ? "Full" : liveBySlug ? `${seats} left` : <SeatsPending />}
                     </span>
                   </button>
                 );
@@ -386,11 +386,12 @@ export function BookingPanel({ trip }: { trip: Trip }) {
               </div>
               <select
                 id="bp-origin-sheet"
-                value={origin}
+                value={activeOriginCity}
                 onChange={(e) => setOrigin(e.target.value as OriginCity)}
                 className="mt-0.5 w-full bg-transparent text-[0.9375rem] font-medium text-ink-soft outline-none cursor-pointer"
               >
-                {ORIGINS.map((o) => (
+                {/* Only the cities this date leaves from, so the city shown is the one that's booked. */}
+                {ORIGINS.filter((o) => !selectedDep || selectedDep.origins.some((x) => x.city === o.slug)).map((o) => (
                   <option key={o.slug} value={o.slug}>
                     {o.name}
                   </option>

@@ -18,6 +18,13 @@ export type Column<T> = {
   /** Hide on narrow screens; the column's content should also live in another column there. */
   hideBelow?: "sm" | "md" | "lg";
   className?: string;
+  /**
+   * Where this column sits in the phone layout, where each row is a stacked block:
+   * "title" leads the row, "aside" sits at its right edge, "meta" is a labelled line
+   * below, "hide" leaves it out. By default the first column is the title, the first
+   * right-aligned column the aside, and the rest are meta lines.
+   */
+  phone?: "title" | "aside" | "meta" | "hide";
 };
 
 export type Pagination = {
@@ -111,7 +118,36 @@ export function DataTable<T>({
       {/* The page scrolls, not a box inside it: a fixed-height box cut the list and its page controls off on shorter screens.
           Sideways scrolling stays for narrow screens; the page controls stick to the bottom of the window (below). */}
       <div className="relative">
-      <div className="overflow-x-auto">
+      <PhoneRows
+        label={label}
+        columns={columns}
+        rows={rows}
+        getRowKey={getRowKey}
+        state={
+          isLoading ? (
+            <LoadingArea label={`Loading ${label.toLowerCase()}`} className="min-h-72" />
+          ) : showError ? (
+            <ErrorState error={error} onRetry={onRetry} />
+          ) : pastTheEnd ? (
+            <EmptyState
+              icon="search"
+              title={`There's no page ${pagination!.page}`}
+              description={`This list has ${pluralizePages(pagination!.totalPages)} now.`}
+              action={
+                <Button onClick={() => pagination!.onPageChange(Math.max(1, pagination!.totalPages))}>
+                  Go to page {Math.max(1, pagination!.totalPages)}
+                </Button>
+              }
+            />
+          ) : !hasRows ? (
+            empty
+          ) : null
+        }
+        onRowClick={onRowClick}
+        rowLabel={rowLabel}
+        rowClassName={rowClassName}
+      />
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
           <caption className="sr-only">{label}</caption>
           <thead>
@@ -210,6 +246,79 @@ export function DataTable<T>({
       </div>
       {pagination && hasRows && <PaginationBar {...pagination} shown={rows!.length} />}
     </section>
+  );
+}
+
+type PhoneProps<T> = Pick<DataTableProps<T>, "label" | "columns" | "rows" | "getRowKey" | "onRowClick" | "rowLabel" | "rowClassName"> & {
+  state: ReactNode;
+};
+
+function phoneLayout<T>(columns: Column<T>[]) {
+  const titleCol = columns.find((c) => c.phone === "title") ?? columns.find((c) => !c.phone) ?? columns[0];
+  const asideCol =
+    columns.find((c) => c.phone === "aside") ??
+    columns.find((c) => !c.phone && c !== titleCol && c.align === "right" && !c.hideBelow);
+  // Columns the table drops on narrower screens are detail; phones leave them out too.
+  const meta = columns.filter((c) => c !== titleCol && c !== asideCol && (c.phone === "meta" || (c.phone !== "hide" && !c.hideBelow)));
+  return { titleCol, asideCol, meta };
+}
+
+/** Phones: each row is a stacked block, a title with its key figure at the right and labelled lines below. */
+function PhoneRows<T>({ label, columns, rows, getRowKey, state, onRowClick, rowLabel, rowClassName }: PhoneProps<T>) {
+  if (state) return <div className="sm:hidden">{state}</div>;
+  const { titleCol, asideCol, meta } = phoneLayout(columns);
+  const clickable = Boolean(onRowClick);
+  return (
+    <ul aria-label={label} className="divide-y divide-stone-100 sm:hidden">
+      {rows!.map((row) => {
+        const body = (
+          <>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1 text-[14px] [&_.text-xs]:text-[12.5px]">{titleCol.render(row)}</div>
+              {asideCol && <div className="shrink-0 text-right text-[14px]">{asideCol.render(row)}</div>}
+              {clickable && <Icon name="chevronRight" size={16} className="mt-0.5 shrink-0 text-stone-400" />}
+            </div>
+            {meta.length > 0 && (
+              <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 text-[13px]">
+                {meta.map((col) => (
+                  <div key={col.key} className="contents">
+                    <dt className="text-xs text-stone-500">{col.header}</dt>
+                    <dd className="min-w-0 text-stone-700 [&_.truncate]:max-w-full">{col.render(row)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        );
+        return (
+          <li key={getRowKey(row)} className={cn("relative", rowClassName?.(row))}>
+            {clickable ? (
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={rowLabel?.(row)}
+                onClick={(e) => {
+                  // A button or link inside the row (call, copy, approve) does its own thing.
+                  if (!(e.target as Element).closest("a,button,input,select,label,textarea")) onRowClick?.(row);
+                }}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onRowClick?.(row);
+                  }
+                }}
+                className="cursor-pointer px-4 py-3.5 transition-colors active:bg-stone-100 focus-visible:bg-stone-50 focus-visible:-outline-offset-2"
+              >
+                {body}
+              </div>
+            ) : (
+              <div className="px-4 py-3.5">{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

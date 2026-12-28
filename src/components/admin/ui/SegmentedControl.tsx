@@ -4,7 +4,8 @@ import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/admin/ui/cn";
 import { useSlidingIndicator } from "@/lib/admin/ui/use-sliding-indicator";
 
-export type SegmentOption<V extends string> = { value: V; label: string; count?: number };
+/** countNote says what the count is when it isn't the whole list, like "new". */
+export type SegmentOption<V extends string> = { value: V; label: string; count?: number; countNote?: string };
 
 /** Single-choice pill group (quick filters, scopes). Arrow keys move between options. */
 export function SegmentedControl<V extends string>({
@@ -78,6 +79,7 @@ export function SegmentedControl<V extends string>({
                 )}
               >
                 {option.count}
+                {option.countNote ? ` ${option.countNote}` : null}
               </span>
             )}
           </button>

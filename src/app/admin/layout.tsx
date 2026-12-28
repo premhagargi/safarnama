@@ -5,7 +5,10 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/client-api";
 import { QueryProvider } from "@/components/providers/QueryProvider";
-import { Sidebar } from "@/components/admin/shell/Sidebar";
+import { Sidebar, useQueueCounts } from "@/components/admin/shell/Sidebar";
+import { BottomBar } from "@/components/admin/shell/BottomBar";
+import { AppBridge } from "@/components/admin/shell/AppBridge";
+import { useInAdminApp, postToApp } from "@/lib/admin/app/app-mode";
 import { Header } from "@/components/admin/shell/Header";
 import { Login, type TeamMember } from "@/components/admin/shell/Login";
 import { SessionExpiredDialog } from "@/components/admin/shell/SessionExpiredDialog";
@@ -65,6 +68,7 @@ function AdminShell({ children }: { children: ReactNode }) {
     },
     staleTime: 5 * 60 * 1000,
   });
+  const inApp = useInAdminApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [expired, setExpired] = useState(false);
@@ -87,6 +91,12 @@ function AdminShell({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
+  useEffect(() => {
+    if (!inApp || session.isPending || session.isError) return;
+    const m = session.data;
+    postToApp(m ? { type: "session", signedIn: true, email: m.email, name: m.name ?? null, role: m.role } : { type: "session", signedIn: false });
+  }, [inApp, session.isPending, session.isError, session.data]);
+
   if (session.isPending) return <FullScreenStatus label="Checking your session…" />;
 
   if (session.isError) {
@@ -102,6 +112,7 @@ function AdminShell({ children }: { children: ReactNode }) {
   }
 
   const me = session.data;
+  if (!me && inApp) return <FullScreenStatus label="Signed out" />;
   if (!me) {
     return (
       <Login
@@ -158,17 +169,27 @@ function AdminShell({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <Sidebar
-          isOpen={sidebarOpen}
-          onClose={closeSidebar}
-          adminEmail={me.email}
-          adminRole={me.role}
-          onSignOut={handleSignOut}
-          isSigningOut={signingOut}
-        />
+        {!inApp && (
+          <Sidebar
+            isOpen={sidebarOpen}
+            onClose={closeSidebar}
+            adminEmail={me.email}
+            adminRole={me.role}
+            onSignOut={handleSignOut}
+            isSigningOut={signingOut}
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Header onOpenSidebar={() => setSidebarOpen(true)} />
-          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 pb-8 pt-5 outline-none sm:px-6 lg:px-8 lg:pt-6">
+          <Header chromeless={inApp} />
+          <main
+            id="admin-main"
+            tabIndex={-1}
+            className={
+              inApp
+                ? "flex-1 px-4 pb-[var(--oxd-app-bottom,2rem)] pt-4 outline-none sm:px-6"
+                : "flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 outline-none sm:px-6 lg:px-8 lg:pb-8 lg:pt-6"
+            }
+          >
             <div className="mx-auto max-w-[1400px] space-y-5">
               <Suspense
                 fallback={
@@ -183,9 +204,16 @@ function AdminShell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
-      {expired && (
+      {!inApp && <PhoneBar onOpenMenu={() => setSidebarOpen(true)} menuOpen={sidebarOpen} />}
+      {inApp && <AppBridge onSignOut={handleSignOut} />}
+      {expired && !inApp && (
         <SessionExpiredDialog email={me.email} onSignedIn={handleSignedInAgain} onSignOut={handleSignOut} signingOut={signingOut} />
       )}
     </>
   );
+}
+
+function PhoneBar({ onOpenMenu, menuOpen }: { onOpenMenu: () => void; menuOpen: boolean }) {
+  const counts = useQueueCounts();
+  return <BottomBar counts={counts} onOpenMenu={onOpenMenu} menuOpen={menuOpen} />;
 }

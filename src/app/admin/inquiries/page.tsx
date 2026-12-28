@@ -54,7 +54,7 @@ export default function AdminInquiriesPage() {
   const newByKind = query.data?.newByKind ?? {};
   const kindOptions = [
     { value: "all", label: "All types" },
-    ...INQUIRY_KINDS.map((k) => ({ value: k, label: displayKindLabel(k), count: newByKind[k] || undefined })),
+    ...INQUIRY_KINDS.map((k) => ({ value: k, label: displayKindLabel(k), count: newByKind[k] || undefined, countNote: "new" })),
   ];
 
   const exportPage = () => {

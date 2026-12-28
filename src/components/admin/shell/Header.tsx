@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/brand/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/admin/ui/Icon";
 import { Badge, Kbd } from "@/components/admin/ui/Badge";
@@ -13,13 +15,20 @@ import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
 import { setCrmTheme, useCrmTheme } from "@/lib/admin/ui/theme";
 import { cn } from "@/lib/admin/ui/cn";
 
-export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+/** `chromeless`: inside the admin app, which draws its own top bar; only the search panel stays. */
+export function Header({ chromeless = false }: { chromeless?: boolean }) {
   const pathname = usePathname() ?? "/admin";
   const queryClient = useQueryClient();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const flash = useFeedbackFlash(1000);
   const current = activeNavItem(pathname);
+
+  useEffect(() => {
+    const open = () => setPaletteOpen(true);
+    window.addEventListener("oxd:open-search", open);
+    return () => window.removeEventListener("oxd:open-search", open);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -55,9 +64,14 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     }
   };
 
+  if (chromeless) return paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} /> : null;
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-stone-200 bg-white px-4 sm:px-6">
-      <Button variant="ghost" size="md" icon="menu" onClick={onOpenSidebar} aria-label="Open menu" className="lg:hidden" />
+      <Link href="/admin/dashboard" className="flex shrink-0 items-center rounded-md sm:hidden" aria-label="One X Destiny operations, home">
+        <Logo tone="paper" size="sm" asLink={false} className="oxd-only-light" />
+        <Logo tone="night" size="sm" asLink={false} className="oxd-only-dark" />
+      </Link>
 
       <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
         <span className="text-stone-500">Operations</span>
@@ -68,16 +82,18 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       </nav>
 
       {process.env.NODE_ENV !== "production" && (
-        <Badge tone="amber" dot className="hidden md:inline-flex">
-          Development
-        </Badge>
+        <span className="hidden lg:contents">
+          <Badge tone="amber" dot>
+            Development
+          </Badge>
+        </span>
       )}
 
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
         aria-keyshortcuts="Meta+K Control+K"
-        className="ml-auto flex h-8 w-full max-w-72 cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[13px] text-stone-500 transition-colors hover:border-stone-300 hover:bg-white sm:w-72"
+        className="ml-auto hidden h-8 w-full max-w-72 cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[13px] text-stone-500 transition-colors hover:border-stone-300 hover:bg-white sm:flex sm:w-72"
       >
         <Icon name="search" size={14} />
         <span className="flex-1 truncate text-left">Search or jump to…</span>
@@ -89,8 +105,17 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
       <Button
         variant="ghost"
+        size="md"
+        icon="search"
+        onClick={() => setPaletteOpen(true)}
+        aria-label="Search or jump to"
+        className="ml-auto sm:hidden"
+      />
+      <Button
+        variant="ghost"
         size="sm"
         icon="refresh"
+        className="max-sm:h-9 max-sm:w-9"
         loading={refreshing}
         done={flash.done}
         failed={flash.failed}
@@ -99,9 +124,11 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
         title="Refresh all data"
       />
       <ThemeToggle />
-      <ButtonLink href="/" external variant="ghost" size="sm" iconRight="external" className="hidden md:inline-flex">
-        View site
-      </ButtonLink>
+      <span className="hidden md:contents">
+        <ButtonLink href="/" external variant="ghost" size="sm" iconRight="external">
+          View site
+        </ButtonLink>
+      </span>
 
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </header>
@@ -119,7 +146,7 @@ function ThemeToggle() {
       onClick={() => setCrmTheme(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
-      className="relative grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+      className="relative grid h-9 w-9 shrink-0 sm:h-8 sm:w-8 cursor-pointer place-items-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
     >
       <Icon
         name="moon"

@@ -89,12 +89,21 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
-            placeholder="Search customers, bookings, tickets… or jump to a page"
+            placeholder="Search guests, bookings, tickets, pages"
             className="h-12 flex-1 bg-transparent text-sm text-stone-900 outline-none placeholder:text-stone-400"
           />
-          <Kbd>Esc</Kbd>
+          <span className="hidden sm:inline-flex">
+            <Kbd>Esc</Kbd>
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-2 h-10 cursor-pointer rounded-lg px-2 text-[14px] font-medium text-stone-600 sm:hidden"
+          >
+            Cancel
+          </button>
         </div>
-        <ul id={listId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-1.5">
+        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[min(60dvh,26rem)] overflow-y-auto p-1.5 sm:max-h-80">
           {commands.length === 0 ? (
             <li className="px-3 py-6 text-center text-[13px] text-stone-500">No matching pages</li>
           ) : (
@@ -107,7 +116,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                 onMouseEnter={() => setActive(index)}
                 onClick={() => run(command)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[13px]",
+                  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-[14px] sm:py-2 sm:text-[13px]",
                   index === activeIndex ? "bg-stone-100 text-stone-900" : "text-stone-700"
                 )}
               >
@@ -118,7 +127,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             ))
           )}
         </ul>
-        <div className="flex items-center gap-3 border-t border-stone-100 bg-stone-50 px-4 py-2 text-xs text-stone-500">
+        <div className="hidden items-center gap-3 border-t border-stone-100 bg-stone-50 px-4 py-2 text-xs text-stone-500 sm:flex">
           <span className="inline-flex items-center gap-1">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd> to move

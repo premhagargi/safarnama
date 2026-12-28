@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "OXD Admin",
+    "slug": "one-x-destiny-admin",
+    "owner": "premhagaragi",
+    "version": "0.1.0",
+    "scheme": "oxdadmin",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#27262d",
+    "icon": "./assets/icon.png",
+    "runtimeVersion": { "policy": "appVersion" },
+    "updates": { "enabled": false },
+    "ios": {
+      "bundleIdentifier": "com.onexdestiny.admin",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.onexdestiny.admin",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-monochrome.png",
+        "backgroundColor": "#27262d"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"]
+    },
+    "web": { "output": "single", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#27262d",
+          "image": "./assets/logo-light.png",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "extra": {
+      "crmUrl": "https://onexdestiny.vercel.app"
+    },
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": false
+    }
+  }
+}
