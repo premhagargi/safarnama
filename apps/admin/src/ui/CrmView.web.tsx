@@ -1,7 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { crmPageUrl } from "~/lib/config";
+import { js } from "~/lib/bridge";
 import { handleMessage } from "~/lib/messages";
+import { useStore } from "~/lib/store";
 import { usePalette } from "~/ui/theme";
 import type { CrmViewHandle } from "./CrmView";
 
@@ -37,6 +39,17 @@ export const CrmView = forwardRef<CrmViewHandle, Props>(function CrmView({ path,
     },
     reload: () => frame.current?.contentWindow?.location.reload(),
   }));
+
+  // Light or dark picked in App settings: this page follows.
+  const themeRequest = useStore((s) => s.themeRequest);
+  useEffect(() => {
+    if (!themeRequest) return;
+    try {
+      (frame.current?.contentWindow as (Window & { eval: (c: string) => unknown }) | null)?.eval(js.setTheme(themeRequest.theme));
+    } catch {
+      /* the page is between loads; it reads the saved choice when it loads */
+    }
+  }, [themeRequest]);
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {

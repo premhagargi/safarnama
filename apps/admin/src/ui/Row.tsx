@@ -25,14 +25,8 @@ export function Row({
 }) {
   const p = usePalette();
   const ink = tone === "danger" ? p.danger : p.ink;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityLabel={count ? `${label}, ${count} waiting` : label}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed && onPress ? p.sunken : "transparent" }]}
-    >
+  const content = (
+    <>
       {icon && (
         <View style={[styles.iconWell, { backgroundColor: p.sunken }]}>
           <Icon name={icon} size={19} color={tone === "danger" ? p.danger : p.inkSoft} />
@@ -57,6 +51,18 @@ export function Row({
         {right}
         {onPress && !right ? <Icon name="chevronRight" size={16} color={p.muted} /> : null}
       </View>
+    </>
+  );
+  // A row with its own buttons (or none) isn't a button itself, so its buttons stay reachable.
+  if (!onPress) return <View style={styles.row}>{content}</View>;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={count ? `${label}, ${count} waiting` : label}
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? p.sunken : "transparent" }]}
+    >
+      {content}
     </Pressable>
   );
 }

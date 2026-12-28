@@ -1,10 +1,11 @@
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView as RNWebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from "react-native-webview";
 import type { ComponentType, Ref } from "react";
 import { APP_UA, CRM_ORIGIN, crmPageUrl } from "~/lib/config";
 import { js } from "~/lib/bridge";
 import { handleMessage } from "~/lib/messages";
+import { useStore } from "~/lib/store";
 import { font, usePalette } from "~/ui/theme";
 
 type WebViewHandle = { injectJavaScript: (code: string) => void; goBack: () => void; reload: () => void };
@@ -45,6 +46,12 @@ export const CrmView = forwardRef<CrmViewHandle, Props>(function CrmView({ path,
       web.current?.reload();
     },
   }));
+
+  // Light or dark picked in App settings: this page follows.
+  const themeRequest = useStore((s) => s.themeRequest);
+  useEffect(() => {
+    if (themeRequest) web.current?.injectJavaScript(js.setTheme(themeRequest.theme));
+  }, [themeRequest]);
 
   const allow = useCallback((req: WebViewNavigation) => {
     const url = req.url;
