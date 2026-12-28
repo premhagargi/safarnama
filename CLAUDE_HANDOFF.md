@@ -158,6 +158,9 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 3. **The Club and the wallet disagree.** The Club page counts finished trips. The wallet and the membership check count confirmed ones, so someone who has only booked can read as a member there and gets the reward line early.
 4. **General enquiries lose their message.** For kind `LEAD` the site's `/api/inquiries` doesn't keep `message` or `interest`. The live site's own form loses them too. The app works around it by putting the message in the subject.
 5. **Notification wording:** Prem hasn't picked between the drafts yet.
+6. **The wallet pays its reward too early.** `src/app/api/user/wallet/route.ts` lists a "Journey Completion Reward" for trips that are booked but not travelled yet. Goes with item 3.
+7. **Vacation cards contradict themselves.** `groupSize` in `src/data/trips.ts` says "Your own party, 2–6" while the card shows seats left out of a group.
+8. **Smaller ones.** The refund window in the CRM always starts on "guest cancelled" as the reason. The Explorer pass shows a random `EXP-` number that is never saved. An empty test account or two may still be in the CRM's customers.
 
 ## 8. What only Prem can do
 
