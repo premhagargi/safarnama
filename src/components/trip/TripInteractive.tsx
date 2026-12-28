@@ -386,11 +386,12 @@ export function BookingPanel({ trip }: { trip: Trip }) {
               </div>
               <select
                 id="bp-origin-sheet"
-                value={origin}
+                value={activeOriginCity}
                 onChange={(e) => setOrigin(e.target.value as OriginCity)}
                 className="mt-0.5 w-full bg-transparent text-[0.9375rem] font-medium text-ink-soft outline-none cursor-pointer"
               >
-                {ORIGINS.map((o) => (
+                {/* Only the cities this date leaves from, so the city shown is the one that's booked. */}
+                {ORIGINS.filter((o) => !selectedDep || selectedDep.origins.some((x) => x.city === o.slug)).map((o) => (
                   <option key={o.slug} value={o.slug}>
                     {o.name}
                   </option>
