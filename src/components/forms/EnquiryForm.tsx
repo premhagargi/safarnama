@@ -132,7 +132,7 @@ export function EnquiryForm({
         <Icon name="check" size={22} className={night ? "text-champagne" : "text-brass"} />
         <p className="font-[family-name:var(--font-display)] text-[1.75rem] font-light leading-tight">Thank you. We have it.</p>
         <p className={muted}>
-          Someone on the team will reach out on the number you gave us, usually within a day. If you gave an email, a copy of what you asked is on its way too.
+          Someone on the team will reach out on the number you gave us, usually within a day.
         </p>
       </div>
     );
