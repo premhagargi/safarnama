@@ -15,7 +15,6 @@ export const crmKeys = {
   sampleBookings: () => ["admin", "sample-bookings"] as const,
   sampleDocuments: () => ["admin", "sample-documents"] as const,
   seatRecount: () => ["admin", "seat-recount"] as const,
-  testData: () => ["admin", "test-data"] as const,
   newsletters: (params: Record<string, string | number | undefined>) => ["admin", "newsletters", params] as const,
   newsletter: (id: string) => ["admin", "newsletter", id] as const,
   newsletterReport: (id: string, params: Record<string, string | number | undefined>) => ["admin", "newsletter-report", id, params] as const,
