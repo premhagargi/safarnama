@@ -8,6 +8,7 @@ import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
+import { readyArt } from "../window/art";
 import { CodeBoxes, type CodeBoxesRef } from "./CodeBoxes";
 import { openMail } from "./mailApp";
 import { TALL, useRhythm } from "./rhythm";
@@ -24,6 +25,7 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
   const over = old || trouble?.next === "renew";
   const right = step === "done";
 
+  useEffect(readyArt, []);
   useEffect(() => {
     if (typing) boxes.current?.focus();
   }, [typing]);

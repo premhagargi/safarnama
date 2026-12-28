@@ -40,7 +40,7 @@ function deviceName(): string {
 }
 
 /** Long enough to see all six boxes turn green. */
-const SEEN_MS = 240;
+const SEEN_MS = 180;
 
 /** Everything the sign-in drawer and the first screen do, without how they look. */
 export function useSignIn(onDone: () => void) {

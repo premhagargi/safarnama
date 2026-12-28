@@ -5,6 +5,7 @@ date, a price or a refund can't say one thing here and another there.
 
 ## Run it
 
+    git switch mobile-app
     cd apps/mobile
     npm install
     npx expo start
@@ -30,6 +31,8 @@ cancellation rules, icon paths and types. `metro.config.js` lets the app read th
 - `src/ui` buttons, text, sheets, icons, loading and error states
 - `src/lib` the API, saved trips, prices, dates, haptics
 - `src/theme` colours, type, spacing and springs
+- `src/features/window` the aeroplane window after sign-in; its pictures are explained in `assets/window/README.md`
+- `src/features/bar` what guests can put on the bottom bar
 
 A push that only touches `apps/` doesn't rebuild the site (`scripts/vercel-ignore.sh`).
 
