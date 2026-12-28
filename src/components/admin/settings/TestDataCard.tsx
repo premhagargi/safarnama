@@ -24,7 +24,7 @@ type Removed = { bookings: number; payments: number; refunds: number; tickets: n
 /**
  * Lists every address with bookings or tickets, ticks the real-looking ones to
  * keep, and removes the rest (with payments, refunds and invoices) on one
- * confirmed press. Super admins only; for anyone else the card doesn't render.
+ * confirmed press. Any CRM admin can use it.
  */
 export function TestDataCard() {
   const qc = useQueryClient();

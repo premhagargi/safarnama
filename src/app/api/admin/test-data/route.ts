@@ -5,7 +5,7 @@
  * DELETE { keep: string[] }   removes the bookings and tickets on every other address;
  *                             needs an Idempotency-Key and at least one address to keep
  *
- * Super admins only. See src/lib/test-data.ts.
+ * Any CRM admin. See src/lib/test-data.ts.
  */
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
-  const guard = await requireAdmin(req, { superAdminOnly: true });
+  const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const prisma = getPrisma();
   if (!prisma) return serverError("Database not configured");
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const guard = await requireAdmin(req, { superAdminOnly: true });
+  const guard = await requireAdmin(req);
   if (!guard.ok) return guard.response;
   const prisma = getPrisma();
   if (!prisma) return serverError("Database not configured");
