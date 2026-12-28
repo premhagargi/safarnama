@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { FADE } from "~/theme/motion";
 import { color, space } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
+import { Pop } from "~/ui/Pop";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 import { barStore } from "./bar/choice";
@@ -58,7 +59,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           };
           return (
             <Press key={route.key} onPress={press} give={0.92} accessibilityRole="tab" accessibilityLabel={place.title} accessibilityState={{ selected: here }} style={styles.tab}>
-              <Icon name={place.icon} size={20} color={ink} filled={here} />
+              <Pop on={here}>
+                <Icon name={place.icon} size={20} color={ink} filled={here} />
+              </Pop>
               <Txt as="tab" numberOfLines={1} style={{ color: ink }}>
                 {place.title}
               </Txt>

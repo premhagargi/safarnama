@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { VisaRule } from "@/lib/visas/rules";
 import { haptic } from "~/lib/haptics";
-import { color, space } from "~/theme/tokens";
+import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Page } from "~/ui/Page";

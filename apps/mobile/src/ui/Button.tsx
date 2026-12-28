@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { color, radius, space } from "~/theme/tokens";
 import { Icon, type IconName } from "./Icon";
+import { Pop } from "./Pop";
 import { Press } from "./Press";
 import { Txt } from "./Txt";
 
@@ -60,7 +61,9 @@ const GROUND = { page: color.sunk, photo: color.onPhoto, row: "transparent" } as
 export function RoundButton({ icon, label, onPress, on = "page", filled, selected }: { icon: IconName; label: string; onPress: () => void; on?: "page" | "photo" | "row"; filled?: boolean; selected?: boolean }) {
   return (
     <Press onPress={onPress} give={0.92} accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} hitSlop={4} style={[styles.round, { backgroundColor: GROUND[on] }]}>
-      <Icon name={icon} size={19} color={on === "photo" ? color.cream : color.ink} filled={filled} />
+      <Pop on={Boolean(selected)}>
+        <Icon name={icon} size={19} color={on === "photo" ? color.cream : color.ink} filled={filled} />
+      </Pop>
     </Press>
   );
 }

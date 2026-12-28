@@ -1,4 +1,4 @@
-import { useWindowDimensions } from "react-native";
+import { PixelRatio, useWindowDimensions } from "react-native";
 
 /**
  * Every trip photo in the app has the same shape: the full-width photo at the
@@ -12,6 +12,7 @@ export function frameHeight(width: number, height: number): number {
 
 export function useFrame() {
   const { width, height } = useWindowDimensions();
-  const hero = frameHeight(width, height);
+  // To a whole pixel of this screen, so no hairline of photo shows between it and the page.
+  const hero = PixelRatio.roundToNearestPixel(frameHeight(width, height));
   return { width, height, hero, ratio: width / hero };
 }

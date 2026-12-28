@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TripPage } from "~/features/trip/TripPage";
 import { explain } from "~/lib/api";
+import { cityOf } from "~/lib/prefs";
 import { useCatalogue } from "~/lib/catalogue";
 import { MorphScreen, useMorph } from "~/morph/target";
 import { useFrame } from "~/theme/frame";
@@ -11,13 +12,13 @@ import { Button, RoundButton } from "~/ui/Button";
 import { Ghost, Notice } from "~/ui/States";
 
 export default function TripScreen() {
-  const { slug, dep } = useLocalSearchParams<{ slug: string; dep?: string }>();
+  const { slug, dep, from } = useLocalSearchParams<{ slug: string; dep?: string; from?: string }>();
   const catalogue = useCatalogue();
   const trip = catalogue.data?.trips.find((t) => t.slug === slug);
   return (
     <MorphScreen>
       {trip ? (
-        <TripPage trip={trip} first={dep} />
+        <TripPage trip={trip} first={dep} from={cityOf(from)} />
       ) : catalogue.isPending ? (
         <TripGhost />
       ) : (

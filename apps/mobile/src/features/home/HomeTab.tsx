@@ -206,7 +206,7 @@ function Upcoming() {
   return (
     <View style={[styles.upcoming, { width }]}>
       <View style={styles.inset}>
-        <Headline lead="Upcoming trips," rest="on fixed dates." size={27} />
+        <Headline lead="Upcoming trips," rest={"\non fixed dates."} size={27} />
         <Txt tone="muted">Small groups that travel together. Open a trip to see the seats still free.</Txt>
         <View style={styles.pills}>
           <PaperPill label="All tours" onPress={go("/tours")} />

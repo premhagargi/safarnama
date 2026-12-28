@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Checkout } from "~/features/book/Checkout";
 import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
-import { useCity } from "~/lib/prefs";
+import { cityOf, useCity } from "~/lib/prefs";
 import { useGuest } from "~/lib/session";
 import { openDates } from "~/lib/trips";
 import { color, space } from "~/theme/tokens";
@@ -13,18 +13,19 @@ import { Button, RoundButton } from "~/ui/Button";
 import { Ghost, Notice, Trouble } from "~/ui/States";
 
 export default function CheckoutScreen() {
-  const { slug, dep } = useLocalSearchParams<{ slug: string; dep: string }>();
+  const { slug, dep, from } = useLocalSearchParams<{ slug: string; dep: string; from?: string }>();
   const { top } = useSafeAreaInsets();
   const catalogue = useCatalogue();
   const live = useLive();
-  const city = useCity();
+  const mine = useCity();
+  const city = cityOf(from) ?? mine;
   const guest = useGuest();
   const trip = catalogue.data?.trips.find((t) => t.slug === slug);
   const date = trip ? openDates(trip, city, live).find((d) => d.departure.id === dep) : undefined;
   const back = () => (router.canGoBack() ? router.back() : router.replace({ pathname: "/trip/[slug]", params: { slug } }));
 
 
-  if (trip && date && guest) return <Checkout trip={trip} date={date} guest={guest} onBack={back} />;
+  if (trip && date && guest) return <Checkout trip={trip} date={date} guest={guest} city={city} onBack={back} />;
   return (
     <View style={[styles.page, { paddingTop: top + space.s }]}>
       <StatusBar style="dark" />

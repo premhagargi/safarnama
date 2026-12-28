@@ -43,7 +43,7 @@ export const TripCard = memo(function TripCard({ offer, live, list, width }: { o
   return (
     <Frame style={{ width }}>
       <Press
-        onPress={() => openTrip(trip.slug, source, offer.departure.id)}
+        onPress={() => openTrip(trip.slug, source, offer.departure.id, offer.city)}
         give={0.985}
         accessibilityLabel={`${words.place}${words.tagline ? `, ${words.tagline}` : ""}. ${words.dates}, ${trip.days} days. ${from}. ${rupees(offer.price)} per person${rating ? `. Rated ${rating.average.toFixed(1)} by ${rating.count}` : ""}`}
       >

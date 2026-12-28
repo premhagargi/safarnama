@@ -14,6 +14,7 @@ import { CodeStep } from "./CodeStep";
 import { EmailStep } from "./EmailStep";
 import { PhotoReel, WIPE } from "./PhotoReel";
 import { useRhythm } from "./rhythm";
+import { WelcomeArt } from "./WelcomeArt";
 import { useKeyboardUp, type SignIn } from "./useSignIn";
 
 /** The paper growing for the code, and going back down. In step with the drawing that rises behind it. */
@@ -35,11 +36,11 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** Said only
   const { top, group, side, headline } = useRhythm();
   const foot = Math.max(insets.bottom + space.xs, space.gutter);
   const [tall, setTall] = useState({ email: 256 + top + group + foot, code: 318 + top + group + foot });
+  // Signed in, the paper holds a title, the email and the six boxes, so the last drawing knows its room before it plays.
+  const done = 146 + top + group + foot;
   // The first step has nowhere to slide in from.
   const [moved, setMoved] = useState(false);
-  useEffect(() => {
-    if (!onEmail) setMoved(true);
-  }, [onEmail]);
+  if (!onEmail && !moved) setMoved(true);
 
   // 0 with the photos, 1 with the drawing of the code on its way.
   const k = useSharedValue(onEmail ? 0 : 1);
@@ -73,9 +74,10 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** Said only
         <PhotoReel width={width} height={reel} paused={typing || !onEmail} />
         {/* Up over the photos when the code goes out, and back down if they change the email. */}
         <Animated.View style={[StyleSheet.absoluteFill, styles.clip, styles.sky, styles.past, blind]} pointerEvents="none">
-          <Animated.View style={[StyleSheet.absoluteFill, inside]}>{moved ? <CodeArt width={width} height={left(tall.code)} sentAt={flow.waiting?.sentAt ?? 0} look={flow.step === "done" ? "right" : flow.trouble?.next === "retype" ? "wrong" : "sent"} /> : null}</Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, inside]}>{moved ? <CodeArt width={width} height={left(tall.code)} sentAt={flow.waiting?.sentAt ?? 0} look={flow.trouble?.next === "retype" ? "wrong" : "sent"} /> : null}</Animated.View>
         </Animated.View>
       </Animated.View>
+      {flow.step === "done" ? <WelcomeArt width={width} height={left(done)} from={left(tall.code) * 0.55} /> : null}
       <View style={[styles.top, { top: insets.top + space.s }]}>
         <View accessible accessibilityRole="image" accessibilityLabel="One X Destiny">
           <Animated.View style={onPhoto}>
@@ -85,7 +87,7 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** Said only
             <Image source={require("~assets/logo-dark.png")} style={styles.logo} contentFit="contain" />
           </Animated.View>
         </View>
-        {corner}
+        {flow.step === "done" ? null : corner}
       </View>
       <Animated.View style={[styles.lift, panel]} pointerEvents="box-none">
       <Animated.View layout={calm ? undefined : GROW} style={styles.panel} onLayout={onPaper}>

@@ -75,3 +75,28 @@ export function whenWords(view: TripView, place: string): string {
 
 const OVER = new Set(["closed", "done"]);
 export const isOver = (view: TripView) => OVER.has(view.stage);
+
+export interface Listed {
+  booking: Booking;
+  view: TripView;
+  /** The day it sets off, when we still know it. */
+  start: string;
+}
+
+/** Days a cancelled trip stays on top, as on the site: it is news, and people look for its refund. */
+const RECENT_DAYS = 3;
+
+/** The guest's trips in the site's order: just cancelled, ahead, done, cancelled. Empty groups are left out. */
+export function grouped(all: Listed[], now = Date.now()): { title: string; list: Listed[] }[] {
+  const since = new Date(now - RECENT_DAYS * 86_400_000).toISOString();
+  const soonest = (a: Listed, b: Listed) => a.start.localeCompare(b.start);
+  const latest = (a: Listed, b: Listed) => b.start.localeCompare(a.start);
+  const over = all.filter((b) => b.view.stage === "closed");
+  const fresh = (b: Listed) => Boolean(b.booking.cancelledAt && b.booking.cancelledAt >= since);
+  return [
+    { title: "Recently cancelled", list: over.filter(fresh).sort((a, b) => (b.booking.cancelledAt ?? "").localeCompare(a.booking.cancelledAt ?? "")) },
+    { title: "Upcoming", list: all.filter((b) => !isOver(b.view)).sort(soonest) },
+    { title: "Past trips", list: all.filter((b) => b.view.stage === "done").sort(latest) },
+    { title: "Cancelled", list: over.filter((b) => !fresh(b)).sort(latest) },
+  ].filter((g) => g.list.length > 0);
+}

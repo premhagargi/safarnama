@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { useLive } from "~/lib/catalogue";
 import { useCity } from "~/lib/prefs";
-import { openDates, type CatalogueTrip } from "~/lib/trips";
+import { nextOffer, openCities, openDates, type CatalogueTrip, type OriginCity } from "~/lib/trips";
 import { between } from "~/morph/math";
 import { Arrive, useDragBack, useMorph } from "~/morph/target";
 import { useFrame } from "~/theme/frame";
@@ -20,19 +20,24 @@ import { DateStrip } from "./DateStrip";
 import { PriceBar } from "./PriceBar";
 import { SECTIONS, SectionTabs, type SectionId } from "./SectionTabs";
 import { shareTrip } from "./shareTrip";
+import { Also, Moments, Reviews } from "./TripExtras";
 import { TripFacts } from "./TripFacts";
 import { TripHero } from "./TripHero";
 import { Included, Plan, Questions, StayAndFood, Why } from "./TripSections";
 
 const TABS_HEIGHT = 52;
 
-export function TripPage({ trip, first }: { trip: CatalogueTrip; first?: string }) {
+export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; first?: string; from?: OriginCity | null }) {
   const insets = useSafeAreaInsets();
   const { hero } = useFrame();
   const { t, scroll, close } = useMorph();
   const { page, edge } = useDragBack();
-  const city = useCity();
+  const mine = useCity();
   const live = useLive();
+  // The city the tapped card showed, then the guest's own, then wherever this trip still leaves from.
+  const cities = openCities(trip, mine, live);
+  const [chosen, setChosen] = useState<OriginCity | null>(from);
+  const city = chosen && (cities.length === 0 || cities.includes(chosen)) ? chosen : (nextOffer(trip, mine, live)?.city ?? mine);
   const dates = openDates(trip, city, live);
   const [picked, setPicked] = useState(first);
   const date = dates.find((d) => d.departure.id === picked && !d.full) ?? dates.find((d) => !d.full) ?? dates[0];
@@ -101,8 +106,9 @@ export function TripPage({ trip, first }: { trip: CatalogueTrip; first?: string 
             <TripHero trip={trip} words={words} />
             <Arrive>
               <TripFacts trip={trip} />
-              <DateStrip dates={dates} picked={date} onPick={(d) => setPicked(d.departure.id)} trip={trip} />
+              <DateStrip dates={dates} picked={date} onPick={(d) => setPicked(d.departure.id)} trip={trip} city={city} cities={cities} onCity={setChosen} />
               <Why trip={trip} />
+              <Moments trip={trip} />
             </Arrive>
             <Arrive rise={0} onLayout={(e) => tabsAt.set(e.nativeEvent.layout.y)}>
               <SectionTabs here={section} onPick={goTo} height={TABS_HEIGHT} />
@@ -120,6 +126,8 @@ export function TripPage({ trip, first }: { trip: CatalogueTrip; first?: string 
               <View onLayout={(e) => mark("questions", e)}>
                 <Questions trip={trip} />
               </View>
+              <Reviews slug={trip.slug} />
+              <Also trip={trip} />
             </Arrive>
           </Animated.ScrollView>
         </GestureDetector>
@@ -142,7 +150,7 @@ export function TripPage({ trip, first }: { trip: CatalogueTrip; first?: string 
             <SectionTabs here={section} onPick={goTo} height={TABS_HEIGHT} />
           </Animated.View>
         ) : null}
-        <PriceBar trip={trip} date={date} />
+        <PriceBar trip={trip} date={date} city={city} />
       </View>
     </GestureDetector>
   );

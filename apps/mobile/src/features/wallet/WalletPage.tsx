@@ -56,10 +56,10 @@ export function WalletPage({ inBar = false }: { inBar?: boolean }) {
                     {rupees(w.creditBalance)}
                   </Txt>
                 </View>
-                <Press onPress={() => copyText(w.memberNumber, "Member number")} accessibilityLabel={`${w.tier}. Member number ${w.memberNumber}. Copy it`} style={styles.member}>
+                <Press onPress={() => copyText(w.memberNumber, "Member number")} accessibilityLabel={`Member number ${w.memberNumber}. Copy it`} style={styles.member}>
                   <View style={styles.fill}>
                     <Txt as="small" tone="creamDim">
-                      {w.tier}
+                      Member number
                     </Txt>
                     <Txt as="label" tone="cream">
                       {w.memberNumber}

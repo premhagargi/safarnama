@@ -150,3 +150,12 @@ export function monthName(ym: string, today = todayInIndia()): string {
 }
 
 export const leaveText = (n: number) => (n === 0 ? "No leave needed" : `${n} ${n === 1 ? "day" : "days"} of leave`);
+
+/** What else to look at: the same kind of trip first, then the ones closest in price, as the site ranks them. Only trips with a seat left. */
+export function relatedTo(trip: CatalogueTrip, trips: CatalogueTrip[], mine: OriginCity, live: Live = {}, today = todayInIndia()): NextOffer[] {
+  const all = upcoming(trips, mine, live, today);
+  const base = all.find((o) => o.trip.slug === trip.slug)?.price ?? 0;
+  return all
+    .filter((o) => o.trip.slug !== trip.slug)
+    .sort((a, b) => Number(a.trip.type !== trip.type) - Number(b.trip.type !== trip.type) || (base ? Math.abs(a.price - base) - Math.abs(b.price - base) : 0));
+}

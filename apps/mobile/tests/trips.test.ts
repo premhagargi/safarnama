@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogue } from "@/data/catalogue";
 import { clock, blocksOf, hoursOf } from "~/lib/plan";
 import { photoUrl } from "~/lib/photos";
-import { leaveText, monthName, monthsFrom, offersFrom, openDates, packageSlug, splitName, todayInIndia } from "~/lib/trips";
+import { leaveText, monthName, monthsFrom, nextOffer, offersFrom, openCities, openDates, packageSlug, relatedTo, splitName, todayInIndia } from "~/lib/trips";
 
 const { trips } = catalogue();
 const TODAY = "2026-12-24";
@@ -78,4 +78,25 @@ it("asks for the smallest photo that is still sharp", () => {
   expect(photoUrl(own, 3000)).toMatch(/hero-2000\.webp$/);
   const hosted = photoUrl({ src: "https://images.unsplash.com/photo-1?auto=format&fit=crop&w=1600&q=80", widths: [] }, 96, 3);
   expect(hosted).toBe("https://images.unsplash.com/photo-1?fit=crop&q=80&fm=webp&w=320");
+});
+
+describe("the next date, from wherever the trip leaves", () => {
+  const spiti = trips.find((t) => t.slug === "spiti-high-desert-circuit")!;
+  it("uses the guest's own city when the trip leaves from there", () => {
+    expect(nextOffer(spiti, "mumbai", {}, TODAY)?.city).toBe("mumbai");
+    expect(openCities(spiti, "mumbai", {}, TODAY)[0]).toBe("mumbai");
+  });
+  it("falls back to another city, and never to one that is sold out", () => {
+    const sold = Object.fromEntries(openDates(spiti, "mumbai", {}, TODAY).map((d) => [d.slug, { priceFrom: d.price, seatsLeft: 0 }]));
+    const next = nextOffer(spiti, "mumbai", sold, TODAY)!;
+    expect(next.city).not.toBe("mumbai");
+    expect(next.full).toBe(false);
+    expect(openCities(spiti, "mumbai", sold, TODAY)).not.toContain("mumbai");
+  });
+  it("suggests the same kind of trip first, and never the one on the page", () => {
+    const also = relatedTo(spiti, trips, "mumbai", {}, TODAY);
+    expect(also.some((o) => o.trip.slug === spiti.slug)).toBe(false);
+    const kinds = also.map((o) => o.trip.type);
+    expect(kinds.lastIndexOf("tour")).toBeLessThan(kinds.indexOf("vacation"));
+  });
 });

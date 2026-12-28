@@ -1,5 +1,5 @@
 /** Where a guest stands in the Club, worked out from trips they have finished. */
-import { CLUB_PERKS } from "@/data/club";
+import { CLUB_FAQS, CLUB_PERKS, CLUB_TIERS } from "@/data/club";
 
 export type Standing = "explorer" | "member" | "patron";
 export const MEMBER_AT = 1;
@@ -25,3 +25,11 @@ export function headline(finished: number): { title: string; text: string } {
  * off: a member would see the promise here and the full price there.
  */
 export const PERKS = CLUB_PERKS.filter((p) => p.id !== "travel-ledger").map(({ id, title, summary }) => ({ id, title, summary }));
+
+const aboutCredit = (line: string) => /credit|ledger/i.test(line);
+
+/** What each level brings, and how to reach it. Lines on credit stay out for the same reason as above. */
+export const LEVELS = CLUB_TIERS.map((t) => ({ id: t.id, name: t.name, how: t.qualification, gets: t.features.filter((f) => !aboutCredit(f)) }));
+
+/** The site's own questions, without the one on credit and the one that points at a tab only the site has. */
+export const ASKED = CLUB_FAQS.filter((f) => !aboutCredit(f.q) && !f.a.includes("tab on this page")).map((f) => ({ q: f.q, a: f.a.replace("request an invitation below", "ask for an invitation above") }));

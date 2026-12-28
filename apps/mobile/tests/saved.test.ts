@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "~/lib/api";
-import { savedStore } from "~/lib/saved";
-import { flushSaved, forgetSaved, joinSaved, restoreSaved, setSaved } from "~/lib/savedSync";
+import { noteStore, savedStore, withNote } from "~/lib/saved";
+import { flushSaved, forgetSaved, joinSaved, restoreSaved, setNote, setSaved } from "~/lib/savedSync";
 
 const site = vi.hoisted(() => ({ saved: new Set<string>(), offline: false, guest: true, calls: [] as string[] }));
 vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove() {} }) }, Platform: { OS: "ios" } }));
@@ -14,6 +14,7 @@ vi.mock("~/lib/api", async (real) => {
     api: vi.fn(async (path: string, o?: { method?: string; body?: { tripSlug?: string; items?: { tripSlug: string }[] } }) => {
       if (site.offline) throw new actual.ApiError("offline", 0, "OFFLINE");
       if (o?.body?.items) o.body.items.forEach((i) => site.saved.add(i.tripSlug));
+      else if (o?.method === "PATCH") site.calls.push(`~${path.split("/").pop()}:${(o.body as { note?: string | null }).note ?? ""}`);
       else if (o?.method === "DELETE") {
         site.calls.push(`-${path.split("/").pop()}`);
         if (!site.saved.delete(path.split("/").pop() ?? "")) throw new actual.ApiError("gone", 404);
@@ -77,5 +78,18 @@ describe("saved trips, on the phone and the account", () => {
     await flushSaved();
     expect([...site.saved]).toEqual(["b"]);
     expect(ApiError).toBeDefined();
+  });
+
+  it("sends a note after the trip it belongs to, and keeps the last words", async () => {
+    setSaved("kutch", true);
+    setNote("kutch", "  Ask Rohan ");
+    await flushSaved();
+    expect(noteStore.get()).toEqual({ kutch: "Ask Rohan" });
+    expect(site.calls.at(-1)).toBe("~kutch:Ask Rohan");
+    setNote("kutch", "");
+    await flushSaved();
+    expect(noteStore.get()).toEqual({});
+    expect(site.calls.at(-1)).toBe("~kutch:");
+    expect(withNote({}, "a", "x".repeat(300)).a).toHaveLength(200);
   });
 });

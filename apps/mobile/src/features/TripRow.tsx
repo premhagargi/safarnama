@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { rupees } from "~/lib/money";
-import type { Offer } from "~/lib/trips";
+import type { Offer, OriginCity } from "~/lib/trips";
 import { From, FromText } from "~/morph/source";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
@@ -10,10 +10,10 @@ import { openTrip } from "./openTrip";
 import { SaveButton } from "./SaveButton";
 import { TripPhoto } from "./TripPhoto";
 
-export const THUMB = 96;
+export const THUMB = 84;
 
 /** One trip in a list. Its photo is the trip page's photo, only smaller. `list` keeps two lists apart. */
-export function TripRow({ offer, list }: { offer: Offer; list: string }) {
+export function TripRow({ offer, list }: { offer: Offer & { city?: OriginCity }; list: string }) {
   const { ratio } = useFrame();
   const { trip } = offer;
   const words = offerWords(trip, offer);
@@ -23,7 +23,7 @@ export function TripRow({ offer, list }: { offer: Offer; list: string }) {
   return (
     <View style={styles.row}>
       <Press
-        onPress={() => openTrip(trip.slug, source, offer.departure.id)}
+        onPress={() => openTrip(trip.slug, source, offer.departure.id, offer.city)}
         give={0.985}
         accessibilityLabel={`${words.place}, ${words.dates}, ${words.leave}, ${rupees(offer.price)} per person`}
         style={styles.main}

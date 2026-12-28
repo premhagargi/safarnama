@@ -13,7 +13,7 @@ import { haptic } from "~/lib/haptics";
 import { rupees } from "~/lib/money";
 import type { Guest } from "~/lib/session";
 import { openPage } from "~/lib/openPage";
-import { isOwnWay, splitName, type CatalogueTrip, type OpenDate } from "~/lib/trips";
+import { isOwnWay, splitName, type CatalogueTrip, type OpenDate, type OriginCity } from "~/lib/trips";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
 import { Button, RoundButton } from "~/ui/Button";
@@ -34,7 +34,7 @@ import { usePay } from "./usePay";
 const read = (path: string) => void openPage(path);
 
 /** One page, top to bottom: who is going, who to call, what it costs. The total and the button stay in reach. */
-export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; date: OpenDate; guest: Guest; onBack: () => void }) {
+export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueTrip; date: OpenDate; guest: Guest; city: OriginCity; onBack: () => void }) {
   const insets = useSafeAreaInsets();
   const { ratio } = useFrame();
   const { data } = useCatalogue();
@@ -120,7 +120,7 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
               <Txt as="row" style={styles.fill}>
                 {place}
               </Txt>
-              <Press onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, change: "1" } })} disabled={busy} hitSlop={8} accessibilityLabel="Change people or rooms" style={styles.change}>
+              <Press onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, from: city, change: "1" } })} disabled={busy} hitSlop={8} accessibilityLabel="Change people or rooms" style={styles.change}>
                 <Txt as="label" tone="action">
                   Change
                 </Txt>
@@ -204,7 +204,7 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
               {trouble.text}
             </Txt>
             {trouble.next === "seats" ? (
-              <Press onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, change: "1" } })} style={styles.change}>
+              <Press onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, from: city, change: "1" } })} style={styles.change}>
                 <Txt as="label">Change</Txt>
               </Press>
             ) : null}

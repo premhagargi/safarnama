@@ -12,7 +12,7 @@ import { useCity } from "~/lib/prefs";
 import { useGuest } from "~/lib/session";
 import { POLICY_VERSION } from "~/lib/site";
 import { splitName } from "~/lib/trips";
-import { color, space } from "~/theme/tokens";
+import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";

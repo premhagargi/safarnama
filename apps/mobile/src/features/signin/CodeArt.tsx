@@ -24,16 +24,15 @@ const land = (k: number) => {
 /**
  * The code on its way: a letter flies in, lands on the phone, opens, and six
  * digits come up out of it. One clock drives all of it. A new code plays the
- * letter again; a wrong one shakes it; the right one puts a tick on it.
+ * letter again, and a wrong one shakes it.
  */
-export function CodeArt({ width, height, sentAt, look }: { width: number; height: number; sentAt: number; look: "sent" | "wrong" | "right" }) {
+export function CodeArt({ width, height, sentAt, look }: { width: number; height: number; sentAt: number; look: "sent" | "wrong" }) {
   const calm = useReducedMotion();
   const keyboard = useReanimatedKeyboardAnimation();
   const p = useSharedValue(calm ? 1 : 0);
   const phone = useSharedValue(calm ? 1 : 0);
   const float = useSharedValue(0);
   const shake = useSharedValue(0);
-  const tick = useSharedValue(0);
 
   useEffect(() => {
     if (calm) return;
@@ -48,8 +47,7 @@ export function CodeArt({ width, height, sentAt, look }: { width: number; height
   }, [sentAt, calm, p]);
   useEffect(() => {
     if (look === "wrong" && !calm) shake.set(withSequence(withTiming(-1, { duration: 60 }), withTiming(1, { duration: 90 }), withTiming(-0.6, { duration: 80 }), withTiming(0, { duration: 80 })));
-    tick.set(look === "right" ? (calm ? 1 : withSpring(1, { mass: 1, stiffness: 220, damping: 13 })) : withTiming(0, { duration: 120 }));
-  }, [look, calm, shake, tick]);
+  }, [look, calm, shake]);
 
   const scale = Math.min((width * 0.86) / W, (height - 72) / H, 1.15);
   // The keyboard takes most of the room, so the drawing gets smaller and moves up into what is left.
@@ -71,10 +69,9 @@ export function CodeArt({ width, height, sentAt, look }: { width: number; height
     const k = land(between(p.get(), 0.82, 1));
     return { opacity: Math.min(1, k), transform: [{ scale: k }] };
   });
-  const good = useAnimatedStyle(() => ({ opacity: Math.min(1, tick.get() * 2), transform: [{ scale: tick.get() }] }));
 
   return (
-    <View style={[styles.room, { width, height }]} accessible accessibilityRole="image" accessibilityLabel={look === "right" ? "The code is right" : "A letter with a six-digit code arriving on a phone"}>
+    <View style={[styles.room, { width, height }]} accessible accessibilityRole="image" accessibilityLabel="A letter with a six-digit code arriving on a phone">
       <Animated.View style={[styles.board, fit]}>
         <Layer style={ground}>
           <Path d="M180 20 C268 14 330 74 324 150 C318 232 256 282 176 278 C92 274 34 222 38 146 C42 74 100 26 180 20Z" fill="#fffdf9" opacity={0.62} />
@@ -119,13 +116,6 @@ export function CodeArt({ width, height, sentAt, look }: { width: number; height
           <Flap style={shut}>
             <Path d="M130 145 Q132 138 146 138 H266 Q280 138 282 145 L214 200 Q206 206 198 200Z" fill="#e55a73" />
           </Flap>
-          <Animated.View style={[styles.tick, good]}>
-            <Svg width={52} height={52} viewBox="0 0 52 52">
-              <Circle cx={26} cy={26} r={26} fill="#fffdf9" />
-              <Circle cx={26} cy={26} r={21} fill="#2f5f3d" />
-              <Path d="M17 26.5 L23.5 33 L35.5 20.5" stroke="#fff6ea" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            </Svg>
-          </Animated.View>
         </Animated.View>
         <Layer style={spark}>
           <Path d="M306 74 Q309 87 322 90 Q309 93 306 106 Q303 93 290 90 Q303 87 306 74Z" fill="#e0a43a" />
@@ -175,5 +165,4 @@ const styles = StyleSheet.create({
   board: { width: W, height: H },
   hinge: { transformOrigin: [W / 2, 145, 0] },
   digit: { position: "absolute", top: 132, width: 13, height: 13, borderRadius: 6.5, backgroundColor: "#c42746" },
-  tick: { position: "absolute", left: 254, top: 206 },
 });

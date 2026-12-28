@@ -7,8 +7,8 @@ import { withGuest } from "~/features/signin/ask";
 import { explain } from "~/lib/api";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { rupees } from "~/lib/money";
-import { useCity } from "~/lib/prefs";
-import { openDates, splitName, type CatalogueTrip, type OpenDate } from "~/lib/trips";
+import { cityOf, useCity } from "~/lib/prefs";
+import { openDates, splitName, type CatalogueTrip, type OpenDate, type OriginCity } from "~/lib/trips";
 import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Choice } from "~/ui/Choice";
@@ -21,11 +21,12 @@ import { Txt } from "~/ui/Txt";
 const MOST = 20;
 
 export default function SeatsScreen() {
-  const { slug, dep, change: changing } = useLocalSearchParams<{ slug: string; dep?: string; change?: string }>();
+  const { slug, dep, from, change: changing } = useLocalSearchParams<{ slug: string; dep?: string; from?: string; change?: string }>();
   const catalogue = useCatalogue();
   const { data } = catalogue;
   const live = useLive();
-  const city = useCity();
+  const mine = useCity();
+  const city = cityOf(from) ?? mine;
   const trip = data?.trips.find((t) => t.slug === slug);
   const date = trip ? openDates(trip, city, live).find((d) => d.departure.id === dep && !d.full) : undefined;
   return (
@@ -41,7 +42,7 @@ export default function SeatsScreen() {
           </View>
         )
       ) :
-       trip && date ? <Seats trip={trip} date={date} changing={changing === "1"} /> : <Gone />}
+       trip && date ? <Seats trip={trip} date={date} from={city} changing={changing === "1"} /> : <Gone />}
     </Sheet>
   );
 }
@@ -55,7 +56,7 @@ function Gone() {
   );
 }
 
-function Seats({ trip, date, changing }: { trip: CatalogueTrip; date: OpenDate; changing: boolean }) {
+function Seats({ trip, date, from, changing }: { trip: CatalogueTrip; date: OpenDate; from: OriginCity; changing: boolean }) {
   const { close } = useSheet();
   const draft = draftStore.useValue();
   const most = Math.min(MOST, date.seats);
@@ -69,7 +70,7 @@ function Seats({ trip, date, changing }: { trip: CatalogueTrip; date: OpenDate; 
     startDraft(trip.slug, date.departure.id);
     change({ room });
     if (changing) return close();
-    close(() => withGuest("book", () => router.push({ pathname: "/checkout/[slug]", params: { slug: trip.slug, dep: date.departure.id } })));
+    close(() => withGuest("book", () => router.push({ pathname: "/checkout/[slug]", params: { slug: trip.slug, dep: date.departure.id, from } })));
   };
 
   return (

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { REFUND_TIERS, COOLING_HOURS, COOLING_MIN_DAYS, daysUntil, refundTerms, tierLabel } from "@/lib/cancellation-policy";
 import { rupees } from "~/lib/money";
-import { clock } from "~/lib/plan";
+import { clock, whenText } from "~/lib/plan";
 import type { CatalogueTrip, OpenDate } from "~/lib/trips";
 import { color, radius, space, TAP } from "~/theme/tokens";
 import { Fold } from "~/ui/Fold";
@@ -92,6 +92,9 @@ export function StayAndFood({ trip }: { trip: CatalogueTrip }) {
       <View style={styles.pair}>
         <Txt as="strong">{stay.type}</Txt>
         <Txt tone="muted">{stay.room}</Txt>
+        <Txt as="small" tone="muted">
+          Check in {whenText(stay.checkIn)}. Check out {whenText(stay.checkOut)}.
+        </Txt>
       </View>
       <View style={styles.pair}>
         <Txt as="strong">{food.summary}</Txt>

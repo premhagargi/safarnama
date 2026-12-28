@@ -15,13 +15,13 @@ import { matches } from "../search/find";
 import { Frame } from "../site/kit";
 import { PageHead, SitePage } from "../site/SitePage";
 import { TripCard } from "../TripCard";
-import { listed, PLAIN, type Kind } from "./filter";
+import { listed, PLAIN } from "./filter";
 import { FilterBar } from "./FilterBar";
 import { filterStore } from "./store";
 
 const HEAD = {
-  tour: { title: "Tours", lead: "Go together,", rest: "on fixed dates.", intro: "Hosted small groups with a set route, travel from your city and one host the whole way." },
-  vacation: { title: "Vacations", lead: "Stay in one place,", rest: "at your own pace.", intro: "One great base, just your group. You make your own way there and set your own days." },
+  tour: { title: "Tours", lead: "Go together,", rest: "\non fixed dates.", intro: "Hosted small groups with a set route, travel from your city and one host the whole way." },
+  vacation: { title: "Vacations", lead: "Stay in one place,", rest: "\nat your own pace.", intro: "One great base, just your group. You make your own way there and set your own days." },
 } as const;
 
 /** Every tour, or every vacation, with the site's search, filters and order. */

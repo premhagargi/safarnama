@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { rupees } from "~/lib/money";
 import { PHONE } from "~/lib/site";
-import type { CatalogueTrip, OpenDate } from "~/lib/trips";
+import type { CatalogueTrip, OpenDate, OriginCity } from "~/lib/trips";
 import { between } from "~/morph/math";
 import { Arrive, ToText, useMorph } from "~/morph/target";
 import { color, space } from "~/theme/tokens";
@@ -13,7 +13,7 @@ import { Txt } from "~/ui/Txt";
 import { call } from "~/lib/call";
 
 /** Always in reach: what it costs, and the one next step. The price lands here from the card. */
-export function PriceBar({ trip, date }: { trip: CatalogueTrip; date: OpenDate | undefined }) {
+export function PriceBar({ trip, date, city }: { trip: CatalogueTrip; date: OpenDate | undefined; city: OriginCity }) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useMorph();
   const ground = useAnimatedStyle(() => ({ opacity: between(t.get(), 0.4, 0.7) }));
@@ -34,7 +34,7 @@ export function PriceBar({ trip, date }: { trip: CatalogueTrip; date: OpenDate |
             </Arrive>
           </View>
           <Arrive>
-            <Button label="Choose seats" onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id } })} />
+            <Button label="Choose seats" onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, from: city } })} />
           </Arrive>
         </>
       ) : (

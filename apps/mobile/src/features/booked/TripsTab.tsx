@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dateSpan } from "@/lib/leave";
 import { explain } from "~/lib/api";
@@ -15,25 +16,26 @@ import { Button } from "~/ui/Button";
 import { Press } from "~/ui/Press";
 import { Ghost, Notice, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
+import { useBarRoom } from "../bar/room";
 import { withGuest } from "../signin/ask";
 import { THUMB } from "../TripRow";
 import { TripPhoto } from "../TripPhoto";
-import { isOver, placeOf, useBookings, useDocs, viewOf, whenWords, type Booking } from "./bookings";
+import { grouped, placeOf, useBookings, useDocs, viewOf, whenWords, type Booking } from "./bookings";
 
 export default function TripsTab() {
   const { top } = useSafeAreaInsets();
+  const room = useBarRoom();
   const guest = useGuest();
   const bookings = useBookings();
   const { data } = useCatalogue();
   const { pulling, refresh } = usePull(() => bookings.refetch({ throwOnError: true }));
   const all = (bookings.data ?? []).map((booking) => ({ booking, view: viewOf(booking, data?.trips, null), start: placeOf(booking, data?.trips).departure?.start ?? "" }));
-  const ahead = all.filter((b) => !isOver(b.view)).sort((a, b) => a.start.localeCompare(b.start));
-  const behind = all.filter((b) => isOver(b.view)).sort((a, b) => b.start.localeCompare(a.start));
+  const groups = grouped(all);
 
   return (
     <ScrollView
       style={styles.page}
-      contentContainerStyle={{ paddingTop: top + space.l, paddingBottom: space.xxl }}
+      contentContainerStyle={{ paddingTop: top + space.l, paddingBottom: room }}
       refreshControl={
         <RefreshControl
           refreshing={pulling}
@@ -59,16 +61,18 @@ export default function TripsTab() {
           </Notice>
         ) : (
           <>
-            {ahead.map(({ booking }) => (
-              <BookedRow key={booking.bookingNumber} booking={booking} />
-            ))}
-            {behind.length > 0 ? (
-              <Txt as="heading" accessibilityRole="header" style={styles.before}>
-                Past and cancelled
-              </Txt>
-            ) : null}
-            {behind.map(({ booking }) => (
-              <BookedRow key={booking.bookingNumber} booking={booking} />
+            {groups.map((g, i) => (
+              <Animated.View key={g.title} layout={LinearTransition.duration(260)}>
+                {/* Only what's ahead needs no heading: that is what the page is for. */}
+                {groups.length > 1 || g.title !== "Upcoming" ? (
+                  <Txt as="heading" accessibilityRole="header" style={[styles.group, i > 0 && styles.next]}>
+                    {g.title}
+                  </Txt>
+                ) : null}
+                {g.list.map(({ booking }) => (
+                  <BookedRow key={booking.bookingNumber} booking={booking} />
+                ))}
+              </Animated.View>
             ))}
           </>
         )
@@ -137,7 +141,8 @@ function BookedRow({ booking }: { booking: Booking }) {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.surface },
   title: { paddingHorizontal: space.gutter, marginBottom: space.m },
-  before: { paddingHorizontal: space.gutter, paddingTop: space.xl, paddingBottom: space.s },
+  group: { paddingHorizontal: space.gutter, paddingBottom: space.xs },
+  next: { paddingTop: space.xl },
   wait: { paddingHorizontal: space.gutter, gap: space.l },
   row: { flexDirection: "row", alignItems: "center", gap: space.l, paddingHorizontal: space.gutter, paddingVertical: 10 },
   thumb: { borderRadius: radius.photo, overflow: "hidden" },

@@ -13,7 +13,7 @@ import { Rise } from "./scroll";
 export function Headline({ lead, rest, quiet = false, on = "paper", size, center = false }: { lead: string; rest?: string; quiet?: boolean; on?: "paper" | "photo"; size?: number; center?: boolean }) {
   const ink = on === "photo" ? color.cream : color.ink;
   return (
-    <Txt as="headline" accessibilityRole="header" style={[{ color: ink }, size ? { fontSize: size, lineHeight: Math.round(size * 1.1) } : null, center && styles.center]}>
+    <Txt as="headline" accessibilityRole="header" textBreakStrategy="balanced" lineBreakStrategyIOS="push-out" style={[{ color: ink }, size ? { fontSize: size, lineHeight: Math.round(size * 1.1) } : null, center && styles.center]}>
       {lead}
       {rest ? <Txt as="headline" style={[quiet ? { fontFamily: face.regular, color: ink } : { color: color.action }, size ? { fontSize: size, lineHeight: Math.round(size * 1.1) } : null]}> {rest}</Txt> : null}
     </Txt>

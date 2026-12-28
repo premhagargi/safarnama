@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { askedSure, type Sure } from "~/features/sure";
 import { explain } from "~/lib/api";
 import { haptic } from "~/lib/haptics";
-import { color, space } from "~/theme/tokens";
+import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Sheet, useSheet } from "~/ui/Sheet";
 import { Notice } from "~/ui/States";

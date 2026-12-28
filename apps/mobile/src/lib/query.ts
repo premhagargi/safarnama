@@ -15,7 +15,8 @@ export const queryClient = new QueryClient({
       retry: (count, error) => count < 2 && error instanceof ApiError && error.retryable && !error.offline,
       retryDelay: (n) => Math.min(800 * 2 ** n, 5000),
     },
-    mutations: { retry: false },
+    // With no signal a tap must say so at once, not wait behind a spinner for a signal.
+    mutations: { retry: false, networkMode: "always" },
   },
 });
 

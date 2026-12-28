@@ -17,7 +17,7 @@ const IN = { duration: 760, easing: Easing.bezier(0.2, 0.7, 0.2, 1) };
 /** Most of the screen, like the site's own opener. */
 export function useHeroHeight() {
   const { height } = useWindowDimensions();
-  return Math.round(Math.min(height * 0.82, 760));
+  return Math.round(Math.min(height * 0.68, 620));
 }
 
 /**

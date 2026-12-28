@@ -39,6 +39,9 @@ function deviceName(): string {
 }
 
 /** Everything the sign-in drawer and the first screen do, without how they look. */
+/** How long the door on the last drawing takes to open. */
+export const WELCOME_MS = 1150;
+
 export function useSignIn(onDone: () => void) {
   const waiting = waitingStore.useValue();
   const last = lastEmailStore.useValue();
@@ -110,11 +113,11 @@ export function useSignIn(onDone: () => void) {
         void joinSaved();
         haptic.done();
         setDone(true);
-        // Long enough to see the tick, short enough not to wait for it.
+        // Long enough to see the door open, short enough not to wait for it. They are signed in already.
         setTimeout(() => {
           waitingStore.set(null);
           if (alive.current) onDone();
-        }, 650);
+        }, WELCOME_MS + 250);
       } catch (e) {
         haptic.fix();
         const t = troubleWith(e);

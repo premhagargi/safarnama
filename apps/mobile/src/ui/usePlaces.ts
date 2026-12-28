@@ -16,7 +16,10 @@ export function usePlaces() {
     focus: (field: string) => inputs.current.get(field)?.focus(),
     show: (field: string, part = field) => {
       const y = tops.current.get(part);
-      if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
+      const go = () => y !== undefined && scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
+      go();
+      // The line that says what's wrong makes the page a little longer as it opens. At the very end, that is where it would hide.
+      setTimeout(go, 340);
       inputs.current.get(field)?.focus();
     },
   };

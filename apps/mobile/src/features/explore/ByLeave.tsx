@@ -20,6 +20,8 @@ import { between } from "~/morph/math";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space, TAP } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
+import { RoundButton } from "~/ui/Button";
+import { Page } from "~/ui/Page";
 import { Press } from "~/ui/Press";
 import { Notice, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
@@ -54,12 +56,16 @@ export function ByLeave({ inBar = false }: { inBar?: boolean }) {
   if (!trips) {
     if (catalogue.isError)
       return (
-        <View style={[styles.page, { paddingTop: insets.top + space.xxl }]}>
-          <StatusBar style="dark" />
+        <Page title="Trips by days of leave" onBack={inBar ? undefined : goBack("/")}>
           <Trouble title="We couldn’t load the trips." text={explain(catalogue.error)} onRetry={() => void catalogue.refetch()} busy={catalogue.isFetching} />
-        </View>
+        </Page>
       );
-    return <ExploreGhost />;
+    return (
+      <View style={styles.page}>
+        <ExploreGhost />
+        <View style={[styles.waiting, { top: insets.top + space.s }]}>{inBar ? <RoundButton icon="menu" label="Menu" onPress={() => router.push("/menu")} /> : <RoundButton icon="arrowLeft" label="Back" onPress={goBack("/")} />}</View>
+      </View>
+    );
   }
 
   return (
@@ -152,6 +158,7 @@ function ClearFilters({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  waiting: { position: "absolute", left: space.gutter },
   page: { flex: 1, backgroundColor: color.surface },
   bar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingBottom: space.s },
   solid: { backgroundColor: color.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },

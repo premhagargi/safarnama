@@ -10,7 +10,7 @@ import { useTrip } from "~/lib/catalogue";
 import { haptic } from "~/lib/haptics";
 import { savedStore } from "~/lib/saved";
 import { splitName } from "~/lib/trips";
-import { color, space } from "~/theme/tokens";
+import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Sheet, useSheet } from "~/ui/Sheet";
 import { toast } from "~/ui/toast";

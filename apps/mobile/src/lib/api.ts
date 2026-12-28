@@ -37,6 +37,8 @@ export interface ApiOptions {
   idempotencyKey?: string;
   /** For signing in and refreshing, which happen without a session. */
   anonymous?: boolean;
+  /** For the one route that answers without the usual `{ success, data }` around it. */
+  bare?: boolean;
 }
 
 interface SessionHooks {
@@ -141,7 +143,7 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
     if (next) res = await send(path, opts, next);
   }
   const json = (await res.json().catch(() => null)) as { success?: boolean; data?: T; error?: string; code?: string } | null;
-  if (res.ok && json && json.success !== false) return json.data as T;
+  if (res.ok && json && json.success !== false) return (opts.bare ? json : json.data) as T;
   throw new ApiError(messageFor(res.status, json?.error), res.status, json?.code);
 }
 
