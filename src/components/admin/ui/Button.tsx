@@ -165,7 +165,7 @@ export function ButtonLink({
   const content = (
     <>
       {icon && <Icon name={icon} size={iconSize} />}
-      {children}
+      {children && <span className="oxd-label">{children}</span>}
       {iconRight && <Icon name={iconRight} size={iconSize} />}
     </>
   );

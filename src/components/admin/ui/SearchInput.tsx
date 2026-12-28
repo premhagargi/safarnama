@@ -55,7 +55,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={label}
         aria-keyshortcuts="/"
-        className="h-9 w-full rounded-lg border border-stone-200 bg-white pl-9 pr-9 text-[13px] text-stone-900 shadow-[inset_0_1px_1px_rgb(28_25_23/0.03)] outline-none transition-[border-color,box-shadow] placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-crimson focus:ring-[3px] focus:ring-brand-crimson/15 [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-lg sm:h-9 border border-stone-200 bg-white pl-9 pr-9 text-[13px] text-stone-900 shadow-[inset_0_1px_1px_rgb(28_25_23/0.03)] outline-none transition-[border-color,box-shadow] placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-crimson focus:ring-[3px] focus:ring-brand-crimson/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -70,7 +70,9 @@ export function SearchInput({
           <Icon name="close" size={13} />
         </button>
       ) : (
-        <Kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 sm:inline-flex">/</Kbd>
+        <span className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 lg:block">
+          <Kbd>/</Kbd>
+        </span>
       )}
     </div>
   );

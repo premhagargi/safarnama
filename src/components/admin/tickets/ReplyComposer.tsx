@@ -93,10 +93,7 @@ export function ReplyComposer({
           if (!send.isPending) setMode(next);
         }}
       />
-      <Field
-        label={isNote ? "Note for the team" : `Message to ${customerName}`}
-        hint={isNote ? "Only staff can see internal notes." : "The guest is emailed this reply."}
-      >
+      <Field label={isNote ? "Note for the team" : `Message to ${customerName}`} hideLabel>
         {(control) => (
           <Textarea
             {...control}
@@ -107,7 +104,7 @@ export function ReplyComposer({
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
             }}
-            placeholder={isNote ? "What should the team know?" : "Write your reply…"}
+            placeholder={isNote ? "Only the team sees this" : `Reply to ${customerName} by email`}
             className={cn(isNote && "border-amber-300 bg-amber-50/40")}
           />
         )}

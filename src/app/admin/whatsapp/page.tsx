@@ -12,6 +12,7 @@ import { plainText } from "@/lib/admin/ui/errors";
 import { formatCount, formatDateTime } from "@/lib/admin/ui/format";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
+import { Icon } from "@/components/admin/ui/Icon";
 import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
 import { Callout } from "@/components/admin/ui/Callout";
@@ -64,7 +65,6 @@ export default function WhatsAppPage() {
     <div className="grid gap-6">
       <PageHeader
         title="WhatsApp"
-        description="Booking confirmations, payment reminders and support updates, for guests who ticked the WhatsApp box when booking."
       />
       {setup.isPending ? (
         <Card>
@@ -96,10 +96,10 @@ function SetupCard({ setup }: { setup: Setup }) {
         title="Connection"
         description={
           setup.mode === "live"
-            ? "Guests who opted in get messages."
+            ? "Opted-in guests get messages"
             : setup.mode === "test"
-              ? "Only your test numbers get messages. Guests get nothing until you switch to live."
-              : "Nothing is sent. Messages are recorded here as not sent."
+              ? "Only your test numbers get messages"
+              : "Nothing is sent yet, only recorded"
         }
         action={
           <Badge tone={mode.tone} dot>
@@ -107,41 +107,47 @@ function SetupCard({ setup }: { setup: Setup }) {
           </Badge>
         }
       />
-      <CardBody className="grid gap-5">
+      <CardBody className="grid gap-4">
         {!setup.tablesReady && (
           <Callout tone="warning" title="One database update first">
             Run prisma db push once, so WhatsApp can keep its records and remember who opted in.
           </Callout>
         )}
 
-        <p className="text-[13px] text-stone-700">
-          {sent === 0
-            ? "Nothing sent in the last 7 days."
-            : `${formatCount(delivered)} of ${formatCount(sent)} sent in the last 7 days reached the guest${failed ? `, ${formatCount(failed)} failed` : ""}.`}{" "}
-          {formatCount(setup.optedIn)} {setup.optedIn === 1 ? "number has" : "numbers have"} opted in.
-        </p>
-
-        {setup.missing.length > 0 && (
-          <div>
-            <p className="text-[13px] font-medium text-stone-900">Still to add in Vercel</p>
-            <ul className="mt-1.5 flex flex-wrap gap-1.5">
-              {setup.missing.map((m) => (
-                <li key={m}>
-                  <code className="rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-800">{m}</code>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <dl className="grid grid-cols-3 gap-3">
+          {[
+            { label: "Sent, 7 days", value: formatCount(sent) },
+            { label: "Reached guest", value: formatCount(delivered) },
+            { label: "Opted in", value: formatCount(setup.optedIn) },
+          ].map((f) => (
+            <div key={f.label} className="min-w-0">
+              <dt className="truncate text-xs text-stone-500">{f.label}</dt>
+              <dd className="oxd-num mt-0.5 text-[17px] font-semibold text-stone-900">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {failed > 0 && <p className="text-[13px] font-medium text-red-700">{formatCount(failed)} failed in the last 7 days</p>}
 
         {setup.mode !== "sandbox" && <TestSender numbers={setup.testNumbers} />}
 
         <details className="group rounded-xl border border-stone-200">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13px] font-medium text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson/40 rounded-xl">
-            Setting it up in Meta
-            <span className="text-xs font-normal text-stone-600 group-open:hidden">Webhook, reminders and the four templates</span>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-[13px] font-medium text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson/40">
+            {setup.missing.length > 0 ? `Finish setup: ${setup.missing.length} keys to add` : "Setup in Meta"}
+            <Icon name="chevronDown" size={15} className="shrink-0 text-stone-500 transition-transform group-open:rotate-180" />
           </summary>
           <div className="grid gap-5 border-t border-stone-200 px-4 py-4">
+            {setup.missing.length > 0 && (
+              <div>
+                <p className="text-[13px] font-medium text-stone-900">Add in Vercel</p>
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {setup.missing.map((m) => (
+                    <li key={m}>
+                      <code className="rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-800">{m}</code>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <UrlRow
               label="Webhook URL"
               hint="Paste into WhatsApp > Configuration in your Meta app, with WHATSAPP_VERIFY_TOKEN as the verify token. Subscribe to messages."
@@ -321,6 +327,16 @@ function MessageLog() {
   return (
     <DataTable
       label="WhatsApp messages"
+        phoneRow={(m) => ({
+          title: m.kindLabel,
+          aside: <span className="text-[12.5px] font-normal text-stone-500">{formatDateTime(lastEvent(m).at)}</span>,
+          sub: m.reason ?? m.bookingNumber ?? m.ticketNumber ?? m.to,
+          badge: (
+            <Badge tone={WA_STATUS[m.status].tone} dot>
+              {WA_STATUS[m.status].label}
+            </Badge>
+          ),
+        })}
       columns={columns}
       rows={query.data?.messages}
       getRowKey={(m) => m.id}
@@ -332,7 +348,7 @@ function MessageLog() {
         <ListToolbar
           search={list.searchInput}
           onSearchChange={list.setSearchQuery}
-          searchPlaceholder="Booking or ticket number"
+          searchPlaceholder="Search by booking or ticket"
           searchLabel="Search WhatsApp messages"
           onReset={list.resetFilters}
           filters={[

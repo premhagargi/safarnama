@@ -97,7 +97,6 @@ export default function AdminExplorerProfilesPage() {
     <>
       <PageHeader
         title="Explorer profiles"
-        description="People who took the Explorer quiz. Warm leads: they told us where they dream of going."
         actions={
           <DownloadButton href="/api/admin/submissions/export/" fallbackName="onex-explorer-leads.csv" what="the explorer export">
             Export all (CSV)
@@ -106,6 +105,16 @@ export default function AdminExplorerProfilesPage() {
       />
       <DataTable
         label="Explorer profiles"
+        phoneRow={(p) => ({
+          title: p.fullName,
+          aside: (
+            <time dateTime={p.createdAt} className="text-[12.5px] font-normal text-stone-500">
+              {formatRelative(p.createdAt, now)}
+            </time>
+          ),
+          sub: p.dreamDestination ? `Dreams of ${p.dreamDestination}` : (p.email ?? p.normalizedPhone),
+          badge: p.passSerial ? <Badge tone="green">Pass issued</Badge> : undefined,
+        })}
         columns={columns}
         rows={query.data?.items}
         getRowKey={(p) => p.id}
@@ -119,7 +128,7 @@ export default function AdminExplorerProfilesPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name, email or phone"
+            searchPlaceholder="Search profiles"
             searchLabel="Search explorer profiles"
             onReset={list.resetFilters}
           />

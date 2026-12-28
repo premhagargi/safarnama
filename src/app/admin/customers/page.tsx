@@ -129,10 +129,21 @@ export default function AdminCustomersPage() {
     <>
       <PageHeader
         title="Customers"
-        description="Every guest in one place — trips, conversations, refunds and history. Start with the ones who need attention."
       />
       <DataTable
         label="Customers"
+        phoneRow={(c) => ({
+          title: c.name ?? "Unnamed guest",
+          aside: c.lifetimeValue > 0 ? formatInr(c.lifetimeValue) : undefined,
+          sub: [pluralize(c.bookings, "booking"), c.upcomingTrips > 0 ? `${formatCount(c.upcomingTrips)} upcoming` : null, c.phone ?? c.email]
+            .filter(Boolean)
+            .join(" · "),
+          badge: c.needsAttention ? (
+            <Badge tone="amber" dot>
+              Needs you
+            </Badge>
+          ) : undefined,
+        })}
         columns={columns}
         rows={query.data?.customers}
         getRowKey={(c) => c.id}
@@ -147,7 +158,7 @@ export default function AdminCustomersPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Search name, email or phone"
+            searchPlaceholder="Search customers"
             searchLabel="Search customers"
             onReset={list.resetFilters}
             scopes={

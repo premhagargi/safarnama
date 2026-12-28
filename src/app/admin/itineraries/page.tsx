@@ -103,7 +103,6 @@ export default function ItinerariesPage() {
     <>
       <PageHeader
         title="Itineraries"
-        description="Day-by-day plans for one guest. Share a link; they accept or ask for changes."
         actions={
           <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
             New itinerary
@@ -113,6 +112,12 @@ export default function ItinerariesPage() {
 
       <DataTable
         label="Itineraries"
+        phoneRow={(it) => ({
+          title: it.title,
+          aside: it.priceTotal === null ? undefined : formatInr(it.priceTotal),
+          sub: [it.customerName || it.customerEmail || "No guest yet", `${it.days} ${it.days === 1 ? "day" : "days"}`].join(" · "),
+          badge: <StatusBadge status={it.status} label={ITINERARY_STATUS_LABEL[it.status]} />,
+        })}
         columns={columns}
         rows={query.data?.itineraries}
         getRowKey={(it) => it.id}
@@ -126,7 +131,7 @@ export default function ItinerariesPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Title, guest or reference"
+            searchPlaceholder="Search itineraries"
             searchLabel="Search itineraries"
             onReset={list.resetFilters}
             scopes={

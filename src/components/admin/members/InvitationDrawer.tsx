@@ -1,11 +1,12 @@
 "use client";
 
-import { formatDateTime, whatsappHref } from "@/lib/admin/ui/format";
+import { formatDateTime } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
+import { ContactActions } from "@/components/admin/ui/ContactActions";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import type { ClubInvitation } from "./types";
 
@@ -53,36 +54,13 @@ export function InvitationDrawer({
               <CopyButton value={invitation.passSerial} what="Pass number" />
             </div>
           )}
-          <DrawerSection title="Contact" action={invitation.email && <CustomerLink email={invitation.email} label="Customer profile" />}>
-            <DetailList
-              items={[
-                {
-                  label: "Phone",
-                  value: invitation.phone ? (
-                    <span className="flex flex-wrap items-center gap-x-3">
-                      <a href={`tel:${invitation.phone}`} className="oxd-num hover:underline">
-                        {invitation.phone}
-                      </a>
-                      <a href={whatsappHref(invitation.phone)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-emerald-700 hover:underline">
-                        WhatsApp
-                      </a>
-                    </span>
-                  ) : (
-                    "Not given"
-                  ),
-                },
-                {
-                  label: "Email",
-                  value: invitation.email ? (
-                    <a href={`mailto:${invitation.email}`} className="hover:underline">
-                      {invitation.email}
-                    </a>
-                  ) : (
-                    "Not given"
-                  ),
-                },
-              ]}
-            />
+          <DrawerSection title="Contact" action={invitation.email && <CustomerLink email={invitation.email} />}>
+            <p className="truncate text-[13px] text-stone-500">
+              {[invitation.phone, invitation.email].filter(Boolean).join(" · ") || "No phone or email given"}
+            </p>
+            <div className="mt-3">
+              <ContactActions phone={invitation.phone} email={invitation.email} />
+            </div>
           </DrawerSection>
           <DrawerSection title="About them">
             <DetailList

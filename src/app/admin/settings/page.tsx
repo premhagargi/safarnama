@@ -28,7 +28,7 @@ function ServiceRow({ name, ok, detail }: { name: string; ok: boolean; detail: R
         <p className="mt-0.5 text-xs text-stone-500">{detail}</p>
       </div>
       <Badge tone={ok ? "green" : "red"} dot>
-        {ok ? "Operational" : "Down"}
+        {ok ? "Working" : "Not set up"}
       </Badge>
     </li>
   );
@@ -41,7 +41,7 @@ export default function AdminSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Infrastructure status, your phone’s bottom bar and how access to this console is protected." />
+      <PageHeader title="Settings" />
 
       <Card>
         <CardHeader
@@ -49,7 +49,7 @@ export default function AdminSettingsPage() {
           description={data ? `Checked ${formatDateTime(data.checkedAt)}` : "Checking…"}
           action={
             <Button size="sm" icon="refresh" loading={query.isFetching} onClick={() => query.refetch()}>
-              Check again
+              Check
             </Button>
           }
         />
@@ -89,16 +89,6 @@ export default function AdminSettingsPage() {
 
       <SampleDocumentsCard />
 
-      <Card>
-        <CardHeader title="Access control" />
-        <CardBody>
-          <p className="max-w-2xl text-[13px] leading-relaxed text-stone-600">
-            Every admin action requires a signed session cookie for an <strong className="font-medium text-stone-800">Admin</strong> or{" "}
-            <strong className="font-medium text-stone-800">Super admin</strong> account. Payment identifiers are only shown to super
-            admins, and CSV exports are sanitised so spreadsheet formulas can&apos;t run.
-          </p>
-        </CardBody>
-      </Card>
     </>
   );
 }

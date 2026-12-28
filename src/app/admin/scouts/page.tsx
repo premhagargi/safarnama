@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { adminQueryKeys } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { useListFilters } from "@/lib/admin/use-list-filters";
-import { formatCount, formatInr } from "@/lib/admin/ui/format";
+import { formatCount, formatInr, pluralize } from "@/lib/admin/ui/format";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
@@ -93,7 +93,6 @@ export default function AdminScoutsPage() {
     <>
       <PageHeader
         title="Scouts & partners"
-        description="Ambassadors who refer travellers. Bookings count once confirmed; points reward the effort."
         actions={
           <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
             Add scout
@@ -102,6 +101,20 @@ export default function AdminScoutsPage() {
       />
       <DataTable
         label="Scouts"
+        phoneRow={(s) => ({
+          title: s.name,
+          sub: [pluralize(s.bookingsCount, "booking"), `${formatCount(s.pointsBalance)} points`, s.referralCode === "—" ? null : s.referralCode]
+            .filter(Boolean)
+            .join(" · "),
+          action: (
+            <span className="flex gap-1">
+              <Button size="sm" variant="secondary" onClick={() => setAwarding(s)}>
+                Award
+              </Button>
+              <Button size="sm" variant="ghost" icon="edit" aria-label={`Edit ${s.name}`} onClick={() => setEditing(s)} />
+            </span>
+          ),
+        })}
         columns={columns}
         rows={query.data?.scouts}
         getRowKey={(s) => s.id}
@@ -113,7 +126,7 @@ export default function AdminScoutsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name or email"
+            searchPlaceholder="Search scouts"
             searchLabel="Search scouts"
             onReset={list.resetFilters}
           />

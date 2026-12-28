@@ -77,7 +77,7 @@ export default function DocumentsPage() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Travel documents" description="Upcoming trips that need passports, ID or visas, soonest first. Missing means the guest still has to send something; To check means it's with us." />
+      <PageHeader title="Travel documents" />
       {d && !d.keyReady && (
         <Callout tone="warning" title="Documents can't be collected yet">
           Set PII_KEY in the server&rsquo;s environment variables, then redeploy.
@@ -85,6 +85,23 @@ export default function DocumentsPage() {
       )}
       <DataTable
         label="Travel documents by booking"
+        phoneRow={(r) => ({
+          title: r.guest,
+          aside: <span className="text-[12.5px] font-normal text-stone-500">{formatDate(r.start)}</span>,
+          sub: r.trip,
+          badge:
+            r.received < r.travellers ? (
+              <Badge tone="red">
+                {r.travellers - r.received} passport{r.travellers - r.received === 1 ? "" : "s"} missing
+              </Badge>
+            ) : r.toCheck > 0 || r.visaForTeam > 0 ? (
+              <Badge tone="amber">To check</Badge>
+            ) : r.visaFromGuest > 0 ? (
+              <Badge tone="red">Visa missing</Badge>
+            ) : (
+              <Badge tone="green">Ready</Badge>
+            ),
+        })}
         columns={COLUMNS}
         rows={d?.rows}
         getRowKey={(r) => r.bookingNumber}
@@ -98,7 +115,7 @@ export default function DocumentsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Guest, trip or booking number"
+            searchPlaceholder="Search documents"
             searchLabel="Search documents"
             onReset={list.resetFilters}
             scopes={

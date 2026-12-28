@@ -18,7 +18,7 @@ import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
-import { Stat } from "@/components/admin/ui/Stat";
+import { Figures } from "@/components/admin/ui/Figures";
 import { RefundDrawer } from "@/components/admin/refunds/RefundDrawer";
 import type { RefundListResponse, RefundRecord, RefundSyncResult } from "@/components/admin/refunds/types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
@@ -88,10 +88,6 @@ export default function AdminRefundsPage() {
           <p className="truncate text-xs text-stone-500">
             {r.leadName} · <span className="oxd-num">{r.bookingNumber}</span>
           </p>
-          {/* On a phone the status sits here, so the amount stays on screen. */}
-          <div className="mt-1.5 sm:hidden">
-            <StatusBadge status={r.status} />
-          </div>
         </div>
       ),
     },
@@ -131,27 +127,35 @@ export default function AdminRefundsPage() {
     <>
       <PageHeader
         title="Refunds"
-        description="Every refund with its bank reference. Issue new refunds from the booking so seats and policy are handled."
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Refunded in total" value={summary ? formatInr(summary.totalRefundedAmount) : "—"} icon="refunds" />
-        <Stat label="Fees retained" value={summary ? formatInr(summary.totalDeductionsRetained) : "—"} icon="invoice" />
-        <Stat label="Refunds issued" value={summary ? formatCount(summary.totalRefundsCount) : "—"} icon="checkCircle" />
-        <Stat
-          label="Payment gateway"
-          value={!gateway ? "—" : gateway.ok ? (gateway.mode === "live" ? "Live" : "Test mode") : "Down"}
-          tone={!gateway ? "neutral" : gateway.ok ? (gateway.mode === "live" ? "good" : "attention") : "critical"}
-          hint={
-            gateway &&
-            (gateway.ok ? `Webhook ${gateway.webhookSecretConfigured ? "configured" : "not configured"}` : gateway.reason)
-          }
-          icon="activity"
-        />
-      </div>
+      <Figures
+        label="Refund totals"
+        items={[
+          { label: "Refunded", value: summary ? formatInr(summary.totalRefundedAmount) : "—" },
+          { label: "Fees kept", value: summary ? formatInr(summary.totalDeductionsRetained) : "—" },
+          { label: "Refunds", value: summary ? formatCount(summary.totalRefundsCount) : "—" },
+          {
+            label: "Payment gateway",
+            value: !gateway ? "—" : gateway.ok ? (gateway.mode === "live" ? "Live" : "Test mode") : "Not set up",
+            tone: !gateway || (gateway.ok && gateway.mode === "live") ? undefined : gateway.ok ? "attention" : "critical",
+            hint: gateway && (gateway.ok ? `Webhook ${gateway.webhookSecretConfigured ? "set up" : "not set up"}` : "Keys missing in Vercel"),
+          },
+        ]}
+      />
 
       <DataTable
         label="Refunds"
+        phoneRow={(r) => ({
+          title: r.leadName,
+          aside: formatInr(r.amount),
+          sub: (
+            <>
+              <span className="oxd-num">{r.refundNumber.replace(/^OXD-RF-\d{4}-/, "#")}</span> · {formatRelative(r.createdAt, now)}
+            </>
+          ),
+          badge: <StatusBadge status={r.status} />,
+        })}
         columns={columns}
         rows={query.data?.refunds}
         getRowKey={(r) => r.id}
@@ -166,7 +170,7 @@ export default function AdminRefundsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Refund or booking number, ARN, guest name or email"
+            searchPlaceholder="Search refunds"
             searchLabel="Search refunds"
             onReset={list.resetFilters}
             filters={[

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/admin/ui/cn";
 import { Icon, type AdminIconName } from "./Icon";
 
+
 export type StatTone = "neutral" | "good" | "attention" | "critical";
 
 const TONE_VALUE: Record<StatTone, string> = {
@@ -25,14 +26,11 @@ type StatProps = {
 };
 
 /** A single metric tile. Values use tabular numerals so rows of tiles line up. */
-export function Stat({ label, value, hint, icon, tone = "neutral", href, actionLabel }: StatProps) {
+export function Stat({ label, value, hint, tone = "neutral", href, actionLabel }: StatProps) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-stone-500">{label}</p>
-        {icon && <Icon name={icon} size={16} className="text-stone-500" />}
-      </div>
-      <p className={cn("oxd-num mt-2 text-2xl font-semibold tracking-tight", TONE_VALUE[tone])}>{value}</p>
+      <p className="truncate text-xs font-medium text-stone-500">{label}</p>
+      <p className={cn("oxd-num mt-1 text-xl font-semibold tracking-tight sm:text-2xl", TONE_VALUE[tone])}>{value}</p>
       {(hint || href) && (
         <div className="mt-1 flex items-center justify-between gap-2 text-xs text-stone-500">
           <span className="min-w-0 truncate">{hint}</span>
@@ -48,7 +46,7 @@ export function Stat({ label, value, hint, icon, tone = "neutral", href, actionL
   );
 
   const shell =
-    "group relative block min-w-0 rounded-xl border border-stone-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgb(28_25_23/0.04)]";
+    "group relative block min-w-0 rounded-xl border border-stone-200 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgb(28_25_23/0.04)] sm:px-4 sm:py-3.5";
 
   if (href) {
     return (

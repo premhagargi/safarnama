@@ -13,7 +13,7 @@ import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
-import { StatusBadge } from "@/components/admin/ui/Badge";
+import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { TemplatePicker } from "@/components/admin/newsletters/TemplatePicker";
 import { newsletterApi } from "@/components/admin/newsletters/api";
@@ -125,10 +125,16 @@ export default function NewslettersPage() {
     <>
       <PageHeader
         title="Newsletters"
-        description={mode ? `${MODE_COPY[mode].label}. ${MODE_COPY[mode].line}` : "Letters to travellers and people who asked to hear from you."}
+        count={
+          mode && mode !== "live" && MODE_COPY[mode] ? (
+            <Badge tone="amber" title={MODE_COPY[mode].line}>
+              {MODE_COPY[mode].label}
+            </Badge>
+          ) : undefined
+        }
         actions={
           <>
-            <ButtonLink href="/admin/newsletters/subscribers" variant="secondary" icon="customers">
+            <ButtonLink href="/admin/newsletters/subscribers" variant="secondary" icon="customers" className="max-sm:hidden">
               Subscribers
             </ButtonLink>
             <Button variant="primary" icon="plus" onClick={() => setPicking(true)}>
@@ -140,6 +146,17 @@ export default function NewslettersPage() {
 
       <DataTable
         label="Newsletters"
+        phoneRow={(n) => ({
+          title: n.name,
+          aside: hasReport(n) ? `${pct(n.stats.opened, n.stats.delivered || n.stats.recipients)} opened` : undefined,
+          sub:
+            n.status === "SCHEDULED" && n.scheduledAt
+              ? formatDateTime(n.scheduledAt)
+              : n.sentAt
+                ? `Sent ${formatRelative(n.sentAt, now)}`
+                : n.subject || "No subject yet",
+          badge: <StatusBadge status={n.status} />,
+        })}
         columns={columns}
         rows={query.data?.newsletters}
         getRowKey={(n) => n.id}
@@ -153,7 +170,7 @@ export default function NewslettersPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name or subject"
+            searchPlaceholder="Search newsletters"
             searchLabel="Search newsletters"
             onReset={list.resetFilters}
             scopes={

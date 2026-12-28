@@ -116,7 +116,6 @@ export default function AdminInquiriesPage() {
     <>
       <PageHeader
         title="Inquiries"
-        description="Trip questions, leads, partners and scout applications. New ones first — a fast first call wins the trip."
         actions={
           <Button icon="download" onClick={exportPage} disabled={!items?.length}>
             Export page (CSV)
@@ -125,6 +124,16 @@ export default function AdminInquiriesPage() {
       />
       <DataTable
         label="Inquiries"
+        phoneRow={(i) => ({
+          title: i.name,
+          aside: (
+            <time dateTime={i.createdAt} className="text-[12.5px] font-normal text-stone-500">
+              {formatRelative(i.createdAt, now)}
+            </time>
+          ),
+          sub: [displayKindLabel(i.kind), inquiryInterest(i)].filter(Boolean).join(" · "),
+          badge: <StatusBadge status={i.status} />,
+        })}
         columns={columns}
         rows={items}
         getRowKey={(i) => i.id}
@@ -139,7 +148,7 @@ export default function AdminInquiriesPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name, email, phone or subject"
+            searchPlaceholder="Search inquiries"
             searchLabel="Search inquiries"
             onReset={list.resetFilters}
             scopes={
