@@ -133,7 +133,6 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
           onSuccess={() => {
             refresh();
             setAuthModalOpen(false);
-            toast.success("Welcome back", { description: "Your account is active." });
           }}
         />
       </>
