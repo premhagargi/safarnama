@@ -8,11 +8,11 @@ import { displayCategoryLabel, getStatusMeta } from "@/lib/admin/status";
 import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
 import { toastError } from "@/lib/admin/error-toast";
 import { useSessionDraft } from "@/lib/admin/ui/use-session-draft";
-import { formatDateTime } from "@/lib/admin/ui/format";
+import { formatShortDate } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
-import { Field, Select } from "@/components/admin/ui/Field";
+import { Select } from "@/components/admin/ui/Field";
 import { DrawerSection } from "@/components/admin/ui/DetailList";
 import { ContactActions } from "@/components/admin/ui/ContactActions";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
@@ -84,7 +84,12 @@ export function TicketDrawer({ ticketNumber, onClose }: { ticketNumber: string |
       title={ticket?.subject ?? ticketNumber ?? "Ticket"}
       badge={ticket && <StatusBadge status={ticket.status} />}
       subtitle={
-        ticket ? `${ticket.ticketNumber} · ${displayCategoryLabel(ticket.category)} · opened ${formatDateTime(ticket.createdAt)}` : undefined
+        ticket ? (
+          <span>
+            <span className="oxd-num">{ticket.ticketNumber.replace(/^OXD-TK-\d{4}-/, "#")}</span> · {displayCategoryLabel(ticket.category)} · opened{" "}
+            {formatShortDate(ticket.createdAt)}
+          </span>
+        ) : undefined
       }
       footer={
         ticket &&
@@ -136,73 +141,57 @@ function TicketBody({
 
   return (
     <div className="space-y-3">
-      {ticket.sla && (ticket.sla.state !== "none" || ticket.sla.waitingOnTeamSince) && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5">
-          <SlaPill sla={ticket.sla} />
-          <WaitingSince since={ticket.sla.waitingOnTeamSince} />
+      {/* The ticket's state and the guest on two quiet rows, so the conversation starts high on a phone. */}
+      <div className="my-0! space-y-3 border-b border-stone-100 pb-4">
+        <div className="grid grid-cols-2 gap-2">
+          <Select
+            aria-label="Priority"
+            value={ticket.priority}
+            loading={updating === "priority"}
+            disabled={updating !== null}
+            onChange={(e) => onUpdate({ priority: e.target.value as TicketPriority })}
+          >
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {getStatusMeta(p).label} priority
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label="Status"
+            value={ticket.status}
+            loading={updating === "status"}
+            disabled={updating !== null}
+            onChange={(e) => onUpdate({ status: e.target.value as TicketStatus })}
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {getStatusMeta(s).label}
+              </option>
+            ))}
+          </Select>
         </div>
-      )}
-
-      <DrawerSection title="Customer" action={<CustomerLink email={ticket.customerEmail} />}>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <p className="text-[15px] font-medium text-stone-900">{ticket.customerName}</p>
-            <p className="mt-0.5 truncate text-[13px] text-stone-500">
-              {ticket.customerPhone && <span className="oxd-num">{ticket.customerPhone} · </span>}
-              {ticket.customerEmail}
+        {ticket.sla && (ticket.sla.state !== "none" || ticket.sla.waitingOnTeamSince) && (
+          <div className="flex flex-wrap items-center gap-3">
+            <SlaPill sla={ticket.sla} />
+            <WaitingSince since={ticket.sla.waitingOnTeamSince} />
+          </div>
+        )}
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-[14.5px] font-medium text-stone-900">
+              <span className="truncate">{ticket.customerName}</span>
             </p>
-            <div className="mt-3">
-              <ContactActions phone={ticket.customerPhone} email={ticket.customerEmail} />
-            </div>
+            <p className="flex min-w-0 items-center gap-2 text-[13px] text-stone-500">
+              <span className="oxd-num truncate">{ticket.customerPhone ?? ticket.customerEmail}</span>
+              <span className="shrink-0">
+                <CustomerLink email={ticket.customerEmail} />
+              </span>
+            </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:w-72">
-            <Field label="Priority">
-              {(control) => (
-                <Select
-                  {...control}
-                  value={ticket.priority}
-                  loading={updating === "priority"}
-                  disabled={updating !== null}
-                  onChange={(e) => onUpdate({ priority: e.target.value as TicketPriority })}
-                >
-                  {PRIORITIES.map((p) => (
-                    <option key={p} value={p}>
-                      {getStatusMeta(p).label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-            <Field label="Status">
-              {(control) => (
-                <Select
-                  {...control}
-                  value={ticket.status}
-                  loading={updating === "status"}
-                  disabled={updating !== null}
-                  onChange={(e) => onUpdate({ status: e.target.value as TicketStatus })}
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {getStatusMeta(s).label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
+          <ContactActions phone={ticket.customerPhone} email={ticket.customerEmail} compact />
         </div>
-      </DrawerSection>
-
-      {ticket.booking && (
-        <DrawerSection title="Linked booking" flush>
-          <TicketBookingPanel
-            booking={ticket.booking}
-            onRefundSynced={onChanged}
-            onInsertRefund={(rf) => setDraft(refundReplyText(ticket.customerName, rf))}
-          />
-        </DrawerSection>
-      )}
+      </div>
 
       <DrawerSection title="Conversation" aria-label="Conversation">
         <TicketConversation messages={ticket.messages} customerName={ticket.customerName} />
@@ -219,9 +208,19 @@ function TicketBody({
           />
         </DrawerSection>
       ) : (
-        <p className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-[13px] text-stone-500">
-          This ticket is closed{ticket.resolutionNotes ? `: ${ticket.resolutionNotes}` : "."} Reopen it from Status to reply.
+        <p className="text-[13px] text-stone-500">
+          Closed{ticket.resolutionNotes ? `: ${ticket.resolutionNotes}` : ""}. Change the status to reply again.
         </p>
+      )}
+
+      {ticket.booking && (
+        <DrawerSection title="Linked booking" flush>
+          <TicketBookingPanel
+            booking={ticket.booking}
+            onRefundSynced={onChanged}
+            onInsertRefund={(rf) => setDraft(refundReplyText(ticket.customerName, rf))}
+          />
+        </DrawerSection>
       )}
 
       <WhatsAppActivity ticketNumber={ticket.ticketNumber} />
