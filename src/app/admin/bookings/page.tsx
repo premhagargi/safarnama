@@ -68,6 +68,16 @@ function announceStatusChange(change: StatusChange, extras?: StatusExtras) {
   toast.success(`${change.bookingNumber}: ${getStatusMeta(change.to).label.toLowerCase()}`, { description: who });
 }
 
+/** The booking's own number, without the shared OXD-BK-year prefix: enough to tell rows apart. */
+const shortRef = (bookingNumber: string) => bookingNumber.replace(/^OXD-BK-\d{4}-/, "#");
+/** "Kutch: Salt and Craft · 19 Feb 2027 · from Mumbai" reads as "Kutch · 19 Feb 2027" on a phone. */
+const tripLine = (name: string) => {
+  const [trip, ...rest] = name.split(" · ");
+  const place = trip.split(":")[0];
+  const date = rest.find((r) => /\d{4}/.test(r));
+  return date ? `${place} · ${date}` : trip;
+};
+
 export default function AdminBookingsPage() {
   const queryClient = useQueryClient();
   const now = useNow();
@@ -185,10 +195,9 @@ export default function AdminBookingsPage() {
     <>
       <PageHeader
         title="Bookings"
-        description="Every reservation with its payment state. Open a booking to confirm, cancel, refund or call the guest."
         actions={
           <DownloadButton href="/api/admin/bookings/export/" fallbackName="onex-bookings.csv" what="the bookings export">
-            Export all (CSV)
+            Export CSV
           </DownloadButton>
         }
       />
@@ -203,12 +212,22 @@ export default function AdminBookingsPage() {
         onRetry={() => query.refetch()}
         onRowClick={(b) => setOpen(b.bookingNumber)}
         rowLabel={(b) => `Open booking ${b.bookingNumber}`}
+        phoneRow={(b) => ({
+          title: b.guestName,
+          aside: formatInr(b.totalAmountInr),
+          sub: (
+            <>
+              <span className="oxd-num">{shortRef(b.bookingNumber)}</span> · {tripLine(b.package?.name ?? b.packageName)}
+            </>
+          ),
+          badge: <StatusBadge status={b.status} />,
+        })}
         rowClassName={(b) => (b.bookingNumber === open ? "bg-stone-50" : undefined)}
         toolbar={
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Booking number, guest name, email or phone"
+            searchPlaceholder="Search bookings"
             searchLabel="Search bookings"
             onReset={list.resetFilters}
             filters={[

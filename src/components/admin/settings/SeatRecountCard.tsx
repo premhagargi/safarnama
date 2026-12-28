@@ -74,7 +74,7 @@ export function SeatRecountCard() {
     <Card>
       <CardHeader
         title="Seat counts"
-        description="Compares each departure's free and held seats with its bookings. Seats sold outside the site, as set in the trip data, stay taken."
+        description="Checks each departure's seats against its bookings."
       />
       <CardBody>
         {check.error && !check.data ? (

@@ -1,5 +1,5 @@
 import type { ServiceHealth } from "@/lib/admin/contracts";
-import { ButtonLink } from "@/components/admin/ui/Button";
+import Link from "next/link";
 import { Icon, type AdminIconName } from "@/components/admin/ui/Icon";
 import { cn } from "@/lib/admin/ui/cn";
 import { formatCount, formatHours, formatInr } from "@/lib/admin/ui/format";
@@ -100,8 +100,8 @@ export function waitingItems(s: ServiceHealth): WaitingItem[] {
 }
 
 function replyLine(hours: number | null): string {
-  if (hours === null) return "No replies to measure in the last 30 days.";
-  return `Median first reply over the last 30 days: ${formatHours(hours)}.`;
+  if (hours === null) return "No tickets in the last 30 days";
+  return `First replies take ${formatHours(hours)} (median, 30 days)`;
 }
 
 /**
@@ -111,47 +111,54 @@ function replyLine(hours: number | null): string {
 export function WaitingPanel({ service }: { service: ServiceHealth }) {
   const items = waitingItems(service);
 
+  if (items.length === 0) {
+    return (
+      <section
+        aria-labelledby="waiting-title"
+        className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgb(28_25_23/0.04)] sm:px-5"
+      >
+        <Icon name="checkCircle" filled size={20} className="shrink-0 text-emerald-600" />
+        <div className="min-w-0 flex-1">
+          <h2 id="waiting-title" className="text-[14.5px] font-semibold text-stone-900">
+            Nobody is waiting on us
+          </h2>
+          <p className="truncate text-[13px] text-stone-500">{replyLine(service.medianFirstResponseHours)}</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-labelledby="waiting-title"
       className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pb-2 pt-4 sm:px-5">
-        <h2 id="waiting-title" className="text-base font-semibold tracking-tight text-stone-900">
-          {items.length === 0 ? "Nobody is waiting on the team" : "Waiting on us"}
+      <div className="flex items-baseline justify-between gap-4 px-4 pb-2.5 pt-3.5 sm:px-5">
+        <h2 id="waiting-title" className="text-[14.5px] font-semibold text-stone-900">
+          Waiting on us
         </h2>
-        <p className="text-xs text-stone-600">{replyLine(service.medianFirstResponseHours)}</p>
+        <p className="hidden text-xs text-stone-500 sm:block">{replyLine(service.medianFirstResponseHours)}</p>
       </div>
-
-      {items.length === 0 ? (
-        <p className="flex items-center gap-2 px-4 pb-4 text-[13px] text-stone-600 sm:px-5">
-          <Icon name="checkCircle" filled size={16} className="text-emerald-600" />
-          Every ticket has a reply, no refund is stuck and no seat hold is about to lapse.
-        </p>
-      ) : (
-        <ul className="divide-y divide-stone-100 border-t border-stone-100">
-          {items.map((item, i) => (
-            <li key={item.key} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+      <ul className="divide-y divide-stone-100 border-t border-stone-100">
+        {items.map((item, i) => (
+          <li key={item.key}>
+            <Link
+              href={item.href}
+              className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100 sm:px-5"
+            >
               <Icon name={item.icon} size={18} filled={i === 0} className={cn("shrink-0", ICON_TONE[item.severity])} />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] text-stone-800">
                   <span className="oxd-num font-semibold text-stone-950">{formatCount(item.count)}</span> {item.text}
                 </p>
-                {item.hint && <p className="text-xs text-stone-600">{item.hint}</p>}
+                {item.hint && <p className="truncate text-xs text-stone-500">{item.hint}</p>}
               </div>
-              <ButtonLink
-                href={item.href}
-                size="sm"
-                variant={i === 0 ? "primary" : "secondary"}
-                iconRight="chevronRight"
-                className="shrink-0"
-              >
-                {item.action}
-              </ButtonLink>
-            </li>
-          ))}
-        </ul>
-      )}
+              <span className="hidden shrink-0 text-[13px] font-medium text-stone-600 sm:inline">{item.action}</span>
+              <Icon name="chevronRight" size={16} className="shrink-0 text-stone-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

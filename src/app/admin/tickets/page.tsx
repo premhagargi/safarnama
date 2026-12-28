@@ -18,7 +18,7 @@ import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
-import { Stat } from "@/components/admin/ui/Stat";
+import { Figures } from "@/components/admin/ui/Figures";
 import { SlaPill, WaitingSince } from "@/components/admin/tickets/SlaPill";
 import { TicketDrawer } from "@/components/admin/tickets/TicketDrawer";
 import { GuestInspectorModal } from "@/components/admin/tickets/GuestInspectorModal";
@@ -145,7 +145,7 @@ export default function AdminTicketsPage() {
   ];
 
   const views = [
-    { value: "all" as const, label: "All tickets" },
+    { value: "all" as const, label: "All" },
     { value: "needs_reply" as const, label: "Needs reply", count: summary?.awaitingReply },
     { value: "breached" as const, label: "SLA breached", count: summary?.slaBreached },
   ];
@@ -156,7 +156,6 @@ export default function AdminTicketsPage() {
     <>
       <PageHeader
         title="Support desk"
-        description="Guests waiting on us come first. Reply, update status and sort out refunds without leaving the ticket."
         actions={
           <Button icon="search" onClick={() => setInspectorOpen(true)}>
             Find by reference
@@ -164,35 +163,41 @@ export default function AdminTicketsPage() {
         }
       />
 
+      {/* Phones get the same counts on the queue tabs below, so the figures stay off them. */}
       {(summary || stats) && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {summary && (
-            <>
-              <Stat
-                label="Waiting on our reply"
-                value={formatCount(summary.awaitingReply)}
-                tone={summary.awaitingReply > 0 ? "attention" : "good"}
-                icon="hourglass"
-              />
-              <Stat
-                label="First-reply SLA breached"
-                value={formatCount(summary.slaBreached)}
-                tone={summary.slaBreached > 0 ? "critical" : "good"}
-                icon="alertTriangle"
-              />
-            </>
-          )}
-          {stats && (
-            <>
-              <Stat label="Urgent and open" value={formatCount(stats.urgent)} tone={stats.urgent > 0 ? "critical" : "neutral"} icon="zap" />
-              <Stat label="Resolved today" value={formatCount(stats.resolvedToday)} icon="checkCircle" />
-            </>
-          )}
+        <div className="hidden sm:block">
+        <Figures
+          label="Support desk today"
+          items={[
+            ...(summary
+              ? [
+                  { label: "Waiting on our reply", value: formatCount(summary.awaitingReply), tone: summary.awaitingReply > 0 ? ("attention" as const) : undefined },
+                  { label: "First reply late", value: formatCount(summary.slaBreached), tone: summary.slaBreached > 0 ? ("critical" as const) : undefined },
+                ]
+              : []),
+            ...(stats
+              ? [
+                  { label: "Urgent and open", value: formatCount(stats.urgent), tone: stats.urgent > 0 ? ("critical" as const) : undefined },
+                  { label: "Resolved today", value: formatCount(stats.resolvedToday) },
+                ]
+              : []),
+          ]}
+        />
         </div>
       )}
 
       <DataTable
         label="Support tickets"
+        phoneRow={(t) => ({
+          title: t.subject,
+          aside: (
+            <time dateTime={t.updatedAt} className="text-[12.5px] font-normal text-stone-500">
+              {formatRelative(t.updatedAt, now)}
+            </time>
+          ),
+          sub: `${t.customerName} · ${displayCategoryLabel(t.category)}`,
+          badge: t.sla?.waitingOnTeamSince || t.sla?.state === "breached" ? <SlaPill sla={t.sla} /> : <StatusBadge status={t.status} />,
+        })}
         columns={columns}
         rows={rows}
         getRowKey={(t) => t.id}
@@ -209,7 +214,7 @@ export default function AdminTicketsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Ticket, subject, guest email or booking"
+            searchPlaceholder="Search tickets"
             searchLabel="Search tickets"
             onReset={list.resetFilters}
             scopes={

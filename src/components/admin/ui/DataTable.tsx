@@ -44,6 +44,22 @@ const HIDE: Record<NonNullable<Column<unknown>["hideBelow"]>, string> = {
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
+/**
+ * One list row on a phone, in two lines: what it is and its key figure on top,
+ * one line of context and its state below. No labels: the parts speak for themselves.
+ */
+export type PhoneRow = {
+  title: ReactNode;
+  /** The key figure, at the right of the first line (an amount, a count, a time). */
+  aside?: ReactNode;
+  /** One line of context under the title. Truncates. */
+  sub?: ReactNode;
+  /** The row's state, at the right of the second line (usually a status badge). */
+  badge?: ReactNode;
+  /** An inline action (Accept, Approve) that sits at the right instead of the badge line. */
+  action?: ReactNode;
+};
+
 type DataTableProps<T> = {
   /** Accessible name for the table. */
   label: string;
@@ -62,6 +78,8 @@ type DataTableProps<T> = {
   rowClassName?: (row: T) => string | undefined;
   toolbar?: ReactNode;
   pagination?: Pagination;
+  /** How each row reads on a phone. Without it, the columns' phone roles decide. */
+  phoneRow?: (row: T) => PhoneRow;
 };
 
 /** The one list table of the CRM: sticky header, skeleton rows, empty/error states, keyboard rows. */
@@ -80,6 +98,7 @@ export function DataTable<T>({
   rowClassName,
   toolbar,
   pagination,
+  phoneRow,
 }: DataTableProps<T>) {
   const hasRows = Boolean(rows && rows.length > 0);
   const showError = Boolean(error) && !hasRows;
@@ -146,6 +165,7 @@ export function DataTable<T>({
         onRowClick={onRowClick}
         rowLabel={rowLabel}
         rowClassName={rowClassName}
+        phoneRow={phoneRow}
       />
       <div className="hidden overflow-x-auto sm:block">
         <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
@@ -249,46 +269,63 @@ export function DataTable<T>({
   );
 }
 
-type PhoneProps<T> = Pick<DataTableProps<T>, "label" | "columns" | "rows" | "getRowKey" | "onRowClick" | "rowLabel" | "rowClassName"> & {
+type PhoneProps<T> = Pick<
+  DataTableProps<T>,
+  "label" | "columns" | "rows" | "getRowKey" | "onRowClick" | "rowLabel" | "rowClassName" | "phoneRow"
+> & {
   state: ReactNode;
 };
 
-function phoneLayout<T>(columns: Column<T>[]) {
+/** Builds a phone row from the columns when a page gives no phoneRow of its own. */
+function rowFromColumns<T>(columns: Column<T>[]): (row: T) => PhoneRow {
   const titleCol = columns.find((c) => c.phone === "title") ?? columns.find((c) => !c.phone) ?? columns[0];
   const asideCol =
     columns.find((c) => c.phone === "aside") ??
     columns.find((c) => !c.phone && c !== titleCol && c.align === "right" && !c.hideBelow);
-  // Columns the table drops on narrower screens are detail; phones leave them out too.
   const meta = columns.filter((c) => c !== titleCol && c !== asideCol && (c.phone === "meta" || (c.phone !== "hide" && !c.hideBelow)));
-  return { titleCol, asideCol, meta };
+  return (row) => ({
+    title: titleCol.render(row),
+    aside: asideCol?.render(row),
+    sub:
+      meta.length > 0 ? (
+        <span className="flex min-w-0 items-center gap-2 overflow-hidden">
+          {meta.map((col) => (
+            <span key={col.key} className="min-w-0 shrink truncate">
+              {col.render(row)}
+            </span>
+          ))}
+        </span>
+      ) : undefined,
+  });
 }
 
-/** Phones: each row is a stacked block, a title with its key figure at the right and labelled lines below. */
-function PhoneRows<T>({ label, columns, rows, getRowKey, state, onRowClick, rowLabel, rowClassName }: PhoneProps<T>) {
+/** Phones: each row is two quiet lines, like a mail or payments app, and the whole row opens it. */
+function PhoneRows<T>({ label, columns, rows, getRowKey, state, onRowClick, rowLabel, rowClassName, phoneRow }: PhoneProps<T>) {
   if (state) return <div className="sm:hidden">{state}</div>;
-  const { titleCol, asideCol, meta } = phoneLayout(columns);
+  const toRow = phoneRow ?? rowFromColumns(columns);
   const clickable = Boolean(onRowClick);
   return (
     <ul aria-label={label} className="divide-y divide-stone-100 sm:hidden">
       {rows!.map((row) => {
+        const r = toRow(row);
         const body = (
-          <>
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1 text-[14px] [&_.text-xs]:text-[12.5px]">{titleCol.render(row)}</div>
-              {asideCol && <div className="shrink-0 text-right text-[14px]">{asideCol.render(row)}</div>}
-              {clickable && <Icon name="chevronRight" size={16} className="mt-0.5 shrink-0 text-stone-400" />}
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-baseline justify-between gap-3">
+                <div className="min-w-0 truncate text-[14.5px] font-medium leading-5 text-stone-900">{r.title}</div>
+                {r.aside !== undefined && r.aside !== null && (
+                  <div className="oxd-num shrink-0 text-[14px] font-medium leading-5 text-stone-900">{r.aside}</div>
+                )}
+              </div>
+              {(r.sub || r.badge) && (
+                <div className="mt-1 flex min-w-0 items-center justify-between gap-3">
+                  <div className="min-w-0 truncate text-[13px] leading-5 text-stone-500">{r.sub}</div>
+                  {r.badge && <div className="shrink-0">{r.badge}</div>}
+                </div>
+              )}
             </div>
-            {meta.length > 0 && (
-              <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 text-[13px]">
-                {meta.map((col) => (
-                  <div key={col.key} className="contents">
-                    <dt className="text-xs text-stone-500">{col.header}</dt>
-                    <dd className="min-w-0 text-stone-700 [&_.truncate]:max-w-full">{col.render(row)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </>
+            {r.action && <div className="shrink-0">{r.action}</div>}
+          </div>
         );
         return (
           <li key={getRowKey(row)} className={cn("relative", rowClassName?.(row))}>
@@ -308,12 +345,12 @@ function PhoneRows<T>({ label, columns, rows, getRowKey, state, onRowClick, rowL
                     onRowClick?.(row);
                   }
                 }}
-                className="cursor-pointer px-4 py-3.5 transition-colors active:bg-stone-100 focus-visible:bg-stone-50 focus-visible:-outline-offset-2"
+                className="cursor-pointer px-4 py-3 transition-colors active:bg-stone-100 focus-visible:bg-stone-50 focus-visible:-outline-offset-2"
               >
                 {body}
               </div>
             ) : (
-              <div className="px-4 py-3.5">{body}</div>
+              <div className="px-4 py-3">{body}</div>
             )}
           </li>
         );
@@ -354,7 +391,7 @@ function PaginationBar({
             aria-label="Rows per page"
             value={String(pageSize)}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="w-[7.5rem]"
+            className="hidden w-[7.5rem] sm:block"
           >
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size}>
@@ -363,23 +400,27 @@ function PaginationBar({
             ))}
           </Select>
         )}
-        <Button
-          size="sm"
-          icon="chevronLeft"
-          aria-label="Previous page"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        />
-        <span className="oxd-num min-w-14 text-center">
-          {page} / {pages}
-        </span>
-        <Button
-          size="sm"
-          icon="chevronRight"
-          aria-label="Next page"
-          disabled={page >= pages}
-          onClick={() => onPageChange(page + 1)}
-        />
+        {pages > 1 && (
+          <>
+            <Button
+              size="sm"
+              icon="chevronLeft"
+              aria-label="Previous page"
+              disabled={page <= 1}
+              onClick={() => onPageChange(page - 1)}
+            />
+            <span className="oxd-num min-w-14 text-center">
+              {page} / {pages}
+            </span>
+            <Button
+              size="sm"
+              icon="chevronRight"
+              aria-label="Next page"
+              disabled={page >= pages}
+              onClick={() => onPageChange(page + 1)}
+            />
+          </>
+        )}
       </div>
     </nav>
   );

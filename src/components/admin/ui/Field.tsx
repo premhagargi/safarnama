@@ -20,10 +20,13 @@ export function Field({
   hint,
   error,
   optional = false,
+  hideLabel = false,
   className,
   children,
 }: {
   label: ReactNode;
+  /** The section heading already names the field: keep the label for screen readers only. */
+  hideLabel?: boolean;
   hint?: ReactNode;
   error?: string | null;
   optional?: boolean;
@@ -37,7 +40,7 @@ export function Field({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-stone-800">
+      <label htmlFor={id} className={cn("flex items-baseline justify-between gap-2 text-[13px] font-medium text-stone-800", hideLabel && "sr-only")}>
         <span>{label}</span>
         {optional && <span className="text-xs font-normal text-stone-500">Optional</span>}
       </label>

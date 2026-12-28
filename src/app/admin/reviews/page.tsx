@@ -66,14 +66,19 @@ export default function ReviewsPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Reviews"
-        description={
-          d?.published.count
-            ? `${d.published.average?.toFixed(1)} out of 5 from ${pluralize(d.published.count, "published review")}.`
-            : "Written by guests after their trip. You read each one before it goes on the site."
-        }
       />
       <DataTable
         label="Reviews"
+        phoneRow={(r) => ({
+          title: (
+            <span className="flex items-center gap-2">
+              <span className="truncate">{r.guest}</span>
+              <Stars rating={r.rating} size={11} className="shrink-0 text-brand-crimson" />
+            </span>
+          ),
+          sub: r.body,
+          badge: <ReviewBadge review={r} />,
+        })}
         columns={COLUMNS}
         rows={d?.reviews}
         getRowKey={(r) => r.id}
@@ -87,7 +92,7 @@ export default function ReviewsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Guest, booking or words"
+            searchPlaceholder="Search reviews"
             searchLabel="Search reviews"
             onReset={list.resetFilters}
             filters={[

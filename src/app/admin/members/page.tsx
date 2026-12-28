@@ -125,15 +125,25 @@ export default function AdminClubInvitationsPage() {
     <>
       <PageHeader
         title="Club invitations"
-        description="Requests to join the private club. Accepting issues a member pass and sends the welcome pack."
         actions={
-          <ButtonLink href="/admin/members/lookup" icon="search">
+          <ButtonLink href="/admin/members/lookup" icon="search" className="max-sm:hidden">
             Member lookup
           </ButtonLink>
         }
       />
       <DataTable
         label="Club invitation requests"
+        phoneRow={(inv) => ({
+          title: inv.name,
+          sub: [inv.wishlist, inv.city].filter(Boolean).join(" · ") || inv.phone || inv.email || "No details",
+          badge: <StatusBadge status={inv.status} />,
+          action:
+            inv.status === "NEW" || inv.status === "CONTACTED" ? (
+              <Button size="sm" onClick={() => setAccepting(inv)}>
+                Accept
+              </Button>
+            ) : undefined,
+        })}
         columns={columns}
         rows={rows}
         getRowKey={(inv) => inv.id}
@@ -148,7 +158,7 @@ export default function AdminClubInvitationsPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name, phone, email, city or pass number"
+            searchPlaceholder="Search invitations"
             searchLabel="Search club requests"
             onReset={list.resetFilters}
             filters={[

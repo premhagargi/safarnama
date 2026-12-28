@@ -5,12 +5,12 @@ import { getStatusMeta, type SemanticTone } from "@/lib/admin/status";
 export type BadgeTone = "neutral" | "green" | "amber" | "red" | "blue" | "accent";
 
 const TONES: Record<BadgeTone, { chip: string; dot: string }> = {
-  neutral: { chip: "bg-stone-100 text-stone-700 ring-stone-200", dot: "bg-stone-400" },
-  green: { chip: "bg-emerald-50 text-emerald-800 ring-emerald-200", dot: "bg-emerald-500" },
-  amber: { chip: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  red: { chip: "bg-red-50 text-red-800 ring-red-200", dot: "bg-red-500" },
-  blue: { chip: "bg-sky-50 text-sky-800 ring-sky-200", dot: "bg-sky-500" },
-  accent: { chip: "bg-rose-50 text-brand-crimson-deep ring-rose-200", dot: "bg-brand-crimson" },
+  neutral: { chip: "bg-stone-100 text-stone-700", dot: "bg-stone-400" },
+  green: { chip: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
+  amber: { chip: "bg-amber-50 text-amber-900", dot: "bg-amber-500" },
+  red: { chip: "bg-red-50 text-red-800", dot: "bg-red-500" },
+  blue: { chip: "bg-sky-50 text-sky-800", dot: "bg-sky-500" },
+  accent: { chip: "bg-rose-50 text-brand-crimson-deep", dot: "bg-brand-crimson" },
 };
 
 const SEMANTIC_TO_BADGE: Record<SemanticTone, BadgeTone> = {
@@ -39,7 +39,7 @@ export function Badge({
     <span
       title={title}
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 text-xs font-medium ring-1 ring-inset",
+        "inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-xs font-medium",
         t.chip,
         className
       )}

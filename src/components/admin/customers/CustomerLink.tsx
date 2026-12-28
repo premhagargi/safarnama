@@ -10,7 +10,7 @@ export function CustomerLink({ id, email, label }: { id?: string | null; email: 
       className="inline-flex max-w-full items-center gap-1 rounded text-[13px] font-medium text-brand-crimson-deep hover:underline"
     >
       <Icon name="user" size={13} className="shrink-0" />
-      <span className="truncate">{label ?? "Open customer profile"}</span>
+      <span className="truncate">{label ?? "Profile"}</span>
     </Link>
   );
 }

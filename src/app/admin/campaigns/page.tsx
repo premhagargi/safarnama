@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
-import { Stat } from "@/components/admin/ui/Stat";
+import { Figures } from "@/components/admin/ui/Figures";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Callout } from "@/components/admin/ui/Callout";
@@ -73,25 +73,27 @@ export default function CampaignResultsPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Campaign results"
-        description="Where visitors came from, and what they booked."
         actions={
           <>
             <DownloadButton href={`/api/admin/campaigns/?${queryString({ ...params, format: "csv" })}`} fallbackName="onex-campaigns.csv" what="the campaign results">
-              Download CSV
+              Export CSV
             </DownloadButton>
-            <ButtonLink href="/admin/links" variant="primary" icon="link">
+            <ButtonLink href="/admin/links" variant="secondary" icon="link" className="max-sm:hidden">
               Campaign links
             </ButtonLink>
           </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Net income" value={t ? formatInr(t.net) : "—"} hint={t?.refunded ? `${formatInr(t.refunded)} refunded` : "Paid, less refunds"} />
-        <Stat label="Bookings" value={t ? formatCount(t.bookings) : "—"} hint={t ? `${formatCount(t.paidBookings)} paid` : undefined} />
-        <Stat label="Enquiries" value={t ? formatCount(t.enquiries) : "—"} hint="Forms sent on the site" />
-        <Stat label="Visits" value={t ? formatCount(t.visits) : "—"} hint="Arrivals, robots left out" />
-      </div>
+      <Figures
+        label="Campaign totals"
+        items={[
+          { label: "Net income", value: t ? formatInr(t.net) : "—", hint: t?.refunded ? `${formatInr(t.refunded)} refunded` : "Paid, less refunds" },
+          { label: "Bookings", value: t ? formatCount(t.bookings) : "—", hint: t ? `${formatCount(t.paidBookings)} paid` : undefined },
+          { label: "Enquiries", value: t ? formatCount(t.enquiries) : "—", hint: "Forms sent on the site" },
+          { label: "Visits", value: t ? formatCount(t.visits) : "—", hint: "Robots left out" },
+        ]}
+      />
 
       {demo > 0 && (
         <Callout tone="info" title={showingDemo ? "Demo money is included" : `${pluralize(demo, "demo booking")} left out`}>
@@ -116,10 +118,12 @@ export default function CampaignResultsPage() {
         error={query.error}
         onRetry={() => query.refetch()}
         toolbar={
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3">
-            <SegmentedControl label="Period" value={list.filters.days} onChange={(v) => list.setFilter("days", v)} options={PERIODS} />
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-stone-600">Give credit to the</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 p-3">
+            <div className="no-scrollbar -mx-1 max-w-full overflow-x-auto px-1">
+              <SegmentedControl label="Period" value={list.filters.days} onChange={(v) => list.setFilter("days", v)} options={PERIODS} />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-stone-500">Credit</span>
               <SegmentedControl label="Give credit to" value={list.filters.credit} onChange={(v) => list.setFilter("credit", v)} options={CREDITS} />
             </div>
           </div>
@@ -137,8 +141,8 @@ export default function CampaignResultsPage() {
           />
         }
       />
-      <p className="max-w-[75ch] text-xs leading-relaxed text-stone-600">
-        Bookings count on the day they were made. Someone who sees an ad on their phone and books on a laptop, or clears their cookies, shows as direct. Scout rewards are worked out separately and never change here.
+      <p className="hidden max-w-[75ch] text-xs leading-relaxed text-stone-500 sm:block">
+        Bookings count on the day they were made. A guest who sees an ad on a phone and books on a laptop shows as direct.
       </p>
     </div>
   );

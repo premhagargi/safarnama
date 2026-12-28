@@ -104,7 +104,7 @@ export function SampleBookingsCard() {
     <Card>
       <CardHeader
         title="Sample bookings"
-        description="Five bookings on one account for checking the trips list and invoices: two travelled, one confirmed, one with a deposit paid and one refunded."
+        description="Five test bookings on one account, in every state."
       />
       <CardBody>
         {summary.error && !summary.data ? (

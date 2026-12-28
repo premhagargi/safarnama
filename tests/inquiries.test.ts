@@ -21,6 +21,22 @@ describe("Inquiries: the intake behind every public form", () => {
     expect((await res.json()).success).toBe(true);
   });
 
+  it("keeps what a guest writes on the general form, and still drops what it doesn't know", async () => {
+    const message = "Four of us in March. One is vegetarian and my mother can't climb stairs. ".repeat(6).trim();
+    const name = `General Asker ${Date.now()}`;
+    const res = await fresh({ kind: "LEAD", name, phone: phone(), subject: "spiti", payload: { message, city: "Delhi", source: "home-enquiry", consent: "2026-12-17", evil: "x" } });
+    expect(res.status).toBe(201);
+    const list = await (await listInquiries(createMockRequest("/api/admin/inquiries", { token: { sub: "a", role: "ADMIN" }, searchParams: { kind: "LEAD", q: name } }))).json();
+    expect(list.data.items[0].payload).toEqual({ message, city: "Delhi", source: "home-enquiry", consent: "2026-12-17" });
+  });
+
+  it("keeps the note and the reference from a seat request", async () => {
+    const name = `Rsvp Asker ${Date.now()}`;
+    await fresh({ kind: "LEAD", name, phone: phone(), payload: { source: "event_rsvp_modal", notes: "Bringing my sister", rsvpReference: "RSVP-1234" } });
+    const list = await (await listInquiries(createMockRequest("/api/admin/inquiries", { token: { sub: "a", role: "ADMIN" }, searchParams: { kind: "LEAD", q: name } }))).json();
+    expect(list.data.items[0].payload).toMatchObject({ notes: "Bringing my sister", rsvpReference: "RSVP-1234" });
+  });
+
   it("requires the fields each kind needs", async () => {
     expect((await fresh({ kind: "LEAD", name: "No Phone" })).status).toBe(400);
     expect((await fresh({ kind: "PARTNER", name: "A B", phone: phone(), payload: { category: "Stays" } })).status).toBe(400); // no email, no business

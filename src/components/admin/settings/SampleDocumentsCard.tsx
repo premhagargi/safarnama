@@ -108,7 +108,7 @@ export function SampleDocumentsCard() {
     <Card>
       <CardHeader
         title="Sample passports and visas"
-        description="Five bookings abroad on one account, with passports and visas in every state, for checking the guest pages and this CRM. Scans are drawings stamped SAMPLE; no email goes out for them."
+        description="Five test trips abroad with passports and visas in every state. No emails go out."
       />
       <CardBody>
         {summary.error && !summary.data ? (

@@ -135,6 +135,19 @@ The frame is native: sign-in, a floating bar, All pages, app settings. Each CRM 
 
 **Guests are never admins.** The CRM has its own sign-in and accounts. Don't mix the two.
 
+### CRM layout (redesign live 28 December)
+
+Prem found the CRM screens wordy, so every screen was made compact. The rules, and where they live in `src/components/admin/ui/`:
+
+- **Titles:** `PageHeader` has no paragraph under the title. Actions sit on the title row, and on phones they show only their icon (the words stay for screen readers). A live figure can sit by the title (`count`).
+- **Search and filters:** `ListToolbar` puts search and one filter on one row. With more filters, phones get a sliding row under the search. Placeholders read "Search bookings" and the like.
+- **Lists on phones:** every `DataTable` takes a `phoneRow` (title, aside, sub, badge, action): two lines, the key figure on the right, the status under it, no labels, no chevrons. Each list page sets its own. A new list should too.
+- **Figures:** `Figures` (one panel with hairlines) instead of boxed `Stat` tiles.
+- **Detail panels:** `DrawerSection` is a heading and a hairline, not a box. `DetailList` is one label and value per line. `ContactActions` gives Call, WhatsApp and Email buttons, and `SummaryFigures` the headline numbers, both in `ContactActions.tsx`.
+- **Badges** are soft pills with a dot and no ring.
+
+Keep new screens to these: no explaining paragraphs, short labels, one clear action per screen.
+
 ## 6. What has been tested, and what hasn't
 
 Tested, on 28 December, in the browser version against a local copy of the site with test data:
@@ -156,7 +169,7 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 1. **Two guests can both get the last seat.** `src/app/api/bookings/route.ts` checks the seats and then takes them. Two requests at the same moment can both pass the check. The usual fix is one conditional update (`updateMany` where `seatsAvailable >= travellers`) and a stop when it changes no row. This is booking logic: show Prem the change and get a yes first.
 2. **Wallet credit and vouchers can't be used at checkout**, on the site or in the app, though both show them. The app says so on the Wallet page. Needs a decision from Prem on the rules.
 3. **The Club and the wallet disagree.** The Club page counts finished trips. The wallet and the membership check count confirmed ones, so someone who has only booked can read as a member there and gets the reward line early.
-4. **General enquiries lose their message.** For kind `LEAD` the site's `/api/inquiries` doesn't keep `message` or `interest`. The live site's own form loses them too. The app works around it by putting the message in the subject.
+4. **The enquiry form promises an email it doesn't send.** After sending, `src/components/forms/EnquiryForm.tsx` says a copy is on its way to the guest's email. Nothing sends one. Either send it or take the line out.
 5. **Notification wording:** Prem hasn't picked between the drafts yet.
 6. **The wallet pays its reward too early.** `src/app/api/user/wallet/route.ts` lists a "Journey Completion Reward" for trips that are booked but not travelled yet. Goes with item 3.
 7. **Vacation cards contradict themselves.** `groupSize` in `src/data/trips.ts` says "Your own party, 2–6" while the card shows seats left out of a group.
@@ -194,6 +207,7 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 - **Motion with a purpose**, smooth on a cheap Android, and still for people who turned motion off.
 - **Illustrations:** soft, brand colours, free floating, right for the moment, and not always the bird.
 - **"End to end" means the whole journey walked**, every button and number, guest side and CRM side, before calling it done. Say exactly what was run and where.
+- **Date order, nothing pinned (28 December, his words "No need pin recently cancelled on top, go chronologically", "I'm talking user as well").** Guest trips on the site and in the app, and every CRM list, go in plain date order. No "recently cancelled" or similar section above the rest.
 - **Don't change booking, refund or passport logic** without asking.
 - **Never say flights are included.** That question is still open on some trips abroad.
 - **Ask before:** anything on `main`, anything live, spending, emails to real people, deleting data.
@@ -204,4 +218,4 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 2. Go through the phone checks in section 6 with him and fix what a real phone shows.
 3. Ask him to run the SQL files in section 8, then walk sign-in, saved passports and notifications again.
 4. Take the last-seat fix (section 7, item 1) to him. It is the one that can cost real money.
-5. Then the enquiry message and the wallet rules.
+5. Then the enquiry form's email line and the wallet rules.

@@ -8,12 +8,13 @@ import { displayCategoryLabel, getStatusMeta } from "@/lib/admin/status";
 import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
 import { toastError } from "@/lib/admin/error-toast";
 import { useSessionDraft } from "@/lib/admin/ui/use-session-draft";
-import { formatDateTime, whatsappHref } from "@/lib/admin/ui/format";
+import { formatDateTime } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
 import { StatusBadge } from "@/components/admin/ui/Badge";
 import { Field, Select } from "@/components/admin/ui/Field";
 import { DrawerSection } from "@/components/admin/ui/DetailList";
+import { ContactActions } from "@/components/admin/ui/ContactActions";
 import { WhatsAppActivity } from "@/components/admin/whatsapp/WhatsAppActivity";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
@@ -145,27 +146,14 @@ function TicketBody({
       <DrawerSection title="Customer" action={<CustomerLink email={ticket.customerEmail} />}>
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-stone-900">{ticket.customerName}</p>
-            <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-stone-600">
-              <a href={`mailto:${ticket.customerEmail}`} className="hover:underline">
-                {ticket.customerEmail}
-              </a>
-              {ticket.customerPhone && (
-                <>
-                  <a href={`tel:${ticket.customerPhone}`} className="oxd-num hover:underline">
-                    {ticket.customerPhone}
-                  </a>
-                  <a
-                    href={whatsappHref(ticket.customerPhone)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-emerald-700 hover:underline"
-                  >
-                    WhatsApp
-                  </a>
-                </>
-              )}
+            <p className="text-[15px] font-medium text-stone-900">{ticket.customerName}</p>
+            <p className="mt-0.5 truncate text-[13px] text-stone-500">
+              {ticket.customerPhone && <span className="oxd-num">{ticket.customerPhone} · </span>}
+              {ticket.customerEmail}
             </p>
+            <div className="mt-3">
+              <ContactActions phone={ticket.customerPhone} email={ticket.customerEmail} />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:w-72">
             <Field label="Priority">

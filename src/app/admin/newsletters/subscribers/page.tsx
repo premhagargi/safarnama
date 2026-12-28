@@ -72,10 +72,10 @@ export default function SubscribersPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Subscribers"
-        description={counts ? `${formatCount(counts.SUBSCRIBED)} people get your newsletters.` : "People who get your newsletters."}
+        count={counts ? formatCount(counts.SUBSCRIBED) : undefined}
         actions={
           <>
-            <ButtonLink href="/admin/newsletters" variant="secondary" icon="mail">
+            <ButtonLink href="/admin/newsletters" variant="secondary" icon="mail" className="max-sm:hidden">
               Newsletters
             </ButtonLink>
             <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
@@ -87,6 +87,11 @@ export default function SubscribersPage() {
 
       <DataTable
         label="Subscribers"
+        phoneRow={(s) => ({
+          title: s.name || s.email,
+          sub: [s.name ? s.email : null, SOURCE[s.source] ?? s.source].filter(Boolean).join(" · "),
+          badge: s.status === "SUBSCRIBED" ? undefined : <StatusBadge status={s.status} />,
+        })}
         columns={columns}
         rows={query.data?.subscribers}
         getRowKey={(s) => s.id}
@@ -100,7 +105,7 @@ export default function SubscribersPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name or email"
+            searchPlaceholder="Search subscribers"
             searchLabel="Search subscribers"
             onReset={list.resetFilters}
             scopes={
