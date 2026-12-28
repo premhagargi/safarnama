@@ -88,10 +88,14 @@ export default function AdminRefundsPage() {
           <p className="truncate text-xs text-stone-500">
             {r.leadName} · <span className="oxd-num">{r.bookingNumber}</span>
           </p>
+          {/* On a phone the status sits here, so the amount stays on screen. */}
+          <div className="mt-1.5 sm:hidden">
+            <StatusBadge status={r.status} />
+          </div>
         </div>
       ),
     },
-    { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
+    { key: "status", header: "Status", hideBelow: "sm", render: (r) => <StatusBadge status={r.status} /> },
     {
       key: "amount",
       header: "Amount",
@@ -99,7 +103,7 @@ export default function AdminRefundsPage() {
       render: (r) => (
         <div>
           <p className="oxd-num font-medium text-stone-900">{formatInr(r.amount)}</p>
-          {r.deductionAmount > 0 && <p className="oxd-num text-xs text-stone-500">{formatInr(r.deductionAmount)} kept</p>}
+          {r.deductionAmount > 0 && r.status !== "FAILED" && <p className="oxd-num text-xs text-stone-500">{formatInr(r.deductionAmount)} kept</p>}
         </div>
       ),
     },
