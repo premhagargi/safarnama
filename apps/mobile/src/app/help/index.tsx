@@ -28,7 +28,7 @@ export default function HelpScreen() {
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bottom + space.xl }]} refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} enabled={Boolean(guest)} colors={[color.action]} />}>
         <View style={styles.two}>
           <Press onPress={write} accessibilityLabel="Write to us" style={[styles.way, { backgroundColor: color.sky }]}>
-            <Icon name="message" size={26} />
+            <Icon name="message" size={22} />
             <View>
               <Txt as="strong">Write to us</Txt>
               <Txt as="small" tone="soft">
@@ -37,7 +37,7 @@ export default function HelpScreen() {
             </View>
           </Press>
           <Press onPress={() => void call()} accessibilityLabel={`Call us on ${PHONE.display}`} style={[styles.way, { backgroundColor: color.sage }]}>
-            <Icon name="phone" size={26} />
+            <Icon name="phone" size={22} />
             <View>
               <Txt as="strong">Call us</Txt>
               <Txt as="small" tone="soft">

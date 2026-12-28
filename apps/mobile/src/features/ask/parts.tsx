@@ -8,6 +8,7 @@ import { color, space } from "~/theme/tokens";
 import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";
 import { Icon } from "~/ui/Icon";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 import type { Contact } from "./rules";
 
@@ -41,9 +42,7 @@ export function Consent({ on, onChange, error }: { on: boolean; onChange: (on: b
           .
         </Txt>
       </Check>
-      <Txt as="small" accessibilityLiveRegion="assertive" style={styles.wrong}>
-        {error ?? " "}
-      </Txt>
+      <Say text={error} />
     </View>
   );
 }
@@ -63,7 +62,6 @@ export function Sent({ title, text }: { title: string; text: string }) {
 
 const styles = StyleSheet.create({
   link: { textDecorationLine: "underline" },
-  wrong: { color: color.actionPressed, minHeight: 20, marginTop: space.xs },
   sent: { gap: space.m, paddingVertical: space.l },
   tick: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.ok, alignItems: "center", justifyContent: "center" },
 });

@@ -40,7 +40,7 @@ export function ProofBody({ proof, text, working }: { proof: Proof; text: string
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, gap: space.m },
-  line: { minHeight: 40, color: color.inkMuted },
+  line: { color: color.inkMuted },
   fix: { color: color.actionPressed },
-  again: { minHeight: 48, alignItems: "center", justifyContent: "center" },
+  again: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 });

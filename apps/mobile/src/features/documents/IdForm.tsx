@@ -16,6 +16,7 @@ import { Page } from "~/ui/Page";
 import { Pills } from "~/ui/Pills";
 import { Press } from "~/ui/Press";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
 import { useSavedPassports, type SavedPassport } from "./data";
@@ -136,9 +137,7 @@ export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }:
       <Check on={consent} onChange={(v) => (setConsent(v), wrong?.field === "consent" && setWrong(null))} label="One X Destiny may keep this to arrange my trip" wrong={error("consent") !== null}>
         <Txt as="small">One X Destiny may keep this to arrange my trip. For anyone under 18, I’m their parent or guardian, or have that person’s permission.</Txt>
       </Check>
-      <Txt as="small" accessibilityLiveRegion="polite" style={styles.wrong}>
-        {error("consent") ?? " "}
-      </Txt>
+      <Say text={error("consent")} style={styles.wrong} />
     </View>
   );
 
@@ -214,9 +213,7 @@ export function IdForm({ booking, index, name, passportOnly, tripEnds, onBack }:
           <PhotoPick label={passport ? "The page with the picture on it" : "A photo of it"} hint="JPG, PNG or PDF. Big photos are made smaller for you." file={file} onPick={(f) => (setFile(f), wrong?.field === "file" && setWrong(null))} error={error("file")} disabled={busy} />
         </View>
         {passport && Scanner ? null : keepIt}
-        <Txt as="small" accessibilityLiveRegion="assertive" style={[styles.wrong, styles.last]}>
-          {error("form") ?? " "}
-        </Txt>
+        <Say text={error("form")} />
         <Button label="Send it safely" busyLabel="Sending it safely" busy={busy} onPress={() => void submit()} />
       </KeyboardAwareScrollView>
     </Page>
@@ -232,8 +229,7 @@ const styles = StyleSheet.create({
   chip: { minHeight: 48, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, justifyContent: "center" },
   chipOn: { backgroundColor: color.ink },
   two: { flexDirection: "row", gap: space.m }, tall: { flexDirection: "column", gap: 0 },
-  wrong: { color: color.actionPressed, minHeight: 20, marginLeft: 36 },
-  last: { marginLeft: 0 },
+  wrong: { paddingLeft: 32 },
   dates: { minHeight: 20, marginTop: 6 },
   fix: { color: color.actionPressed },
 });

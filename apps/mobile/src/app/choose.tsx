@@ -53,7 +53,7 @@ function Choices() {
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: space.m },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 54, paddingVertical: space.s, paddingHorizontal: space.m, borderRadius: radius.field },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 48, paddingVertical: space.s, paddingHorizontal: space.m, borderRadius: radius.field },
   on: { backgroundColor: color.sunk },
   words: { flex: 1 },
 });

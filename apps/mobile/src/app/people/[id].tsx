@@ -21,6 +21,7 @@ import { Page } from "~/ui/Page";
 import { RowLink } from "~/ui/RowLink";
 import { Ghost, Notice, Trouble } from "~/ui/States";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 
 export default function PersonScreen() {
@@ -115,10 +116,10 @@ function Person({ person, passportsOff = false, first, onBack }: { person: Perso
       <KeyboardAwareScrollView bottomOffset={space.xl} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: bottom + space.xl }]}>
         <Field label="Full name, as on the ID" value={name} onChangeText={(v) => (setName(v), setWrong(null))} error={wrong?.field === "name" ? wrong.text : null} autoCapitalize="words" autoComplete="off" autoCorrect={false} maxLength={80} editable={!busy} />
         <DateField label="Date of birth" hint="Optional" value={dob} onChangeText={(v) => (setDob(v), setWrong(null))} error={wrong?.field === "dob" ? wrong.text : null} editable={!busy} />
-        <Gender value={gender} onChange={setGender} who={called} />
-        <Txt as="small" accessibilityLiveRegion="assertive" style={styles.wrong}>
-          {wrong?.field === "form" ? wrong.text : " "}
-        </Txt>
+        <View>
+          <Gender value={gender} onChange={setGender} who={called} />
+          <Say text={wrong?.field === "form" ? wrong.text : null} />
+        </View>
         <Button label="Save" busyLabel="Saving" busy={busy} disabled={!changed} onPress={() => void save()} />
 
         {person && !passportsOff ? (
@@ -158,6 +159,5 @@ function Person({ person, passportsOff = false, first, onBack }: { person: Perso
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, paddingTop: space.m, gap: space.m },
   part: { marginTop: space.xl, gap: space.m },
-  wrong: { color: color.actionPressed, minHeight: 20 },
   over: { color: color.actionPressed },
 });

@@ -8,7 +8,7 @@ import { Txt } from "./Txt";
 export function RowLink({ icon, title, detail, onPress, danger = false, right }: { icon: IconName; title: string; detail?: string; onPress: () => void; danger?: boolean; right?: string }) {
   return (
     <Press onPress={onPress} give={0.985} accessibilityLabel={detail ? `${title}. ${detail}` : title} style={styles.row}>
-      <Icon name={icon} size={24} color={danger ? color.actionPressed : color.inkSoft} />
+      <Icon name={icon} size={21} color={danger ? color.actionPressed : color.inkSoft} />
       <View style={styles.words}>
         <Txt as="strong" style={danger ? styles.danger : null}>
           {title}
@@ -20,13 +20,13 @@ export function RowLink({ icon, title, detail, onPress, danger = false, right }:
         ) : null}
       </View>
       {right ? <Txt as="label">{right}</Txt> : null}
-      <Icon name="chevronRight" size={18} color={color.inkMuted} />
+      <Icon name="chevronRight" size={16} color={color.inkMuted} />
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 64, paddingVertical: space.m, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 56, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   words: { flex: 1 },
   danger: { color: color.actionPressed },
 });

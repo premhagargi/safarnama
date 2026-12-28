@@ -98,8 +98,8 @@ export function TripList({ kind, inBar = false }: { kind: "tour" | "vacation"; i
 }
 
 const styles = StyleSheet.create({
-  search: { height: 56, marginHorizontal: space.gutter, marginBottom: space.m, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1, borderColor: color.paperLine },
-  input: { ...type.body, lineHeight: undefined, flex: 1, height: 54, color: color.ink, outlineStyle: "none" as never },
+  search: { height: 48, marginHorizontal: space.gutter, marginBottom: space.m, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1, borderColor: color.paperLine },
+  input: { ...type.body, lineHeight: undefined, flex: 1, height: 46, color: color.ink, outlineStyle: "none" as never },
   clear: { width: 32, height: 44, alignItems: "center", justifyContent: "center" },
   list: { padding: space.gutter, gap: space.gutter },
   none: { marginTop: space.l },

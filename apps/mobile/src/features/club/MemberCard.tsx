@@ -63,9 +63,9 @@ export function MemberCard({ name, standing }: { name: string; standing: string 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  card: { width: "100%", maxWidth: 380, aspectRatio: 1.58, alignSelf: "center", borderRadius: 24, backgroundColor: "#1c1b21", boxShadow: "0 18px 32px -14px rgba(28, 27, 33, 0.5)" },
+  card: { width: "100%", maxWidth: 320, aspectRatio: 1.58, alignSelf: "center", borderRadius: 24, backgroundColor: "#1c1b21", boxShadow: "0 18px 32px -14px rgba(28, 27, 33, 0.5)" },
   face: { flex: 1, borderRadius: 24, overflow: "hidden", padding: space.gutter, justifyContent: "space-between" },
   light: { position: "absolute", top: "-40%", bottom: "-40%", left: "30%", width: "40%" },
-  logo: { width: 124, height: 34 },
+  logo: { width: 104, height: 29 },
   foot: { flexDirection: "row", alignItems: "baseline", gap: space.m },
 });

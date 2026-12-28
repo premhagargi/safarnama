@@ -30,11 +30,11 @@ export const color = {
   paperLine: "#e0d2c0",
 } as const;
 
-export const space = { xs: 4, s: 8, m: 12, l: 16, gutter: 20, xl: 28, xxl: 44 } as const;
-export const radius = { photo: 16, field: 16, panel: 24, sheet: 28, pill: 999 } as const;
+export const space = { xs: 4, s: 8, m: 12, l: 14, gutter: 16, xl: 22, xxl: 36 } as const;
+export const radius = { photo: 14, field: 12, panel: 18, sheet: 24, pill: 999 } as const;
 
 /** Every control is at least this tall and wide. */
-export const TAP = 48;
+export const TAP = 44;
 
 export const face = {
   light: "DMSans_300Light",
@@ -44,22 +44,23 @@ export const face = {
   bold: "DMSans_700Bold",
 } as const;
 
+/** Sized like the travel and food apps guests already use every day: 15 to read, 13 for the small print. */
 export const type = {
-  display: { fontFamily: face.bold, fontSize: 32, lineHeight: 37, letterSpacing: -0.9 },
-  place: { fontFamily: face.bold, fontSize: 42, lineHeight: 46, letterSpacing: -1.4 },
-  title: { fontFamily: face.bold, fontSize: 25, lineHeight: 30, letterSpacing: -0.6 },
-  heading: { fontFamily: face.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  row: { fontFamily: face.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.3 },
-  body: { fontFamily: face.regular, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
-  strong: { fontFamily: face.semibold, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
-  label: { fontFamily: face.semibold, fontSize: 15, lineHeight: 20, letterSpacing: 0 },
-  small: { fontFamily: face.regular, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
-  smallStrong: { fontFamily: face.semibold, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
+  display: { fontFamily: face.bold, fontSize: 26, lineHeight: 31, letterSpacing: -0.7 },
+  place: { fontFamily: face.bold, fontSize: 32, lineHeight: 36, letterSpacing: -1 },
+  title: { fontFamily: face.bold, fontSize: 20, lineHeight: 25, letterSpacing: -0.4 },
+  heading: { fontFamily: face.bold, fontSize: 17, lineHeight: 22, letterSpacing: -0.3 },
+  row: { fontFamily: face.bold, fontSize: 16, lineHeight: 21, letterSpacing: -0.2 },
+  body: { fontFamily: face.regular, fontSize: 15, lineHeight: 22, letterSpacing: 0 },
+  strong: { fontFamily: face.semibold, fontSize: 15, lineHeight: 22, letterSpacing: 0 },
+  label: { fontFamily: face.semibold, fontSize: 14, lineHeight: 19, letterSpacing: 0 },
+  small: { fontFamily: face.regular, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  smallStrong: { fontFamily: face.semibold, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
   /** The site's headline and its small label above it. */
-  headline: { fontFamily: face.bold, fontSize: 33, lineHeight: 37, letterSpacing: -1 },
-  door: { fontFamily: face.light, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
-  kicker: { fontFamily: face.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 1 },
-  tab: { fontFamily: face.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
+  headline: { fontFamily: face.bold, fontSize: 26, lineHeight: 30, letterSpacing: -0.7 },
+  door: { fontFamily: face.light, fontSize: 22, lineHeight: 27, letterSpacing: -0.4 },
+  kicker: { fontFamily: face.semibold, fontSize: 11, lineHeight: 15, letterSpacing: 0.9 },
+  tab: { fontFamily: face.semibold, fontSize: 11, lineHeight: 14, letterSpacing: 0 },
 } as const;
 
 export type TypeName = keyof typeof type;

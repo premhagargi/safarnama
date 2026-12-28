@@ -47,7 +47,7 @@ export function Button({
         <Txt as="strong" numberOfLines={1} style={{ color: ink }}>
           {label}
         </Txt>
-        {icon ? <Icon name={icon} size={20} color={ink} /> : null}
+        {icon ? <Icon name={icon} size={18} color={ink} /> : null}
       </View>
       {busy ? <ActivityIndicator color={ink} style={StyleSheet.absoluteFill} /> : null}
     </Press>
@@ -60,14 +60,14 @@ const GROUND = { page: color.sunk, photo: color.onPhoto, row: "transparent" } as
 export function RoundButton({ icon, label, onPress, on = "page", filled, selected }: { icon: IconName; label: string; onPress: () => void; on?: "page" | "photo" | "row"; filled?: boolean; selected?: boolean }) {
   return (
     <Press onPress={onPress} give={0.92} accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} hitSlop={4} style={[styles.round, { backgroundColor: GROUND[on] }]}>
-      <Icon name={icon} size={21} color={on === "photo" ? color.cream : color.ink} filled={filled} />
+      <Icon name={icon} size={19} color={on === "photo" ? color.cream : color.ink} filled={filled} />
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: "center", justifyContent: "center" },
   inside: { flexDirection: "row", alignItems: "center", gap: space.s },
   unseen: { opacity: 0 },
-  round: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  round: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
 });

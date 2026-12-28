@@ -90,7 +90,7 @@ export function HomeHero() {
         </View>
       </Animated.View>
       <Press onPress={() => router.push("/search")} give={0.985} accessibilityLabel="Search trips. Where do you want to go?" style={styles.search}>
-        <Icon name="search" size={21} />
+        <Icon name="search" size={18} />
         <Txt tone="soft" numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.fill}>
           Where do you want to go?
         </Txt>
@@ -101,16 +101,16 @@ export function HomeHero() {
 
 const styles = StyleSheet.create({
   frame: { overflow: "hidden", backgroundColor: "#39403a" },
-  words: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: space.m, paddingBottom: 84, gap: space.l },
+  words: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: space.m, paddingBottom: 74, gap: space.l },
   center: { textAlign: "center", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 14 },
-  big: { fontSize: 34, lineHeight: 39 },
-  small: { fontSize: 30, lineHeight: 35 },
+  big: { fontSize: 27, lineHeight: 32 },
+  small: { fontSize: 24, lineHeight: 29 },
   light: { fontFamily: face.regular },
   pills: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space.m, paddingTop: space.xs },
-  pill: { flexDirection: "row", alignItems: "center", gap: space.m, height: 48, paddingLeft: space.gutter, paddingRight: space.s + 2, borderRadius: radius.pill },
+  pill: { flexDirection: "row", alignItems: "center", gap: space.m, height: 42, paddingLeft: space.gutter, paddingRight: space.s + 2, borderRadius: radius.pill },
   solid: { backgroundColor: color.cream },
   glass: { backgroundColor: "rgba(39, 38, 45, 0.5)", borderWidth: 1, borderColor: "rgba(255, 246, 234, 0.45)" },
-  dot: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  search: { position: "absolute", left: space.l, right: space.l, bottom: space.gutter, height: 58, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.gutter, backgroundColor: color.surface, boxShadow: "0 18px 40px -16px rgba(39, 38, 45, 0.45)" },
+  dot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  search: { position: "absolute", left: space.l, right: space.l, bottom: space.gutter, height: 50, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.gutter, backgroundColor: color.surface, boxShadow: "0 18px 40px -16px rgba(39, 38, 45, 0.45)" },
   fill: { flex: 1 },
 });

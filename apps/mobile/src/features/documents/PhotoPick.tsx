@@ -107,6 +107,6 @@ const styles = StyleSheet.create({
   pdf: { alignItems: "center", justifyContent: "center" },
   fill: { flex: 1 },
   change: { minHeight: 44, justifyContent: "center", paddingLeft: space.s },
-  line: { minHeight: 20, marginTop: 6 },
+  line: { marginTop: 6 },
   fix: { color: color.actionPressed },
 });

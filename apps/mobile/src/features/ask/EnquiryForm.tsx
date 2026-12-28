@@ -75,7 +75,7 @@ export function EnquiryForm({ from, trip: givenTrip = "", interest: givenInteres
 }
 
 const styles = StyleSheet.create({
-  form: { gap: space.s },
+  form: { gap: space.m },
   people: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 64, marginBottom: space.m },
   fill: { flex: 1 },
 });

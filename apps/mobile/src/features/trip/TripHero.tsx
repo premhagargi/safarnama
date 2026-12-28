@@ -89,7 +89,7 @@ export function TripHero({ trip, words }: { trip: CatalogueTrip; words: ReturnTy
         {trip.photos.length > 1 ? (
           <Arrive rise={0}>
             <Press onPress={() => openGallery(page)} accessibilityLabel={`See all ${trip.photos.length} photos`} style={styles.count}>
-              <Icon name="photos" size={18} color={color.cream} />
+              <Icon name="photos" size={16} color={color.cream} />
               <Txt as="smallStrong" tone="cream" style={styles.number}>
                 {page + 1}/{trip.photos.length}
               </Txt>
@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   leave: { flexDirection: "row", flexWrap: "wrap", columnGap: 5 },
   tagline: { marginBottom: space.s },
-  count: { flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: color.onPhoto },
+  count: { flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: color.onPhoto },
   number: { fontVariant: ["tabular-nums"] },
 });

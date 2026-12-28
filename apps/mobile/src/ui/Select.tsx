@@ -4,6 +4,7 @@ import { createStore } from "~/lib/store";
 import { color, radius, space } from "~/theme/tokens";
 import { Icon } from "./Icon";
 import { Press } from "./Press";
+import { Say } from "./Say";
 import { Txt } from "./Txt";
 
 export interface Option {
@@ -39,17 +40,14 @@ export function Select({ label, value, options, onChange, placeholder = "Choose"
         </Txt>
         <Icon name="chevronDown" size={20} color={color.inkMuted} />
       </Press>
-      <Txt as="small" style={styles.line} accessibilityLiveRegion="polite">
-        {error ?? " "}
-      </Txt>
+      <Say text={error} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   label: { marginBottom: space.s },
-  field: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.l, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff" },
+  field: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: space.m, paddingHorizontal: space.l, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff" },
   wrong: { borderColor: color.action },
-  value: { flex: 1, fontSize: 17 },
-  line: { minHeight: 20, marginTop: 6, color: color.actionPressed },
+  value: { flex: 1, fontSize: 15 },
 });

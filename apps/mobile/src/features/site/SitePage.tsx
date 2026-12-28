@@ -26,7 +26,7 @@ export function SitePage({ title, home = "/", inBar = false, hero, right, childr
   const scroll = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scroll.set(e.contentOffset.y));
   const named = useAnimatedStyle(() => ({ opacity: between(scroll.get(), 60, 110) }));
-  const bar = top + 60;
+  const bar = top + 54;
   return (
     <ScrollProvider value={scroll}>
       <View style={styles.page}>
@@ -56,7 +56,7 @@ export function PageHead({ kicker, lead, rest, quiet, intro, photo, children }: 
   return (
     <View style={styles.head}>
       {kicker ? <Kicker>{kicker}</Kicker> : null}
-      <Headline lead={lead} rest={rest} quiet={quiet} size={38} />
+      <Headline lead={lead} rest={rest} quiet={quiet} size={29} />
       {intro ? <Txt tone="soft">{intro}</Txt> : null}
       {children}
       {photo ? <SitePhoto path={photo} style={styles.photo} /> : null}

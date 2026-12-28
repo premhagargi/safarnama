@@ -8,6 +8,7 @@ import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Page } from "~/ui/Page";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 import { drop, type Picked } from "./files";
 import { PhotoPick } from "./PhotoPick";
@@ -58,9 +59,7 @@ export function VisaForm({ booking, index, name, rule, onBack }: { booking: stri
               One X Destiny may keep this to {team ? "apply for the visa through its accredited partner" : "check the visa"} for this trip. It’s deleted 30 days after you’re back. For anyone under 18, I’m their parent or guardian, or have that person’s permission.
             </Txt>
           </Check>
-          <Txt as="small" accessibilityLiveRegion="assertive" style={styles.wrong}>
-            {error("consent") ?? error("form") ?? " "}
-          </Txt>
+          <Say text={error("consent") ?? error("form")} />
         </View>
         <Button label={team ? "Send the photo" : "Send the visa"} busyLabel="Sending it safely" busy={busy} onPress={() => void submit()} />
       </ScrollView>
@@ -70,5 +69,4 @@ export function VisaForm({ booking, index, name, rule, onBack }: { booking: stri
 
 const styles = StyleSheet.create({
   body: { padding: space.gutter, gap: space.l },
-  wrong: { color: color.actionPressed, minHeight: 20 },
 });

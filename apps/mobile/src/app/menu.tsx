@@ -146,9 +146,9 @@ const styles = StyleSheet.create({
   panel: { position: "absolute", top: 0, bottom: 0, left: 0, backgroundColor: color.surface, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: "hidden" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingBottom: space.m },
   logo: { width: 116, height: 32 },
-  main: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 72, paddingVertical: space.m, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  main: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 58, paddingVertical: space.m, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   login: { marginTop: space.gutter },
   group: { paddingTop: space.xl },
   small: { minHeight: 48, justifyContent: "center" },
-  phone: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 52, marginTop: space.l },
+  phone: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 46, marginTop: space.l },
 });

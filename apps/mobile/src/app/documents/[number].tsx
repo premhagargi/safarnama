@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   lead: { marginTop: space.xs },
   call: { marginTop: space.l },
   person: { paddingBottom: space.l },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 68, paddingVertical: space.s },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 58, paddingVertical: space.s },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2.5, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   dotDone: { backgroundColor: color.ok, borderColor: color.ok },
   dotSent: { borderWidth: 7, borderColor: color.inkSoft },

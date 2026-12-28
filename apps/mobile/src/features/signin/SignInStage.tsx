@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
-import Animated, { FadeInLeft, FadeInRight, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { FadeInLeft, FadeInRight, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { between } from "~/morph/math";
 import { FADE } from "~/theme/motion";
@@ -14,6 +14,9 @@ import { CodeStep } from "./CodeStep";
 import { EmailStep } from "./EmailStep";
 import { PhotoReel, WIPE } from "./PhotoReel";
 import { useKeyboardUp, type SignIn } from "./useSignIn";
+
+/** The paper growing for the code, and going back down. In step with the drawing that rises behind it. */
+const GROW = LinearTransition.springify().mass(1).stiffness(150).damping(22);
 
 /**
  * Signing in, the whole screen: the places we go up top, one after another, and
@@ -27,9 +30,9 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
   const calm = useReducedMotion();
   const typing = useKeyboardUp();
   const onEmail = flow.step === "email";
-  const [tall, setTall] = useState(height * 0.52);
-  // The code step is as tall as the email step, so the paper stays still while its words change.
-  const [first, setFirst] = useState(0);
+  // The paper is short under the photos and grows for the code. Each height is known before it shows, so nothing lands twice.
+  const foot = Math.max(insets.bottom, space.m);
+  const [tall, setTall] = useState({ email: 244 + foot, code: 318 + foot });
   // The first step has nowhere to slide in from.
   const [moved, setMoved] = useState(false);
   useEffect(() => {
@@ -42,11 +45,19 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
     k.set(withTiming(onEmail ? 0 : 1, calm ? FADE : WIPE));
   }, [onEmail, calm, k]);
 
-  const reel = Math.round(Math.max(height * 0.4, height - tall + radius.sheet));
+  const left = (paper: number) => Math.round(Math.max(height * 0.4, height - paper + radius.sheet));
+  const reel = left(tall.email);
   const room = height - insets.top - space.m;
   const panel = useAnimatedStyle(() => ({ maxHeight: room + keyboard.height.get(), transform: [{ translateY: keyboard.height.get() }] }));
   // The photo moves up half as fast as the paper, so it feels further away.
   const photo = useAnimatedStyle(() => ({ transform: [{ translateY: keyboard.height.get() * 0.35 }] }));
+
+  const onPaper = (e: LayoutChangeEvent) => {
+    const now = Math.round(e.nativeEvent.layout.height);
+    const step = onEmail ? "email" : "code";
+    // A message under the field makes the paper taller for a moment. The photo stays put behind it.
+    if (!typing && !flow.emailError && flow.step !== "done") setTall((t) => (Math.abs(t[step] - now) < 2 ? t : { ...t, [step]: now }));
+  };
 
   const blind = useAnimatedStyle(() => (calm ? { opacity: k.get() } : { transform: [{ translateY: (1 - k.get()) * reel }] }));
   const inside = useAnimatedStyle(() => ({ transform: [{ translateY: calm ? 0 : (k.get() - 1) * reel * 0.6 }] }));
@@ -54,13 +65,13 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
   const onArt = useAnimatedStyle(() => ({ opacity: between(k.get(), 0.85, 1) }));
 
   return (
-    <View style={styles.page}>
+    <View style={[styles.page, !onEmail && styles.sky]}>
       <StatusBar style={onEmail ? "light" : "dark"} />
       <Animated.View style={[styles.photo, photo]}>
         <PhotoReel width={width} height={reel} paused={typing || !onEmail} />
         {/* Up over the photos when the code goes out, and back down if they change the email. */}
-        <Animated.View style={[StyleSheet.absoluteFill, styles.clip, blind]} pointerEvents="none">
-          <Animated.View style={[StyleSheet.absoluteFill, inside]}>{moved ? <CodeArt width={width} height={reel} sentAt={flow.waiting?.sentAt ?? 0} look={flow.step === "done" ? "right" : flow.trouble?.next === "retype" ? "wrong" : "sent"} /> : null}</Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.clip, styles.sky, blind]} pointerEvents="none">
+          <Animated.View style={[StyleSheet.absoluteFill, inside]}>{moved ? <CodeArt width={width} height={left(tall.code)} sentAt={flow.waiting?.sentAt ?? 0} look={flow.step === "done" ? "right" : flow.trouble?.next === "retype" ? "wrong" : "sent"} /> : null}</Animated.View>
         </Animated.View>
       </Animated.View>
       <View style={[styles.top, { top: insets.top + space.s }]}>
@@ -74,10 +85,11 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
         </View>
         {corner}
       </View>
-      <Animated.View style={[styles.panel, panel]} onLayout={(e) => !typing && setTall(e.nativeEvent.layout.height)}>
-        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: Math.max(insets.bottom, space.l) + space.s }}>
+      <Animated.View style={[styles.lift, panel]} pointerEvents="box-none">
+      <Animated.View layout={calm ? undefined : GROW} style={styles.panel} onLayout={onPaper}>
+        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.gutter, paddingBottom: Math.max(insets.bottom, space.m) }}>
           {onEmail ? (
-            <Animated.View key="email" onLayout={(e) => setFirst(e.nativeEvent.layout.height)} entering={moved && !calm ? FadeInLeft.duration(320) : undefined}>
+            <Animated.View key="email" entering={moved && !calm ? FadeInLeft.duration(320) : undefined}>
               <Txt maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>
                 Places worth keeping.
               </Txt>
@@ -87,7 +99,7 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
               <EmailStep flow={flow} />
             </Animated.View>
           ) : (
-            <Animated.View key="code" style={{ minHeight: first }} entering={calm ? undefined : FadeInRight.duration(340)}>
+            <Animated.View key="code" entering={calm ? undefined : FadeInRight.duration(340)}>
               <Txt maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>
                 {flow.step === "done" ? "Welcome in." : "Check your mail."}
               </Txt>
@@ -96,6 +108,7 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
           )}
         </ScrollView>
         <View style={styles.under} />
+      </Animated.View>
       </Animated.View>
     </View>
   );
@@ -106,9 +119,11 @@ const styles = StyleSheet.create({
   photo: { position: "absolute", top: 0, left: 0, right: 0 },
   clip: { overflow: "hidden" },
   top: { position: "absolute", left: space.gutter, right: space.gutter, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  logo: { width: 116, height: 32 },
-  panel: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: color.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
-  title: { fontFamily: "DMSans_700Bold", fontSize: 32, lineHeight: 37, letterSpacing: -1.1, color: color.action, textAlign: "center" },
-  why: { textAlign: "center", marginTop: space.s, marginBottom: space.l },
+  logo: { width: 98, height: 27 },
+  sky: { backgroundColor: "#cde7ec" },
+  lift: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  panel: { flexShrink: 1, backgroundColor: color.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
+  title: { fontFamily: "DMSans_700Bold", fontSize: 25, lineHeight: 30, letterSpacing: -0.7, color: color.action, textAlign: "center" },
+  why: { textAlign: "center", marginTop: space.xs, marginBottom: space.m },
   under: { position: "absolute", top: "100%", left: 0, right: 0, height: 600, backgroundColor: color.surface },
 });

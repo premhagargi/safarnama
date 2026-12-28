@@ -73,7 +73,7 @@ function Cities() {
 const styles = StyleSheet.create({
   wait: { paddingHorizontal: space.gutter, gap: space.l },
   list: { paddingHorizontal: space.s },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 68, borderRadius: radius.field, paddingHorizontal: space.m, paddingVertical: space.m },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 56, borderRadius: radius.field, paddingHorizontal: space.m, paddingVertical: space.m },
   on: { backgroundColor: color.sky },
   words: { flex: 1, gap: 2 },
 });

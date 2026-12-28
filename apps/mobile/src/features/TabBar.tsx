@@ -58,7 +58,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           };
           return (
             <Press key={route.key} onPress={press} give={0.92} accessibilityRole="tab" accessibilityLabel={place.title} accessibilityState={{ selected: here }} style={styles.tab}>
-              <Icon name={place.icon} size={23} color={ink} filled={here} />
+              <Icon name={place.icon} size={20} color={ink} filled={here} />
               <Txt as="tab" numberOfLines={1} style={{ color: ink }}>
                 {place.title}
               </Txt>

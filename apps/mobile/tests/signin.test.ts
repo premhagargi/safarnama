@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "~/lib/api";
-import { betterEmail, codeIn, countdown, endings, isEmail, troubleWith, waitWords, withEnding } from "~/features/signin/words";
+import { betterEmail, codeIn, countdown, isEmail, troubleWith, waitWords } from "~/features/signin/words";
 
 describe("the email", () => {
   it("catches slips in the endings people use", () => {
@@ -14,13 +14,6 @@ describe("the email", () => {
     expect(betterEmail("prem@gm")).toBeNull();
     expect(betterEmail("prem")).toBeNull();
   });
-  it("offers endings while there is one to add", () => {
-    expect(endings("")).toEqual([]);
-    expect(endings("prem")).toHaveLength(4);
-    expect(endings("prem@g")).toEqual(["gmail.com"]);
-    expect(endings("prem@gmail.com")).toEqual([]);
-    expect(withEnding(" Prem@g", "gmail.com")).toBe("prem@gmail.com");
-  });
   it("knows a whole address from half of one", () => {
     expect(isEmail(" Prem@Gmail.com ")).toBe(true);
     expect(isEmail("prem@gmail")).toBe(false);
@@ -33,7 +26,11 @@ describe("the code", () => {
     expect(codeIn("482913")).toBe("482913");
     expect(codeIn("482 913")).toBe("482913");
     expect(codeIn("482913 is your verification code")).toBe("482913");
+    expect(codeIn("482913\n10 minutes left")).toBe("482913");
+    expect(codeIn("Your code: 482913 10 minutes left")).toBe("482913");
+    expect(codeIn("Your One X Destiny code is 482-913.")).toBe("482913");
     expect(codeIn("Call +91 93801 52451")).toBeNull();
+    expect(codeIn("938015 2451")).toBeNull();
     expect(codeIn("https://example.com")).toBeNull();
   });
   it("counts down in minutes and seconds", () => {

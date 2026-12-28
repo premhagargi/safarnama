@@ -7,7 +7,7 @@ import { useWindowDimensions } from "react-native";
  * evenly, with nothing cropped or laid out again on the way.
  */
 export function frameHeight(width: number, height: number): number {
-  return Math.round(Math.min(width / 0.92, height * 0.5));
+  return Math.round(Math.min(width, height * 0.44));
 }
 
 export function useFrame() {

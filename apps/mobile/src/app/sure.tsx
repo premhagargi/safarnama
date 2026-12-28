@@ -8,6 +8,7 @@ import { Button } from "~/ui/Button";
 import { Sheet, useSheet } from "~/ui/Sheet";
 import { Notice } from "~/ui/States";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 
 export default function SureScreen() {
@@ -40,14 +41,14 @@ function Ask({ ask, busy, onBusy }: { ask: Sure; busy: boolean; onBusy: (on: boo
   };
   return (
     <View style={styles.body}>
-      <Txt tone="soft">{ask.text}</Txt>
-      <Txt as="small" accessibilityLiveRegion="assertive" style={styles.error}>
-        {error ?? " "}
-      </Txt>
+      <View>
+        <Txt tone="soft">{ask.text}</Txt>
+        <Say text={error} />
+      </View>
       <Button label={ask.no} onPress={() => close()} disabled={busy} />
       <Button label={ask.yes} busyLabel={ask.busy} kind="danger" busy={busy} onPress={() => void go()} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.s }, error: { color: color.actionPressed, minHeight: 20 } });
+const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.s } });

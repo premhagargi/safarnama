@@ -78,7 +78,7 @@ export default function PeopleScreen() {
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: space.gutter },
-  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 76 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 60 },
   face: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   fill: { flex: 1 },
   over: { color: color.actionPressed },

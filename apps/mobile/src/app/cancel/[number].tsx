@@ -108,5 +108,5 @@ function Cancel({ number, onSending, onDone }: { number: string; onSending: (on:
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, gap: space.m },
   back: { padding: space.gutter, borderRadius: radius.panel, backgroundColor: color.sunk, gap: 2 },
-  error: { minHeight: 40, color: color.inkSoft },
+  error: { color: color.inkSoft },
 });

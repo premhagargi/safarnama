@@ -53,16 +53,18 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
         {right ? "Taking you back to where you were." : "We sent a 6-digit code to"}
       </Txt>
       {/* The email they typed, now a pill of its own. Tapping it goes back and changes it. */}
-      <View style={styles.hold}>
-        {right ? null : (
+      {right ? (
+        <View style={styles.apart} />
+      ) : (
+        <View style={styles.hold}>
           <Press onPress={flow.changeEmail} disabled={busy !== null} hitSlop={8} accessibilityLabel={`Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
             <Txt as="strong" numberOfLines={1} style={styles.address}>
               {waiting?.email ?? flow.email}
             </Txt>
             <Icon name="edit" size={16} color={color.action} />
           </Press>
-        )}
-      </View>
+        </View>
+      )}
 
       <CodeBoxes ref={boxes} value={code} onChange={flow.setCode} look={right ? "right" : trouble?.next === "retype" && !busy ? "wrong" : "plain"} busy={busy !== null || over} />
       <View style={styles.status}>
@@ -72,46 +74,49 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
         </Txt>
       </View>
 
-      {over && !right ? (
+      {right ? null : over ? (
         <Button label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} />
       ) : trouble?.next === "again" && code.length === 6 ? (
         <Button label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} />
       ) : (
         <View style={styles.two}>
-          <Button label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} disabled={right} style={styles.half} />
-          <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null || right} style={styles.half} />
+          <Button label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
+          <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null} style={styles.half} />
         </View>
       )}
 
-      <View style={styles.again}>
-        {over || right ? null : age < RESEND_AFTER ? (
-          <Txt as="small" tone="muted" style={styles.clock}>
-            You can ask for another in {countdown(RESEND_AFTER - age)}
-          </Txt>
-        ) : (
-          <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null} style={styles.resend}>
-            <Txt as="label" tone="action">
-              Send another code
+      {over || right ? null : (
+        <View style={styles.again}>
+          {age < RESEND_AFTER ? (
+            <Txt as="small" tone="muted" style={styles.clock}>
+              You can ask for another in {countdown(RESEND_AFTER - age)}
             </Txt>
-          </Press>
-        )}
-      </View>
+          ) : (
+            <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null} style={styles.resend}>
+              <Txt as="label" tone="action">
+                Send another code
+              </Txt>
+            </Press>
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  lead: { textAlign: "center", marginTop: space.s },
-  hold: { minHeight: 44, marginTop: space.s, marginBottom: space.gutter, alignItems: "center" },
-  to: { height: 44, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: space.s, paddingHorizontal: space.gutter, borderRadius: radius.pill, backgroundColor: color.sunk },
+  lead: { textAlign: "center", marginTop: space.xs },
+  hold: { marginTop: space.xs, marginBottom: space.m, alignItems: "center" },
+  to: { height: 38, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: space.s, paddingHorizontal: space.gutter, borderRadius: radius.pill, backgroundColor: color.sunk },
   address: { flexShrink: 1 },
-  status: { flexDirection: "row", justifyContent: "center", gap: space.s, minHeight: 44, marginTop: space.m, marginBottom: space.xs },
+  apart: { height: space.l },
+  status: { flexDirection: "row", justifyContent: "center", gap: space.s, marginVertical: space.m },
   line: { flexShrink: 1, textAlign: "center", color: color.inkMuted },
   fix: { color: color.actionPressed },
   good: { color: color.ok },
   two: { flexDirection: "row", gap: space.m },
   half: { flex: 1, paddingHorizontal: space.m },
-  again: { minHeight: TAP, marginTop: space.s, alignItems: "center", justifyContent: "center" },
+  again: { minHeight: TAP, marginTop: 0, alignItems: "center", justifyContent: "center" },
   resend: { minHeight: TAP, justifyContent: "center", paddingHorizontal: space.l },
   clock: { fontVariant: ["tabular-nums"] },
 });

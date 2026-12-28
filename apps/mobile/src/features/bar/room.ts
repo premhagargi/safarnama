@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { space } from "~/theme/tokens";
 
 /** The pill floats: the page runs on above, below and beside it. */
-export const PILL = 64;
+export const PILL = 56;
 
 /** How far the pill sits from the bottom edge. On iPhone it dips a little into the home bar's strip, as the system's own does. */
 export function useBarLift() {

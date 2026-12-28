@@ -140,7 +140,7 @@ export function useSignIn(onDone: () => void) {
   };
 
   /** Pasted something that has no code in it. */
-  const nothingCopied = () => setTrouble({ text: "Nothing copied has a 6-digit code in it. Copy it from the mail, then tap Paste.", next: "again" });
+  const nothingCopied = () => setTrouble({ text: "No code to paste. Copy the 6 digits from the mail.", next: "again" });
 
   const changeEmail = () => {
     setTyped(waiting?.email ?? email);

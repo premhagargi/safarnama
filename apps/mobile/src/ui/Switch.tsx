@@ -30,9 +30,9 @@ export function Switch({ title, detail, on, onChange, last = false }: { title: s
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 68, paddingVertical: space.m },
+  row: { flexDirection: "row", alignItems: "center", gap: space.l, minHeight: 58, paddingVertical: space.m },
   line: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   words: { flex: 1 },
-  track: { width: 52, height: 32, borderRadius: 16, padding: 3 },
-  knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#ffffff" },
+  track: { width: 44, height: 27, borderRadius: 14, padding: 3 },
+  knob: { width: 21, height: 21, borderRadius: 11, backgroundColor: "#ffffff" },
 });

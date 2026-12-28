@@ -96,9 +96,9 @@ function StoryPage({ story }: { story: Story }) {
 const styles = StyleSheet.create({
   missing: { marginTop: 120 },
   head: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.m },
-  dek: { fontSize: 19, lineHeight: 28, color: color.inkSoft },
+  dek: { fontSize: 17, lineHeight: 25, color: color.inkSoft },
   body: { paddingHorizontal: space.gutter, paddingVertical: space.xl, gap: space.gutter },
-  p: { fontSize: 17, lineHeight: 28, color: color.inkSoft },
+  p: { fontSize: 16, lineHeight: 26, color: color.inkSoft },
   h2: { marginTop: space.m },
-  quote: { fontFamily: face.light, fontSize: 26, lineHeight: 34, letterSpacing: -0.4, color: color.action, paddingVertical: space.m },
+  quote: { fontFamily: face.light, fontSize: 21, lineHeight: 28, letterSpacing: -0.4, color: color.action, paddingVertical: space.m },
 });

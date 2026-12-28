@@ -95,7 +95,7 @@ function Detail({ label, value, none = "Not added", onPress }: { label: string; 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, paddingTop: space.s, gap: space.xl },
   wait: { paddingTop: space.l },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 68, paddingVertical: space.s, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 58, paddingVertical: space.s, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
   fill: { flex: 1 },
   note: { marginTop: space.m },
   head: { marginBottom: space.xs },

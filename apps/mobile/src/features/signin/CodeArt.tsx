@@ -51,7 +51,7 @@ export function CodeArt({ width, height, sentAt, look }: { width: number; height
     tick.set(look === "right" ? (calm ? 1 : withSpring(1, { mass: 1, stiffness: 220, damping: 13 })) : withTiming(0, { duration: 120 }));
   }, [look, calm, shake, tick]);
 
-  const scale = Math.min(width / W, (height - 40) / H, 1.35);
+  const scale = Math.min((width * 0.86) / W, (height - 72) / H, 1.15);
   // The keyboard takes most of the room, so the drawing gets smaller and moves up into what is left.
   const fit = useAnimatedStyle(() => ({ transform: [{ translateY: -keyboard.progress.get() * height * 0.17 }, { scale: scale * (1 - keyboard.progress.get() * 0.42) }] }));
 

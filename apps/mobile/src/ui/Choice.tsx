@@ -32,7 +32,7 @@ export function Choice({ on, onPick, title, detail, right }: { on: boolean; onPi
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 68, paddingHorizontal: space.m, paddingVertical: space.m, borderRadius: radius.field },
+  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 58, paddingHorizontal: space.m, paddingVertical: space.m, borderRadius: radius.field },
   on: { backgroundColor: color.sky },
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.inkMuted },
   dotOn: { borderWidth: 7, borderColor: color.ink, backgroundColor: color.surface },

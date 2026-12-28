@@ -61,7 +61,7 @@ function Column({ title, ways }: { title: string; ways: readonly Way[] }) {
 const styles = StyleSheet.create({
   foot: { backgroundColor: "#f2e6d7", paddingHorizontal: space.gutter, paddingTop: 48, gap: space.gutter },
   logo: { width: 132, height: 36 },
-  line: { fontFamily: face.light, fontSize: 30, lineHeight: 36, color: color.ink },
+  line: { fontFamily: face.light, fontSize: 23, lineHeight: 28, color: color.ink },
   call: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   columns: { flexDirection: "row", gap: space.l, marginTop: space.m },
   column: { flex: 1, gap: space.s },

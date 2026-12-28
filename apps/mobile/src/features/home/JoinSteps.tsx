@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   line: { backgroundColor: color.action, transformOrigin: "top" },
   ring: { position: "absolute", left: -34, top: 26, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: color.action, backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.action },
-  numeral: { fontFamily: face.light, fontSize: 44, lineHeight: 48, color: color.action },
+  numeral: { fontFamily: face.light, fontSize: 32, lineHeight: 36, color: color.action },
 });

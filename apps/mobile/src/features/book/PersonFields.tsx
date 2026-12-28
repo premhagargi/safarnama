@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   age: { width: 92 },
   gender: { flex: 1 },
   label: { marginBottom: space.s },
-  track: { flexDirection: "row", height: 56, padding: 4, borderRadius: radius.field, backgroundColor: color.sunk },
+  track: { flexDirection: "row", height: 48, padding: 4, borderRadius: radius.field, backgroundColor: color.sunk },
   option: { flex: 1, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   on: { backgroundColor: color.ink },
   hint: { marginTop: 6 },

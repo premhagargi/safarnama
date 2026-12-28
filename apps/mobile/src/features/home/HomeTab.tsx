@@ -149,7 +149,7 @@ function HomeBar({ scroll, turn }: { scroll: ReturnType<typeof useSharedValue<nu
   const account = () => (guest ? router.navigate("/account") : withGuest("account"));
   const face = (ink: string, logo: number) => (
     <>
-      <Icon name="menu" size={24} color={ink} />
+      <Icon name="menu" size={20} color={ink} />
       <Image source={logo} style={styles.logo} contentFit="contain" />
       <View style={styles.fill} />
       <Txt as="label" maxFontSizeMultiplier={1.2} style={{ color: ink }}>
@@ -237,7 +237,7 @@ function Upcoming() {
       <View style={[styles.inset, styles.links]}>
         <LinkArrow label="See all upcoming departures" onPress={go("/search")} />
         <Press onPress={go("/from")} give={0.985} accessibilityLabel="Short on leave? See trips by how many days off they take from your city" style={styles.leave}>
-          <Icon name="calendar" size={24} color={color.inkSoft} />
+          <Icon name="calendar" size={20} color={color.inkSoft} />
           <View style={styles.fill}>
             <Txt as="strong">Short on leave?</Txt>
             <Txt as="small" tone="soft">
@@ -256,11 +256,11 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: space.s },
   ground: { backgroundColor: color.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.paperLine },
-  face: { position: "absolute", left: space.gutter, right: space.gutter, height: 60, flexDirection: "row", alignItems: "center", gap: space.l },
-  logo: { width: 108, height: 30 },
-  menuHit: { width: 150, height: 56 },
-  accountHit: { width: 92, height: 56 },
-  upcoming: { paddingTop: 44, paddingBottom: 40, gap: space.xl },
+  face: { position: "absolute", left: space.gutter, right: space.gutter, height: 52, flexDirection: "row", alignItems: "center", gap: space.l },
+  logo: { width: 94, height: 26 },
+  menuHit: { width: 134, height: 48 },
+  accountHit: { width: 80, height: 48 },
+  upcoming: { paddingTop: 32, paddingBottom: 30, gap: space.xl },
   inset: { paddingHorizontal: space.gutter, gap: space.m },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.m, alignItems: "center" },
   rail: { flexDirection: "row", paddingHorizontal: space.gutter, gap: space.m, paddingBottom: space.m },
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   leave: { flexDirection: "row", alignItems: "center", gap: space.m, padding: space.l, borderRadius: radius.field, backgroundColor: color.sky },
   door: { flexDirection: "row", gap: space.l, alignItems: "center", paddingVertical: space.l },
   doorRule: { borderTopWidth: 1, borderTopColor: color.paperLine },
-  doorPhoto: { width: 104, height: 130, borderRadius: 14, backgroundColor: color.paperDeep },
+  doorPhoto: { width: 84, height: 104, borderRadius: 14, backgroundColor: color.paperDeep },
   doorWords: { flex: 1, gap: 6 },
   doorName: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   doorLine: { fontFamily: "DMSans_400Regular" },

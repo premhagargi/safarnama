@@ -40,6 +40,6 @@ export function Pills<T extends string>({ label, options, value, onChange }: { l
 const styles = StyleSheet.create({
   label: { marginBottom: space.s },
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
-  pill: { minHeight: 48, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
+  pill: { minHeight: 40, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
   on: { backgroundColor: color.ink },
 });

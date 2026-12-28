@@ -16,7 +16,7 @@ export function TripFacts({ trip }: { trip: CatalogueTrip }) {
       <Txt tone="soft">{trip.subline}</Txt>
       {facts.map(([icon, title, line]) => (
         <View key={title} style={styles.fact} accessible accessibilityLabel={`${title}. ${line}`}>
-          <Icon name={icon} size={24} color={color.inkSoft} />
+          <Icon name={icon} size={20} color={color.inkSoft} />
           <View style={styles.words}>
             <Txt as="strong">{title}</Txt>
             <Txt as="small" tone="muted">

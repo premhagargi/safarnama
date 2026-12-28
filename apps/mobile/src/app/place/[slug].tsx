@@ -155,7 +155,7 @@ function PlacePage({ place }: { place: Destination }) {
               <Txt as="display" tone="cream" style={styles.fill}>
                 {next.city}
               </Txt>
-              <Icon name="arrowRight" size={28} color={color.cream} />
+              <Icon name="arrowRight" size={22} color={color.cream} />
             </View>
           </View>
         </Press>
@@ -167,9 +167,9 @@ function PlacePage({ place }: { place: Destination }) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   missing: { marginTop: 120 },
-  lead: { fontFamily: face.light, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: color.ink },
+  lead: { fontFamily: face.light, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: color.ink },
   words: { gap: space.l },
-  first: { fontFamily: face.regular, lineHeight: 29 },
+  first: { fontFamily: face.regular, lineHeight: 25 },
   facts: { borderTopWidth: 1, borderTopColor: color.ink },
   fact: { flexDirection: "row", gap: space.l, paddingVertical: space.m, borderBottomWidth: 1, borderBottomColor: color.paperLine },
   factName: { width: 104 },

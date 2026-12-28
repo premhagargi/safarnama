@@ -20,6 +20,7 @@ import { Button, RoundButton } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
 import { leftCheckout } from "../notify/looked";
@@ -192,9 +193,7 @@ export function Checkout({ trip, date, guest, onBack }: { trip: CatalogueTrip; d
               .
             </Txt>
           </Check>
-          <Txt as="small" accessibilityLiveRegion="polite" style={styles.wrong}>
-            {error("terms") ?? " "}
-          </Txt>
+          <Say text={error("terms")} style={styles.wrong} />
         </View>
       </KeyboardAwareScrollView>
 
@@ -258,13 +257,13 @@ const styles = StyleSheet.create({
   tripTop: { flexDirection: "row", alignItems: "center", marginTop: -space.s },
   fill: { flex: 1 },
   change: { minHeight: 44, justifyContent: "center", paddingHorizontal: space.s },
-  part: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.s },
+  part: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.m },
   head: { gap: space.xs, marginBottom: space.s },
   line: { flexDirection: "row", alignItems: "baseline", gap: space.l },
   rule: { height: 1, backgroundColor: color.line, marginVertical: space.xs },
   terms: { paddingHorizontal: space.gutter, paddingTop: space.gutter },
   link: { textDecorationLine: "underline" },
-  wrong: { color: color.actionPressed, minHeight: 20, marginLeft: 36 },
+  wrong: { paddingLeft: 32 },
   foot: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.gutter, paddingTop: space.m, backgroundColor: color.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
   pay: { flexDirection: "row", alignItems: "center", gap: space.m },
   go: { minWidth: 160 },

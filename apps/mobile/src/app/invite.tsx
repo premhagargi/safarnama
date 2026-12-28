@@ -18,6 +18,7 @@ import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";
 import { Pills } from "~/ui/Pills";
 import { Sheet, useSheet } from "~/ui/Sheet";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 
 export default function InviteScreen() {
@@ -76,13 +77,11 @@ function Invite({ busy, onBusy }: { busy: boolean; onBusy: (on: boolean) => void
         <Check on={consent} onChange={(v) => (setConsent(v), setWrong(null))} label="One X Destiny may use these details to reply to me about this" wrong={error("consent") !== null}>
           <Txt as="small">One X Destiny may use these details to reply to me about this.</Txt>
         </Check>
-        <Txt as="small" accessibilityLiveRegion="assertive" style={styles.wrong}>
-          {error("consent") ?? error("form") ?? " "}
-        </Txt>
+        <Say text={error("consent") ?? error("form")} />
       </View>
       <Button label="Send" busyLabel="Sending it" busy={busy} onPress={() => void send()} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.m }, wrong: { color: color.actionPressed, minHeight: 20 } });
+const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.m } });

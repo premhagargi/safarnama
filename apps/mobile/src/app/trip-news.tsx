@@ -14,6 +14,7 @@ import { color, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Sheet, useSheet } from "~/ui/Sheet";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 
 /** A yes to news about trips. It says exactly what they'd be agreeing to, and "No" is as easy as "Yes". */
@@ -49,14 +50,14 @@ function Ask({ slug, dep, busy, onBusy }: { slug: string; dep?: string; busy: bo
   };
   return (
     <View style={styles.body}>
-      <Txt tone="soft">{LOOKED_CONSENT}</Txt>
-      <Txt as="small" accessibilityLiveRegion="assertive" style={styles.error}>
-        {error ?? " "}
-      </Txt>
+      <View>
+        <Txt tone="soft">{LOOKED_CONSENT}</Txt>
+        <Say text={error} />
+      </View>
       <Button label="Yes, tell me" busyLabel="Turning it on" busy={busy} onPress={() => void yes()} />
       <Button label="No, thanks" kind="quiet" disabled={busy} onPress={() => close()} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.s }, error: { color: color.actionPressed, minHeight: 20 } });
+const styles = StyleSheet.create({ body: { paddingHorizontal: space.gutter, gap: space.s } });

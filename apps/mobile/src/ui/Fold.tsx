@@ -51,7 +51,7 @@ export function Fold({ title, note, startOpen = false, plus = false, children }:
 
 const styles = StyleSheet.create({
   fold: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
-  line: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 60, paddingVertical: space.m },
+  line: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 52, paddingVertical: space.m },
   words: { flex: 1 },
   clip: { overflow: "hidden" },
   content: { position: "absolute", left: 0, right: 0, top: 0, paddingBottom: space.l },

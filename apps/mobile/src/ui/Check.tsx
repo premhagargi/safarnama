@@ -20,7 +20,7 @@ export function Check({ on, onChange, label, children, wrong }: { on: boolean; o
       }}
       style={styles.row}
     >
-      <View style={[styles.box, on && styles.on, wrong && !on && styles.wrong]}>{on ? <Icon name="check" size={17} color={color.cream} stroke={2.6} /> : null}</View>
+      <View style={[styles.box, on && styles.on, wrong && !on && styles.wrong]}>{on ? <Icon name="check" size={14} color={color.cream} stroke={2.6} /> : null}</View>
       <View style={styles.words}>{children ?? <Txt as="small">{label}</Txt>}</View>
     </Press>
   );
@@ -28,7 +28,7 @@ export function Check({ on, onChange, label, children, wrong }: { on: boolean; o
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: TAP },
-  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.75, borderColor: color.inkMuted, alignItems: "center", justifyContent: "center", backgroundColor: "#ffffff" },
+  box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.75, borderColor: color.inkMuted, alignItems: "center", justifyContent: "center", backgroundColor: "#ffffff" },
   on: { backgroundColor: color.ink, borderColor: color.ink },
   wrong: { borderColor: color.action },
   words: { flex: 1 },

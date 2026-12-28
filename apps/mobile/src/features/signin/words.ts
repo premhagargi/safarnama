@@ -21,20 +21,13 @@ export function betterEmail(raw: string): string | null {
   return near && near.far > 0 && near.far <= 2 && domain !== "ymail.com" && domain !== "mail.com" && domain !== "email.com" ? `${name}@${near.k}` : null;
 }
 
-/** Endings to offer once there is something before the @. */
-export function endings(raw: string): string[] {
-  const email = cleanEmail(raw);
-  if (!email) return [];
-  const [name, typed] = email.split("@");
-  if (!name || (typed !== undefined && typed.includes("."))) return [];
-  return COMMON.filter((d) => typed === undefined || d.startsWith(typed));
-}
-export const withEnding = (raw: string, ending: string) => `${cleanEmail(raw).split("@")[0]}@${ending}`;
-
 /** Six digits from whatever was copied: "482 913", or the whole line around it. */
 export function codeIn(text: string): string | null {
-  const joined = text.replace(/(\d)[\s-](?=\d)/g, "$1");
-  return /(?<!\d)(\d{6})(?!\d)/.exec(joined)?.[1] ?? null;
+  // Six digits together, or three and three, that aren't a piece of a longer number.
+  const alone = /(?<!\d)(?<!\d[ -])(\d{3})[ -]?(\d{3})(?![ -]?\d)/.exec(text);
+  if (alone) return `${alone[1]}${alone[2]}`;
+  // "Your code 482913 10 minutes left": another number right after it, but the words say what it is.
+  return /code|otp/i.test(text) ? (/(?<!\d)\d{6}(?!\d)/.exec(text)?.[0] ?? null) : null;
 }
 
 export const RESEND_AFTER = 30_000;
@@ -56,7 +49,7 @@ export interface CodeTrouble {
 
 export function troubleWith(error: unknown): CodeTrouble {
   const code = error instanceof ApiError ? error.code : undefined;
-  if (code === "OTP_INVALID") return { text: "That code isn’t right. Check the mail and type it again.", next: "retype" };
+  if (code === "OTP_INVALID") return { text: "That code isn’t right. Please check it again.", next: "retype" };
   if (code === "OTP_EXPIRED") return { text: "That code no longer works. Get a new one and use that.", next: "renew" };
   if (code === "PASSWORD_REQUIRED") return { text: "This email belongs to our team, so it can’t sign in here. Use another one.", next: "email" };
   if (code === "RATE_LIMITED") return { text: waitWords(error), next: "again" };

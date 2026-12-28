@@ -16,6 +16,7 @@ import { Page } from "~/ui/Page";
 import { Pills } from "~/ui/Pills";
 import { Press } from "~/ui/Press";
 import { toast } from "~/ui/toast";
+import { Say } from "~/ui/Say";
 import { Txt } from "~/ui/Txt";
 import { usePlaces } from "~/ui/usePlaces";
 import { Scanner, scannerTheme } from "../documents/scanner";
@@ -108,9 +109,7 @@ export function PassportForm({ person, onBack }: { person: PersonRow; onBack: ()
       <Check on={consent} onChange={(on) => (setConsent(on), setWrong(null))} label="Save this passport to my account" wrong={error("consent") !== null}>
         <Txt as="small">Save it to my account, to fill in documents for trips I book. For anyone under 18, I’m their parent or guardian.</Txt>
       </Check>
-      <Txt as="small" accessibilityLiveRegion="polite" style={styles.wrong}>
-        {error("consent") ?? " "}
-      </Txt>
+      <Say text={error("consent")} style={styles.wrong} />
     </View>
   );
   const text = (id: keyof Values, label: string, extra: object = {}) => (
@@ -148,9 +147,7 @@ export function PassportForm({ person, onBack }: { person: PersonRow; onBack: ()
         {text("nationality", "Nationality", { autoCapitalize: "words", maxLength: 40 })}
         <View onLayout={(e) => mark("sex", e)}>
           <Pills label="Sex, as printed" options={SEX} value={v.sex} onChange={set("sex")} />
-          <Txt as="small" accessibilityLiveRegion="polite" style={[styles.wrong, styles.flush]}>
-            {error("sex") ?? " "}
-          </Txt>
+          <Say text={error("sex")} />
         </View>
         {date("dob", "Date of birth")}
         {date("issuedOn", "Date of issue")}
@@ -158,9 +155,7 @@ export function PassportForm({ person, onBack }: { person: PersonRow; onBack: ()
         {text("placeOfBirth", "Place of birth", { hint: "Optional" })}
         {text("placeOfIssue", "Place of issue", { hint: "Optional" })}
         {Scanner ? null : keepIt}
-        <Txt as="small" accessibilityLiveRegion="assertive" style={[styles.wrong, styles.flush]}>
-          {error("form") ?? " "}
-        </Txt>
+        <Say text={error("form")} />
         <Button label={saved ? "Save the changes" : "Save the passport"} busyLabel="Saving it safely" busy={busy} onPress={() => void submit()} />
       </KeyboardAwareScrollView>
     </Page>
@@ -171,6 +166,5 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: space.gutter, paddingTop: space.m, gap: space.m },
   scan: { flexDirection: "row", alignItems: "center", gap: space.l, padding: space.l, minHeight: 80, borderRadius: radius.panel, backgroundColor: color.sky, marginBottom: space.m },
   fill: { flex: 1 },
-  wrong: { color: color.actionPressed, minHeight: 20, marginLeft: 36 },
-  flush: { marginLeft: 0, marginTop: 6 },
+  wrong: { paddingLeft: 32 },
 });

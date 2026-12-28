@@ -59,6 +59,6 @@ export function PlaceCard({ place, trips, list, width }: { place: Destination; t
 const styles = StyleSheet.create({
   photo: { borderRadius: 20, overflow: "hidden" },
   words: { gap: space.xs, paddingHorizontal: space.xs },
-  number: { fontFamily: face.light, fontSize: 40, lineHeight: 44, color: color.action, letterSpacing: 1 },
+  number: { fontFamily: face.light, fontSize: 30, lineHeight: 34, color: color.action, letterSpacing: 1 },
   go: { flexDirection: "row", alignItems: "center", gap: space.s, minHeight: 36 },
 });
