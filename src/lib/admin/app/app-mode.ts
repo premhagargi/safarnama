@@ -32,11 +32,21 @@ export type AppMessage =
   | { type: "theme"; theme: "light" | "dark" }
   | { type: "open-external"; url: string }
   | { type: "open-app-settings" }
+  | { type: "overlay"; open: boolean }
   | { type: "file"; name: string; mime: string; base64: string };
 
 function detect(): boolean {
   if (typeof navigator === "undefined") return false;
-  return navigator.userAgent.includes(ADMIN_APP_UA) || typeof window.ReactNativeWebView !== "undefined";
+  if (navigator.userAgent.includes(ADMIN_APP_UA) || typeof window.ReactNativeWebView !== "undefined") return true;
+  const w = window as Window & { __OXD_APP__?: number };
+  if (w.__OXD_APP__ === 1) return true;
+  // The app's browser preview opens pages with ?oxd-app=1; the tab remembers it while it lives.
+  try {
+    if (new URLSearchParams(window.location.search).get("oxd-app") === "1") sessionStorage.setItem("oxd-app", "1");
+    return sessionStorage.getItem("oxd-app") === "1";
+  } catch {
+    return false;
+  }
 }
 
 const noop = () => () => {};

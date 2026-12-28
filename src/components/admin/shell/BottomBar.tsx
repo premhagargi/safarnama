@@ -5,21 +5,8 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/admin/ui/Icon";
 import { cn } from "@/lib/admin/ui/cn";
 import { bottomBarItems, useBottomBar } from "@/lib/admin/app/bottom-bar";
-import { activeNavItem } from "./nav";
+import { SHORT_LABEL, activeNavItem } from "./nav";
 
-/** Short names that fit under an icon on a 360px phone. */
-export const SHORT_LABEL: Record<string, string> = {
-  "/admin/dashboard": "Home",
-  "/admin/tickets": "Support",
-  "/admin/documents": "Documents",
-  "/admin/leads": "Explorers",
-  "/admin/scouts": "Scouts",
-  "/admin/members": "Club",
-  "/admin/members/lookup": "Lookup",
-  "/admin/campaigns": "Results",
-  "/admin/links": "Links",
-  "/admin/newsletters/subscribers": "Subscribers",
-};
 
 /**
  * Phones and tablets: four pages the team picked in Settings, then More for the

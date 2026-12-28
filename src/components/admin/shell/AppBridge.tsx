@@ -56,6 +56,25 @@ export function AppBridge({ onSignOut }: { onSignOut: () => Promise<void> | void
     };
   }, [queryClient]);
 
+  // A sheet, drawer or dialog is open: the app moves its floating bar out of the way so the sheet's buttons can be reached.
+  useEffect(() => {
+    let last = false;
+    const check = () => {
+      const open = Boolean(document.querySelector('[aria-modal="true"], [role="dialog"]:not([hidden])'));
+      if (open !== last) {
+        last = open;
+        postToApp({ type: "overlay", open });
+      }
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal", "role", "hidden"] });
+    check();
+    return () => {
+      observer.disconnect();
+      if (last) postToApp({ type: "overlay", open: false });
+    };
+  }, []);
+
   // New windows don't exist in the app: CRM files open in the share sheet, other sites in the phone's browser.
   useEffect(() => {
     const open = (raw: string) => {

@@ -39,6 +39,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    "apps",
     "node_modules",
     "out",
     "scripts",

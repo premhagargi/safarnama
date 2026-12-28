@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useInAdminApp } from "@/lib/admin/app/app-mode";
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { useCrmTheme } from "@/lib/admin/ui/theme";
@@ -58,6 +59,7 @@ export function GlobalToaster() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
   const crmTheme = useCrmTheme();
+  const inApp = useInAdminApp();
   const clearance = useBottomClearance(isAdmin ? null : (pathname ?? "/"));
 
   if (isAdmin) {
@@ -69,7 +71,8 @@ export function GlobalToaster() {
         expand={false}
         theme={crmTheme}
         // Clear the CRM's 56px top bar on phones so the menu and search stay tappable.
-        mobileOffset={{ top: 64 }}
+        // In the admin app the app's own top bar sits above the page, so the toast sits at the page's top.
+        mobileOffset={{ top: inApp ? 12 : 64 }}
         toastOptions={{
           style: {
             fontFamily: SITE_FONT,

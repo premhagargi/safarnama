@@ -186,7 +186,7 @@ function AdminShell({ children }: { children: ReactNode }) {
             tabIndex={-1}
             className={
               inApp
-                ? "flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 outline-none sm:px-6"
+                ? "flex-1 px-4 pb-[var(--oxd-app-bottom,2rem)] pt-4 outline-none sm:px-6"
                 : "flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 outline-none sm:px-6 lg:px-8 lg:pb-8 lg:pt-6"
             }
           >

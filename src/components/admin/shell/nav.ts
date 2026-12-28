@@ -59,6 +59,20 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** Short names that fit in the phone bar and the admin app. */
+export const SHORT_LABEL: Record<string, string> = {
+  "/admin/dashboard": "Home",
+  "/admin/tickets": "Support",
+  "/admin/documents": "Documents",
+  "/admin/leads": "Explorers",
+  "/admin/scouts": "Scouts",
+  "/admin/members": "Club",
+  "/admin/members/lookup": "Lookup",
+  "/admin/campaigns": "Results",
+  "/admin/links": "Links",
+  "/admin/newsletters/subscribers": "Subscribers",
+};
+
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
 const strip = (path: string) => path.replace(/\/+$/, "") || "/";

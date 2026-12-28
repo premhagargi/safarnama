@@ -3,8 +3,7 @@
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Button } from "@/components/admin/ui/Button";
 import { Icon } from "@/components/admin/ui/Icon";
-import { NAV_GROUPS } from "@/components/admin/shell/nav";
-import { SHORT_LABEL } from "@/components/admin/shell/BottomBar";
+import { NAV_GROUPS, SHORT_LABEL } from "@/components/admin/shell/nav";
 import { BOTTOM_BAR_SLOTS, DEFAULT_BOTTOM_BAR, bottomBarItems, saveBottomBar, useBottomBar } from "@/lib/admin/app/bottom-bar";
 import { postToApp, useInAdminApp } from "@/lib/admin/app/app-mode";
 import { cn } from "@/lib/admin/ui/cn";
