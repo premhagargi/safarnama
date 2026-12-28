@@ -15,7 +15,8 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Pages that open on a full-bleed dark photograph/banner: the header floats transparent over it. */
-const OVERLAY = /^\/$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
+// "/index" is how the home page can be named when the server re-renders it in the background.
+const OVERLAY = /^\/(?:index\/?)?$|^\/destinations\/[^/]+\/?$|^\/events\/?$/;
 /** Listing, search, and detail pages hide the mobile topbar (logo/hamburger/login). */
 const HIDE_MOBILE_HEADER = /^\/(?:tours|vacations)(?:\/[^/]+)?\/?$|^\/search\/?$/;
 
@@ -193,7 +194,9 @@ export function SiteHeader() {
     <>
       <header
         data-hidden={hidden && !menuOpen}
-        className={`site-header z-50 transition-[transform,background-color,border-color,color] duration-slow ease-emphasis ${
+        // React keeps the server's classes on first paint even when they differ; changing the string
+        // once mounted makes it write the correct ones, whatever the cached page said.
+        className={`site-header ${mounted ? "is-live " : ""}z-50 transition-[transform,background-color,border-color,color] duration-slow ease-emphasis ${
           hideMobileHeader ? "hidden lg:block " : ""
         }${
           overlay ? "fixed inset-x-0 top-0" : "sticky top-0"
