@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Keyboard, Platform } from "react-native";
 import { api } from "~/lib/api";
+import { openWindow } from "../window/window";
 import { haptic } from "~/lib/haptics";
 import { joinSaved } from "~/lib/savedSync";
 import { signedIn, type Guest, type Tokens } from "~/lib/session";
@@ -38,10 +39,10 @@ function deviceName(): string {
   return "Browser";
 }
 
-/** Everything the sign-in drawer and the first screen do, without how they look. */
-/** How long the door on the last drawing takes to open. */
-export const WELCOME_MS = 1150;
+/** Long enough to see all six boxes turn green. */
+const SEEN_MS = 240;
 
+/** Everything the sign-in drawer and the first screen do, without how they look. */
 export function useSignIn(onDone: () => void) {
   const waiting = waitingStore.useValue();
   const last = lastEmailStore.useValue();
@@ -113,11 +114,15 @@ export function useSignIn(onDone: () => void) {
         void joinSaved();
         haptic.done();
         setDone(true);
-        // Long enough to see the door open, short enough not to wait for it. They are signed in already.
-        setTimeout(() => {
-          waitingStore.set(null);
-          if (alive.current) onDone();
-        }, WELCOME_MS + 250);
+        // The page changes behind the aeroplane window, so the guest goes through it into where they were heading.
+        setTimeout(
+          () =>
+            openWindow(() => {
+              waitingStore.set(null);
+              if (alive.current) onDone();
+            }),
+          SEEN_MS
+        );
       } catch (e) {
         haptic.fix();
         const t = troubleWith(e);

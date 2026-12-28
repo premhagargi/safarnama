@@ -37,7 +37,15 @@ export default function SignInScreen() {
     },
     [calm, t]
   );
-  const flow = useSignIn(() => close(takeNext()));
+  // Signed in: the aeroplane window covers the page by now, so it can simply go.
+  const flow = useSignIn(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const then = takeNext();
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+    if (then) requestAnimationFrame(then);
+  });
   // Closed without signing in: what was waiting for it is dropped.
   useEffect(() => () => void takeNext(), []);
 

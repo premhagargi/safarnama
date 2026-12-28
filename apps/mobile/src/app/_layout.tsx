@@ -14,12 +14,14 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useNotifications } from "~/features/notify/notify";
+import { WindowHost } from "~/features/window/WindowHost";
 import { withGuest } from "~/features/signin/ask";
 import { welcomedStore } from "~/lib/prefs";
 import { persistOptions, queryClient } from "~/lib/query";
 import { report } from "~/lib/report";
 import { sessionEndedSeen, useSessionEnded } from "~/lib/session";
 import { color } from "~/theme/tokens";
+import { OnTop } from "~/ui/OnTop";
 import { OfflineNote } from "~/ui/Offline";
 import { Trouble } from "~/ui/States";
 import { ToastHost } from "~/ui/toast";
@@ -71,8 +73,11 @@ export default function RootLayout() {
             </Stack>
             <Notifications />
             <SessionEnded />
-            <OfflineNote />
-            <ToastHost />
+            <OnTop>
+              <OfflineNote />
+              <ToastHost />
+            </OnTop>
+            <WindowHost />
           </PersistQueryClientProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

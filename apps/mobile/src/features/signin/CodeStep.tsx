@@ -39,7 +39,9 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
     flow.setCode(found);
   };
 
-  const line = busy === "checking"
+  const line = right
+    ? "That’s the one"
+    : busy === "checking"
       ? "Checking your code"
       : busy === "sending"
         ? "Sending a new code"
@@ -49,47 +51,43 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
   const { group, pair } = useRhythm();
   return (
     <View>
-      {right ? null : (
-        <Txt tone="soft" style={styles.lead}>
-          We sent it to
-        </Txt>
-      )}
+      <Txt tone="soft" style={styles.lead}>
+        We sent it to
+      </Txt>
       {/* The email they typed, now a pill of its own. Tapping it goes back and changes it. */}
       <View style={[styles.hold, { marginBottom: group }]}>
-        <Press onPress={flow.changeEmail} disabled={busy !== null || right} hitSlop={8} accessibilityLabel={right ? (waiting?.email ?? flow.email) : `Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
+        <Press onPress={flow.changeEmail} disabled={busy !== null || right} hitSlop={8} accessibilityLabel={`Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
           <Txt as="strong" numberOfLines={1} style={styles.address}>
             {waiting?.email ?? flow.email}
           </Txt>
-          {right ? null : <Icon name="edit" size={16} color={color.inkSoft} />}
+          <Icon name="edit" size={16} color={color.inkSoft} />
         </Press>
       </View>
 
       <CodeBoxes ref={boxes} value={code} onChange={flow.setCode} look={right ? "right" : trouble?.next === "retype" && !busy ? "wrong" : "plain"} busy={busy !== null || over} />
-      {right ? null : (
-        <Txt as="small" accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, { marginTop: pair, marginBottom: group - 4 }, wrong && styles.fix]}>
-          {line}
-        </Txt>
-      )}
+      <Txt as="small" accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, { marginTop: pair, marginBottom: group - 4 }, wrong && styles.fix]}>
+        {line}
+      </Txt>
 
-      {right ? null : over ? (
+      {over ? (
         <Button kind="ink" label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} style={{ minHeight: TALL }} />
       ) : trouble?.next === "again" && code.length === 6 ? (
         <Button kind="ink" label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} style={{ minHeight: TALL }} />
       ) : (
         <View style={styles.two}>
           <Button kind="ink" label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
-          <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null} style={styles.half} />
+          <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null || right} style={styles.half} />
         </View>
       )}
 
-      {over || right ? null : (
+      {over ? null : (
         <View style={styles.again}>
           {age < RESEND_AFTER ? (
             <Txt as="small" tone="muted" style={styles.clock}>
               You can ask for another in {countdown(RESEND_AFTER - age)}
             </Txt>
           ) : (
-            <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null} style={styles.resend}>
+            <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null || right} style={styles.resend}>
               <Txt as="label" style={styles.under}>
                 Send another code
               </Txt>
