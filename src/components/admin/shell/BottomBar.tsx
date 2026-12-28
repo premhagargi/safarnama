@@ -30,7 +30,7 @@ export function BottomBar({
   return (
     <nav
       aria-label="Quick pages"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
+      className="oxd-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
     >
       <div className="mx-auto flex max-w-md items-center gap-2">
         <div

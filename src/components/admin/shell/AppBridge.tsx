@@ -21,7 +21,9 @@ export function AppBridge({ onSignOut }: { onSignOut: () => Promise<void> | void
   const counts = useQueueCounts();
   const theme = useCrmTheme();
   const signOut = useRef(onSignOut);
-  signOut.current = onSignOut;
+  useEffect(() => {
+    signOut.current = onSignOut;
+  }, [onSignOut]);
 
   useEffect(() => {
     const title = activeNavItem(pathname)?.label ?? "One X Destiny";

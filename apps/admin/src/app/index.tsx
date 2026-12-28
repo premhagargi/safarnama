@@ -23,8 +23,14 @@ export default function Home() {
   const counts = useStore((s) => s.counts);
   const overlay = useStore((s) => s.overlay);
   const generation = useStore((s) => s.generation);
-  const [active, setActive] = useState(bar[0]);
-  const [opened, setOpened] = useState<string[]>([bar[0]]);
+  const [chosen, setActive] = useState(bar[0]);
+  // The page shown, even when Settings just took it out of the bar.
+  const active = bar.includes(chosen) ? chosen : bar[0];
+  // Pages opened under this session; a new sign-in starts from the current page alone.
+  const [openedState, setOpenedState] = useState<{ generation: number; list: string[] }>({ generation, list: [bar[0]] });
+  const baseList = openedState.generation === generation ? openedState.list : [];
+  const opened = baseList.includes(active) ? baseList : [...baseList, active];
+  const setOpened = (update: (list: string[]) => string[]) => setOpenedState({ generation, list: update(opened) });
   const [refreshing, setRefreshing] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   // If the CRM can't be reached, the page shows why; the splash shouldn't hide that for long.
@@ -34,20 +40,6 @@ export default function Home() {
     return () => clearTimeout(t);
   }, []);
   const views = useRef<Record<string, CrmViewHandle | null>>({});
-
-  // The bar changed in Settings: keep the current page if it is still there.
-  useEffect(() => {
-    if (!bar.includes(active)) {
-      setActive(bar[0]);
-      setOpened((o) => (o.includes(bar[0]) ? o : [...o, bar[0]]));
-    }
-  }, [bar, active]);
-
-  // A new session starts every page again.
-  useEffect(() => {
-    setOpened([active]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [generation]);
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => setKeyboard(true));

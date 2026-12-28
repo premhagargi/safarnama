@@ -2,14 +2,14 @@ import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView as RNWebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from "react-native-webview";
 import type { ComponentType, Ref } from "react";
-
-type WebViewHandle = { injectJavaScript: (code: string) => void; goBack: () => void; reload: () => void };
-// The package's class type resolves its props to `never` with current TypeScript; the component itself is fine.
-const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 import { APP_UA, CRM_ORIGIN, crmPageUrl } from "~/lib/config";
 import { js } from "~/lib/bridge";
 import { handleMessage } from "~/lib/messages";
 import { font, usePalette } from "~/ui/theme";
+
+type WebViewHandle = { injectJavaScript: (code: string) => void; goBack: () => void; reload: () => void };
+// The package's class type resolves its props to `never` with current TypeScript; the component itself is fine.
+const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 
 export type CrmViewHandle = {
   inject: (code: string) => void;
