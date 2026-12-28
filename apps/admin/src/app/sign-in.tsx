@@ -12,7 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { js, parseMessage } from "~/lib/bridge";
 import { getState, setState } from "~/lib/store";
@@ -148,24 +148,27 @@ export default function SignIn() {
               </Pressable>
             </View>
 
-            <View style={styles.errorSlot} accessibilityLiveRegion="polite">
+            {/* No room is kept for a message: the form opens up only when there is one to show. */}
+            <View accessibilityLiveRegion="polite">
               {error && (
-                <Animated.View entering={FadeIn.duration(160)} style={styles.errorRow}>
+                <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.errorRow}>
                   <Icon name="alert" size={16} color={p.danger} />
                   <Text style={[styles.error, { color: p.danger }]}>{error}</Text>
                 </Animated.View>
               )}
             </View>
 
-            <Pressable
-              onPress={submit}
-              disabled={busy}
-              accessibilityRole="button"
-              accessibilityState={{ busy, disabled: busy }}
-              style={({ pressed }) => [styles.button, { backgroundColor: p.accent, opacity: pressed ? 0.85 : 1 }]}
-            >
-              {busy ? <ActivityIndicator color={p.onAccent} /> : <Text style={[styles.buttonText, { color: p.onAccent }]}>Sign in</Text>}
-            </Pressable>
+            <Animated.View layout={LinearTransition.duration(220).easing(Easing.bezier(0.16, 1, 0.3, 1))}>
+              <Pressable
+                onPress={submit}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityState={{ busy, disabled: busy }}
+                style={({ pressed }) => [styles.button, { backgroundColor: p.accent, opacity: pressed ? 0.85 : 1 }]}
+              >
+                {busy ? <ActivityIndicator color={p.onAccent} /> : <Text style={[styles.buttonText, { color: p.onAccent }]}>Sign in</Text>}
+              </Pressable>
+            </Animated.View>
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -185,9 +188,8 @@ const styles = StyleSheet.create({
   input: { height: 52, borderRadius: 14, borderWidth: 1, paddingHorizontal: 16, fontFamily: font.regular, fontSize: 16 },
   passwordInput: { paddingRight: 52 },
   eye: { position: "absolute", right: 6, top: 4, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  errorSlot: { minHeight: 44, justifyContent: "center", marginTop: 6 },
-  errorRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  errorRow: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 12 },
   error: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 19 },
-  button: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  button: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 20 },
   buttonText: { fontFamily: font.semibold, fontSize: 16 },
 });
