@@ -1,6 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useRef } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useDerivedValue, withTiming } from "react-native-reanimated";
 import { haptic } from "~/lib/haptics";
 import { color, radius, space, TAP } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
@@ -51,6 +52,8 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
   const wrong = Boolean(trouble) && !busy;
 
   const { group, pair } = useRhythm();
+  const back = useDerivedValue(() => withTiming(right ? 0.28 : 1, { duration: 220 }), [right]);
+  const rest = useAnimatedStyle(() => ({ opacity: back.get() }));
   return (
     <View>
       <Txt tone="soft" style={styles.lead}>
@@ -67,36 +70,39 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
       </View>
 
       <CodeBoxes ref={boxes} value={code} onChange={flow.setCode} look={right ? "right" : trouble?.next === "retype" && !busy ? "wrong" : "plain"} busy={busy !== null || over} />
-      <Txt as="small" accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, { marginTop: pair, marginBottom: group - 4 }, wrong && styles.fix]}>
+      <Txt as={right ? "label" : "small"} accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, { marginTop: pair, marginBottom: group - 4 }, wrong && styles.fix, right && styles.good]}>
         {line}
       </Txt>
 
-      {over ? (
-        <Button kind="ink" label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} style={{ minHeight: TALL }} />
-      ) : trouble?.next === "again" && code.length === 6 ? (
-        <Button kind="ink" label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} style={{ minHeight: TALL }} />
-      ) : (
-        <View style={styles.two}>
-          <Button kind="ink" label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
-          <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null || right} style={styles.half} />
-        </View>
-      )}
+      {/* Nothing left to do here once the code is right, so it steps back and the green boxes lead. */}
+      <Animated.View style={rest} pointerEvents={right ? "none" : "auto"}>
+        {over ? (
+          <Button kind="ink" label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} style={{ minHeight: TALL }} />
+        ) : trouble?.next === "again" && code.length === 6 ? (
+          <Button kind="ink" label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} style={{ minHeight: TALL }} />
+        ) : (
+          <View style={styles.two}>
+            <Button kind="ink" label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
+            <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null || right} style={styles.half} />
+          </View>
+        )}
 
-      {over ? null : (
-        <View style={styles.again}>
-          {age < RESEND_AFTER ? (
-            <Txt as="small" tone="muted" style={styles.clock}>
-              You can ask for another in {countdown(RESEND_AFTER - age)}
-            </Txt>
-          ) : (
-            <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null || right} style={styles.resend}>
-              <Txt as="label" style={styles.under}>
-                Send another code
+        {over ? null : (
+          <View style={styles.again}>
+            {age < RESEND_AFTER ? (
+              <Txt as="small" tone="muted" style={styles.clock}>
+                You can ask for another in {countdown(RESEND_AFTER - age)}
               </Txt>
-            </Press>
-          )}
-        </View>
-      )}
+            ) : (
+              <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null || right} style={styles.resend}>
+                <Txt as="label" style={styles.under}>
+                  Send another code
+                </Txt>
+              </Press>
+            )}
+          </View>
+        )}
+      </Animated.View>
     </View>
   );
 }
@@ -108,6 +114,7 @@ const styles = StyleSheet.create({
   address: { flexShrink: 1 },
   line: { textAlign: "center", color: color.inkMuted },
   fix: { color: color.actionPressed },
+  good: { color: color.ok },
   two: { flexDirection: "row", gap: space.m },
   half: { flex: 1, minHeight: TALL, paddingHorizontal: space.m },
   again: { minHeight: TAP, marginTop: 6, alignItems: "center", justifyContent: "center" },

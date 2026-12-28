@@ -39,8 +39,8 @@ function deviceName(): string {
   return "Browser";
 }
 
-/** Long enough to see all six boxes turn green. */
-const SEEN_MS = 180;
+/** The six boxes turn green one after another, then stay a moment so it sinks in, before the window. */
+const SEEN_MS = 950;
 
 /** Everything the sign-in drawer and the first screen do, without how they look. */
 export function useSignIn(onDone: () => void) {

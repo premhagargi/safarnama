@@ -33,7 +33,7 @@ export function CodeBoxes({ value, onChange, look, busy, ref }: { value: string;
       {PLACES.map((i) => {
         const here = on && !busy && look !== "right" && i === Math.min(value.length, 5);
         return (
-          <Box key={i} at={i} style={[styles.box, value[i] ? styles.filled : null, here && styles.here, look === "wrong" && styles.wrong, look === "right" && styles.right]}>
+          <Box key={i} at={i} right={look === "right"} style={[styles.box, value[i] ? styles.filled : null, here && styles.here, look === "wrong" && styles.wrong]}>
             {value[i] ? (
               <Animated.View entering={calm ? undefined : ZoomIn.duration(150)}>
                 <Txt as="title" maxFontSizeMultiplier={1.2} style={styles.digit}>
@@ -69,18 +69,33 @@ export function CodeBoxes({ value, onChange, look, busy, ref }: { value: string;
   );
 }
 
+/** Between one box turning green and the next, in ms. */
+const WAVE = 55;
 const SPLIT = { mass: 1, stiffness: 210, damping: 21 };
 
 /** The boxes start together in the middle, where the email field was, and spread out to their places one after another. */
-function Box({ at, style, children }: { at: number; style: StyleProp<ViewStyle>; children: ReactNode }) {
+function Box({ at, right, style, children }: { at: number; /** The code was right: turn green when its turn comes, with a small swell. */ right: boolean; style: StyleProp<ViewStyle>; children: ReactNode }) {
   const calm = useReducedMotion();
   const out = useSharedValue(calm ? 1 : 0);
   useEffect(() => {
     if (!calm) out.set(withDelay(120 + Math.abs(at - 2.5) * 38, withSpring(1, SPLIT)));
   }, [at, calm, out]);
-  const spread = useAnimatedStyle(() => ({ opacity: Math.min(1, out.get() * 1.6), transform: [{ translateX: (1 - out.get()) * (2.5 - at) * 52 }, { scale: 0.8 + out.get() * 0.2 }] }));
+  const green = useSharedValue(0);
+  const swell = useSharedValue(1);
+  useEffect(() => {
+    if (!right) {
+      green.set(0);
+      return;
+    }
+    const turn = calm ? 0 : at * WAVE;
+    green.set(withDelay(turn, withTiming(1, { duration: 160 })));
+    if (!calm) swell.set(withDelay(turn, withSequence(withTiming(1.1, { duration: 110 }), withSpring(1, { mass: 1, stiffness: 320, damping: 15 }))));
+  }, [at, calm, green, right, swell]);
+  const spread = useAnimatedStyle(() => ({ opacity: Math.min(1, out.get() * 1.6), transform: [{ translateX: (1 - out.get()) * (2.5 - at) * 52 }, { scale: (0.8 + out.get() * 0.2) * swell.get() }] }));
+  const lit = useAnimatedStyle(() => ({ opacity: green.get() }));
   return (
     <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[style, spread]}>
+      <Animated.View style={[styles.right, lit]} />
       {children}
     </Animated.View>
   );
@@ -103,7 +118,8 @@ const styles = StyleSheet.create({
   filled: { backgroundColor: "#ffffff", borderColor: color.line },
   here: { borderColor: color.ink, backgroundColor: "#ffffff" },
   wrong: { borderColor: color.action },
-  right: { borderColor: color.sage, backgroundColor: color.sage },
+  // Covers the box's own edge too.
+  right: { position: "absolute", left: -1.5, right: -1.5, top: -1.5, bottom: -1.5, borderRadius: 16, backgroundColor: color.sage },
   digit: { fontVariant: ["tabular-nums"], lineHeight: 26 },
   caret: { width: 2, height: 26, borderRadius: 1, backgroundColor: color.ink },
   input: { ...StyleSheet.absoluteFill, ...type.title, color: "transparent", backgroundColor: "transparent", outlineStyle: "none" as never, letterSpacing: 30, paddingLeft: 20 },
