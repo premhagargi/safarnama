@@ -167,7 +167,15 @@ export const PhotoStack = forwardRef<PhotoStackHandle, Props>(function PhotoStac
     const g = drag.current;
     if (!g || g.id !== e.pointerId) return;
     drag.current = null;
-    if (g.axis !== "x") return;
+    if (g.axis !== "x") {
+      // A touch tap opens on lift: Android can drop the click that follows it, which left the
+      // first tap on a photo doing nothing. The click, if it still comes, is swallowed.
+      if (!cancelled && g.axis === null && e.pointerType !== "mouse" && onTap) {
+        swallowClick.current = true;
+        onTap(index);
+      }
+      return;
+    }
     swallowClick.current = true;
     if (cancelled) return settle(0);
     const first = g.samples[0];

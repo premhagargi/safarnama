@@ -17,6 +17,7 @@ import { ok, err, serverError, generateReferralCode } from "@/lib/api";
 import { normalizePhoneNumber } from "@/lib/phone";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
         email: result.user.email,
         cohort: result.scout.cohort,
         referralCode: result.link.code,
-        referralUrl: `${process.env.NEXT_PUBLIC_SITE_URL || ""}/r/${result.link.code}`,
+        referralUrl: `${SITE.url}/r/${result.link.code}`,
         temporaryPassword: tempPassword,
         note: "Provide this temporary password to the intern for initial login.",
       },

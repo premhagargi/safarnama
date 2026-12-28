@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { Icon } from "@/components/admin/ui/Icon";
 import { Badge, Kbd } from "@/components/admin/ui/Badge";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { toastError } from "@/lib/admin/error-toast";
 import { CommandPalette } from "./CommandPalette";
 import { activeNavItem } from "./nav";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
@@ -37,10 +36,20 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     setRefreshing(true);
     try {
       await queryClient.invalidateQueries({ queryKey: ["admin"] });
-      flash.succeed();
+      // invalidateQueries settles even when every refetch failed, so look at what is on screen.
+      const failed = queryClient
+        .getQueryCache()
+        .findAll({ queryKey: ["admin"], type: "active" })
+        .find((q) => q.state.status === "error");
+      if (failed) {
+        flash.fail();
+        toastError("Some of this page didn't refresh", failed.state.error, { id: "admin-refresh" });
+      } else {
+        flash.succeed();
+      }
     } catch (err) {
       flash.fail();
-      toast.error("Refresh failed", { description: errorMessage(err) });
+      toastError("Couldn't refresh", err, { id: "admin-refresh" });
     } finally {
       setRefreshing(false);
     }

@@ -9,7 +9,7 @@ import { Meridian, Placeholder } from "@/components/ui/primitives";
 import { getDestination } from "@/data/destinations";
 import { STORIES } from "@/data/stories";
 import { getTrip } from "@/data/queries";
-import { articleLd, pageMetadata } from "@/lib/seo";
+import { articleLd, ogCard, pageMetadata } from "@/lib/seo";
 import { HeroEntrance } from "@/components/layout/HeroEntrance";
 
 export const dynamicParams = false;
@@ -21,7 +21,16 @@ const find = (s: string) => STORIES.find((x) => x.slug === s);
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = find((await params).slug);
   if (!s) return {};
-  return pageMetadata({ title: s.title, description: s.dek, path: `/stories/${s.slug}/`, image: `/og/story-${s.slug}.png`, type: "article" });
+  const meta = pageMetadata({
+    title: s.title,
+    description: s.dek,
+    path: `/stories/${s.slug}/`,
+    type: "article",
+    image: ogCard(`/stories/${s.slug}/`),
+    imageAlt: `${s.title}, a story from One X Destiny`,
+  });
+  // Draft stories have illustrative scenes and quotes, so they stay out of search until real reporting replaces them.
+  return s.provisional ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -35,11 +44,11 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       <StoryReadProgress />
       <HeroEntrance pageKey={`story-${s.slug}`}>
         <header className="surface-night relative isolate overflow-hidden">
-          <div data-hero-bg className="absolute inset-0 -z-10">
+          <div data-hero-bg data-move={`photo:${s.slug}`} className="move-stand-in absolute inset-0 -z-10">
             <Scene destination={dest} priority decorative className="absolute inset-0" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_10_8/0.35),rgb(11_10_8/0.2)_30%,#0b0a08_85%)]" />
           </div>
-          <div className="wrap grid min-h-[70svh] content-end gap-6 pb-14 pt-24 lg:pb-20">
+          <div className="move-words wrap grid min-h-[70svh] content-end gap-6 pb-14 pt-24 lg:pb-20">
             <div data-hero-fade>
               <Breadcrumbs
                 items={[
@@ -49,7 +58,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               />
             </div>
             <div data-hero-fade>
-              <Meridian className="max-w-sm">
+              <Meridian lead end className="max-w-sm">
                 {dest.city} · {s.readMinutes} min read
               </Meridian>
             </div>

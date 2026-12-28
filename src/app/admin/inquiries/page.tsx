@@ -1,12 +1,13 @@
 "use client";
 
+import { toast } from "sonner";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { adminQueryKeys } from "@/lib/admin-query";
 import { api } from "@/lib/client-api";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { displayKindLabel, getStatusMeta } from "@/lib/admin/status";
 import { downloadCsv } from "@/lib/admin/ui/csv";
-import { formatRelative } from "@/lib/admin/ui/format";
+import { formatRelative, pluralize } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { useOpenParam } from "@/lib/admin/ui/use-open-param";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
@@ -73,6 +74,7 @@ export default function AdminInquiriesPage() {
         i.referralCode,
       ])
     );
+    toast.success(`Exported ${pluralize(items.length, "inquiry", "inquiries")} from this page`);
   };
 
   const columns: Column<InquiryItem>[] = [

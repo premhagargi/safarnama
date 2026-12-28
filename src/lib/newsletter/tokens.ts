@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { SITE } from "@/lib/site";
 
 /** Unguessable, URL-safe token for one subscriber's unsubscribe link. */
 export function newUnsubscribeToken(): string {
@@ -6,7 +7,7 @@ export function newUnsubscribeToken(): string {
 }
 
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com").replace(/\/+$/, "");
+  return SITE.url.replace(/\/+$/, "");
 }
 
 export function unsubscribePageUrl(token: string, sendId?: string): string {

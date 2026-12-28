@@ -15,7 +15,7 @@ const SAVE_COPY: Record<SaveState, string> = {
 };
 
 /** Fixed width so the header never moves as the state changes. */
-export function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+export function SaveStatus({ state, error, onRetry }: { state: SaveState; error?: string | null; onRetry: () => void }) {
   return (
     <span className="inline-flex w-[6.5rem] items-center justify-end gap-1.5 text-xs text-stone-500" aria-live="polite">
       {state === "saving" ? (
@@ -26,8 +26,9 @@ export function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () =
         <Icon name="alert" size={13} className="text-red-600" />
       ) : null}
       {state === "error" ? (
-        <button type="button" onClick={onRetry} className="font-medium text-red-700 underline underline-offset-2">
+        <button type="button" onClick={onRetry} title={error ?? undefined} className="font-medium text-red-700 underline underline-offset-2">
           Retry save
+          {error && <span className="sr-only">. {error}</span>}
         </button>
       ) : (
         <span>{SAVE_COPY[state]}</span>

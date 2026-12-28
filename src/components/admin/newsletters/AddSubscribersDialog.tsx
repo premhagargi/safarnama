@@ -6,7 +6,8 @@ import { Modal } from "@/components/admin/ui/Modal";
 import { Button } from "@/components/admin/ui/Button";
 import { Checkbox, Field, Input, Textarea } from "@/components/admin/ui/Field";
 import { Callout } from "@/components/admin/ui/Callout";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { errorMessage, outcomeUnknown } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { formatCount } from "@/lib/admin/ui/format";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { subscriberApi } from "./api";
@@ -65,6 +66,7 @@ export function AddSubscribersDialog({ open, onClose, onAdded }: { open: boolean
   };
 
   const add = async () => {
+    if (busy) return;
     setBusy(true);
     setFailure(null);
     const consentNote = note.trim();
@@ -82,7 +84,12 @@ export function AddSubscribersDialog({ open, onClose, onAdded }: { open: boolean
       onAdded();
       onClose();
     } catch (e) {
-      setFailure(errorMessage(e, "Couldn't add them."));
+      reportIfSessionExpired(e);
+      setFailure(
+        outcomeUnknown(e)
+          ? `${errorMessage(e)} They may have been added: press Add again to find out. Nobody is added twice.`
+          : errorMessage(e, "Couldn't add them. Try again.")
+      );
     } finally {
       setBusy(false);
     }
@@ -92,6 +99,7 @@ export function AddSubscribersDialog({ open, onClose, onAdded }: { open: boolean
     <Modal
       open={open}
       onClose={close}
+      busy={busy}
       size="md"
       title="Add subscribers"
       description="Only add people who asked to hear from you. Anyone who unsubscribed or bounced before stays off the list."

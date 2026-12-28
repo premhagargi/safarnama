@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { formatCount, formatDate, formatDateTime } from "@/lib/admin/ui/format";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
@@ -91,7 +93,7 @@ export default function SubscribersPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         onRowClick={(s) => setOpenId(s.id)}
         rowLabel={(s) => `Open ${s.email}`}
         toolbar={
@@ -167,33 +169,36 @@ function SubscriberDrawer({ subscriber: s, onClose, onChanged }: { subscriber: S
   };
 
   const setStatus = async (status: "SUBSCRIBED" | "UNSUBSCRIBED") => {
-    if (!s) return;
+    if (!s || busy) return;
     setBusy("status");
     setFailure(null);
     try {
       await subscriberApi.setStatus(s.id, status, status === "SUBSCRIBED" ? note.trim() : undefined);
-      toast.success(status === "SUBSCRIBED" ? "Added back" : "Unsubscribed", { description: s.email });
+      toast.success(status === "SUBSCRIBED" ? `${s.email} is subscribed again` : `${s.email} unsubscribed`, {
+        description: status === "SUBSCRIBED" ? "Their consent note is saved." : "They won't get newsletters from now on.",
+      });
       reset();
       onChanged();
     } catch (e) {
-      setFailure(errorMessage(e, "That didn't go through."));
+      reportIfSessionExpired(e);
+      setFailure(errorMessage(e, status === "SUBSCRIBED" ? "They weren't added back. Try again." : "They weren't unsubscribed. Try again."));
     } finally {
       setBusy(null);
     }
   };
 
   const erase = async () => {
-    if (!s) return;
+    if (!s || busy) return;
     setBusy("erase");
     try {
       await subscriberApi.erase(s.id);
-      toast.success("Erased", { description: "Their address and send history are gone." });
+      toast.success(`${s.email} erased`, { description: "Their address and send history are gone." });
       setErasing(false);
       reset();
       onChanged();
       onClose();
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't erase them."));
+      toastError(`Couldn't erase ${s.email}`, e, { state: "Nothing was erased.", ifUnsure: "The answer was lost on the way back, so they may be erased. Refresh the list to check." });
     } finally {
       setBusy(null);
     }
@@ -260,7 +265,8 @@ function SubscriberDrawer({ subscriber: s, onClose, onChanged }: { subscriber: S
       </Drawer>
       <Modal
         open={erasing}
-        onClose={() => busy !== "erase" && setErasing(false)}
+        busy={busy === "erase"}
+        onClose={() => setErasing(false)}
         size="sm"
         tone="danger"
         title="Erase this subscriber?"

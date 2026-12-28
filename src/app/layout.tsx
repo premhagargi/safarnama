@@ -17,8 +17,8 @@ const dmSans = DM_Sans({
 import { PublicSiteShell } from "@/components/layout/PublicSiteShell";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { organizationLd, robots, websiteLd } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { SITE_CARD, organizationLd, robots, websiteLd } from "@/lib/seo";
+import { ASSET_ORIGIN, SITE } from "@/lib/site";
 import { GlobalToaster } from "@/components/providers/GlobalToaster";
 import { THEME_BOOT_SCRIPT } from "@/lib/admin/ui/theme-boot";
 import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
@@ -28,7 +28,9 @@ import { PHOTO_FADE_SCRIPT } from "@/lib/photo-boot";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  // Relative images (preview cards, icons) resolve against the deployment that serves them.
+  // Page addresses (canonical, og:url) are written in full from SITE.url.
+  metadataBase: new URL(ASSET_ORIGIN),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
@@ -46,9 +48,9 @@ export const metadata: Metadata = {
     locale: SITE.locale,
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
-    images: [{ url: "/og/default.png", width: 1200, height: 630, alt: SITE.name }],
+    images: [{ url: SITE_CARD, width: 1200, height: 630, type: "image/jpeg", alt: `${SITE.name}: small-group trips in India and abroad` }],
   },
-  twitter: { card: "summary_large_image", images: ["/og/default.png"] },
+  twitter: { card: "summary_large_image", images: [SITE_CARD] },
   robots,
 };
 

@@ -11,16 +11,30 @@
 export const INDEXABLE = true;
 export const PREVIEW_NOTICE = false;
 
+function siteUrl(): string {
+  const set = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (set) return set.replace(/\/+$/, "");
+  const host = (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)?.trim();
+  if (host) return `https://${host.replace(/\/+$/, "")}`;
+  return "https://onexdestiny.vercel.app";
+}
+
 export const SITE = {
   name: "One X Destiny",
   shortName: "One X Destiny",
   /** Other ways people write the name. Structured data only, never page copy. */
   alternateNames: ["OneXDestiny", "ONE-X-DESTINY", "onexdestiny.com"],
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://onexdestiny.com",
+  /**
+   * The address search engines and shared links should use. NEXT_PUBLIC_SITE_URL wins when set.
+   * Otherwise it is the project's production address on Vercel: the custom domain once one is
+   * added there, and the vercel.app address until then (Prem chose the vercel.app address,
+   * 24 Dec 2026). The last fallback, for local builds, is that same address.
+   */
+  url: siteUrl(),
   locale: "en_IN",
   tagline: "Places worth keeping.",
   description:
-    "Small-group tours and stay-led vacations in India and abroad, from Spiti and Varanasi to Dubai and Vietnam. Fixed dates and a Host on the ground.",
+    "Small-group tours and private holidays in India and abroad, from Spiti and Varanasi to Dubai and Vietnam, on fixed dates.",
   /** Contact channels are not confirmed yet — keep null until they are. */
   contact: {
     /** The team's number (Prem, 23 Dec 2026). Calls only: not confirmed for WhatsApp. NEXT_PUBLIC_SUPPORT_PHONE takes its place when set. */
@@ -61,6 +75,21 @@ export const GOOGLE_REVIEWS = SITE.googlePlaceId
       write: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(SITE.googlePlaceId)}`,
     }
   : null;
+
+/**
+ * Where pictures and preview cards load from: the deployment that serves this site. This can differ
+ * from SITE.url while the chosen domain still shows another page, and a picture must load wherever
+ * a link is shared, so it never points at a domain that doesn't serve the site yet.
+ */
+export const ASSET_ORIGIN = (() => {
+  const host = (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)?.trim();
+  return host ? `https://${host.replace(/\/+$/, "")}` : SITE.url;
+})();
+
+/** A file under /public as a full address on ASSET_ORIGIN. */
+export function assetUrl(path: string): string {
+  return `${ASSET_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
 export function absoluteUrl(path = "/"): string {
   const clean = path.startsWith("/") ? path : `/${path}`;

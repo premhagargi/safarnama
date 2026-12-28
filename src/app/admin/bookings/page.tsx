@@ -8,17 +8,19 @@ import { api } from "@/lib/client-api";
 import { adminQueryKeys, invalidateBookingDomain, invalidateRefundDomain } from "@/lib/admin-query";
 import { useListFilters } from "@/lib/admin/use-list-filters";
 import { getStatusMeta } from "@/lib/admin/status";
+import { holdsSeats } from "@/lib/booking-status";
 import { crmKeys, invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
-import { errorMessage } from "@/lib/admin/ui/errors";
-import { formatDate, formatInr, formatRelative } from "@/lib/admin/ui/format";
+import { toastError } from "@/lib/admin/error-toast";
+import { formatDate, formatInr, formatRelative, pluralize } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { useOpenParam } from "@/lib/admin/ui/use-open-param";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { StatusBadge } from "@/components/admin/ui/Badge";
-import { Button, ButtonLink } from "@/components/admin/ui/Button";
+import { Button } from "@/components/admin/ui/Button";
 import { BookingDrawer } from "@/components/admin/bookings/BookingDrawer";
 import { RefundModal } from "@/components/admin/bookings/RefundModal";
 import { StatusChangeModal, transitionLabel, type StatusChange, type StatusExtras } from "@/components/admin/bookings/StatusChangeModal";
@@ -35,6 +37,36 @@ const STATUSES: BookingStatus[] = [
   "CANCELLED",
   "EXPIRED",
 ];
+
+/** Says exactly what changed on the booking, money first. */
+function announceStatusChange(change: StatusChange, extras?: StatusExtras) {
+  const who = change.guestName;
+  if (change.to === "CONFIRMED") {
+    if (extras?.received) {
+      toast.success(`${formatInr(extras.received.amount)} recorded and ${change.bookingNumber} confirmed`, {
+        description: `${who}'s ${pluralize(change.travellers, "seat")} stay locked for them.`,
+      });
+    } else {
+      toast.success(`${change.bookingNumber} confirmed for ${who}`, {
+        description: extras?.noPaymentReason ? "No payment recorded. Your reason is in the staff notes." : undefined,
+      });
+    }
+    return;
+  }
+  if (change.to === "CANCELLED") {
+    toast.success(`${change.bookingNumber} cancelled for ${who}`, {
+      description: holdsSeats(change.from)
+        ? `Nothing was paid, so no refund was needed. The ${pluralize(change.travellers, "seat")} are back on sale.`
+        : "Nothing was paid, so no refund was needed.",
+    });
+    return;
+  }
+  if (change.to === "COMPLETED") {
+    toast.success(`${change.bookingNumber} marked as travelled`, { description: who });
+    return;
+  }
+  toast.success(`${change.bookingNumber}: ${getStatusMeta(change.to).label.toLowerCase()}`, { description: who });
+}
 
 export default function AdminBookingsPage() {
   const queryClient = useQueryClient();
@@ -82,13 +114,23 @@ export default function AdminBookingsPage() {
     },
     onSuccess: async (_data, { change, extras }) => {
       statusIntent.reset();
-      toast.success(`${change.bookingNumber}: ${getStatusMeta(change.to).label.toLowerCase()}`, {
-        description: extras?.received ? `${formatInr(extras.received.amount)} recorded as paid.` : undefined,
-      });
+      announceStatusChange(change, extras);
       setStatusChange(null);
       await refreshAfterChange(change.bookingNumber);
     },
-    onError: (err, { change }) => toast.error(`Couldn't ${transitionLabel(change.to).toLowerCase()}`, { description: errorMessage(err) }),
+    onError: (err, { change, extras }) =>
+      toastError(
+        extras?.received
+          ? `Couldn't record ${formatInr(extras.received.amount)} on ${change.bookingNumber}`
+          : `Couldn't ${transitionLabel(change.to).toLowerCase()} ${change.bookingNumber}`,
+        err,
+        {
+          state: `Nothing changed: it's still ${getStatusMeta(change.from).label.toLowerCase()}.`,
+          ifUnsure: extras?.received
+            ? "The answer was lost on the way back, so the payment may be recorded. Press the button again to find out: it won't be recorded twice."
+            : "The answer was lost on the way back, so it may have gone through. Press the button again to find out: it won't happen twice.",
+        }
+      ),
   });
 
   const columns: Column<BookingListItem>[] = [
@@ -145,9 +187,9 @@ export default function AdminBookingsPage() {
         title="Bookings"
         description="Every reservation with its payment state. Open a booking to confirm, cancel, refund or call the guest."
         actions={
-          <ButtonLink href="/api/admin/bookings/export/" icon="download" download>
+          <DownloadButton href="/api/admin/bookings/export/" fallbackName="onex-bookings.csv" what="the bookings export">
             Export all (CSV)
-          </ButtonLink>
+          </DownloadButton>
         }
       />
       <DataTable

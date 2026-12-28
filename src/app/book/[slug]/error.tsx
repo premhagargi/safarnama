@@ -1,13 +1,13 @@
 "use client";
 import { RouteErrorFallback } from "@/components/ui/RouteErrorFallback";
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   return (
     <RouteErrorFallback
       error={error}
-      reset={reset}
-      title="Booking step interrupted."
-      description="No payment was taken. Retry loading checkout or browse another departure."
+      retry={retry}
+      title="Checkout didn’t load properly."
+      description="No payment was taken. Try again, or pick another departure."
       backHref="/tours/"
       backLabel="Browse tours"
     />

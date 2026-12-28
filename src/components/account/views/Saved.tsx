@@ -5,7 +5,8 @@ import { useState } from "react";
 import { TripCard } from "@/components/trip/TripCard";
 import { useFavourites } from "@/components/trip/FavouritesContext";
 import { allTrips } from "@/data/queries";
-import { EmptyState, fieldClass, Loading, PageTitle } from "../ui";
+import { Spinner } from "@/components/ui/Spinner";
+import { EmptyState, fieldClass, LoadError, Loading, PageTitle } from "../ui";
 
 function Note({ slug, name, note }: { slug: string; name: string; note: string | null }) {
   const { updateNote } = useFavourites();
@@ -26,10 +27,10 @@ function Note({ slug, name, note }: { slug: string; name: string; note: string |
       className="grid gap-2"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (saving) return;
         setSaving(true);
         try {
-          await updateNote(slug, draft);
-          setDraft(null);
+          if (await updateNote(slug, draft)) setDraft(null);
         } finally {
           setSaving(false);
         }
@@ -44,10 +45,11 @@ function Note({ slug, name, note }: { slug: string; name: string; note: string |
         className={fieldClass}
       />
       <div className="flex gap-3">
-        <button type="submit" disabled={saving} className="btn btn-crimson">
-          {saving ? "Saving…" : "Save note"}
+        <button type="submit" disabled={saving} aria-busy={saving} className="btn btn-crimson min-w-32">
+          {saving ? <Spinner size={14} className="text-ivory" /> : null}
+          {saving ? "Saving" : "Save note"}
         </button>
-        <button type="button" onClick={() => setDraft(null)} className="btn btn-ghost-paper">
+        <button type="button" onClick={() => setDraft(null)} disabled={saving} className="btn btn-ghost-paper">
           Cancel
         </button>
       </div>
@@ -56,7 +58,7 @@ function Note({ slug, name, note }: { slug: string; name: string; note: string |
 }
 
 export function Saved() {
-  const { favourites, loading } = useFavourites();
+  const { favourites, loading, loadError, refreshFavourites } = useFavourites();
   const entries = favourites.flatMap((fav) => {
     const trip = allTrips().find((t) => t.slug === fav.tripSlug);
     return trip ? [{ fav, trip }] : [];
@@ -67,6 +69,8 @@ export function Saved() {
       <PageTitle title="Saved" />
       {loading && entries.length === 0 ? (
         <Loading />
+      ) : loadError && entries.length === 0 ? (
+        <LoadError what="your saved trips" error={loadError} retrying={loading} onRetry={() => void refreshFavourites()} />
       ) : entries.length === 0 ? (
         <EmptyState icon="saved" art="postcard" title="Nothing saved yet" text="Tap Save on any trip to keep it here and compare later.">
           <Link href="/tours/" className="btn btn-crimson">Browse tours</Link>

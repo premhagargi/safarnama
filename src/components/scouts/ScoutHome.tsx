@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import { logout, useSession } from "@/lib/scout-session";
 import { Icon } from "@/components/ui/Icon";
 import { QrCode } from "./QrCode";
@@ -69,9 +69,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       ]);
       setData({ me: m, refs, board });
     } catch (e) {
-      const msg = e instanceof ApiError ? e.message : "Something went wrong.";
-      setErr(msg);
-      toast.error("Failed to load scout data", { description: msg });
+      setErr(guestMessage(e, "Check your connection and try again."));
     }
   }, []);
 
@@ -86,10 +84,10 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
       await navigator.clipboard.writeText(text);
       setCopied(key);
       const isCode = key === "code" || (!text.startsWith("http") && text.length < 20);
-      toast.success(isCode ? "Referral Code Copied" : "Referral Link Copied", { description: text });
+      toast.success(isCode ? "Referral code copied" : "Referral link copied", { description: text });
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
     } catch {
-      toast.error("Could not copy link", { description: "Please copy it directly from your screen." });
+      toast.error("Couldn't copy it", { description: `Select it and copy it yourself: ${text}` });
     }
   };
 
@@ -108,12 +106,31 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
   if (me && me.role !== "SCOUT") {
     return (
       <Frame>
-        <h1 className="t-display-m">Scout home is for Scouts.</h1>
+        <h1 className="t-display-m">Scout home is for <em className="font-normal italic">Scouts.</em></h1>
         <Link href="/admin/" className="btn btn-primary-paper justify-self-start">Open the admin</Link>
       </Frame>
     );
   }
-  if (err) return <Frame><p role="alert" className="text-ink">{err}</p></Frame>;
+  if (err) {
+    return (
+      <Frame>
+        <div role="alert" className="grid justify-items-start gap-4">
+          <h1 className="t-display-m">We couldn&rsquo;t load your trail.</h1>
+          <p className="text-ink-soft">{err}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setErr(null);
+              void load();
+            }}
+            className="btn btn-primary-paper"
+          >
+            Try again
+          </button>
+        </div>
+      </Frame>
+    );
+  }
   if (!data) return <Frame><p className="text-ink-muted" role="status">Loading your trail…</p></Frame>;
 
   const { me: m, refs, board } = data;
@@ -133,7 +150,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
         <header className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="grid gap-4">
             <p className="t-meta text-brass">{board.season}{m.cohort ? ` · ${m.cohort}` : ""}</p>
-            <h1 className="t-display-m">Hello, {first(m.user.name ?? "Scout")}.</h1>
+            <h1 className="t-display-m">Hello, <em className="font-normal italic">{first(m.user.name ?? "Scout")}.</em></h1>
             {bm ? (
               <p className="measure text-[1.0625rem] text-ink-muted">
                 You&rsquo;re <strong className="tnum font-semibold text-ink">{ordinal(bm.rank)}</strong> of {bm.of}.{" "}
@@ -141,7 +158,14 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
               </p>
             ) : null}
           </div>
-          <button type="button" className="link-arrow justify-self-start" onClick={async () => { await logout().catch(() => null); router.replace("/scouts/"); }}>Sign out</button>
+          <button type="button" className="link-arrow justify-self-start" onClick={async () => {
+            try {
+              await logout();
+              router.replace("/scouts/");
+            } catch {
+              toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
+            }
+          }}>Sign out</button>
         </header>
 
         {/* Numbers */}
@@ -158,7 +182,7 @@ export function ScoutHome({ trips, origin }: { trips: LinkTrip[]; origin: string
         <section aria-labelledby="link-h" className="grid gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
           <div className="grid content-start gap-5">
             <p className="t-meta text-brass">Your link</p>
-            <h2 id="link-h" className="t-heading-l">Share this. Everything else is automatic.</h2>
+            <h2 id="link-h" className="t-heading-l">Share this. <em className="font-normal italic">Everything else is automatic.</em></h2>
             <p className="measure text-ink-muted">When someone opens it, we remember you for 30 days. If they leave their details or book in that time, you&rsquo;re credited.</p>
             <div className="flex flex-wrap items-stretch gap-3">
               <code className="tnum flex min-h-12 flex-1 items-center break-all rounded-full border border-paper-line bg-paper-0 px-5 font-[family-name:var(--font-mono)] text-[0.9375rem]">{url}</code>

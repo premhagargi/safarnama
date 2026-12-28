@@ -7,6 +7,7 @@ import { formatCount, formatInr, pluralize } from "@/lib/admin/ui/format";
 import { sourceLabel } from "@/lib/campaign-sources";
 import type { CampaignRow } from "@/lib/admin/campaign-report";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { Stat } from "@/components/admin/ui/Stat";
@@ -75,9 +76,9 @@ export default function CampaignResultsPage() {
         description="Where visitors came from, and what they booked."
         actions={
           <>
-            <ButtonLink href={`/api/admin/campaigns/?${queryString({ ...params, format: "csv" })}`} variant="secondary" icon="download" download>
+            <DownloadButton href={`/api/admin/campaigns/?${queryString({ ...params, format: "csv" })}`} fallbackName="onex-campaigns.csv" what="the campaign results">
               Download CSV
-            </ButtonLink>
+            </DownloadButton>
             <ButtonLink href="/admin/links" variant="primary" icon="link">
               Campaign links
             </ButtonLink>
@@ -113,7 +114,7 @@ export default function CampaignResultsPage() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3 p-3">
             <SegmentedControl label="Period" value={list.filters.days} onChange={(v) => list.setFilter("days", v)} options={PERIODS} />

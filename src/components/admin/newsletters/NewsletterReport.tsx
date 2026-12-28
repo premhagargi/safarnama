@@ -92,7 +92,7 @@ export function NewsletterReport({ detail }: { detail: NewsletterDetail }) {
       {sending && <SendProgress progress={progress.data?.progress} />}
 
       {report.isError && !r ? (
-        <ErrorState title="Couldn't load the report" error={report.error} onRetry={() => void report.refetch()} />
+        <ErrorState title="Couldn't load the report" error={report.error} onRetry={() => report.refetch()} />
       ) : !s ? (
         <LoadingArea label="Loading results" className="min-h-32 rounded-xl border border-stone-200 bg-white" />
       ) : (

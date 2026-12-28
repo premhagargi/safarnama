@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
-import { ApiError, api, fetchJsonWithTimeout } from "@/lib/client-api";
+import { ApiError, api, fetchJsonWithTimeout, guestMessage } from "@/lib/client-api";
 import { Spinner } from "@/components/ui/Spinner";
 import { Icon } from "@/components/ui/Icon";
 import { openClubDesk } from "@/components/club/ClubDeskModal";
@@ -105,11 +105,9 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
       const msg =
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
           ? "Invalid email, phone, or password."
-          : err instanceof ApiError
-          ? err.message
-          : "Could not connect to the Members' Room.";
+          : guestMessage(err, "Could not connect to the Members' Room.");
       setError(msg);
-      toast.error("Sign in failed", { description: msg });
+      toast.error("Couldn't sign you in", { description: msg });
     } finally {
       setBusy(false);
     }
@@ -157,7 +155,7 @@ function Door({ onSignedIn }: { onSignedIn: () => void }) {
         setError(msg);
         toast.info("Account exists", { description: msg });
       } else {
-        const msg = err instanceof ApiError ? err.message : "Something went wrong.";
+        const msg = guestMessage(err, "That didn't go through. Try again.");
         setError(msg);
         toast.error("Registration failed", { description: msg });
       }
@@ -456,9 +454,7 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
       .catch((err) => {
         if (ctrl.signal.aborted) return;
         const msg =
-          err instanceof ApiError
-            ? err.message
-            : "We couldn't reach the membership ledger just now.";
+          guestMessage(err, "We couldn't reach the membership ledger just now.");
         setStanding({ found: false, error: msg });
       })
       .finally(() => {
@@ -471,9 +467,11 @@ function SignedIn({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
     setSigningOut(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
-      toast.success("Signed out", { description: "Session ended." });
-    } finally {
+      toast.success("Signed out");
       onSignedOut();
+    } catch (err) {
+      toast.error("Couldn't sign you out", { description: guestMessage(err, "Check your connection and try again.") });
+    } finally {
       setSigningOut(false);
     }
   }

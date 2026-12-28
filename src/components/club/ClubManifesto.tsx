@@ -11,7 +11,7 @@ export function ClubManifesto() {
           </p>
           <h2 id="manifesto-h" data-reveal-item className="t-display-m text-ivory">
             Why we don’t do <br />
-            points, tiers, or plastic cards.
+            <em className="font-normal italic text-champagne">points, tiers, or plastic cards.</em>
           </h2>
         </Reveal>
 

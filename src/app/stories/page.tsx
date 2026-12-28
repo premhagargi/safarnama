@@ -4,8 +4,8 @@ import { STORIES } from "@/data/stories";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Stories — travel writing from South India",
-  description: "Reported stories and photo essays from the places One X Destiny travels to. Each one tied to a trip you can take.",
+  title: "Stories from the places we travel to",
+  description: "Writing about the places One X Destiny travels to, from acclimatising in Spiti to the craft villages of Kutch. Each one is tied to a trip you can take.",
   path: "/stories/",
 });
 
@@ -14,9 +14,10 @@ export default function StoriesPage() {
     <>
       <PageHero
         crumbs={[{ name: "Stories", href: "/stories/" }]}
+        label="Stories"
         title={
           <>
-            Reported, not sponsored.
+            Reported, <em className="font-normal italic text-champagne">not sponsored.</em>
           </>
         }
         intro="A magazine, not a blog: long reads and photo essays from the places we go. Every story ends with the trip that goes there."

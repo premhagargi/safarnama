@@ -305,7 +305,7 @@ function SheetSkeleton() {
 }
 
 export function TripInvoice({ bookingNumber }: { bookingNumber: string }) {
-  const { data, isPending, isError, error, refetch } = useInvoice(bookingNumber);
+  const { data, isPending, isError, error, isFetching, refetch } = useInvoice(bookingNumber);
   const back = `/account/trips/${encodeURIComponent(bookingNumber)}/`;
   const notPaid = error instanceof ApiError && error.code === "NOT_PAID";
   const notFound = error instanceof ApiError && error.status === 404;
@@ -339,7 +339,7 @@ export function TripInvoice({ bookingNumber }: { bookingNumber: string }) {
           <Link href="/account/trips/" className="btn btn-crimson">See your trips</Link>
         </EmptyState>
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="this invoice" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : null}
     </div>
   );

@@ -1,3 +1,5 @@
+import { SITE } from "@/lib/site";
+
 /** Row from GET /api/admin/scouts. `referralCode` and `cohort` are "—" when unset. */
 export type ScoutItem = {
   id: string;
@@ -15,5 +17,5 @@ export type ScoutItem = {
 export type ScoutListResponse = { total: number; page: number; limit: number; pages: number; scouts: ScoutItem[] };
 
 export function referralLink(code: string): string {
-  return `https://onexdestiny.com/r/${code}`;
+  return `${SITE.url}/r/${code}`;
 }

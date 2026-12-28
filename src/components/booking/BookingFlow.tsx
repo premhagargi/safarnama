@@ -1,10 +1,11 @@
 "use client";
 
+import { PlaceName } from "@/components/trip/PlaceName";
 import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ApiError, api, getReferral } from "@/lib/client-api";
+import { ApiError, api, getReferral, guestMessage } from "@/lib/client-api";
 import { rupees, year } from "@/lib/format";
 import { countWord, dateSpan } from "@/lib/leave";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
@@ -487,7 +488,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
         } catch (payErr) {
           // The booking itself is saved. Send the guest to it rather than leave them on a form.
           toast.error("Payment didn't finish", {
-            description: `${payErr instanceof ApiError ? payErr.message : "Please try again."} Booking ${b.bookingNumber} is saved in your account.`,
+            description: `${guestMessage(payErr, "Please try again.")} Booking ${b.bookingNumber} is saved in your account.`,
           });
           router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
           return;
@@ -577,8 +578,8 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
         err instanceof ApiError
           ? /gateway not configured/i.test(err.message)
             ? "Online payment isn't switched on yet. Your seats are held for 15 minutes. Message the team to pay another way."
-            : err.message
-          : "Something went wrong. Please try again.";
+            : guestMessage(err)
+          : "That didn't go through. Nothing was charged. Try again.";
       setError(msg);
       toast.error("Booking not held", {
         description: msg,
@@ -944,10 +945,10 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
       {/* Alongside on wide screens: the place, then the sum. */}
       <aside aria-label="What you’re paying for" className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
         <div className="overflow-hidden rounded-[32px] bg-sky-soft">
-          <div className="relative aspect-[16/11] bg-paper-100">{photo}</div>
+          <div data-move={`photo:${trip.slug}`} className="relative aspect-[16/11] bg-paper-100">{photo}</div>
           <div className="relative -mt-8 grid gap-5 rounded-t-[50%_32px] bg-sky-soft px-7 pb-8 pt-8">
             <div>
-              <p className="text-xl font-bold leading-tight tracking-[-0.02em] text-ink">{trip.name}</p>
+              <p className="text-xl font-bold leading-tight tracking-[-0.02em] text-ink"><PlaceName title={trip.name} moveId={trip.slug} /></p>
               {chosen ? (
                 <p className="mt-1.5 text-[0.9375rem] leading-snug text-ink-soft">
                   {when}

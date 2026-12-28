@@ -87,8 +87,8 @@ export async function GET(req: NextRequest) {
       {
         id: "wel-cred-001",
         date: user.createdAt.toISOString(),
-        title: "Welcome credit",
-        description: "For opening your account",
+        title: "Inaugural Journey Welcome Credit",
+        description: "Credited upon joining One X Destiny cohort",
         amount: 5000,
         type: "CREDIT",
         status: "AVAILABLE",
@@ -99,8 +99,8 @@ export async function GET(req: NextRequest) {
       ledger.push({
         id: `trip-cred-${b.id}`,
         date: b.createdAt.toISOString(),
-        title: `Trip credit, ${b.package?.name.split(" · ")[0] || b.bookingNumber}`,
-        description: `For booking ${b.bookingNumber}`,
+        title: `Journey Completion Reward · ${b.package?.name || b.bookingNumber}`,
+        description: `Expedition loyalty privilege added to balance (${b.bookingNumber})`,
         amount: 5000,
         type: "CREDIT",
         status: "AVAILABLE",
@@ -111,8 +111,8 @@ export async function GET(req: NextRequest) {
     const systemCoupons = [
       {
         code: "BATCH001",
-        title: "₹5,000 off a group tour",
-        description: "For your first tour with us.",
+        title: "Founding Explorer Journey Credit",
+        description: "₹5,000 off a hosted small-group tour.",
         discountType: "FLAT",
         discountValue: 5000,
         minOrderValue: 40000,
@@ -121,8 +121,8 @@ export async function GET(req: NextRequest) {
       },
       {
         code: "SLOWTRAVEL2026",
-        title: "₹3,500 off Spiti, Jaisalmer or Varanasi",
-        description: "For bookings to these three places.",
+        title: "Curated Circuit Privilege",
+        description: "₹3,500 journey reduction on Spiti, Jaisalmer, or Varanasi bookings.",
         discountType: "FLAT",
         discountValue: 3500,
         minOrderValue: 30000,
@@ -131,8 +131,8 @@ export async function GET(req: NextRequest) {
       },
       {
         code: "CLUBPATRON",
-        title: "10% off when you travel with someone",
-        description: "For bookings with two or more people.",
+        title: "Twin-Share Companion Waiver",
+        description: "10% privilege on multi-traveller bookings.",
         discountType: "PERCENT",
         discountValue: 10,
         minOrderValue: 50000,

@@ -6,7 +6,8 @@
  * height in every state so nothing on the page jumps when it changes.
  */
 import { useId, useState } from "react";
-import { api } from "@/lib/client-api";
+import { toast } from "sonner";
+import { api, guestMessage } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
@@ -15,6 +16,12 @@ import type { PlanDay } from "@/lib/itinerary/days";
 import type { PublicItinerary } from "@/lib/itinerary/types";
 
 type Action = "accept" | "changes" | "decline";
+
+const DONE: Record<Action, { title: string; description: string }> = {
+  accept: { title: "Plan accepted", description: "We'll be in touch to book it." },
+  changes: { title: "Changes sent", description: "The team will send you a new version." },
+  decline: { title: "Plan declined", description: "Thanks for letting us know." },
+};
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -51,9 +58,12 @@ export function GuestItinerary({ initial, token }: { initial: PublicItinerary; t
       setConfirming(false);
       setDialog(null);
       setNote("");
+      toast.success(DONE[action].title, { description: DONE[action].description });
       window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That didn't go through. Try again.");
+      const message = guestMessage(e, "That didn't go through. Try again.");
+      setError(message);
+      toast.error("Your answer wasn't sent", { description: message });
     } finally {
       setBusy(null);
     }
@@ -119,7 +129,7 @@ export function GuestItinerary({ initial, token }: { initial: PublicItinerary; t
       </div>
 
       {open && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-50">
+        <div data-toast-clearance className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-50">
           <div className="wrap flex min-h-[5.5rem] max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <p className="min-w-0 flex-1 basis-56 text-[0.9375rem] text-ink" aria-live="polite">
               {error && !dialog ? (

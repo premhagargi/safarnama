@@ -3,9 +3,10 @@
 import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useId, useState, type FormEvent } from "react";
 import { ORIGINS } from "@/data/origins";
-import { ApiError, submitInquiry } from "@/lib/client-api";
+import { submitInquiry, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "sonner";
+import { useFormCheck } from "@/lib/form-check";
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate", "Recently graduated"];
 
@@ -14,9 +15,11 @@ export function ScoutApply() {
   const uid = useId();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const formCheck = useFormCheck();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!formCheck.check(e.currentTarget)) return;
     setError(null);
     setState("sending");
     const f = new FormData(e.currentTarget);
@@ -34,9 +37,9 @@ export function ScoutApply() {
       toast.success("Application submitted", { description: "We review every application and will send your access code." });
     } catch (err) {
       setState("idle");
-      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      const msg = guestMessage(err, "That didn't go through. Try again.");
       setError(msg);
-      toast.error("Application failed", { description: msg });
+      toast.error("Your application wasn't sent", { description: msg });
     }
   }
 
@@ -51,7 +54,7 @@ export function ScoutApply() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
+    <form onSubmit={onSubmit} onChange={formCheck.clear} noValidate className="grid gap-5">
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${uid}-hp`}>Company website</label>
         <input id={`${uid}-hp`} name="company_website" tabIndex={-1} autoComplete="off" />
@@ -68,6 +71,7 @@ export function ScoutApply() {
       </div>
       {error ? <p role="alert" className="text-[0.9375rem] text-crimson-deep">{error}</p> : null}
       <ConsentCheck />
+      {formCheck.error ? <p role="alert" className="text-[0.8125rem] text-crimson">{formCheck.error}</p> : null}
       <button type="submit" disabled={state === "sending"} className="btn btn-crimson justify-self-start">{state === "sending" ? "Sending…" : "Apply to be a Scout"}</button>
     </form>
   );

@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { ORIGINS, originName } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
-import { api, ApiError } from "@/lib/client-api";
+import { Spinner } from "@/components/ui/Spinner";
+import { api } from "@/lib/client-api";
+import { toastError } from "@/lib/error-toast";
 import { useSession } from "@/lib/scout-session";
 import { fieldClass, PageTitle } from "../ui";
 import { YourData } from "../YourData";
@@ -37,15 +38,23 @@ export function Profile() {
   const [editing, setEditing] = useState<Key | null>(null);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   if (!me) return null;
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editing) return;
+  const startEdit = (key: Key) => {
+    setDraft(me[key] ?? "");
+    setProblem(null);
+    setEditing(key);
+  };
+
+  const save = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!editing || saving) return;
+    const label = FIELDS.find((f) => f.key === editing)?.label ?? "Detail";
     const value = editing === "gstin" ? draft.trim().toUpperCase() : draft.trim();
-    if (editing === "name" && value.length < 2) return void toast.error("Enter your full name.");
-    if (editing === "gstin" && value && !GSTIN.test(value)) return void toast.error("That GSTIN is not in the right format.");
+    if (editing === "name" && value.length < 2) return setProblem("Enter your full name, at least two letters.");
+    if (editing === "gstin" && value && !GSTIN.test(value)) return setProblem("A GSTIN is 15 characters, like 29AAAAA0000A1Z5. Check it against your certificate.");
 
     setSaving(true);
     try {
@@ -53,9 +62,11 @@ export function Profile() {
       if (editing === "originCity" && value) setOrigin(value as OriginCity);
       await refresh();
       setEditing(null);
-      toast.success("Saved");
+      toast.success(value ? `${label} saved` : `${label} removed`);
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Could not save.");
+      toastError(`Couldn't save your ${label.toLowerCase()}`, err, {
+        retry: () => (document.getElementById("profile-edit") as HTMLFormElement | null)?.requestSubmit(),
+      });
     } finally {
       setSaving(false);
     }
@@ -81,23 +92,40 @@ export function Profile() {
         {FIELDS.map((field) => (
           <li key={field.key} className="py-4">
             {editing === field.key ? (
-              <form onSubmit={save} className="grid gap-3">
+              <form id="profile-edit" onSubmit={save} noValidate className="grid gap-3">
                 <label className="grid gap-1.5 font-semibold">
                   {field.label}
                   {field.options ? (
-                    <select autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} className={fieldClass}>
+                    <select autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} disabled={saving} className={fieldClass}>
                       <option value="">Choose one</option>
                       {field.options.map(([value, text]) => (
                         <option key={value} value={value}>{text}</option>
                       ))}
                     </select>
                   ) : (
-                    <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={field.placeholder} className={fieldClass} />
+                    <input
+                      autoFocus
+                      value={draft}
+                      onChange={(e) => {
+                        setDraft(e.target.value);
+                        setProblem(null);
+                      }}
+                      placeholder={field.placeholder}
+                      aria-invalid={problem ? true : undefined}
+                      aria-describedby={problem ? "profile-edit-error" : undefined}
+                      className={`${fieldClass} ${problem ? "border-crimson" : ""}`}
+                    />
                   )}
                 </label>
+                {problem ? (
+                  <p id="profile-edit-error" role="alert" className="text-sm text-crimson">
+                    {problem}
+                  </p>
+                ) : null}
                 <div className="flex gap-3">
-                  <button type="submit" disabled={saving} className="btn btn-crimson">
-                    {saving ? "Saving…" : "Save"}
+                  <button type="submit" disabled={saving} aria-busy={saving} className="btn btn-crimson min-w-28">
+                    {saving ? <Spinner size={14} className="text-ivory" /> : null}
+                    {saving ? "Saving" : "Save"}
                   </button>
                   <button type="button" onClick={() => setEditing(null)} disabled={saving} className="btn btn-ghost-paper">
                     Cancel
@@ -107,17 +135,14 @@ export function Profile() {
             ) : (
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[0.9375rem] text-ink-muted">{field.label}</p>
-                  <p className={`mt-0.5 break-words text-base ${me[field.key] ? "font-semibold" : "text-ink-soft"}`}>{shown(field.key)}</p>
+                  <p>{field.label}</p>
+                  <p className="break-words text-sm text-ink-muted">{shown(field.key)}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setDraft(me[field.key] ?? "");
-                    setEditing(field.key);
-                  }}
+                  onClick={() => startEdit(field.key)}
                   aria-label={`${me[field.key] ? "Edit" : "Add"} ${field.label}`}
-                  className="min-h-11 shrink-0 cursor-pointer px-1 text-base font-semibold underline underline-offset-4"
+                  className="min-h-11 shrink-0 cursor-pointer text-sm font-semibold underline underline-offset-4"
                 >
                   {me[field.key] ? "Edit" : "Add"}
                 </button>
@@ -127,12 +152,12 @@ export function Profile() {
         ))}
         {readOnly.map((r) => (
           <li key={r.label} className="py-4">
-            <p className="text-[0.9375rem] text-ink-muted">{r.label}</p>
-            <p className="mt-0.5 break-words text-base font-semibold">{r.value}</p>
+            <p>{r.label}</p>
+            <p className="break-words text-sm text-ink-muted">{r.value}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-4 max-w-md text-base text-ink-soft">To change your email or mobile number, <Link href="/support/" className="font-semibold text-ink underline underline-offset-4">message us</Link>.</p>
+      <p className="mt-4 text-sm text-ink-muted">To change your email or mobile number, contact support.</p>
       {me.email && <YourData email={me.email} />}
     </>
   );

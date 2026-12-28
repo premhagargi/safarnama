@@ -260,7 +260,13 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       const userCity = me.originCity as OriginCity;
       setO((prev) => {
         if (manualRef.current) return prev;
-        const saved = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null;
+        // Runs while rendering: storage that throws (blocked cookies, some in-app browsers) must not take the page down.
+        let saved: string | null = null;
+        try {
+          saved = window.localStorage.getItem(KEY);
+        } catch {
+          /* storage blocked */
+        }
         if (!saved && userCity !== DEFAULT_ORIGIN) {
           return userCity;
         }

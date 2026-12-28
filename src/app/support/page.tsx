@@ -4,9 +4,8 @@ import { CONSENT_MISSING, ConsentCheck, hasConsent } from "@/components/legal/Co
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { api, ApiError } from "@/lib/client-api";
-import { FieldError, TextField } from "@/components/booking/checkout";
-import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
+import { api, guestMessage } from "@/lib/client-api";
+import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { rupees } from "@/lib/format";
 import { toast } from "sonner";
@@ -15,27 +14,58 @@ import { useIntentKey } from "@/lib/use-intent-key";
 import { useSession } from "@/lib/scout-session";
 import { supportPhone } from "@/lib/site";
 
+type TicketField = "name" | "email" | "subject" | "message" | "consent";
+const TICKET_FIELD_IDS: Record<TicketField, string> = {
+  name: "t-name",
+  email: "t-email",
+  subject: "t-sub",
+  message: "t-msg",
+  consent: "t-consent",
+};
+
+/** The first thing to fix before the message can go, in the order the fields appear. */
+function checkTicket(v: { name: string; email: string; subject: string; message: string; consent: boolean }) {
+  if (!v.name) return { field: "name" as const, message: "Add your name, so the team knows who to reply to." };
+  if (!v.email) return { field: "email" as const, message: "Add your email. Replies and your conversation link go there." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return { field: "email" as const, message: "That email doesn't look complete. Check it, like name@gmail.com." };
+  if (!v.subject) return { field: "subject" as const, message: "Add a short subject, like \"When will my refund arrive?\"" };
+  if (!v.message) return { field: "message" as const, message: "Tell us what you need, so the team can help on the first reply." };
+  if (!v.consent) return { field: "consent" as const, message: CONSENT_MISSING };
+  return null;
+}
+
 /** The team's real number for travellers on a trip, e.g. "+91 80 1234 5678". Unset hides the on-trip card. */
 const SUPPORT_PHONE = supportPhone();
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 const CATEGORIES = [
   { value: "GENERAL_CONCIERGE", label: "A question about a trip" },
-  { value: "BOOKING_MODIFICATION", label: "Changing a booking" },
-  { value: "TRANSIT_AND_PICKUP", label: "Pickup and travel" },
-  { value: "STAY_AND_HOTEL", label: "The stay, room or food" },
-  { value: "PAYMENT_AND_INVOICE", label: "Payment or invoice" },
-  { value: "CANCELLATION_REFUND", label: "Cancelling, or a refund" },
-  { value: "ON_TRIP_EMERGENCY", label: "Something is wrong on my trip" },
+  { value: "BOOKING_MODIFICATION", label: "Booking Modification (Dates, Guests, Rooms)" },
+  { value: "TRANSIT_AND_PICKUP", label: "Transit & Pickup (Delays, Flights, Transfers)" },
+  { value: "STAY_AND_HOTEL", label: "Stay & Hotel (Room preferences, Check-in, Meals)" },
+  { value: "PAYMENT_AND_INVOICE", label: "Payment & Tax Invoice (GST SAC 998552, EMI)" },
+  { value: "CANCELLATION_REFUND", label: "Cancellation & Refund Request" },
+  { value: "ON_TRIP_EMERGENCY", label: "On-Trip Emergency / SOS (Immediate Escalation)" },
 ];
 
 const PRIORITIES = [
-  { value: "LOW", label: "I haven’t booked yet" },
-  { value: "MEDIUM", label: "My trip is coming up" },
-  { value: "HIGH", label: "I leave within 7 days" },
-  { value: "URGENT", label: "I’m travelling now" },
+  { value: "LOW", label: "Low · General question before booking" },
+  { value: "MEDIUM", label: "Medium · Upcoming trip coordination" },
+  { value: "HIGH", label: "High · Trip starts within 7 days" },
+  { value: "URGENT", label: "Urgent · Active travel emergency / transit delay" },
 ];
+
+const BOOKING_STATUS: Record<string, string> = {
+  PENDING: "Awaiting payment",
+  PAYMENT_INITIATED: "Awaiting payment",
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Trip completed",
+  CANCELLED: "Cancelled",
+  EXPIRED: "Hold expired",
+  REFUND_PENDING: "Refund on its way",
+  REFUNDED: "Refunded",
+};
+const bookingStatusLabel = (s: string) => BOOKING_STATUS[s] ?? "Being updated";
+const refundStatusLabel = (s: string) => ({ PENDING: "Being sent", PROCESSED: "Sent", FAILED: "Bank returned it, resending" })[s] ?? "Being updated";
 
 interface BookingStatusResult {
   bookingNumber: string;
@@ -88,7 +118,7 @@ interface BookingStatusResult {
 
 export default function SupportPage() {
   return (
-    <Suspense fallback={<SupportSkeleton />}>
+    <Suspense fallback={<div className="wrap min-h-svh py-16 text-center text-ink-muted">Loading help…</div>}>
       <SupportContent />
     </Suspense>
   );
@@ -130,8 +160,8 @@ function SupportContent() {
   const [subject, setSubject] = useState(wantsCancel ? `Cancel booking ${prefillBooking}` : "");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; email?: string; subject?: string; message?: string }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [ticketField, setTicketField] = useState<{ field: TicketField; message: string } | null>(null);
 
   // Booking & Refund Status state
   const [chkBookingRef, setChkBookingRef] = useState(prefillBooking);
@@ -161,20 +191,16 @@ function SupportContent() {
     e.preventDefault();
     if (submitting) return;
     setSubmitError(null);
-    const wrong = {
-      name: customerName.trim() ? undefined : "Enter your name.",
-      email: EMAIL.test(customerEmail.trim()) ? undefined : "Enter an email we can reply to.",
-      subject: subject.trim() ? undefined : "Say what it’s about in a few words.",
-      message: message.trim() ? undefined : "Write your message.",
-    };
-    setErrors(wrong);
-    const first = (["name", "email", "subject", "message"] as const).find((k) => wrong[k]);
-    if (first) {
-      document.getElementById(`t-${first}`)?.focus();
-      return;
-    }
-    if (!hasConsent(e.currentTarget as HTMLFormElement)) {
-      setSubmitError(CONSENT_MISSING);
+    const problem = checkTicket({
+      name: customerName.trim(),
+      email: customerEmail.trim(),
+      subject: subject.trim(),
+      message: message.trim(),
+      consent: hasConsent(e.currentTarget as HTMLFormElement),
+    });
+    setTicketField(problem);
+    if (problem) {
+      document.getElementById(TICKET_FIELD_IDS[problem.field])?.focus();
       return;
     }
     setSubmitting(true);
@@ -203,8 +229,9 @@ function SupportContent() {
       });
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "That didn’t send. Check your connection and try again.";
+      const msg = guestMessage(err, "We couldn't send it. Check your connection and try again.");
       setSubmitError(msg);
+      toast.error("Your message wasn't sent", { description: msg });
       setSubmitting(false);
     }
   }
@@ -219,14 +246,14 @@ function SupportContent() {
     const contact = chkContact.trim();
 
     if (!ref) {
-      const msg = "Enter your booking number. It starts with OXD-BK.";
-      setBookingError(msg);
+      setBookingError("Enter your booking reference. It's in your confirmation email, like OXD-BK-2026-000123.");
+      document.getElementById("chk-ref")?.focus();
       return;
     }
 
     if (!contact) {
-      const msg = "Enter the email or phone number you booked with.";
-      setBookingError(msg);
+      setBookingError("Enter the email or mobile number you booked with, so we know it's you.");
+      document.getElementById("chk-contact")?.focus();
       return;
     }
 
@@ -239,12 +266,14 @@ function SupportContent() {
         },
       });
       setBookingResult(res.booking);
+      toast.success(`Booking ${res.booking.bookingNumber} found`, {
+        description: bookingStatusLabel(res.booking.status),
+      });
     } catch (err) {
       const msg =
-        err instanceof ApiError
-          ? err.message
-          : "We couldn’t check that just now. Try again.";
+        guestMessage(err, "We couldn't check that just now. Check your connection and try again.");
       setBookingError(msg);
+      toast.error("Couldn't find that booking", { description: msg });
     } finally {
       setCheckingBooking(false);
     }
@@ -252,12 +281,16 @@ function SupportContent() {
 
   // Copy Bank ARN
   const handleCopyArn = (arn: string) => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(arn);
-      setCopiedArn(true);
-      toast.success("Bank reference copied", { description: arn });
-      setTimeout(() => setCopiedArn(false), 3000);
-    }
+    const failed = () => toast.error("Couldn't copy the reference", { description: `Select ${arn} and copy it yourself.` });
+    if (!navigator.clipboard?.writeText) return failed();
+    navigator.clipboard
+      .writeText(arn)
+      .then(() => {
+        setCopiedArn(true);
+        toast.success("Bank reference copied", { description: arn });
+        setTimeout(() => setCopiedArn(false), 3000);
+      })
+      .catch(failed);
   };
 
   // Prefill Raise Ticket from Booking Result
@@ -267,15 +300,15 @@ function SupportContent() {
     setCustomerEmail(bk.leadEmail);
     if (bk.refund) {
       setCategory("CANCELLATION_REFUND");
-      setSubject(`My refund for ${bk.bookingNumber}`);
+      setSubject(`Inquiry regarding Refund for Booking ${bk.bookingNumber}`);
       setMessage(
-        `Hi,\n\nI'd like an update on the refund for my booking ${bk.bookingNumber} (${bk.package.name}).\nRefund number: ${bk.refund.refundNumber}\nAmount: ₹${bk.refund.amount.toLocaleString("en-IN")}\nBank reference: ${bk.refund.arn || "not issued yet"}\n\nThank you.`
+        `Hi,\n\nI'd like an update on the refund for my booking ${bk.bookingNumber} (${bk.package.name}).\nRefund Reference: ${bk.refund.refundNumber}\nAmount: ₹${bk.refund.amount.toLocaleString("en-IN")}\nBank reference: ${bk.refund.arn || "not issued yet"}\n\nThank you.`
       );
     } else {
       setCategory("BOOKING_MODIFICATION");
-      setSubject(`About my booking ${bk.bookingNumber}`);
+      setSubject(`Support inquiry regarding Booking ${bk.bookingNumber}`);
     }
-    document.getElementById("write")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 380, behavior: "smooth" });
   };
 
   // Lookup Existing Tickets
@@ -300,72 +333,133 @@ function SupportContent() {
       rememberTicketToken(res.ticketNumber, res.accessToken);
       router.push(`/support/${encodeURIComponent(res.ticketNumber)}`);
     } catch (err) {
-      setLookupError(err instanceof ApiError ? err.message : "We couldn't check that just now. Try again.");
+      setLookupError(guestMessage(err, "We couldn't check that just now. Try again."));
       setSearchingTickets(false);
     }
   }
 
-  const pill = (on: boolean) => `flex-1 cursor-pointer rounded-full px-4 text-base font-semibold transition-colors duration-quick ${on ? "bg-ink text-ivory" : "text-ink-soft hover:text-ink"}`;
-  const primary = "inline-flex min-h-13 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-crimson px-7 text-base font-semibold text-white transition-colors hover:bg-crimson-deep disabled:cursor-default disabled:opacity-70";
-  const quiet = "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-paper-0 px-6 text-base font-semibold text-ink transition-colors hover:bg-white disabled:cursor-default disabled:opacity-70";
-
   return (
-    <div className="surface-paper">
-      <section className="oxd-hero bg-sky-soft">
-        <div className="wrap px-5 pb-14 pt-3 md:px-8 lg:pb-24 lg:pt-8 xl:px-14">
-          {backLink ? (
-            <Link href={backLink.href} className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-ink underline-offset-4 hover:underline">
-              <HouseIcon name="arrowLeft" size={20} />
+    <div className="surface-paper min-h-[90svh] py-12 lg:py-20">
+      <div className="wrap max-w-5xl grid gap-14">
+        {/* Header */}
+        <div className="grid gap-3 border-b border-paper-line pb-8">
+          {backLink && (
+            <Link href={backLink.href} className="-mt-2 mb-2 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-ink hover:text-brass">
+              <Icon name="arrowLeft" size={16} />
               {backLink.label}
             </Link>
-          ) : (
-            <Link href="/help/" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-ink underline-offset-4 hover:underline">
-              <HouseIcon name="arrowLeft" size={20} />
-              Help
-            </Link>
           )}
-          <h1 className="mt-3 text-[clamp(2rem,8.6vw,2.625rem)] font-bold leading-[1.06] tracking-[-0.034em] text-ink lg:mt-6 lg:text-[clamp(2.75rem,4.1vw,3.75rem)] lg:leading-[1.02]">Ask us anything.</h1>
-          <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-ink-soft lg:mt-5 lg:text-lg">Write to the team, or see where your booking or refund stands.</p>
-          {SUPPORT_PHONE ? (
-            <a href={`tel:${SUPPORT_PHONE.e164}`} className="mt-5 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-paper-0 pl-5 pr-6 text-base font-semibold text-ink transition-colors hover:bg-white">
-              <HouseIcon name="phone" size={20} />
-              <span>
-                Travelling now? <span className="tnum">{SUPPORT_PHONE.display}</span>
-              </span>
-            </a>
-          ) : null}
+          <p className="t-meta text-brass">Help</p>
+          <h1 className="t-display-l">
+            Ask us <em className="font-normal italic">anything.</em>
+          </h1>
+          <p className="max-w-2xl text-[1.0625rem] text-ink-muted">
+            Check where your booking or refund stands, or send the team a message. Your conversation stays private to you.
+          </p>
         </div>
-      </section>
 
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-20 pt-10 md:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-20 lg:pb-32 lg:pt-16 xl:gap-28 xl:px-14">
-        <section id="write" aria-labelledby="write-h" className="grid scroll-mt-24 gap-6">
-          <div className="grid gap-1.5">
-            <h2 id="write-h" className="h-section text-ink">Write to the team</h2>
-            <p className="text-base leading-snug text-ink-soft lg:text-lg">We email you a link to the conversation, so you can read our reply and write back.</p>
-          </div>
-          <form onSubmit={handleSubmitTicket} className="grid gap-5" noValidate>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <TextField id="t-name" label="Your name" autoComplete="name" value={customerName} onValue={setCustomerName} error={errors.name} />
-              <TextField id="t-email" label="Email" type="email" inputMode="email" autoComplete="email" value={customerEmail} onValue={setCustomerEmail} error={errors.email} />
+        {/* 2-Column Layout: Raise Ticket (Left) & Track / Status Tools (Right) */}
+        <div className="grid gap-12 lg:grid-cols-[1fr_400px] lg:gap-14 items-start">
+          {/* ── Left Column: Raise a Ticket Form ──────────────────────── */}
+          <div className="rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-10 shadow-xs">
+            <div className="border-b border-paper-line pb-4 mb-6">
+              <h2 className="t-heading-m">Send the team a message</h2>
+              <p className="text-[0.875rem] text-ink-muted mt-1">
+                You will receive an immediate confirmation email and a private chat thread.
+              </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <TextField id="t-phone" label="Phone" optional type="tel" autoComplete="tel" placeholder="+91 98765 43210" value={customerPhone} onValue={setCustomerPhone} />
-              <TextField id="t-booking" label="Booking number" optional autoComplete="off" placeholder="OXD-BK-2026-00001" value={bookingNumber} onValue={setBookingNumber} />
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="field content-start">
-                <label htmlFor="t-cat">What it&rsquo;s about</label>
-                <select id="t-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+
+            {submitError && (
+              <p role="alert" className="mb-6 rounded-2xl bg-paper-100 p-4 text-[0.9375rem] text-ink">
+                {submitError} What you typed is still here.
+              </p>
+            )}
+
+            <form onSubmit={handleSubmitTicket} onChange={() => ticketField && setTicketField(null)} noValidate className="grid gap-5">
+              {/* Linked Booking ID */}
+              <div className="field">
+                <label htmlFor="t-booking">
+                  Booking number <span className="text-ink-muted font-normal">(optional, if it&rsquo;s about a booking)</span>
+                </label>
+                <input
+                  id="t-booking"
+                  placeholder="e.g. OXD-BK-2026-00001"
+                  value={bookingNumber}
+                  onChange={(e) => setBookingNumber(e.target.value)}
+                  className="font-[family-name:var(--font-mono)]"
+                />
               </div>
-              <div className="field content-start">
-                <label htmlFor="t-pri">When you travel</label>
-                <select id="t-pri" value={priority} onChange={(e) => setPriority(e.target.value)}>
+
+              {/* Contact Details */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="field">
+                  <label htmlFor="t-name">Your full name</label>
+                  <input
+                    id="t-name"
+                    aria-invalid={ticketField?.field === "name" || undefined}
+                    aria-describedby={ticketField?.field === "name" ? "t-name-error" : undefined}
+                    required
+                    placeholder="e.g. Vikramaditya Sharma"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                  {ticketField?.field === "name" ? (
+                    <p id="t-name-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
+                </div>
+                <div className="field">
+                  <label htmlFor="t-email">Email</label>
+                  <input
+                    id="t-email"
+                    aria-invalid={ticketField?.field === "email" || undefined}
+                    aria-describedby={ticketField?.field === "email" ? "t-email-error" : undefined}
+                    type="email"
+                    required
+                    placeholder="e.g. vikram@example.com"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                  />
+                  {ticketField?.field === "email" ? (
+                    <p id="t-email-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="field">
+                  <label htmlFor="t-phone">Mobile <span className="text-ink-muted font-normal">(optional, for WhatsApp updates)</span></label>
+                  <input
+                    id="t-phone"
+                    type="tel"
+                    placeholder="e.g. +91 98765 43210"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="t-cat">What it&rsquo;s about</label>
+                  <select
+                    id="t-cat"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Priority & Subject */}
+              <div className="field">
+                <label htmlFor="t-pri">How urgent</label>
+                <select
+                  id="t-pri"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
                   {PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
                       {p.label}
@@ -373,135 +467,333 @@ function SupportContent() {
                   ))}
                 </select>
               </div>
-            </div>
-            <TextField id="t-subject" label="Subject" placeholder="When will my refund arrive?" value={subject} onValue={setSubject} error={errors.subject} />
-            <div className="field">
-              <label htmlFor="t-message">Message</label>
-              <textarea id="t-message" rows={5} placeholder="Dates and names help." value={message} aria-invalid={errors.message ? true : undefined} aria-describedby={errors.message ? "t-message-error" : undefined} onChange={(e) => setMessage(e.target.value)} className="leading-relaxed" />
-              {errors.message ? <FieldError id="t-message-error">{errors.message}</FieldError> : null}
-            </div>
-            <ConsentCheck />
-            {submitError ? <FieldError id="t-send-error">{submitError}</FieldError> : null}
-            <div>
-              <button type="submit" disabled={submitting} aria-busy={submitting} className={`${primary} w-full sm:w-auto sm:min-w-[12rem]`}>
-                {submitting ? <Spinner size={18} /> : null}
-                {submitting ? "Sending" : "Send message"}
-              </button>
-            </div>
-          </form>
-        </section>
 
-        <aside className="grid gap-10 lg:sticky lg:top-24">
-          <section aria-label="Look something up" className="grid gap-5 rounded-[32px] bg-honey-soft p-5 sm:p-7">
-            <div className="flex h-12 rounded-full bg-paper-0/70 p-1">
-              <button type="button" aria-pressed={activeTab === "booking_status"} onClick={() => setActiveTab("booking_status")} className={pill(activeTab === "booking_status")}>
-                My booking
-              </button>
-              <button type="button" aria-pressed={activeTab === "track_ticket"} onClick={() => setActiveTab("track_ticket")} className={pill(activeTab === "track_ticket")}>
-                My messages
-              </button>
-            </div>
+              <div className="field">
+                <label htmlFor="t-sub">Subject</label>
+                <input
+                  id="t-sub"
+                    aria-invalid={ticketField?.field === "subject" || undefined}
+                    aria-describedby={ticketField?.field === "subject" ? "t-subject-error" : undefined}
+                  required
+                  placeholder="e.g. When will my refund arrive?"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+                  {ticketField?.field === "subject" ? (
+                    <p id="t-subject-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
+              </div>
 
-            {activeTab === "booking_status" ? (
-              <>
-                <form onSubmit={handleCheckBookingStatus} className="grid gap-4" noValidate>
-                  <TextField id="chk-ref" label="Booking number" autoComplete="off" placeholder="OXD-BK-2026-00001" value={chkBookingRef} onValue={setChkBookingRef} />
-                  <TextField id="chk-contact" label="Email or phone you booked with" autoComplete="email" value={chkContact} onValue={setChkContact} />
-                  {bookingError ? <FieldError id="chk-error">{bookingError}</FieldError> : null}
-                  <button type="submit" disabled={checkingBooking} aria-busy={checkingBooking} className={quiet}>
-                    {checkingBooking ? <Spinner size={18} /> : null}
-                    {checkingBooking ? "Checking" : "See where it stands"}
-                  </button>
-                </form>
-                {bookingResult ? <BookingResult booking={bookingResult} copied={copiedArn} onCopy={handleCopyArn} onAsk={() => handlePrefillTicketFromBooking(bookingResult)} /> : null}
-              </>
-            ) : (
-              <form onSubmit={handleLookupTickets} className="grid gap-4" noValidate>
-                <TextField id="lk-num" label="Message number" autoComplete="off" placeholder="OXD-TK-2026-104823" value={lookupNumber} onValue={setLookupNumber} />
-                <TextField id="lk-email" label="Email you wrote from" type="email" inputMode="email" autoComplete="email" value={lookupEmail} onValue={setLookupEmail} />
-                {lookupError ? <FieldError id="lk-error">{lookupError}</FieldError> : null}
-                <button type="submit" disabled={searchingTickets} aria-busy={searchingTickets} className={quiet}>
-                  {searchingTickets ? <Spinner size={18} /> : null}
-                  {searchingTickets ? "Opening" : "Open the conversation"}
+              {/* Message */}
+              <div className="field">
+                <label htmlFor="t-msg">Your message</label>
+                <textarea
+                  id="t-msg"
+                    aria-invalid={ticketField?.field === "message" || undefined}
+                    aria-describedby={ticketField?.field === "message" ? "t-message-error" : undefined}
+                  required
+                  rows={5}
+                  placeholder="Tell us what you need. Include dates or names if they help."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="leading-relaxed"
+                />
+                  {ticketField?.field === "message" ? (
+                    <p id="t-message-error" role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                  ) : null}
+              </div>
+
+              <div className="grid gap-1.5">
+                <ConsentCheck id="t-consent" />
+                {ticketField?.field === "consent" ? (
+                  <p role="alert" className="text-[0.8125rem] text-crimson">{ticketField.message}</p>
+                ) : null}
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn btn-primary-paper w-full text-center mt-2 flex items-center justify-center gap-2"
+              >
+                {submitting && <Spinner size={16} />}
+                <span>{submitting ? "Sending" : "Send message"}</span>
+              </button>
+
+              <p className="text-[0.75rem] text-ink-muted text-center">
+                Our replies appear in your conversation, and you can write back there.
+              </p>
+            </form>
+          </div>
+
+          {/* ── Right Column: Status Checks & Emergency Care ───────────── */}
+          <div className="grid gap-6">
+            {/* Status Tool Card with Two Tabs */}
+            <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 sm:p-6 shadow-xs">
+              <div className="flex border-b border-paper-line pb-3 mb-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("booking_status")}
+                  className={`pb-1 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    activeTab === "booking_status"
+                      ? "border-b-2 border-brass text-ink font-semibold"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  Booking &amp; Refund Status
                 </button>
-                <p className="text-[0.9375rem] leading-snug text-ink-soft">The number is in the email we sent when you wrote. The link in it opens the conversation too.</p>
-              </form>
-            )}
-          </section>
-          <p className="text-base leading-normal text-ink-soft">
-            The answer may be on{" "}
-            <Link href="/help/" className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">Help</Link> or in the{" "}
-            <Link href="/policies/cancellation/" className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">cancellation policy</Link>.
-          </p>
-        </aside>
-      </div>
-    </div>
-  );
-}
+                <span className="text-paper-line">|</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("track_ticket")}
+                  className={`pb-1 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    activeTab === "track_ticket"
+                      ? "border-b-2 border-brass text-ink font-semibold"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  Track Ticket
+                </button>
+              </div>
 
-const STATUS: Record<string, string> = {
-  PENDING: "Waiting for your payment.",
-  PAYMENT_INITIATED: "Waiting for your payment.",
-  CONFIRMED: "Your booking is confirmed.",
-  CANCELLED: "This booking is cancelled.",
-  EXPIRED: "The payment didn’t finish in time, so the seats were released.",
-  COMPLETED: "This trip is over. Thank you for coming.",
-  REFUND_PENDING: "Cancelled, and your refund is on its way.",
-  REFUNDED: "Cancelled, and your refund is done.",
-};
+              {/* TAB 1: Booking & Refund Status Check */}
+              {activeTab === "booking_status" && (
+                <div className="space-y-4">
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    See your payment, any cancellation and where your refund is.
+                  </p>
 
-/** What we found: one sentence, the trip, and the refund if there is one. */
-function BookingResult({ booking, copied, onCopy, onAsk }: { booking: BookingStatusResult; copied: boolean; onCopy: (arn: string) => void; onAsk: () => void }) {
-  const r = booking.refund;
-  const row = "flex items-baseline justify-between gap-4";
-  return (
-    <div aria-live="polite" className="grid gap-4 border-t border-ink/10 pt-5">
-      <div>
-        <p className="text-xl font-bold leading-snug tracking-[-0.02em] text-ink">{STATUS[booking.status] ?? "We found your booking."}</p>
-        <p className="mt-1 text-base leading-snug text-ink-soft">{booking.package.name}</p>
-      </div>
-      <dl className="grid gap-2 text-base text-ink">
-        <div className={row}><dt className="text-ink-soft">Booked by</dt><dd className="text-right font-semibold">{booking.leadName}</dd></div>
-        <div className={row}><dt className="text-ink-soft">Price</dt><dd className="tnum font-semibold">{rupees(booking.financials.totalAmount)}</dd></div>
-        {r ? (
-          <>
-            <div className={row}><dt className="text-ink-soft">{r.status === "PROCESSED" ? "Refunded" : r.status === "FAILED" ? "Refund didn’t go through" : "Refund on its way"}</dt><dd className="tnum font-semibold">{rupees(r.amount)}</dd></div>
-            {r.deductionAmount > 0 ? <div className={row}><dt className="text-ink-soft">Kept as the cancellation fee</dt><dd className="tnum font-semibold">{rupees(r.deductionAmount)}</dd></div> : null}
-            <div className={row}><dt className="text-ink-soft">Refund number</dt><dd className="tnum min-w-0 break-all text-right font-semibold">{r.refundNumber}</dd></div>
-            <div className={row}>
-              <dt className="text-ink-soft">Bank reference</dt>
-              <dd className="min-w-0 text-right font-semibold">
-                {r.arn ? (
-                  <button type="button" onClick={() => onCopy(r.arn ?? "")} className="tnum inline-flex min-h-11 cursor-pointer items-center gap-2 break-all underline decoration-ink/30 underline-offset-4">
-                    {r.arn}
-                    <HouseIcon name={copied ? "check" : "copy"} size={18} className="flex-none" />
-                    <span className="sr-only">{copied ? "Copied" : "Copy"}</span>
-                  </button>
-                ) : (
-                  "Not given yet"
-                )}
-              </dd>
+                  <form onSubmit={handleCheckBookingStatus} noValidate className="grid gap-3">
+                    <div className="field">
+                      <label htmlFor="chk-ref">Booking reference</label>
+                      <input
+                        id="chk-ref"
+                        required
+                        placeholder="e.g. OXD-BK-2026-00001"
+                        value={chkBookingRef}
+                        onChange={(e) => setChkBookingRef(e.target.value)}
+                        className="font-[family-name:var(--font-mono)] uppercase"
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="chk-contact">Email or mobile you booked with</label>
+                      <input
+                        id="chk-contact"
+                        required
+                        autoComplete="email"
+                        placeholder="name@gmail.com or +91 98765 43210"
+                        value={chkContact}
+                        onChange={(e) => setChkContact(e.target.value)}
+                      />
+                    </div>
+
+                    {bookingError && (
+                      <p role="alert" className="text-[0.8125rem] text-crimson">
+                        {bookingError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={checkingBooking}
+                      className="btn btn-ghost-paper w-full text-center flex items-center justify-center gap-2 mt-1 cursor-pointer"
+                    >
+                      {checkingBooking && <Spinner size={14} />}
+                      <span>{checkingBooking ? "Checking" : "Check booking and refund"}</span>
+                    </button>
+                  </form>
+
+                  {/* Booking & Refund Live Result Card */}
+                  {bookingResult && (
+                    <div role="status" className="mt-5 space-y-4 rounded-3xl border border-paper-line bg-paper-0 p-4 text-sm">
+                      <div className="flex items-start justify-between gap-3 border-b border-paper-line pb-3">
+                        <div className="min-w-0">
+                          <span className="font-semibold text-ink">{bookingResult.bookingNumber}</span>
+                          <p className="text-[0.8125rem] text-ink-muted">
+                            {bookingResult.package.name} ({bookingResult.package.duration})
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            bookingResult.status === "CONFIRMED" || bookingResult.status === "COMPLETED"
+                              ? "bg-ok-paper/10 text-ok-paper"
+                              : bookingResult.status === "CANCELLED" || bookingResult.status === "REFUNDED" || bookingResult.status === "EXPIRED"
+                                ? "bg-paper-100 text-ink-soft"
+                                : "bg-warn-paper/10 text-warn-paper"
+                          }`}
+                        >
+                          {bookingStatusLabel(bookingResult.status)}
+                        </span>
+                      </div>
+
+                      <dl className="grid grid-cols-2 gap-3">
+                        <div>
+                          <dt className="text-ink-muted">Lead traveller</dt>
+                          <dd className="font-medium text-ink">{bookingResult.leadName}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-ink-muted">Booking total</dt>
+                          <dd className="font-price font-medium text-ink">{rupees(bookingResult.financials.totalAmount)}</dd>
+                        </div>
+                      </dl>
+
+                      {bookingResult.refund ? (
+                        <div className="space-y-3 rounded-2xl bg-paper-100 p-3.5">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="font-semibold text-ink">Refund</span>
+                            <span className="rounded-full bg-paper-0 px-2.5 py-1 text-xs font-semibold text-ink-soft">
+                              {refundStatusLabel(bookingResult.refund.status)}
+                            </span>
+                          </div>
+                          <dl className="space-y-1.5">
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">Refund reference</dt>
+                              <dd className="font-medium text-ink">{bookingResult.refund.refundNumber}</dd>
+                            </div>
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">Amount</dt>
+                              <dd className="font-price font-semibold text-ink">{rupees(bookingResult.refund.amount)}</dd>
+                            </div>
+                            {bookingResult.refund.deductionAmount > 0 && (
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-ink-muted">Cancellation fee kept</dt>
+                                <dd className="font-price text-ink">{rupees(bookingResult.refund.deductionAmount)}</dd>
+                              </div>
+                            )}
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-ink-muted">How it&rsquo;s sent</dt>
+                              <dd className="text-ink">{bookingResult.refund.speed === "optimum" ? "Instant, by UPI or IMPS" : "Standard, 3 to 5 working days"}</dd>
+                            </div>
+                          </dl>
+
+                          <div className="space-y-1.5 rounded-2xl bg-paper-0 p-3">
+                            <span className="block text-[0.8125rem] font-semibold text-ink-soft">Bank reference for your refund</span>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="font-medium text-ink">{bookingResult.refund.arn || "Not issued yet"}</span>
+                              {bookingResult.refund.arn && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyArn(bookingResult.refund?.arn || "")}
+                                  className="min-h-11 cursor-pointer text-[0.8125rem] font-semibold text-brass hover:underline"
+                                >
+                                  {copiedArn ? "Copied" : "Copy reference"}
+                                </button>
+                              )}
+                            </div>
+                            {bookingResult.refund.bankGuidance && (
+                              <p className="border-t border-paper-line pt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+                                {bookingResult.refund.bankGuidance}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="rounded-2xl bg-paper-100 p-3 text-center text-[0.8125rem] text-ink-soft">
+                          {["CANCELLED", "EXPIRED"].includes(bookingResult.status)
+                            ? "No refund is on file. If you paid for this booking, ask the team below."
+                            : "No cancellation or refund on file for this booking."}
+                        </p>
+                      )}
+
+                      {/* Action to raise pre-filled ticket */}
+                      <button
+                        type="button"
+                        onClick={() => handlePrefillTicketFromBooking(bookingResult)}
+                        className="w-full text-center text-[0.75rem] font-semibold text-brass hover:underline pt-1 cursor-pointer"
+                      >
+                        Ask the team about this booking
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 2: Track Support Ticket */}
+              {activeTab === "track_ticket" && (
+                <div className="space-y-4">
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    Both are in the email we sent when you raised the ticket. Its link also opens the thread directly.
+                  </p>
+
+                  <form onSubmit={handleLookupTickets} className="grid gap-3" noValidate>
+                    <div className="field">
+                      <label htmlFor="lk-num">Ticket reference</label>
+                      <input
+                        id="lk-num"
+                        placeholder="OXD-TK-2026-104823"
+                        value={lookupNumber}
+                        onChange={(e) => setLookupNumber(e.target.value)}
+                        autoComplete="off"
+                        className="font-[family-name:var(--font-mono)] uppercase"
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="lk-email">Email you raised it with</label>
+                      <input
+                        id="lk-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={lookupEmail}
+                        onChange={(e) => setLookupEmail(e.target.value)}
+                      />
+                    </div>
+
+                    <p role="alert" className="min-h-[1.25rem] text-[0.8125rem] text-terracotta">
+                      {lookupError}
+                    </p>
+
+                    <button
+                      type="submit"
+                      disabled={searchingTickets}
+                      aria-busy={searchingTickets}
+                      className="btn btn-ghost-paper w-full text-center flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      {searchingTickets && <Spinner size={14} />}
+                      <span>{searchingTickets ? "Opening…" : "Open ticket"}</span>
+                    </button>
+                  </form>
+
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    Signed in?{" "}
+                    <Link href="/account/support" className="underline underline-offset-2 hover:text-ink">
+                      All your tickets are in your account
+                    </Link>
+                    .
+                  </p>
+                </div>
+              )}
             </div>
-          </>
-        ) : null}
-      </dl>
-      {r?.bankGuidance ? <p className="text-[0.9375rem] leading-snug text-ink-soft">{r.bankGuidance}</p> : null}
-      <button type="button" onClick={onAsk} className="inline-flex min-h-11 cursor-pointer items-center justify-self-start text-base font-semibold text-ink underline decoration-ink/30 underline-offset-[6px] transition-colors hover:decoration-ink">
-        Ask the team about this booking
-      </button>
-    </div>
-  );
-}
 
-function SupportSkeleton() {
-  return (
-    <div className="surface-paper min-h-[100svh]" aria-busy="true" aria-label="Loading support">
-      <div className="oxd-hero h-[250px] bg-sky-soft lg:h-[330px]" />
-      <div className="wrap grid gap-5 px-5 pt-10 md:px-8 lg:max-w-none lg:pt-16 xl:px-14">
-        <div className="oxd-skeleton h-8 w-52 rounded-full" />
-        <div className="oxd-skeleton h-12 max-w-[640px] rounded-full" />
-        <div className="oxd-skeleton h-12 max-w-[640px] rounded-full" />
-        <div className="oxd-skeleton h-36 max-w-[640px] rounded-3xl" />
+            {/* On-trip help: shown only once the real number is set (NEXT_PUBLIC_SUPPORT_PHONE). */}
+            {SUPPORT_PHONE ? (
+              <div className="rounded-3xl border border-paper-line bg-night-900 text-ivory p-6 shadow-xs">
+                <h3 className="text-[1.25rem] font-medium text-ivory leading-tight">Travelling right now?</h3>
+                <p className="text-[0.8125rem] text-ivory-muted mt-2 leading-relaxed">
+                  For a missed transfer, a delay or a medical problem on your trip, call the team directly.
+                </p>
+                <div className="mt-4 grid gap-2">
+                  <a
+                    href={`tel:${SUPPORT_PHONE.e164}`}
+                    className="flex items-center justify-between rounded-full bg-night-800 border border-night-line px-4.5 py-2.5 text-[0.875rem] font-semibold text-ivory hover:border-brass transition-colors"
+                  >
+                    <span>Call</span>
+                    <span className="tnum text-brass">{SUPPORT_PHONE.display}</span>
+                  </a>
+                </div>
+              </div>
+            ) : null}
+
+            {/* FAQs Link */}
+            <div className="rounded-3xl border border-paper-line bg-paper-0 p-5 text-center">
+              <p className="text-[0.875rem] text-ink-muted mb-2">Questions about cancellations or payments?</p>
+              <Link href="/help" className="link-arrow !text-[0.8125rem]">
+                Read the answers to common questions <Icon name="arrow" size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

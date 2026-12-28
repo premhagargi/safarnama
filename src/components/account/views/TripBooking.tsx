@@ -11,7 +11,9 @@ import { photosFor, photosForHighlights } from "@/data/media";
 import { originName } from "@/data/origins";
 import { tripPath } from "@/data/queries";
 import type { OriginCity } from "@/data/types";
-import { api, ApiError } from "@/lib/client-api";
+import { api } from "@/lib/client-api";
+import { toastError } from "@/lib/error-toast";
+import { Spinner } from "@/components/ui/Spinner";
 import { rupees } from "@/lib/format";
 import { dateSpan } from "@/lib/leave";
 import { OFFLINE_METHOD_LABELS, type OfflineMethod } from "@/lib/offline-payment-labels";
@@ -69,11 +71,11 @@ const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-ful
 const primary = `${pill} bg-crimson text-white hover:bg-crimson-deep`;
 
 export function TripBooking({ bookingNumber }: { bookingNumber: string }) {
-  const { data: bookings, isPending, isError, refetch } = useBookings();
+  const { data: bookings, isPending, isError, error, isFetching, refetch } = useBookings();
   const booking = bookings?.find((b) => b.bookingNumber === bookingNumber);
 
   if (isPending) return <TripSkeleton />;
-  if (isError) return <LoadError onRetry={() => void refetch()} />;
+  if (isError) return <LoadError what="this booking" error={error} retrying={isFetching} onRetry={() => void refetch()} />;
   if (!booking) {
     return (
       <EmptyState icon="document" title="Booking not found" text="This booking is not on your account.">
@@ -122,7 +124,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
   const onTheWay = view.stage === "travel" || view.stage === "eve";
 
   return (
-    <article className="grid gap-9 lg:gap-12">
+    <article className="booking-pages grid gap-9 lg:gap-12">
       <TripHero view={view} moveId={booking.bookingNumber} place={trip?.destination ?? null} photo={photo} refund={booking.refundedAmount > 0 || booking.pendingRefundAmount > 0}>
         {view.stage === "act" && docs ? (
           <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
@@ -260,7 +262,7 @@ function TripSkeleton() {
   const bar = "rounded-full bg-paper-100";
   return (
     <div role="status" aria-label="Loading your trip" className="grid animate-pulse gap-9 motion-reduce:animate-none">
-      <div className="oxd-block -mx-5 -mt-7 h-[27rem] bg-paper-100 lg:mx-0 lg:mt-0 lg:h-[340px]" />
+      <div className="oxd-block -mx-4 -mt-6 h-[27rem] bg-paper-100 lg:mx-0 lg:mt-0 lg:h-[340px]" />
       <div className="grid max-w-md gap-5">
         <span className={`h-6 w-48 ${bar}`} />
         {[0, 1, 2, 3].map((i) => (
@@ -280,7 +282,7 @@ function PayNow({ bookingNumber, amount }: { bookingNumber: string; amount: numb
       await qc.invalidateQueries({ queryKey: ["customer", "bookings"] });
       toast.success("Payment received, booking confirmed", { description: `Booking ${bookingNumber}` });
     },
-    onError: (e) => toast.error("Payment didn't finish", { description: e instanceof ApiError ? e.message : "Please try again." }),
+    onError: (e) => toastError("Payment didn't finish", e, { fallback: "Nothing was charged. Try again." }),
   });
   return (
     <button
@@ -290,7 +292,8 @@ function PayNow({ bookingNumber, amount }: { bookingNumber: string; amount: numb
       aria-busy={pay.isPending}
       className={`${primary} min-w-[10rem] disabled:cursor-wait disabled:opacity-70`}
     >
-      {pay.isPending ? "Processing payment…" : `Pay ${rupees(amount)}`}
+      {pay.isPending ? <Spinner size={16} className="text-white" /> : null}
+      {pay.isPending ? "Paying" : `Pay ${rupees(amount)}`}
     </button>
   );
 }

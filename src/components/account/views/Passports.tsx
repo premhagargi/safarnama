@@ -7,7 +7,13 @@ import { toast } from "sonner";
 import { Modal, ModalFooter } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { PassportArt, PassportPage, type PageField, type PageValues } from "@/components/passports/PassportPage";
-import { api, ApiError } from "@/lib/client-api";
+import { Doubt } from "@/components/passports/scan/Doubt";
+import { PagePhoto } from "@/components/passports/scan/PagePhoto";
+import { ScanEntry } from "@/components/passports/scan/ScanEntry";
+import { plainNationality } from "@passport/core/countries";
+import type { Field } from "@passport/core/types";
+import type { Scan } from "@/lib/passport-scan/page-reader";
+import { api, ApiError, guestMessage } from "@/lib/client-api";
 import { useSession } from "@/lib/scout-session";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { checkPassport, NATIONALITIES, SEXES, type PassportField, type PassportStatus, type PassportView } from "@/lib/passports/rules";
@@ -36,7 +42,7 @@ function usePassports() {
 }
 
 export function Passports() {
-  const { data: rows, isPending, isError, error, refetch } = usePassports();
+  const { data: rows, isPending, isError, error, isFetching, refetch } = usePassports();
   const [editing, setEditing] = useState<Row | null>(null);
   const [revealing, setRevealing] = useState<Row | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
@@ -51,17 +57,17 @@ export function Passports() {
       ) : notReady ? (
         <Intro art title="Saved passports aren't open yet" text="We're finishing the last safety checks. Your trips can still collect passports from the link we email you." />
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="your passports" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
         <StartWithYours onReady={setEditing} />
       ) : (
         <div className="grid max-w-2xl gap-6">
-          <ul className="-mt-2 divide-y divide-paper-line">
+          <ul className="divide-y divide-paper-line rounded-3xl border border-paper-line bg-paper-0">
             {rows.map((r) => (
               <PassportRow key={r.id} row={r} onEdit={() => setEditing(r)} onReveal={() => setRevealing(r)} onDelete={() => setDeleting(r)} />
             ))}
           </ul>
-          <p className="text-base text-ink-soft">
+          <p className="text-sm text-ink-muted">
             Travelling with someone?{" "}
             <Link href="/account/travellers/" className="font-semibold text-ink underline underline-offset-4">
               Add them to Travellers
@@ -103,7 +109,7 @@ function StartWithYours({ onReady }: { onReady: (row: Row) => void }) {
       await qc.invalidateQueries({ queryKey: KEY });
       onReady({ id: res.traveller.id, fullName: res.traveller.fullName, relationship: "SELF", isLead: true, passport: null, unreadable: false });
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+      setProblem(guestMessage(err, "That didn't work. Try again."));
     } finally {
       setBusy(false);
     }
@@ -135,11 +141,11 @@ function StartWithYours({ onReady }: { onReady: (row: Row) => void }) {
 
 function Intro({ art, title, text, children }: { art?: boolean; title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="flex max-w-2xl flex-col items-center px-2 py-6 text-center sm:items-start sm:text-left">
+    <div className="flex max-w-2xl flex-col items-center rounded-3xl border border-paper-line bg-paper-0 px-6 py-10 text-center">
       {art && <PassportArt className="h-28 w-auto" />}
-      <h2 className="h-block mt-5 !mb-0 text-ink">{title}</h2>
-      <p className="mt-2 max-w-sm text-base text-ink-soft">{text}</p>
-      {children ? <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">{children}</div> : null}
+      <h2 className="mt-4 text-lg font-semibold text-ink">{title}</h2>
+      <p className="mt-1 max-w-sm text-sm text-ink-muted">{text}</p>
+      {children ? <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div> : null}
     </div>
   );
 }
@@ -147,9 +153,9 @@ function Intro({ art, title, text, children }: { art?: boolean; title: string; t
 function PassportRow({ row, onEdit, onReveal, onDelete }: { row: Row; onEdit: () => void; onReveal: () => void; onDelete: () => void }) {
   const p = row.passport;
   const status = p ? STATUS[p.status] : null;
-  const action = "min-h-11 cursor-pointer rounded-full px-1 text-[0.9375rem] font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  const action = "min-h-11 cursor-pointer rounded-full px-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
   return (
-    <li className="grid gap-3 py-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4">
+    <li className="grid gap-3 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4 sm:p-5">
       <div className="flex min-w-0 items-center gap-4 sm:contents">
         <MiniCover saved={!!p} />
         <div className="min-w-0">
@@ -157,11 +163,11 @@ function PassportRow({ row, onEdit, onReveal, onDelete }: { row: Row; onEdit: ()
             <span className="truncate font-semibold text-ink">{row.fullName}</span>
             {status && <Badge tone={status.tone}>{status.text}</Badge>}
           </p>
-          <p className="mt-0.5 text-[0.9375rem] text-ink-muted">
+          <p className="mt-0.5 text-sm text-ink-muted">
             {row.unreadable
               ? "Saved with an older key. Add it again to use it."
               : p
-                ? `Ending ${p.last4}, expires ${formatDate(p.expiresOn)}`
+                ? `Ending ${p.last4} · expires ${formatDate(p.expiresOn)}`
                 : "No passport saved"}
           </p>
           {p?.status === "RENEW_SOON" && <p className="mt-1 text-sm text-warn-paper">Most countries want 6 months left when you arrive.</p>}
@@ -213,14 +219,14 @@ function MiniCover({ saved }: { saved: boolean }) {
 
 function HowWeKeepIt() {
   return (
-    <details className="group border-t border-paper-line pt-3">
+    <details className="group rounded-3xl border border-paper-line bg-paper-0 p-5">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
         How we look after your passport
         <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-ink-muted transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
           <path d="M5.5 9.25 12 15.75l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </summary>
-      <ul className="mt-3 grid gap-3 text-[0.9375rem] text-ink-soft">
+      <ul className="mt-3 grid gap-3 text-sm text-ink-soft">
         <li><strong className="text-ink">Encrypted.</strong> Every detail is locked with a key kept apart from the database, so a copy of the database alone shows nothing.</li>
         <li><strong className="text-ink">Yours alone.</strong> Our team can&rsquo;t open saved passports. They see a passport only when you send it for a booking, and each time they open one it&rsquo;s recorded.</li>
         <li><strong className="text-ink">Used for one thing.</strong> Filling in the documents your trips need: airline, hotel and visa forms. Never for marketing.</li>
@@ -236,6 +242,14 @@ function HowWeKeepIt() {
 /* ─────────────────────────── Add or edit ─────────────────────────── */
 
 const EMPTY: PageValues = { surname: "", givenNames: "", number: "", nationality: "Indian", sex: "", dob: "", placeOfBirth: "", placeOfIssue: "", issuedOn: "", expiresOn: "" };
+
+/** What a scan read, in the form's own words. Places of birth and issue aren't in the code lines, so those stay as they were. */
+function fromScan({ draft }: Scan, now: PageValues): PageValues {
+  const d = draft.details;
+  return { ...now, surname: d.surname, givenNames: d.givenNames, number: d.number, nationality: plainNationality(d.nationality), sex: draft.missing.includes("sex") ? "" : d.sex, dob: d.dob, issuedOn: d.issuedOn, expiresOn: d.expiresOn };
+}
+const SCANNED: Field[] = ["number", "surname", "givenNames", "nationality", "sex", "dob", "issuedOn", "expiresOn"];
+const isScanned = (f: PageField | null): f is Field => !!f && (SCANNED as string[]).includes(f);
 
 function fromRow(row: Row): PageValues {
   const p = row.passport;
@@ -255,6 +269,9 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
   const [active, setActive] = useState<PageField | null>(null);
   const [problem, setProblem] = useState<{ field: PassportField | "form"; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scan, setScan] = useState<Scan | null>(null);
+  /** Scanned details the passport can't prove by itself, still waiting for the guest's yes. */
+  const [doubts, setDoubts] = useState<Field[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const saved = row?.passport ?? null;
 
@@ -270,12 +287,23 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
       setConsent(false);
       setActive(null);
       setProblem(null);
+      setScan(null);
+      setDoubts([]);
     }
   }
 
+  const settle = (field: string) => setDoubts((all) => all.filter((f) => f !== field));
   const set = (field: keyof PageValues, value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
+    settle(field);
     if (problem) setProblem(null);
+  };
+  const takeScan = (result: Scan) => {
+    setScan(result);
+    setValues((now) => fromScan(result, now));
+    setDoubts(SCANNED.filter((f) => result.draft.confirm.includes(f) || result.draft.missing.includes(f)));
+    setProblem(null);
+    setActive(null);
   };
 
   const fail = (field: PassportField | "form", message: string) => {
@@ -291,6 +319,11 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy || !row) return;
+    if (doubts.length) {
+      const ask = document.getElementById(`pp-${doubts[0]}-check`);
+      ask?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return ask?.focus({ preventScroll: true });
+    }
     // The server checks again; this only shows mistakes sooner.
     const checked = checkPassport({ ...values, consent }, { today: todayInIndia(), keepNumber: !!saved });
     if (!checked.ok) return fail(checked.field, checked.message);
@@ -298,15 +331,18 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
     try {
       await api(`/api/user/passports/${row.id}`, { method: "PUT", body: { ...values, consent } });
       await qc.invalidateQueries({ queryKey: KEY });
-      toast.success(saved ? "Passport updated" : "Passport saved");
+      toast.success(`${row.fullName}’s passport ${saved ? "updated" : "saved"}`);
       onClose();
     } catch (err) {
       if (err instanceof ApiError && err.code?.startsWith("FIELD_")) fail(err.code.slice(6) as PassportField, err.message);
-      else fail("form", err instanceof ApiError ? err.message : "We couldn't save it. Try again.");
+      else fail("form", guestMessage(err, "We couldn't save it. Try again."));
     } finally {
       setBusy(false);
     }
   };
+
+  const doubtFor = (field: PageField) =>
+    isScanned(field) && doubts.includes(field) ? <Doubt id={`pp-${field}-check`} field={field} value={values[field]} onYes={() => settle(field)} onLook={() => setActive(field)} /> : null;
 
   const errorFor = (field: PassportField | "form") =>
     problem?.field === field ? (
@@ -330,7 +366,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
     <div className={`field ${wide ? "sm:col-span-2" : ""}`}>
       <label htmlFor={`pp-${field}`}>{label}</label>
       <input {...fieldProps(field)} autoComplete="off" spellCheck={false} {...extra} />
-      {errorFor(field)}
+      {errorFor(field) ?? doubtFor(field)}
     </div>
   );
 
@@ -347,7 +383,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
           <h2 id="passport-title" className="t-title text-ink">
             {(row ?? last)?.passport ? `Edit ${(row ?? last)?.fullName}'s passport` : `Add ${(row ?? last)?.fullName ?? ""}'s passport`}
           </h2>
-          <p className="mt-0.5 text-sm text-ink-muted">Copy each line from the photo page. The page below fills in as you type.</p>
+          <p className="mt-0.5 text-sm text-ink-muted">{scan ? "Check every line against your photo. Tap a line to see it up close." : "Scan the photo page, or copy each line as it’s printed."}</p>
         </div>
       }
       footer={
@@ -355,19 +391,27 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
           <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost-paper">
             Cancel
           </button>
-          <button type="submit" form="passport-form" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-40">
+          <button type="submit" form="passport-form" disabled={busy} aria-busy={busy} className="btn btn-crimson min-w-52">
             {busy ? <Spinner size={14} className="text-ivory" /> : null}
-            {busy ? "Saving securely" : "Save passport"}
+            {busy ? "Saving securely" : scan ? "It matches, save it" : "Save passport"}
           </button>
         </ModalFooter>
       }
     >
       <div className="grid gap-6">
-        <div className="rounded-2xl bg-paper-50 p-3 sm:p-4">
-          <PassportPage values={values} active={active} maskedNumber={saved ? `••••${saved.last4}` : undefined} />
-        </div>
+        {scan ? (
+          // Stays in view while the form scrolls under it, so every line can be compared.
+          <div className="sticky -top-5 z-10 -mx-5 -mt-5 bg-paper-0 px-5 pb-3 pt-5 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+            <PagePhoto page={scan.page} spots={scan.spots} field={isScanned(active) ? active : (doubts[0] ?? null)} />
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-paper-50 p-3 sm:p-4">
+            <PassportPage values={values} active={active} maskedNumber={saved ? `••••${saved.last4}` : undefined} />
+          </div>
+        )}
+        <ScanEntry traveller={(row ?? last)?.fullName.trim().split(/\s+/)[0]} promise="The picture never leaves this device." done={!!scan} onScan={takeScan} />
 
-        <form id="passport-form" ref={formRef} onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-2">
+        <form id="passport-form" ref={formRef} onSubmit={submit} noValidate className="grid items-start gap-5 sm:grid-cols-2">
           {text(
             "number",
             "Passport number",
@@ -388,7 +432,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
                 <option key={n} value={n} />
               ))}
             </datalist>
-            {errorFor("nationality")}
+            {errorFor("nationality") ?? doubtFor("nationality")}
           </div>
           <div className="field">
             <label htmlFor="pp-sex">Sex</label>
@@ -400,7 +444,7 @@ function PassportEditor({ row, onClose }: { row: Row | null; onClose: () => void
                 </option>
               ))}
             </select>
-            {errorFor("sex")}
+            {errorFor("sex") ?? doubtFor("sex")}
           </div>
           {text("dob", "Date of birth", { type: "date" })}
           {text("placeOfBirth", "Place of birth (optional)", { autoCapitalize: "characters", maxLength: 60 })}
@@ -481,7 +525,7 @@ function RevealNumber({ row, onClose }: { row: Row | null; onClose: () => void }
       setNumber(res.number);
       setLeft(SHOW_FOR);
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+      setProblem(guestMessage(err, "That didn't work. Try again."));
     } finally {
       setBusy(false);
     }
@@ -584,10 +628,10 @@ function DeletePassport({ row, onClose }: { row: Row | null; onClose: () => void
     try {
       await api(`/api/user/passports/${row.id}`, { method: "DELETE" });
       await qc.invalidateQueries({ queryKey: KEY });
-      toast.success("Passport deleted");
+      toast.success(`${row.fullName}’s passport deleted`);
       onClose();
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "We couldn't delete it. Try again.");
+      setProblem(guestMessage(err, "We couldn't delete it. Try again."));
     } finally {
       setBusy(false);
     }

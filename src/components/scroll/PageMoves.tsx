@@ -9,14 +9,26 @@ const PATIENCE_MS = 450;
 /** A photo already in the cache decodes well within this; a new one is not worth waiting for. */
 const PHOTO_WAIT_MS = 120;
 const SCROLLS = "oxd:scroll";
+/** For each page opened here, the page it was opened from. */
+const OPENED_FROM = "oxd:from";
 
-const readScrolls = (): Record<string, number> => {
+const readKept = <T,>(name: string): Record<string, T> => {
   try {
-    return JSON.parse(sessionStorage.getItem(SCROLLS) ?? "{}");
+    return JSON.parse(sessionStorage.getItem(name) ?? "{}");
   } catch {
     return {};
   }
 };
+const keep = (name: string, key: string, value: unknown) => {
+  const all = readKept(name);
+  delete all[key];
+  try {
+    sessionStorage.setItem(name, JSON.stringify(Object.fromEntries(Object.entries({ ...all, [key]: value }).slice(-40))));
+  } catch {
+    /* private mode: pages just start at the top */
+  }
+};
+const readScrolls = () => readKept<number>(SCROLLS);
 
 /**
  * Opening a trip, and going back from it: the photo, name and price both
@@ -43,6 +55,7 @@ export function PageMoves() {
       window.scrollTo({ top: target.current ?? 0, behavior: "instant" });
     }
     target.current = null;
+    delete document.documentElement.dataset.arrived;
     here.current = { href: location.href, y: window.scrollY };
     arrived.current?.();
     arrived.current = null;
@@ -54,14 +67,7 @@ export function PageMoves() {
 
     const leave = () => {
       const url = new URL(here.current.href || location.href);
-      const all = readScrolls();
-      delete all[url.pathname + url.search];
-      const kept = Object.entries({ ...all, [url.pathname + url.search]: Math.round(here.current.y) }).slice(-40);
-      try {
-        sessionStorage.setItem(SCROLLS, JSON.stringify(Object.fromEntries(kept)));
-      } catch {
-        /* private mode: pages just start at the top */
-      }
+      keep(SCROLLS, url.pathname + url.search, Math.round(here.current.y));
     };
 
     const move = (key: string, near: Element | null, go: () => void) => {
@@ -71,6 +77,7 @@ export function PageMoves() {
       const small = shownPhoto(from.find((el) => el.dataset.move?.startsWith("photo:")));
       if (small) root.style.setProperty("--moved-photo", `url("${small}")`);
       else root.style.removeProperty("--moved-photo");
+      root.dataset.pageMove = "";
       const clearOld = nameShared(from);
       let clearNew = () => {};
       const vt = document.startViewTransition(async () => {
@@ -84,12 +91,13 @@ export function PageMoves() {
         if (!ok) return;
         const to = findShared(key);
         clearNew = nameShared(to);
-        root.dataset.moving = "";
+        root.dataset.moving = root.dataset.arrived = "";
         await photosReady(to, PHOTO_WAIT_MS);
       });
       const done = () => {
         clearNew();
         delete root.dataset.moving;
+        delete root.dataset.pageMove;
       };
       vt.finished.then(done, done);
       vt.ready.catch(() => {});
@@ -108,8 +116,9 @@ export function PageMoves() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (a.target && a.target !== "_self") return;
       if (a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname) return;
-      // "Back" on the page goes back in the history when that is where they came from.
-      if (a.dataset.back !== undefined && sessionStorage.getItem("oxd:from")) {
+      // "Back" on the page goes back in the history when they came from a list, so it lands on the same card.
+      const cameFrom = readKept<string>(OPENED_FROM)[location.pathname];
+      if (a.dataset.back !== undefined && cameFrom && !cameFrom.startsWith("/book/")) {
         e.preventDefault();
         router.back();
         return;
@@ -117,7 +126,7 @@ export function PageMoves() {
       const key = moveKey(a.pathname);
       const leaving = moveKey(location.pathname);
       const shared = findShared(key, a).length ? key : findShared(leaving).length ? leaving : "";
-      sessionStorage.setItem("oxd:from", "1");
+      keep(OPENED_FROM, a.pathname, location.pathname);
       if (!shared || !canMove()) return;
       e.preventDefault();
       move(shared, a, () => router.push(a.pathname + a.search + a.hash));

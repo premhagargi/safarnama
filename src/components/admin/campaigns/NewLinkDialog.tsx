@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { allTrips, tripPath } from "@/data/queries";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { focusFirstErrorIn } from "@/lib/admin/ui/focus-first-error";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { cleanDestination, cleanTag, LINK_MEDIUMS, LINK_SOURCES } from "@/lib/campaign-sources";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { Modal } from "@/components/admin/ui/Modal";
@@ -45,11 +47,14 @@ export function NewLinkDialog({ open, onClose, onCreated }: { open: boolean; onC
     onClose();
   };
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
     setTried(true);
-    if (errors.name || errors.path || errors.campaign) return;
+    if (errors.name || errors.path || errors.campaign) {
+      focusFirstErrorIn(e);
+      return;
+    }
     const body = {
       name: form.name.trim(),
       path: path!,
@@ -67,7 +72,8 @@ export function NewLinkDialog({ open, onClose, onCreated }: { open: boolean; onC
       setTried(false);
       onCreated(made.id);
     } catch (err) {
-      setFailure(errorMessage(err, "Couldn't make the link."));
+      reportIfSessionExpired(err);
+      setFailure(errorMessage(err, "Couldn't make the link. Try again."));
     } finally {
       setBusy(false);
     }
@@ -77,6 +83,7 @@ export function NewLinkDialog({ open, onClose, onCreated }: { open: boolean; onC
     <Modal
       open={open}
       onClose={close}
+      busy={busy}
       title="New campaign link"
       description="Share this link instead of the page's own address, and the CRM can tell you what it brought in."
       footer={
@@ -154,7 +161,7 @@ export function NewLinkDialog({ open, onClose, onCreated }: { open: boolean; onC
         <Field label="Version" optional hint="To compare two posts in one campaign, like reel-1 and reel-2.">
           {(c) => <Input {...c} value={form.content} maxLength={60} onChange={(e) => set({ content: e.target.value })} />}
         </Field>
-        <div aria-live="assertive">{failure && <Callout tone="danger">{failure}</Callout>}</div>
+        <div aria-live="assertive">{failure && <Callout tone="danger" title="The link wasn't made">{failure}</Callout>}</div>
       </form>
     </Modal>
   );

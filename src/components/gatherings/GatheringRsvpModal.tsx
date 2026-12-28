@@ -4,7 +4,7 @@ import { ConsentCheck, CONSENT_MISSING, hasConsent } from "@/components/legal/Co
 import React, { useState, useEffect, useId, useRef } from "react";
 import { ORIGINS } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
-import { ApiError, getReferral, submitInquiry } from "@/lib/client-api";
+import { getReferral, submitInquiry, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
@@ -78,25 +78,25 @@ export function GatheringRsvpModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
-    if (!hasConsent(e.currentTarget)) {
-      setErrorMessage(CONSENT_MISSING);
-      return;
-    }
-
+    if (isSubmitting) return;
+    const form = e.currentTarget;
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
 
     if (trimmedName.length < 2) {
-      const msg = "Please enter your full name.";
-      setErrorMessage(msg);
-      toast.error("Invalid name", { description: msg });
+      setErrorMessage("Tell us your full name, so we know who's coming.");
+      document.getElementById(`${id}-name`)?.focus();
       return;
     }
 
-    if (!trimmedPhone || trimmedPhone.length < 8) {
-      const msg = "Please enter a valid phone number with country code (e.g. +91 98765 43210).";
-      setErrorMessage(msg);
-      toast.error("Invalid phone", { description: msg });
+    if (trimmedPhone.replace(/\D/g, "").length < 8) {
+      setErrorMessage("Add your phone or WhatsApp number with its country code, like +91 98765 43210.");
+      document.getElementById(`${id}-phone`)?.focus();
+      return;
+    }
+
+    if (!hasConsent(form)) {
+      setErrorMessage(CONSENT_MISSING);
       return;
     }
 
@@ -133,11 +133,9 @@ export function GatheringRsvpModal({
       toast.success("Seat request sent", { description: `We'll confirm your place at ${chosen.title} on WhatsApp.` });
     } catch (err) {
       const msg =
-        err instanceof ApiError
-          ? err.message
-          : "Unable to submit your request. Please check your connection and try again.";
+        guestMessage(err, "We couldn't send it. Check your connection and try again.");
       setErrorMessage(msg);
-      toast.error("RSVP not sent", { description: msg });
+      toast.error("Your seat request wasn't sent", { description: msg });
     } finally {
       setIsSubmitting(false);
     }
@@ -164,7 +162,7 @@ export function GatheringRsvpModal({
       header={
         <div>
           <h3 id="rsvp-modal-title" className="t-title text-ink">
-            Request a Seat
+            Request a seat
           </h3>
           <p className="t-body-sm text-ink-muted mt-0.5">
             Select an event format and provide your contact details.
@@ -220,7 +218,7 @@ export function GatheringRsvpModal({
         /* Standard Request Form */
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {errorMessage && (
-            <div className="rounded-2xl border border-crimson/25 bg-crimson/5 p-3 t-body-sm text-crimson-deep">
+            <div role="alert" className="rounded-2xl border border-crimson/25 bg-crimson/5 p-3 t-body-sm text-crimson-deep">
               {errorMessage}
             </div>
           )}
@@ -355,10 +353,10 @@ export function GatheringRsvpModal({
               {isSubmitting ? (
                 <>
                   <Spinner size={14} className="text-ivory" />
-                  <span>Submitting Request…</span>
+                  <span>Sending request</span>
                 </>
               ) : (
-                <span>Submit Request</span>
+                <span>Request a seat</span>
               )}
             </button>
             <p className="t-meta text-ink-muted text-center mt-2">

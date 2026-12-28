@@ -8,7 +8,10 @@ import { Modal } from "@/components/admin/ui/Modal";
 import { Button } from "@/components/admin/ui/Button";
 import { Checkbox, Field, Input } from "@/components/admin/ui/Field";
 import { Callout } from "@/components/admin/ui/Callout";
+import { focusFirstErrorIn } from "@/lib/admin/ui/focus-first-error";
 import type { ClubInvitation } from "./types";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type AcceptResult = { passSerial: string; emailSent: boolean; targetEmail: string };
 
@@ -36,7 +39,16 @@ function AcceptDialog({
 }) {
   const [email, setEmail] = useState(invitation.email ?? "");
   const [sendEmail, setSendEmail] = useState(true);
+  const [touched, setTouched] = useState(false);
   const resend = invitation.status === "APPROVED";
+  const trimmed = email.trim();
+  const emailError = !trimmed
+    ? sendEmail
+      ? "Add the email the welcome pack should go to, or untick sending it."
+      : null
+    : EMAIL.test(trimmed)
+      ? null
+      : "That doesn't look like an email address. Check it for typos.";
 
   const accept = useMutation({
     mutationFn: () =>
@@ -50,8 +62,14 @@ function AcceptDialog({
     },
   });
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (accept.isPending) return;
+    setTouched(true);
+    if (emailError) {
+      focusFirstErrorIn(e);
+      return;
+    }
     accept.mutate();
   };
 
@@ -59,6 +77,7 @@ function AcceptDialog({
     <Modal
       open
       onClose={onClose}
+      busy={accept.isPending}
       title={resend ? "Resend club pass" : "Accept into the club"}
       description={`${invitation.name}${invitation.wishlist ? ` · wants ${invitation.wishlist}` : ""}`}
       footer={
@@ -72,9 +91,18 @@ function AcceptDialog({
         </>
       }
     >
-      <form id="accept-invitation" onSubmit={submit} className="space-y-4">
-        {accept.isError && <Callout tone="danger">{errorMessage(accept.error, "The invitation wasn't accepted.")}</Callout>}
-        <Field label="Member's email" hint="The welcome email and pass go here." optional={!sendEmail}>
+      <form id="accept-invitation" onSubmit={submit} noValidate className="space-y-4">
+        {accept.isError && (
+          <Callout tone="danger" title={resend ? "The pass wasn't resent" : "They weren't accepted yet"}>
+            {errorMessage(accept.error, "Try again.")}
+          </Callout>
+        )}
+        <Field
+          label="Member's email"
+          hint="The welcome email and pass go here."
+          optional={!sendEmail}
+          error={touched ? emailError : null}
+        >
           {(control) => (
             <Input
               {...control}
@@ -83,6 +111,7 @@ function AcceptDialog({
               required={sendEmail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => trimmed && setTouched(true)}
               placeholder="member@example.com"
             />
           )}

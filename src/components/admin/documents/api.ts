@@ -1,4 +1,4 @@
-import { api } from "@/lib/client-api";
+import { ApiError, api } from "@/lib/client-api";
 
 export type DocStatus = "SUBMITTED" | "CHECKED" | "REJECTED";
 export type BookingDocument = {
@@ -111,8 +111,21 @@ export const documentApi = {
     const form = new FormData();
     form.set("file", file);
     if (validUntil) form.set("validUntil", validUntil);
-    const res = await fetch(`${visa(n, i)}/`, { method: "POST", body: form, credentials: "same-origin" });
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) throw new Error(body?.error ?? "The upload didn't go through.");
+    let res: Response;
+    try {
+      res = await fetch(`${visa(n, i)}/`, { method: "POST", body: form, credentials: "same-origin", signal: AbortSignal.timeout(90_000) });
+    } catch (e) {
+      const timedOut = e instanceof DOMException && e.name === "TimeoutError";
+      throw new ApiError(
+        timedOut ? "The upload took too long. Check your connection and try again." : "We couldn't reach the server. Check your connection and try again.",
+        timedOut ? 408 : 0,
+        timedOut ? "TIMEOUT" : "NETWORK"
+      );
+    }
+    const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+    if (!res.ok) {
+      const fallback = res.status === 413 ? "That file is too big to upload. Use a smaller scan or photo." : "The upload didn't go through. Try again.";
+      throw new ApiError(body?.error ?? fallback, res.status, body?.code);
+    }
   },
 };

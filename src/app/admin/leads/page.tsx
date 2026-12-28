@@ -8,11 +8,12 @@ import { formatDateTime, formatRelative, humanize, whatsappHref } from "@/lib/ad
 import { useNow } from "@/lib/admin/ui/use-now";
 import { useOpenParam } from "@/lib/admin/ui/use-open-param";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { DataTable, type Column } from "@/components/admin/ui/DataTable";
 import { ListToolbar } from "@/components/admin/ui/ListToolbar";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
 import { Badge } from "@/components/admin/ui/Badge";
-import { Button, ButtonLink } from "@/components/admin/ui/Button";
+import { Button } from "@/components/admin/ui/Button";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { DetailList } from "@/components/admin/ui/DetailList";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
@@ -98,9 +99,9 @@ export default function AdminExplorerProfilesPage() {
         title="Explorer profiles"
         description="People who took the Explorer quiz. Warm leads: they told us where they dream of going."
         actions={
-          <ButtonLink href="/api/admin/submissions/export/" icon="download" download>
+          <DownloadButton href="/api/admin/submissions/export/" fallbackName="onex-explorer-leads.csv" what="the explorer export">
             Export all (CSV)
-          </ButtonLink>
+          </DownloadButton>
         }
       />
       <DataTable

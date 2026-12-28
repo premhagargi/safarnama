@@ -18,7 +18,7 @@ export default function Page() {
           <div className="grid gap-4">
             <p className="t-meta text-crimson">Collection 01 · Preview</p>
             <h1 className="t-display-m text-ink">
-              Made for the road.
+              Made for <em className="italic text-crimson">the road.</em>
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-ink-muted">
               A few well-made things to carry, wear and keep. The shop opens soon.

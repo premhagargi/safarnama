@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { ApiError, api, guestMessage } from "@/lib/client-api";
 import { rupees } from "@/lib/format";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import { allTrips, tripPath } from "@/data/queries";
@@ -54,6 +54,7 @@ export function BookingStatus() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const [waited, setWaited] = useState(0);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!n) return;
@@ -78,14 +79,19 @@ export function BookingStatus() {
         setWaited(elapsed);
         if (!settled && elapsed < POLL_FOR) setTimeout(load, POLL_MS);
       } catch (e) {
-        if (!stop) setErr(e instanceof ApiError ? e : new ApiError("Something went wrong.", 0));
+        if (stop) return;
+        const failure = e instanceof ApiError ? e : new ApiError("We couldn't reach the server. Check your connection and try again.", 0, "NETWORK");
+        setErr(failure);
+        // A dropped connection mid-check shouldn't freeze "Confirming your payment": keep asking while the window lasts.
+        const transient = failure.status === 0 || failure.status === 408 || failure.status >= 500;
+        if (transient && Date.now() - started < POLL_FOR) setTimeout(load, POLL_MS);
       }
     }
     load();
     return () => {
       stop = true;
     };
-  }, [n]);
+  }, [n, attempt]);
 
   if (!n) {
     return <Notice title="Which booking is this?" body="Open this page from your confirmation, or send us your booking number." action={{ href: "/account/trips/", label: "See your trips" }} />;
@@ -93,12 +99,12 @@ export function BookingStatus() {
   if (err && !booking) {
     return err.status === 401 || err.status === 403 ? (
       <Notice
-        title="We can only show this on the device you booked from."
-        body={`Booking ${n} is safe. For privacy, its details open on the device and browser you reserved it from. If you need anything, send us the booking number.`}
-        action={{ href: "/enquire/", label: "Contact us" }}
+        title="Sign in to see this booking."
+        body={`Booking ${n} is safe. For privacy, its details open in the account you booked with, or on the device and browser you reserved it from. If you need anything, send us the booking number.`}
+        action={{ href: "/account/trips/", label: "Sign in" }}
       />
     ) : (
-      <Notice title="We couldn’t load this booking." body={err.message} action={{ href: "/account/trips/", label: "See your trips" }} />
+      <Notice title="We couldn’t load this booking." body={guestMessage(err, "Check your connection and try again.")} retry={() => { setErr(null); setAttempt((a) => a + 1); }} />
     );
   }
   if (!booking) return <BookingSkeleton />;
@@ -160,12 +166,15 @@ function Landed({ booking, waited }: { booking: Booking; waited: number }) {
     const url = trip ? `${window.location.origin}${tripPath(trip)}` : window.location.origin;
     const text = `I'm going to ${place}${dates ? `, ${dates}` : ""}, with One X Destiny.`;
     if (navigator.share) {
+      // Closing the share sheet rejects too; that's the guest's choice, not an error.
       navigator.share({ title: tripName, text, url }).catch(() => null);
-    } else if (navigator.clipboard) {
+    } else if (navigator.clipboard?.writeText) {
       navigator.clipboard
         .writeText(`${text} ${url}`)
-        .then(() => toast.success("Copied, ready to paste"))
-        .catch(() => toast.error("Couldn't copy. You can share the trip page instead."));
+        .then(() => toast.success("Copied, ready to paste", { description: url }))
+        .catch(() => toast.error("Couldn't copy", { description: `Share this link instead: ${url}` }));
+    } else {
+      toast.info("Share this link", { description: url });
     }
   };
 
@@ -262,8 +271,9 @@ function useDocsNeeded(bookingNumber: string, on: boolean): TripDocs | null | un
 function CopyNumber({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
+    if (!navigator.clipboard?.writeText) return void toast.info("Your booking number", { description: value });
     navigator.clipboard
-      ?.writeText(value)
+      .writeText(value)
       .then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
@@ -316,12 +326,16 @@ export function BookingSkeleton() {
   );
 }
 
-function Notice({ title, body, action }: { title: string; body: string; action?: { href: string; label: string } }) {
+function Notice({ title, body, action, retry }: { title: string; body: string; action?: { href: string; label: string }; retry?: () => void }) {
   return (
-    <div className="grid max-w-2xl justify-items-start gap-4 py-8 lg:py-16">
+    <div role={retry ? "alert" : undefined} className="grid max-w-2xl justify-items-start gap-4 py-8 lg:py-16">
       <h1 className="text-[clamp(1.75rem,7.8vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-ink text-balance">{title}</h1>
       <p className="text-base leading-snug text-ink-soft lg:text-lg">{body}</p>
-      {action ? <Link href={action.href} className="btn btn-crimson mt-2">{action.label}</Link> : null}
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        {retry ? <button type="button" onClick={retry} className="btn btn-crimson">Try again</button> : null}
+        {action ? <Link href={action.href} className={retry ? "btn btn-ghost-paper" : "btn btn-crimson"}>{action.label}</Link> : null}
+        {retry && !action ? <Link href="/account/trips/" className="btn btn-ghost-paper">See your trips</Link> : null}
+      </div>
     </div>
   );
 }

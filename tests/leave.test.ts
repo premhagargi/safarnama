@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { leaveTripsByCity, leaveTripsFrom } from "@/data/leave-trips";
 import { getTrip } from "@/data/queries";
 import { countWord, dateSpan, firstDayAway, holidayWithin, leaveDays, leavesOn } from "@/lib/leave";
 
@@ -33,37 +32,6 @@ describe("Days of leave", () => {
     expect(countWord(2)).toBe("Two");
     expect(countWord(14)).toBe("14");
   });
-});
-
-describe("Trips by leave", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-23T12:00:00+05:30"));
-  });
-  afterEach(() => vi.useRealTimers());
-
-  it("puts the trip that costs least leave first, at that city's price and date", () => {
-    const [first] = leaveTripsFrom("mumbai");
-    expect(first).toMatchObject({ place: "Singapore", leave: 2, days: 5, start: "2027-01-22", price: 64500, holiday: "Republic Day" });
-  });
-
-  it("lists each trip once, in order, and only on dates still open from that city", () => {
-    for (const [city, trips] of Object.entries(leaveTripsByCity())) {
-      expect(trips.length, city).toBeGreaterThan(0);
-      expect(new Set(trips.map((t) => t.slug)).size).toBe(trips.length);
-      expect(trips.map((t) => t.leave)).toEqual(trips.map((t) => t.leave).toSorted((a, b) => a - b));
-      for (const t of trips) {
-        const trip = getTrip(t.slug);
-        const dep = trip.departures.find((d) => t.href.endsWith(`?dep=${encodeURIComponent(d.id)}`));
-        expect(dep, t.href).toBeTruthy();
-        expect(dep!.start > "2026-12-23").toBe(true);
-        const row = t.ownWay ? dep!.origins[0] : dep!.origins.find((o) => o.city === city);
-        expect(row?.pricePerPerson).toBe(t.price);
-        expect(["open", "confirmed"]).toContain(row?.status);
-      }
-    }
-  });
-
 });
 
 describe("Setting off the day before", () => {

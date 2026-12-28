@@ -1,16 +1,19 @@
 "use client";
 
-import { Suspense, useCallback, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/client-api";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Sidebar } from "@/components/admin/shell/Sidebar";
 import { Header } from "@/components/admin/shell/Header";
-import { Login } from "@/components/admin/shell/Login";
+import { Login, type TeamMember } from "@/components/admin/shell/Login";
+import { SessionExpiredDialog } from "@/components/admin/shell/SessionExpiredDialog";
 import { Spinner } from "@/components/admin/ui/Spinner";
 import { Button } from "@/components/admin/ui/Button";
-import { errorMessage } from "@/lib/admin/ui/errors";
+import { errorMessage, isSessionExpired } from "@/lib/admin/ui/errors";
+import { toastError, SESSION_TOAST_ID } from "@/lib/admin/error-toast";
+import { onSessionExpired, reportIfSessionExpired } from "@/lib/admin/session-expiry";
 
 function FullScreenStatus({ label }: { label: string }) {
   return (
@@ -23,8 +26,6 @@ function FullScreenStatus({ label }: { label: string }) {
     </div>
   );
 }
-
-type TeamMember = { id: string; email: string; name: string | null; role: "ADMIN" | "SUPER_ADMIN" };
 
 const SESSION_KEY = ["admin-session"] as const;
 
@@ -50,7 +51,15 @@ function AdminShell({ children }: { children: ReactNode }) {
       try {
         return await api<TeamMember>("/api/admin/auth/me");
       } catch (e) {
-        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          // Signed in a moment ago: keep the page and ask for the password on top of it.
+          const previous = queryClient.getQueryData<TeamMember | null>(SESSION_KEY);
+          if (previous && e.status === 401) {
+            reportIfSessionExpired(e);
+            return previous;
+          }
+          return null;
+        }
         throw e;
       }
     },
@@ -58,7 +67,25 @@ function AdminShell({ children }: { children: ReactNode }) {
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [expired, setExpired] = useState(false);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+
+  // Any request that comes back "signed out" (a list, a save, a refund) raises the same prompt.
+  useEffect(() => {
+    const raise = () => setExpired(true);
+    const offSignal = onSessionExpired(raise);
+    const offQueries = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error" && isSessionExpired(event.action.error)) raise();
+    });
+    const offMutations = queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error" && isSessionExpired(event.action.error)) raise();
+    });
+    return () => {
+      offSignal();
+      offQueries();
+      offMutations();
+    };
+  }, [queryClient]);
 
   if (session.isPending) return <FullScreenStatus label="Checking your session…" />;
 
@@ -93,14 +120,33 @@ function AdminShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await api("/api/admin/auth/logout", { method: "POST" });
-      dropEverythingButSession(queryClient);
-      queryClient.setQueryData(SESSION_KEY, null);
-      toast.success("Signed out");
     } catch (err) {
-      toast.error("Sign-out failed", { description: errorMessage(err) });
-    } finally {
-      setSigningOut(false);
+      // An ended session is already signed out; anything else means the cookie may still be set.
+      if (!isSessionExpired(err)) {
+        toastError("Couldn't sign you out", err, { state: "You're still signed in on this device." });
+        setSigningOut(false);
+        return;
+      }
     }
+    dropEverythingButSession(queryClient);
+    queryClient.setQueryData(SESSION_KEY, null);
+    setExpired(false);
+    toast.dismiss(SESSION_TOAST_ID);
+    toast.success("Signed out");
+    setSigningOut(false);
+  };
+
+  const handleSignedInAgain = (member: TeamMember) => {
+    const samePerson = member.id === me.id;
+    // Someone else signing in on this screen starts clean; the same admin keeps everything.
+    if (!samePerson) dropEverythingButSession(queryClient);
+    queryClient.setQueryData(SESSION_KEY, member);
+    setExpired(false);
+    toast.dismiss(SESSION_TOAST_ID);
+    void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    toast.success(samePerson ? "Signed in again" : `Signed in as ${member.name?.trim() || member.email}`, {
+      description: samePerson ? "Carry on where you left off. Anything that failed while you were signed out needs one more press." : undefined,
+    });
   };
 
   return (
@@ -137,6 +183,9 @@ function AdminShell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
+      {expired && (
+        <SessionExpiredDialog email={me.email} onSignedIn={handleSignedInAgain} onSignOut={handleSignOut} signingOut={signingOut} />
+      )}
     </>
   );
 }

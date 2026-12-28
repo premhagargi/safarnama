@@ -4,7 +4,9 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/admin/ui/cn";
 import { formatCount } from "@/lib/admin/ui/format";
 import { LoadingArea, Spinner } from "./Spinner";
-import { ErrorState } from "./EmptyState";
+import { EmptyState, ErrorState } from "./EmptyState";
+import { Icon } from "./Icon";
+import { errorMessage } from "@/lib/admin/ui/errors";
 import { Button } from "./Button";
 import { Select } from "./Field";
 
@@ -74,6 +76,10 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const hasRows = Boolean(rows && rows.length > 0);
   const showError = Boolean(error) && !hasRows;
+  // A refetch (next page, new filter, refresh) failed while older rows are still on screen.
+  const staleError = Boolean(error) && hasRows && !isFetching;
+  // A page number past the end (an old link, or rows removed since): say so instead of "nothing yet".
+  const pastTheEnd = !hasRows && !error && pagination && pagination.total > 0 && pagination.page > 1;
 
   const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: T) => {
     if (event.target !== event.currentTarget) return;
@@ -89,6 +95,19 @@ export function DataTable<T>({
       className="relative min-w-0 overflow-clip rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       {toolbar}
+      {staleError && (
+        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-red-200 bg-red-50 px-4 py-2 text-[13px] text-red-900 sm:px-5">
+          <Icon name="alert" size={14} className="shrink-0 text-red-600" />
+          <p className="min-w-0 flex-1">
+            <span className="font-medium">Couldn&rsquo;t load the latest.</span> {errorMessage(error)} The rows below are from before.
+          </p>
+          {onRetry && (
+            <Button size="sm" variant="secondary" icon="refresh" onClick={onRetry}>
+              Try again
+            </Button>
+          )}
+        </div>
+      )}
       {/* The page scrolls, not a box inside it: a fixed-height box cut the list and its page controls off on shorter screens.
           Sideways scrolling stays for narrow screens; the page controls stick to the bottom of the window (below). */}
       <div className="relative">
@@ -123,6 +142,21 @@ export function DataTable<T>({
               <tr>
                 <td colSpan={columns.length}>
                   <ErrorState error={error} onRetry={onRetry} />
+                </td>
+              </tr>
+            ) : pastTheEnd ? (
+              <tr>
+                <td colSpan={columns.length}>
+                  <EmptyState
+                    icon="search"
+                    title={`There's no page ${pagination!.page}`}
+                    description={`This list has ${pluralizePages(pagination!.totalPages)} now.`}
+                    action={
+                      <Button onClick={() => pagination!.onPageChange(Math.max(1, pagination!.totalPages))}>
+                        Go to page {Math.max(1, pagination!.totalPages)}
+                      </Button>
+                    }
+                  />
                 </td>
               </tr>
             ) : !hasRows ? (
@@ -178,6 +212,8 @@ export function DataTable<T>({
     </section>
   );
 }
+
+const pluralizePages = (n: number) => (n === 1 ? "1 page" : `${formatCount(n)} pages`);
 
 function PaginationBar({
   page,

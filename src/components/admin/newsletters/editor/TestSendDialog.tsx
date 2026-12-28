@@ -8,6 +8,7 @@ import { Icon } from "@/components/admin/ui/Icon";
 import { Callout } from "@/components/admin/ui/Callout";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { newsletterApi } from "../api";
 import { MODE_COPY, type NewsletterDetail, type SendMode } from "../types";
 
@@ -39,6 +40,7 @@ export function TestSendDialog({
   const tooMany = addresses.length > 5;
 
   const send = async () => {
+    if (busy) return;
     setBusy(true);
     setError(null);
     setResults(null);
@@ -50,7 +52,8 @@ export function TestSendDialog({
       setResults(res.results);
       setWarnings(res.warnings.length);
     } catch (e) {
-      setError(errorMessage(e, "The test didn't send."));
+      reportIfSessionExpired(e);
+      setError(errorMessage(e, "The test didn't send. Try again."));
     } finally {
       setBusy(false);
     }
@@ -67,6 +70,7 @@ export function TestSendDialog({
     <Modal
       open={open}
       onClose={close}
+      busy={busy}
       size="sm"
       title="Send a test"
       description={mode ? MODE_COPY[mode].line : undefined}

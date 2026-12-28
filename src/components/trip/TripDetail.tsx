@@ -1,43 +1,36 @@
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import Link from "next/link";
+import { Reveal } from "@/components/scroll/primitives";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Faq } from "@/components/ui/Faq";
-import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
+import { Icon } from "@/components/ui/Icon";
 import { TripCard } from "./TripCard";
-import { TripCover } from "./TripCover";
-import { TripPhotos } from "./TripGallery";
+import { TripGallery } from "./TripGallery";
+import { PlaceName } from "./PlaceName";
 import { TripPhoto } from "./TripPhoto";
 import { TripRatingLink } from "./TripRating";
 import { TripReviews } from "./TripReviews";
 import { ItineraryDays } from "./Itinerary";
-import { TripTabs, TripTopBar, type TripTab } from "./TripBars";
-import { MobileBookingBar, ReadMore, TripDates, TripGlance, TripPriceCard } from "./TripInteractive";
+import { MobileBookingBar, ReadMore, StartsFrom, TripDates, TripPriceCard } from "./TripInteractive";
+import { TripShareButton } from "./TripShareButton";
+import { TripFavouriteButton } from "./TripFavouriteButton";
 import { getDestination } from "@/data/destinations";
 import { photosFor, photosForHighlights } from "@/data/media";
 import { relatedTripsFor, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { tripReviews } from "@/lib/reviews/public";
 import { tripLd } from "@/lib/seo";
-import { clock12 } from "@/lib/trip-stage";
 
-/** "Day 02 · 16:30" as people say it: "Day 2, 4:30 pm". */
-function whenText(when: string): string {
-  const m = /^Day\s+0*(\d+)\s*·\s*(\d{2}:\d{2})$/.exec(when);
-  return m ? `Day ${m[1]}, ${clock12(m[2])}` : when;
-}
-
-/** "Day 1 · from 13:00 · Shillong, Laitumkhrah" as "Shillong, Laitumkhrah, from 1 pm". */
-function meetText(raw: string): [string, string] | null {
-  const m = /^Day\s+0*(\d+)\s*·\s*(from\s+)?(\d{2}:\d{2})\s*·\s*(.+)$/.exec(raw);
-  return m ? [`You meet on day ${m[1]}`, `${m[4]}, ${m[2] ?? ""}${clock12(m[3])}`] : null;
-}
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="grid scroll-mt-[124px] grid-cols-[minmax(0,1fr)] gap-5 lg:gap-7">
-      <h2 id={`${id}-h`} className="h-section text-ink">
-        {title}
-      </h2>
+    <section id={id} aria-labelledby={`${id}-h`} className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <Reveal>
+        <h2 id={`${id}-h`} data-reveal-item data-split className="t-heading-l text-ink">
+          {title}
+        </h2>
+      </Reveal>
       {children}
     </section>
   );
@@ -47,176 +40,222 @@ export async function TripDetail({ trip }: { trip: Trip }) {
   const reviews = await tripReviews(trip.slug);
   const dest = getDestination(trip.destination);
   const photos = photosFor(trip.destination, dest.city);
-  const section = trip.type === "tour" ? { name: "Tours", href: "/tours/" } : { name: "Vacations", href: "/vacations/" };
-  const related = relatedTripsFor(trip, 3);
+  const section =
+    trip.type === "tour"
+      ? { name: "Tours", href: "/tours/" }
+      : { name: "Vacations", href: "/vacations/" };
+  const related = relatedTripsFor(trip, 4);
   const [lead, ...more] = trip.why;
   const highlights = trip.experiences.slice(0, 3);
-  // Pictures only when each highlight has one that shows it; otherwise the one-line stories carry it.
+  // Pictures only when each highlight has one that shows it; otherwise the cards carry their one-line story.
   const highlightPhotos = photosForHighlights(highlights, photos);
+  const tags = [`${trip.pace} pace`, trip.groupSize, ...trip.bestFor.split(",").map((t) => capitalise(t.trim()))];
 
-  const meet = meetText(trip.assembly);
-  const facts: [string, string][] = [
-    ["Pace", trip.pace],
-    [trip.type === "tour" ? "Group" : "Who", trip.groupSize],
-    ["Good for", trip.bestFor],
-    ...(meet ? [meet] : []),
-  ];
-
-  const included: { title: string; items: string[]; muted?: boolean }[] = [
+  const included: { title: string; items: string[]; text: string; muted?: boolean }[] = [
     {
       title: "Stay",
-      items: [trip.stay.type, trip.stay.name, trip.stay.room, `Check in ${whenText(trip.stay.checkIn)}`, `Check out ${whenText(trip.stay.checkOut)}`],
+      items: [trip.stay.type, trip.stay.name, trip.stay.room, `Check-in ${trip.stay.checkIn.replace(" · ", ", ")}`, `Check-out ${trip.stay.checkOut.replace(" · ", ", ")}`],
+      text: "",
     },
-    { title: "Meals", items: [trip.food.summary, ...trip.food.detail] },
-    { title: "Included", items: trip.included },
-    { title: "Not included", items: trip.excluded, muted: true },
+    { title: "Meals", items: trip.food.detail, text: [`${trip.food.summary}.`, ...trip.food.detail].join(" ") },
+    { title: "Included", items: trip.included, text: "" },
+    { title: "Not included", items: trip.excluded, text: "", muted: true },
   ];
 
-  const tabs: TripTab[] = [
-    { id: "dates", label: "Dates" },
-    { id: "overview", label: "The trip" },
-    ...(photos.length > 1 ? [{ id: "photos", label: "Photos", count: photos.length }] : []),
-    { id: "itinerary", label: "Day by day" },
-    ...(reviews ? [{ id: "reviews", label: "Reviews" }] : []),
-    { id: "stay", label: "Included" },
-    { id: "faq", label: "Questions" },
+  const facts: [string, React.ReactNode][] = [
+    ["Duration", `${trip.days} days · ${trip.nights} nights`],
+    ["Starts from", <StartsFrom key="from" trip={trip} />],
+    ["Trip type", trip.type === "tour" ? "Curated tour" : "Private vacation"],
   ];
 
   return (
-    <div className="surface-paper relative overflow-x-clip">
+    <div className="relative">
       <JsonLd data={tripLd(trip, dest)} />
 
-      <TripCover trip={trip} destination={dest} section={section} photos={photos}>
-        {reviews ? <TripRatingLink average={reviews.average} count={reviews.count} tone="night" /> : null}
-      </TripCover>
+      <div className="surface-paper overflow-x-clip">
+        <div className="lg:mx-auto lg:w-full lg:max-w-[1200px] lg:px-6 lg:pt-6">
+          <div className="px-5 py-3 lg:px-0 lg:pt-0">
+            <Breadcrumbs items={[section, { name: dest.city, href: tripPath(trip) }]} tone="paper" />
+          </div>
 
-      <TripTopBar trip={trip} destination={dest} back={section} />
+          <TripGallery
+            photos={photos}
+            title={trip.name}
+            moveId={trip.slug}
+            mobileControls={
+              <>
+                <Link
+                  href={section.href}
+                  data-back
+                  aria-label="Back"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-night-900/75 text-ivory backdrop-blur-xs transition-transform active:scale-95"
+                >
+                  <Icon name="arrow" size={18} className="rotate-180" />
+                </Link>
+                <div className="flex items-center gap-2">
+                  <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="circle" />
+                  <TripShareButton trip={trip} destination={dest} variant="circle" />
+                </div>
+              </>
+            }
+          />
 
-      <div className="trip-sheet trip-sheet--moves">
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 px-5 pb-20 pt-5 md:px-8 lg:gap-20 lg:pb-28 lg:pt-8 xl:px-14">
-        <div className="hidden lg:-mb-14 lg:block">
-          <Breadcrumbs items={[section, { name: trip.name.split(":")[0].trim(), href: tripPath(trip) }]} tone="paper" />
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 xl:gap-24">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:gap-20">
-            <div className="-mb-6 lg:-mb-12"><TripGlance trip={trip} /></div>
-            <TripTabs tabs={tabs} />
-            <Section id="dates" title="Pick a date">
-              <TripDates trip={trip} />
-            </Section>
-
-            <Section id="overview" title="The trip">
-              <ReadMore lead={<p className="measure">{lead}</p>}>
-                {more.map((p) => (
-                  <p key={p} className="measure">
-                    {p}
+          {/* One column on mobile, content plus booking card on desktop */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-12 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:px-0 lg:pb-20 lg:pt-12">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 lg:gap-20">
+              <header className="grid min-w-0 gap-5">
+                <div className="grid gap-2">
+                  <p className="t-meta text-ink-muted">
+                    {dest.city}, {dest.region}
                   </p>
-                ))}
-                <blockquote className="measure mt-2 text-xl font-semibold leading-snug tracking-[-0.015em] text-ink lg:text-2xl">
-                  “{trip.curatorNote}”
-                  <footer className="mt-2 text-base font-normal tracking-normal text-ink-muted">From the person who planned this trip</footer>
-                </blockquote>
-              </ReadMore>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 pt-2 md:grid-cols-4">
-                {facts.map(([k, v]) => (
-                  <div key={k} className="min-w-0">
-                    <dt className="text-[0.9375rem] text-ink-muted">{k}</dt>
-                    <dd className="mt-0.5 text-base font-semibold leading-snug text-ink">{v}</dd>
+                  <h1 className="t-display-m text-ink lg:text-[4rem] lg:font-extrabold lg:leading-[1.04]"><PlaceName title={trip.name} moveId={trip.slug} /></h1>
+                  {reviews && <TripRatingLink average={reviews.average} count={reviews.count} />}
+                </div>
+
+                <dl className="grid grid-cols-2 border-y border-paper-line sm:grid-cols-3">
+                  {facts.map(([label, value]) => (
+                    <div key={label} className="min-w-0 border-l border-paper-line px-4 py-4 first:border-l-0 first:pl-0 last:hidden sm:px-5 sm:py-5 sm:last:block">
+                      <dt className="t-meta text-ink-muted">{label}</dt>
+                      <dd className="mt-1.5 text-[1.0625rem] font-bold text-ink">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <p className="measure t-body-l text-ink-soft">{trip.subline}</p>
+
+                <ul className="flex flex-wrap gap-2.5">
+                  {tags.map((tag) => (
+                    <li key={tag} className="rounded-full border border-paper-line px-4 py-1.5 t-body-sm font-semibold text-ink">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </header>
+
+              <Section id="dates" title="Dates">
+                <TripDates trip={trip} />
+              </Section>
+
+              <Section id="overview" title="The trip">
+                <ReadMore lead={<p className="measure">{lead}</p>}>
+                  {more.map((p) => (
+                    <p key={p} className="measure">
+                      {p}
+                    </p>
+                  ))}
+                  <blockquote className="measure border-l-2 border-crimson pl-5 font-[family-name:var(--font-display)] text-[1.35rem] italic leading-snug text-ink">
+                    “{trip.curatorNote}”<footer className="t-meta mt-2 not-italic text-ink-muted">Curator’s note</footer>
+                  </blockquote>
+                </ReadMore>
+              </Section>
+
+              <Section id="experiences" title="Highlights">
+                <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+                  {highlights.map((e, i) => (
+                    <li key={e.name} className="w-[72%] flex-none snap-start overflow-hidden rounded-3xl border border-paper-line bg-paper-0 sm:w-auto">
+                      {highlightPhotos ? (
+                        <div className="relative aspect-[2.15/1] bg-paper-100">
+                          <TripPhoto
+                            photo={highlightPhotos[i]}
+                            sizes="(min-width: 1024px) 250px, (min-width: 640px) 33vw, 100vw"
+                          />
+                        </div>
+                      ) : null}
+                      <div className={`grid gap-0.5 ${highlightPhotos ? "p-3.5" : "gap-1.5 p-5"}`}>
+                        <p className="tnum text-[0.8125rem] font-semibold text-ink-muted">{e.when}</p>
+                        <h3 className="t-body font-bold text-ink">{e.name}</h3>
+                        {highlightPhotos ? null : <p className="t-body-sm text-ink-soft">{e.line}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="itinerary" title="Day by day">
+                <ItineraryDays trip={trip} photos={photos} />
+              </Section>
+
+              {reviews && (
+                <Section id="reviews" title="From our guests">
+                  <TripReviews tripSlug={trip.slug} data={reviews} />
+                </Section>
+              )}
+
+              <div className="grid gap-12">
+                <details id="stay" className="group border-y border-paper-line">
+                  <summary className="flex cursor-pointer items-center justify-between gap-4 py-4">
+                    <span className="grid gap-1">
+                      <h2 className="t-heading-l text-ink">What’s included</h2>
+                      <span className="t-body-sm text-ink-muted">
+                        {trip.included.length} inclusions · stay · meals
+                      </span>
+                    </span>
+                    <span className="grid h-11 w-11 flex-none place-items-center rounded-full border border-paper-line">
+                      <Icon name="chevron" size={16} className="transition-transform group-open:rotate-180" />
+                    </span>
+                  </summary>
+                  <div className="grid gap-x-9 pb-6 md:grid-cols-2">
+                    {included.map((g) => (
+                      <div key={g.title} className="flex gap-3.5 border-t border-paper-line py-4">
+                        <span
+                          className={`tnum grid h-9 w-9 flex-none place-items-center rounded-full border border-paper-line t-body-sm font-bold ${
+                            g.muted ? "text-ink-muted" : "bg-paper-100 text-ink"
+                          }`}
+                        >
+                          {g.items.length}
+                        </span>
+                        <div className="grid min-w-0 content-start gap-1">
+                          <h3 className="t-body font-bold text-ink">{g.title}</h3>
+                          <p className="t-body-sm leading-relaxed text-ink-muted">{g.text || g.items.join(" · ")}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+
+                <Section id="faq" title="Questions about this trip">
+                  <Faq items={trip.faqs} icon="chevron" />
+                  <p className="t-body-sm text-ink-muted">
+                    Cancellation terms are in plain words on our{" "}
+                    <Link href="/policies/cancellation/" className="text-ink underline underline-offset-4">
+                      cancellation policy
+                    </Link>
+                    .
+                  </p>
+                </Section>
+              </div>
+            </div>
+
+            <aside className="sticky top-24 hidden self-start lg:block" aria-label="Booking">
+              <TripPriceCard trip={trip} destination={dest} />
+            </aside>
+          </div>
+        </div>
+
+        <section className="border-t border-paper-line pb-24 pt-16 lg:py-20" aria-labelledby="related-h">
+          <div className="mx-auto grid w-full min-w-0 max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-3 sm:px-8 lg:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="related-h" className="t-display-m text-ink">
+                Also <em className="font-normal italic">worth keeping.</em>
+              </h2>
+              <Link href={section.href} className="link-arrow">
+                All {section.name} <Icon name="arrow" size={16} />
+              </Link>
+            </div>
+            <div className="w-full max-w-full overflow-hidden">
+              <div className="rail" role="list">
+                {related.map((t) => (
+                  <div role="listitem" key={t.slug}>
+                    <TripCard trip={t} />
                   </div>
                 ))}
-              </dl>
-            </Section>
-
-            <section id="photos" aria-label="Photos" className="min-w-0 scroll-mt-[124px]">
-              <TripPhotos photos={photos} title={trip.name} />
-            </section>
-
-            <Section id="experiences" title="What you’ll remember">
-              <ul className={`grid gap-x-8 gap-y-7 ${highlightPhotos ? "sm:grid-cols-3" : ""}`}>
-                {highlights.map((e, i) => (
-                  <li key={e.name} className={highlightPhotos ? "" : "grid gap-0.5 border-b border-paper-line/70 pb-6 last:border-0 last:pb-0 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-6"}>
-                    {highlightPhotos ? (
-                      <div className="relative mb-4 aspect-[4/3.4] overflow-hidden rounded-[24px] bg-paper-100">
-                        <TripPhoto photo={highlightPhotos[i]} sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 100vw" />
-                      </div>
-                    ) : null}
-                    <p className="tnum text-[0.9375rem] leading-7 text-ink-muted">{whenText(e.when)}</p>
-                    <div>
-                      <h3 className="text-lg font-semibold leading-snug tracking-[-0.01em] text-ink lg:text-xl">{e.name}</h3>
-                      <p className="mt-1 text-base leading-snug text-ink-soft">{e.line}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-
-            <Section id="itinerary" title="Day by day">
-              <ItineraryDays trip={trip} photos={photos} />
-            </Section>
-
-            {reviews ? (
-              <Section id="reviews" title="From people who went">
-                <TripReviews tripSlug={trip.slug} data={reviews} />
-              </Section>
-            ) : null}
-
-            <Section id="stay" title="What’s included">
-              <div className="border-t border-paper-line/70">
-                {included.map((g) => (
-                  <details key={g.title} className="group border-b border-paper-line/70">
-                    <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 py-3.5">
-                      <span className="min-w-0">
-                        <span className="block text-lg font-semibold tracking-[-0.01em] text-ink">{g.title}</span>
-                        <span className="block truncate text-base text-ink-muted group-open:hidden">{g.items[0]}{g.items.length > 1 ? `, and ${g.items.length - 1} more` : ""}</span>
-                      </span>
-                      <HouseIcon name="chevronDown" size={20} className="flex-none text-ink-muted transition-transform duration-base ease-emphasis group-open:rotate-180 motion-reduce:transition-none" />
-                    </summary>
-                    <ul className="grid gap-2 pb-6 text-base leading-snug text-ink-soft">
-                      {g.items.map((it) => (
-                        <li key={it} className="grid grid-cols-[20px_minmax(0,1fr)] gap-3">
-                          <HouseIcon name={g.muted ? "close" : "check"} size={18} className={`mt-[3px] ${g.muted ? "text-ink-muted" : "text-ok-paper"}`} />
-                          {it}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
               </div>
-            </Section>
-
-            <Section id="faq" title="Questions about this trip">
-              <Faq items={trip.faqs} icon="chevron" />
-              <Link href="/policies/cancellation/" className="inline-flex min-h-11 items-center justify-self-start text-base font-semibold text-crimson underline-offset-4 hover:underline">
-                What you get back if you cancel
-              </Link>
-            </Section>
+            </div>
           </div>
-
-          <aside className="sticky top-24 hidden self-start lg:block" aria-label="Price and booking">
-            <TripPriceCard trip={trip} destination={dest} />
-          </aside>
-        </div>
-
-        <section aria-labelledby="related-h" className="min-w-0 border-t border-paper-line/70 pt-12 lg:pt-16">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 id="related-h" className="h-section text-ink">
-              You might like these too
-            </h2>
-            <Link href={section.href} className="link-arrow">
-              All {section.name.toLowerCase()} <HouseIcon name="arrowRight" size={18} />
-            </Link>
-          </div>
-          <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-9 lg:grid-cols-3 lg:gap-x-8">
-            {related.map((t) => (
-              <li key={t.slug}>
-                <TripCard trip={t} />
-              </li>
-            ))}
-          </ul>
         </section>
       </div>
-      </div>
 
+      {/* Mobile thumb-zone bar + smooth bottom sheet drawer */}
       <MobileBookingBar trip={trip} />
     </div>
   );

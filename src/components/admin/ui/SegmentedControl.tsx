@@ -12,18 +12,22 @@ export function SegmentedControl<V extends string>({
   options,
   value,
   onChange,
+  disabled = false,
   className,
 }: {
   label: string;
   options: SegmentOption<V>[];
   value: V;
   onChange: (value: V) => void;
+  /** While a change is saving: the group stays visible but takes no input. */
+  disabled?: boolean;
   className?: string;
 }) {
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>('[aria-checked="true"]', value);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
+    if (disabled) return;
     const index = options.findIndex((o) => o.value === value);
     const step = event.key === "ArrowRight" ? 1 : -1;
     const next = options[(index + step + options.length) % options.length];
@@ -36,6 +40,7 @@ export function SegmentedControl<V extends string>({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       ref={containerRef}
       onKeyDown={onKeyDown}
       className={cn("relative inline-flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5", className)}
@@ -55,9 +60,12 @@ export function SegmentedControl<V extends string>({
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             data-value={option.value}
-            onClick={() => onChange(option.value)}
+            disabled={disabled}
+            onClick={() => {
+              if (!selected) onChange(option.value);
+            }}
             className={cn(
-              "relative z-[1] inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors",
+              "relative z-[1] inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors disabled:cursor-wait",
               selected ? "text-stone-900" : "text-stone-600 hover:text-stone-900"
             )}
           >

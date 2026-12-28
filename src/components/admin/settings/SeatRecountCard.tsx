@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/client-api";
 import { useIntentKey } from "@/lib/use-intent-key";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { pluralize } from "@/lib/admin/ui/format";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Button } from "@/components/admin/ui/Button";
@@ -39,6 +40,7 @@ export function SeatRecountCard() {
   if (check.error instanceof ApiError && check.error.status === 403) return null;
 
   const fix = async () => {
+    if (busy) return;
     setBusy(true);
     setFailure(null);
     try {
@@ -59,6 +61,7 @@ export function SeatRecountCard() {
         toast.success(`Fixed ${pluralize(res.fixed, "departure")}`);
       }
     } catch (e) {
+      reportIfSessionExpired(e);
       setFailure(errorMessage(e, "Couldn't fix the seat counts. Nothing was changed. Try again."));
     } finally {
       setBusy(false);
@@ -74,8 +77,9 @@ export function SeatRecountCard() {
         description="Compares each departure's free and held seats with its bookings. Seats sold outside the site, as set in the trip data, stay taken."
       />
       <CardBody>
-        {check.error ? (
+        {check.error && !check.data ? (
           <Callout tone="danger" title="Couldn't check the seat counts">
+            {errorMessage(check.error)}{" "}
             <button type="button" className="font-medium underline underline-offset-2" onClick={() => check.refetch()}>
               Try again
             </button>

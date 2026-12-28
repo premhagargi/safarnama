@@ -6,6 +6,7 @@ import Link from "next/link";
 import DestinationRevealPass from "@/components/card/DestinationRevealPass";
 import { getRandomDestination, RevealDestination } from "@/data/revealDestinations";
 import { toast } from "sonner";
+import { ApiError, guestMessage } from "@/lib/client-api";
 
 const LIFE_CHAPTERS = [
   { id: "a", label: "Student", icon: "🎓" },
@@ -519,20 +520,20 @@ export default function ExplorerForm() {
           setPhoneDuplicateError(duplicateMsg);
           document.getElementById("exp-whatsapp")?.focus();
           document.getElementById("card-reach")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          toast.error("Duplicate phone number", { description: duplicateMsg });
+          toast.error("That number is already on the Explorer list", { description: duplicateMsg });
         } else {
-          const errMsg = json.error || "Unable to send your profile. Please check your network and retry.";
+          const errMsg = guestMessage(new ApiError(typeof json.error === "string" ? json.error : "", res.status), "We couldn't send your profile. Try again.");
           setErrorMessage(errMsg);
-          toast.error("Profile not saved", { description: errMsg });
+          toast.error("Your profile wasn't saved", { description: `${errMsg} Your answers are still here.` });
         }
       }
     } catch (err: unknown) {
       const isTimeout = err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError");
       const netMsg = isTimeout
         ? "Submission took too long. Please check your connection and try again."
-        : "Network connection interrupted. Please try clicking submit again.";
+        : "The connection dropped. Your answers are still here: send again.";
       setErrorMessage(netMsg);
-      toast.error("Connection error", { description: netMsg });
+      toast.error("Your profile wasn't saved", { description: netMsg });
     } finally {
       setIsSubmitting(false);
     }

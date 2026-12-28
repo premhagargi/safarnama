@@ -2,9 +2,11 @@
 
 import { ConsentCheck } from "@/components/legal/ConsentCheck";
 import { useId, useState, type FormEvent } from "react";
-import { ApiError, submitInquiry } from "@/lib/client-api";
+import { submitInquiry, guestMessage } from "@/lib/client-api";
 import { Icon } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
 import { toast } from "sonner";
+import { useFormCheck } from "@/lib/form-check";
 
 export interface PartnerFormProps {
   categories: string[];
@@ -16,9 +18,12 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
   const uid = useId();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const formCheck = useFormCheck();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!formCheck.check(e.currentTarget)) return;
+    if (state === "sending") return;
     setError(null);
     setState("sending");
     const f = new FormData(e.currentTarget);
@@ -43,12 +48,12 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
         },
       });
       setState("sent");
-      toast.success("Application submitted", { description: "We will review your application and reply within seven business days." });
+      toast.success("Application sent", { description: "We reply within seven business days." });
     } catch (err) {
       setState("idle");
-      const msg = err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+      const msg = guestMessage(err, "That didn't go through. Try again.");
       setError(msg);
-      toast.error("Application failed", { description: msg });
+      toast.error("Your application wasn't sent", { description: `${msg} What you typed is still here.` });
     }
   }
 
@@ -63,7 +68,7 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
+    <form onSubmit={onSubmit} onChange={formCheck.clear} noValidate className="grid gap-5">
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${uid}-hp`}>Company website</label>
         <input id={`${uid}-hp`} name="company_website" tabIndex={-1} autoComplete="off" />
@@ -81,9 +86,20 @@ export function PartnerApply({ categories, places }: PartnerFormProps) {
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-cap`}>How many guests can you host at once? <span className="font-normal normal-case tracking-normal opacity-70">(optional)</span></label><input id={`${uid}-cap`} name="capacity" placeholder="e.g. 12 rooms, or a group of 20" /></div>
         <div className="field sm:col-span-2"><label htmlFor={`${uid}-a`}>In a line or two, what makes your place good?</label><textarea id={`${uid}-a`} name="about" rows={4} maxLength={1200} /></div>
       </div>
-      {error ? <p role="alert" className="border-l-2 border-terracotta pl-3 text-[0.9375rem]">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="flex items-start gap-2 text-[0.9375rem]">
+          <Icon name="alert" size={16} className="mt-0.5 shrink-0 text-terracotta" />
+          {error}
+        </p>
+      ) : null}
       <ConsentCheck />
-      <button type="submit" disabled={state === "sending"} className="btn btn-primary-paper justify-self-start">{state === "sending" ? "Sending…" : "Send for review"}</button>
+      {formCheck.error ? (
+        <p role="alert" className="text-[0.8125rem] text-crimson">{formCheck.error}</p>
+      ) : null}
+      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="btn btn-primary-paper min-w-44 justify-self-start">
+        {state === "sending" ? <Spinner size={14} /> : null}
+        {state === "sending" ? "Sending" : "Send for review"}
+      </button>
     </form>
   );
 }

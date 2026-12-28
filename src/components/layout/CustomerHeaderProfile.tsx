@@ -84,12 +84,12 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
     setIsSigningOut(true);
     try {
       await logout();
-      toast.success("Signed out", { description: "Session ended securely." });
+      toast.success("Signed out");
       setDropdownOpen(false);
       refresh();
       router.push("/");
     } catch {
-      toast.error("Sign out failed");
+      toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
     } finally {
       setIsSigningOut(false);
     }
@@ -108,9 +108,9 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               ? "text-ivory hover:text-champagne"
               : "text-ink hover:text-crimson"
           }`}
-          aria-label="Sign in to your account"
+          aria-label="Login to your account"
         >
-          Sign in
+          Login
         </button>
 
         <button
@@ -121,10 +121,10 @@ export function CustomerHeaderProfile({ tone = "paper" }: CustomerHeaderProfileP
               ? "border-ivory/30 bg-night-800/80 text-ivory hover:border-champagne hover:text-champagne hover:bg-night-800"
               : "border-paper-line bg-paper-0 text-ink hover:border-ink"
           }`}
-          aria-label="Sign in to your account"
+          aria-label="Sign In or Access Account"
         >
           <Icon name="user" size={14} className="shrink-0" />
-          <span>Sign in</span>
+          <span>Sign In</span>
         </button>
 
         <AuthModal

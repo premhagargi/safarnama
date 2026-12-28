@@ -3,13 +3,12 @@
 /** Choose how a new newsletter starts. One list on the left, the real email on the right. */
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toastError } from "@/lib/admin/error-toast";
 import { Modal } from "@/components/admin/ui/Modal";
 import { Button } from "@/components/admin/ui/Button";
 import { TEMPLATES, type TemplateKey } from "@/lib/newsletter/templates";
 import { renderNewsletter } from "@/lib/newsletter/render";
 import { useIntentKey } from "@/lib/use-intent-key";
-import { errorMessage } from "@/lib/admin/ui/errors";
 import { cn } from "@/lib/admin/ui/cn";
 import { EmailFrame } from "./editor/EmailFrame";
 import { newsletterApi } from "./api";
@@ -30,13 +29,14 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
   }, [choice]);
 
   const create = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       const { id } = await newsletterApi.create(choice, intent.keyFor({ choice }));
       intent.reset();
       router.push(`/admin/newsletters/${id}`);
     } catch (e) {
-      toast.error("Couldn't start the newsletter", { description: errorMessage(e) });
+      toastError("Couldn't start the newsletter", e);
       setBusy(false);
     }
   };
@@ -44,7 +44,8 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Modal
       open={open}
-      onClose={busy ? () => {} : onClose}
+      onClose={onClose}
+      busy={busy}
       size="lg"
       title="New newsletter"
       description="Pick a starting point. Every word and photo can be changed."

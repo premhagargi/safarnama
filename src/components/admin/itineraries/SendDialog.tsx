@@ -13,6 +13,7 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { Spinner } from "@/components/admin/ui/Spinner";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { useIntentKey } from "@/lib/use-intent-key";
 import type { ItineraryDetail } from "@/lib/itinerary/types";
 import { itineraryApi } from "./api";
@@ -70,6 +71,7 @@ export function SendDialog({
   };
 
   const send = async (detail: ItineraryDetail) => {
+    if (busy) return;
     setBusy(true);
     setError(null);
     const doNotify = notify && emailConfigured;
@@ -79,6 +81,7 @@ export function SendDialog({
       onSent(res.itinerary);
       setPhase({ kind: "sent", detail: res.itinerary, link: `${window.location.origin}${res.sharePath}`, emailed: res.emailed, triedEmail: doNotify });
     } catch (e) {
+      reportIfSessionExpired(e);
       setError(errorMessage(e, "Couldn't send it. Try again."));
     } finally {
       setBusy(false);
@@ -92,6 +95,7 @@ export function SendDialog({
     <Modal
       open={open}
       onClose={close}
+      busy={busy}
       title={phase.kind === "sent" ? `It's with ${name}` : resend ? "Send the update" : "Send to the guest"}
       description={
         phase.kind === "ready"

@@ -178,7 +178,7 @@ export default function AdminClubInvitationsPage() {
         onClose={() => setAccepting(null)}
         onAccepted={async ({ passSerial, emailSent, targetEmail }) => {
           toast.success(`Pass ${passSerial} issued`, {
-            description: emailSent ? `Welcome pack sent to ${targetEmail}.` : "No email was sent.",
+            description: emailSent ? `Welcome pack sent to ${targetEmail}.` : "No email was sent. Share the pass number with them yourself.",
           });
           await refresh();
         }}

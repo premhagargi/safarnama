@@ -24,7 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ORIGINS.map((o) => page(`/from/${o.slug}/`)),
     page("/club/"),
     page("/stories/"),
-    ...STORIES.map((s) => page(`/stories/${s.slug}/`)),
+    // Draft stories are noindex until real reporting replaces them.
+    ...STORIES.filter((s) => !s.provisional).map((s) => page(`/stories/${s.slug}/`)),
     page("/about/"),
     page("/journey/"),
     page("/help/"),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ApiError, api } from "@/lib/client-api";
+import { api, guestMessage } from "@/lib/client-api";
 import type { PublicReview, TripReviewData } from "@/lib/reviews/public";
 import { Stars } from "@/components/ui/Stars";
 
@@ -28,7 +28,7 @@ export function TripReviews({ tripSlug, data }: { tripSlug: string; data: TripRe
       setPage(page + 1);
       setDone(next.reviews.length === 0 || all.length >= data.count);
     } catch (e) {
-      setFailure(e instanceof ApiError ? e.message : "We couldn't load more reviews.");
+      setFailure(guestMessage(e, "We couldn't load more reviews."));
     } finally {
       setBusy(false);
     }

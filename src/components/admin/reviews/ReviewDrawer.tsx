@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/admin/ui/errors";
+import { reportIfSessionExpired } from "@/lib/admin/session-expiry";
 import { formatDate, formatDateTime } from "@/lib/admin/ui/format";
 import { REJECT_REASONS, REPLY_MAX } from "@/lib/reviews/rules";
 import { Stars } from "@/components/ui/Stars";
@@ -38,7 +39,8 @@ export function ReviewDrawer({ review: r, onClose, onChanged }: { review: Review
       await onChanged();
       if (decision.action !== "reply") onClose();
     } catch (e) {
-      setFailure(errorMessage(e, "That didn't go through."));
+      reportIfSessionExpired(e);
+      setFailure(errorMessage(e, "That didn't go through. Try again."));
       await onChanged();
     } finally {
       setBusy(null);

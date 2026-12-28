@@ -64,7 +64,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const photo = <Scene destination={dest} decorative sizes="380px" className="absolute inset-0 h-full w-full" />;
 
   return (
-    <section className="surface-paper pb-20 lg:pb-28 lg:pt-10">
+    <section className="booking-pages surface-paper pb-20 lg:pb-28 lg:pt-10">
       <div className="wrap relative px-5 md:px-8 xl:px-14">
         {upcoming.length ? (
           <Suspense fallback={<BookingPageSkeleton />}>

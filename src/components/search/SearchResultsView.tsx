@@ -349,22 +349,25 @@ export function SearchResultsView({
   // Older shared links can carry "Leisure", which always meant every trip.
   const activeType = !tripType || tripType === "Leisure" ? "All" : tripType;
   const party = `${totalGuests} ${totalGuests === 1 ? "person" : "people"}`;
-  const clearDates = () => {
-    setMonth("all");
-    setFromDate("");
-    setToDate("");
-    syncUrl({ month: "all", from: "", to: "" });
+  const picked: { key: "dates" | "people" | "from"; label: string }[] = [];
+  if (dateSummary) picked.push({ key: "dates", label: dateSummary });
+  if (adults !== 2 || children > 0) picked.push({ key: "people", label: party });
+  if (useOriginFilter && ready) picked.push({ key: "from", label: `From ${originName(origin)}` });
+
+  const clearPicked = (key: (typeof picked)[number]["key"]) => {
+    if (key === "dates") {
+      setMonth("all");
+      setFromDate("");
+      setToDate("");
+      syncUrl({ month: "all", from: "", to: "" });
+    } else if (key === "people") {
+      setAdults(2);
+      setChildren(0);
+      syncUrl({ adults: 2, children: 0 });
+    } else {
+      setUseOriginFilter(false);
+    }
   };
-  const clearPeople = () => {
-    setAdults(2);
-    setChildren(0);
-    syncUrl({ adults: 2, children: 0 });
-  };
-  const picked: { key: string; label: string; clear: () => void }[] = [
-    dateSummary ? { key: "dates", label: dateSummary, clear: clearDates } : null,
-    adults !== 2 || children > 0 ? { key: "people", label: party, clear: clearPeople } : null,
-    useOriginFilter && ready ? { key: "from", label: `From ${originName(origin)}`, clear: () => setUseOriginFilter(false) } : null,
-  ].filter((x) => x !== null);
 
   const title = selectedDestObj ? `Trips to ${selectedDestObj.city}` : query.trim() ? `Trips for “${query.trim()}”` : "Where to next?";
 
@@ -498,7 +501,7 @@ export function SearchResultsView({
               <button
                 key={f.key}
                 type="button"
-                onClick={f.clear}
+                onClick={() => clearPicked(f.key)}
                 aria-label={`Remove filter: ${f.label}`}
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sky-soft pl-4 pr-3 text-[0.9375rem] font-semibold"
               >
@@ -520,7 +523,7 @@ export function SearchResultsView({
           ) : null}
 
           {results.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {results.map((t, idx) => (
                 <li key={t.slug}>
                   <TripCard trip={t} origin={activeOrigin} priority={idx < 3} hrefQuery={buildTripHrefQuery(t)} />
@@ -529,7 +532,7 @@ export function SearchResultsView({
             </ul>
           ) : (
             <div className="grid justify-items-start gap-3 rounded-[32px] bg-honey-soft px-6 py-9 lg:px-10 lg:py-12">
-              <p className="h-section">Nothing matches that yet.</p>
+              <p className="t-heading-l">Nothing matches that yet.</p>
               <p className="max-w-[48ch] text-base text-ink-soft lg:text-lg">Clear what you picked to see every trip, or tell us where you want to go.</p>
               <div className="mt-2 flex flex-wrap gap-2.5">
                 <button type="button" onClick={clearAll} className="btn btn-crimson">Show every trip</button>

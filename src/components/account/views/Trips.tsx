@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { getDestination } from "@/data/destinations";
@@ -8,11 +9,22 @@ import { bookingGroup, bookingStatus, tripFor, useBookings, type BookingGroup } 
 import type { CustomerBooking } from "../types";
 import { Badge, EmptyState, LoadError, Loading, PageTitle, SectionTitle } from "../ui";
 
-const GROUPS: { id: BookingGroup; title: string }[] = [
+type Group = BookingGroup | "recent";
+
+// A trip cancelled in the last few days is news, so it sits above everything else.
+const RECENT_DAYS = 3;
+
+const GROUPS: { id: Group; title: string }[] = [
+  { id: "recent", title: "Recently cancelled" },
   { id: "upcoming", title: "Upcoming" },
   { id: "past", title: "Past trips" },
   { id: "cancelled", title: "Cancelled" },
 ];
+
+function groupOf(b: CustomerBooking, since: string): Group {
+  const group = bookingGroup(b);
+  return group === "cancelled" && b.cancelledAt && b.cancelledAt >= since ? "recent" : group;
+}
 
 /** The soonest upcoming trip leads with its photo; every other booking is a row. */
 function NextTrip({ booking }: { booking: CustomerBooking }) {
@@ -60,9 +72,18 @@ function BookingRow({ booking }: { booking: CustomerBooking }) {
 const bookingHref = (b: CustomerBooking) => `/account/trips/${encodeURIComponent(b.bookingNumber)}/`;
 const bookingName = (b: CustomerBooking) => tripFor(b).trip?.name ?? b.package?.name ?? "Your trip";
 const startOf = (b: CustomerBooking) => tripFor(b).departure?.start ?? "9999";
+const closedAt = (b: CustomerBooking) => b.cancelledAt ?? b.createdAt;
+
+const ORDER: Record<Group, (a: CustomerBooking, b: CustomerBooking) => number> = {
+  upcoming: (a, b) => startOf(a).localeCompare(startOf(b)),
+  past: (a, b) => startOf(b).localeCompare(startOf(a)),
+  cancelled: (a, b) => closedAt(b).localeCompare(closedAt(a)),
+  recent: (a, b) => closedAt(b).localeCompare(closedAt(a)),
+};
 
 export function Trips() {
-  const { data: bookings, isPending, isError, refetch } = useBookings();
+  const { data: bookings, isPending, isError, error, isFetching, refetch } = useBookings();
+  const [since] = useState(() => new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString());
 
   return (
     <>
@@ -70,7 +91,7 @@ export function Trips() {
       {isPending ? (
         <Loading />
       ) : isError ? (
-        <LoadError onRetry={() => void refetch()} />
+        <LoadError what="your trips" error={error} retrying={isFetching} onRetry={() => void refetch()} />
       ) : bookings.length === 0 ? (
         <EmptyState icon="ticket" art="empty_suitcase" title="No trips booked yet" text="When you book a trip, its dates, travellers and receipt appear here.">
           <Link href="/tours/" className="btn btn-crimson">Browse tours</Link>
@@ -79,10 +100,9 @@ export function Trips() {
       ) : (
         <div className="grid gap-12">
           {GROUPS.map((group) => {
-            // Upcoming reads soonest first; what's behind you reads latest first.
-            const items = bookings
-              .filter((b) => bookingGroup(b) === group.id)
-              .sort((a, b) => (group.id === "upcoming" ? startOf(a).localeCompare(startOf(b)) : startOf(b).localeCompare(startOf(a))));
+            // Upcoming reads soonest first, past trips latest first, and cancelled
+            // ones by when they were cancelled, so the one you just cancelled leads.
+            const items = bookings.filter((b) => groupOf(b, since) === group.id).sort(ORDER[group.id]);
             const lead = group.id === "upcoming" ? items[0] : undefined;
             const rest = lead ? items.slice(1) : items;
             return items.length ? (

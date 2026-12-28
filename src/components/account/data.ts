@@ -62,7 +62,7 @@ export function useSignOut() {
       toast.success("Signed out");
       router.push("/");
     } catch {
-      toast.error("Could not sign out. Please try again.");
+      toast.error("Couldn't sign you out", { description: "Check your connection and try again." });
     } finally {
       setSigningOut(false);
     }
@@ -98,8 +98,8 @@ const STATUS: Record<CustomerBooking["status"], { label: string; tone: "ok" | "w
   COMPLETED: { label: "Completed", tone: "ok" },
   CANCELLED: { label: "Cancelled", tone: "off" },
   EXPIRED: { label: "Expired", tone: "off" },
-  REFUND_PENDING: { label: "Refund pending", tone: "warn" },
-  REFUNDED: { label: "Refunded", tone: "off" },
+  REFUND_PENDING: { label: "Cancelled, refund on its way", tone: "warn" },
+  REFUNDED: { label: "Cancelled, refunded", tone: "off" },
 };
 
 export const bookingStatus = (booking: CustomerBooking) =>

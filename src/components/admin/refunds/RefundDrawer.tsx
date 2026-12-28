@@ -89,7 +89,7 @@ export function RefundDrawer({
 
           {refund.gatewayRefundId?.startsWith("rfnd_demo_") ? (
             <DrawerSection title="Bank reference">
-              <p className="text-sm text-stone-600">Recorded in demo mode. No money moved, so there's no bank reference to share.</p>
+              <p className="text-sm text-stone-600">Recorded in demo mode. No money moved, so there&rsquo;s no bank reference to share.</p>
             </DrawerSection>
           ) : (
           <DrawerSection title="Bank reference">

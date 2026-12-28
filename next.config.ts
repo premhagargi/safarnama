@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 /**
+ * Hosts that serve a copy of the site and must stay out of search: every *.vercel.app address except
+ * the project's production one. Once Vercel's production address is a custom domain, that means all of them.
+ */
+function copyHostPattern(): string {
+  const preview = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim().toLowerCase();
+  if (preview || !prod || !prod.endsWith(".vercel.app")) return ".*\\.vercel\\.app";
+  const escaped = prod.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return `(?!${escaped}$).*\\.vercel\\.app`;
+}
+
+/**
  * Full Next.js server & API routes build: supports dynamic Route Handlers (/api/explorer-profile)
  * and seamless serverless / Node deployment.
  */
@@ -34,10 +46,11 @@ const nextConfig: NextConfig = {
       // Preview shop: take this out once products can be bought.
       "/merch/:path*",
     ].map((source) => ({ source, headers: noindex }));
-    // The real address is onexdestiny.com. Vercel's own addresses serve the same pages, so keep them out of search.
+    // Only the production address belongs in search. Preview builds and other vercel.app copies stay out;
+    // the production vercel.app address stays in until a custom domain takes its place.
     const vercelCopy = {
       source: "/:path*",
-      has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
+      has: [{ type: "host" as const, value: copyHostPattern() }],
       headers: noindex,
     };
     // Stops other sites framing ours, content-type guessing, and leaking page
