@@ -4,6 +4,9 @@ export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://onexdestin
 /** The team's number, as shown on the site. */
 export const PHONE = { display: "+91 93801 52451", dial: "+919380152451" } as const;
 
+/** The office, as the site shows it. */
+export const OFFICE = ["Plot No. 34, Subashaya Building, 2nd Floor", "12th Cross, Vidyagiri", "Bagalkot 587102, Karnataka, India"] as const;
+
 /** A page on the site, for what the app doesn't show itself. Site addresses end in a slash. */
 export const sitePage = (path: string) => `${SITE_URL}/${path.replace(/^\/|\/$/g, "")}/`;
 

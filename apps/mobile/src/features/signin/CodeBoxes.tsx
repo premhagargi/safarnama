@@ -1,6 +1,6 @@
-import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
-import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
+import { StyleSheet, TextInput, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 import { QUICK } from "~/theme/motion";
 import { color, space, type } from "~/theme/tokens";
 import { Txt } from "~/ui/Txt";
@@ -33,15 +33,17 @@ export function CodeBoxes({ value, onChange, look, busy, ref }: { value: string;
       {PLACES.map((i) => {
         const here = on && !busy && look !== "right" && i === Math.min(value.length, 5);
         return (
-          <View key={i} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.box, here && styles.here, look === "wrong" && styles.wrong, look === "right" && styles.right]}>
+          <Box key={i} at={i} style={[styles.box, value[i] ? styles.filled : null, here && styles.here, look === "wrong" && styles.wrong, look === "right" && styles.right]}>
             {value[i] ? (
-              <Txt as="title" maxFontSizeMultiplier={1.2} style={styles.digit}>
-                {value[i]}
-              </Txt>
+              <Animated.View entering={calm ? undefined : ZoomIn.duration(150)}>
+                <Txt as="title" maxFontSizeMultiplier={1.2} style={styles.digit}>
+                  {value[i]}
+                </Txt>
+              </Animated.View>
             ) : here ? (
               <Caret />
             ) : null}
-          </View>
+          </Box>
         );
       })}
       <TextInput
@@ -67,6 +69,23 @@ export function CodeBoxes({ value, onChange, look, busy, ref }: { value: string;
   );
 }
 
+const SPLIT = { mass: 1, stiffness: 210, damping: 21 };
+
+/** The boxes start together in the middle, where the email field was, and spread out to their places one after another. */
+function Box({ at, style, children }: { at: number; style: StyleProp<ViewStyle>; children: ReactNode }) {
+  const calm = useReducedMotion();
+  const out = useSharedValue(calm ? 1 : 0);
+  useEffect(() => {
+    if (!calm) out.set(withDelay(120 + Math.abs(at - 2.5) * 38, withSpring(1, SPLIT)));
+  }, [at, calm, out]);
+  const spread = useAnimatedStyle(() => ({ opacity: Math.min(1, out.get() * 1.6), transform: [{ translateX: (1 - out.get()) * (2.5 - at) * 52 }, { scale: 0.8 + out.get() * 0.2 }] }));
+  return (
+    <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[style, spread]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 function Caret() {
   const calm = useReducedMotion();
   const k = useSharedValue(1);
@@ -80,8 +99,9 @@ function Caret() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.s },
-  box: { flex: 1, maxWidth: 64, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
-  here: { borderColor: color.ink },
+  box: { flex: 1, maxWidth: 64, height: 62, borderRadius: 20, borderWidth: 1.5, borderColor: color.sunk, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
+  filled: { backgroundColor: "#ffffff", borderColor: color.line },
+  here: { borderColor: color.ink, backgroundColor: "#ffffff" },
   wrong: { borderColor: color.action },
   right: { borderColor: color.sage, backgroundColor: color.sage },
   digit: { fontVariant: ["tabular-nums"], lineHeight: 32 },

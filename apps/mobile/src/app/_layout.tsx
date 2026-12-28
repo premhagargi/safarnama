@@ -1,3 +1,4 @@
+import { DMSans_300Light } from "@expo-google-fonts/dm-sans/300Light";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_600SemiBold } from "@expo-google-fonts/dm-sans/600SemiBold";
@@ -7,7 +8,7 @@ import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,10 +32,19 @@ void SplashScreen.preventAutoHideAsync().catch(() => {});
  */
 const over = { presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } } as const;
 
+const OVER = ["trip/[slug]", "gallery/[slug]", "place/[slug]", "story/[slug]", "city", "sign-in", "seats/[slug]", "booked/[number]", "cancel/[number]", "edit/[field]", "reveal/[id]", "sure", "invite", "trip-news", "choose", "filter/[kind]", "menu", "note/[slug]", "member"] as const;
+
+/** iPhone can't push an ordinary screen over a see-through one: left alone it becomes a half-height card. This keeps it a full screen. */
+function onTopOfOne(routes: readonly { key: string; name: string }[], key: string): boolean {
+  if (Platform.OS !== "ios") return false;
+  const at = routes.findIndex((r) => r.key === key);
+  return routes.slice(0, Math.max(at, 0)).some((r) => (OVER as readonly string[]).includes(r.name));
+}
+
 export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
+  const [loaded, failed] = useFonts({ DMSans_300Light, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
   const [settled, setSettled] = useState(false);
   useEffect(() => void welcomedStore.ready.then(() => setSettled(true)), []);
   const drawn = (loaded || failed !== null) && settled;
@@ -50,20 +60,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <KeyboardProvider>
           <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.surface } }}>
+            <Stack screenOptions={({ navigation, route }) => ({ headerShown: false, contentStyle: { backgroundColor: color.surface }, ...(onTopOfOne(navigation.getState().routes, route?.key ?? "") ? { presentation: "fullScreenModal" as const } : null) })}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="trip/[slug]" options={over} />
-              <Stack.Screen name="gallery/[slug]" options={over} />
-              <Stack.Screen name="city" options={over} />
-              <Stack.Screen name="sign-in" options={over} />
-              <Stack.Screen name="seats/[slug]" options={over} />
-              <Stack.Screen name="booked/[number]" options={over} />
-              <Stack.Screen name="cancel/[number]" options={over} />
-              <Stack.Screen name="edit/[field]" options={over} />
-              <Stack.Screen name="reveal/[id]" options={over} />
-              <Stack.Screen name="sure" options={over} />
-              <Stack.Screen name="invite" options={over} />
-              <Stack.Screen name="trip-news" options={over} />
+              {OVER.map((name) => (
+                <Stack.Screen key={name} name={name} options={over} />
+              ))}
               <Stack.Screen name="search" options={{ animation: "fade" }} />
               <Stack.Screen name="welcome" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>

@@ -74,12 +74,14 @@ export function MorphScreen({ children }: { children: ReactNode }) {
   const close = useCallback(() => {
     if (leaving.current) return;
     leaving.current = true;
+    // Another card may have been opened from this screen since, and taken this over.
+    if (flight) away.set(flight.source);
     const done = (finished?: boolean) => {
       "worklet";
       if (finished) scheduleOnRN(leave);
     };
     t.set(calm ? withTiming(0, FADE, done) : withSpring(0, RETURN, done));
-  }, [calm, t]);
+  }, [calm, flight, t]);
 
   useFocusEffect(
     useCallback(() => {

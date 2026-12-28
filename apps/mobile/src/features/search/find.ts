@@ -58,7 +58,7 @@ export function monthOf(word: string): number | null {
 }
 
 /** Trips for what was typed, best first. Every word has to fit; a month asks for a date in it. */
-export function find(offers: Offer[], raw: string, datesOf: (t: CatalogueTrip) => string[]): Offer[] {
+export function find<O extends Offer>(offers: O[], raw: string, datesOf: (t: CatalogueTrip) => string[]): O[] {
   const words = wordsOf(raw).filter((w, _, all) => !FILLER.has(w) || all.length === 1);
   if (words.length === 0) return [];
   return offers
@@ -76,4 +76,11 @@ export function find(offers: Offer[], raw: string, datesOf: (t: CatalogueTrip) =
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
     .map((x) => x.offer);
+}
+
+/** Does a trip fit what was typed? Nothing typed fits everything. */
+export function matches(trip: CatalogueTrip, raw: string): boolean {
+  const words = wordsOf(raw).filter((w, _, all) => !FILLER.has(w) || all.length === 1);
+  const e = entryOf(trip);
+  return words.every((w) => fit(w, e) > 0);
 }

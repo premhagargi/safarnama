@@ -24,6 +24,7 @@ export function EmailStep({ flow }: { flow: SignIn }) {
   return (
     <View>
       <Field
+        round
         label="Email"
         value={flow.email}
         onChangeText={flow.setEmail}
@@ -60,7 +61,7 @@ export function EmailStep({ flow }: { flow: SignIn }) {
           </ScrollView>
         )}
       </View>
-      <Button label="Continue" busyLabel="Sending your code" onPress={go} busy={flow.busy === "sending"} />
+      <Button label="Send my code" busyLabel="Sending your code" onPress={go} busy={flow.busy === "sending"} style={styles.go} />
       <View style={styles.news}>
         <Check on={flow.tripNews} onChange={flow.setTripNews} label="Email me about new trips and dates" />
       </View>
@@ -84,7 +85,8 @@ const styles = StyleSheet.create({
   ends: { gap: space.s },
   chip: { height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
   better: { alignSelf: "flex-start", maxWidth: "100%", backgroundColor: color.honey },
+  go: { minHeight: 60 },
   news: { marginTop: space.s },
-  terms: { marginTop: space.xs },
+  terms: { marginTop: space.xs, textAlign: "center" },
   link: { textDecorationLine: "underline" },
 });

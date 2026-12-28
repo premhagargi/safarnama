@@ -2,7 +2,7 @@ import * as Clipboard from "expo-clipboard";
 import { useEffect, useRef } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 import { haptic } from "~/lib/haptics";
-import { color, space, TAP } from "~/theme/tokens";
+import { color, radius, space, TAP } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
@@ -49,18 +49,17 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
 
   return (
     <View>
-      <View style={styles.to}>
-        <Txt tone="muted" style={styles.address}>
-          We sent it to{" "}
-          <Txt as="strong" tone="ink">
-            {waiting?.email ?? flow.email}
-          </Txt>
-        </Txt>
+      <Txt tone="soft" style={styles.lead}>
+        {right ? "Taking you back to where you were." : "We sent a 6-digit code to"}
+      </Txt>
+      {/* The email they typed, now a pill of its own. Tapping it goes back and changes it. */}
+      <View style={styles.hold}>
         {right ? null : (
-          <Press onPress={flow.changeEmail} disabled={busy !== null} hitSlop={8} accessibilityLabel="Change the email" style={styles.change}>
-            <Txt as="label" tone="action">
-              Change
+          <Press onPress={flow.changeEmail} disabled={busy !== null} hitSlop={8} accessibilityLabel={`Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
+            <Txt as="strong" numberOfLines={1} style={styles.address}>
+              {waiting?.email ?? flow.email}
             </Txt>
+            <Icon name="edit" size={16} color={color.action} />
           </Press>
         )}
       </View>
@@ -102,11 +101,12 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
 }
 
 const styles = StyleSheet.create({
-  to: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: space.m, marginBottom: space.l },
-  address: { flex: 1 },
-  change: { minHeight: 24, justifyContent: "center" },
-  status: { flexDirection: "row", gap: space.s, minHeight: 44, marginTop: space.m, marginBottom: space.xs },
-  line: { flexShrink: 1, color: color.inkMuted },
+  lead: { textAlign: "center", marginTop: space.s },
+  hold: { minHeight: 44, marginTop: space.s, marginBottom: space.gutter, alignItems: "center" },
+  to: { height: 44, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: space.s, paddingHorizontal: space.gutter, borderRadius: radius.pill, backgroundColor: color.sunk },
+  address: { flexShrink: 1 },
+  status: { flexDirection: "row", justifyContent: "center", gap: space.s, minHeight: 44, marginTop: space.m, marginBottom: space.xs },
+  line: { flexShrink: 1, textAlign: "center", color: color.inkMuted },
   fix: { color: color.actionPressed },
   good: { color: color.ok },
   two: { flexDirection: "row", gap: space.m },

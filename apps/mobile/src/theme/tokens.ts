@@ -24,6 +24,10 @@ export const color = {
   scrim: "rgba(24, 22, 28, 0.52)",
   /** Round controls that sit on a photo. */
   onPhoto: "rgba(24, 22, 28, 0.42)",
+  /** The site's own paper: the pages that are the same on both sit on it. */
+  paper: "#fff6ea",
+  paperDeep: "#f7ecdf",
+  paperLine: "#e0d2c0",
 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, gutter: 20, xl: 28, xxl: 44 } as const;
@@ -33,6 +37,7 @@ export const radius = { photo: 16, field: 16, panel: 24, sheet: 28, pill: 999 } 
 export const TAP = 48;
 
 export const face = {
+  light: "DMSans_300Light",
   regular: "DMSans_400Regular",
   medium: "DMSans_500Medium",
   semibold: "DMSans_600SemiBold",
@@ -50,6 +55,10 @@ export const type = {
   label: { fontFamily: face.semibold, fontSize: 15, lineHeight: 20, letterSpacing: 0 },
   small: { fontFamily: face.regular, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
   smallStrong: { fontFamily: face.semibold, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
+  /** The site's headline and its small label above it. */
+  headline: { fontFamily: face.bold, fontSize: 33, lineHeight: 37, letterSpacing: -1 },
+  door: { fontFamily: face.light, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
+  kicker: { fontFamily: face.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 1 },
   tab: { fontFamily: face.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
 } as const;
 

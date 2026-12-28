@@ -12,13 +12,15 @@ export interface FieldProps extends Omit<TextInputProps, "style"> {
   /** Takes the line's place, like a suggestion to tap. */
   below?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
+  /** A soft, round field, for the one field on a page. */
+  round?: boolean;
 }
 
-export function Field({ label, error, hint, below, onFocus, onBlur, ref, ...input }: FieldProps) {
+export function Field({ label, error, hint, below, onFocus, onBlur, ref, round = false, ...input }: FieldProps) {
   const [on, setOn] = useState(false);
   return (
     <View>
-      <Txt as="label" style={styles.label} accessibilityElementsHidden importantForAccessibility="no">
+      <Txt as="label" style={[styles.label, round && styles.lineRound]} accessibilityElementsHidden importantForAccessibility="no">
         {label}
       </Txt>
       <TextInput
@@ -37,10 +39,10 @@ export function Field({ label, error, hint, below, onFocus, onBlur, ref, ...inpu
           setOn(false);
           onBlur?.(e);
         }}
-        style={[styles.input, input.multiline && styles.tall, on && styles.on, error ? styles.wrong : null]}
+        style={[styles.input, input.multiline && styles.tall, round && styles.round, on && styles.on, error ? styles.wrong : null]}
       />
       {below ?? (
-        <Txt as="small" style={[styles.line, error ? styles.fix : null]} accessibilityLiveRegion="polite" accessibilityRole={error ? "alert" : undefined}>
+        <Txt as="small" style={[styles.line, round && styles.lineRound, error ? styles.fix : null]} accessibilityLiveRegion="polite" accessibilityRole={error ? "alert" : undefined}>
           {error ?? hint ?? " "}
         </Txt>
       )}
@@ -53,8 +55,10 @@ const styles = StyleSheet.create({
   // The border keeps its width and only changes colour, so the words inside never shift.
   input: { ...type.body, fontSize: 17, lineHeight: undefined, minHeight: 56, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff", color: color.ink, outlineStyle: "none" as never },
   tall: { minHeight: 144, paddingTop: space.m },
+  round: { minHeight: 60, borderRadius: radius.pill, paddingHorizontal: space.xl, backgroundColor: color.sunk, borderColor: color.sunk },
   on: { borderColor: color.ink },
   wrong: { borderColor: color.action },
+  lineRound: { paddingHorizontal: space.xl },
   line: { minHeight: 20, marginTop: 6, color: color.inkMuted },
   fix: { color: color.actionPressed },
 });

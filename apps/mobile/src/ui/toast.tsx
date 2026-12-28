@@ -36,7 +36,7 @@ export function ToastHost() {
       key={note.id}
       entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)}
       exiting={FadeOutDown.duration(160).reduceMotion(ReduceMotion.System)}
-      style={[styles.toast, { bottom: bottom + 84 }]}
+      style={[styles.toast, { bottom: bottom + 92 }]}
     >
       <Txt as="label" tone="cream" style={styles.text}>
         {note.text}

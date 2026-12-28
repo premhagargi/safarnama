@@ -1,39 +1,78 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect } from "react";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { FADE } from "~/theme/motion";
 import { color, space } from "~/theme/tokens";
-import { Icon, type IconName } from "~/ui/Icon";
+import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
+import { barStore } from "./bar/choice";
+import { ACCOUNT, EXPLORE, placeFor } from "./bar/places";
+import { PILL, useBarLift } from "./bar/room";
 
-const ICONS: Record<string, IconName> = { index: "compass", saved: "saved", trips: "ticket", account: "user" };
+const EDGE = 5;
+const SLIDE = { mass: 1, stiffness: 320, damping: 30 };
 
-export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const { bottom } = useSafeAreaInsets();
+/**
+ * A pill that floats over the page. The soft shape behind the chosen tab slides
+ * to the next one, and the whole pill steps aside while someone types.
+ */
+export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+  const lift = useBarLift();
+  const { width } = useWindowDimensions();
+  const calm = useReducedMotion();
+  const keyboard = useReanimatedKeyboardAnimation();
+  const chosen = barStore.useValue();
+  const shown = [EXPLORE.route, ...chosen, ACCOUNT.route].flatMap((name) => {
+    const route = state.routes.find((r) => r.name === name);
+    const place = placeFor(name);
+    return route && place ? [{ route, place }] : [];
+  });
+  const hereKey = state.routes[state.index]?.key;
+  const at = shown.findIndex((s) => s.route.key === hereKey);
+
+  const wide = Math.min(width - space.l * 2, 440);
+  const slot = (wide - EDGE * 2) / shown.length;
+  const x = useSharedValue(Math.max(at, 0) * slot);
+  const on = useSharedValue(at < 0 ? 0 : 1);
+  useEffect(() => {
+    on.set(withTiming(at < 0 ? 0 : 1, FADE));
+    if (at < 0) return;
+    x.set(calm ? at * slot : withSpring(at * slot, SLIDE));
+  }, [at, slot, calm, on, x]);
+  const marker = useAnimatedStyle(() => ({ opacity: on.get(), transform: [{ translateX: x.get() }] }));
+  const aside = useAnimatedStyle(() => ({ opacity: 1 - keyboard.progress.get(), transform: [{ translateY: keyboard.progress.get() * (PILL + lift) }] }));
+
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(bottom, space.s) }]} accessibilityRole="tablist">
-      {state.routes.map((route, i) => {
-        const here = state.index === i;
-        const ink = here ? color.action : color.inkMuted;
-        const title = descriptors[route.key]?.options.title ?? route.name;
-        const press = () => {
-          const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-          if (!here && !event.defaultPrevented) navigateToTab(route.key);
-        };
-        return (
-          <Press key={route.key} onPress={press} give={0.94} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: here }} style={styles.tab}>
-            <Icon name={ICONS[route.name] ?? "compass"} size={24} color={ink} filled={here} />
-            <Txt as="tab" style={{ color: ink }}>
-              {title}
-            </Txt>
-          </Press>
-        );
-      })}
-    </View>
+    <Animated.View style={[styles.hold, { bottom: lift }, aside]} pointerEvents="box-none">
+      <View style={[styles.pill, { width: wide }]} accessibilityRole="tablist">
+        <Animated.View style={[styles.marker, { width: slot }, marker]} pointerEvents="none" />
+        {shown.map(({ route, place }) => {
+          const here = route.key === hereKey;
+          const ink = here ? color.action : color.inkSoft;
+          const press = () => {
+            const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (!here && !event.defaultPrevented) navigateToTab(route.key);
+          };
+          return (
+            <Press key={route.key} onPress={press} give={0.92} accessibilityRole="tab" accessibilityLabel={place.title} accessibilityState={{ selected: here }} style={styles.tab}>
+              <Icon name={place.icon} size={23} color={ink} filled={here} />
+              <Txt as="tab" numberOfLines={1} style={{ color: ink }}>
+                {place.title}
+              </Txt>
+            </Press>
+          );
+        })}
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", backgroundColor: color.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line, paddingTop: space.xs },
-  tab: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", gap: 3 },
+  hold: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  pill: { height: PILL, flexDirection: "row", padding: EDGE, borderRadius: PILL / 2, backgroundColor: "rgba(255, 253, 249, 0.97)", borderWidth: 1, borderColor: "rgba(224, 210, 192, 0.8)", boxShadow: "0 14px 30px -8px rgba(39, 38, 45, 0.32), 0 2px 6px rgba(39, 38, 45, 0.08)" },
+  marker: { position: "absolute", left: EDGE - 1, top: EDGE - 1, bottom: EDGE - 1, borderRadius: PILL / 2, backgroundColor: "#f8e4e0" },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
 });

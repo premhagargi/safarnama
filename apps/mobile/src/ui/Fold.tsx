@@ -8,7 +8,7 @@ import { Press } from "./Press";
 import { Txt } from "./Txt";
 
 /** A line that opens. What's inside is measured once, then slides open under it. */
-export function Fold({ title, note, startOpen = false, children }: { title: string; note?: string; startOpen?: boolean; children: ReactNode }) {
+export function Fold({ title, note, startOpen = false, plus = false, children }: { title: string; note?: string; startOpen?: boolean; /** A plus that turns into a cross, as on the site’s questions. */ plus?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(startOpen);
   // Built the first time it opens, then kept.
   const [built, setBuilt] = useState(startOpen);
@@ -17,7 +17,7 @@ export function Fold({ title, note, startOpen = false, children }: { title: stri
   const inside = useSharedValue(0);
   const k = useDerivedValue(() => (calm ? want.get() : withTiming(want.get(), BASE)));
   const slide = useAnimatedStyle(() => ({ height: inside.get() * k.get(), opacity: k.get() }));
-  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${k.get() * 180}deg` }] }));
+  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${k.get() * (plus ? 135 : 180)}deg` }] }));
   const toggle = () => {
     want.set(open ? 0 : 1);
     setBuilt(true);
@@ -35,7 +35,7 @@ export function Fold({ title, note, startOpen = false, children }: { title: stri
           <Txt as="strong">{title}</Txt>
         </View>
         <Animated.View style={turn}>
-          <Icon name="chevronDown" size={20} color={color.inkMuted} />
+          <Icon name={plus ? "plus" : "chevronDown"} size={20} color={plus ? color.action : color.inkMuted} />
         </Animated.View>
       </Press>
       <Animated.View style={[styles.clip, slide]} accessibilityElementsHidden={!open} importantForAccessibility={open ? "auto" : "no-hide-descendants"}>

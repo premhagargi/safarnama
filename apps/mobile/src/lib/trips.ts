@@ -79,6 +79,38 @@ export interface Offer extends OpenDate {
   trip: CatalogueTrip;
 }
 
+const ALL_CITIES: OriginCity[] = ["delhi", "mumbai", "bengaluru", "hyderabad", "kolkata"];
+
+/** Cities this trip still has a seat from. The guest's own comes first. Stays reached by yourself count for every city. */
+export function openCities(t: CatalogueTrip, mine: OriginCity, live: Live = {}, today = todayInIndia()): OriginCity[] {
+  if (isOwnWay(t)) return [mine];
+  const open = ALL_CITIES.filter((c) => openDates(t, c, live, today).some((d) => !d.full));
+  return open.includes(mine) ? [mine, ...open.filter((c) => c !== mine)] : open;
+}
+
+export interface NextOffer extends Offer {
+  /** Where this price and date leave from. The guest's own city when the trip goes from there. */
+  city: OriginCity;
+}
+
+/** The next date a guest can book: from their own city when the trip leaves there, otherwise the soonest from any. */
+export function nextOffer(trip: CatalogueTrip, mine: OriginCity, live: Live = {}, today = todayInIndia()): NextOffer | null {
+  const from = (city: OriginCity) => openDates(trip, city, live, today).find((d) => !d.full);
+  const own = from(mine);
+  if (own) return { ...own, trip, city: mine };
+  const others = ALL_CITIES.flatMap((city) => {
+    const d = from(city);
+    return d ? [{ ...d, trip, city }] : [];
+  });
+  return others.sort((a, b) => a.departure.start.localeCompare(b.departure.start) || a.price - b.price)[0] ?? null;
+}
+
+/** Every trip with a seat left, soonest first, as the site lists them. */
+export const upcoming = (trips: CatalogueTrip[], mine: OriginCity, live: Live = {}, today = todayInIndia()): NextOffer[] =>
+  trips
+    .flatMap((t) => nextOffer(t, mine, live, today) ?? [])
+    .sort((a, b) => a.departure.start.localeCompare(b.departure.start) || a.trip.name.localeCompare(b.trip.name));
+
 /** Fewest days of leave first; between equals, trips that leave from the city, then the sooner date. */
 function byLeave(a: Offer, b: Offer): number {
   return a.leave - b.leave || Number(isOwnWay(a.trip)) - Number(isOwnWay(b.trip)) || a.departure.start.localeCompare(b.departure.start) || a.price - b.price;

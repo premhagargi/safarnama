@@ -1,52 +1,64 @@
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef } from "react";
+import { BackHandler, StyleSheet, useWindowDimensions } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { takeNext, WHY, type Why } from "~/features/signin/ask";
-import { CodeStep } from "~/features/signin/CodeStep";
-import { EmailStep } from "~/features/signin/EmailStep";
-import { useKeyboardUp, useSignIn } from "~/features/signin/useSignIn";
-import { space } from "~/theme/tokens";
-import { Sheet, useSheet } from "~/ui/Sheet";
-import { Txt } from "~/ui/Txt";
+import { SignInStage } from "~/features/signin/SignInStage";
+import { useSignIn } from "~/features/signin/useSignIn";
+import { FADE, SHEET } from "~/theme/motion";
+import { RoundButton } from "~/ui/Button";
 
-/** Over whatever the guest was doing, which stays in view. Done, it slides away and they carry on. */
+/** Rises over whatever the guest was doing. Done, it drops away and they carry on right there. */
 export default function SignInScreen() {
   const { why } = useLocalSearchParams<{ why?: string }>();
-  const [title, setTitle] = useState("Sign in or sign up");
-  return (
-    <Sheet title={title}>
-      <Body why={why && why in WHY ? (why as Why) : "account"} onTitle={setTitle} />
-    </Sheet>
-  );
-}
+  const { height } = useWindowDimensions();
+  const calm = useReducedMotion();
+  const t = useSharedValue(0);
+  const leaving = useRef(false);
+  useEffect(() => {
+    t.set(calm ? withTiming(1, FADE) : withSpring(1, SHEET));
+  }, [calm, t]);
 
-function Body({ why, onTitle }: { why: Why; onTitle: (title: string) => void }) {
-  const { close } = useSheet();
+  const close = useCallback(
+    (after?: () => void) => {
+      if (leaving.current) return;
+      leaving.current = true;
+      const gone = () => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/");
+        if (after) requestAnimationFrame(after);
+      };
+      const done = (finished?: boolean) => {
+        "worklet";
+        if (finished) scheduleOnRN(gone);
+      };
+      t.set(calm ? withTiming(0, FADE, done) : withSpring(0, SHEET, done));
+    },
+    [calm, t]
+  );
   const flow = useSignIn(() => close(takeNext()));
-  const typing = useKeyboardUp();
-  const onEmail = flow.step === "email";
-  useEffect(() => onTitle(onEmail ? "Sign in or sign up" : "Enter the code"), [onEmail, onTitle]);
   // Closed without signing in: what was waiting for it is dropped.
   useEffect(() => () => void takeNext(), []);
-  // The code step keeps the email step's height, so the drawer doesn't jump between them.
-  const [tall, setTall] = useState(0);
+
+  const { step, busy, changeEmail } = flow;
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        // Back from the code goes to the email, not out of the page.
+        if (step === "code" && !busy) changeEmail();
+        else if (step === "email") close();
+        return true;
+      });
+      return () => sub.remove();
+    }, [step, busy, changeEmail, close])
+  );
+  const page = useAnimatedStyle(() => ({ opacity: calm ? t.get() : 1, transform: [{ translateY: calm ? 0 : (1 - t.get()) * height }] }));
   return (
-    <View style={[styles.body, { minHeight: onEmail ? undefined : tall || 388 }]} onLayout={(e) => onEmail && setTall(e.nativeEvent.layout.height)}>
-      {onEmail ? (
-        <>
-          <Txt tone="muted" style={styles.why}>
-            {WHY[why]}
-          </Txt>
-          <EmailStep flow={flow} />
-        </>
-      ) : (
-        <CodeStep flow={flow} typing={typing} />
-      )}
-    </View>
+    <Animated.View style={[styles.fill, page]} accessibilityViewIsModal>
+      <SignInStage flow={flow} why={WHY[why && why in WHY ? (why as Why) : "account"]} corner={<RoundButton icon="close" label="Close" on="photo" onPress={() => close()} />} />
+    </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
-  body: { paddingHorizontal: space.gutter },
-  why: { marginBottom: space.l },
-});
+const styles = StyleSheet.create({ fill: { flex: 1 } });

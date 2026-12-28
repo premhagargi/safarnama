@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Platform, StyleSheet, TextInput, View } from "react-native";
@@ -8,17 +9,28 @@ import { recentStore, remember } from "~/features/search/recent";
 import { TripRow } from "~/features/TripRow";
 import { explain } from "~/lib/api";
 import { goBack } from "~/lib/back";
+import { filterCount, listed, PLAIN } from "~/features/list/filter";
+import { FilterBar } from "~/features/list/FilterBar";
+import { filterStore } from "~/features/list/store";
 import { useCatalogue, useLive } from "~/lib/catalogue";
 import { useCity } from "~/lib/prefs";
-import { offersFrom, openDates, splitName, type CatalogueTrip } from "~/lib/trips";
+import { useBarRoom } from "~/features/bar/room";
+import { openCities, openDates, splitName, upcoming, type CatalogueTrip } from "~/lib/trips";
 import { color, radius, space, TAP, type } from "~/theme/tokens";
-import { RoundButton } from "~/ui/Button";
+import { Button, RoundButton } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Ghost, Notice, Trouble } from "~/ui/States";
 import { growth, Txt } from "~/ui/Txt";
 
-export default function SearchScreen() {
+export default function SearchRoute() {
+  return <SearchScreen />;
+}
+
+/** Everything we run, found by typing, by filter, or both. */
+export function SearchScreen({ inBar = false }: { inBar?: boolean }) {
+  const room = useBarRoom();
+  const filter = filterStore("all").useValue();
   const { top, bottom } = useSafeAreaInsets();
   const catalogue = useCatalogue();
   const live = useLive();
@@ -29,13 +41,15 @@ export default function SearchScreen() {
   const field = useRef<ComponentRef<typeof TextInput>>(null);
 
   const trips = catalogue.data?.trips;
-  const offers = useMemo(() => (trips ? offersFrom(trips, city, live) : []), [trips, city, live]);
+  const offers = useMemo(() => (trips ? listed(trips, "all", filter, city, live) : []), [trips, filter, city, live]);
+  const typed = text.trim().length > 0;
   const found = useMemo(() => {
-    const dates = (t: CatalogueTrip) => openDates(t, city, live).filter((d) => !d.full).map((d) => d.departure.start);
+    if (!asked.trim()) return offers;
+    const dates = (t: CatalogueTrip) => openCities(t, city, live).flatMap((c) => openDates(t, c, live).filter((d) => !d.full).map((d) => d.departure.start));
     return find(offers, asked, dates);
   }, [offers, asked, city, live]);
-  const places = [...new Set(offers.map((o) => splitName(o.trip.name).place))];
-  const typed = text.trim().length > 0;
+  const places = useMemo(() => (trips ? [...new Set(upcoming(trips, city, live).map((o) => splitName(o.trip.name).place))] : []), [trips, city, live]);
+  const narrowed = typed || filterCount(filter) > 0;
   const pick = (next: string) => {
     setText(next);
     remember(next);
@@ -46,12 +60,12 @@ export default function SearchScreen() {
     <View style={styles.page}>
       <StatusBar style="dark" />
       <View style={[styles.bar, { paddingTop: top + space.s }]}>
-        <RoundButton icon="arrowLeft" label="Back" onPress={goBack("/")} />
+        {inBar ? <RoundButton icon="menu" label="Menu" onPress={() => router.push("/menu")} /> : <RoundButton icon="arrowLeft" label="Back" onPress={goBack("/")} />}
         <View style={styles.field}>
           <Icon name="search" size={20} color={color.inkMuted} />
           <TextInput
             ref={field}
-            autoFocus={Platform.OS !== "web"}
+            autoFocus={Platform.OS !== "web" && !inBar}
             value={text}
             onChangeText={setText}
             onSubmitEditing={() => remember(text)}
@@ -83,7 +97,8 @@ export default function SearchScreen() {
           ) : null}
         </View>
       </View>
-      <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: bottom + space.xl }}>
+      <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: inBar ? room : bottom + space.xl }}>
+        <FilterBar kind="all" />
         {!trips ? (
           catalogue.isError ? (
             <Trouble title="We couldn’t load the trips." text={explain(catalogue.error)} onRetry={() => void catalogue.refetch()} busy={catalogue.isFetching} />
@@ -93,7 +108,7 @@ export default function SearchScreen() {
               <Ghost style={{ height: 104, borderRadius: radius.photo }} />
             </View>
           )
-        ) : !typed ? (
+        ) : !narrowed ? (
           <>
             {recent.length > 0 ? (
               <View style={styles.part}>
@@ -123,16 +138,26 @@ export default function SearchScreen() {
               </Txt>
               <Places places={places} onPick={pick} />
             </View>
+            <View style={styles.list}>
+              <Txt as="heading" accessibilityRole="header" style={styles.all}>
+                Leaving next
+              </Txt>
+              {found.map((o) => (
+                <TripRow key={o.trip.slug} offer={o} list={inBar ? "bar-search" : "search"} />
+              ))}
+            </View>
           </>
         ) : found.length > 0 ? (
-          <View accessibilityLiveRegion="polite" accessibilityLabel={`${found.length} ${found.length === 1 ? "trip" : "trips"}`} style={styles.list} onTouchStart={() => remember(text)}>
+          <View accessibilityLabel={`${found.length} ${found.length === 1 ? "trip" : "trips"}`} style={styles.list} onTouchStart={() => remember(text)}>
             {found.map((o) => (
-              <TripRow key={o.trip.slug} offer={o} list="search" />
+              <TripRow key={o.trip.slug} offer={o} list={inBar ? "bar-search" : "search"} />
             ))}
           </View>
         ) : (
           <>
-            <Notice title={`Nothing for “${text.trim()}”.`} text="We don’t go there yet, or it has no open dates from your city. These do:" />
+            <Notice title={typed ? `Nothing for “${text.trim()}”.` : "Nothing matches, yet."} text={filterCount(filter) > 0 ? "Take a filter off, or try one of these:" : "We don’t go there yet, or it has no open dates. These do:"}>
+              {filterCount(filter) > 0 ? <Button label="Clear filters" onPress={() => filterStore("all").set((f) => ({ ...PLAIN, sort: f.sort }))} /> : null}
+            </Notice>
             <View style={styles.instead}>
               <Places places={places} onPick={pick} />
             </View>
@@ -169,7 +194,8 @@ const styles = StyleSheet.create({
   forget: { minHeight: 44, justifyContent: "center" },
   recent: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: TAP, marginTop: -space.m },
   fill: { flex: 1 },
-  list: { paddingTop: space.s },
+  list: { paddingTop: space.gutter },
+  all: { paddingHorizontal: space.gutter, paddingBottom: space.s },
   places: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
   place: { minHeight: 44, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.sunk, justifyContent: "center" },
 });
