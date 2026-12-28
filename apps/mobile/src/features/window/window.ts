@@ -15,7 +15,7 @@ export const openWindow = (covered: () => void) => windowStore.set({ id: ++count
 /** How long the cabin takes to cover the page. We are already moving towards the window by then. */
 export const COVER = 130;
 /** From there, in ms: when we come out of the light on the other side, how long that takes, and when it is all put away. */
-export const LAND = { at: 570, takes: 340, gone: 970 } as const;
+export const LAND = { at: 1090, takes: 400, gone: 1520 } as const;
 /** How long to wait for the pictures before going to the app without them. They are normally open already. */
 export const PATIENCE = 500;
 /** With less motion the open window only fades in, holds still, and fades away. */
