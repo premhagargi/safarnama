@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NAV_GROUPS, NAV_ITEMS, SHORT_LABEL } from "@/components/admin/shell/nav";
 import { js, parseMessage } from "~/lib/bridge";
 import { CRM_URL } from "~/lib/config";
-import { BAR_SLOTS, DEFAULT_BAR, getState, saveBar, setState, useStore } from "~/lib/store";
+import { BAR_SLOTS, DEFAULT_BAR, getState, requestTheme, saveBar, setState, useStore } from "~/lib/store";
 import { tap } from "~/features/TabBar";
 import { CrmView, type CrmViewHandle } from "~/ui/CrmView";
 import { Icon } from "~/ui/Icon";
@@ -44,9 +44,8 @@ export default function Settings() {
 
   const setTheme = (t: "light" | "dark") => {
     tap();
-    setState({ theme: t });
-    // Every CRM page keeps the choice; this one tells it.
-    helper.current?.inject(js.setTheme(t));
+    // Every open page is told; pages opened later read the saved choice.
+    requestTheme(t);
   };
 
   const signOut = () => {
@@ -156,7 +155,7 @@ export default function Settings() {
                   onPress={() => setTheme(t)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: theme === t }}
-                  style={[styles.segmentItem, theme === t && { backgroundColor: p.raised, ...shadow(p) }]}
+                  style={[styles.segmentItem, theme === t && { backgroundColor: p.selected, ...shadow(p) }]}
                 >
                   <Icon name={t === "light" ? "sun" : "moon"} size={17} color={theme === t ? p.ink : p.muted} />
                   <Text style={[styles.segmentText, { color: theme === t ? p.ink : p.muted }]}>{t === "light" ? "Light" : "Dark"}</Text>

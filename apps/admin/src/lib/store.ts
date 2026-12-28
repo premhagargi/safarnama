@@ -18,6 +18,8 @@ type State = {
   generation: number;
   bar: string[];
   barLoaded: boolean;
+  /** Set when someone picks light or dark in App settings; every open page is told. */
+  themeRequest: { theme: "light" | "dark"; at: number } | null;
 };
 
 export const BAR_SLOTS = 4;
@@ -32,6 +34,7 @@ let state: State = {
   generation: 0,
   bar: DEFAULT_BAR,
   barLoaded: false,
+  themeRequest: null,
 };
 const listeners = new Set<() => void>();
 
@@ -80,4 +83,9 @@ export async function saveBar(next: string[]): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Light or dark from App settings: saved by every open page, which also tells the native frame. */
+export function requestTheme(theme: "light" | "dark") {
+  setState({ theme, themeRequest: { theme, at: Date.now() } });
 }

@@ -73,9 +73,15 @@ function subscribe(listener: () => void) {
     if (!saved()) apply(media.matches ? "dark" : "light", true);
   };
   media.addEventListener("change", onSystem);
+  // Picked in another tab (or another screen of the admin app): follow it here too.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY && (e.newValue === "light" || e.newValue === "dark")) apply(e.newValue, false);
+  };
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
     media.removeEventListener("change", onSystem);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
