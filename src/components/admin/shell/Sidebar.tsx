@@ -20,7 +20,7 @@ type SidebarProps = {
 };
 
 /** Live counts that tell the team where customers are waiting. Hidden when the overview lacks them. */
-function useQueueCounts(): Record<string, number> {
+export function useQueueCounts(): Record<string, number> {
   const { data } = useOverview();
   const service = data?.service;
   if (!service) return {};
@@ -99,7 +99,7 @@ export function Sidebar({ isOpen, onClose, adminEmail, adminRole, onSignOut, isS
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors",
+                          "group relative flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors lg:h-8 lg:text-[13px]",
                           active
                             ? "bg-white font-medium text-stone-900 shadow-[0_1px_2px_rgb(28_25_23/0.06)] ring-1 ring-stone-200"
                             : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"

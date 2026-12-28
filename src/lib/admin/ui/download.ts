@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/client-api";
+import { isInAdminApp, sendFileToApp } from "@/lib/admin/app/app-mode";
 
 /**
  * Download a file from an admin endpoint (CSV exports) through fetch, so a
@@ -26,6 +27,10 @@ export async function downloadFromApi(url: string, fallbackName: string, timeout
   }
   const blob = await res.blob();
   const name = /filename="?([^";]+)"?/i.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? fallbackName;
+  if (isInAdminApp()) {
+    await sendFileToApp(blob, name);
+    return name;
+  }
   const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = href;

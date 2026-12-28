@@ -13,6 +13,7 @@ import { SampleBookingsCard } from "@/components/admin/settings/SampleBookingsCa
 import { SampleDocumentsCard } from "@/components/admin/settings/SampleDocumentsCard";
 import { SeatRecountCard } from "@/components/admin/settings/SeatRecountCard";
 import { TestDataCard } from "@/components/admin/settings/TestDataCard";
+import { BottomBarCard } from "@/components/admin/settings/BottomBarCard";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 async function fetchSystemHealth() {
@@ -41,7 +42,7 @@ export default function AdminSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Infrastructure status and how access to this console is protected." />
+      <PageHeader title="Settings" description="Infrastructure status, your phone’s bottom bar and how access to this console is protected." />
 
       <Card>
         <CardHeader
@@ -80,6 +81,8 @@ export default function AdminSettingsPage() {
           </ul>
         )}
       </Card>
+
+      <BottomBarCard />
 
       <SeatRecountCard />
 
