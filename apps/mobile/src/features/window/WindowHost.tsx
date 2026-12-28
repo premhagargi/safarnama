@@ -21,9 +21,9 @@ export function WindowHost() {
 const close = (opening: Opening) => windowStore.set((now) => (now?.id === opening.id ? null : now));
 
 /** Leaning in: off at once, and never past the wall. */
-const FORWARD = { mass: 1, stiffness: 42, damping: 13, overshootClamping: true } as const;
+const FORWARD = { mass: 1, stiffness: 29, damping: 10.8, overshootClamping: true } as const;
 /** Pushed up by hand: quick, knocks against the top, and settles. */
-const SHADE = { mass: 1, stiffness: 270, damping: 17 } as const;
+const SHADE = { mass: 1, stiffness: 190, damping: 14.3 } as const;
 /** How far the shade travels, in window widths. A little of it stays in view at the top, as it does on a plane. */
 const UP = 1.11;
 /** Already moving while the cabin fades in, so there is no wait before the zoom. */
@@ -82,7 +82,7 @@ function CabinWindow({ opening }: { opening: Opening }) {
       if (calm) later(() => seen.set(withTiming(0, { duration: COVER })), HOLD);
       else {
         lift.set(withSpring(1, SHADE));
-        lean.set(withSpring(1, { ...FORWARD, velocity: 1 }));
+        lean.set(withSpring(1, { ...FORWARD, velocity: 0.85 }));
         time.set(withTiming(1, { duration: LAND.gone, easing: Easing.linear }));
         land.set(withDelay(LAND.at, withTiming(1, { duration: LAND.takes, easing: Easing.out(Easing.quad) })));
       }
