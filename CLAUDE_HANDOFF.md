@@ -135,6 +135,19 @@ The frame is native: sign-in, a floating bar, All pages, app settings. Each CRM 
 
 **Guests are never admins.** The CRM has its own sign-in and accounts. Don't mix the two.
 
+### CRM layout (redesign live 28 December)
+
+Prem found the CRM screens wordy, so every screen was made compact. The rules, and where they live in `src/components/admin/ui/`:
+
+- **Titles:** `PageHeader` has no paragraph under the title. Actions sit on the title row, and on phones they show only their icon (the words stay for screen readers). A live figure can sit by the title (`count`).
+- **Search and filters:** `ListToolbar` puts search and one filter on one row. With more filters, phones get a sliding row under the search. Placeholders read "Search bookings" and the like.
+- **Lists on phones:** every `DataTable` takes a `phoneRow` (title, aside, sub, badge, action): two lines, the key figure on the right, the status under it, no labels, no chevrons. Each list page sets its own. A new list should too.
+- **Figures:** `Figures` (one panel with hairlines) instead of boxed `Stat` tiles.
+- **Detail panels:** `DrawerSection` is a heading and a hairline, not a box. `DetailList` is one label and value per line. `ContactActions` gives Call, WhatsApp and Email buttons, and `SummaryFigures` the headline numbers, both in `ContactActions.tsx`.
+- **Badges** are soft pills with a dot and no ring.
+
+Keep new screens to these: no explaining paragraphs, short labels, one clear action per screen.
+
 ## 6. What has been tested, and what hasn't
 
 Tested, on 28 December, in the browser version against a local copy of the site with test data:
@@ -194,6 +207,7 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 - **Motion with a purpose**, smooth on a cheap Android, and still for people who turned motion off.
 - **Illustrations:** soft, brand colours, free floating, right for the moment, and not always the bird.
 - **"End to end" means the whole journey walked**, every button and number, guest side and CRM side, before calling it done. Say exactly what was run and where.
+- **Date order, nothing pinned (28 December, his words "No need pin recently cancelled on top, go chronologically", "I'm talking user as well").** Guest trips on the site and in the app, and every CRM list, go in plain date order. No "recently cancelled" or similar section above the rest.
 - **Don't change booking, refund or passport logic** without asking.
 - **Never say flights are included.** That question is still open on some trips abroad.
 - **Ask before:** anything on `main`, anything live, spending, emails to real people, deleting data.
