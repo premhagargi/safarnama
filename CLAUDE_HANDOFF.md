@@ -169,7 +169,7 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 1. **Two guests can both get the last seat.** `src/app/api/bookings/route.ts` checks the seats and then takes them. Two requests at the same moment can both pass the check. The usual fix is one conditional update (`updateMany` where `seatsAvailable >= travellers`) and a stop when it changes no row. This is booking logic: show Prem the change and get a yes first.
 2. **Wallet credit and vouchers can't be used at checkout**, on the site or in the app, though both show them. The app says so on the Wallet page. Needs a decision from Prem on the rules.
 3. **The Club and the wallet disagree.** The Club page counts finished trips. The wallet and the membership check count confirmed ones, so someone who has only booked can read as a member there and gets the reward line early.
-4. **General enquiries lose their message.** For kind `LEAD` the site's `/api/inquiries` doesn't keep `message` or `interest`. The live site's own form loses them too. The app works around it by putting the message in the subject.
+4. **The enquiry form promises an email it doesn't send.** After sending, `src/components/forms/EnquiryForm.tsx` says a copy is on its way to the guest's email. Nothing sends one. Either send it or take the line out.
 5. **Notification wording:** Prem hasn't picked between the drafts yet.
 6. **The wallet pays its reward too early.** `src/app/api/user/wallet/route.ts` lists a "Journey Completion Reward" for trips that are booked but not travelled yet. Goes with item 3.
 7. **Vacation cards contradict themselves.** `groupSize` in `src/data/trips.ts` says "Your own party, 2–6" while the card shows seats left out of a group.
@@ -218,4 +218,4 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 2. Go through the phone checks in section 6 with him and fix what a real phone shows.
 3. Ask him to run the SQL files in section 8, then walk sign-in, saved passports and notifications again.
 4. Take the last-seat fix (section 7, item 1) to him. It is the one that can cost real money.
-5. Then the enquiry message and the wallet rules.
+5. Then the enquiry form's email line and the wallet rules.
