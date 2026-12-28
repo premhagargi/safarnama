@@ -5,7 +5,16 @@ import { Icon, type AdminIconName } from "./Icon";
  * Call, WhatsApp and email as three thumb-sized buttons, the way a phone's own contact
  * card offers them. The number and address show in the line above, so the buttons say only what they do.
  */
-export function ContactActions({ phone, email }: { phone?: string | null; email?: string | null }) {
+export function ContactActions({
+  phone,
+  email,
+  compact = false,
+}: {
+  phone?: string | null;
+  email?: string | null;
+  /** Round icon buttons only, for a row that already names the person. */
+  compact?: boolean;
+}) {
   const items: Array<{ key: string; href: string; icon: AdminIconName; label: string; external?: boolean }> = [];
   if (phone) {
     items.push({ key: "call", href: `tel:${phone}`, icon: "phone", label: "Call" });
@@ -13,6 +22,24 @@ export function ContactActions({ phone, email }: { phone?: string | null; email?
   }
   if (email) items.push({ key: "mail", href: `mailto:${email}`, icon: "mail", label: "Email" });
   if (items.length === 0) return null;
+  if (compact) {
+    return (
+      <div className="flex gap-1.5">
+        {items.map((it) => (
+          <a
+            key={it.key}
+            href={it.href}
+            aria-label={it.label}
+            title={it.label}
+            {...(it.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-700 transition-colors hover:bg-stone-200 active:bg-stone-200"
+          >
+            <Icon name={it.icon} size={16} />
+          </a>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="flex gap-2">
       {items.map((it) => (

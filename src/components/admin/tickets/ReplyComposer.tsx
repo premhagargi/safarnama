@@ -109,25 +109,28 @@ export function ReplyComposer({
           />
         )}
       </Field>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         {!isNote ? (
-          <label className="flex items-center gap-2 text-xs text-stone-600">
-            Then set ticket to
-            <Select value={after} disabled={send.isPending} onChange={(e) => setAfter(e.target.value as After)} className="w-48">
-              <option value="WAITING_ON_CUSTOMER">Waiting on customer</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="keep">Leave status as is</option>
-            </Select>
-          </label>
+          <Select
+            aria-label="After sending, set the ticket to"
+            value={after}
+            disabled={send.isPending}
+            onChange={(e) => setAfter(e.target.value as After)}
+            className="min-w-0 flex-1 sm:max-w-60 sm:flex-none"
+          >
+            <option value="WAITING_ON_CUSTOMER">Then: waiting on guest</option>
+            <option value="RESOLVED">Then: resolved</option>
+            <option value="keep">Then: leave status</option>
+          </Select>
         ) : (
           <span />
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="hidden text-xs text-stone-500 sm:inline">
             <Kbd>⌘</Kbd> <Kbd>Enter</Kbd>
           </span>
           <Button type="submit" variant="primary" icon={isNote ? "lock" : "message"} loading={send.isPending} done={flash.done} failed={flash.failed} disabled={!draft.trim() && !flash.done}>
-            {isNote ? "Save note" : "Send reply"}
+            {isNote ? "Save note" : "Send"}
           </Button>
         </div>
       </div>

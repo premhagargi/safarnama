@@ -54,7 +54,7 @@ export function Drawer({
         <header className="flex items-start justify-between gap-3 border-b border-stone-200 px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id={titleId} className="truncate text-[15px] font-semibold text-stone-900">
+              <h2 id={titleId} className="line-clamp-2 text-[15px] font-semibold leading-snug text-stone-900">
                 {title}
               </h2>
               {badge}
