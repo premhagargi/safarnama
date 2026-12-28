@@ -10,6 +10,7 @@ import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { CodeBoxes, type CodeBoxesRef } from "./CodeBoxes";
 import { openMail } from "./mailApp";
+import { TALL, useRhythm } from "./rhythm";
 import { useNow, type SignIn } from "./useSignIn";
 import { codeIn, countdown, GOOD_FOR, LOOK_IN_SPAM_AFTER, RESEND_AFTER } from "./words";
 
@@ -38,49 +39,45 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
     flow.setCode(found);
   };
 
-  const line = right
-    ? "That’s it. You’re in."
-    : busy === "checking"
+  const line = busy === "checking"
       ? "Checking your code"
       : busy === "sending"
         ? "Sending a new code"
         : (trouble?.text ?? (old ? "That code was good for 10 minutes. Get a new one." : age > LOOK_IN_SPAM_AFTER ? "Not there yet? Look in spam or Promotions." : "The code works for 10 minutes."));
   const wrong = Boolean(trouble) && !busy;
 
+  const { group, pair } = useRhythm();
   return (
     <View>
-      <Txt tone="soft" style={styles.lead}>
-        {right ? "Taking you back to where you were." : "We sent a 6-digit code to"}
-      </Txt>
-      {/* The email they typed, now a pill of its own. Tapping it goes back and changes it. */}
-      {right ? (
-        <View style={styles.apart} />
-      ) : (
-        <View style={styles.hold}>
-          <Press onPress={flow.changeEmail} disabled={busy !== null} hitSlop={8} accessibilityLabel={`Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
-            <Txt as="strong" numberOfLines={1} style={styles.address}>
-              {waiting?.email ?? flow.email}
-            </Txt>
-            <Icon name="edit" size={16} color={color.action} />
-          </Press>
-        </View>
-      )}
-
-      <CodeBoxes ref={boxes} value={code} onChange={flow.setCode} look={right ? "right" : trouble?.next === "retype" && !busy ? "wrong" : "plain"} busy={busy !== null || over} />
-      <View style={styles.status}>
-        {right ? <Icon name="check" size={20} color={color.ok} stroke={2.4} /> : null}
-        <Txt as="small" accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, wrong && styles.fix, right && styles.good]}>
-          {line}
+      {right ? null : (
+        <Txt tone="soft" style={styles.lead}>
+          We sent it to
         </Txt>
+      )}
+      {/* The email they typed, now a pill of its own. Tapping it goes back and changes it. */}
+      <View style={[styles.hold, { marginBottom: group }]}>
+        <Press onPress={flow.changeEmail} disabled={busy !== null || right} hitSlop={8} accessibilityLabel={right ? (waiting?.email ?? flow.email) : `Sent to ${waiting?.email ?? flow.email}. Change the email`} style={styles.to}>
+          <Txt as="strong" numberOfLines={1} style={styles.address}>
+            {waiting?.email ?? flow.email}
+          </Txt>
+          {right ? null : <Icon name="edit" size={16} color={color.inkSoft} />}
+        </Press>
       </View>
 
+      <CodeBoxes ref={boxes} value={code} onChange={flow.setCode} look={right ? "right" : trouble?.next === "retype" && !busy ? "wrong" : "plain"} busy={busy !== null || over} />
+      {right ? null : (
+        <Txt as="small" accessibilityLiveRegion="polite" accessibilityRole={wrong ? "alert" : undefined} style={[styles.line, { marginTop: pair, marginBottom: group - 4 }, wrong && styles.fix]}>
+          {line}
+        </Txt>
+      )}
+
       {right ? null : over ? (
-        <Button label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} />
+        <Button kind="ink" label="Send a new code" busyLabel="Sending a new code" busy={busy === "sending"} onPress={() => void flow.resend()} style={{ minHeight: TALL }} />
       ) : trouble?.next === "again" && code.length === 6 ? (
-        <Button label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} />
+        <Button kind="ink" label="Try this code again" busyLabel="Checking your code" busy={busy === "checking"} onPress={() => void flow.check()} style={{ minHeight: TALL }} />
       ) : (
         <View style={styles.two}>
-          <Button label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
+          <Button kind="ink" label="Open mail" onPress={() => void openMail(waiting?.email ?? "")} style={styles.half} />
           <Button label="Paste code" kind="quiet" onPress={() => void paste()} disabled={busy !== null} style={styles.half} />
         </View>
       )}
@@ -93,7 +90,7 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
             </Txt>
           ) : (
             <Press onPress={() => void flow.resend().then((ok) => ok && toast("A new code is on its way. The old one no longer works."))} disabled={busy !== null} style={styles.resend}>
-              <Txt as="label" tone="action">
+              <Txt as="label" style={styles.under}>
                 Send another code
               </Txt>
             </Press>
@@ -105,18 +102,16 @@ export function CodeStep({ flow, typing }: { flow: SignIn; /** The keyboard was 
 }
 
 const styles = StyleSheet.create({
-  lead: { textAlign: "center", marginTop: space.xs },
-  hold: { marginTop: space.xs, marginBottom: space.m, alignItems: "center" },
-  to: { height: 38, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: space.s, paddingHorizontal: space.gutter, borderRadius: radius.pill, backgroundColor: color.sunk },
+  lead: { textAlign: "center", marginTop: 6 },
+  hold: { marginTop: 10, alignItems: "center" },
+  to: { height: 40, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: space.s, paddingHorizontal: space.gutter, borderRadius: radius.pill, backgroundColor: color.sunk },
   address: { flexShrink: 1 },
-  apart: { height: space.l },
-  status: { flexDirection: "row", justifyContent: "center", gap: space.s, marginVertical: space.m },
-  line: { flexShrink: 1, textAlign: "center", color: color.inkMuted },
+  line: { textAlign: "center", color: color.inkMuted },
   fix: { color: color.actionPressed },
-  good: { color: color.ok },
   two: { flexDirection: "row", gap: space.m },
-  half: { flex: 1, paddingHorizontal: space.m },
-  again: { minHeight: TAP, marginTop: 0, alignItems: "center", justifyContent: "center" },
+  half: { flex: 1, minHeight: TALL, paddingHorizontal: space.m },
+  again: { minHeight: TAP, marginTop: 6, alignItems: "center", justifyContent: "center" },
   resend: { minHeight: TAP, justifyContent: "center", paddingHorizontal: space.l },
+  under: { textDecorationLine: "underline" },
   clock: { fontVariant: ["tabular-nums"] },
 });

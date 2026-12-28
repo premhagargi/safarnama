@@ -38,8 +38,8 @@ export function Field({ label, error, hint, below, onFocus, onBlur, ref, round =
         ref={ref}
         accessibilityLabel={error ? `${label}. ${error}` : label}
         placeholderTextColor={color.inkMuted}
-        selectionColor={color.action}
-        cursorColor={color.action}
+        selectionColor={round ? color.ink : color.action}
+        cursorColor={round ? color.ink : color.action}
         maxFontSizeMultiplier={growth("body")}
         {...input}
         onFocus={(e) => {
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   // The border keeps its width and only changes colour, so the words inside never shift.
   input: { ...type.body, fontSize: 16, lineHeight: undefined, minHeight: 50, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.line, backgroundColor: "#ffffff", color: color.ink, outlineStyle: "none" as never },
   tall: { minHeight: 112, paddingTop: space.m },
-  round: { minHeight: 50, borderRadius: radius.pill, paddingHorizontal: space.xl, backgroundColor: color.sunk, borderColor: color.sunk },
+  round: { minHeight: 54, borderRadius: radius.pill, paddingHorizontal: space.xl, backgroundColor: color.sunk, borderColor: color.sunk },
   on: { borderColor: color.ink },
   wrong: { borderColor: color.action },
   above: { paddingBottom: 6, paddingHorizontal: space.xl },

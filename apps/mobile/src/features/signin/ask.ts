@@ -2,17 +2,9 @@
 import { router } from "expo-router";
 import { currentGuest } from "~/lib/session";
 
-/** One line on what signing in gets them, for the thing they were doing. */
-export const WHY = {
-  account: "For your bookings, documents and refunds.",
-  book: "You’ll come straight back to this trip.",
-  trips: "Then every trip you booked shows up here.",
-  saved: "Then your saved trips are on any phone you use.",
-  club: "Then we can put the Club on your name.",
-  help: "Then you can see our answers and your past questions.",
-  again: "You were signed out on this phone. Sign in again and you’ll carry on where you were.",
-} as const;
-export type Why = keyof typeof WHY;
+/** What the guest was doing. The page itself stays the same for all of them: people are there to sign in. */
+export type Why = "account" | "book" | "trips" | "saved" | "club" | "help" | "again";
+export const AGAIN = "You were signed out on this phone. We’ll email you a new code.";
 
 let next: (() => void) | null = null;
 

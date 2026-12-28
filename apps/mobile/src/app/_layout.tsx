@@ -1,3 +1,4 @@
+import { Anton_400Regular } from "@expo-google-fonts/anton/400Regular";
 import { DMSans_300Light } from "@expo-google-fonts/dm-sans/300Light";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
@@ -44,7 +45,7 @@ function onTopOfOne(routes: readonly { key: string; name: string }[], key: strin
 export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ DMSans_300Light, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
+  const [loaded, failed] = useFonts({ Anton_400Regular, DMSans_300Light, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
   const [settled, setSettled] = useState(false);
   useEffect(() => void welcomedStore.ready.then(() => setSettled(true)), []);
   const drawn = (loaded || failed !== null) && settled;

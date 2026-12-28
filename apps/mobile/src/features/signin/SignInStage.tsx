@@ -13,6 +13,7 @@ import { CodeArt } from "./CodeArt";
 import { CodeStep } from "./CodeStep";
 import { EmailStep } from "./EmailStep";
 import { PhotoReel, WIPE } from "./PhotoReel";
+import { useRhythm } from "./rhythm";
 import { useKeyboardUp, type SignIn } from "./useSignIn";
 
 /** The paper growing for the code, and going back down. In step with the drawing that rises behind it. */
@@ -23,7 +24,7 @@ const GROW = LinearTransition.springify().mass(1).stiffness(150).damping(22);
  * a sheet of paper below with one thing to do on it. Used by the first open and
  * by every "sign in" in the app, so guests only ever learn one page.
  */
-export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What signing in gets them, for what they were doing. */ why: string; /** The way out: Skip, or close. */ corner: ReactNode }) {
+export function SignInStage({ flow, why, corner }: { flow: SignIn; /** Said only when there is something to explain, like being signed out. */ why?: string; /** The way out: Skip, or close. */ corner: ReactNode }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const keyboard = useReanimatedKeyboardAnimation();
@@ -31,8 +32,9 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
   const typing = useKeyboardUp();
   const onEmail = flow.step === "email";
   // The paper is short under the photos and grows for the code. Each height is known before it shows, so nothing lands twice.
-  const foot = Math.max(insets.bottom, space.m);
-  const [tall, setTall] = useState({ email: 244 + foot, code: 318 + foot });
+  const { top, group, side, headline } = useRhythm();
+  const foot = Math.max(insets.bottom + space.xs, space.gutter);
+  const [tall, setTall] = useState({ email: 256 + top + group + foot, code: 318 + top + group + foot });
   // The first step has nowhere to slide in from.
   const [moved, setMoved] = useState(false);
   useEffect(() => {
@@ -70,7 +72,7 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
       <Animated.View style={[styles.photo, photo]}>
         <PhotoReel width={width} height={reel} paused={typing || !onEmail} />
         {/* Up over the photos when the code goes out, and back down if they change the email. */}
-        <Animated.View style={[StyleSheet.absoluteFill, styles.clip, styles.sky, blind]} pointerEvents="none">
+        <Animated.View style={[StyleSheet.absoluteFill, styles.clip, styles.sky, styles.past, blind]} pointerEvents="none">
           <Animated.View style={[StyleSheet.absoluteFill, inside]}>{moved ? <CodeArt width={width} height={left(tall.code)} sentAt={flow.waiting?.sentAt ?? 0} look={flow.step === "done" ? "right" : flow.trouble?.next === "retype" ? "wrong" : "sent"} /> : null}</Animated.View>
         </Animated.View>
       </Animated.View>
@@ -87,21 +89,21 @@ export function SignInStage({ flow, why, corner }: { flow: SignIn; /** What sign
       </View>
       <Animated.View style={[styles.lift, panel]} pointerEvents="box-none">
       <Animated.View layout={calm ? undefined : GROW} style={styles.panel} onLayout={onPaper}>
-        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.gutter, paddingBottom: Math.max(insets.bottom, space.m) }}>
+        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: side, paddingTop: top, paddingBottom: foot }}>
           {onEmail ? (
             <Animated.View key="email" entering={moved && !calm ? FadeInLeft.duration(320) : undefined}>
-              <Txt maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>
-                Places worth keeping.
+              <Txt maxFontSizeMultiplier={1} accessibilityRole="header" accessibilityLabel="Places worth keeping" numberOfLines={1} style={[styles.headline, { fontSize: headline, lineHeight: Math.round(headline * 1.3) }]}>
+                PLACES WORTH KEEPING
               </Txt>
-              <Txt tone="soft" style={styles.why}>
-                {why}
+              <Txt tone="soft" style={[styles.why, { marginBottom: group }]}>
+                {why ?? "Sign in with your email"}
               </Txt>
               <EmailStep flow={flow} />
             </Animated.View>
           ) : (
             <Animated.View key="code" entering={calm ? undefined : FadeInRight.duration(340)}>
               <Txt maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>
-                {flow.step === "done" ? "Welcome in." : "Check your mail."}
+                {flow.step === "done" ? "You’re signed in" : "Enter the code"}
               </Txt>
               <CodeStep flow={flow} typing={typing} />
             </Animated.View>
@@ -120,10 +122,14 @@ const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
   top: { position: "absolute", left: space.gutter, right: space.gutter, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   logo: { width: 98, height: 27 },
+  // A hair past the photo, so no line of it shows along the edge.
+  past: { bottom: -2 },
   sky: { backgroundColor: "#cde7ec" },
   lift: { position: "absolute", left: 0, right: 0, bottom: 0 },
   panel: { flexShrink: 1, backgroundColor: color.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
-  title: { fontFamily: "DMSans_700Bold", fontSize: 25, lineHeight: 30, letterSpacing: -0.7, color: color.action, textAlign: "center" },
-  why: { textAlign: "center", marginTop: space.xs, marginBottom: space.m },
+  title: { fontFamily: "DMSans_700Bold", fontSize: 26, lineHeight: 32, letterSpacing: -0.6, textAlign: "center" },
+  // The one loud thing on the page. Everything else is quiet on purpose.
+  headline: { fontFamily: "Anton_400Regular", color: color.action, textAlign: "center", letterSpacing: 0.2 },
+  why: { textAlign: "center", marginTop: 4 },
   under: { position: "absolute", top: "100%", left: 0, right: 0, height: 600, backgroundColor: color.surface },
 });

@@ -4,10 +4,10 @@ import { Icon, type IconName } from "./Icon";
 import { Press } from "./Press";
 import { Txt } from "./Txt";
 
-type Kind = "primary" | "quiet" | "plain" | "danger";
+type Kind = "primary" | "ink" | "quiet" | "plain" | "danger";
 
-const FILL: Record<Kind, string> = { primary: color.action, quiet: color.sunk, plain: "transparent", danger: "transparent" };
-const INK: Record<Kind, string> = { primary: color.onAction, quiet: color.ink, plain: color.ink, danger: color.actionPressed };
+const FILL: Record<Kind, string> = { primary: color.action, ink: color.ink, quiet: color.sunk, plain: "transparent", danger: "transparent" };
+const INK: Record<Kind, string> = { primary: color.onAction, ink: color.cream, quiet: color.ink, plain: color.ink, danger: color.actionPressed };
 
 /** While it works, the label stays in place unseen, so the button never changes width. */
 export function Button({

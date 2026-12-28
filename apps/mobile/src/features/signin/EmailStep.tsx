@@ -2,12 +2,12 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { haptic } from "~/lib/haptics";
 import { openPage } from "~/lib/openPage";
-import { space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Check } from "~/ui/Check";
 import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
+import { TALL, useRhythm } from "./rhythm";
 import type { SignIn } from "./useSignIn";
 import { betterEmail } from "./words";
 
@@ -18,6 +18,7 @@ export function EmailStep({ flow }: { flow: SignIn }) {
   // A likely slip is asked about once, when they send it, and never while they type. Sending again sends it as it is.
   const [asked, setAsked] = useState("");
   const better = asked === flow.email ? betterEmail(flow.email) : null;
+  const { group, pair } = useRhythm();
   const go = () => {
     if (asked !== flow.email && betterEmail(flow.email)) {
       haptic.fix();
@@ -61,8 +62,8 @@ export function EmailStep({ flow }: { flow: SignIn }) {
         editable={flow.busy === null}
         maxLength={254}
       />
-      <Button label="Send my code" busyLabel="Sending your code" onPress={go} busy={flow.busy === "sending"} style={styles.go} />
-      <View style={styles.news}>
+      <Button kind="ink" label="Continue" busyLabel="Sending your code" onPress={go} busy={flow.busy === "sending"} style={{ minHeight: TALL, marginTop: pair }} />
+      <View style={[styles.news, { marginTop: group - 10 }]}>
         <Check on={flow.tripNews} onChange={flow.setTripNews} label="Email me about new trips and dates" />
       </View>
       <Txt as="small" tone="muted" style={styles.terms}>
@@ -82,8 +83,7 @@ export function EmailStep({ flow }: { flow: SignIn }) {
 
 const styles = StyleSheet.create({
   better: { height: 24, justifyContent: "center" },
-  go: { marginTop: space.m },
-  news: { marginTop: space.xs, alignSelf: "center" },
-  terms: { textAlign: "center", marginBottom: space.xs },
+  news: { alignSelf: "center" },
+  terms: { textAlign: "center", marginTop: 2 },
   link: { textDecorationLine: "underline" },
 });

@@ -22,3 +22,7 @@ export const fromIso = (iso: string) => (/^\d{4}-\d{2}-\d{2}/.test(iso) ? `${iso
 
 /** The day it is in India, as the site counts it. */
 export const indiaToday = (now = Date.now()) => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-12-24" as "24 Dec 2026". */
+export const dayText = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ""} ${iso.slice(0, 4)}`;

@@ -99,12 +99,12 @@ function Caret() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.s },
-  box: { flex: 1, maxWidth: 64, height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: color.sunk, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
+  box: { flex: 1, maxWidth: 64, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: color.sunk, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
   filled: { backgroundColor: "#ffffff", borderColor: color.line },
   here: { borderColor: color.ink, backgroundColor: "#ffffff" },
   wrong: { borderColor: color.action },
   right: { borderColor: color.sage, backgroundColor: color.sage },
   digit: { fontVariant: ["tabular-nums"], lineHeight: 26 },
-  caret: { width: 2, height: 26, borderRadius: 1, backgroundColor: color.action },
+  caret: { width: 2, height: 26, borderRadius: 1, backgroundColor: color.ink },
   input: { ...StyleSheet.absoluteFill, ...type.title, color: "transparent", backgroundColor: "transparent", outlineStyle: "none" as never, letterSpacing: 30, paddingLeft: 20 },
 });

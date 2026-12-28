@@ -18,7 +18,6 @@ export default function Welcome() {
   return (
     <SignInStage
       flow={flow}
-      why="Hosted trips that fit the leave you have."
       corner={
         <Press onPress={go} accessibilityLabel="Skip, and look at the trips" style={styles.skip}>
           <Txt as="label" tone="cream">

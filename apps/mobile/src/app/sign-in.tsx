@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { BackHandler, StyleSheet, useWindowDimensions } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { takeNext, WHY, type Why } from "~/features/signin/ask";
+import { AGAIN, takeNext } from "~/features/signin/ask";
 import { SignInStage } from "~/features/signin/SignInStage";
 import { useSignIn } from "~/features/signin/useSignIn";
 import { FADE, SHEET } from "~/theme/motion";
@@ -56,7 +56,7 @@ export default function SignInScreen() {
   const page = useAnimatedStyle(() => ({ opacity: calm ? t.get() : 1, transform: [{ translateY: calm ? 0 : (1 - t.get()) * height }] }));
   return (
     <Animated.View style={[styles.fill, page]} accessibilityViewIsModal>
-      <SignInStage flow={flow} why={WHY[why && why in WHY ? (why as Why) : "account"]} corner={<RoundButton icon="close" label="Close" on="photo" onPress={() => close()} />} />
+      <SignInStage flow={flow} why={why === "again" ? AGAIN : undefined} corner={<RoundButton icon="close" label="Close" on="photo" onPress={() => close()} />} />
     </Animated.View>
   );
 }
