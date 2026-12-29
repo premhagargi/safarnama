@@ -42,7 +42,8 @@
       ]
     ],
     "extra": {
-      "crmUrl": "https://onexdestiny.vercel.app"
+      "crmUrl": "https://onexdestiny.vercel.app",
+      "eas": { "projectId": "cd35b71e-91a0-454a-a0e7-638440b00bd8" }
     },
     "experiments": {
       "typedRoutes": false,
