@@ -44,9 +44,8 @@ export default function AdminMemberLookupPage() {
     <>
       <PageHeader
         title="Member lookup"
-        description="Check a caller's membership, travel credit and perks from their phone number."
         actions={
-          <ButtonLink href="/admin/members" icon="arrowLeft">
+          <ButtonLink href="/admin/members" icon="arrowLeft" className="max-sm:hidden">
             Club invitations
           </ButtonLink>
         }

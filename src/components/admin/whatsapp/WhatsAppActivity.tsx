@@ -12,7 +12,6 @@ import { Badge } from "@/components/admin/ui/Badge";
 import { Button } from "@/components/admin/ui/Button";
 import { DrawerSection } from "@/components/admin/ui/DetailList";
 import { WA_STATUS, lastEvent, type WhatsAppList, type WhatsAppMessageView } from "./types";
-import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 /**
  * WhatsApp messages for one booking or one ticket, newest first, with
@@ -27,30 +26,23 @@ export function WhatsAppActivity({ bookingNumber, ticketNumber }: { bookingNumbe
     refetchInterval: (q) => (q.state.data?.messages.some((m) => m.status === "QUEUED") ? 3000 : false),
   });
 
-  const subject = bookingNumber ? "booking" : "request";
   // WhatsApp's tables aren't in the database until it is switched on: say so plainly, nothing to retry.
   const notSetUp = query.isError && !query.data && /db push/.test(errorMessage(query.error));
   const messages = query.data?.messages;
 
+  // Nothing sent (or WhatsApp not switched on yet) says nothing the team can act on, so the section stays out.
+  // It sits last in its panel, so appearing once loaded moves nothing above it.
+  if (query.isPending || notSetUp || (messages && messages.length === 0)) return null;
+
   return (
     <DrawerSection title="WhatsApp" flush={Boolean(messages && messages.length > 0)}>
-      {query.isPending ? (
-        <div>
-          <LoadingArea label="Loading WhatsApp messages" className="min-h-10" />
-        </div>
-      ) : notSetUp ? (
-        <p className="text-[13px] text-stone-600">WhatsApp isn&apos;t switched on yet. Messages to the guest will show here once it is.</p>
-      ) : !messages ? (
+      {!messages ? (
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] text-stone-600">{errorMessage(query.error)}</p>
           <Button size="sm" icon="refresh" loading={query.isFetching} onClick={() => query.refetch()}>
             Try again
           </Button>
         </div>
-      ) : messages.length === 0 ? (
-        <p className="text-[13px] text-stone-600">
-          Nothing sent on WhatsApp for this {subject}. Guests get updates here only if they ticked the WhatsApp box when booking.
-        </p>
       ) : (
         <ul className="divide-y divide-stone-100">
           {messages.map((m) => (

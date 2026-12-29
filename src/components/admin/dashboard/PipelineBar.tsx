@@ -21,18 +21,24 @@ export function PipelineBar({ segments }: { segments: Segment[] }) {
             ) : null
           )}
       </div>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {segments.map((s) => (
-          <li key={s.label}>
-            <Link href={s.href} className="block rounded-lg px-2 py-1.5 transition-colors hover:bg-stone-50">
-              <span className="flex items-center gap-1.5 text-xs text-stone-500">
-                <span className={cn("h-2 w-2 rounded-full", s.color)} aria-hidden="true" />
-                {s.label}
-              </span>
-              <span className="oxd-num mt-0.5 block text-lg font-semibold text-stone-900">{formatCount(s.value)}</span>
-            </Link>
-          </li>
-        ))}
+      {/* Only the stages that hold bookings: a row of zeros says nothing. */}
+      <ul className="-mx-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {segments
+          .filter((s) => s.value > 0)
+          .map((s) => (
+            <li key={s.label}>
+              <Link
+                href={s.href}
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[13px] transition-colors hover:bg-stone-50 active:bg-stone-100"
+              >
+                <span className="flex min-w-0 items-center gap-2 text-stone-600">
+                  <span className={cn("h-2 w-2 shrink-0 rounded-full", s.color)} aria-hidden="true" />
+                  <span className="truncate">{s.label}</span>
+                </span>
+                <span className="oxd-num font-semibold text-stone-900">{formatCount(s.value)}</span>
+              </Link>
+            </li>
+          ))}
       </ul>
     </div>
   );

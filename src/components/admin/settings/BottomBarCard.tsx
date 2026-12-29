@@ -49,7 +49,7 @@ export function BottomBarCard() {
     <Card>
       <CardHeader
         title="Bottom bar"
-        description={`The ${BOTTOM_BAR_SLOTS} pages in the bar on phones and tablets, in order. More always opens the full menu. Saved on this device.`}
+        description={`${BOTTOM_BAR_SLOTS} pages, on this device.`}
         action={
           <Button size="sm" variant="ghost" icon="refresh" disabled={isDefault} onClick={() => save(DEFAULT_BOTTOM_BAR)}>
             Reset

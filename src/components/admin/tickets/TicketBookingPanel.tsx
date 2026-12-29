@@ -56,61 +56,73 @@ export function TicketBookingPanel({
     },
   });
 
+  const shortRef = (ref: string) => ref.replace(/^OXD-[A-Z]{2}-\d{4}-/, "#");
+
   return (
     <div>
-      <div className="flex items-start justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2">
-            <Link href={bookingHref(booking.bookingNumber)} className="oxd-num text-[13px] font-medium text-stone-900 hover:underline">
-              {booking.bookingNumber}
-            </Link>
+      <Link
+        href={bookingHref(booking.bookingNumber)}
+        className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100 sm:px-5"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 truncate text-[14px] font-medium text-stone-900">{booking.packageName.split(" · ")[0]}</p>
+            <span className="oxd-num shrink-0 text-[14px] font-medium text-stone-900">{formatInr(booking.totalAmount)}</span>
+          </div>
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-[13px] text-stone-500">
+              <span className="oxd-num">{shortRef(booking.bookingNumber)}</span> · {pluralize(booking.travellers, "traveller")} · booked{" "}
+              {formatDate(booking.createdAt)}
+            </p>
             <StatusBadge status={booking.status} />
-          </p>
-          <p className="mt-0.5 truncate text-xs text-stone-500">
-            {booking.packageName} · {booking.destination} · {pluralize(booking.travellers, "traveller")} · booked{" "}
-            {formatDate(booking.createdAt)}
-          </p>
+          </div>
         </div>
-        <span className="oxd-num shrink-0 text-[13px] font-semibold text-stone-900">{formatInr(booking.totalAmount)}</span>
-      </div>
+      </Link>
       {booking.refunds.length > 0 && (
         <ul className="divide-y divide-stone-100 border-t border-stone-100">
-          {booking.refunds.map((rf) => (
-            <li key={rf.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0 text-xs text-stone-500">
-                <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                  <Link href={refundHref(rf.refundNumber)} className="oxd-num font-medium text-stone-900 hover:underline">
-                    {rf.refundNumber}
-                  </Link>
-                  <span className="oxd-num font-medium text-stone-900">{formatInr(rf.amount)}</span>
-                  <StatusBadge status={rf.status} />
-                </p>
-                <p className="mt-0.5">
-                  ARN <span className="oxd-num text-stone-700">{rf.arn ?? "not yet assigned"}</span>
-                  {" · "}
-                  {rf.speed === "optimum" ? "Instant" : "Standard"}
-                </p>
-              </div>
-              <div className="flex gap-1.5">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon="refresh"
-                  loading={sync.isPending && sync.variables?.id === rf.id}
-                  disabled={sync.isPending && sync.variables?.id !== rf.id}
-                  done={flash.done && sync.variables?.id === rf.id}
-                  failed={flash.failed && sync.variables?.id === rf.id}
-                  onClick={() => sync.mutate(rf)}
-                  aria-label={`Refresh ${rf.refundNumber} from the gateway`}
-                >
-                  Refresh
-                </Button>
-                <Button size="sm" icon="cornerDownLeft" onClick={() => onInsertRefund(rf)}>
-                  Add to reply
-                </Button>
-              </div>
-            </li>
-          ))}
+          {booking.refunds.map((rf) => {
+            // A failed refund paid nothing, so there is nothing to tell the guest from it.
+            const canQuote = rf.status !== "FAILED";
+            return (
+              <li key={rf.id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+                <Link href={refundHref(rf.refundNumber)} className="min-w-0 flex-1 hover:underline">
+                  <p className="flex items-center gap-2 text-[13px] text-stone-900">
+                    <span className="text-stone-500">Refund</span>
+                    <span className="oxd-num font-medium">{formatInr(rf.amount)}</span>
+                    <StatusBadge status={rf.status} />
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-stone-500">
+                    <span className="oxd-num">{shortRef(rf.refundNumber)}</span> · {rf.speed === "optimum" ? "Instant" : "Standard"}
+                    {rf.arn ? (
+                      <>
+                        {" "}
+                        · ARN <span className="oxd-num">{rf.arn}</span>
+                      </>
+                    ) : null}
+                  </p>
+                </Link>
+                <div className="flex shrink-0 gap-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon="refresh"
+                    loading={sync.isPending && sync.variables?.id === rf.id}
+                    disabled={sync.isPending && sync.variables?.id !== rf.id}
+                    done={flash.done && sync.variables?.id === rf.id}
+                    failed={flash.failed && sync.variables?.id === rf.id}
+                    onClick={() => sync.mutate(rf)}
+                    aria-label={`Check ${rf.refundNumber} with the gateway`}
+                    title="Check with the gateway"
+                  />
+                  {canQuote && (
+                    <Button size="sm" variant="secondary" icon="cornerDownLeft" onClick={() => onInsertRefund(rf)}>
+                      Add to reply
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

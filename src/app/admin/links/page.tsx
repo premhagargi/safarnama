@@ -79,10 +79,9 @@ export default function CampaignLinksPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Campaign links"
-        description="One link for each post, ad, partner or poster, so you know which ones bring guests."
         actions={
           <>
-            <ButtonLink href="/admin/campaigns" variant="secondary" icon="activity">
+            <ButtonLink href="/admin/campaigns" variant="secondary" icon="activity" className="max-sm:hidden">
               Results
             </ButtonLink>
             <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
@@ -94,6 +93,11 @@ export default function CampaignLinksPage() {
 
       <DataTable
         label="Campaign links"
+        phoneRow={(l) => ({
+          title: l.name,
+          aside: `${formatCount(l.clicks)} ${l.clicks === 1 ? "click" : "clicks"}`,
+          sub: `${sourceLabel(l.source)} · /go/${l.code}`,
+        })}
         columns={COLUMNS}
         rows={query.data?.links}
         getRowKey={(l) => l.id}
@@ -107,7 +111,7 @@ export default function CampaignLinksPage() {
           <ListToolbar
             search={list.searchInput}
             onSearchChange={list.setSearchQuery}
-            searchPlaceholder="Name, campaign or code"
+            searchPlaceholder="Search links"
             searchLabel="Search links"
             onReset={list.resetFilters}
             scopes={

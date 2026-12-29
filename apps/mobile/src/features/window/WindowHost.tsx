@@ -6,7 +6,7 @@ import { between } from "~/morph/math";
 import { OnTop } from "~/ui/OnTop";
 import { Txt } from "~/ui/Txt";
 import { PICTURES, art, dropArt, type Art } from "./art";
-import { COVER, DEPTH, HOLD, LAND, PATIENCE, TRAVEL, nearer, windowStore, type Opening } from "./window";
+import { COVER, DEPTH, HOLD, LAND, PATIENCE, STILL, TRAVEL, nearer, windowStore, type Opening } from "./window";
 
 /** Sits above everything, and draws nothing until someone signs in. */
 export function WindowHost() {
@@ -21,13 +21,11 @@ export function WindowHost() {
 const close = (opening: Opening) => windowStore.set((now) => (now?.id === opening.id ? null : now));
 
 /** Leaning in: off at once, and never past the wall. */
-const FORWARD = { mass: 1, stiffness: 42, damping: 13, overshootClamping: true } as const;
+const FORWARD = { mass: 1, stiffness: 29, damping: 10.8, overshootClamping: true } as const;
 /** Pushed up by hand: quick, knocks against the top, and settles. */
-const SHADE = { mass: 1, stiffness: 270, damping: 17 } as const;
+const SHADE = { mass: 1, stiffness: 190, damping: 14.3 } as const;
 /** How far the shade travels, in window widths. A little of it stays in view at the top, as it does on a plane. */
 const UP = 1.11;
-/** Already moving while the cabin fades in, so there is no wait before the zoom. */
-const HEAD_START = 0.07;
 
 /**
  * A seat by the window. The shade goes up, daylight comes into the cabin, and
@@ -76,19 +74,19 @@ function CabinWindow({ opening }: { opening: Opening }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const later = (run: () => void, wait: number) => void timers.push(setTimeout(run, wait));
     seen.set(withTiming(1, { duration: COVER }));
-    if (!calm) lean.set(withTiming(HEAD_START, { duration: COVER + 40, easing: Easing.in(Easing.quad) }));
     later(() => {
-      // First the movement, which runs on its own thread, then the page behind changes while it can't be seen.
+      // The beat is counted on the animation's own thread, so changing the page behind can't stretch it.
+      // That change happens while the window is still, where it can't make the movement stutter.
       if (calm) later(() => seen.set(withTiming(0, { duration: COVER })), HOLD);
       else {
-        lift.set(withSpring(1, SHADE));
-        lean.set(withSpring(1, { ...FORWARD, velocity: 1 }));
-        time.set(withTiming(1, { duration: LAND.gone, easing: Easing.linear }));
-        land.set(withDelay(LAND.at, withTiming(1, { duration: LAND.takes, easing: Easing.out(Easing.quad) })));
+        lift.set(withDelay(STILL, withSpring(1, SHADE)));
+        lean.set(withDelay(STILL, withSpring(1, FORWARD)));
+        time.set(withDelay(STILL, withTiming(1, { duration: LAND.gone, easing: Easing.linear })));
+        land.set(withDelay(STILL + LAND.at, withTiming(1, { duration: LAND.takes, easing: Easing.out(Easing.quad) })));
       }
       opening.covered();
       // A timer, not the animation's own end, so a phone that skips animations still lets the guest in.
-      later(() => close(opening), calm ? HOLD + COVER + 60 : LAND.gone);
+      later(() => close(opening), calm ? HOLD + COVER + 60 : STILL + LAND.gone);
     }, COVER + 20);
     return () => timers.forEach(clearTimeout);
   }, [ready, calm, land, lean, lift, opening, seen, time]);

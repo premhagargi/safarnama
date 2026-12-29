@@ -7,7 +7,7 @@ import { toastError } from "@/lib/admin/error-toast";
 import { api } from "@/lib/client-api";
 import { ADMIN_BOOKING_TRANSITIONS, isAwaitingPayment } from "@/lib/booking-status";
 import { crmKeys } from "@/lib/admin/ui/query-keys";
-import { formatDate, formatDateTime, formatDuration, formatInr, pluralize, whatsappHref } from "@/lib/admin/ui/format";
+import { formatDate, formatDateTime, formatDuration, formatInr, pluralize } from "@/lib/admin/ui/format";
 import { useNow } from "@/lib/admin/ui/use-now";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button } from "@/components/admin/ui/Button";
@@ -17,6 +17,7 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { Field, Textarea } from "@/components/admin/ui/Field";
 import { ErrorState } from "@/components/admin/ui/EmptyState";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
+import { ContactActions, SummaryFigures } from "@/components/admin/ui/ContactActions";
 import { CameFromLine } from "@/components/admin/campaigns/CameFromLine";
 import { BookingReviewSection } from "@/components/admin/reviews/BookingReviewSection";
 import { BookingDocumentsSection } from "@/components/admin/documents/BookingDocumentsSection";
@@ -184,76 +185,42 @@ function BookingBody({
         </Callout>
       )}
 
-      <div className="grid grid-cols-3 divide-x divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
-        {[
+      <SummaryFigures
+        items={[
           { label: "Trip value", value: formatInr(booking.totalAmount) },
           { label: "Paid", value: formatInr(paid) },
           booking.refundedAmount > 0
             ? { label: "Refunded", value: formatInr(booking.refundedAmount) }
             : { label: "Travellers", value: String(booking.travellers) },
-        ].map((item) => (
-          <div key={item.label} className="px-4 py-3">
-            <p className="text-xs text-stone-500">{item.label}</p>
-            <p className="oxd-num mt-0.5 text-lg font-semibold text-stone-900">{item.value}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
-      <DrawerSection title="Lead guest" action={<CustomerLink email={booking.leadEmail} label="Customer profile" />}>
-        <DetailList
-          items={[
-            { label: "Name", value: booking.leadName },
-            {
-              label: "Phone",
-              value: (
-                <span className="flex flex-wrap items-center gap-x-3">
-                  <a href={`tel:${booking.leadPhone}`} className="oxd-num hover:underline">
-                    {booking.leadPhone}
-                  </a>
-                  <a
-                    href={whatsappHref(booking.leadPhone)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-emerald-700 hover:underline"
-                  >
-                    WhatsApp
-                  </a>
-                </span>
-              ),
-            },
-            {
-              label: "Email",
-              value: (
-                <a href={`mailto:${booking.leadEmail}`} className="hover:underline">
-                  {booking.leadEmail}
-                </a>
-              ),
-              wide: true,
-            },
-            {
-              label: "Emergency contact",
-              value:
-                booking.emergencyContact?.name && booking.emergencyContact.phone ? (
-                  <span className="flex flex-wrap items-center gap-x-3">
-                    <span>
-                      {booking.emergencyContact.name}
-                      {booking.emergencyContact.relation ? <span className="text-stone-500">, {booking.emergencyContact.relation}</span> : null}
-                    </span>
-                    <a href={`tel:${booking.emergencyContact.phone}`} className="oxd-num hover:underline">
-                      {booking.emergencyContact.phone}
-                    </a>
-                  </span>
-                ) : (
-                  <span className="text-stone-500">Not given at booking. Ask the guest before the trip.</span>
-                ),
-              wide: true,
-            },
-          ]}
-        />
+      <DrawerSection title="Lead guest" action={<CustomerLink email={booking.leadEmail} label="Profile" />}>
+        <p className="text-[15px] font-medium text-stone-900">{booking.leadName}</p>
+        <p className="mt-0.5 truncate text-[13px] text-stone-500">
+          <span className="oxd-num">{booking.leadPhone}</span> · {booking.leadEmail}
+        </p>
+        <div className="mt-3">
+          <ContactActions phone={booking.leadPhone} email={booking.leadEmail} />
+        </div>
+        <p className="mt-3 text-[13px] text-stone-600">
+          <span className="text-stone-500">Emergency contact: </span>
+          {booking.emergencyContact?.name && booking.emergencyContact.phone ? (
+            <>
+              {booking.emergencyContact.name}
+              {booking.emergencyContact.relation ? `, ${booking.emergencyContact.relation}` : ""} ·{" "}
+              <a href={`tel:${booking.emergencyContact.phone}`} className="oxd-num font-medium text-stone-900 hover:underline">
+                {booking.emergencyContact.phone}
+              </a>
+            </>
+          ) : (
+            "not given yet"
+          )}
+        </p>
       </DrawerSection>
 
-      <DrawerSection title="Status">
-        {transitions.length > 0 ? (
+      {transitions.length > 0 && (
+        <DrawerSection title="Change status">
           <div className="flex flex-wrap gap-2">
             {transitions.map((to) => (
               <Button key={to} size="sm" onClick={() => onRequestStatus(to)}>
@@ -261,23 +228,15 @@ function BookingBody({
               </Button>
             ))}
           </div>
-        ) : (
-          <p className="text-[13px] text-stone-600">
-            {booking.status === "CONFIRMED" && booking.package.departure
-              ? `You can mark the trip completed once it ends on ${formatDate(booking.package.departure.end)}.`
-              : "No manual status changes from here. Refund statuses are set by the refund flow."}
-          </p>
-        )}
-      </DrawerSection>
+        </DrawerSection>
+      )}
 
       <DrawerSection title="Trip">
         <DetailList
           items={[
-            { label: "Package", value: booking.package.name },
-            { label: "Destination", value: <span className="capitalize">{booking.package.destination}</span> },
-            { label: "Duration", value: `${booking.package.durationDays}D / ${booking.package.durationNights}N` },
+            { label: "Length", value: `${booking.package.durationDays} days, ${booking.package.durationNights} nights` },
             {
-              label: "Seats left on package",
+              label: "Seats left",
               value: `${booking.package.seatsAvailable} of ${booking.package.seatsTotal}`,
             },
             { label: "Booked", value: formatDateTime(booking.createdAt) },
@@ -366,9 +325,16 @@ function StaffNotes({ bookingNumber, initial }: { bookingNumber: string; initial
         }}
         className="space-y-2"
       >
-        <Field label="Notes for the team" hint="Dietary needs, special requests, call outcomes. Not shown to the guest.">
+        <Field label="Notes for the team" hideLabel>
           {(control) => (
-            <Textarea {...control} rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <Textarea
+              {...control}
+              rows={3}
+              maxLength={2000}
+              value={notes}
+              placeholder="Dietary needs, requests, call outcomes. Guests never see this."
+              onChange={(e) => setNotes(e.target.value)}
+            />
           )}
         </Field>
         <div className="flex justify-end">

@@ -11,6 +11,7 @@ import { CopyButton } from "@/components/admin/ui/CopyButton";
 import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { Callout } from "@/components/admin/ui/Callout";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
+import { SummaryFigures } from "@/components/admin/ui/ContactActions";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import type { RefundRecord } from "./types";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
@@ -74,29 +75,24 @@ export function RefundDrawer({
             </Callout>
           )}
 
-          <div className="grid grid-cols-3 divide-x divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
-            {[
+          <SummaryFigures
+            items={[
               { label: "Refunded", value: formatInr(refund.amount) },
-              { label: "Original payment", value: formatInr(refund.originalPaymentAmount) },
-              { label: "Fee retained", value: formatInr(refund.deductionAmount) },
-            ].map((item) => (
-              <div key={item.label} className="px-4 py-3">
-                <p className="text-xs text-stone-500">{item.label}</p>
-                <p className="oxd-num mt-0.5 text-lg font-semibold text-stone-900">{item.value}</p>
-              </div>
-            ))}
-          </div>
+              { label: "Paid", value: formatInr(refund.originalPaymentAmount) },
+              { label: "Fee kept", value: formatInr(refund.deductionAmount) },
+            ]}
+          />
 
           {refund.gatewayRefundId?.startsWith("rfnd_demo_") ? (
             <DrawerSection title="Bank reference">
-              <p className="text-sm text-stone-600">Recorded in demo mode. No money moved, so there&rsquo;s no bank reference to share.</p>
+              <p className="text-[13px] text-stone-500">None: recorded in demo mode, no money moved.</p>
             </DrawerSection>
           ) : (
           <DrawerSection title="Bank reference">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs text-stone-500">
-                  {refund.speed === "offline" ? "Reference for the payment you sent back" : "ARN — share with the guest so their bank can trace it"}
+                  {refund.speed === "offline" ? "Your payment's reference" : "ARN, for the guest's bank"}
                 </p>
                 <p className="oxd-num mt-0.5 truncate text-[15px] font-semibold text-stone-900">{refund.arn ?? "Not assigned yet"}</p>
               </div>
@@ -105,7 +101,7 @@ export function RefundDrawer({
           </DrawerSection>
           )}
 
-          <DrawerSection title="Details" action={<CustomerLink email={refund.leadEmail} label="Customer profile" />}>
+          <DrawerSection title="Details" action={<CustomerLink email={refund.leadEmail} />}>
             <DetailList
               items={[
                 {
@@ -128,9 +124,9 @@ export function RefundDrawer({
                 },
                 { label: "Issued", value: formatDateTime(refund.createdAt) },
                 { label: "Processed", value: refund.processedAt ? formatDateTime(refund.processedAt) : "—" },
-                { label: "Gateway refund id", value: <span className="oxd-num">{refund.gatewayRefundId ?? "—"}</span> },
+                { label: "Refund id", value: <span className="oxd-num">{refund.gatewayRefundId ?? "—"}</span> },
                 { label: "Payment id", value: <span className="oxd-num">{refund.gatewayPaymentId ?? "—"}</span> },
-                ...(refund.policyApplied ? [{ label: "Policy applied", value: refund.policyApplied, wide: true }] : []),
+                ...(refund.policyApplied ? [{ label: "Policy", value: refund.policyApplied, wide: true }] : []),
                 ...(refund.adminNotes ? [{ label: "Team notes", value: refund.adminNotes, wide: true }] : []),
               ]}
             />

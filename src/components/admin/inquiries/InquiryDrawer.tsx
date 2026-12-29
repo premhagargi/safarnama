@@ -9,7 +9,7 @@ import { invalidateInquiryDomain } from "@/lib/admin-query";
 import { displayKindLabel, getStatusMeta } from "@/lib/admin/status";
 import { invalidateCustomerViews } from "@/lib/admin/ui/query-keys";
 import { toastError } from "@/lib/admin/error-toast";
-import { formatDateTime, humanize, whatsappHref } from "@/lib/admin/ui/format";
+import { formatDateTime, humanize } from "@/lib/admin/ui/format";
 import { Drawer } from "@/components/admin/ui/Drawer";
 import { Button, ButtonLink } from "@/components/admin/ui/Button";
 import { Badge, StatusBadge } from "@/components/admin/ui/Badge";
@@ -17,6 +17,7 @@ import { DetailList, DrawerSection } from "@/components/admin/ui/DetailList";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import { Field, Textarea } from "@/components/admin/ui/Field";
 import { EmptyState } from "@/components/admin/ui/EmptyState";
+import { ContactActions } from "@/components/admin/ui/ContactActions";
 import { CustomerLink } from "@/components/admin/customers/CustomerLink";
 import { INQUIRY_STATUSES, inquiryInterest, type InquiryItem, type InquiryStatus } from "./types";
 import { useFeedbackFlash } from "@/lib/admin/ui/use-done-flash";
@@ -103,54 +104,30 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
   return (
     <div className="space-y-3">
       <DrawerSection title="Stage">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
         <SegmentedControl
           label="Inquiry stage"
           options={INQUIRY_STATUSES.map((s) => ({ value: s, label: getStatusMeta(s).label }))}
           value={stage}
           disabled={update.isPending}
           onChange={(status) => update.mutate({ status })}
-          className="flex-wrap"
         />
+        </div>
       </DrawerSection>
 
-      <DrawerSection title="Contact" action={inquiry.email && <CustomerLink email={inquiry.email} label="Customer profile" />}>
+      <DrawerSection title="Contact" action={inquiry.email && <CustomerLink email={inquiry.email} />}>
+        <p className="truncate text-[13px] text-stone-500">
+          {[inquiry.phone, inquiry.email].filter(Boolean).join(" · ") || "No phone or email given"}
+        </p>
+        <div className="mt-3">
+          <ContactActions phone={inquiry.phone} email={inquiry.email} />
+        </div>
         <DetailList
+          className="mt-4"
           items={[
-            { label: "Interested in", value: inquiryInterest(inquiry), wide: true },
-            {
-              label: "Phone",
-              value: inquiry.phone ? (
-                <span className="flex flex-wrap items-center gap-x-3">
-                  <a href={`tel:${inquiry.phone}`} className="oxd-num hover:underline">
-                    {inquiry.phone}
-                  </a>
-                  <a
-                    href={whatsappHref(inquiry.phone)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-emerald-700 hover:underline"
-                  >
-                    WhatsApp
-                  </a>
-                </span>
-              ) : (
-                "Not given"
-              ),
-            },
-            {
-              label: "Email",
-              value: inquiry.email ? (
-                <a href={`mailto:${inquiry.email}`} className="hover:underline">
-                  {inquiry.email}
-                </a>
-              ) : (
-                "Not given"
-              ),
-            },
-            { label: "Came from", value: <CameFromLine from={inquiry.cameFrom} />, wide: true },
-            ...(inquiry.referralCode
-              ? [{ label: "Referred by scout", value: <Badge tone="accent">{inquiry.referralCode}</Badge> }]
-              : []),
+            { label: "Interested in", value: inquiryInterest(inquiry) },
+            { label: "Came from", value: <CameFromLine from={inquiry.cameFrom} /> },
+            ...(inquiry.referralCode ? [{ label: "Scout", value: <Badge tone="accent">{inquiry.referralCode}</Badge> }] : []),
           ]}
         />
       </DrawerSection>
@@ -162,8 +139,7 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
       )}
 
       <DrawerSection title="Itinerary">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[13px] text-stone-600">Plan their days and send a link they can accept.</p>
+        <div>
           <ButtonLink href={`/admin/itineraries?inquiry=${encodeURIComponent(inquiry.id)}`} variant="secondary" size="sm" icon="route">
             Build an itinerary
           </ButtonLink>
@@ -178,8 +154,10 @@ function InquiryBody({ inquiry }: { inquiry: InquiryItem }) {
           }}
           className="space-y-2"
         >
-          <Field label="Notes" hint="Call outcomes, follow-up dates. Only staff can see this.">
-            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />}
+          <Field label="Notes" hideLabel>
+            {(control) => (
+              <Textarea {...control} rows={3} value={notes} placeholder="Call outcomes, follow-up dates. Guests never see this." onChange={(e) => setNotes(e.target.value)} />
+            )}
           </Field>
           <div className="flex justify-end">
             <Button

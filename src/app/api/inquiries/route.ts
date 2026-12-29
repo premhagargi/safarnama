@@ -27,11 +27,17 @@ type Kind = "LEAD" | "TRIP" | "PARTNER" | "SCOUT";
 
 /** Payload keys accepted per kind. Everything else is dropped. */
 const ALLOWED: Record<Kind, string[]> = {
-  LEAD: ["city", "tripSlug", "whatsapp", "source", "destinationWishlist", "travelStyle"],
+  LEAD: ["message", "notes", "city", "tripSlug", "whatsapp", "source", "destinationWishlist", "travelStyle", "rsvpReference"],
   TRIP: ["tripSlug", "travellers", "departureId", "city", "message"],
   PARTNER: ["category", "businessName", "contactRole", "city", "website", "instagram", "message", "capacity"],
   SCOUT: ["college", "year", "city", "instagram", "why"],
 };
+
+/** Kept for every kind: which privacy policy the person agreed to when they ticked the box. */
+const ALWAYS = ["consent"];
+
+/** What people write in their own words gets more room than a one-line answer. */
+const LONG = new Set(["message", "notes", "why"]);
 
 /** Which fields each kind must supply. */
 const REQUIRED: Record<Kind, { phone: boolean; email: boolean; payload: string[] }> = {
@@ -102,10 +108,10 @@ export async function POST(req: NextRequest) {
     // ── Payload: whitelist, clip, require ──────────────────
     const incoming = (body.payload && typeof body.payload === "object" ? body.payload : {}) as Record<string, unknown>;
     const payload: Record<string, string | number | boolean> = {};
-    for (const key of ALLOWED[kind]) {
+    for (const key of [...ALLOWED[kind], ...ALWAYS]) {
       const v = incoming[key];
       if (typeof v === "string") {
-        const c = clip(v, key === "why" || key === "message" ? 1200 : 200);
+        const c = clip(v, LONG.has(key) ? 1200 : 200);
         if (c) payload[key] = c;
       } else if (typeof v === "number" && Number.isFinite(v)) {
         payload[key] = v;

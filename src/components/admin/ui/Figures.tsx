@@ -9,6 +9,8 @@ export type Figure = {
   hint?: ReactNode;
   /** When set, the figure links to the list behind it. */
   href?: string;
+  /** Colour the value when it needs attention. */
+  tone?: "attention" | "critical";
 };
 
 /**
@@ -34,12 +36,19 @@ export function Figures({ items, label, className }: { items: Figure[]; label: s
 function FigureCell({ figure }: { figure: Figure }) {
   const body = (
     <>
-      <dt className="text-xs font-medium text-stone-600">{figure.label}</dt>
-      <dd className="oxd-num mt-1 text-xl font-semibold tracking-tight text-stone-900">{figure.value}</dd>
-      {figure.hint && <dd className="mt-0.5 truncate text-xs text-stone-500">{figure.hint}</dd>}
+      <dt className="truncate text-xs font-medium text-stone-500">{figure.label}</dt>
+      <dd
+        className={cn(
+          "oxd-num mt-0.5 truncate text-lg font-semibold tracking-tight sm:mt-1 sm:text-xl",
+          figure.tone === "critical" ? "text-red-700" : figure.tone === "attention" ? "text-amber-800" : "text-stone-900"
+        )}
+      >
+        {figure.value}
+      </dd>
+      {figure.hint && <dd className="mt-0.5 hidden truncate text-xs text-stone-500 sm:block">{figure.hint}</dd>}
     </>
   );
-  const base = "block min-w-0 bg-white px-4 py-3.5 sm:px-5";
+  const base = "block min-w-0 bg-white px-3.5 py-2.5 sm:px-5 sm:py-3.5";
   if (figure.href) {
     return (
       <div className="min-w-0 bg-white">

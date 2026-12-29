@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
 import { Figures } from "@/components/admin/ui/Figures";
-import { StatusBadge, Badge } from "@/components/admin/ui/Badge";
+import { StatusBadge } from "@/components/admin/ui/Badge";
 import { EmptyState, ErrorState } from "@/components/admin/ui/EmptyState";
 import { displayKindLabel } from "@/lib/admin/status";
 import { formatCount, formatInr, formatShortDate, humanize, pluralize } from "@/lib/admin/ui/format";
@@ -23,7 +23,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Who is waiting on us first, then how the business is doing." />
+      <PageHeader title="Dashboard" />
       {isLoading ? (
         <LoadingArea label="Loading dashboard" className="min-h-[24rem]" />
       ) : !data ? (
@@ -62,7 +62,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
   const recentInquiries = data.recent?.inquiries ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {data.service && <WaitingPanel service={data.service} />}
 
       <section aria-labelledby="business-title" className="space-y-3">
@@ -73,7 +73,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
           label="Business figures"
           items={[
             {
-              label: "Confirmed booking value",
+              label: "Confirmed value",
               value: formatInr(data.financials?.grossRevenueInr ?? 0),
               hint: pluralize(bookings?.confirmed ?? 0, "confirmed booking"),
               href: "/admin/bookings?status=CONFIRMED",
@@ -102,8 +102,8 @@ function DashboardContent({ data }: { data: OverviewData }) {
       <Card aria-labelledby="pipeline-title">
         <CardHeader
           id="pipeline-title"
-          title="Booking pipeline"
-          description={`${formatCount(bookings?.total ?? 0)} bookings all time`}
+          title="Bookings by stage"
+          action={<span className="oxd-num text-xs text-stone-500">{formatCount(bookings?.total ?? 0)} in all</span>}
         />
         <CardBody>
           <PipelineBar
@@ -126,7 +126,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
           <CardHeader
             id="recent-bookings-title"
             title="Latest bookings"
-            action={<ButtonLink href="/admin/bookings" variant="ghost" size="sm" iconRight="chevronRight">All bookings</ButtonLink>}
+            action={<ButtonLink href="/admin/bookings" variant="ghost" size="sm" iconRight="chevronRight">All</ButtonLink>}
           />
           {recentBookings.length === 0 ? (
             <EmptyState icon="bookings" title="No bookings yet" />
@@ -139,13 +139,13 @@ function DashboardContent({ data }: { data: OverviewData }) {
                     className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-stone-50 sm:px-5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-stone-900">{b.guestName}</p>
-                      <p className="truncate text-xs text-stone-500">
-                        <span className="oxd-num">{b.bookingNumber}</span> · {b.packageName ?? humanize(b.circuitSlug)} · {pluralize(b.pax, "seat")}
+                      <p className="truncate text-[14px] font-medium text-stone-900">{b.guestName}</p>
+                      <p className="truncate text-[13px] text-stone-500">
+                        {(b.packageName ?? humanize(b.circuitSlug)).split(" · ")[0]} · {pluralize(b.pax, "seat")}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="oxd-num text-[13px] font-medium text-stone-900">{formatInr(b.totalAmountInr)}</span>
+                      <span className="oxd-num text-[14px] font-medium text-stone-900">{formatInr(b.totalAmountInr)}</span>
                       <StatusBadge status={b.status} />
                     </div>
                   </Link>
@@ -159,7 +159,7 @@ function DashboardContent({ data }: { data: OverviewData }) {
           <CardHeader
             id="recent-inquiries-title"
             title="Latest inquiries"
-            action={<ButtonLink href="/admin/inquiries" variant="ghost" size="sm" iconRight="chevronRight">All inquiries</ButtonLink>}
+            action={<ButtonLink href="/admin/inquiries" variant="ghost" size="sm" iconRight="chevronRight">All</ButtonLink>}
           />
           {recentInquiries.length === 0 ? (
             <EmptyState icon="inbox" title="No inquiries yet" />
@@ -172,13 +172,10 @@ function DashboardContent({ data }: { data: OverviewData }) {
                     className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-stone-50 sm:px-5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-stone-900">{inq.name}</p>
-                      <p className="truncate text-xs text-stone-500">{inq.email ?? inq.phone}</p>
+                      <p className="truncate text-[14px] font-medium text-stone-900">{inq.name}</p>
+                      <p className="truncate text-[13px] text-stone-500">{displayKindLabel(inq.kind)}</p>
                     </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Badge>{displayKindLabel(inq.kind)}</Badge>
-                      <span className="text-xs text-stone-500">{formatShortDate(inq.createdAt)}</span>
-                    </div>
+                    <span className="oxd-num shrink-0 text-[12.5px] text-stone-500">{formatShortDate(inq.createdAt)}</span>
                   </Link>
                 </li>
               ))}

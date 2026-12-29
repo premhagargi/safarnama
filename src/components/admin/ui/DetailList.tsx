@@ -3,10 +3,13 @@ import { cn } from "@/lib/admin/ui/cn";
 
 export type DetailItem = { label: string; value: ReactNode; wide?: boolean };
 
-/** Label/value pairs for drawers and detail pages. */
+/**
+ * Label/value pairs for drawers and detail pages, one per line: the label on the left,
+ * the value beside it, like a settings list. Reads in one sweep instead of stacked pairs.
+ * `columns` is kept for callers; every list is one column now.
+ */
 export function DetailList({
   items,
-  columns = 2,
   className,
 }: {
   items: DetailItem[];
@@ -14,11 +17,11 @@ export function DetailList({
   className?: string;
 }) {
   return (
-    <dl className={cn("grid gap-x-6 gap-y-3.5", columns === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1", className)}>
+    <dl className={cn("grid grid-cols-[minmax(5.5rem,30%)_minmax(0,1fr)] sm:grid-cols-[9.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]", className)}>
       {items.map((item) => (
-        <div key={item.label} className={cn("min-w-0", item.wide && columns === 2 && "sm:col-span-2")}>
-          <dt className="text-xs text-stone-500">{item.label}</dt>
-          <dd className="mt-0.5 break-words text-[13px] font-medium text-stone-900">{item.value}</dd>
+        <div key={item.label} className="contents">
+          <dt className="py-px text-stone-500">{item.label}</dt>
+          <dd className="min-w-0 break-words py-px text-stone-900">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -36,9 +39,9 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 /**
- * One boxed group inside a drawer: a white panel with its title row on top, so each part
- * of a record (guest, trip, payments, notes) reads as its own block on the drawer's
- * tinted body. `flush` drops the body padding for lists that run edge to edge.
+ * One part of a record inside a drawer (guest, trip, payments, notes): a short heading and
+ * its content, set apart from the next part by a hairline, not a box inside a box.
+ * `flush` lets lists run to the drawer's edges.
  */
 export function DrawerSection({
   title,
@@ -56,12 +59,12 @@ export function DrawerSection({
   "aria-label"?: string;
 }) {
   return (
-    <section aria-label={ariaLabel} className={cn("overflow-hidden rounded-xl border border-stone-200 bg-white", className)}>
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-stone-100 px-4 py-2">
+    <section aria-label={ariaLabel} className={cn("my-0! border-b border-stone-100 py-4 first:pt-1 last:border-b-0", className)}>
+      <div className="mb-2.5 flex min-h-7 items-center justify-between gap-3">
         <h3 className="text-[13px] font-semibold text-stone-900">{title}</h3>
         {action}
       </div>
-      <div className={flush ? undefined : "px-4 py-3.5"}>{children}</div>
+      <div className={flush ? "-mx-4 sm:-mx-5" : undefined}>{children}</div>
     </section>
   );
 }
