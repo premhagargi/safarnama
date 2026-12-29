@@ -192,23 +192,18 @@ export async function POST(req: NextRequest) {
     const expiresAt = PAYMENTS_ENABLED ? new Date(Date.now() + HOLD_MINUTES * 60 * 1000) : null;
 
     const booking = await prisma!.$transaction(async (tx) => {
-      // Re-check seats inside the transaction to prevent race conditions
-      const freshPkg = await tx.package.findUnique({
-        where: { id: pkg.id },
-        select: { seatsAvailable: true },
-      });
-      if (!freshPkg || freshPkg.seatsAvailable < travellers) {
-        throw new Error("SEATS_UNAVAILABLE");
-      }
-
-      // Decrement seats
-      await tx.package.update({
-        where: { id: pkg.id },
+      // Take the seats in one conditional update. The database only changes the row if enough
+      // seats are still there, so two requests at the same moment can't both get the last seat.
+      const taken = await tx.package.updateMany({
+        where: { id: pkg.id, seatsAvailable: { gte: travellers } },
         data: {
           seatsAvailable: { decrement: travellers },
           seatsOnHold: { increment: travellers },
         },
       });
+      if (taken.count === 0) {
+        throw new Error("SEATS_UNAVAILABLE");
+      }
 
       // Create booking
       const newBooking = await tx.booking.create({
