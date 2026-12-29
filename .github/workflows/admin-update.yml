@@ -1,0 +1,54 @@
+# Sends a screen-only change to OXD Admin apps already installed, with no new APK.
+#
+#   git tag admin-update-2026-12-30 && git push origin admin-update-2026-12-30
+#
+# Any name after "admin-update-" works. The tag must be on a main commit.
+# Phones get it the next time the app is opened, and see it after a reopen.
+# It only reaches phones on the same version as apps/admin/app.json, so a
+# native change (a new native package, icon, permissions, an Expo upgrade)
+# needs a new version and an admin-v tag instead.
+#
+# Uses the EXPO_TOKEN repository secret, the same as the build.
+name: Admin app update
+
+on:
+  push:
+    tags: ["admin-update-*"]
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "What changed, in a few words"
+        required: true
+
+concurrency:
+  group: admin-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Send the update
+        env:
+          MESSAGE: ${{ inputs.message || github.event.head_commit.message || github.ref_name }}
+        run: eas update --channel preview --environment preview --platform android --message "$MESSAGE" --non-interactive
