@@ -21,10 +21,10 @@ export function WindowHost() {
 const close = (opening: Opening) => windowStore.set((now) => (now?.id === opening.id ? null : now));
 
 /** Leaning in: off at once, and never past the wall. */
-// Both springs run about 15% slower than they first did, with the same feel: stiffness down by 1.15², damping by 1.15.
-const FORWARD = { mass: 1, stiffness: 21.9, damping: 9.39, overshootClamping: true } as const;
+// Both springs run about 30% slower than they first did, with the same feel: stiffness down by 1.3², damping by 1.3.
+const FORWARD = { mass: 1, stiffness: 17.16, damping: 8.31, overshootClamping: true } as const;
 /** Pushed up by hand: quick, knocks against the top, and settles. */
-const SHADE = { mass: 1, stiffness: 143.7, damping: 12.43 } as const;
+const SHADE = { mass: 1, stiffness: 112.4, damping: 11 } as const;
 /** How far the shade travels, in window widths. A little of it stays in view at the top, as it does on a plane. */
 const UP = 1.11;
 
