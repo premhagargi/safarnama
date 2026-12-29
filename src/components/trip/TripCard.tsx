@@ -66,14 +66,10 @@ export function TripEditorialCard({
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Atmospheric top & bottom scrims for crisp legibility over any photograph */}
+        {/* Scrim only behind the dates and title, so the photo stays clear above it */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-night-900/50 via-transparent to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-night-900/92 via-night-900/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[45%] bg-gradient-to-t from-night-900/75 via-night-900/30 to-transparent"
         />
 
         {/* Top Bar: Type Badge */}
