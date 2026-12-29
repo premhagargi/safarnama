@@ -68,10 +68,10 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {me === undefined ? (
           <Loading />
         ) : me === null ? (
-          <div className="mx-auto max-w-md rounded-3xl border border-paper-line bg-paper-0 p-6 sm:p-8">
+          <div className="mx-auto max-w-md overflow-hidden rounded-3xl border border-paper-line bg-paper-0 sm:max-w-[860px]">
             <AuthForm
-              title={signInAgain ? "Sign in again" : "Log in to your account"}
-              subtitle={signInAgain ? "Your sign-in ended. Anything you were filling in is kept." : "See your trips, saved places and travellers."}
+              scene
+              subtitle={signInAgain ? "Your sign-in ended. Sign in again to carry on; anything you were filling in is kept." : "Sign in to see your trips and saved places"}
               onSuccess={() => void refresh()}
             />
           </div>

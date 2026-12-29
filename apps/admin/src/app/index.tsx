@@ -21,8 +21,10 @@ export default function Home() {
   const bar = useStore((s) => s.bar);
   const session = useStore((s) => s.session);
   const counts = useStore((s) => s.counts);
-  const overlay = useStore((s) => s.overlay);
   const generation = useStore((s) => s.generation);
+  // Which kept-open pages have a sheet or dialog up. Only the page on screen moves the bar:
+  // a drawer left open on a page in the background used to hide the bar on every other page.
+  const [covered, setCovered] = useState<Record<string, boolean>>({});
   const [chosen, setActive] = useState(bar[0]);
   // The page shown, even when Settings just took it out of the bar.
   const active = bar.includes(chosen) ? chosen : bar[0];
@@ -111,8 +113,12 @@ export default function Home() {
               path={href}
               bottomInset={room}
               onPageMessage={(raw) => {
-                if (parseMessage(raw)?.type === "refreshed") setRefreshing(false);
+                const m = parseMessage(raw);
+                if (m?.type === "refreshed") setRefreshing(false);
+                if (m?.type === "overlay") setCovered((c) => (Boolean(c[href]) === m.open ? c : { ...c, [href]: m.open }));
               }}
+              // A page that reloads starts with nothing open.
+              onLoadStart={() => setCovered((c) => (c[href] ? { ...c, [href]: false } : c))}
             />
           </View>
         ))}
@@ -121,7 +127,7 @@ export default function Home() {
         tabs={bar}
         active={active}
         counts={counts}
-        hidden={overlay || keyboard}
+        hidden={Boolean(covered[active]) || keyboard}
         onSelect={select}
         onMore={() => router.push("/more")}
       />

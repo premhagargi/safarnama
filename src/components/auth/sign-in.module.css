@@ -1,0 +1,145 @@
+/* The sign-in: a picture side and a paper side. Phone, one above the other; wider, side by side. */
+
+.stage { position: relative; display: flex; flex-direction: column; background: var(--color-paper-0); }
+.paper { position: relative; z-index: 2; container-type: inline-size; margin-top: -26px; border-radius: 26px 26px 0 0; background: var(--color-paper-0); }
+.form { padding: 24px 22px max(20px, env(safe-area-inset-bottom)); }
+.scene { position: relative; z-index: 1; flex: none; height: min(43svh, 372px); overflow: hidden; background: #cde7ec; transition: height 620ms cubic-bezier(0.3, 0, 0.1, 1); }
+.scene[data-code] { height: min(35svh, 304px); }
+
+@media (min-width: 640px) {
+  .stage { display: grid; grid-template-columns: 0.94fr 1fr; min-height: min(456px, 84vh); }
+  .scene, .scene[data-code] { height: auto; transition: none; }
+  .paper { margin: 0; border-radius: 0; display: flex; align-items: center; }
+  .paper > * { width: 100%; }
+  .form { padding: 40px 36px 32px; }
+}
+
+/* Photos: the new one fades in on top while the old one stays whole underneath. */
+.reel, .reel img, .art, .artIn { position: absolute; inset: 0; }
+.reel img { width: 100%; height: 100%; object-fit: cover; opacity: 0; user-select: none; }
+.reel img[data-turn="under"] { opacity: 1; z-index: 1; }
+.reel img[data-turn="first"] { opacity: 1; z-index: 2; transition: opacity 260ms ease-out; }
+.reel img[data-turn="now"] { opacity: 1; z-index: 2; transition: opacity 1100ms cubic-bezier(0.45, 0, 0.55, 1); }
+/* Keeps the logo readable on a bright sky. */
+.reel::after { content: ""; position: absolute; inset: 0; z-index: 3; background: linear-gradient(rgb(20 18 24 / 0.42), rgb(20 18 24 / 0) 30%); }
+
+.logo { position: absolute; z-index: 5; top: 20px; left: 20px; width: 98px; height: 37px; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 260ms linear 420ms; }
+.logo img[data-off] { opacity: 0; }
+@media (min-width: 640px) { .logo { top: 24px; left: 26px; } }
+
+/* The drawing comes up over the photos like a blind, and goes back down if they change the email. */
+.art { z-index: 4; overflow: hidden; background: #cde7ec; transform: translateY(101%); visibility: hidden; transition: transform 950ms cubic-bezier(0.7, 0, 0.18, 1), visibility 0s 950ms; }
+.art[data-up] { transform: none; visibility: visible; transition-delay: 0s; }
+.artIn { transform: translateY(-60%); transition: transform 950ms cubic-bezier(0.7, 0, 0.18, 1); }
+.art[data-up] .artIn { transform: none; }
+
+.drawing { position: absolute; inset: 40px 7% 34px; width: 86%; height: calc(100% - 74px); overflow: visible; }
+.drawing g, .drawing path, .drawing circle { transform-box: view-box; }
+.ground { transform-origin: 176px 150px; animation: ground 620ms 380ms cubic-bezier(0.2, 1, 0.4, 1) backwards; }
+/* Drifts for a while, then rests, so a phone waiting on the mail isn't kept busy. */
+.float { animation: float 2600ms ease-in-out 6 alternate; }
+.floatMore { animation: floatMore 2600ms ease-in-out 6 alternate; }
+.phone { transform-origin: 180px 150px; animation: phone 680ms 380ms cubic-bezier(0.2, 1.15, 0.4, 1) backwards; }
+.letter { transform-origin: 206px 180px; animation: letter 800ms 560ms linear backwards; }
+.flapShut { transform-origin: 206px 145px; animation: shut 184ms 1434ms ease-in both; }
+.flapOpen { transform-origin: 206px 145px; animation: open 230ms 1618ms cubic-bezier(0.2, 0.8, 0.4, 1) both; }
+.sheet { animation: sheet 506ms 1710ms cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+.dot { transform-origin: center; transform-box: fill-box !important; animation: pop 230ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sparks { transform-origin: 180px 150px; animation: pop 414ms 2446ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.shake { transform-origin: 206px 180px; animation: shake 310ms ease-in-out; }
+
+@keyframes ground { from { transform: scale(0.7); } }
+@keyframes float { to { transform: translateY(-5px); } }
+@keyframes floatMore { to { transform: translateY(-9px); } }
+@keyframes phone { from { opacity: 0; transform: translateY(150px) rotate(10deg); } 50% { opacity: 1; } }
+/* In from the top right on a curve, slowing as it lands. */
+@keyframes letter {
+  0% { opacity: 0; transform: translate(210px, -130px) rotate(46deg) scale(0.45); }
+  15% { opacity: 1; transform: translate(129px, -47px) rotate(28deg) scale(0.66); }
+  30% { transform: translate(72px, -14px) rotate(16deg) scale(0.81); }
+  45% { transform: translate(35px, -4px) rotate(8deg) scale(0.91); }
+  60% { transform: translate(13px, -1px) rotate(3deg) scale(0.965); }
+  80% { transform: translate(2px, 0) rotate(0.4deg) scale(0.995); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes shut { from { transform: none; } 99% { opacity: 1; } to { opacity: 0; transform: scaleY(0); } }
+@keyframes open { from { opacity: 0; transform: scaleY(0); } 1% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes sheet { from { opacity: 0; transform: translateY(58px); } 1% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(0); } 50% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes shake { 20% { transform: translateX(-9px) rotate(-4deg); } 50% { transform: translateX(9px) rotate(4deg); } 78% { transform: translateX(-5px) rotate(-2deg); } }
+
+/* The way out, on the photo on a phone and on the paper beside it on a computer. */
+.close { position: absolute; z-index: 6; top: 12px; right: 12px; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; cursor: pointer; }
+.close span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: rgb(39 38 45 / 0.5); color: #fff; transition: background-color 160ms; }
+.close:hover span { background: rgb(39 38 45 / 0.7); }
+.close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -3px; }
+@media (min-width: 640px) {
+  .close span { background: transparent; color: var(--color-ink); }
+  .close:hover span { background: var(--color-paper-100); }
+}
+
+/* Each step slides in from the side it is on. */
+.step { animation: fromRight 340ms cubic-bezier(0.16, 1, 0.3, 1); }
+.step[data-from="left"] { animation-name: fromLeft; }
+.step[data-from="none"] { animation: none; }
+@keyframes fromRight { from { opacity: 0; transform: translateX(26px); } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-26px); } }
+
+/* The paper grows and shrinks to what is on it. */
+.grow { overflow: hidden; }
+.grow[data-live] { transition: height 340ms cubic-bezier(0.3, 0, 0.1, 1); }
+.note { animation: note 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes note { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Fields and buttons */
+.field { width: 100%; height: 52px; padding: 0 20px; border: 1.5px solid var(--color-paper-100); border-radius: 26px; background: var(--color-paper-100); color: var(--color-ink); font-size: 16px; outline: none; transition: border-color 160ms, background-color 160ms; }
+.field::placeholder { color: var(--color-ink-muted); opacity: 1; }
+.field:focus { border-color: var(--color-ink); background: #fff; }
+.field[aria-invalid="true"] { border-color: var(--color-crimson); }
+.field:-webkit-autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: inset 0 0 0 60px var(--color-paper-100); }
+
+.button { display: flex; width: 100%; height: 52px; align-items: center; justify-content: center; gap: 10px; border-radius: 26px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 160ms, transform 160ms; }
+.button:active { transform: scale(0.985); }
+.button:focus-visible, .link:focus-visible, .pill:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.button[aria-disabled="true"] { cursor: default; transform: none; }
+.ink { background: var(--color-night-900); color: #fff; }
+.ink:hover { background: var(--color-night-800); }
+.quiet { background: var(--color-paper-100); color: var(--color-ink); }
+.quiet:hover { background: #ebdcc9; }
+.link { border-radius: 6px; font-weight: 600; color: var(--color-ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { color: var(--color-ink); }
+.pill { display: inline-flex; max-width: 100%; min-height: 40px; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; background: var(--color-paper-100); font-weight: 600; color: var(--color-ink); cursor: pointer; transition: background-color 160ms; }
+.pill:hover { background: #ebdcc9; }
+
+/* Nothing left to do once the code is right, so the rest steps back and the green boxes lead. */
+.rest { transition: opacity 220ms; }
+.rest[data-back] { opacity: 0.28; pointer-events: none; }
+
+/* The one loud thing. It fills the paper edge to edge on one line. */
+.headline { color: var(--color-crimson); font-size: min(46px, calc((100cqw - 44px) / 8.9)); line-height: 1.24; letter-spacing: 0.2px; white-space: nowrap; text-transform: uppercase; }
+@media (min-width: 640px) { .headline { font-size: min(42px, calc((100cqw - 72px) / 8.9)); } }
+
+/* Six boxes over one real field */
+.code { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 60px)); justify-content: center; gap: 8px; }
+.code input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color: transparent; caret-color: transparent; font-size: 16px; outline: none; cursor: text; }
+.code input::selection { background: transparent; }
+.code[data-look="wrong"] { animation: nudge 255ms ease-in-out; }
+@keyframes nudge { 22% { transform: translateX(-7px); } 52% { transform: translateX(6px); } 78% { transform: translateX(-3px); } }
+.box { position: relative; display: grid; height: 56px; place-items: center; border: 1.5px solid var(--color-paper-100); border-radius: 16px; background: var(--color-paper-100); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; transition: border-color 160ms, background-color 160ms; animation: spread 560ms calc(120ms + var(--late) * 38ms) cubic-bezier(0.25, 1.1, 0.4, 1) backwards; }
+.box[data-filled] { border-color: var(--color-paper-line); background: #fff; }
+.box[data-here] { border-color: var(--color-ink); background: #fff; }
+.code[data-look="wrong"] .box { border-color: var(--color-crimson); }
+.digit { animation: digit 150ms cubic-bezier(0.2, 0.8, 0.4, 1); }
+.caret { width: 2px; height: 24px; border-radius: 1px; background: var(--color-ink); animation: caret 1060ms steps(1) infinite; }
+/* They start together in the middle, where the email was, and spread out to their places. */
+@keyframes spread { from { opacity: 0; transform: translateX(calc(var(--from) * 52px)) scale(0.8); } 60% { opacity: 1; } }
+@keyframes digit { from { opacity: 0; transform: scale(0.4); } }
+@keyframes caret { 50% { opacity: 0; } }
+/* The right code: green one after another, each with a small swell. */
+.code[data-look="right"] .box { border-color: var(--color-sage-soft); background: var(--color-sage-soft); transition-delay: calc(var(--at) * 55ms); animation: swell 340ms calc(var(--at) * 55ms) cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes swell { 34% { transform: scale(1.1); } 70% { transform: scale(0.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}

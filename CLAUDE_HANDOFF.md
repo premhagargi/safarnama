@@ -202,6 +202,7 @@ Tested, on 28 December, in the browser version against a local copy of the site 
 - **Sizes** like Airbnb or Instagram, never "zoomed in". Body text 15, buttons 48, controls at least 44 to tap.
 - **Light theme** wherever possible. **Floating pill bar** on iPhone and Android, set by the user.
 - **Sign-in stays quiet:** one loud headline, plain words, near-black button, red only for errors. Photos only fade, show no place names, and aren't places we sell. Email code only for now.
+- **The site's sign-in matches the app's:** `src/components/auth`, used by the header, booking and `/account`. Photo above the form on a phone, beside it on a computer. The window after the right code is `src/lib/cabin-window.ts`, with a wide cabin for computers (`scripts/window-art`). The site keeps its password option for people who have one.
 - **Every tap works.** No layout shifts, proper loading and error states, an idempotency key on every write.
 - **Motion with a purpose**, smooth on a cheap Android, and still for people who turned motion off.
 - **Illustrations:** soft, brand colours, free floating, right for the moment, and not always the bird.
