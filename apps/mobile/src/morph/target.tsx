@@ -44,7 +44,7 @@ function leave() {
 }
 
 /** A screen that opens out of a card, and folds back into it. */
-export function MorphScreen({ children }: { children: ReactNode }) {
+export function MorphScreen({ ground = color.surface, children }: { /** The page’s own colour. */ ground?: string; children: ReactNode }) {
   const calm = useReducedMotion();
   const [taken] = useState(flying);
   const flight = calm ? null : taken;
@@ -95,17 +95,17 @@ export function MorphScreen({ children }: { children: ReactNode }) {
 
   return (
     <MorphContext.Provider value={{ flight, t, scroll, close, ready }}>
-      <Backdrop />
+      <Backdrop ground={ground} />
       {children}
     </MorphContext.Provider>
   );
 }
 
 /** The new page's own background. The list fades out behind the parts that stay. */
-function Backdrop() {
+function Backdrop({ ground }: { ground: string }) {
   const { t } = useMorph();
   const style = useAnimatedStyle(() => ({ opacity: between(t.get(), 0, 0.32) }));
-  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.surface }, style]} />;
+  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: ground }, style]} />;
 }
 
 function useLanding(part: Part, fixed: boolean, during: readonly [number, number], startScale: (from: Box, to: Box) => number) {

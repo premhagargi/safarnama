@@ -3,7 +3,6 @@ import { contactProblem, enquirySubject, fingerprint, isEmail } from "~/features
 import { lookupProblem, refundOf, statusOf, tidyNumber } from "~/features/status/rules";
 import { live, type Voucher } from "~/features/wallet/rules";
 import { dayText } from "~/lib/dates";
-import { whenText } from "~/lib/plan";
 
 describe("enquiries", () => {
   const good = { name: "Asha Rao", phone: "98765 43210", email: "" };
@@ -48,9 +47,7 @@ describe("wallet and dates", () => {
   it("shows only vouchers that still work, the one that ends first on top", () => {
     expect(live([v("later", "2027-05-01"), v("used", null, true), v("gone", "2026-01-01"), v("open", null), v("soon", "2027-01-05")], "2026-12-28").map((x) => x.code)).toEqual(["soon", "later", "open"]);
   });
-  it("writes dates and times the way the app says them", () => {
+  it("writes dates the way the app says them", () => {
     expect(dayText("2027-01-03")).toBe("3 Jan 2027");
-    expect(whenText("Day 02 · 16:30")).toBe("Day 2, 4:30 pm");
-    expect(whenText("Day 9")).toBe("Day 9");
   });
 });

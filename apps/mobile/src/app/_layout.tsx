@@ -35,7 +35,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => {});
  */
 const over = { presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } } as const;
 
-const OVER = ["trip/[slug]", "gallery/[slug]", "place/[slug]", "story/[slug]", "city", "sign-in", "seats/[slug]", "booked/[number]", "cancel/[number]", "edit/[field]", "reveal/[id]", "sure", "invite", "trip-news", "choose", "filter/[kind]", "menu", "note/[slug]", "member"] as const;
+const OVER = ["trip/[slug]", "gallery/[slug]", "place/[slug]", "story/[slug]", "city", "sign-in", "seats/[slug]", "day/[slug]", "booked/[number]", "cancel/[number]", "edit/[field]", "reveal/[id]", "sure", "invite", "trip-news", "choose", "filter/[kind]", "menu", "note/[slug]", "member"] as const;
 
 /** iPhone can't push an ordinary screen over a see-through one: left alone it becomes a half-height card. This keeps it a full screen. */
 function onTopOfOne(routes: readonly { key: string; name: string }[], key: string): boolean {

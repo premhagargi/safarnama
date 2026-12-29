@@ -43,9 +43,3 @@ export function clock(hhmm: string): string {
   if (h === 12 && m === "00") return "noon";
   return `${h % 12 || 12}${m === "00" ? "" : `:${m}`} ${h < 12 ? "am" : "pm"}`;
 }
-
-/** "Day 02 · 19:30", as the trips are written, in the words the app uses for days and times. */
-export function whenText(raw: string): string {
-  const [day = "", time] = raw.split(" · ");
-  return [day.replace(/^Day 0?/, "Day "), time && /^\d{1,2}:\d{2}$/.test(time) ? clock(time) : time].filter(Boolean).join(", ");
-}

@@ -26,7 +26,7 @@ export function useSheet() {
  * It is a route of its own, so the phone's Back closes it. It rises with the
  * keyboard, so nothing inside moves when the keyboard opens.
  */
-export function Sheet({ title, children, locked = false }: { title: string; children: ReactNode; /** Can't be dismissed while something is being sent. */ locked?: boolean }) {
+export function Sheet({ title, children, locked = false, media, foot, page }: { title: string; children: ReactNode; /** A photo across the top, in place of the title. It scrolls away with the rest. */ media?: ReactNode; /** Stays under the scrolling part. */ foot?: ReactNode; /** What the sheet is showing. A new one starts from the top. */ page?: string; /** Can't be dismissed while something is being sent. */ locked?: boolean }) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const calm = useReducedMotion();
@@ -98,7 +98,7 @@ export function Sheet({ title, children, locked = false }: { title: string; chil
           <Pressable style={styles.fill} onPress={() => !locked && close()} accessibilityRole="button" accessibilityLabel="Close" />
         </Animated.View>
         <Animated.View onLayout={(e) => tall.set(e.nativeEvent.layout.height)} style={[styles.panel, panel]}>
-          <GestureDetector gesture={pull}>
+          {media ? null : <GestureDetector gesture={pull}>
             <View collapsable={false}>
               <View style={styles.grip} />
               <View style={styles.head}>
@@ -108,10 +108,24 @@ export function Sheet({ title, children, locked = false }: { title: string; chil
                 {locked ? <View style={styles.hold} /> : <RoundButton icon="close" label="Close" onPress={() => close()} />}
               </View>
             </View>
-          </GestureDetector>
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, space.l) + space.s }}>
+          </GestureDetector>}
+          <ScrollView key={page} style={media ? styles.rounded : null} bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot ? 0 : Math.max(insets.bottom, space.l) + space.s }}>
+            {media}
             {children}
           </ScrollView>
+          {media ? (
+            <>
+              <GestureDetector gesture={pull}>
+                <View collapsable={false} style={styles.handle}>
+                  <View style={[styles.grip, styles.gripOnPhoto]} />
+                </View>
+              </GestureDetector>
+              <View style={styles.closeOnPhoto}>
+                <RoundButton icon="close" label="Close" on="photo" onPress={() => close()} />
+              </View>
+            </>
+          ) : null}
+          {foot ? <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 16) }]}>{foot}</View> : null}
           {/* More of the panel below the screen's edge, so the keyboard never shows a gap under it. */}
           {Platform.OS === "web" ? null : <View style={styles.under} />}
         </Animated.View>
@@ -128,5 +142,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "flex-start", gap: space.m, paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.m },
   title: { flex: 1, paddingTop: 7 },
   hold: { width: 44, height: 44 },
+  rounded: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, overflow: "hidden" },
+  handle: { position: "absolute", top: 0, left: 0, right: 64, height: 56, paddingLeft: 64 },
+  gripOnPhoto: { backgroundColor: "rgba(255, 253, 249, 0.92)" },
+  closeOnPhoto: { position: "absolute", top: 12, right: 12 },
+  foot: { paddingTop: 16, paddingHorizontal: 20, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.paperLine },
   under: { position: "absolute", top: "100%", left: 0, right: 0, height: 600, backgroundColor: color.surface },
 });

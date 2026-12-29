@@ -12,6 +12,7 @@ import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
 import type { offerWords } from "../OfferWords";
+import { SIDE } from "./look";
 import { LIP, PageLip, TopShade, TripPhoto } from "../TripPhoto";
 import { liftPhoto } from "../gallery/flight";
 
@@ -59,7 +60,7 @@ export function TripHero({ trip, words }: { trip: CatalogueTrip; words: ReturnTy
           <TripPhoto photo={cover} tone={trip.tone} width={width} soft arriving={arriving} />
         </Animated.View>
         <TopShade height={top + 76} arriving={arriving} />
-        <PageLip arriving={arriving} />
+        <PageLip arriving={arriving} ground={color.paper} />
       </ToPhoto>
 
       <View style={styles.words} pointerEvents="box-none">
@@ -102,7 +103,7 @@ export function TripHero({ trip, words }: { trip: CatalogueTrip; words: ReturnTy
 }
 
 const styles = StyleSheet.create({
-  words: { position: "absolute", left: space.gutter, right: space.gutter, bottom: LIP + space.m, flexDirection: "row", alignItems: "flex-end", gap: space.m },
+  words: { position: "absolute", left: SIDE, right: SIDE, bottom: LIP + space.m, flexDirection: "row", alignItems: "flex-end", gap: space.m },
   text: { flex: 1 },
   leave: { flexDirection: "row", flexWrap: "wrap", columnGap: 5 },
   tagline: { marginBottom: space.s },

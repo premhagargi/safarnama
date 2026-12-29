@@ -37,12 +37,14 @@ interface Props {
   arriving?: SharedValue<number>;
   onReady?: () => void;
   describe?: boolean;
+  /** No words on it, so it is held in the middle, as the site does. */
+  centred?: boolean;
 }
 
 /** A trip photo. Fills whatever holds it. */
-export const TripPhoto = memo(function TripPhoto({ photo, tone, width = 0, soft = false, arriving, onReady, describe = false }: Props) {
+export const TripPhoto = memo(function TripPhoto({ photo, tone, width = 0, soft = false, arriving, onReady, describe = false, centred = false }: Props) {
   const base = sharedPhoto(photo);
-  const frame = framed(photo);
+  const frame = framed(centred ? { ...photo, frame: { x: 50, y: 50, rise: 0 } } : photo);
   const sharp = width * SCALE > SHARED_WIDTH ? photoUrl(photo, width, SCALE) : null;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: tone }]} accessible={describe} accessibilityRole={describe ? "image" : undefined} accessibilityLabel={describe ? photo.alt : undefined}>
@@ -81,12 +83,12 @@ export function TopShade({ height, arriving }: { height: number; arriving?: Shar
 /** The page rises over the photo's lower edge on a soft curve, as it does on the site. */
 export const LIP = radius.sheet;
 
-export function PageLip({ arriving }: { arriving?: SharedValue<number> }) {
+export function PageLip({ arriving, ground = color.surface }: { arriving?: SharedValue<number>; /** The page it belongs to. */ ground?: string }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: arriving ? (1 - between(arriving.get(), 0.55, 1)) * (LIP + 2) : 0 }] }));
-  return <Animated.View pointerEvents="none" style={[styles.lip, style]} />;
+  return <Animated.View pointerEvents="none" style={[styles.lip, { backgroundColor: ground }, style]} />;
 }
 
 const styles = StyleSheet.create({
   shade: { position: "absolute", top: 0, left: 0, right: 0 },
-  lip: { position: "absolute", left: 0, right: 0, bottom: -1, height: LIP + 1, borderTopLeftRadius: LIP, borderTopRightRadius: LIP, backgroundColor: color.surface },
+  lip: { position: "absolute", left: 0, right: 0, bottom: -1, height: LIP + 1, borderTopLeftRadius: LIP, borderTopRightRadius: LIP },
 });

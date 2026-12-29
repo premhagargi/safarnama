@@ -1,13 +1,14 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SIDE, paper } from "~/features/trip/look";
 import { TripPage } from "~/features/trip/TripPage";
 import { explain } from "~/lib/api";
 import { cityOf } from "~/lib/prefs";
 import { useCatalogue } from "~/lib/catalogue";
 import { MorphScreen, useMorph } from "~/morph/target";
 import { useFrame } from "~/theme/frame";
-import { space } from "~/theme/tokens";
+import { color, space } from "~/theme/tokens";
 import { Button, RoundButton } from "~/ui/Button";
 import { Ghost, Notice } from "~/ui/States";
 
@@ -16,7 +17,7 @@ export default function TripScreen() {
   const catalogue = useCatalogue();
   const trip = catalogue.data?.trips.find((t) => t.slug === slug);
   return (
-    <MorphScreen>
+    <MorphScreen ground={color.paper}>
       {trip ? (
         <TripPage trip={trip} first={dep} from={cityOf(from)} />
       ) : catalogue.isPending ? (
@@ -52,13 +53,14 @@ function TripGhost() {
   return (
     <View>
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading this trip">
-      <Ghost style={{ height: hero, borderRadius: 0 }} />
+      <Ghost style={[styles.deep, { height: hero, borderRadius: 0 }]} />
       <View style={styles.ghost}>
-        <Ghost style={{ width: "70%", height: 20 }} />
-        <Ghost style={{ width: "100%", height: 76, borderRadius: 16 }} />
-        <Ghost style={{ width: "90%", height: 16 }} />
-        <Ghost style={{ width: "96%", height: 16 }} />
-        <Ghost style={{ width: "60%", height: 16 }} />
+        <Ghost style={[styles.deep, { width: "44%", height: 14 }]} />
+        <Ghost style={[styles.deep, { width: "82%", height: 32 }]} />
+        <Ghost style={[styles.deep, { width: "100%", height: 80, marginTop: 8 }]} />
+        <Ghost style={[styles.deep, { width: "92%", height: 18, marginTop: 8 }]} />
+        <Ghost style={[styles.deep, { width: "48%", height: 18 }]} />
+        <Ghost style={[styles.deep, { width: "100%", height: 124, borderRadius: 20, marginTop: 40 }]} />
       </View>
     </View>
       <View style={[styles.over, { top: top + space.s }]}>
@@ -71,5 +73,6 @@ function TripGhost() {
 const styles = StyleSheet.create({
   back: { paddingHorizontal: space.gutter },
   over: { position: "absolute", left: space.gutter },
-  ghost: { padding: space.gutter, gap: space.m },
+  ghost: { padding: SIDE, gap: 8 },
+  deep: { backgroundColor: paper.deep },
 });
