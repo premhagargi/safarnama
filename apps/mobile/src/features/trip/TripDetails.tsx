@@ -46,10 +46,13 @@ export function TripHeader({ trip, city }: { trip: CatalogueTrip; city: OriginCi
     <View style={styles.header}>
       <View style={styles.where}>
         {dest ? (
-          <Txt as="smallStrong" tone="muted">
+          <Txt as="kicker" tone="muted" style={styles.upper}>
             {dest.city}, {dest.region}
           </Txt>
         ) : null}
+        <Txt as="display" accessibilityRole="header">
+          {trip.name}
+        </Txt>
         {rating ? (
           <View style={styles.rating} accessible accessibilityLabel={`Rated ${rating.average.toFixed(1)} out of 5 by ${rating.count} ${rating.count === 1 ? "guest" : "guests"}`}>
             <Star size={14} />
@@ -64,7 +67,7 @@ export function TripHeader({ trip, city }: { trip: CatalogueTrip; city: OriginCi
       <View style={styles.facts}>
         {facts.map(([label, value], i) => (
           <View key={label} style={[styles.fact, i > 0 && styles.factNext]} accessible accessibilityLabel={`${label}: ${value}`}>
-            <Txt as="small" tone="muted">
+            <Txt as="kicker" tone="muted" style={styles.upper}>
               {label}
             </Txt>
             <Txt as="heading" numberOfLines={1}>
@@ -198,7 +201,8 @@ export function WhatsIncluded({ trip }: { trip: CatalogueTrip }) {
 const styles = StyleSheet.create({
   section: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.l },
   header: { paddingHorizontal: space.gutter, paddingTop: space.s, gap: space.l },
-  where: { gap: space.xs },
+  where: { gap: space.s },
+  upper: { textTransform: "uppercase" },
   rating: { flexDirection: "row", alignItems: "center", gap: 4 },
   facts: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.line },
   fact: { flex: 1, minWidth: 0, paddingVertical: space.l, gap: 4 },
