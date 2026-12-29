@@ -32,16 +32,52 @@ export const persistOptions = {
   },
 };
 
+/** A drop shorter than this is a phone switching apps or networks, not a lost signal. */
+const STEADY_MS = 2500;
+
 if (Platform.OS !== "web") {
   onlineManager.setEventListener((setOnline) => {
-    const sub = Network.addNetworkStateListener((s) => setOnline(s.isConnected !== false));
+    let active = AppState.currentState === "active";
+    let pending: ReturnType<typeof setTimeout> | null = null;
+    const settle = () => {
+      if (pending) clearTimeout(pending);
+      pending = null;
+    };
+    const report = (on: boolean) => {
+      settle();
+      if (on) return setOnline(true);
+      pending = setTimeout(() => {
+        pending = null;
+        if (active) setOnline(false);
+      }, STEADY_MS);
+    };
+    const ask = (first = false) =>
+      Network.getNetworkStateAsync()
+        .then((s) => {
+          const on = s.isConnected !== false;
+          // Opened with no signal at all: say so at once.
+          if (first && !on) return setOnline(false);
+          report(on);
+        })
+        .catch(() => {
+          /* Unknown: stay with "online", and let a failed call say otherwise. */
+        });
+    // Android reports the network as gone while the app is in the background, so only an app in front is listened to.
+    const net = Network.addNetworkStateListener((s) => {
+      if (active) report(s.isConnected !== false);
+    });
+    const app = AppState.addEventListener("change", (s) => {
+      active = s === "active";
+      if (active) void ask();
+      else settle();
+    });
     // The listener only hears changes. An app opened with no signal has to ask once.
-    Network.getNetworkStateAsync()
-      .then((s) => setOnline(s.isConnected !== false))
-      .catch(() => {
-        /* Unknown: stay with "online", and let a failed call say otherwise. */
-      });
-    return () => sub.remove();
+    void ask(true);
+    return () => {
+      settle();
+      net.remove();
+      app.remove();
+    };
   });
   AppState.addEventListener("change", (s) => focusManager.setFocused(s === "active"));
 }

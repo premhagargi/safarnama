@@ -4,6 +4,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import { QUICK } from "~/theme/motion";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+/** Down is near-instant, so a quick tap is seen before the finger lifts. Up takes its time. */
+const DOWN = { duration: 60 };
 
 /** Anything that can be tapped. It gives a little under the finger, and that is all the feedback an ordinary tap gets. */
 export function Press({ children, style, give = 0.97, faded = false, ...rest }: Omit<PressableProps, "style" | "children"> & { children?: ReactNode; style?: StyleProp<ViewStyle>; give?: number; /** Can't be used right now, and looks it. */ faded?: boolean }) {
@@ -18,7 +20,7 @@ export function Press({ children, style, give = 0.97, faded = false, ...rest }: 
       accessibilityRole="button"
       {...rest}
       onPressIn={(e) => {
-        down.set(withTiming(1, QUICK));
+        down.set(withTiming(1, DOWN));
         rest.onPressIn?.(e);
       }}
       onPressOut={(e) => {

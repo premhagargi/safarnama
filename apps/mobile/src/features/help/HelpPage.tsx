@@ -58,26 +58,32 @@ export function HelpPage({ inBar = false }: { inBar?: boolean }) {
 
         {guest ? (
           questions.data && questions.data.length > 0 ? (
-            <View>
+            <View style={styles.tickets}>
               <Txt as="title" accessibilityRole="header">
                 Your questions
               </Txt>
+              {/* Each question is its own card, so one never runs into the next. */}
               {questions.data.map((q) => {
                 const state = STATE[q.status] ?? STATE.OPEN!;
                 return (
-                  <Press key={q.id} onPress={() => router.push({ pathname: "/help/[number]", params: { number: q.ticketNumber } })} give={0.985} accessibilityLabel={`${q.subject}. ${state.text}`} style={styles.row}>
-                    <View style={styles.fill}>
-                      <Txt as="strong" numberOfLines={1}>
+                  <Press key={q.id} onPress={() => router.push({ pathname: "/help/[number]", params: { number: q.ticketNumber } })} give={0.985} accessibilityLabel={`${q.subject}. ${state.text}`} style={[styles.ticket, state.tone === "over" && styles.ticketOver]}>
+                    <View style={styles.ticketTop}>
+                      <Txt as="strong" numberOfLines={1} style={styles.fill}>
                         {q.subject}
                       </Txt>
-                      <Txt as="small" tone="muted" numberOfLines={1}>
+                      <View style={[styles.pill, state.tone === "you" ? styles.pillYou : state.tone === "us" ? styles.pillUs : null]}>
+                        <View style={[styles.dot, { backgroundColor: state.tone === "you" ? color.action : state.tone === "us" ? color.ok : color.inkMuted }]} />
+                        <Txt as="smallStrong" tone={state.tone === "over" ? "muted" : "ink"}>
+                          {state.text}
+                        </Txt>
+                      </View>
+                    </View>
+                    <View style={styles.ticketBottom}>
+                      <Txt as="small" tone="muted" numberOfLines={2} style={styles.fill}>
                         {q.lastMessage?.message ?? q.ticketNumber}
                       </Txt>
-                      <Txt as="smallStrong" tone={state.tone === "you" ? "action" : "soft"}>
-                        {state.text}
-                      </Txt>
+                      <Icon name="chevronRight" size={16} color={color.inkMuted} />
                     </View>
-                    <Icon name="chevronRight" size={18} color={color.inkMuted} />
                   </Press>
                 );
               })}
@@ -114,7 +120,16 @@ const styles = StyleSheet.create({
   two: { flexDirection: "row", gap: space.m },
   rows: { marginTop: -space.m },
   way: { flex: 1, minHeight: 108, padding: space.l, borderRadius: radius.panel, justifyContent: "space-between", gap: space.m },
-  row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 84, paddingVertical: space.s, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  tickets: { gap: space.m },
+  ticket: { padding: space.l, gap: space.s, borderRadius: radius.panel, backgroundColor: "#ffffff", borderWidth: StyleSheet.hairlineWidth, borderColor: color.line, boxShadow: "0 6px 16px -10px rgba(28, 27, 33, 0.28)" },
+  // Finished ones step back a little, so open ones are the first thing seen.
+  ticketOver: { backgroundColor: color.surface, boxShadow: "none" },
+  ticketTop: { flexDirection: "row", alignItems: "center", gap: space.m },
+  ticketBottom: { flexDirection: "row", alignItems: "center", gap: space.m },
+  pill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: color.sunk, flexShrink: 0 },
+  pillYou: { backgroundColor: "#fbe3e7" },
+  pillUs: { backgroundColor: "#e3efe6" },
+  dot: { width: 7, height: 7, borderRadius: 4 },
   fill: { flex: 1 },
   again: { gap: space.xs, minHeight: 48 },
 });

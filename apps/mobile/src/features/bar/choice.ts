@@ -29,3 +29,7 @@ export function moved(now: string[], route: string, by: -1 | 1): string[] {
 }
 
 export const isUsual = (now: string[]) => now.length === USUAL.length && now.every((r, i) => r === USUAL[i]);
+
+/** Floating pill (the default), or a bar fixed to the bottom edge like most apps. */
+export type BarShape = "pill" | "fixed";
+export const barShapeStore = createStore<BarShape>("pill", { key: "oxd.bar.shape", read: (raw) => (raw === "pill" || raw === "fixed" ? raw : null) });

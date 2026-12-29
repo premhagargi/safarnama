@@ -3,7 +3,7 @@
     "name": "One X Destiny",
     "slug": "one-x-destiny",
     "owner": "premhagaragi",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "onexdestiny",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -32,6 +32,7 @@
     },
     "android": {
       "package": "com.onexdestiny.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-foreground.png",
         "monochromeImage": "./assets/icon-monochrome.png",
@@ -78,14 +79,24 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#fff6ea",
-          "image": "./assets/splash.png",
-          "imageWidth": 220
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 288
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f08b424e-dfad-4e3c-b0fc-5f9a2c01e912"
+      }
     }
   }
 }

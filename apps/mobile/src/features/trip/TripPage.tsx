@@ -1,8 +1,8 @@
 import { StatusBar } from "expo-status-bar";
-import { useRef, useState } from "react";
-import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { useLive } from "~/lib/catalogue";
@@ -18,14 +18,11 @@ import { offerWords } from "../OfferWords";
 import { SaveButton } from "../SaveButton";
 import { DateStrip } from "./DateStrip";
 import { PriceBar } from "./PriceBar";
-import { SECTIONS, SectionTabs, type SectionId } from "./SectionTabs";
 import { shareTrip } from "./shareTrip";
-import { Also, Moments, Reviews } from "./TripExtras";
-import { TripFacts } from "./TripFacts";
+import { Highlights, Section, TheTrip, TripHeader, WhatsIncluded } from "./TripDetails";
+import { Also, Reviews } from "./TripExtras";
 import { TripHero } from "./TripHero";
-import { Included, Plan, Questions, StayAndFood, Why } from "./TripSections";
-
-const TABS_HEIGHT = 52;
+import { Plan, Questions } from "./TripSections";
 
 export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; first?: string; from?: OriginCity | null }) {
   const insets = useSafeAreaInsets();
@@ -43,10 +40,20 @@ export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; fi
   const date = dates.find((d) => d.departure.id === picked && !d.full) ?? dates.find((d) => !d.full) ?? dates[0];
   const words = offerWords(trip, date);
 
-  const list = useAnimatedRef<Animated.ScrollView>();
-  const marks = useRef<Partial<Record<SectionId, number>>>({});
-  const [section, setSection] = useState<SectionId>("plan");
   const [dark, setDark] = useState(false);
+  // The photo, name and dates come up on the tap itself; the long rest is built a frame or two later,
+  // while the card is already growing into the page, so the tap never waits on it.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setRest(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
   const barHeight = insets.top + 60;
   // Where the name on the photo is about to slide under the bar.
   const turn = hero - barHeight - 196;
@@ -55,15 +62,6 @@ export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; fi
   // The top bar takes the trip's name once the photo has gone, and the clock turns dark with it.
   const solid = useAnimatedStyle(() => ({ opacity: between(scroll.get(), turn, turn + 36) }));
   const chrome = useAnimatedStyle(() => ({ opacity: between(t.get(), 0.3, 0.9) }));
-  // A second row of tabs waits under the bar and takes over the moment the first one reaches it.
-  const tabsAt = useSharedValue(Infinity);
-  const [stuck, setStuck] = useState(false);
-  useAnimatedReaction(
-    () => scroll.get() >= tabsAt.get() - barHeight,
-    (now, before) => {
-      if (now !== before) scheduleOnRN(setStuck, now);
-    }
-  );
   useAnimatedReaction(
     () => scroll.get() > turn + 18,
     (now, before) => {
@@ -71,64 +69,38 @@ export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; fi
     }
   );
 
-  const mark = (id: SectionId, e: LayoutChangeEvent) => {
-    marks.current[id] = e.nativeEvent.layout.y;
-  };
-  const body = useRef(0);
-  const goTo = (id: SectionId) => {
-    const y = marks.current[id];
-    if (y === undefined) return;
-    setSection(id);
-    list.current?.scrollTo({ y: body.current + y - barHeight - TABS_HEIGHT + 1, animated: true });
-  };
-  const follow = (y: number) => {
-    const line = y - body.current + barHeight + TABS_HEIGHT + 40;
-    const now = [...SECTIONS].reverse().find((s) => (marks.current[s.id] ?? Infinity) <= line);
-    setSection(now?.id ?? "plan");
-  };
-
   return (
     <GestureDetector gesture={edge}>
       <View style={styles.fill} collapsable={false}>
         <StatusBar style={dark ? "dark" : "light"} />
         <GestureDetector gesture={page}>
           <Animated.ScrollView
-            ref={list}
             onScroll={onScroll}
             scrollEventThrottle={16}
-            onMomentumScrollEnd={(e) => follow(e.nativeEvent.contentOffset.y)}
-            onScrollEndDrag={(e) => follow(e.nativeEvent.contentOffset.y)}
             bounces={false}
             overScrollMode="never"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: insets.bottom + 128 }}
           >
             <TripHero trip={trip} words={words} />
+            {/* Under the photo, the site's trip page in its own order (TripDetail.tsx on main). */}
             <Arrive>
-              <TripFacts trip={trip} />
-              <DateStrip dates={dates} picked={date} onPick={(d) => setPicked(d.departure.id)} trip={trip} city={city} cities={cities} onCity={setChosen} />
-              <Why trip={trip} />
-              <Moments trip={trip} />
+              <TripHeader trip={trip} city={city} />
+              <Section title="Dates">
+                <DateStrip dates={dates} picked={date} onPick={(d) => setPicked(d.departure.id)} trip={trip} city={city} cities={cities} onCity={setChosen} />
+              </Section>
+              <TheTrip trip={trip} />
             </Arrive>
-            <Arrive rise={0} onLayout={(e) => tabsAt.set(e.nativeEvent.layout.y)}>
-              <SectionTabs here={section} onPick={goTo} height={TABS_HEIGHT} />
-            </Arrive>
-            <Arrive onLayout={(e) => (body.current = e.nativeEvent.layout.y)}>
-              <View onLayout={(e) => mark("plan", e)}>
-                <Plan trip={trip} date={date} />
-              </View>
-              <View onLayout={(e) => mark("stay", e)}>
-                <StayAndFood trip={trip} />
-              </View>
-              <View onLayout={(e) => mark("included", e)}>
-                <Included trip={trip} date={date} />
-              </View>
-              <View onLayout={(e) => mark("questions", e)}>
-                <Questions trip={trip} />
-              </View>
-              <Reviews slug={trip.slug} />
-              <Also trip={trip} />
-            </Arrive>
+            {rest ? (
+              <Arrive>
+                <Highlights trip={trip} />
+                <Plan trip={trip} />
+                <Reviews slug={trip.slug} />
+                <WhatsIncluded trip={trip} />
+                <Questions trip={trip} date={date} />
+                <Also trip={trip} />
+              </Arrive>
+            ) : null}
           </Animated.ScrollView>
         </GestureDetector>
 
@@ -145,11 +117,6 @@ export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; fi
             <RoundButton icon="upload" label={`Share ${words.place}`} on={dark ? "page" : "photo"} onPress={() => void shareTrip(trip)} />
           </Animated.View>
         </View>
-        {stuck ? (
-          <Animated.View style={[styles.stuck, { top: barHeight }, chrome]}>
-            <SectionTabs here={section} onPick={goTo} height={TABS_HEIGHT} />
-          </Animated.View>
-        ) : null}
         <PriceBar trip={trip} date={date} city={city} />
       </View>
     </GestureDetector>
@@ -159,7 +126,6 @@ export function TripPage({ trip, first, from = null }: { trip: CatalogueTrip; fi
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: space.gutter },
-  stuck: { position: "absolute", left: 0, right: 0 },
   solid: { backgroundColor: color.surface },
   buttons: { flexDirection: "row", alignItems: "center", gap: space.s },
   name: { flex: 1, paddingHorizontal: space.xs },

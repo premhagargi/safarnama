@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { ProofBody } from "~/features/account/ProofBody";
 import { GSTIN, saveProfile, useProfile } from "~/features/account/profile";
-import { shareText } from "~/features/account/shareText";
+import { saveText } from "~/features/account/saveText";
 import { useProof } from "~/features/account/useProof";
 import { api, explain } from "~/lib/api";
 import { haptic } from "~/lib/haptics";
@@ -102,9 +102,17 @@ function Download() {
   const { close } = useSheet();
   const proof = useProof(async (body) => {
     const data = await api("/api/user/data", { body, timeoutMs: 60_000 });
-    await shareText("one-x-destiny-my-data.json", "application/json", JSON.stringify(data, null, 2));
     haptic.done();
-    close();
+    const name = `one-x-destiny-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    // The sheet closes first: the folder picker and the iPhone sheet are the phone's own screens.
+    close(() =>
+      void saveText(name, "application/json", JSON.stringify(data, null, 2))
+        .then((how) => {
+          if (how === "saved") toast("Saved your copy to the folder you chose.");
+          else if (how === "cancelled") toast("Not saved. Ask for your copy again whenever you like.");
+        })
+        .catch(() => toast("Your copy is ready, but it couldn’t be saved. Please try again."))
+    );
   });
   return <ProofBody proof={proof} working="Putting your copy together" text="One file with your profile, bookings, questions, messages and reviews. You choose where it goes." />;
 }

@@ -6,7 +6,7 @@ import { OFFICE, PHONE } from "~/lib/site";
 import { color, face, space } from "~/theme/tokens";
 import { Press } from "~/ui/Press";
 import { Txt } from "~/ui/Txt";
-import { COMPANY, HELP, open, TRAVEL, type Way } from "../menu/ways";
+import { COMPANY, HELP, LEGAL, open, TRAVEL, type Way } from "../menu/ways";
 import { Kicker } from "../site/kit";
 
 /** The site's footer: every way on from here, and how to reach a person. */
@@ -34,7 +34,7 @@ export function SiteFoot({ room }: { /** Left free at the end, for the bar that 
       </View>
       <View style={styles.columns}>
         <Column title="Company" ways={COMPANY} />
-        <Column title="Help" ways={HELP} />
+        <Column title="Help" ways={[...HELP, ...LEGAL]} />
       </View>
       <Txt as="small" tone="muted">
         © {new Date().getFullYear()} One X Destiny. All rights reserved.

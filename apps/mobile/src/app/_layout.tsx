@@ -63,7 +63,8 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <KeyboardProvider>
           <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-            <Stack screenOptions={({ navigation, route }) => ({ headerShown: false, contentStyle: { backgroundColor: color.surface }, ...(onTopOfOne(navigation.getState().routes, route?.key ?? "") ? { presentation: "fullScreenModal" as const } : null) })}>
+            {/* Android's own open animation is a slow zoom that reads as lag after a tap; its quick slide answers at once. */}
+            <Stack screenOptions={({ navigation, route }) => ({ headerShown: false, contentStyle: { backgroundColor: color.surface }, ...(Platform.OS === "android" ? { animation: "ios_from_right" as const } : null), ...(onTopOfOne(navigation.getState().routes, route?.key ?? "") ? { presentation: "fullScreenModal" as const } : null) })}>
               <Stack.Screen name="(tabs)" />
               {OVER.map((name) => (
                 <Stack.Screen key={name} name={name} options={over} />

@@ -71,6 +71,18 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
   private var active = false
   private var torch = false
   private var zoom = 1f
+  /** Set when a frame arrives. Some phones bind the camera and then send nothing, mostly just after the permission dialog. */
+  @Volatile private var seen = false
+  private var retries = 0
+  private val nudge = Runnable {
+    if (closed || !active || seen) return@Runnable
+    if (retries >= MAX_RETRIES) return@Runnable
+    retries++
+    provider?.unbindAll()
+    camera = null
+    capture = null
+    start()
+  }
 
   init {
     addView(preview)
@@ -87,7 +99,15 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
   fun setActive(value: Boolean) {
     if (value == active) return
     active = value
-    if (value) start() else provider?.unbindAll()
+    if (value) {
+      retries = 0
+      start()
+    } else {
+      removeCallbacks(nudge)
+      provider?.unbindAll()
+      camera = null
+      capture = null
+    }
   }
 
   fun setTurn(value: Int) { turn = value }
@@ -138,9 +158,13 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
       .build()
     cameras.unbindAll()
     capture = still
+    seen = false
     camera = cameras.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, shown, looking, still).also(::describe)
     setZoom(zoom)
     if (torch) setTorch(true)
+    // If no frame comes, bind again rather than leave a black window.
+    removeCallbacks(nudge)
+    postDelayed(nudge, FIRST_FRAME_MS)
   }
 
   /** Tells the app what this lens can do, so it can pick a zoom that keeps the phone at a comfortable distance. */
@@ -173,6 +197,7 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
   @OptIn(ExperimentalGetImage::class)
   private fun look(proxy: ImageProxy) {
     val image = proxy.image
+    if (image != null) seen = true
     val now = SystemClock.elapsedRealtime()
     if (closed || image == null || now - lastSent < GAP_MS) return proxy.close()
     lastSent = now
@@ -240,6 +265,8 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     appContext.currentActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    // Turned on before it was on screen and nothing bound: try now.
+    if (active && !closed && camera == null) start()
   }
 
   override fun onDetachedFromWindow() {
@@ -250,6 +277,7 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
   @SuppressLint("MissingSuperCall")
   fun close() {
     closed = true
+    removeCallbacks(nudge)
     provider?.unbindAll()
     reader.close()
     worker.shutdown()
@@ -257,6 +285,9 @@ class PassportCameraView(context: Context, appContext: AppContext) : ExpoView(co
 
   private companion object {
     const val GAP_MS = 110L
+    /** A working camera sends its first frame well inside this. */
+    const val FIRST_FRAME_MS = 2500L
+    const val MAX_RETRIES = 2
     const val READ_LONGEST = 2560
   }
 }

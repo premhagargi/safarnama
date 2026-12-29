@@ -27,6 +27,8 @@ export function useScan({ camera, view, today, onQuad }: { camera: RefObject<Cam
   const [turn, setTurn] = useState(0);
   const [lens, setLens] = useState<LensInfo | null>(null);
   const [awake, setAwake] = useState(true);
+  /** A frame has come. The lens is described the moment the camera binds, which is no proof it sends pictures. */
+  const [seen, setSeen] = useState(false);
   const session = useRef<ScanSession | null>(null);
   const busy = useRef(false);
   const alive = useRef(true);
@@ -58,10 +60,10 @@ export function useScan({ camera, view, today, onQuad }: { camera: RefObject<Cam
 
   // If the camera opens but sends nothing, say so instead of leaving a black window.
   useEffect(() => {
-    if (!active || lens) return;
+    if (!active || seen) return;
     const timer = setTimeout(() => setStage({ name: "fault", fault: "quiet" }), QUIET_MS);
     return () => clearTimeout(timer);
-  }, [active, lens]);
+  }, [active, seen]);
 
   const allow = useCallback(async () => {
     const p = await scanner.requestPermissionAsync();
@@ -110,6 +112,7 @@ export function useScan({ camera, view, today, onQuad }: { camera: RefObject<Cam
 
   const onFrame = useCallback(
     (e: { nativeEvent: Frame }) => {
+      setSeen(true);
       if (busy.current) return;
       session.current ??= new ScanSession(today, view);
       const s = session.current.push(e.nativeEvent);
@@ -137,6 +140,7 @@ export function useScan({ camera, view, today, onQuad }: { camera: RefObject<Cam
     fails.current = 0;
     setOffers({ self: false, all: false });
     setLens(null);
+    setSeen(false);
     setTurn(0);
     onQuad(null);
     setStage(looking());

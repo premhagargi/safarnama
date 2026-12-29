@@ -54,16 +54,15 @@ export const TripPhoto = memo(function TripPhoto({ photo, tone, width = 0, soft 
 });
 
 /**
- * The lower part of the photo, out of focus and darkened, never a flat colour.
- * The darkening alone keeps cream words above 4.5:1 even on white salt flats.
+ * Only the part behind the words, out of focus: the photo's own colours, no tint laid on it,
+ * fading in with no edge. The words carry a soft shadow of their own for bright photos.
  */
 function SoftEdge({ photo, arriving }: { photo: CataloguePhoto; arriving?: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({ opacity: arriving ? between(arriving.get(), 0.15, 0.85) : 1 }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
       <SoftFromTop>
-        <Image source={photoUrl(photo, 320)} {...framed(photo)} blurRadius={22} />
-        <LinearGradient colors={["rgba(20,18,24,0.3)", "rgba(20,18,24,0.6)", "rgba(20,18,24,0.72)"]} locations={[0.44, 0.66, 1]} style={StyleSheet.absoluteFill} />
+        <Image source={photoUrl(photo, 320)} {...framed(photo)} blurRadius={24} />
       </SoftFromTop>
     </Animated.View>
   );

@@ -6,7 +6,7 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { COMPANY, HELP, open, TRAVEL, YOURS, type Way } from "~/features/menu/ways";
+import { COMPANY, HELP, LEGAL, open, TRAVEL, YOURS, type Way } from "~/features/menu/ways";
 import { withGuest } from "~/features/signin/ask";
 import { call } from "~/lib/call";
 import { useGuest } from "~/lib/session";
@@ -87,29 +87,54 @@ export default function MenuScreen() {
             <Image source={require("~assets/logo-dark.png")} style={styles.logo} contentFit="contain" accessibilityLabel="One X Destiny" />
             <RoundButton icon="close" label="Close the menu" onPress={() => close()} />
           </View>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: bottom + space.xl }}>
-            {TRAVEL.map((w, i) => (
-              <Follow key={w.label} t={t} order={i}>
-                <Press onPress={to(w)} give={0.985} accessibilityLabel={`${w.label}. ${w.note}`} style={styles.main}>
-                  <View style={styles.fill}>
-                    <Txt as="title">{w.label}</Txt>
-                    <Txt as="small" tone="muted">
-                      {w.note}
-                    </Txt>
-                  </View>
-                  <Icon name="chevronRight" size={18} color={color.inkMuted} />
-                </Press>
-              </Follow>
-            ))}
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
             {guest ? null : <Button label="Log in" onPress={() => close(() => withGuest("account"))} style={styles.login} />}
+            {/* The five main ways, on one panel. */}
+            <View style={styles.panelList}>
+              {TRAVEL.map((w, i) => (
+                <Follow key={w.label} t={t} order={i}>
+                  <Press onPress={to(w)} give={0.985} accessibilityLabel={`${w.label}. ${w.note}`} style={[styles.main, i < TRAVEL.length - 1 && styles.mainLine]}>
+                    {w.icon ? (
+                      <View style={styles.badge}>
+                        <Icon name={w.icon} size={19} color={color.ink} />
+                      </View>
+                    ) : null}
+                    <View style={styles.fill}>
+                      <Txt as="heading">{w.label}</Txt>
+                      <Txt as="small" tone="muted" numberOfLines={1}>
+                        {w.note}
+                      </Txt>
+                    </View>
+                    <Icon name="chevronRight" size={16} color={color.inkMuted} />
+                  </Press>
+                </Follow>
+              ))}
+            </View>
             <Group title="Yours" ways={YOURS} to={to} />
             <Group title="Company" ways={COMPANY} to={to} />
             <Group title="Help" ways={HELP} to={to} />
-            <Press onPress={() => void call()} accessibilityLabel={`Call ${PHONE.display}`} style={styles.phone}>
-              <Icon name="phone" size={20} color={color.action} />
-              <Txt as="strong">{PHONE.display}</Txt>
-            </Press>
+            <View style={styles.legal}>
+              {LEGAL.map((w) => (
+                <Press key={w.label} onPress={to(w)} accessibilityRole="link" style={styles.legalLink}>
+                  <Txt as="small" tone="muted" style={styles.under}>
+                    {w.label}
+                  </Txt>
+                </Press>
+              ))}
+            </View>
           </ScrollView>
+          {/* Always in reach, whatever is scrolled. */}
+          <View style={[styles.foot, { paddingBottom: bottom + space.m }]}>
+            <Press onPress={() => void call()} accessibilityLabel={`Call ${PHONE.display}`} style={styles.phone}>
+              <Icon name="phone" size={18} color={color.action} />
+              <Txt as="strong" style={styles.fill}>
+                Call us
+              </Txt>
+              <Txt as="label" tone="soft">
+                {PHONE.display}
+              </Txt>
+            </Press>
+          </View>
         </Animated.View>
       </GestureDetector>
     </View>
@@ -125,17 +150,20 @@ function Follow({ t, order, children }: { t: SharedValue<number>; order: number;
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
+/** A short heading and its ways as chips that wrap: the whole menu fits on about one screen. */
 function Group({ title, ways, to }: { title: string; ways: readonly Way[]; to: (w: Way) => () => void }) {
   return (
     <View style={styles.group}>
-      <Txt as="label" tone="muted" accessibilityRole="header">
+      <Txt as="kicker" tone="muted" accessibilityRole="header" style={styles.kicker}>
         {title}
       </Txt>
-      {ways.map((w) => (
-        <Press key={w.label} onPress={to(w)} give={0.985} accessibilityRole="link" style={styles.small}>
-          <Txt as="strong">{w.label}</Txt>
-        </Press>
-      ))}
+      <View style={styles.chips}>
+        {ways.map((w) => (
+          <Press key={w.label} onPress={to(w)} give={0.96} accessibilityRole="link" style={styles.chip}>
+            <Txt as="label">{w.label}</Txt>
+          </Press>
+        ))}
+      </View>
     </View>
   );
 }
@@ -146,9 +174,19 @@ const styles = StyleSheet.create({
   panel: { position: "absolute", top: 0, bottom: 0, left: 0, backgroundColor: color.surface, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: "hidden" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingBottom: space.m },
   logo: { width: 116, height: 32 },
-  main: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 58, paddingVertical: space.m, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
-  login: { marginTop: space.gutter },
+  scroll: { paddingHorizontal: space.gutter, paddingBottom: space.xl, gap: space.xs },
+  login: { marginBottom: space.m },
+  panelList: { borderRadius: 20, backgroundColor: "#ffffff", borderWidth: StyleSheet.hairlineWidth, borderColor: color.line, paddingHorizontal: space.m },
+  main: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 60, paddingVertical: space.s },
+  mainLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  badge: { width: 36, height: 36, borderRadius: 12, backgroundColor: color.sunk, alignItems: "center", justifyContent: "center" },
   group: { paddingTop: space.xl },
-  small: { minHeight: 48, justifyContent: "center" },
-  phone: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 46, marginTop: space.l },
+  kicker: { textTransform: "uppercase", paddingBottom: space.s },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
+  chip: { minHeight: 40, justifyContent: "center", paddingHorizontal: space.l, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, borderColor: color.line, backgroundColor: "#ffffff" },
+  legal: { flexDirection: "row", flexWrap: "wrap", columnGap: space.gutter, paddingTop: space.xl },
+  legalLink: { minHeight: 44, justifyContent: "center" },
+  under: { textDecorationLine: "underline" },
+  foot: { paddingHorizontal: space.gutter, paddingTop: space.s, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line, backgroundColor: color.surface },
+  phone: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 48 },
 });

@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { added, barStore, isUsual, MOST, moved, removed, USUAL } from "~/features/bar/choice";
+import { added, barShapeStore, barStore, isUsual, MOST, moved, removed, USUAL, type BarShape } from "~/features/bar/choice";
 import { ACCOUNT, EXPLORE, placeFor, PLACES, type Place } from "~/features/bar/places";
-import { PILL } from "~/features/bar/room";
+import { FIXED, PILL } from "~/features/bar/room";
 import { goBack } from "~/lib/back";
 import { haptic } from "~/lib/haptics";
 import { color, radius, space, TAP } from "~/theme/tokens";
+import { Choice } from "~/ui/Choice";
 import { Icon } from "~/ui/Icon";
 import { Page } from "~/ui/Page";
 import { Press } from "~/ui/Press";
@@ -20,6 +21,13 @@ const GLIDE = LinearTransition.springify().mass(1).stiffness(260).damping(28);
 export default function BarScreen() {
   const { bottom } = useSafeAreaInsets();
   const chosen = barStore.useValue();
+  const shape = barShapeStore.useValue();
+  const fixed = shape === "fixed";
+  const pickShape = (next: BarShape) => {
+    if (next === shape) return;
+    haptic.tick();
+    barShapeStore.set(next);
+  };
   const on = chosen.flatMap((r) => placeFor(r) ?? []);
   const off = PLACES.filter((p) => !chosen.includes(p.route));
   const full = chosen.length >= MOST;
@@ -43,19 +51,26 @@ export default function BarScreen() {
 
   return (
     <Page title="Your bottom bar" onBack={goBack("/account")}>
-      <View style={styles.stage} accessible accessibilityLabel={`Your bar: ${[EXPLORE, ...on, ACCOUNT].map((p) => p.title).join(", ")}`}>
-        <View style={styles.pill}>
+      <View style={[styles.stage, fixed && styles.stageFixed]} accessible accessibilityLabel={`Your bar, ${fixed ? "fixed to the bottom" : "floating"}: ${[EXPLORE, ...on, ACCOUNT].map((p) => p.title).join(", ")}`}>
+        <Animated.View layout={GLIDE} style={fixed ? styles.fixedBar : styles.pill}>
           {[EXPLORE, ...on, ACCOUNT].map((p, i) => (
-            <Animated.View key={p.route} layout={GLIDE} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={[styles.tab, i === 0 && styles.here]}>
+            <Animated.View key={p.route} layout={GLIDE} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={[styles.tab, fixed && styles.tabFixed, i === 0 && styles.here]}>
               <Icon name={p.icon} size={20} color={i === 0 ? color.action : color.inkSoft} filled={i === 0} />
               <Txt as="tab" numberOfLines={1} style={{ color: i === 0 ? color.action : color.inkSoft }}>
                 {p.title}
               </Txt>
             </Animated.View>
           ))}
-        </View>
+        </Animated.View>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: bottom + space.xl }}>
+        <Txt as="heading" accessibilityRole="header" style={styles.shapeHead}>
+          Its shape
+        </Txt>
+        <View style={styles.shapes}>
+          <Choice on={!fixed} onPick={() => pickShape("pill")} title="Floating" detail="A pill above the page" right={null} />
+          <Choice on={fixed} onPick={() => pickShape("fixed")} title="Fixed" detail="Along the bottom edge, like most apps" right={null} />
+        </View>
         <Animated.View layout={GLIDE} style={styles.head}>
           <Txt as="heading" accessibilityRole="header" style={styles.fill}>
             On your bar
@@ -127,6 +142,12 @@ const styles = StyleSheet.create({
   stage: { marginHorizontal: space.gutter, marginTop: space.xs, marginBottom: space.s, paddingVertical: space.xl, paddingHorizontal: space.m, borderRadius: radius.panel, backgroundColor: color.sky },
   pill: { height: PILL, flexDirection: "row", padding: 5, borderRadius: PILL / 2, backgroundColor: color.surface, boxShadow: "0 12px 24px -10px rgba(39, 38, 45, 0.35)" },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, borderRadius: PILL / 2 },
+  // The fixed bar sits on the stage's lower edge, as it will on the screen's.
+  stageFixed: { paddingBottom: 0, paddingHorizontal: 0, overflow: "hidden" },
+  fixedBar: { height: FIXED, flexDirection: "row", padding: 5, backgroundColor: color.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
+  tabFixed: { borderRadius: 16 },
+  shapeHead: { minHeight: TAP, textAlignVertical: "center", paddingTop: space.m },
+  shapes: { gap: space.s, marginBottom: space.s },
   here: { backgroundColor: "#f8e4e0" },
   head: { flexDirection: "row", alignItems: "center", minHeight: TAP, marginTop: space.s },
   reset: { minHeight: TAP, justifyContent: "center", paddingLeft: space.m },

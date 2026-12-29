@@ -6,8 +6,9 @@ import { StyleSheet, type ViewProps } from "react-native";
 // Its own types predate React Native's strict ones.
 const MaskedView = MaskedViewBase as unknown as ComponentType<ViewProps & { maskElement: ReactElement }>;
 
-const STOPS = [0, 0.44, 0.66, 1] as const;
-const FADE = ["rgba(0,0,0,0)", "rgba(0,0,0,0)", "rgba(0,0,0,0.94)", "rgba(0,0,0,1)"] as const;
+// Nothing above the words; then a long, eased ramp, so the blur has no line where it starts.
+const STOPS = [0, 0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
+const FADE = ["rgba(0,0,0,0)", "rgba(0,0,0,0)", "rgba(0,0,0,0.12)", "rgba(0,0,0,0.38)", "rgba(0,0,0,0.7)", "rgba(0,0,0,0.92)", "rgba(0,0,0,1)"] as const;
 
 /** Shows its children fading in from the top down, with no edge anywhere. */
 export function SoftFromTop({ children }: { children: ReactNode }) {

@@ -31,5 +31,6 @@ const styles = StyleSheet.create({
   box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.75, borderColor: color.inkMuted, alignItems: "center", justifyContent: "center", backgroundColor: "#ffffff" },
   on: { backgroundColor: color.ink, borderColor: color.ink },
   wrong: { borderColor: color.action },
-  words: { flex: 1 },
+  // Shrink, not flex: in a row only as wide as its content (centred on sign-in), flex: 1 left the label no width at all.
+  words: { flexShrink: 1 },
 });

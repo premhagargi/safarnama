@@ -14,7 +14,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { FADE, RETURN, TRAVEL } from "~/theme/motion";
 import { color, type, type TypeName } from "~/theme/tokens";
-import { growth } from "~/ui/Txt";
+import { growth, ON_PHOTO } from "~/ui/Txt";
 import { between, pose, shouldClose, type Box } from "./math";
 import { away, boxOf, flying, landed, type Flight, type Part } from "./source";
 
@@ -180,7 +180,7 @@ export function ToText({ part, as, ink, fixed = false, during = WHOLE, style, ch
   const inked = useAnimatedStyle(() => ({ color: interpolateColor(t.get(), [a, b], [startInk, ink]) }));
   return (
     <Animated.View ref={ref} collapsable={false} style={[styles.corner, styles.hug, style, moving]}>
-      <Animated.Text maxFontSizeMultiplier={growth(as)} numberOfLines={1} {...text} style={[type[as], inked]}>
+      <Animated.Text maxFontSizeMultiplier={growth(as)} numberOfLines={1} {...text} style={[type[as], ink === color.cream && ON_PHOTO, inked]}>
         {children}
       </Animated.Text>
     </Animated.View>

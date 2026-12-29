@@ -122,5 +122,7 @@ const styles = StyleSheet.create({
   right: { position: "absolute", left: -1.5, right: -1.5, top: -1.5, bottom: -1.5, borderRadius: 16, backgroundColor: color.sage },
   digit: { fontVariant: ["tabular-nums"], lineHeight: 26 },
   caret: { width: 2, height: 26, borderRadius: 1, backgroundColor: color.ink },
-  input: { ...StyleSheet.absoluteFill, ...type.title, color: "transparent", backgroundColor: "transparent", outlineStyle: "none" as never, letterSpacing: 30, paddingLeft: 20 },
+  // Android draws a field's text even when its colour is transparent, so the digits showed twice.
+  // Near-zero opacity hides the field on every platform and keeps it focusable, pasteable and autofillable.
+  input: { ...StyleSheet.absoluteFill, ...type.title, opacity: 0.011, color: "transparent", backgroundColor: "transparent", outlineStyle: "none" as never },
 });

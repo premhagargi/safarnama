@@ -1,13 +1,15 @@
 import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leaveAccount } from "~/lib/leave";
 import { useGuest } from "~/lib/session";
 import { openPage } from "~/lib/openPage";
-import { color, space, TAP } from "~/theme/tokens";
+import { color, radius, space, TAP } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
+import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { RowLink } from "~/ui/RowLink";
 import { Txt } from "~/ui/Txt";
@@ -24,6 +26,26 @@ const LINKS = [
 
 const page = (path: string) => () => void openPage(path);
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+
+/** A short label over a group of rows: what the rows are about, nothing more. */
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <Txt as="kicker" tone="muted" accessibilityRole="header" style={styles.kicker}>
+        {label}
+      </Txt>
+      <View>{children}</View>
+    </View>
+  );
+}
+
 export default function AccountTab() {
   const { top } = useSafeAreaInsets();
   const room = useBarRoom();
@@ -34,24 +56,53 @@ export default function AccountTab() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={{ paddingTop: top + space.l, paddingBottom: room }}>
       <StatusBar style="dark" />
-      <View style={styles.head}>
-        <Txt as="display" accessibilityRole="header">
-          {name ?? "Account"}
-        </Txt>
-        {/* Holds its line while the phone's storage is read, so the rows below don't move. */}
-        <Txt tone="muted">{guest === undefined ? " " : guest ? guest.email : "Sign in and your trips, passports and refunds are here, on any phone."}</Txt>
-        {guest === null ? <Button label="Sign in" onPress={() => withGuest("account")} style={styles.sign} /> : null}
-      </View>
-      <View style={styles.rows}>
-        <RowLink icon="user" title="Your details" detail="Name, home city, company for invoices" onPress={mine("/details")} />
-        <RowLink icon="passport" title="People and passports" detail="Save them once, and booking fills itself in" onPress={mine("/people")} />
-        <RowLink icon="bell" title="Notifications" detail="What we may tell this phone, and when" onPress={mine("/notifications")} />
-        <RowLink icon="wallet" title="Wallet" detail="Travel credit and vouchers" onPress={mine("/wallet")} />
-        <RowLink icon="members" title="The Club" detail="One trip, and you’re a member" onPress={() => router.push("/club")} />
-        <RowLink icon="support" title="Help" detail="Ask us, call, or see our answers" onPress={() => router.push("/help")} />
-        <RowLink icon="menu" title="Your bottom bar" detail="Pick what sits on it, and in what order" onPress={() => router.push("/bar")} />
-      </View>
-      <View style={styles.small}>
+      <Txt as="display" accessibilityRole="header" style={styles.title}>
+        Account
+      </Txt>
+
+      {/* Holds its height while the phone's storage is read, so nothing below moves. */}
+      {guest === undefined ? (
+        <View style={[styles.card, styles.waiting]} />
+      ) : guest ? (
+        <Press onPress={mine("/details")} give={0.985} accessibilityLabel={`${name ?? guest.email}. ${guest.email}. Your details`} style={styles.card}>
+          <View style={styles.mono} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Txt as="title" tone="cream">
+              {initials(name ?? guest.email) || "·"}
+            </Txt>
+          </View>
+          <View style={styles.who}>
+            <Txt as="title" numberOfLines={1}>
+              {name ?? "Your account"}
+            </Txt>
+            <Txt as="small" tone="muted" numberOfLines={1}>
+              {guest.email}
+            </Txt>
+          </View>
+          <Icon name="chevronRight" size={16} color={color.inkMuted} />
+        </Press>
+      ) : (
+        <View style={[styles.card, styles.out]}>
+          <Txt as="heading">Your trips, passports and refunds, on any phone.</Txt>
+          <Button label="Sign in" onPress={() => withGuest("account")} />
+        </View>
+      )}
+
+      <Group label="Travel">
+        <RowLink icon="passport" title="People and passports" onPress={mine("/people")} />
+        <RowLink icon="wallet" title="Wallet" onPress={mine("/wallet")} />
+        <RowLink icon="members" title="The Club" onPress={() => router.push("/club")} />
+      </Group>
+
+      <Group label="This phone">
+        <RowLink icon="bell" title="Notifications" onPress={mine("/notifications")} />
+        <RowLink icon="menu" title="Your bottom bar" onPress={() => router.push("/bar")} />
+      </Group>
+
+      <Group label="Support">
+        <RowLink icon="support" title="Help" onPress={() => router.push("/help")} />
+      </Group>
+
+      <View style={styles.foot}>
         {guest ? (
           <Press
             onPress={() =>
@@ -65,23 +116,23 @@ export default function AccountTab() {
                 run: leaveAccount,
               })
             }
-            style={styles.out}
+            style={styles.tap}
           >
-            <Txt as="label" tone="action">
+            <Txt as="label" style={styles.under}>
               Sign out
             </Txt>
           </Press>
         ) : null}
         <View style={styles.links}>
           {LINKS.map(([label, path]) => (
-            <Press key={path} onPress={page(path)} accessibilityRole="link" style={styles.link}>
+            <Press key={path} onPress={page(path)} accessibilityRole="link" style={styles.tap}>
               <Txt as="small" tone="muted" style={styles.under}>
                 {label}
               </Txt>
             </Press>
           ))}
         </View>
-        <Txt as="small" tone="muted" style={styles.version}>
+        <Txt as="small" tone="muted">
           Version {Constants.expoConfig?.version}
         </Txt>
       </View>
@@ -91,13 +142,16 @@ export default function AccountTab() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.surface },
-  head: { paddingHorizontal: space.gutter, gap: space.xs },
-  sign: { marginTop: space.m },
-  rows: { paddingHorizontal: space.gutter, paddingTop: space.l },
-  small: { paddingHorizontal: space.gutter, paddingTop: space.s },
-  out: { minHeight: TAP, justifyContent: "center", alignSelf: "flex-start" },
+  title: { paddingHorizontal: space.gutter, paddingBottom: space.l },
+  card: { marginHorizontal: space.gutter, flexDirection: "row", alignItems: "center", gap: space.l, padding: space.l, borderRadius: radius.panel, backgroundColor: "#ffffff", borderWidth: StyleSheet.hairlineWidth, borderColor: color.line, boxShadow: "0 6px 18px -10px rgba(28, 27, 33, 0.22)" },
+  waiting: { height: 88 },
+  out: { flexDirection: "column", alignItems: "stretch", gap: space.l },
+  mono: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.ink, alignItems: "center", justifyContent: "center" },
+  who: { flex: 1, minWidth: 0, gap: 2 },
+  group: { paddingHorizontal: space.gutter, paddingTop: space.xl },
+  kicker: { textTransform: "uppercase", paddingBottom: space.xs },
+  foot: { paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.xs },
+  tap: { minHeight: TAP, justifyContent: "center", alignSelf: "flex-start" },
   links: { flexDirection: "row", flexWrap: "wrap", columnGap: space.gutter },
-  link: { minHeight: TAP, justifyContent: "center" },
   under: { textDecorationLine: "underline" },
-  version: {},
 });
