@@ -25,10 +25,12 @@ type Props = {
   /** Hidden helper views (sign-in, sign-out) don't show a loading state. */
   helper?: boolean;
   onPageMessage?: (raw: string) => void;
+  /** The page started loading again, so nothing on it is open any more. */
+  onLoadStart?: () => void;
 };
 
 /** One CRM page, shown inside the app with the CRM's own session. */
-export const CrmView = forwardRef<CrmViewHandle, Props>(function CrmView({ path, bottomInset, helper, onPageMessage }, ref) {
+export const CrmView = forwardRef<CrmViewHandle, Props>(function CrmView({ path, bottomInset, helper, onPageMessage, onLoadStart }, ref) {
   const web = useRef<WebViewHandle>(null);
   const canGoBack = useRef(false);
   const [phase, setPhase] = useState<"loading" | "ready" | "failed">("loading");
@@ -78,6 +80,7 @@ export const CrmView = forwardRef<CrmViewHandle, Props>(function CrmView({ path,
           handleMessage(e.nativeEvent.data);
           onPageMessage?.(e.nativeEvent.data);
         }}
+        onLoadStart={onLoadStart}
         onLoadEnd={() => setPhase((ph) => (ph === "failed" ? ph : "ready"))}
         onError={() => setPhase("failed")}
         onContentProcessDidTerminate={() => web.current?.reload()}
