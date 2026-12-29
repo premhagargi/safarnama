@@ -8,9 +8,9 @@
 
 /** How long the cabin takes to cover the page, then how long the window sits still, in ms. */
 const COVER = 130;
-const STILL = 180;
+const STILL = 240;
 /** From the first move: when we come out of the light, how long that takes, and when it is all put away. */
-const LAND = { at: 715, takes: 390, gone: 1165 };
+const LAND = { at: 930, takes: 507, gone: 1515 };
 /** How long to wait for pictures that aren't open yet, before going on without the window. */
 const PATIENCE = 500;
 
@@ -18,8 +18,9 @@ const PATIENCE = 500;
 const EYE = 4;
 const TRAVEL = 3.76;
 const UP = 1.11;
-const FORWARD = { stiffness: 29, damping: 10.8 };
-const SHADE = { stiffness: 190, damping: 14.3 };
+/** The same pace as the phone app's window. */
+const FORWARD = { stiffness: 17.16, damping: 8.31 };
+const SHADE = { stiffness: 112.4, damping: 11 };
 
 const nearer = (depth: number, z: number) => (EYE + depth) / Math.max(0.05, EYE + depth - z);
 const between = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));

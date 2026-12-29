@@ -26,6 +26,9 @@ function countdown(days: number) {
   return `In ${days} days`;
 }
 
+const tripCard =
+  "grid overflow-hidden rounded-3xl border border-paper-line bg-paper-0 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]";
+
 /** The page's one big moment: the next trip, its photo and how long until it starts. */
 function NextTrip({ booking }: { booking: CustomerBooking }) {
   const { trip, departure } = tripFor(booking);
@@ -36,14 +39,14 @@ function NextTrip({ booking }: { booking: CustomerBooking }) {
   return (
     <Link
       href={`/account/trips/${encodeURIComponent(booking.bookingNumber)}/`}
-      className="group grid overflow-hidden rounded-3xl border border-paper-line bg-paper-0 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      className={`group ${tripCard}`}
     >
-      <span className="relative block aspect-[16/10] bg-paper-100 sm:aspect-auto sm:min-h-52">
+      <span className="relative block aspect-[2/1] bg-paper-100 sm:aspect-auto sm:min-h-52">
         {trip ? (
           <Scene destination={getDestination(trip.destination)} decorative priority sizes="(min-width: 640px) 320px, 92vw" className="absolute inset-0 h-full w-full object-cover" />
         ) : null}
       </span>
-      <span className="grid content-center justify-items-start gap-2 p-5 sm:p-6">
+      <span className="grid content-center justify-items-start gap-2 p-4 sm:p-6">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-crimson">{days === null ? "Your next trip" : countdown(days)}</span>
         <span className="text-xl font-bold leading-tight tracking-[-0.02em] text-balance underline-offset-4 group-hover:underline">{name}</span>
         <span className="text-[0.9375rem] text-ink-soft">
@@ -53,6 +56,21 @@ function NextTrip({ booking }: { booking: CustomerBooking }) {
         <Badge tone={status.tone}>{status.label}</Badge>
       </span>
     </Link>
+  );
+}
+
+/** The trip card's own shape while it loads, so nothing below jumps when it lands. */
+function NextTripLoading() {
+  return (
+    <div aria-hidden="true" className={`${tripCard} animate-pulse`}>
+      <span className="aspect-[2/1] bg-paper-100 sm:aspect-auto sm:min-h-52" />
+      <span className="grid content-center gap-2 p-4 sm:p-6">
+        <span className="h-4 w-20 rounded-full bg-paper-100" />
+        <span className="h-[1.5625rem] w-48 max-w-full rounded-full bg-paper-100" />
+        <span className="h-6 w-40 max-w-full rounded-full bg-paper-100" />
+        <span className="h-6 w-20 rounded-full bg-paper-100" />
+      </span>
+    </div>
   );
 }
 
@@ -88,13 +106,13 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Row({ href, icon, label, note, value }: { href: string; icon: HouseIconName; label: string; note?: string; value?: string }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-16 items-center gap-4 px-5 py-3 transition-colors hover:bg-paper-100/60 focus-visible:bg-paper-100/60">
+      <Link href={href} className="flex min-h-16 items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 transition-colors hover:bg-paper-100/60 focus-visible:bg-paper-100/60">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper-100">
           <HouseIcon name={icon} size={20} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{label}</span>
-          {note ? <span className="block truncate text-sm text-ink-muted">{note}</span> : null}
+          {note ? <span className="block text-sm text-ink-muted">{note}</span> : null}
         </span>
         {value ? <span className="shrink-0 text-sm font-semibold text-ink-soft">{value}</span> : null}
         <HouseIcon name="chevronRight" size={18} className="shrink-0 text-ink-muted" />
@@ -129,12 +147,12 @@ export function Overview() {
   const next = upcoming[0];
 
   return (
-    <div className="grid max-w-2xl gap-8">
+    <div className="grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-5 sm:gap-8">
       <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-medium leading-tight">Account</h1>
 
       <Link
         href="/account/profile/"
-        className="flex items-center gap-4 rounded-3xl border border-paper-line bg-paper-0 p-5 shadow-sm transition-colors hover:bg-paper-100/60"
+        className="flex items-center gap-3 rounded-3xl border border-paper-line bg-paper-0 p-4 shadow-sm sm:gap-4 sm:p-5 transition-colors hover:bg-paper-100/60"
       >
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-night-900 text-lg font-bold text-ivory">
           {initials}
@@ -147,9 +165,8 @@ export function Overview() {
         <HouseIcon name="chevronRight" size={18} className="shrink-0 text-ink-muted" />
       </Link>
 
-      {/* Same height while loading as the card that lands, so nothing below jumps. */}
       {loadingTrips ? (
-        <div aria-hidden="true" className="h-[22rem] animate-pulse rounded-3xl bg-paper-100 sm:h-52" />
+        <NextTripLoading />
       ) : next ? (
         <NextTrip booking={next} />
       ) : (
@@ -157,14 +174,14 @@ export function Overview() {
       )}
 
       <Group title="Travel">
-        <Row href="/account/trips/" icon="ticket" label="Trips" note="Bookings, receipts and traveller lists" value={count(upcoming.length, "upcoming", "upcoming")} />
+        <Row href="/account/trips/" icon="ticket" label="Trips" note="Your bookings" value={count(upcoming.length, "upcoming", "upcoming")} />
         <Row href="/account/saved/" icon="saved" label="Saved" note="Trips you kept for later" value={count(favourites.length, "saved", "saved")} />
         <Row href="/account/travellers/" icon="customers" label="Travellers" note="People you book for" value={count(travellers?.length, "person", "people")} />
-        <Row href="/account/passports/" icon="passport" label="Passports" note="Saved once, filled in for trips abroad" />
+        <Row href="/account/passports/" icon="passport" label="Passports" note="Filled in for trips abroad" />
       </Group>
 
       <Group title="You">
-        <Row href="/account/profile/" icon="members" label="Personal information" note="Name, home city and billing details" />
+        <Row href="/account/profile/" icon="members" label="Personal information" note="Name, city and billing" />
         <Row href="/account/wallet/" icon="wallet" label="Wallet" note="Credit and vouchers" value={wallet ? rupees(wallet.creditBalance) : undefined} />
       </Group>
 
