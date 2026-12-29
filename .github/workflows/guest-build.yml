@@ -1,0 +1,73 @@
+# Builds the guest app on EAS when a guest tag is pushed.
+#
+#   git tag guest-v0.3 && git push origin guest-v0.3
+#
+# The tag must be on a mobile-app commit, and its number must match the
+# "version" in apps/mobile/app.json (guest-v0.3 needs 0.3 or 0.3.x there).
+# It can also be started by hand from the Actions tab.
+#
+# Needs one repository secret, EXPO_TOKEN: an access token made at
+# expo.dev under Account settings > Access tokens. Never put it in this file.
+name: Guest app build
+
+on:
+  push:
+    tags: ["guest-v*"]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "EAS profile"
+        type: choice
+        options: [preview, production]
+        default: preview
+
+concurrency:
+  group: guest-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the token is set
+        run: |
+          if [ -z "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "::error::Add the EXPO_TOKEN secret in the repo's Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/guest-v')
+        run: |
+          tag="${GITHUB_REF_NAME#guest-v}"
+          version="$(node -p "require('./app.json').expo.version")"
+          case "$version" in
+            "$tag"|"$tag".*) echo "Building $version from tag $GITHUB_REF_NAME" ;;
+            *) echo "::error::Tag $GITHUB_REF_NAME doesn't match app.json version $version. Bump the version (and android.versionCode) first."; exit 1 ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Check
+        run: npm run check
+
+      - name: Build on EAS
+        run: eas build --platform android --profile "${{ inputs.profile || 'preview' }}" --non-interactive --no-wait
