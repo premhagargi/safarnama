@@ -1,0 +1,57 @@
+# Sends a screen-only change to guest apps already installed, with no new APK.
+#
+#   git tag guest-update-2026-12-30 && git push origin guest-update-2026-12-30
+#
+# Any name after "guest-update-" works. The tag must be on a mobile-app commit.
+# Phones get it the next time the app is opened, and see it after a reopen.
+# It only reaches phones on the same version as apps/mobile/app.json, so a
+# native change (camera code, a new native package, icon, permissions, an Expo
+# upgrade) needs a new version and a guest-v tag instead.
+#
+# Uses the EXPO_TOKEN repository secret, the same as the build.
+name: Guest app update
+
+on:
+  push:
+    tags: ["guest-update-*"]
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "What changed, in a few words"
+        required: true
+
+concurrency:
+  group: guest-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Check
+        run: npm run check
+
+      - name: Send the update
+        env:
+          MESSAGE: ${{ inputs.message || github.event.head_commit.message || github.ref_name }}
+        run: eas update --channel preview --environment preview --platform android --message "$MESSAGE" --non-interactive
