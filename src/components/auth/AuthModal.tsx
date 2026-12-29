@@ -151,6 +151,8 @@ export function AuthForm({
     if (from === "none") return;
     const id = requestAnimationFrame(() => {
       const field = root.current?.querySelector<HTMLElement>("[data-first]");
+      // Already tapped, so leave them to type.
+      if (field && field === document.activeElement) return;
       (hasMouse() && field ? field : titleRef.current)?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(id);
@@ -226,6 +228,9 @@ export function AuthForm({
       const user = await api<AuthUser>("/api/auth/otp/verify", { body: { email: sent.email, otp: given, challengeToken: sent.token }, timeoutMs: 30_000 });
       untold.current = true;
       setStep("right");
+      // The phone's keyboard goes away now, while the boxes turn green, and not in the middle of what comes next.
+      codeRef.current?.blur();
+      if (user.name && user.name !== user.email.split("@")[0]) void import("@/lib/cabin-window").then((w) => w.setWindow()).catch(() => undefined);
       window.setTimeout(() => {
         // Already closed or gone elsewhere: the page has been told on the way out.
         if (!root.current) return;
@@ -276,6 +281,8 @@ export function AuthForm({
     if (busy || !newcomer) return;
     setTrouble(null);
     setBusy(true);
+    (document.activeElement as HTMLElement | null)?.blur();
+    void import("@/lib/cabin-window").then((w) => w.setWindow()).catch(() => undefined);
     let user = newcomer;
     try {
       await api("/api/user/profile", { method: "PATCH", body: { name: full, phone: phone.trim() || undefined } });
