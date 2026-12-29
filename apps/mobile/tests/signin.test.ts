@@ -1,19 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "~/lib/api";
-import { betterEmail, codeIn, countdown, isEmail, troubleWith, waitWords } from "~/features/signin/words";
+import { codeIn, countdown, isEmail, troubleWith, waitWords } from "~/features/signin/words";
 
 describe("the email", () => {
-  it("catches slips in the endings people use", () => {
-    for (const slip of ["gmial.com", "gmai.com", "gmail.co", "gmail.con", "gnail.com", "gamil.com", "gmailcom"]) expect(betterEmail(`prem@${slip}`)).toBe("prem@gmail.com");
-    expect(betterEmail("prem@yaho.com")).toBe("prem@yahoo.com");
-    expect(betterEmail("prem@outlok.com")).toBe("prem@outlook.com");
-    expect(betterEmail("prem@redifmail.com")).toBe("prem@rediffmail.com");
-  });
-  it("leaves real addresses alone", () => {
-    for (const ok of ["gmail.com", "yahoo.co.in", "ymail.com", "mail.com", "onexdestiny.com", "git.edu", "zoho.com", "tcs.com", "me.com"]) expect(betterEmail(`prem@${ok}`)).toBeNull();
-    expect(betterEmail("prem@gm")).toBeNull();
-    expect(betterEmail("prem")).toBeNull();
-  });
   it("knows a whole address from half of one", () => {
     expect(isEmail(" Prem@Gmail.com ")).toBe(true);
     expect(isEmail("prem@gmail")).toBe(false);

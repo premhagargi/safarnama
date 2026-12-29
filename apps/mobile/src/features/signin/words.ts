@@ -1,25 +1,8 @@
 /** The thinking behind the sign-in drawer, kept apart from how it looks so it can be tested. */
 import { ApiError, explain } from "~/lib/api";
-import { distance } from "~/lib/words";
-
-/** What people in India mostly use, most common first. */
-export const COMMON = ["gmail.com", "yahoo.com", "outlook.com", "icloud.com"] as const;
-const KNOWN = [...COMMON, "hotmail.com", "live.com", "yahoo.co.in", "yahoo.in", "rediffmail.com", "protonmail.com", "proton.me", "me.com", "msn.com", "zoho.com", "zohomail.in"];
 
 export const cleanEmail = (raw: string) => raw.replace(/\s+/g, "").toLowerCase();
 export const isEmail = (raw: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail(raw));
-
-/** "prem@gmail.com" for "prem@gmial.com"; null when the address looks right or like nothing we know. */
-export function betterEmail(raw: string): string | null {
-  const email = cleanEmail(raw);
-  const [name, domain, more] = email.split("@");
-  if (!name || !domain || more !== undefined || KNOWN.includes(domain)) return null;
-  // Someone may still be typing "gmail.co" on the way to "gmail.com", so wait for a full ending.
-  if (!/\.[a-z]{2,}$/.test(domain) && !/^(gmail|yahoo|outlook|icloud)(com|\.c|\.co)?$/.test(domain)) return null;
-  const near = KNOWN.map((k) => ({ k, far: distance(domain, k) })).sort((a, b) => a.far - b.far)[0];
-  // A short domain one letter away from another is probably its own, like "ymail.com".
-  return near && near.far > 0 && near.far <= 2 && domain !== "ymail.com" && domain !== "mail.com" && domain !== "email.com" ? `${name}@${near.k}` : null;
-}
 
 /** Six digits from whatever was copied: "482 913", or the whole line around it. */
 export function codeIn(text: string): string | null {

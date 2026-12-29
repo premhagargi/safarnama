@@ -15,20 +15,14 @@ export interface FieldProps extends Omit<TextInputProps, "style"> {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   /** A soft, round field, for the one field on a page. Its placeholder says what it is. What's wrong shows above it, so nothing below moves. */
   round?: boolean;
-  /** On a round field, something to tap above it. */
-  above?: ReactNode;
 }
 
-export function Field({ label, error, hint, below, onFocus, onBlur, ref, round = false, above, ...input }: FieldProps) {
+export function Field({ label, error, hint, below, onFocus, onBlur, ref, round = false, ...input }: FieldProps) {
   const [on, setOn] = useState(false);
   return (
     <View>
       {round ? (
-        above ? (
-          <View style={styles.above}>{above}</View>
-        ) : (
-          <Say text={error} style={styles.said} />
-        )
+        <Say text={error} style={styles.said} />
       ) : (
         <Txt as="label" style={styles.label} accessibilityElementsHidden importantForAccessibility="no">
           {label}
@@ -65,6 +59,5 @@ const styles = StyleSheet.create({
   round: { minHeight: 54, borderRadius: radius.pill, paddingHorizontal: space.xl, backgroundColor: color.sunk, borderColor: color.sunk },
   on: { borderColor: color.ink },
   wrong: { borderColor: color.action },
-  above: { paddingBottom: 6, paddingHorizontal: space.xl },
   said: { paddingTop: 0, paddingBottom: 8, paddingHorizontal: space.gutter },
 });
