@@ -1538,3 +1538,21 @@ model FunnelDay {
 
   @@id([day, tripSlug, step])
 }
+
+/// One traveller's part of a split booking. Each friend pays theirs from a private
+/// link; after the window the lead pays whatever is left and the booking stays.
+model PaymentShare {
+  id          String    @id @default(cuid())
+  bookingId   String
+  position    Int
+  label       String
+  amount      Decimal   @db.Decimal(10, 2)
+  dueAt       DateTime
+  paidAt      DateTime?
+  paidByLead  Boolean   @default(false)
+  paymentId   String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([bookingId, position])
+  @@index([bookingId])
+}

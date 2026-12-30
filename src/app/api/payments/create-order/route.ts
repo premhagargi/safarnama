@@ -11,6 +11,7 @@
  *  4. Update Booking status to PAYMENT_INITIATED
  *  5. Return order details to client
  */
+import { sharesOf } from "@/lib/split-pay";
 import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getRazorpay, rupeesToPaise } from "@/lib/razorpay";
@@ -49,6 +50,11 @@ export async function POST(req: NextRequest) {
       return getAuthFromRequest(req)
         ? err("You do not own this booking", 403, "FORBIDDEN")
         : unauthorized();
+    }
+
+    // A split booking is paid share by share; a full order here would charge twice.
+    if ((await sharesOf(prisma, booking.id))?.length) {
+      return err("This booking is split between your group. Ask the team to take the rest of the payment.", 409, "SPLIT_BOOKING");
     }
 
     // ── Guard: only PENDING bookings can initiate payment ──

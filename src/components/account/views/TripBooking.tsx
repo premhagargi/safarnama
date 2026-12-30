@@ -26,6 +26,7 @@ import { tripFor, useBookings } from "../data";
 import { DayPlan, TripDays } from "../trip/TripDays";
 import { TripHero } from "../trip/TripHero";
 import { TripSteps } from "../trip/TripSteps";
+import { OfferSplit, PayMyShare, SplitPanel } from "../trip/SplitPanel";
 import type { CustomerBooking } from "../types";
 import { copy, EmptyState, formatDate, LoadError } from "../ui";
 
@@ -133,7 +134,11 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
         {view.stage === "act" && docs ? (
           <DocumentsLink href={docs.url} className={primary} label={docs.passport ? "Add documents" : "Add ID"} />
         ) : view.stage === "pay" && canPay ? (
-          <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
+          booking.split ? (
+            booking.split.leadPaid ? null : <PayMyShare bookingNumber={booking.bookingNumber} className={primary} />
+          ) : (
+            <PayNow bookingNumber={booking.bookingNumber} amount={booking.totalAmount} />
+          )
         ) : onTheWay || view.stage === "pay" ? (
           <a href={`tel:${phone.e164}`} className={view.tone === "night" ? `${pill} bg-ivory text-ink hover:bg-white` : primary}>
             <Icon name="phone" size={18} />
@@ -160,6 +165,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
               <DayPlan rows={today.rows} past={view.now === null ? 0 : view.now} />
             </section>
           ) : null}
+          {booking.split && !["CANCELLED", "EXPIRED", "REFUNDED"].includes(booking.status) ? <SplitPanel bookingNumber={booking.bookingNumber} /> : null}
           {showEmergency && trip ? <InAnEmergency destination={trip.destination} host={booking.host ?? null} /> : null}
           {view.steps.length > 0 ? (
             <section aria-labelledby="steps-h">
@@ -205,7 +211,9 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
             <Fact label="Total, taxes included">
               <span className="tnum">{rupees(booking.totalAmount)}</span>
               {booking.paidAmount > 0 ? <Sub>{rupees(booking.paidAmount)} paid{payment?.paymentMethod ? `, ${methodLabel(payment.paymentMethod)}` : ""}</Sub> : null}
-              {balance > 0 ? <Sub>{rupees(balance)} to pay{departure ? `, due 21 days before you leave` : ""}</Sub> : null}
+              {balance > 0 ? (
+                <Sub>{booking.split ? `${rupees(balance)} still to pay by your group` : `${rupees(balance)} to pay${departure ? `, due 21 days before you leave` : ""}`}</Sub>
+              ) : null}
               {booking.refundedAmount > 0 ? <Sub>{rupees(booking.refundedAmount)} refunded</Sub> : null}
               {booking.latestRefund?.status === "PROCESSED" && booking.latestRefund.arn ? <Sub>Bank reference {booking.latestRefund.arn}</Sub> : null}
               {booking.pendingRefundAmount > 0 ? <Sub>{rupees(booking.pendingRefundAmount)} refund on its way</Sub> : null}
@@ -237,6 +245,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
                 Invoice
               </Link>
             ) : null}
+            {view.stage === "pay" && canPay && !booking.split && booking.canSplit ? <OfferSplit bookingNumber={booking.bookingNumber} /> : null}
             <Link href={help} className="btn btn-ghost-paper">Get help</Link>
             {["PENDING", "PAYMENT_INITIATED", "CONFIRMED"].includes(booking.status) && !["travel", "done"].includes(view.stage) ? (
               <CancelBooking bookingNumber={booking.bookingNumber} />

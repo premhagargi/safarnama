@@ -50,6 +50,8 @@ export interface BookableTrip {
   groupSize: string;
   /** Trips abroad ask the guest to confirm travel insurance. */
   abroad: boolean;
+  /** The group can pay in shares (the shares table exists). */
+  splitReady: boolean;
   departures: BookableDeparture[];
 }
 
@@ -235,6 +237,8 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [photoConsent, setPhotoConsent] = useState(false);
   const [insured, setInsured] = useState(false);
+  // Demo checkout only for now: the group pays in shares by link (src/lib/split-pay.ts).
+  const [paySplit, setPaySplit] = useState(false);
   // Someone at home the trip host can call if something happens to the group.
   const [ecName, setEcName] = useState("");
   const [ecPhone, setEcPhone] = useState("");
@@ -507,6 +511,28 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
       } catch {
         /* storage unavailable */
       }
+      if (splitting) {
+        // Split: the booking holds the seats; each share is paid from the trip page or its link.
+        setPhase("paying");
+        try {
+          await api(`/api/user/bookings/${encodeURIComponent(b.bookingNumber)}/split`, { body: {} });
+        } catch (splitErr) {
+          toast.error("Couldn't split the payment", {
+            description: `${guestMessage(splitErr, "Please try again.")} Booking ${b.bookingNumber} is saved; you can split it from your trip page.`,
+          });
+          router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
+          return;
+        }
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        setPhase("waiting");
+        toast.success("Seats held. Send each person their link", { description: `Booking ${b.bookingNumber}` });
+        router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
+        return;
+      }
       if (!PAYMENTS_ENABLED) {
         // Demo checkout: a real payment record and a confirmed booking, with no money moved.
         setPhase("paying");
@@ -648,6 +674,9 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
 
   const when = chosen ? `${dateSpan(chosen.dep.start, chosen.dep.end)} ${year(chosen.dep.start)}` : "";
   const forWhom = t === 1 ? "one" : countWord(t).toLowerCase();
+  const canSplit = !PAYMENTS_ENABLED && trip.splitReady && t >= 2;
+  const splitting = canSplit && paySplit;
+  const share = t >= 2 ? Math.floor((total * 100) / t) / 100 : total;
   const payLabel =
     phase === "reserving"
       ? "Holding your seats…"
@@ -657,7 +686,9 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
           ? "Confirming your booking…"
           : !user
             ? "Sign in to pay"
-            : `Pay ${rupees(total)}`;
+            : splitting
+              ? "Book and get payment links"
+              : `Pay ${rupees(total)}`;
 
   const lines = chosen ? (
     <dl className="grid gap-2.5 text-[0.9375rem]">
@@ -873,6 +904,28 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
             <TextField id="ec-relation" label="How you know them" optional autoComplete="off" maxLength={40} value={ecRelation} onValue={setEcRelation} className="sm:col-span-2" />
           </div>
         </Part>
+
+        {canSplit ? (
+          <Part id="bf-split" title="Who pays">
+            <div role="radiogroup" aria-labelledby="bf-split" className="-mx-1 grid gap-1 lg:-mx-4">
+              <ChoiceRow name="paySplit" value="all" checked={!paySplit} onSelect={() => setPaySplit(false)} title="I pay for everyone" detail="One payment now" right={rupees(total)} />
+              <ChoiceRow
+                name="paySplit"
+                value="split"
+                checked={paySplit}
+                onSelect={() => setPaySplit(true)}
+                title="Each of us pays our share"
+                detail="You get a link for each person to pay within 48 hours. After that, you pay what's left and the booking stays."
+                right={
+                  <>
+                    <span className="tnum block">{rupees(share)}</span>
+                    <span className="block text-sm font-normal text-ink-soft">each</span>
+                  </>
+                }
+              />
+            </div>
+          </Part>
+        ) : null}
 
         <Part id="bf-pay" title="Pay">
           {/* Phones see the sum here; wide screens keep it alongside. */}

@@ -22,6 +22,7 @@ import { afterResponse, notifyBookingConfirmed } from "@/lib/whatsapp/outbox";
 import { emailBookingConfirmed } from "@/lib/mail/journey";
 import { pushBookingConfirmed } from "@/lib/push/events";
 import { issueInvoiceFor } from "@/lib/invoice/issue";
+import { sharesOf } from "@/lib/split-pay";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -50,6 +51,10 @@ export async function POST(req: NextRequest) {
     if (booking.status !== "PENDING" && booking.status !== "PAYMENT_INITIATED") {
       return err(`This booking can't be paid for now (it is ${booking.status.toLowerCase()}).`, 409, "INVALID_BOOKING_STATUS");
     }
+
+    // A split booking is paid share by share, so a full payment here would charge twice.
+    const shares = await sharesOf(prisma, booking.id);
+    if (shares?.length) return err("This booking is split between your group. Pay your share, or the rest, from your trip page.", 409, "SPLIT_BOOKING");
 
     const amount = Number(booking.totalAmount);
     const stamp = `${bookingNumber.replace(/[^a-zA-Z0-9]/g, "")}_${crypto.randomBytes(5).toString("hex")}`;

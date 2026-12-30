@@ -64,6 +64,10 @@ export interface CustomerBooking {
   companyName?: string | null;
   /** The lead guest's own answer: photos of them may appear in our posts. */
   photoConsent?: boolean;
+  /** Paid in shares by the group (each by link; the lead pays what's left). */
+  split?: { shares: number; unpaid: number; leadPaid: boolean } | null;
+  /** Whether this booking can be split now (two or more travellers, and the feature is set up). */
+  canSplit?: boolean;
   /** The trip's host, once the team has named one. */
   host?: { name: string; phone: string | null } | null;
   paymentChoice?: string;

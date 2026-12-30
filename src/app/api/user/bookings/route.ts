@@ -104,6 +104,22 @@ export async function GET(req: NextRequest) {
       .findMany({ where: { departureId: { in: departureIds } }, select: { departureId: true, hostName: true, hostPhone: true } })
       .catch(() => []);
     const hostOf = new Map(hosts.map((h) => [h.departureId, { name: h.hostName, phone: h.hostPhone }]));
+    // Split bookings: whether there are shares, so the trip page asks for the right payment.
+    let splitTable = true;
+    const shareRows = await prisma.paymentShare
+      .findMany({ where: { bookingId: { in: bookings.map((b) => b.id) } }, select: { bookingId: true, paidAt: true, position: true } })
+      .catch(() => {
+        splitTable = false;
+        return [];
+      });
+    const splitOf = new Map<string, { shares: number; unpaid: number; leadPaid: boolean }>();
+    for (const r of shareRows) {
+      const s = splitOf.get(r.bookingId) ?? { shares: 0, unpaid: 0, leadPaid: false };
+      s.shares += 1;
+      if (!r.paidAt) s.unpaid += 1;
+      if (r.position === 1 && r.paidAt) s.leadPaid = true;
+      splitOf.set(r.bookingId, s);
+    }
 
     const enriched = bookings.map((b) => {
       const payload = inquiryMap.get(b.bookingNumber) || {};
@@ -158,6 +174,8 @@ export async function GET(req: NextRequest) {
         dietary: payload.dietary || "Standard",
         emergencyContact: payload.emergencyContact || null,
         photoConsent: payload.photoConsent === true,
+        split: splitOf.get(b.id) ?? null,
+        canSplit: splitTable && b.travellers >= 2,
         host: hostOf.get(b.package?.slug.split("--").slice(0, 2).join("--") ?? "") ?? null,
         gstin: payload.gstin || null,
         companyName: payload.companyName || null,

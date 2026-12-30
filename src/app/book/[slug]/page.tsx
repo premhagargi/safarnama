@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { splitReady } from "@/lib/split-pay";
 import { isAbroadDestination } from "@/lib/trip-rules";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -44,6 +45,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     own: isOwnWay(trip),
     groupSize: trip.groupSize,
     abroad: isAbroadDestination(trip.destination),
+    splitReady: await splitReady(),
     departures: upcoming.map((d) => ({
       id: d.id,
       start: d.start,
