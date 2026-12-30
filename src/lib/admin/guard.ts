@@ -10,6 +10,7 @@ import type { PrismaClient, UserRole } from "@prisma/client";
 import { getAdminAuthFromRequest } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { forbidden, serverError, unauthorized, type ApiError } from "@/lib/api";
+import { logStaffAction, signedOutSince } from "@/lib/admin/staff-log";
 
 export const ADMIN_ROLES: readonly UserRole[] = ["ADMIN", "SUPER_ADMIN"];
 
@@ -22,9 +23,15 @@ export type GuardResult =
   | ({ ok: true } & AdminContext)
   | { ok: false; response: NextResponse<ApiError> };
 
+/**
+ * - `sensitive`: money out, bulk exports and mail to everyone. Super admins only, once the
+ *   CRM has at least one super admin, so an owner who has none is never locked out.
+ * - `logAs`: write a staff-log line for a read that matters (an export). Every write
+ *   (POST, PATCH, PUT, DELETE) that passes the guard is logged anyway.
+ */
 export async function requireAdmin(
   req: NextRequest,
-  opts: { superAdminOnly?: boolean } = {}
+  opts: { superAdminOnly?: boolean; sensitive?: boolean; logAs?: string } = {}
 ): Promise<GuardResult> {
   const auth = getAdminAuthFromRequest(req);
   if (!auth) return { ok: false, response: unauthorized() };
@@ -41,7 +48,15 @@ export async function requireAdmin(
   if (!user) return { ok: false, response: unauthorized("Session is no longer valid") };
   if (!ADMIN_ROLES.includes(user.role)) return { ok: false, response: forbidden() };
   if (opts.superAdminOnly && user.role !== "SUPER_ADMIN") return { ok: false, response: forbidden() };
+  if (opts.sensitive && user.role !== "SUPER_ADMIN" && (await prisma.user.count({ where: { role: "SUPER_ADMIN" } })) > 0) {
+    return { ok: false, response: forbidden("Only a super admin can do this. Ask the owner.") };
+  }
+  // A staff member who signed out (or was signed out) loses every session started before it.
+  if (await signedOutSince(prisma, user.id, auth.iat)) return { ok: false, response: unauthorized("Session is no longer valid") };
 
+  if (req.method !== "GET" || opts.logAs) {
+    await logStaffAction(prisma, user, opts.logAs ?? `${req.method} ${new URL(req.url).pathname}`);
+  }
   return { ok: true, prisma, admin: user };
 }
 

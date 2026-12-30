@@ -15,7 +15,7 @@ export const maxDuration = 30;
 const CODE_STATUS = { NOT_FOUND: 404, NOT_READY: 422, WRONG_STATUS: 409, NO_AUDIENCE: 422 } as const;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const guard = await requireAdmin(req);
+  const guard = await requireAdmin(req, { sensitive: true });
   if (!guard.ok) return guard.response;
   const { prisma, admin } = guard;
   const { id } = await params;

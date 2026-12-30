@@ -1,6 +1,7 @@
 "use client";
 
 import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
+import { flightsExcluded, priceNote } from "@/lib/flights";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLivePackages } from "@/lib/use-live-packages";
@@ -98,7 +99,7 @@ export function TripPriceCard({ trip, destination }: { trip: Trip; destination: 
         <p data-move={`price:${trip.slug}`} className="font-price mt-1 w-fit text-[2.75rem] font-bold leading-none tracking-tight text-ink">
           {price ? rupees(price) : "—"}
         </p>
-        <p className="t-body-sm text-ink-muted">per person, twin share</p>
+        <p className="t-body-sm text-ink-muted">{priceNote(trip)}</p>
       </div>
 
       <div className="grid gap-1.5 border-t border-paper-line pt-4">
@@ -200,7 +201,7 @@ export function TripDates({ trip }: { trip: Trip }) {
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-[0.8125rem] text-ink-muted">
-        <span>Prices are per person, twin share.</span>
+        <span>{flightsExcluded(trip) ? "Prices are per person, twin share, including GST. Flights aren’t included." : "Prices are per person, twin share, including GST."}</span>
         <CalendarButton trip={trip} url={absoluteUrl(tripPath(trip))} />
       </div>
     </div>
@@ -482,7 +483,7 @@ export function MobileBookingBar({ trip }: { trip: Trip }) {
           <div className="min-w-0">
             <p className="text-[0.75rem] leading-tight text-ink-muted">From</p>
             <p data-move={`price:${trip.slug}`} className="font-price w-fit text-[1.375rem] font-bold leading-tight text-ink">{price ? rupees(price) : "—"}</p>
-            <p className="truncate text-[0.75rem] leading-tight text-ink-muted">per person, twin share</p>
+            <p className="truncate text-[0.75rem] leading-tight text-ink-muted">{priceNote(trip, true)}</p>
           </div>
 
           <button

@@ -633,7 +633,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
     <dl className="grid gap-2.5 text-[0.9375rem]">
       <SumLine k={`${t} ${t === 1 ? "person" : "people"} at ${rupees(price)}`} v={rupees(price * t)} />
       {singleSupplement > 0 ? <SumLine k="A room each" v={rupees(singleSupplement)} /> : null}
-      <SumLine k="Taxes and fees" v="Included" />
+      <SumLine k="GST (5%)" v="Included" />
     </dl>
   ) : null;
 

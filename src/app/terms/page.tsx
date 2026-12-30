@@ -22,7 +22,7 @@ export default function Page() {
           p: (
             <>
               <p>A booking is confirmed only when we have received payment and sent you a confirmation. Seats are held for a short time while you pay.</p>
-              <p>The price shown at checkout is what you pay for what is listed as included. Anything not listed is not included. Government taxes or levies that the law requires us to collect are added, and shown before you pay.</p>
+              <p>The price shown at checkout is what you pay for what is listed as included. Anything not listed is not included. Prices include GST. On trips abroad, flights are not included unless the trip page says so. Any other tax the law requires us to collect, such as TCS on a trip abroad, is shown before you pay.</p>
               <p>If a price or description is plainly wrong, we tell you and you may keep the booking at the correct price or cancel with a full refund.</p>
             </>
           ),

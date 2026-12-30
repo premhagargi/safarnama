@@ -133,7 +133,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAdmin(req);
+  const guard = await requireAdmin(req, { sensitive: true });
   if (!guard.ok) return guard.response;
   const { prisma, admin } = guard;
 

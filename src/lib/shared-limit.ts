@@ -52,3 +52,15 @@ export async function sharedUnspend(key: string): Promise<void> {
   if (!prisma) return;
   await prisma.$executeRaw`DELETE FROM "RateCounter" WHERE "key" = ${`spent:${key}`}`.catch(() => undefined);
 }
+
+/** A per-network limit for a public form, across every server. Answers the 429 to send, or null. */
+export async function formLimit(req: { headers: Headers }, name: string, limit: number, windowMs: number): Promise<Response | null> {
+  const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip")?.trim();
+  if (!fwd) return null;
+  const { over, retryAfterSeconds } = await sharedOver(`form:${name}:${fwd}`, limit, windowMs);
+  if (!over) return null;
+  return new Response(JSON.stringify({ success: false, error: "Too many tries. Please wait a little and try again.", code: "RATE_LIMITED" }), {
+    status: 429,
+    headers: { "content-type": "application/json", "retry-after": String(retryAfterSeconds) },
+  });
+}

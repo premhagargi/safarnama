@@ -26,7 +26,9 @@ describe("Fixes made while wiring the admin", () => {
     );
     expect(made.status).toBe(201);
 
-    const csv = await (await exportBookings(createMockRequest("/api/admin/bookings/export", { token: { sub: "a", role: "ADMIN" } }))).text();
+    // Exports are a super admin's once the CRM has one (the fixtures do).
+    expect((await exportBookings(createMockRequest("/api/admin/bookings/export", { token: { sub: "a", role: "ADMIN" } }))).status).toBe(403);
+    const csv = await (await exportBookings(createMockRequest("/api/admin/bookings/export", { token: { sub: "admin_1", role: "SUPER_ADMIN" } }))).text();
     expect(csv).toContain(`"'=HYPERLINK(`);
     expect(csv).not.toMatch(/(^|,)"=HYPERLINK/m); // never a bare formula cell
   });

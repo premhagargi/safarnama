@@ -8,12 +8,15 @@
  * Returns: { valid: boolean; unlockPayload?: unknown }
  */
 import { NextRequest } from "next/server";
+import { formLimit } from "@/lib/shared-limit";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  const limited = await formLimit(req, "scout-track", 60, 60 * 60_000);
+  if (limited) return limited;
   try {
     const body = await req.json().catch(() => null);
     const code = body?.code?.trim();

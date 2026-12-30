@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flightsExcluded } from "@/lib/flights";
 import { useOrigin } from "@/components/origin/OriginContext";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
@@ -233,6 +234,12 @@ function GettingThere({ trip }: { trip: Trip }) {
           {!origins.includes(origin) ? (
             <p>
               This trip doesn’t leave from {originName(origin)} yet. Showing {originName(active)}.
+            </p>
+          ) : null}
+          {flightsExcluded(trip) ? (
+            <p>
+              <strong className="font-semibold text-ink">Flights aren’t included.</strong> This is the flight the group takes. You
+              book it yourself, and we can help you find it.
             </p>
           ) : null}
           <ul className="grid gap-2">

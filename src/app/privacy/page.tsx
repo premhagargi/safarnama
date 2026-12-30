@@ -17,7 +17,7 @@ export default function Page() {
       label="Policies"
       intro="What we collect, why, who sees it, how long we keep it, and how you take it back."
       sections={[
-        { h: "What we collect", p: <p>Your name, email, phone and city when you enquire, apply or create an account. Traveller details, dietary needs and payment status when you book. Messages you send us and reviews you write. We do not receive or store your card or bank details; the payment company handles those.</p> },
+        { h: "What we collect", p: <p>Your name, email, phone and city when you enquire, apply or create an account. Traveller details, an emergency contact and payment status when you book. Messages you send us and reviews you write. We do not receive or store your card or bank details; the payment company handles those.</p> },
         { h: "Why, and on what basis", p: <p>To answer you, to run and support your trip, to take and refund payments, to keep the records the law requires, and to credit Scouts fairly. We rely on your consent, on the booking you ask us to carry out, and on legal duties. We never sell your data.</p> },
         { h: "Passports and ID", p: <><p>Some trips need a passport or ID for each traveller. We ask for it through a private link after you book, encrypt the details and photo, let only our team open them, and record each time they do. We don&rsquo;t store Aadhaar numbers.</p><p className="mt-3">You can also save a passport in your account, under Passports, so you don&rsquo;t type it for every trip. It&rsquo;s encrypted, only you can see the full number (after a code we email you), and our team can&rsquo;t open saved passports. You can change or delete it there any time.</p></> },
         {

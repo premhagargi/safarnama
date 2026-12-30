@@ -86,9 +86,13 @@ export async function POST(req: NextRequest) {
             where: { bookingNumber: rawBooking },
             select: { id: true, bookingNumber: true, leadEmail: true, userId: true },
           });
-          // Link the booking (and so show its details in the thread) only when it belongs to whoever is writing.
-          // Anyone else's booking number stays as plain text, so a ticket can't be used to read a stranger's booking.
-          if (b && (b.leadEmail.toLowerCase() === email || (auth?.sub && b.userId === auth.sub))) {
+          // Link the booking (and so show its details in the thread, and to the team as the guest's own)
+          // only when a signed-in guest owns it: their account, or their code-checked email. A typed email
+          // proves nothing, so anyone else's booking number stays as plain text.
+          const signedInEmail = auth?.sub
+            ? (await prisma.user.findUnique({ where: { id: auth.sub }, select: { email: true } }))?.email?.toLowerCase()
+            : null;
+          if (b && auth?.sub && (b.userId === auth.sub || (signedInEmail && b.leadEmail.toLowerCase() === signedInEmail))) {
             bookingId = b.id;
             matchedBookingNumber = b.bookingNumber;
           } else {

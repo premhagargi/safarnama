@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { flightsExcluded } from "@/lib/flights";
 import { Reveal } from "@/components/scroll/primitives";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -64,7 +65,7 @@ export async function TripDetail({ trip }: { trip: Trip }) {
 
   const facts: [string, React.ReactNode][] = [
     ["Duration", `${trip.days} days · ${trip.nights} nights`],
-    ["Starts from", <StartsFrom key="from" trip={trip} />],
+    [flightsExcluded(trip) ? "Group flies from" : "Starts from", <StartsFrom key="from" trip={trip} />],
     ["Trip type", trip.type === "tour" ? "Curated tour" : "Private vacation"],
   ];
 

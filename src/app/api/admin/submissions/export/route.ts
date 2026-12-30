@@ -21,7 +21,7 @@ function escapeCsv(val: unknown): string {
 
 export async function GET(req: NextRequest) {
   try {
-    const guard = await requireAdmin(req);
+    const guard = await requireAdmin(req, { sensitive: true, logAs: "Exported submissions (CSV)" });
     if (!guard.ok) return guard.response;
 
     const prisma = getPrisma();

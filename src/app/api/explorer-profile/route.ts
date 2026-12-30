@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formLimit } from "@/lib/shared-limit";
 import nodemailer from "nodemailer";
 import { normalizePhoneNumber } from "@/lib/phone";
 import { getPrisma } from "@/lib/prisma";
@@ -50,6 +51,8 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await formLimit(req, "explorer-profile", 5, 60 * 60_000);
+  if (limited) return limited;
   try {
     const data = await req.json();
 

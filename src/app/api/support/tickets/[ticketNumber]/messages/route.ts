@@ -4,6 +4,7 @@
  * Traveller posts a reply in their ticket chat thread.
  */
 import { NextRequest } from "next/server";
+import { formLimit } from "@/lib/shared-limit";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { checkTicketAccess, TICKET_LOCKED_MESSAGE } from "@/lib/ticket-access";
@@ -15,6 +16,8 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ ticketNumber: string }> }
 ) {
+  const limited = await formLimit(req, "ticket-message", 20, 15 * 60_000);
+  if (limited) return limited;
   try {
     const { ticketNumber } = await params;
     const body = await req.json().catch(() => null);

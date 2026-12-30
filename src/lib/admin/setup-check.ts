@@ -20,6 +20,7 @@ export const SQL_FILES: { file: string; tables: string[]; until: string }[] = [
   { file: "2026-12-24-add-app-sessions.sql", tables: ["AppSession"], until: "app guests sign in again every 7 days" },
   { file: "2026-12-24-add-notifications.sql", tables: ["PushDevice", "PushChoices", "PushMessage", "LookedTrip"], until: "the app sends no notifications" },
   { file: "2026-12-30-add-rate-counter.sql", tables: ["RateCounter"], until: "sign-in limits reset across servers" },
+  { file: "2026-12-30-add-staff-log.sql", tables: ["StaffAction", "StaffSignOut"], until: "staff changes aren't logged and Sign out everywhere does nothing" },
 ];
 
 export function settingsItems(): SetupItem[] {
@@ -42,8 +43,14 @@ export async function sqlItems(prisma: PrismaClient): Promise<SetupItem[]> {
   const rows = await prisma.$queryRaw<{ table_name: string }[]>`
     SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   const present = new Set(rows.map((r) => r.table_name));
-  return SQL_FILES.map(({ file, tables, until }) => {
+  const superAdmins = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
+  const owner: SetupItem = {
+    name: "A super admin",
+    ok: superAdmins > 0,
+    detail: superAdmins > 0 ? "Refunds, exports and newsletter sends are theirs" : "Until there is one, every CRM login can refund, export and send newsletters",
+  };
+  return [owner, ...SQL_FILES.map(({ file, tables, until }) => {
     const missing = tables.filter((t) => !present.has(t));
     return { name: file, ok: missing.length === 0, detail: missing.length === 0 ? "Run" : `Not run yet: until it is, ${until}` };
-  });
+  })];
 }

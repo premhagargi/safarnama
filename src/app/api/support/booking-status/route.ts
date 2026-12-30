@@ -9,6 +9,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
 import { packageLabel } from "@/lib/departure-label";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { sharedOver } from "@/lib/shared-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,14 @@ export async function POST(req: NextRequest) {
     const limit = checkRateLimit(`booking-status:${getClientIp(req)}`, 10, 15 * 60_000);
     if (!limit.allowed) {
       return err(`Too many tries. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.`, 429, "RATE_LIMITED");
+    }
+
+    // Across every server too: a reference can't be tried against many contacts, nor a network
+    // run through many references (references are guessable, a contact alone isn't proof).
+    const byRef = await sharedOver(`booking-status:ref:${bookingRef}`, 5, 60 * 60_000);
+    const byNetwork = await sharedOver(`booking-status:ip:${getClientIp(req)}`, 10, 15 * 60_000);
+    if (byRef.over || byNetwork.over) {
+      return err("Too many tries. Try again in a while, or sign in to see your trips.", 429, "RATE_LIMITED");
     }
 
     const prisma = getPrisma();

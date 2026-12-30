@@ -1443,3 +1443,22 @@ model RateCounter {
 
   @@index([resetAt])
 }
+
+/// Every staff write in the CRM: who, when, what (lib/admin/staff-log.ts).
+model StaffAction {
+  id         String   @id
+  at         DateTime @default(now())
+  staffId    String
+  staffEmail String
+  action     String
+  target     String?
+
+  @@index([at])
+  @@index([staffId])
+}
+
+/// A staff member's last sign-out; sessions started before it no longer work.
+model StaffSignOut {
+  userId String   @id
+  at     DateTime
+}
