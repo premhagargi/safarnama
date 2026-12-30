@@ -60,6 +60,11 @@ export async function requireAdmin(
   return { ok: true, prisma, admin: user };
 }
 
+/** Whether this staff member may see or handle money (the `sensitive` rule above), without a second log line. */
+export async function mayHandleMoney(prisma: PrismaClient, admin: { role: UserRole }): Promise<boolean> {
+  return admin.role === "SUPER_ADMIN" || (await prisma.user.count({ where: { role: "SUPER_ADMIN" } })) === 0;
+}
+
 /** Parse page/limit query params with sane bounds. */
 export function parsePagination(
   sp: URLSearchParams,

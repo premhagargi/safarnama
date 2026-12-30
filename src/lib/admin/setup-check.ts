@@ -20,6 +20,7 @@ export const SQL_FILES: { file: string; tables: string[]; until: string }[] = [
   { file: "2026-12-24-add-app-sessions.sql", tables: ["AppSession"], until: "app guests sign in again every 7 days" },
   { file: "2026-12-24-add-notifications.sql", tables: ["PushDevice", "PushChoices", "PushMessage", "LookedTrip"], until: "the app sends no notifications" },
   { file: "2026-12-30-add-rate-counter.sql", tables: ["RateCounter"], until: "sign-in limits reset across servers" },
+  { file: "2026-12-30-add-suppliers.sql", tables: ["Supplier", "DepartureCost", "DepartureHost"], until: "suppliers, trip costs and hosts can't be saved" },
   { file: "2026-12-30-add-staff-log.sql", tables: ["StaffAction", "StaffSignOut"], until: "staff changes aren't logged and Sign out everywhere does nothing" },
 ];
 

@@ -1462,3 +1462,48 @@ model StaffSignOut {
   userId String   @id
   at     DateTime
 }
+
+/// Hotels, transport, guides and other partners the team books for trips.
+model Supplier {
+  id          String    @id @default(cuid())
+  name        String
+  kind        String // HOTEL, TRANSPORT, GUIDE, ACTIVITY, AIRLINE, VISA, OTHER
+  contactName String?
+  phone       String?
+  email       String?
+  city        String?
+  gstin       String?
+  notes       String?
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  costs       DepartureCost[]
+
+  @@index([kind])
+}
+
+/// What one departure costs: a fixed amount, or an amount per traveller.
+model DepartureCost {
+  id          String    @id @default(cuid())
+  departureId String // "<trip slug>--<departure id>"
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  label       String
+  amount      Decimal   @db.Decimal(12, 2)
+  perPerson   Boolean   @default(false)
+  dueOn       DateTime?
+  paidOn      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([departureId])
+}
+
+/// The host who travels with a departure, and the briefing they get.
+model DepartureHost {
+  departureId String   @id
+  hostName    String
+  hostPhone   String?
+  briefing    String?
+  updatedAt   DateTime @updatedAt
+}

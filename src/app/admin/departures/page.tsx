@@ -11,6 +11,7 @@ import { Badge } from "@/components/admin/ui/Badge";
 import { DownloadButton } from "@/components/admin/ui/DownloadButton";
 import { SegmentedControl } from "@/components/admin/ui/SegmentedControl";
 import type { DepartureRow, DepartureState } from "@/lib/admin/departures";
+import { DeparturePlanDrawer } from "@/components/admin/departures/DeparturePlanDrawer";
 
 const STATE: Record<DepartureState, { label: string; tone: "green" | "amber" | "red" | "blue" | "neutral" }> = {
   full: { label: "Full", tone: "blue" },
@@ -41,6 +42,7 @@ function Lists({ d }: { d: DepartureRow }) {
 /** Every upcoming date: seats sold across its cities, whether it reaches its minimum, and its lists. */
 export default function DeparturesPage() {
   const [view, setView] = useState<"upcoming" | "all">("upcoming");
+  const [open, setOpen] = useState<DepartureRow | null>(null);
   const query = useQuery({
     queryKey: ["admin", "departures", view] as const,
     queryFn: () => api<{ departures: DepartureRow[] }>(`/api/admin/departures/${view === "all" ? "?past=1" : ""}`),
@@ -78,6 +80,8 @@ export default function DeparturesPage() {
         isFetching={query.isFetching}
         error={query.error}
         onRetry={() => query.refetch()}
+        onRowClick={(d) => setOpen(d)}
+        rowLabel={(d) => `Open ${d.tripName}, ${range(d)}`}
         toolbar={
           <SegmentedControl
             label="Which departures"
@@ -98,6 +102,7 @@ export default function DeparturesPage() {
           action: d.bookings ? <Lists d={d} /> : undefined,
         })}
       />
+      <DeparturePlanDrawer departure={open} onClose={() => setOpen(null)} />
     </>
   );
 }

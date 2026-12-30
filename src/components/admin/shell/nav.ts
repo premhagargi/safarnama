@@ -29,7 +29,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Sales",
     items: [
       { href: "/admin/bookings", label: "Bookings", icon: "bookings", keywords: "orders reservations trips seats" },
-      { href: "/admin/departures", label: "Departures", icon: "calendar", keywords: "dates manifest rooming list group minimum seats sold" },
+      { href: "/admin/departures", label: "Departures", icon: "calendar", keywords: "dates manifest rooming list group minimum seats sold host margin costs" },
+      { href: "/admin/suppliers", label: "Suppliers", icon: "customers", keywords: "hotels transport guides vendors partners drivers" },
       { href: "/admin/inquiries", label: "Inquiries", icon: "inbox", keywords: "leads requests partner scout" },
       { href: "/admin/itineraries", label: "Itineraries", icon: "route", keywords: "plan proposal custom trip quote day by day" },
       { href: "/admin/leads", label: "Explorer profiles", icon: "pin", keywords: "submissions wishlist" },
