@@ -17,25 +17,41 @@ export function isPhone(raw: string): boolean {
 }
 export const samePhone = (a: string, b: string) => digits(a).slice(-10) === digits(b).slice(-10);
 
-const isAge = (raw: string) => raw === "" || (/^\d{1,3}$/.test(raw) && Number(raw) >= 1 && Number(raw) <= 120);
+const isAge = (raw: string) => /^\d{1,3}$/.test(raw.trim()) && Number(raw) >= 1 && Number(raw) <= 120;
 
-export type FieldId = "you.name" | "phone" | "you.age" | "emergency.name" | "emergency.phone" | "terms" | `other.${number}.name` | `other.${number}.age`;
+/** The same rules the site checks (Prem, 30 Dec 2026): 12 and up; under 18 only with an adult on the booking. */
+export const MIN_AGE = 12;
+export const ADULT_AGE = 18;
+export function ageProblem(ages: number[]): string | null {
+  if (ages.some((a) => a < MIN_AGE)) return `Travellers need to be ${MIN_AGE} or older on our trips.`;
+  if (ages.some((a) => a < ADULT_AGE) && !ages.some((a) => a >= ADULT_AGE)) return `Anyone under ${ADULT_AGE} needs a parent or guardian on the same booking.`;
+  return null;
+}
+
+export type FieldId = "you.name" | "phone" | "you.age" | "emergency.name" | "emergency.phone" | "insured" | "terms" | `other.${number}.name` | `other.${number}.age`;
 
 /** The first thing to put right, from the top of the page down. */
-export function firstProblem(d: Draft): { field: FieldId; text: string } | null {
+export function firstProblem(d: Draft, abroad = false): { field: FieldId; text: string } | null {
   if (d.you.name.trim().length < 2) return { field: "you.name", text: "Add your name as it is on your ID." };
   if (!d.phone.trim()) return { field: "phone", text: "Add a number we can reach you on." };
   if (!isPhone(d.phone)) return { field: "phone", text: "That number looks short or long. Check it once." };
-  if (!isAge(d.you.age)) return { field: "you.age", text: "Check the age." };
+  if (!isAge(d.you.age)) return { field: "you.age", text: d.you.age.trim() ? "Check the age." : "Add your age." };
   for (let i = 0; i < d.count - 1; i++) {
     const p = d.others[i];
     if (!p || p.name.trim().length < 2) return { field: `other.${i}.name`, text: "Add their name as it is on their ID." };
-    if (!isAge(p.age)) return { field: `other.${i}.age`, text: "Check the age." };
+    if (!isAge(p.age)) return { field: `other.${i}.age`, text: p.age.trim() ? "Check the age." : "Add their age." };
+  }
+  const ages = [Number(d.you.age), ...d.others.slice(0, d.count - 1).map((p) => Number(p.age))];
+  const ageWrong = ageProblem(ages);
+  if (ageWrong) {
+    const young = ages.findIndex((a) => a < MIN_AGE);
+    return { field: young > 0 ? `other.${young - 1}.age` : "you.age", text: ageWrong };
   }
   if (d.emergency.name.trim().length < 2) return { field: "emergency.name", text: "Add someone we can call in an emergency." };
   if (!d.emergency.phone.trim()) return { field: "emergency.phone", text: "Add their number." };
   if (!isPhone(d.emergency.phone)) return { field: "emergency.phone", text: "That number looks short or long. Check it once." };
   if (samePhone(d.emergency.phone, d.phone)) return { field: "emergency.phone", text: "That’s your own number. Add someone who isn’t on this trip." };
+  if (abroad && !d.insured) return { field: "insured", text: "Confirm travel insurance. It’s required on trips abroad." };
   if (!d.terms) return { field: "terms", text: "Please agree to these before you pay." };
   return null;
 }

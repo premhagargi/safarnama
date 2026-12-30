@@ -47,6 +47,7 @@ export function usePay() {
         manifest: manifest(draft),
         emergencyContact: { name: draft.emergency.name.trim(), phone: draft.emergency.phone.trim(), relation: draft.emergency.relation.trim() },
         whatsappUpdates: draft.whatsapp,
+        insuranceConfirmed: draft.insured,
         dietary: "Standard",
         roomPreference: draft.room,
         paymentChoice: "full",
@@ -64,7 +65,14 @@ export function usePay() {
         router.push({ pathname: "/booked/[number]", params: { number: booking.bookingNumber, ...(paid ? { fresh: "1" } : {}) } });
       };
       try {
-        await api("/api/payments/demo", { body: { bookingNumber: booking.bookingNumber, paymentChoice: "full" }, headers: { "x-booking-token": booking.accessToken }, timeoutMs: 60_000 });
+        if (draft.split && draft.count > 1) {
+          // Split: one share each; the lead pays theirs now, which confirms the seats.
+          const path = `/api/user/bookings/${encodeURIComponent(booking.bookingNumber)}/split`;
+          await api(path, { body: {}, timeoutMs: 60_000 });
+          await api(path, { body: { pay: "mine" }, timeoutMs: 60_000 });
+        } else {
+          await api("/api/payments/demo", { body: { bookingNumber: booking.bookingNumber, paymentChoice: "full" }, headers: { "x-booking-token": booking.accessToken }, timeoutMs: 60_000 });
+        }
         haptic.done();
         open(true);
       } catch (e) {

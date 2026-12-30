@@ -88,7 +88,7 @@ export function AgeAndGender({ person, onChange, who, error }: { person: Person;
   return (
     <View style={styles.two}>
       <View style={styles.age}>
-        <Field label="Age" hint="Optional" value={person.age} onChangeText={(v) => onChange({ ...person, age: v.replace(/\D/g, "").slice(0, 3) })} error={error} keyboardType="number-pad" inputMode="numeric" accessibilityLabel={`Age, ${who}, optional`} maxLength={3} />
+        <Field label="Age" value={person.age} onChangeText={(v) => onChange({ ...person, age: v.replace(/\D/g, "").slice(0, 3) })} error={error} keyboardType="number-pad" inputMode="numeric" accessibilityLabel={`Age, ${who}`} maxLength={3} />
       </View>
       <Gender value={person.gender} onChange={(gender) => onChange({ ...person, gender })} who={who} />
     </View>

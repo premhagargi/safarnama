@@ -18,13 +18,17 @@ export interface Draft {
   others: Person[];
   emergency: { name: string; phone: string; relation: string };
   whatsapp: boolean;
+  /** Trips abroad: everyone has insurance with medical and evacuation cover (required). */
+  insured: boolean;
+  /** Each traveller pays their own share by link; the lead pays theirs now. */
+  split: boolean;
   terms: boolean;
   /** One key for one booking. The same details sent twice book once. */
   key: { of: string; id: string } | null;
 }
 
 export const nobody: Person = { name: "", age: "", gender: "" };
-const empty: Draft = { trip: "", departure: "", count: 2, room: "twin", you: nobody, phone: "", others: [nobody], emergency: { name: "", phone: "", relation: "" }, whatsapp: false, terms: false, key: null };
+const empty: Draft = { trip: "", departure: "", count: 2, room: "twin", you: nobody, phone: "", others: [nobody], emergency: { name: "", phone: "", relation: "" }, whatsapp: false, insured: false, split: false, terms: false, key: null };
 
 export const draftStore = createStore<Draft>(empty);
 export const change = (patch: Partial<Draft>) => draftStore.set((d) => ({ ...d, ...patch }));
@@ -34,7 +38,7 @@ export const forgetDraft = () => draftStore.set(empty);
 export function startDraft(trip: string, departure: string) {
   const d = draftStore.get();
   if (d.trip === trip && d.departure === departure) return;
-  draftStore.set(d.trip === trip ? { ...d, departure, terms: false } : { ...d, trip, departure, room: "twin", terms: false });
+  draftStore.set(d.trip === trip ? { ...d, departure, terms: false } : { ...d, trip, departure, room: "twin", insured: false, split: false, terms: false });
 }
 
 /** Keeps one form a traveller, without losing the ones already filled when the count goes down and up again. */

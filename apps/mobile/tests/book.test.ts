@@ -5,7 +5,7 @@ import { firstProblem, isPhone, manifest, samePhone, total } from "~/features/bo
 
 vi.mock("expo-crypto", () => ({ randomUUID: () => `id-${Math.random()}` }));
 
-const ready = { count: 2, you: { name: "Asha Rao", age: "31", gender: "female" }, phone: "98765 43210", others: [{ ...nobody, name: "Ravi  Rao" }], emergency: { name: "Meena", phone: "+91 91234 56789", relation: "" }, terms: true };
+const ready = { count: 2, you: { name: "Asha Rao", age: "31", gender: "female" }, phone: "98765 43210", others: [{ ...nobody, name: "Ravi  Rao", age: "33" }], emergency: { name: "Meena", phone: "+91 91234 56789", relation: "" }, terms: true };
 
 describe("checkout", () => {
   beforeEach(() => forgetDraft());
@@ -31,6 +31,19 @@ describe("checkout", () => {
     expect(at()).toBe("terms");
     change({ terms: true });
     expect(at()).toBeUndefined();
+  });
+
+  it("asks every age, keeps to 12 and up, under-18s with an adult, and asks for insurance abroad", () => {
+    change({ ...ready, you: { ...ready.you, age: "" } });
+    expect(firstProblem(draftStore.get())).toMatchObject({ field: "you.age", text: "Add your age." });
+    change({ you: ready.you, others: [{ ...nobody, name: "Ravi Rao", age: "9" }] });
+    expect(firstProblem(draftStore.get())).toMatchObject({ field: "other.0.age", text: expect.stringContaining("12 or older") });
+    change({ you: { ...ready.you, age: "16" }, others: [{ ...nobody, name: "Ravi Rao", age: "15" }] });
+    expect(firstProblem(draftStore.get())).toMatchObject({ field: "you.age", text: expect.stringContaining("parent or guardian") });
+    change({ you: ready.you, others: ready.others });
+    expect(firstProblem(draftStore.get(), true)?.field).toBe("insured");
+    change({ insured: true });
+    expect(firstProblem(draftStore.get(), true)).toBeNull();
   });
 
   it("takes Indian numbers however they are typed, and foreign ones with a code", () => {
@@ -65,7 +78,7 @@ describe("checkout", () => {
     change(ready);
     expect(manifest(draftStore.get())).toEqual([
       { fullName: "Asha Rao", age: 31, gender: "female", isLead: true },
-      { fullName: "Ravi Rao", isLead: false },
+      { fullName: "Ravi Rao", age: 33, isLead: false },
     ]);
   });
 });

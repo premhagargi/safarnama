@@ -37,6 +37,7 @@ import { TripHero } from "../trip/TripHero";
 import { DayByDay } from "../trip/TripSections";
 import { namesOf, placeOf, useDocs, viewOf, whenWords, type Booking } from "./bookings";
 import { Steps } from "./Steps";
+import { SplitPart, usePayShare } from "./SplitPart";
 
 const GROUND: Record<TripTone, string> = { rose: color.rose, honey: color.honey, sage: color.sage, sky: color.sky, night: color.ink, cream: color.sunk };
 
@@ -112,6 +113,12 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
 
               {booking.status === "CONFIRMED" && view.stage !== "done" && !waiting ? (
                 <AskCard what={docs.data ? `When a ${docs.data.visa ? "passport or visa" : "document"} is due, when to set off, and if anything changes.` : "When to set off, what each morning starts with, and if anything changes."} />
+              ) : null}
+
+              {booking.split && !["CANCELLED", "EXPIRED", "REFUNDED"].includes(booking.status) ? (
+                <View style={styles.part}>
+                  <SplitPart bookingNumber={booking.bookingNumber} refresh={() => refresh()} />
+                </View>
               ) : null}
 
               {waiting ? (
@@ -192,6 +199,7 @@ function NextAct({ booking, stage, slug, refresh }: { booking: Booking; stage: s
   if (stage === "act") return <Button label="Add documents" onPress={() => router.push({ pathname: "/documents/[number]", params: { number: booking.bookingNumber } })} style={styles.act} />;
   if (stage === "closed" && slug) return <Button label="See open dates" kind="quiet" onPress={() => router.push({ pathname: "/trip/[slug]", params: { slug } })} style={[styles.act, styles.onTone]} />;
   if (stage !== "pay") return null;
+  if (booking.split) return booking.split.leadPaid ? null : <PayMyShare booking={booking} refresh={refresh} />;
   const pay = async () => {
     setBusy(true);
     try {
@@ -210,6 +218,19 @@ function NextAct({ booking, stage, slug, refresh }: { booking: Booking; stage: s
   return (
     <View style={styles.act}>
       <Button label={`Pay ${rupees(booking.totalAmount)}`} busyLabel="Confirming your booking" busy={busy} onPress={() => void pay()} />
+      <Txt as="small" tone="soft" style={styles.demo}>
+        Demo checkout, no money is taken.
+      </Txt>
+    </View>
+  );
+}
+
+/** A split booking before the lead has paid: their own share confirms the seats. */
+function PayMyShare({ booking, refresh }: { booking: Booking; refresh: Refresh }) {
+  const { pay, busy } = usePayShare(booking.bookingNumber, () => refresh());
+  return (
+    <View style={styles.act}>
+      <Button label="Pay my share" busyLabel="Confirming your booking" busy={busy === "mine"} onPress={() => void pay("mine")} />
       <Txt as="small" tone="soft" style={styles.demo}>
         Demo checkout, no money is taken.
       </Txt>

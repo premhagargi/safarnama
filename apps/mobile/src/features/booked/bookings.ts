@@ -16,6 +16,8 @@ export interface Booking extends Omit<StageBooking, "names"> {
   manifest: { fullName?: string }[];
   roomPreference: string;
   latestRefund: { refundNumber: string; amount: number; status: string; arn: string | null; processedAt: string | null } | null;
+  /** Paid in shares by the group: each friend by link, then the lead pays what's left. */
+  split?: { shares: number; unpaid: number; leadPaid: boolean } | null;
 }
 
 export function useBookings() {

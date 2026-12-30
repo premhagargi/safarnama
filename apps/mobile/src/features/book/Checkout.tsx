@@ -13,11 +13,12 @@ import { haptic } from "~/lib/haptics";
 import { rupees } from "~/lib/money";
 import type { Guest } from "~/lib/session";
 import { openPage } from "~/lib/openPage";
-import { isOwnWay, splitName, type CatalogueTrip, type OpenDate, type OriginCity } from "~/lib/trips";
+import { isAbroad, isOwnWay, splitName, type CatalogueTrip, type OpenDate, type OriginCity } from "~/lib/trips";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
 import { Button, RoundButton } from "~/ui/Button";
 import { Check } from "~/ui/Check";
+import { Choice } from "~/ui/Choice";
 import { Field } from "~/ui/Field";
 import { Press } from "~/ui/Press";
 import { Say } from "~/ui/Say";
@@ -50,6 +51,11 @@ export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueT
   const sum = total({ price: date.price, count: draft.count, room: draft.room, extra: date.row.singleSupplement });
   const photo = trip.photos[0];
   const cooling = daysUntil(date.departure.start) >= COOLING_MIN_DAYS;
+  const abroad = isAbroad(trip);
+  const splitting = draft.split && draft.count > 1;
+  // The lead's share takes the rounding, as the site splits it.
+  const each = Math.floor((sum.total * 100) / Math.max(draft.count, 1)) / 100;
+  const mine = Math.round((sum.total - each * (draft.count - 1)) * 100) / 100;
 
   // What the account already knows, once, and never over something typed.
   useEffect(() => {
@@ -91,11 +97,11 @@ export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueT
   };
 
   const submit = () => {
-    const problem = firstProblem(draft);
+    const problem = firstProblem(draft, abroad);
     if (problem) {
       haptic.fix();
       setWrong(problem);
-      const part = problem.field.startsWith("other") ? `other.${problem.field.split(".")[1]}` : problem.field.startsWith("emergency") ? "emergency" : problem.field === "terms" ? "terms" : "you";
+      const part = problem.field.startsWith("other") ? `other.${problem.field.split(".")[1]}` : problem.field.startsWith("emergency") ? "emergency" : problem.field === "terms" || problem.field === "insured" ? "terms" : "you";
       show(problem.field, part);
       return;
     }
@@ -167,6 +173,19 @@ export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueT
           <Field label="How you know them" hint="Optional" value={draft.emergency.relation} onChangeText={(relation) => change({ emergency: { ...draft.emergency, relation } })} autoCapitalize="sentences" maxLength={40} editable={!busy} />
         </Part>
 
+        {draft.count > 1 ? (
+          <Part title="Who pays">
+            <Choice on={!draft.split} onPick={() => change({ split: false })} title="I pay for everyone" detail="One payment now" right={rupees(sum.total)} />
+            <Choice
+              on={draft.split}
+              onPick={() => change({ split: true })}
+              title="Each of us pays our share"
+              detail="You pay yours now, which holds the seats. Each friend gets a link to pay theirs within 48 hours; after that, you pay what’s left."
+              right={`${rupees(each)} each`}
+            />
+          </Part>
+        ) : null}
+
         <Part title="What you pay">
           <Line k={`${draft.count} ${draft.count === 1 ? "person" : "people"} at ${rupees(date.price)}`} v={rupees(sum.seats)} />
           {sum.rooms > 0 ? <Line k="A room each" v={rupees(sum.rooms)} /> : null}
@@ -180,6 +199,17 @@ export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueT
         </Part>
 
         <View style={styles.terms} onLayout={(e) => mark("terms", e)}>
+          {abroad ? (
+            <View style={styles.insured}>
+              <Check on={draft.insured} onChange={(insured) => (change({ insured }), fix("insured"))} label="Everyone on this booking will have travel insurance with medical and evacuation cover" wrong={error("insured") !== null}>
+                <Txt>Everyone on this booking will have travel insurance with medical and evacuation cover for the whole trip.</Txt>
+              </Check>
+              <Txt as="small" tone="muted" style={styles.wrong}>
+                Required on trips abroad. Any visa fee is yours to pay.
+              </Txt>
+              <Say text={error("insured")} style={styles.wrong} />
+            </View>
+          ) : null}
           <Check on={draft.terms} onChange={(terms) => (change({ terms }), fix("terms"))} label="I agree to the cancellation policy and the terms" wrong={error("terms") !== null}>
             <Txt>
               I agree to the{" "}
@@ -212,12 +242,12 @@ export function Checkout({ trip, date, guest, city, onBack }: { trip: CatalogueT
         ) : null}
         <View style={styles.pay}>
           <View style={styles.fill}>
-            <Txt as="title">{rupees(sum.total)}</Txt>
+            <Txt as="title">{rupees(splitting ? mine : sum.total)}</Txt>
             <Txt as="small" tone="muted" numberOfLines={1} accessibilityLiveRegion="polite">
-              {step === "booking" ? "Holding your seats" : step === "paying" ? "Confirming" : "Demo, no charge"}
+              {step === "booking" ? "Holding your seats" : step === "paying" ? "Confirming" : splitting ? `Your share of ${rupees(sum.total)}. Demo, no charge` : "Demo, no charge"}
             </Txt>
           </View>
-          <Button label="Pay" busyLabel={step === "paying" ? "Confirming your booking" : "Holding your seats"} busy={busy} onPress={submit} style={styles.go} />
+          <Button label={splitting ? "Pay my share" : "Pay"} busyLabel={step === "paying" ? "Confirming your booking" : "Holding your seats"} busy={busy} onPress={submit} style={styles.go} />
         </View>
       </View>
     </View>
@@ -262,6 +292,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "baseline", gap: space.l },
   rule: { height: 1, backgroundColor: color.line, marginVertical: space.xs },
   terms: { paddingHorizontal: space.gutter, paddingTop: space.gutter },
+  insured: { gap: space.xs, marginBottom: space.l },
   link: { textDecorationLine: "underline" },
   wrong: { paddingLeft: 32 },
   foot: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.gutter, paddingTop: space.m, backgroundColor: color.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
