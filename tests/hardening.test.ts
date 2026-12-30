@@ -3,7 +3,7 @@ import { POST as createScout } from "@/app/api/admin/scouts/create/route";
 import { POST as createBooking } from "@/app/api/bookings/route";
 import { GET as exportBookings } from "@/app/api/admin/bookings/export/route";
 import { GET as leaderboard } from "@/app/api/scouts/leaderboard/route";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 const phone = () => `+9197${Math.floor(10000000 + Math.random() * 89999999)}`;
 
@@ -19,7 +19,7 @@ describe("Fixes made while wiring the admin", () => {
   it("neutralises spreadsheet formulas in CSV exports", async () => {
     const evil = "=HYPERLINK(\"http://evil.example\",\"click\")";
     const made = await createBooking(
-      createMockRequest("/api/bookings", {
+      await bookingRequest({
         method: "POST",
         body: { packageSlug: "spiti-high-desert-circuit--spi-2027-09-04--hyderabad", travellers: 1, leadName: evil, leadEmail: `csv_${Date.now()}@test.com`, leadPhone: phone() },
       })

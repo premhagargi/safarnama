@@ -5,7 +5,7 @@ import { GET as getOverviewRoute } from "@/app/api/admin/overview/route";
 import { GET as listBookings } from "@/app/api/admin/bookings/route";
 import { getPrisma } from "@/lib/prisma";
 import { median } from "@/lib/admin/service-health";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 // A departure no other test books, so parallel files can't move its seat count.
 const slug = "jaisalmer-desert-nights--jsm-2027-01-15--bengaluru";
@@ -18,7 +18,7 @@ describe("Seats held by guests who never paid", () => {
   it("come back once the hold lapses, and the booking reads Expired", async () => {
     const before = await seatsLeft();
     const res = await createBookingRoute(
-      createMockRequest("/api/bookings", {
+      await bookingRequest({
         method: "POST",
         body: { packageSlug: slug, travellers: 1, leadName: "Lapsed Hold", leadEmail: `lapse_${Date.now()}@example.com`, leadPhone: "+919988776655" },
       })

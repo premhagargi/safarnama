@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
     const conditions: any[] = [{ userId: user.id }];
     if (user.email) conditions.push({ customerEmail: user.email.toLowerCase() });
-    if (user.phone) conditions.push({ customerPhone: user.phone });
+    // Not by phone: an account's phone is never checked, so it can't prove whose tickets these are.
 
     const tickets = await prisma.ticket.findMany({
       where: {

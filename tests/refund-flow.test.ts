@@ -5,7 +5,7 @@ import { PATCH as patchBooking, DELETE as deleteBooking } from "@/app/api/admin/
 import { getPrisma } from "@/lib/prisma";
 import { confirmBooking, releaseBooking } from "@/lib/seat-ledger";
 import { failedCancellationRefund, settlePaymentRefunds, unsettledPaidPaise } from "@/lib/refund-ledger";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 // A departure no other test books, so parallel files can't move its seat count.
 const slug = "jaisalmer-desert-nights--jsm-2027-01-15--hyderabad";
@@ -26,7 +26,7 @@ afterAll(async () => {
 /** A confirmed booking for one guest with a captured ₹10,000 payment (unless unpaid). */
 async function paidBooking(opts: { paid?: boolean } = {}) {
   const res = await createBookingRoute(
-    createMockRequest("/api/bookings", {
+    await bookingRequest({
       method: "POST",
       body: { packageSlug: slug, travellers: 1, leadName: "Money Flow", leadEmail: `money_${Date.now()}_${Math.random().toString(36).slice(2, 6)}@example.com`, leadPhone: "+919988776611" },
     })

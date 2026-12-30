@@ -12,7 +12,7 @@ import { campaignReport } from "@/lib/admin/campaign-report";
 import { csvCell } from "@/lib/admin/csv";
 import { getPrisma } from "@/lib/prisma";
 import { releaseBooking } from "@/lib/seat-ledger";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 const prisma = () => getPrisma()!;
 const admin = { sub: "admin_1", role: "SUPER_ADMIN" };
@@ -37,7 +37,7 @@ const click = (code: string, ua = PHONE) => go(new NextRequest(`http://localhost
 
 async function book(cookie?: string) {
   const res = await createBooking(
-    createMockRequest("/api/bookings", {
+    await bookingRequest({
       method: "POST",
       rawCookie: cookie,
       body: { packageSlug: slug, travellers: 1, leadName: "Came From", leadEmail: `from_${Math.random().toString(36).slice(2)}@example.com`, leadPhone: "+919988776612" },

@@ -7,7 +7,7 @@ import { POST as createRefund } from "@/app/api/admin/refunds/route";
 import { POST as previewRefund } from "@/app/api/admin/refunds/preview/route";
 import { getPrisma } from "@/lib/prisma";
 import { releaseBooking } from "@/lib/seat-ledger";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 // A departure no other test books, so parallel files can't move its seat count.
 const slug = "spiti-high-desert-circuit--spi-2027-07-17--bengaluru";
@@ -27,7 +27,7 @@ const seatsLeft = async () => {
 /** An unpaid booking for one guest, holding a seat. */
 async function unpaidBooking() {
   const res = await createBookingRoute(
-    createMockRequest("/api/bookings", {
+    await bookingRequest({
       method: "POST",
       body: { packageSlug: slug, travellers: 1, leadName: "Offline Money", leadEmail: `offline_${Date.now()}_${Math.random().toString(36).slice(2, 6)}@example.com`, leadPhone: "+919988776622" },
     })

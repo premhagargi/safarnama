@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdmin, parsePagination } from "@/lib/admin/guard";
 import { ok, serverError } from "@/lib/api";
+import { PAID_FOR_REAL } from "@/lib/demo-booking-limits";
 import { computePoints, type PointedBooking } from "@/lib/scout-points";
 
 export const dynamic = "force-dynamic";
@@ -69,7 +70,7 @@ export async function GET(req: NextRequest) {
     const codes = scouts.map((s) => s.referralLink?.code).filter((c): c is string => !!c);
     const bookings = codes.length
       ? await prisma.booking.findMany({
-          where: { referralCode: { in: codes }, status: { in: ["CONFIRMED", "COMPLETED"] } },
+          where: { referralCode: { in: codes }, status: { in: ["CONFIRMED", "COMPLETED"] }, ...PAID_FOR_REAL },
           select: { referralCode: true, status: true, travellers: true, package: { select: { type: true } } },
         })
       : [];

@@ -20,7 +20,7 @@ import {
   sweepStuck,
 } from "@/lib/whatsapp/outbox";
 import { signMetaBody } from "@/lib/whatsapp/webhook";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 // A departure no other test books.
 const slug = "rann-salt-and-craft--knd-2027-02-19--delhi";
@@ -82,7 +82,7 @@ afterAll(async () => {
 
 async function booking(leadPhone: string, opts: { whatsappUpdates?: boolean; confirm?: boolean; travellers?: number } = {}) {
   const res = await createBookingRoute(
-    createMockRequest("/api/bookings", {
+    await bookingRequest({
       method: "POST",
       body: {
         packageSlug: slug,

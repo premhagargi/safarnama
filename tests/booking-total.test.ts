@@ -5,7 +5,7 @@ import { allTrips } from "@/data/queries";
 import { bookingTotal, singleSupplementFor } from "@/lib/booking-total";
 import { getPrisma } from "@/lib/prisma";
 import { releaseBooking } from "@/lib/seat-ledger";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 const slug = "spiti-high-desert-circuit--spi-2027-07-17--delhi";
 const prisma = () => getPrisma()!;
@@ -14,9 +14,9 @@ afterAll(async () => {
   for (const id of made) await prisma().$transaction((tx) => releaseBooking(tx, id, "CANCELLED"));
 });
 
-const book = (extra: Record<string, unknown>) =>
+const book = async (extra: Record<string, unknown>) =>
   createBooking(
-    createMockRequest("/api/bookings", {
+    await bookingRequest({
       method: "POST",
       body: { packageSlug: slug, travellers: 2, leadName: "Room Total", leadEmail: `room_${Math.random().toString(36).slice(2)}@example.com`, leadPhone: "+919988776611", ...extra },
     })

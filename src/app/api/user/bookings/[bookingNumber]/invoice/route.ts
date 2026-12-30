@@ -27,9 +27,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ book
     const user = await prisma.user.findUnique({ where: { id: auth.sub }, select: { id: true, email: true, phone: true } });
     if (!user) return unauthorized("User not found");
 
-    // The same bookings the account's trip list shows.
+    // The same bookings the account's trip list shows: the account's own, or its proven email's. Never its phone.
     const owner: Prisma.BookingWhereInput[] = [{ userId: user.id }];
-    if (user.phone) owner.push({ leadPhone: user.phone });
     if (user.email) owner.push({ leadEmail: user.email.toLowerCase() });
 
     const booking = await prisma.booking.findFirst({

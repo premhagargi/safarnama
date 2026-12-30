@@ -30,8 +30,9 @@ export async function GET(req: NextRequest) {
     if (!user) return unauthorized("User not found");
 
     // 1. Fetch user bookings to evaluate loyalty credits & completed trips
+    // Bookings belong to the account, or to its email (proven by the sign-in code). Never to its phone:
+    // a phone on an account is typed in, not checked, so matching on it would show a stranger's trips.
     const conditions: any[] = [{ userId: user.id }];
-    if (user.phone) conditions.push({ leadPhone: user.phone });
     if (user.email) conditions.push({ leadEmail: user.email.toLowerCase() });
 
     const bookings = await prisma.booking.findMany({
@@ -50,12 +51,10 @@ export async function GET(req: NextRequest) {
     });
 
     // 2. Check for Founding Explorer submission or club pass
-    let explorerSubmission = null;
-    if (user.phone) {
-      explorerSubmission = await prisma.explorerSubmission.findFirst({
-        where: { normalizedPhone: user.phone },
-      });
-    }
+    // By account or proven email, for the same reason as above.
+    const explorerSubmission = await prisma.explorerSubmission.findFirst({
+      where: { OR: [{ userId: user.id }, { email: { equals: user.email, mode: "insensitive" } }] },
+    });
 
     // Determine tier & credits
     const isPatron = bookings.length >= 3;

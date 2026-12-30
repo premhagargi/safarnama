@@ -7,13 +7,13 @@ import { GET as getStatus } from "@/app/api/payments/[bookingNumber]/status/rout
 import { POST as createOrder } from "@/app/api/payments/create-order/route";
 import { POST as verifyPayment } from "@/app/api/payments/verify/route";
 import { BOOKING_TOKEN_HEADER, signBookingToken, verifyBookingToken } from "@/lib/booking-access";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 const SLUG = "spiti-high-desert-circuit--spi-2027-06-12--delhi";
 const phone = () => `+9198${Math.floor(10000000 + Math.random() * 89999999)}`;
 
 async function guestBooking(name = "Guest Buyer") {
-  const req = createMockRequest("/api/bookings", {
+  const req = await bookingRequest({
     method: "POST",
     body: { packageSlug: SLUG, travellers: 1, leadName: name, leadEmail: `g_${Date.now()}_${Math.random().toString(36).slice(2)}@test.com`, leadPhone: phone() },
   });

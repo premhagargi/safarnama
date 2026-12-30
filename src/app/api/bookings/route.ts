@@ -8,8 +8,9 @@
  *  3. Create Booking row (PENDING) + decrement seatsAvailable atomically (transaction)
  *  4. Return booking number → client initiates payment via /api/payments/create-order
  *
- * Auth: required (any logged-in user, or guest flow handled below).
- * For now: allows unauthenticated booking (guest) — userId is optional until we add login gate.
+ * Auth: while checkout is the demo (no money taken), a signed-in account is required and
+ * each account has daily limits (lib/demo-booking-limits.ts). With live payments a guest
+ * may book without an account; the 15-minute hold and the payment itself guard the seats.
  */
 import { NextRequest } from "next/server";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
@@ -26,6 +27,8 @@ import { releaseLapsedHolds } from "@/lib/seat-ledger";
 import { recordOptIn } from "@/lib/whatsapp/outbox";
 import { asRoomPreference, bookingTotal, singleSupplementFor } from "@/lib/booking-total";
 import { recordConversion } from "@/lib/attribution";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { demoCountsFor, demoLimitProblem, demoLimits } from "@/lib/demo-booking-limits";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -38,6 +41,13 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
     if (!body) return err("Invalid request body", 400);
+
+    // ── Who is booking ─────────────────────────────────────
+    // The demo confirms a booking with nothing paid, so it needs an account whose inbox a code has proven.
+    const auth = getAuthFromRequest(req);
+    if (!PAYMENTS_ENABLED && !auth) {
+      return err("Please sign in to book. We'll send a code to your email.", 401, "SIGN_IN_REQUIRED");
+    }
 
     const {
       packageSlug,
@@ -108,6 +118,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // ── Demo limits ─────────────────────────────────────────
+    // After the idempotency guard, so a retry of the same booking never counts twice.
+    if (!PAYMENTS_ENABLED && auth) {
+      const ip = getClientIp(req);
+      const burst = ip === "unknown" ? null : checkRateLimit(`booking:${ip}`, demoLimits().perNetworkPerHour, 60 * 60 * 1000);
+      if (burst && !burst.allowed) {
+        return err("Too many bookings from this network. Please try again in a while.", 429, "RATE_LIMITED");
+      }
+      const problem = demoLimitProblem(await demoCountsFor(prisma, auth.sub), travellers);
+      if (problem) return err(problem.message, problem.status, problem.code);
+    }
+
     // ── Package lookup & seat check ────────────────────────
     let pkg = await prisma.package.findUnique({
       where: { slug: packageSlug },
@@ -165,9 +187,6 @@ export async function POST(req: NextRequest) {
         "SEATS_UNAVAILABLE"
       );
     }
-
-    // ── Auth — optional for now ────────────────────────────
-    const auth = getAuthFromRequest(req);
 
     // ── Atomic transaction: create booking + decrement seats ──
     const room = asRoomPreference(body.roomPreference);

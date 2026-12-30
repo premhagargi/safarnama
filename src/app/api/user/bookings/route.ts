@@ -26,8 +26,9 @@ export async function GET(req: NextRequest) {
 
     if (!user) return unauthorized("User not found");
 
+    // Bookings belong to the account, or to its email (proven by the sign-in code). Never to its phone:
+    // a phone on an account is typed in, not checked, so matching on it would show a stranger's trips.
     const conditions: any[] = [{ userId: user.id }];
-    if (user.phone) conditions.push({ leadPhone: user.phone });
     if (user.email) conditions.push({ leadEmail: user.email.toLowerCase() });
 
     const bookings = await prisma.booking.findMany({

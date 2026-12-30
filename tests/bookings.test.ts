@@ -4,7 +4,7 @@ import { POST as createBookingRoute } from "@/app/api/bookings/route";
 import { GET as getBookingRoute } from "@/app/api/bookings/[bookingNumber]/route";
 import { PATCH as patchBookingRoute } from "@/app/api/admin/bookings/[bookingNumber]/route";
 import { GET as getPackageSlugRoute } from "@/app/api/packages/[slug]/route";
-import { createMockRequest } from "./helpers";
+import { createMockRequest, bookingRequest } from "./helpers";
 
 describe("Bookings & Seat Allocation Engine", () => {
   beforeAll(async () => {
@@ -25,7 +25,7 @@ describe("Bookings & Seat Allocation Engine", () => {
     }
   });
   it("rejects booking requests with missing required fields", async () => {
-    const req = createMockRequest("/api/bookings", {
+    const req = await bookingRequest({
       method: "POST",
       body: { packageSlug: "spiti-high-desert-circuit--spi-2027-06-12--delhi" }, // missing lead name, email, phone
     });
@@ -37,7 +37,7 @@ describe("Bookings & Seat Allocation Engine", () => {
   });
 
   it("rejects booking requests when seats are unavailable (overbooking guard)", async () => {
-    const req = createMockRequest("/api/bookings", {
+    const req = await bookingRequest({
       method: "POST",
       body: {
         packageSlug: "spiti-high-desert-circuit--spi-2027-06-12--delhi",
@@ -64,7 +64,7 @@ describe("Bookings & Seat Allocation Engine", () => {
 
     // 2. Book 2 seats
     const uniqueEmail = `pax_${Date.now()}@example.com`;
-    const bookReq = createMockRequest("/api/bookings", {
+    const bookReq = await bookingRequest({
       method: "POST",
       body: {
         packageSlug: slug,
@@ -124,20 +124,20 @@ describe("Bookings & Seat Allocation Engine", () => {
       packageSlug: slug,
       travellers: 1,
       leadName: "Idempotent Buyer",
-      leadEmail: "idempotent@test.com",
+      leadEmail: `idempotent_${Date.now()}@test.com`,
       leadPhone: "+919123412345",
       idempotencyKey: iKey,
     };
 
     // First attempt
-    const req1 = createMockRequest("/api/bookings", { method: "POST", body });
+    const req1 = await bookingRequest({ method: "POST", body });
     const res1 = await createBookingRoute(req1);
     const json1 = await res1.json();
     expect(res1.status).toBe(201);
     const firstBookingNumber = json1.data.bookingNumber;
 
     // Second attempt with same key
-    const req2 = createMockRequest("/api/bookings", { method: "POST", body });
+    const req2 = await bookingRequest({ method: "POST", body });
     const res2 = await createBookingRoute(req2);
     const json2 = await res2.json();
     expect(res2.status).toBe(200); // 200 with duplicate flag
