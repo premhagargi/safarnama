@@ -12,6 +12,7 @@ export function DownloadButton({
   fallbackName,
   what,
   variant = "secondary",
+  size,
   children,
 }: {
   href: string;
@@ -19,6 +20,7 @@ export function DownloadButton({
   /** Names the export in messages, e.g. "the bookings export". */
   what: string;
   variant?: ButtonVariant;
+  size?: "sm";
   children: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
@@ -35,7 +37,7 @@ export function DownloadButton({
     }
   };
   return (
-    <Button variant={variant} icon="download" loading={busy} onClick={run}>
+    <Button variant={variant} size={size} icon="download" loading={busy} onClick={run}>
       {children}
     </Button>
   );
