@@ -1,6 +1,9 @@
-# Calls the site's frequent jobs, which Vercel's Hobby plan can't schedule more than once a day.
-# Does nothing until the repository has two secrets: CRON_SECRET (the same value as in Vercel)
-# and SITE_URL (for example https://onexdestiny.vercel.app).
+# Calls the site's frequent jobs, which Vercel's Hobby plan can't schedule more than once a day,
+# and checks every 30 minutes that the site and its database answer. A failed check fails the
+# run, and GitHub emails the repository owner about failed scheduled runs.
+# The jobs need two repository secrets: CRON_SECRET (the same value as in Vercel) and SITE_URL
+# (for example https://onexdestiny.vercel.app). The uptime check uses SITE_URL, or the vercel.app
+# address until it is set.
 name: Site jobs
 on:
   schedule:
@@ -22,3 +25,25 @@ jobs:
             echo "$path $code"; head -c 300 /tmp/out; echo
             if [ "$code" -ge 500 ]; then exit 1; fi
           done
+
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Site and database answer
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          site="${SITE_URL:-https://onexdestiny.vercel.app}"
+          failed=0
+          for path in / /api/health/db/; do
+            code=000
+            for attempt in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$site$path") || code=000
+              [ "$code" = "200" ] && break
+              sleep 10
+            done
+            echo "$path $code"
+            [ "$code" = "200" ] || failed=1
+          done
+          exit $failed

@@ -15,6 +15,7 @@ import { SeatRecountCard } from "@/components/admin/settings/SeatRecountCard";
 import { BottomBarCard } from "@/components/admin/settings/BottomBarCard";
 import { SetupCard } from "@/components/admin/settings/SetupCard";
 import { StaffLogCard } from "@/components/admin/settings/StaffLogCard";
+import { TwoStepCard } from "@/components/admin/settings/TwoStepCard";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 async function fetchSystemHealth() {
@@ -84,6 +85,8 @@ export default function AdminSettingsPage() {
       </Card>
 
       <SetupCard />
+
+      <TwoStepCard />
 
       <StaffLogCard />
 

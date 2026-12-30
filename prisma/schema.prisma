@@ -1515,3 +1515,14 @@ model HostLink {
   version     Int      @default(1)
   updatedAt   DateTime @updatedAt
 }
+
+/// A staff member's two-step sign-in (authenticator app). The secret is encrypted
+/// with PII_KEY. enabledAt is set once they confirm a first code.
+model StaffTotp {
+  userId    String    @id
+  secret    String
+  enabledAt DateTime?
+  lastStep  Int?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}

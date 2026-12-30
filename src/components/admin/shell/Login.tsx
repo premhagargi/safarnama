@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { ApiError, api } from "@/lib/client-api";
@@ -17,7 +17,11 @@ function outcomeFromUrl(): string | null {
   if (typeof window === "undefined") return null;
   const outcome = new URLSearchParams(window.location.search).get("signin");
   if (outcome) window.history.replaceState(null, "", window.location.pathname);
-  return outcome === "failed"
+  return outcome === "code"
+    ? "Enter the 6-digit code from your authenticator app, then sign in again."
+    : outcome === "badcode"
+      ? "That code didn't match. Use the newest code in your app."
+      : outcome === "failed"
     ? "That email and password don't match an admin account."
     : outcome === "missing"
       ? "Enter your email and password."
@@ -53,6 +57,13 @@ export function LoginForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(() => (readFormOutcome ? outcomeFromUrl() : null));
   const [missing, setMissing] = useState<{ email: boolean; password: boolean }>({ email: false, password: false });
+  // Shown once the server says this login uses two-step sign-in.
+  const [needsCode, setNeedsCode] = useState(() => !!error && /code/i.test(error));
+  const [code, setCode] = useState("");
+  const codeRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (needsCode) codeRef.current?.focus();
+  }, [needsCode]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,12 +75,23 @@ export function LoginForm({
       focusFirstErrorIn(e);
       return;
     }
+    if (needsCode && code.replace(/\D/g, "").length !== 6) {
+      setError("Enter the 6 digits your authenticator app shows now.");
+      codeRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const member = await api<TeamMember>("/api/admin/auth/login", { body: { email: email.trim(), password } });
+      const member = await api<TeamMember>("/api/admin/auth/login", { body: { email: email.trim(), password, ...(needsCode ? { code } : {}) } });
       onLoginSuccess(member);
     } catch (err) {
+      if (err instanceof ApiError && err.code === "CODE_REQUIRED") {
+        // Not a mistake: the next step. The field opens and takes focus; no red box.
+        setNeedsCode(true);
+        return;
+      }
+      if (err instanceof ApiError && err.code === "BAD_CODE") setCode("");
       setError(signInError(err));
       // Keep the email; clear nothing so a typo can be fixed in place.
     } finally {
@@ -130,6 +152,23 @@ export function LoginForm({
             </div>
           )}
         </Field>
+        {needsCode ? (
+          <Field label="6-digit code from your authenticator app">
+            {(control) => (
+              <Input
+                {...control}
+                ref={codeRef}
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
+                className="tabular-nums tracking-[0.2em]"
+              />
+            )}
+          </Field>
+        ) : null}
         <Button type="submit" variant="primary" loading={busy} className="w-full">
           {submitLabel}
         </Button>
