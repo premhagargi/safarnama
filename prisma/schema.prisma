@@ -1434,3 +1434,12 @@ model EmailMessage {
   @@index([status, createdAt])
   @@index([bookingId])
 }
+
+/// Counters that hold across every server: sign-in tries, spent codes (lib/shared-limit.ts).
+model RateCounter {
+  key     String   @id
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
+}

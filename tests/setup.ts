@@ -14,6 +14,8 @@ const FIXTURE_ADMINS = [
 beforeAll(async () => {
   const prisma = getPrisma();
   if (!prisma) return;
+  // Sign-in limits live in the database; start each run with none, so earlier runs don't count.
+  await prisma.$executeRaw`DELETE FROM "RateCounter" WHERE "key" NOT LIKE 'test:%'`.catch(() => 0);
   for (const u of FIXTURE_ADMINS) {
     await prisma.user.upsert({
       where: { id: u.id },

@@ -24,13 +24,16 @@ export function liveSeatsForTrip(
     ? next.departure.origins.filter((o) => o.city === origin)
     : next.departure.origins.filter((o) => o.status === "open" || o.status === "confirmed");
 
-  return origins.reduce((sum, o) => {
+  const perCity = origins.map((o) => {
     const key = `${trip.slug}--${next.departure.id}--${o.city}`;
-    if (liveBySlug && key in liveBySlug) {
-      return sum + liveBySlug[key].seatsLeft;
-    }
-    return sum + o.seatsAvailable;
-  }, 0);
+    return liveBySlug && key in liveBySlug ? liveBySlug[key].seatsLeft : o.seatsAvailable;
+  });
+  // A tour departure's cities travel as one group, so their seats are one pool, not a sum.
+  if (trip.type === "tour") {
+    const cap = Math.max(0, ...next.departure.origins.map((o) => o.seatsTotal));
+    return Math.min(cap, Math.max(0, ...perCity));
+  }
+  return perCity.reduce((sum, n) => sum + n, 0);
 }
 
 /**

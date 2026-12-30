@@ -14,6 +14,7 @@ import { getPrisma } from "@/lib/prisma";
 import { buildAdminCookie, isTeamRole, signAdminToken } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { sharedOver } from "@/lib/shared-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,16 @@ export async function POST(req: NextRequest) {
     if (!rl.allowed) {
       if (isForm) return backToAdmin(req, "busy");
       return err(`Too many sign-in attempts. Try again in ${rl.retryAfterSeconds}s.`, 429, "RATE_LIMITED");
+    }
+
+    // Across every server: 10 tries an email and 30 a network in 15 minutes, so one password
+    // can't be tried on many staff emails either.
+    const window = 15 * 60 * 1000;
+    const byEmail = await sharedOver(`admin-login:email:${email}`, 10, window);
+    const byNetwork = await sharedOver(`admin-login:ip:${getClientIp(req)}`, 30, window);
+    if (byEmail.over || byNetwork.over) {
+      if (isForm) return backToAdmin(req, "busy");
+      return err(`Too many sign-in attempts. Try again in ${Math.max(byEmail.retryAfterSeconds, byNetwork.retryAfterSeconds)}s.`, 429, "RATE_LIMITED");
     }
 
     const prisma = getPrisma();

@@ -30,12 +30,14 @@ export interface SellerConfig {
 const clean = (v: string | undefined) => (v ?? "").trim();
 
 export function sellerConfig(env: NodeJS.ProcessEnv = process.env): SellerConfig {
-  const legalName = clean(env.COMPANY_LEGAL_NAME);
-  const address = (clean(env.COMPANY_ADDRESS) || SITE.office.lines.join("|"))
+  // COMPANY_* first; the NEXT_PUBLIC_COMPANY_* names in .env.example (which the site's footer reads) count too,
+  // so filling either set gives a proper tax invoice.
+  const legalName = clean(env.COMPANY_LEGAL_NAME) || clean(env.NEXT_PUBLIC_COMPANY_LEGAL_NAME);
+  const address = (clean(env.COMPANY_ADDRESS) || clean(env.NEXT_PUBLIC_COMPANY_ADDRESS) || SITE.office.lines.join("|"))
     .split("|")
     .map((l) => l.trim())
     .filter(Boolean);
-  const gstinRaw = clean(env.COMPANY_GSTIN).toUpperCase();
+  const gstinRaw = (clean(env.COMPANY_GSTIN) || clean(env.NEXT_PUBLIC_COMPANY_GSTIN)).toUpperCase();
   const gstin = isGstin(gstinRaw) ? gstinRaw : null;
   const pan = clean(env.COMPANY_PAN).toUpperCase();
 

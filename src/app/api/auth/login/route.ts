@@ -11,6 +11,7 @@ import { getPrisma } from "@/lib/prisma";
 import { signToken, buildAuthCookie, isTeamRole } from "@/lib/auth";
 import { ok, err, serverError } from "@/lib/api";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { sharedOver } from "@/lib/shared-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -27,9 +28,10 @@ export async function POST(req: NextRequest) {
     const identifier = String(body.email).trim().toLowerCase();
     const ip = getClientIp(req);
     const rl = checkRateLimit(`login:${ip}:${identifier}`, 10, 10 * 60 * 1000);
-    if (!rl.allowed) {
+    const shared = await sharedOver(`login:${identifier}`, 10, 10 * 60 * 1000);
+    if (!rl.allowed || shared.over) {
       return err(
-        `Too many sign-in attempts. Please try again in ${rl.retryAfterSeconds}s.`,
+        `Too many sign-in attempts. Please try again in ${rl.allowed ? shared.retryAfterSeconds : rl.retryAfterSeconds}s.`,
         429,
         "RATE_LIMITED"
       );

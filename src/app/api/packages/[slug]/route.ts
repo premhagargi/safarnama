@@ -7,6 +7,7 @@ import { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ok, notFound, serverError } from "@/lib/api";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
+import { departurePrefix, poolTaken, seatsLeftFor } from "@/lib/departure-pool";
 
 export const dynamic = "force-dynamic";
 
@@ -44,12 +45,16 @@ export async function GET(
 
     if (!pkg || !pkg.isActive) return notFound("Package not found");
 
+    // A city shows no more seats than its departure's group has left.
+    const prefix = departurePrefix(pkg.slug);
+    const taken = new Map<string, number>(prefix ? [[prefix, await poolTaken(prisma, prefix)]] : []);
+    const left = seatsLeftFor(pkg.seatsAvailable, pkg.slug, taken);
     return ok({
       ...pkg,
       priceFrom: Number(pkg.priceFrom),
-      seatsLeft: pkg.seatsAvailable,
-      soldOut: pkg.seatsAvailable <= 0,
-      almostGone: pkg.seatsAvailable > 0 && pkg.seatsAvailable <= 3,
+      seatsLeft: left,
+      soldOut: left <= 0,
+      almostGone: left > 0 && left <= 3,
     });
   } catch (e) {
     console.error("[packages/[slug]]", e);

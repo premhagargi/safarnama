@@ -29,6 +29,7 @@ import { asRoomPreference, bookingTotal, singleSupplementFor } from "@/lib/booki
 import { recordConversion } from "@/lib/attribution";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { demoCountsFor, demoLimitProblem, demoLimits } from "@/lib/demo-booking-limits";
+import { poolFits } from "@/lib/departure-pool";
 
 export const dynamic = "force-dynamic";
 // Many database round trips; on a far-away database they need more than the default time.
@@ -211,23 +212,23 @@ export async function POST(req: NextRequest) {
     const expiresAt = PAYMENTS_ENABLED ? new Date(Date.now() + HOLD_MINUTES * 60 * 1000) : null;
 
     const booking = await prisma!.$transaction(async (tx) => {
-      // Re-check seats inside the transaction to prevent race conditions
-      const freshPkg = await tx.package.findUnique({
-        where: { id: pkg.id },
-        select: { seatsAvailable: true },
-      });
-      if (!freshPkg || freshPkg.seatsAvailable < travellers) {
+      // Every city of a tour departure travels as one group, so the group's size caps them all.
+      // This locks the departure's city rows first, so two cities booking at once queue here.
+      if (!(await poolFits(tx, packageSlug, travellers))) {
         throw new Error("SEATS_UNAVAILABLE");
       }
-
-      // Decrement seats
-      await tx.package.update({
-        where: { id: pkg.id },
+      // Take the seats in one conditional write. Postgres locks the row for it, so of two guests
+      // asking for the last seats at the same moment, the second's condition fails and it takes nothing.
+      const taken = await tx.package.updateMany({
+        where: { id: pkg.id, seatsAvailable: { gte: travellers } },
         data: {
           seatsAvailable: { decrement: travellers },
           seatsOnHold: { increment: travellers },
         },
       });
+      if (taken.count !== 1) {
+        throw new Error("SEATS_UNAVAILABLE");
+      }
 
       // Create booking
       const newBooking = await tx.booking.create({

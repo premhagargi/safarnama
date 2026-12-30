@@ -3,13 +3,16 @@
  * Checks that Razorpay credentials are present and the key format is valid.
  * Does NOT make a live API call (to avoid rate-limit issues during health polling).
  */
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminAuthFromRequest } from "@/lib/auth";
 import { getRazorpay } from "@/lib/razorpay";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const rz = getRazorpay();
+  // Anyone may ask whether payments are up; only the team sees the mode and the webhook setting.
+  const team = !!getAdminAuthFromRequest(req);
 
   const keyId = process.env.RAZORPAY_KEY_ID || "";
   const hasWebhookSecret = !!process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -21,14 +24,11 @@ export async function GET() {
 
   if (!rz) {
     return NextResponse.json(
-      {
-        status: "down",
-        reason: "RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET not set",
-        mode: "unconfigured",
-      },
+      team ? { status: "down", reason: "RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET not set", mode: "unconfigured" } : { status: "down" },
       { status: 503 }
     );
   }
+  if (!team) return NextResponse.json({ status: "ok", timestamp: new Date().toISOString() });
 
   return NextResponse.json({
     status: "ok",

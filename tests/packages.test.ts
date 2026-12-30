@@ -22,7 +22,8 @@ describe("Packages & Seat Availability Engine", () => {
       expect(pkg).toHaveProperty("soldOut");
       expect(pkg).toHaveProperty("almostGone");
       expect(typeof pkg.priceFrom).toBe("number");
-      expect(pkg.seatsLeft).toBe(pkg.seatsAvailable);
+      // A tour departure's cities share one group, so a city shows at most its own seats.
+      expect(pkg.seatsLeft).toBeLessThanOrEqual(pkg.seatsAvailable);
     }
   });
 
@@ -37,7 +38,7 @@ describe("Packages & Seat Availability Engine", () => {
     expect(json.success).toBe(true);
     expect(json.data.slug).toBe("spiti-high-desert-circuit--spi-2027-06-12--delhi");
     expect(json.data.name).toContain("Spiti: The High Desert");
-    expect(json.data.seatsLeft).toBe(json.data.seatsAvailable);
+    expect(json.data.seatsLeft).toBeLessThanOrEqual(json.data.seatsAvailable);
   });
 
   it("returns 404 for unknown package slugs", async () => {

@@ -9,6 +9,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ok, serverError } from "@/lib/api";
 import { allTrips } from "@/data/queries";
 import { releaseLapsedHolds } from "@/lib/seat-ledger";
+import { seatsLeftFor, takenByDeparture } from "@/lib/departure-pool";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,8 @@ export async function GET() {
     });
 
     const knownSlugs = new Set(packages.map((p) => p.slug));
+    // Every city of a tour departure shares one group, so a city shows no more seats than the group has left.
+    const taken = takenByDeparture(packages);
     const fallbacks: Array<{
       id: string;
       slug: string;
@@ -80,9 +83,9 @@ export async function GET() {
               seatsOnHold: 0,
               provisional: t.provisional,
               shortDesc: t.subline,
-              seatsLeft: o.seatsAvailable,
-              soldOut: o.seatsAvailable <= 0,
-              almostGone: o.seatsAvailable > 0 && o.seatsAvailable <= 3,
+              seatsLeft: seatsLeftFor(o.seatsAvailable, s, taken),
+              soldOut: seatsLeftFor(o.seatsAvailable, s, taken) <= 0,
+              almostGone: seatsLeftFor(o.seatsAvailable, s, taken) > 0 && seatsLeftFor(o.seatsAvailable, s, taken) <= 3,
             });
           }
         }
@@ -90,13 +93,10 @@ export async function GET() {
     }
 
     const response = ok([
-      ...packages.map((p) => ({
-        ...p,
-        priceFrom: Number(p.priceFrom),
-        seatsLeft: p.seatsAvailable,
-        soldOut: p.seatsAvailable <= 0,
-        almostGone: p.seatsAvailable > 0 && p.seatsAvailable <= 3,
-      })),
+      ...packages.map((p) => {
+        const left = seatsLeftFor(p.seatsAvailable, p.slug, taken);
+        return { ...p, priceFrom: Number(p.priceFrom), seatsLeft: left, soldOut: left <= 0, almostGone: left > 0 && left <= 3 };
+      }),
       ...fallbacks,
     ]);
 

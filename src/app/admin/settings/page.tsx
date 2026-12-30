@@ -13,6 +13,7 @@ import { SampleBookingsCard } from "@/components/admin/settings/SampleBookingsCa
 import { SampleDocumentsCard } from "@/components/admin/settings/SampleDocumentsCard";
 import { SeatRecountCard } from "@/components/admin/settings/SeatRecountCard";
 import { BottomBarCard } from "@/components/admin/settings/BottomBarCard";
+import { SetupCard } from "@/components/admin/settings/SetupCard";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 
 async function fetchSystemHealth() {
@@ -80,6 +81,8 @@ export default function AdminSettingsPage() {
           </ul>
         )}
       </Card>
+
+      <SetupCard />
 
       <BottomBarCard />
 

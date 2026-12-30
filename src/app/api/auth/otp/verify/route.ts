@@ -8,6 +8,7 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 import { verifyOtpChallenge, signToken, buildAuthCookie, otpFingerprint } from "@/lib/auth";
+import { sharedOver, sharedSpend, sharedUnspend } from "@/lib/shared-limit";
 import { isAppClient, startAppSession, wantsTripNews } from "@/lib/app-session";
 import { getPrisma } from "@/lib/prisma";
 import { ok, err, serverError } from "@/lib/api";
@@ -46,6 +47,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // The same limit for the email across every server: 10 tries in 10 minutes.
+    const shared = await sharedOver(`otp-verify:${email}`, 10, 10 * 60 * 1000);
+    if (shared.over) {
+      return err(`Too many verification attempts. Please wait ${shared.retryAfterSeconds}s and request a new code.`, 429, "RATE_LIMITED");
+    }
+
     // Verify cryptographic challenge token
     const payload = verifyOtpChallenge(challengeToken);
     if (!payload || isOtpChallengeConsumed(payload.jti)) {
@@ -73,13 +80,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Single-use: burn this challenge token immediately on success
+    // Single-use: burn this challenge token immediately on success, on every server.
+    if ((await sharedSpend(`otp:${payload.jti}`, 10 * 60 * 1000)) === false) {
+      return err("Verification session has expired. Please request a new code.", 401, "OTP_EXPIRED");
+    }
     consumeOtpChallenge(payload.jti);
     consumedJti = payload.jti;
 
     const prisma = getPrisma();
     if (!prisma) {
       releaseOtpChallenge(payload.jti);
+      await sharedUnspend(`otp:${payload.jti}`);
       return serverError("Database not configured");
     }
 
@@ -173,7 +184,10 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     // The code was right but sign-in failed (database error, timeout): let the
     // same code be tried again rather than forcing a new one.
-    if (consumedJti) releaseOtpChallenge(consumedJti);
+    if (consumedJti) {
+      releaseOtpChallenge(consumedJti);
+      await sharedUnspend(`otp:${consumedJti}`);
+    }
     console.error("[otp/verify]", e);
     return serverError();
   }

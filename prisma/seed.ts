@@ -78,7 +78,23 @@ const TEST_MEMBERS = [
   },
 ];
 
+/** True for a database on this computer. The seed makes test logins, so it never runs anywhere else by accident. */
+function isLocalDatabase(url: string | undefined): boolean {
+  try {
+    const host = new URL(url ?? "").hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "db" || host === "postgres";
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  if (!isLocalDatabase(process.env.DATABASE_URL) && process.env.SEED_ALLOW_REMOTE !== "yes-i-mean-it") {
+    throw new Error("Refusing to seed: DATABASE_URL isn't a local database. The seed adds test logins with known passwords. Set SEED_ALLOW_REMOTE=yes-i-mean-it only if you truly want that.");
+  }
+  if (!process.env.SEED_SUPERADMIN_PASSWORD && process.env.SEED_ALLOW_REMOTE === "yes-i-mean-it") {
+    throw new Error("Refusing to seed a remote database with the built-in default password. Set SEED_SUPERADMIN_PASSWORD.");
+  }
   if (process.env.NODE_ENV === "production" && !process.env.SEED_SUPERADMIN_PASSWORD) {
     throw new Error("Refusing to seed a SUPER_ADMIN with the built-in default password in production. Set SEED_SUPERADMIN_PASSWORD.");
   }

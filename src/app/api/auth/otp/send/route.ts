@@ -4,6 +4,7 @@
  * Generates and dispatches a 6-digit verification code to the customer's email.
  * Body: { email: string, name?: string, phone?: string, whatsappConsent?: boolean }
  */
+import { sharedOver } from "@/lib/shared-limit";
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
@@ -47,9 +48,10 @@ export async function POST(req: NextRequest) {
 
     const ip = getClientIp(req);
     const rl = checkRateLimit(`otp-send:${ip}:${email}`, 5, 10 * 60 * 1000);
-    if (!rl.allowed) {
+    const shared = await sharedOver(`otp-send:${email}`, 8, 10 * 60 * 1000);
+    if (!rl.allowed || shared.over) {
       return err(
-        `Too many code requests. Please wait ${rl.retryAfterSeconds}s before requesting another code.`,
+        `Too many code requests. Please wait ${rl.allowed ? shared.retryAfterSeconds : rl.retryAfterSeconds}s before requesting another code.`,
         429,
         "RATE_LIMITED"
       );
@@ -70,7 +72,14 @@ export async function POST(req: NextRequest) {
 
     // Record lead inquiry for CRM tracking
     const prisma = getPrisma();
-    if (prisma && body.purpose !== "account") {
+    // One lead per email a day, so asking for codes again (or a script) doesn't fill the CRM.
+    const recentLead =
+      prisma && body.purpose !== "account"
+        ? await prisma.inquiry
+            .findFirst({ where: { kind: "LEAD", email, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } }, select: { id: true } })
+            .catch(() => null)
+        : null;
+    if (prisma && body.purpose !== "account" && !recentLead) {
       await prisma.inquiry.create({
         data: {
           kind: "LEAD",
