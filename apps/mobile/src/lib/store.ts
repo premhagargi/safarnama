@@ -8,6 +8,8 @@ export interface Store<T> {
   set: (next: T | ((now: T) => T)) => void;
   /** The value, live. Named like a hook so React Compiler doesn't remember an old answer. */
   useValue: () => T;
+  /** One answer taken from the value. Only a change of that answer draws the screen again. */
+  usePart: <P extends string | number | boolean | null>(pick: (value: T) => P) => P;
   /** Resolves once the kept value has been read. */
   ready: Promise<void>;
 }
@@ -47,5 +49,6 @@ export function createStore<T>(initial: T, kept?: { key: string; read: (raw: unk
       if (kept) AsyncStorage.setItem(kept.key, JSON.stringify(to)).catch((e) => report(e, { where: "store.write", key: kept.key }));
     },
     useValue: () => useSyncExternalStore(subscribe, get, get),
+    usePart: (pick) => useSyncExternalStore(subscribe, () => pick(value), () => pick(value)),
   };
 }

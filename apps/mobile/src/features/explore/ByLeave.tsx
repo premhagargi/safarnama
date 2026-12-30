@@ -24,6 +24,7 @@ import { RoundButton } from "~/ui/Button";
 import { Page } from "~/ui/Page";
 import { Press } from "~/ui/Press";
 import { Notice, Trouble } from "~/ui/States";
+import { useParts } from "~/ui/later";
 import { Txt } from "~/ui/Txt";
 
 /** Trips by how many days of leave they cost from the guest's own city. The site's "from your city" page, with the leave worked out. */
@@ -44,6 +45,9 @@ export function ByLeave({ inBar = false }: { inBar?: boolean }) {
   const offers = useMemo(() => (trips ? offersFrom(trips, city, live, filter) : []), [trips, city, live, filter]);
   const cityName = catalogue.data?.origins.find((o) => o.slug === city)?.name ?? "";
   const [lead, ...rest] = offers;
+
+  // The big photo and a row or two first, then the rest behind them.
+  const rows = 2 + useParts(Math.ceil(Math.max(rest.length - 2, 0) / 3), 0) * 3;
 
   const { pulling, refresh } = usePull(() => Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }, { throwOnError: true }), client.refetchQueries({ queryKey: ["live"] }, { throwOnError: true })]));
 
@@ -87,7 +91,7 @@ export function ByLeave({ inBar = false }: { inBar?: boolean }) {
                 More, by days of leave
               </Txt>
             ) : null}
-            {rest.map((o) => (
+            {rest.slice(0, rows).map((o) => (
               <TripRow key={o.trip.slug} offer={o} list={inBar ? "bar-leave" : "leave"} />
             ))}
           </>

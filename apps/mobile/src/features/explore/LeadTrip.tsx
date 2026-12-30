@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { rupees } from "~/lib/money";
 import type { Offer } from "~/lib/trips";
-import { From, FromText } from "~/morph/source";
+import { From, FromText, OnPhoto } from "~/morph/source";
 import { useFrame } from "~/theme/frame";
 import { color, space } from "~/theme/tokens";
 import { Press } from "~/ui/Press";
@@ -36,7 +36,7 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
         <TopShade height={top + 76} />
         <PageLip />
       </From>
-      <View style={styles.words}>
+      <OnPhoto source={source} style={styles.words}>
         <Txt as="label" tone="creamDim" numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.over}>
           Fewest days of leave from {cityName}
         </Txt>
@@ -45,26 +45,26 @@ export function LeadTrip({ offer, cityName }: { offer: Offer; cityName: string }
         </FromText>
         <View style={styles.foot}>
           <View style={styles.when}>
-            <FromText source={source} part="dates" as="strong" ink={color.cream}>
+            <Txt as="strong" tone="cream" numberOfLines={1}>
               {words.dates}
-            </FromText>
+            </Txt>
             <View style={styles.leave}>
-              <FromText source={source} part="leave" as="body" ink={color.cream}>
+              <Txt as="body" tone="cream" numberOfLines={1}>
                 {words.leave}
-              </FromText>
+              </Txt>
               <Txt tone="cream">{words.over}</Txt>
             </View>
           </View>
           <View style={styles.cost}>
-            <FromText source={source} part="price" as="heading" ink={color.cream} style={styles.right}>
+            <Txt as="heading" tone="cream" numberOfLines={1} style={styles.right}>
               {rupees(offer.price)}
-            </FromText>
+            </Txt>
             <Txt as="small" tone="creamDim">
               per person
             </Txt>
           </View>
         </View>
-      </View>
+      </OnPhoto>
     </Press>
   );
 }

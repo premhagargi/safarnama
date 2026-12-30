@@ -1,10 +1,11 @@
 /**
  * Shared element transitions.
  *
- * Opening a trip never swaps the page. Whatever is on both screens (the photo,
- * the place, the dates, the price) lifts off the card and moves to its new
- * spot, while only the new content comes in around it. Back plays the same
- * thing in reverse, onto the same card at the same scroll position.
+ * Opening a trip never swaps the page. The photo and the place's name lift off
+ * the card and move to their new spot, while only the new content comes in
+ * around them. Back plays the same thing in reverse, onto the same card at the
+ * same scroll position. Two things travel and no more: dates and prices flying
+ * past each other are hard to follow, and each one is more for a phone to move.
  *
  * How it works: the list stays mounted under the new screen, which is see-through.
  * The parts on the card are measured at the moment of the tap. The new screen
@@ -17,13 +18,13 @@
  * finger the way this can, and they do nothing on the web, where we test.
  */
 import { useEffect, useRef, type ReactNode } from "react";
-import type { HostInstance, StyleProp, TextProps, ViewStyle } from "react-native";
+import type { HostInstance, StyleProp, TextProps, ViewProps, ViewStyle } from "react-native";
 import Animated, { makeMutable, useAnimatedStyle } from "react-native-reanimated";
 import { growth } from "~/ui/Txt";
 import { type, type TypeName } from "~/theme/tokens";
 import type { Box } from "./math";
 
-export type Part = "photo" | "place" | "dates" | "leave" | "price";
+export type Part = "photo" | "place";
 
 /** How a part looked where it came from. */
 export interface Look {
@@ -44,6 +45,9 @@ let waiting: Flight | null = null;
 
 /** The card whose parts are away on another screen, so it leaves gaps rather than doubles. */
 export const away = makeMutable<string | null>(null);
+
+/** The big card whose photo now lies wholly under the one that is moving, so nothing of it is left behind. */
+export const covered = makeMutable<string | null>(null);
 
 export function boxOf(node: HostInstance | null): Box | null {
   const rect = (node as unknown as { getBoundingClientRect?: () => Box } | null)?.getBoundingClientRect?.();
@@ -86,10 +90,10 @@ function useSourcePart(source: string, part: Part, look: Look) {
       if (parts.size === 0 && cards.get(source) === parts) cards.delete(source);
     };
   }, [source, part, radius, fontSize, color, soft]);
-  // The big card's photo is the next screen's photo, in the same place. It stays, and the new one fades in over
-  // it unseen, so the words around it fade instead of vanishing.
+  // The big card's photo is the next screen's photo, in the same place. It stays until the new one has faded in
+  // over it unseen, so there is never a gap.
   const stays = part === "photo" && soft === true;
-  const gone = useAnimatedStyle(() => ({ opacity: !stays && away.get() === source ? 0 : 1 }));
+  const gone = useAnimatedStyle(() => ({ opacity: (stays ? covered : away).get() === source ? 0 : 1 }));
   return { ref, gone };
 }
 
@@ -98,6 +102,16 @@ export function From({ source, part, look = {}, style, children }: { source: str
   const { ref, gone } = useSourcePart(source, part, look);
   return (
     <Animated.View ref={ref} collapsable={false} style={[style, gone]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** What sits on a big card's photo and doesn't travel. It goes with the photo it was on. */
+export function OnPhoto({ source, style, children, ...rest }: { source: string; style?: StyleProp<ViewStyle>; children: ReactNode } & Pick<ViewProps, "pointerEvents">) {
+  const gone = useAnimatedStyle(() => ({ opacity: covered.get() === source ? 0 : 1 }));
+  return (
+    <Animated.View {...rest} style={[style, gone]}>
       {children}
     </Animated.View>
   );

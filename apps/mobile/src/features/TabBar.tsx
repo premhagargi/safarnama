@@ -54,12 +54,15 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <Animated.View style={[styles.hold, { bottom: lift }, aside]} pointerEvents="box-none">
       <View style={fixed ? [styles.fixed, { width: wide, height: FIXED + bottom, paddingBottom: bottom + EDGE }] : [styles.pill, { width: wide }]} accessibilityRole="tablist">
         <Animated.View style={[fixed ? styles.fixedMarker : styles.marker, { width: slot }, marker]} pointerEvents="none" />
-        {shown.map(({ route, place }) => {
+        {shown.map(({ route, place }, i) => {
           const here = route.key === hereKey;
           const ink = here ? color.action : color.inkSoft;
           const press = () => {
+            // Off with the finger, not once the page behind it is built.
+            if (!here && !calm) x.set(withSpring(i * slot, SLIDE));
             const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!here && !event.defaultPrevented) navigateToTab(route.key);
+            if (event.defaultPrevented) x.set(withSpring(Math.max(at, 0) * slot, SLIDE));
+            else if (!here) navigateToTab(route.key);
           };
           return (
             <Press key={route.key} onPress={press} give={0.92} accessibilityRole="tab" accessibilityLabel={place.title} accessibilityState={{ selected: here }} style={styles.tab}>

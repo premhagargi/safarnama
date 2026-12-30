@@ -23,6 +23,7 @@ import { Button } from "~/ui/Button";
 import { Fold } from "~/ui/Fold";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
+import { useParts } from "~/ui/later";
 import { Ghost, Trouble } from "~/ui/States";
 import { Txt } from "~/ui/Txt";
 import { EnquiryForm } from "../ask/EnquiryForm";
@@ -53,6 +54,8 @@ export default function HomeTab() {
   const dark = usePast(tall - top - 60, scroll);
   const { pulling, refresh } = usePull(() => Promise.all([client.refetchQueries({ queryKey: ["catalogue"] }, { throwOnError: true }), client.refetchQueries({ queryKey: ["live"] }, { throwOnError: true })]));
   const card = useSampleCard();
+  // The photo and the next trips fill the first screens. The sections under them are built after, one at a time.
+  const parts = useParts(8, 1);
 
   return (
     <ScrollProvider value={scroll}>
@@ -69,70 +72,84 @@ export default function HomeTab() {
           <HomeHero />
           <Upcoming />
 
-          <Section kicker="What we do" lead="Three ways to" rest="travel with us." intro="Join a tour or book a vacation. The club follows.">
-            <View>
-              {DOORS.map((d, i) => (
-                <Press key={d.title} onPress={go(d.to)} give={0.985} accessibilityLabel={`${d.title}. ${d.line}`} style={[styles.door, i > 0 && styles.doorRule]}>
-                  <Image source={d.photo} style={styles.doorPhoto} contentFit="cover" />
-                  <View style={styles.doorWords}>
-                    <View style={styles.doorName}>
-                      <Txt as="door">{d.title}</Txt>
-                      <Icon name="chevronRight" size={18} color={color.inkMuted} />
+          {parts > 1 ? (
+            <Section kicker="What we do" lead="Three ways to" rest="travel with us." intro="Join a tour or book a vacation. The club follows.">
+              <View>
+                {DOORS.map((d, i) => (
+                  <Press key={d.title} onPress={go(d.to)} give={0.985} accessibilityLabel={`${d.title}. ${d.line}`} style={[styles.door, i > 0 && styles.doorRule]}>
+                    <Image source={d.photo} style={styles.doorPhoto} contentFit="cover" />
+                    <View style={styles.doorWords}>
+                      <View style={styles.doorName}>
+                        <Txt as="door">{d.title}</Txt>
+                        <Icon name="chevronRight" size={18} color={color.inkMuted} />
+                      </View>
+                      <Txt as="label" tone="soft" style={styles.doorLine}>
+                        {d.line}
+                      </Txt>
+                      <Txt as="small" tone="muted">
+                        {d.meta}
+                      </Txt>
                     </View>
-                    <Txt as="label" tone="soft" style={styles.doorLine}>
-                      {d.line}
-                    </Txt>
-                    <Txt as="small" tone="muted">
-                      {d.meta}
-                    </Txt>
-                  </View>
-                </Press>
+                  </Press>
+                ))}
+              </View>
+            </Section>
+          ) : null}
+
+          {parts > 2 ? (
+            <Section kicker="Joining" lead="The club is" rest="earned, not bought." onTop={(y) => joinTop.set(y)}>
+              <JoinSteps sectionTop={joinTop} />
+              <Join />
+            </Section>
+          ) : null}
+
+          {parts > 3 ? (
+            <Section deep kicker="At the end" lead="A card with" rest="your name on it." intro="Every destination has a number. On the last night, your host gives you a card with that number, your name and your dates. It’s yours to keep.">
+              {card.place ? <CardTurn place={card.place} trip={card.trip} tripName="The High Desert" dates={card.dates} from="Delhi" /> : null}
+              <LinkArrow label="How the card works" onPress={go("/about")} />
+            </Section>
+          ) : null}
+
+          {parts > 4 ? (
+            <Section kicker="What you get" lead="What you can" rest="count on." quiet>
+              <Ledger rows={PROMISES} strong />
+            </Section>
+          ) : null}
+
+          {parts > 5 ? (
+            <Section kicker="Stories" lead="Read before" rest="you go." quiet>
+              {STORIES.slice(0, 3).map((s) => (
+                <StoryCard key={s.slug} story={s} list="home" />
               ))}
-            </View>
-          </Section>
+              <LinkArrow tone="ink" label="All stories" onPress={go("/stories")} />
+            </Section>
+          ) : null}
 
-          <Section kicker="Joining" lead="The club is" rest="earned, not bought." onTop={(y) => joinTop.set(y)}>
-            <JoinSteps sectionTop={joinTop} />
-            <Join />
-          </Section>
+          {parts > 6 ? (
+            <Section kicker="Before you ask" lead="Common" rest="questions." quiet>
+              <View>
+                {QUESTIONS.map((f) => (
+                  <Fold key={f.q} title={f.q} plus>
+                    <Txt tone="soft">{f.a}</Txt>
+                  </Fold>
+                ))}
+              </View>
+              <View style={styles.pills}>
+                <PaperPill label="Help" onPress={go("/help")} />
+                <PaperPill label="Cancellation policy" onPress={() => void openPage("policies/cancellation")} />
+              </View>
+            </Section>
+          ) : null}
 
-          <Section deep kicker="At the end" lead="A card with" rest="your name on it." intro="Every destination has a number. On the last night, your host gives you a card with that number, your name and your dates. It’s yours to keep.">
-            {card.place ? <CardTurn place={card.place} trip={card.trip} tripName="The High Desert" dates={card.dates} from="Delhi" /> : null}
-            <LinkArrow label="How the card works" onPress={go("/about")} />
-          </Section>
+          {parts > 7 ? (
+            <Section deep kicker="Ask us" lead="Not sure" rest="where to go?" intro="Tell us what you like and when you’re free. A real person replies, usually within a day.">
+              <Panel style={styles.form}>
+                <EnquiryForm from="home" />
+              </Panel>
+            </Section>
+          ) : null}
 
-          <Section kicker="What you get" lead="What you can" rest="count on." quiet>
-            <Ledger rows={PROMISES} strong />
-          </Section>
-
-          <Section kicker="Stories" lead="Read before" rest="you go." quiet>
-            {STORIES.slice(0, 3).map((s) => (
-              <StoryCard key={s.slug} story={s} list="home" />
-            ))}
-            <LinkArrow tone="ink" label="All stories" onPress={go("/stories")} />
-          </Section>
-
-          <Section kicker="Before you ask" lead="Common" rest="questions." quiet>
-            <View>
-              {QUESTIONS.map((f) => (
-                <Fold key={f.q} title={f.q} plus>
-                  <Txt tone="soft">{f.a}</Txt>
-                </Fold>
-              ))}
-            </View>
-            <View style={styles.pills}>
-              <PaperPill label="Help" onPress={go("/help")} />
-              <PaperPill label="Cancellation policy" onPress={() => void openPage("policies/cancellation")} />
-            </View>
-          </Section>
-
-          <Section deep kicker="Ask us" lead="Not sure" rest="where to go?" intro="Tell us what you like and when you’re free. A real person replies, usually within a day.">
-            <Panel style={styles.form}>
-              <EnquiryForm from="home" />
-            </Panel>
-          </Section>
-
-          <SiteFoot room={room} />
+          {parts > 7 ? <SiteFoot room={room} /> : <View style={{ height: 600 }} />}
         </KeyboardAwareScrollView>
         <HomeBar scroll={scroll} turn={tall - top - 60} />
       </View>

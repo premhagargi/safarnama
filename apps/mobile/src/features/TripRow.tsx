@@ -1,10 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import { rupees } from "~/lib/money";
 import type { Offer, OriginCity } from "~/lib/trips";
-import { From, FromText } from "~/morph/source";
+import { From } from "~/morph/source";
 import { useFrame } from "~/theme/frame";
-import { color, radius, space } from "~/theme/tokens";
+import { radius, space } from "~/theme/tokens";
 import { Press } from "~/ui/Press";
+import { Txt } from "~/ui/Txt";
 import { offerWords } from "./OfferWords";
 import { openTrip } from "./openTrip";
 import { SaveButton } from "./SaveButton";
@@ -32,18 +33,19 @@ export function TripRow({ offer, list }: { offer: Offer & { city?: OriginCity };
           <TripPhoto photo={photo} tone={trip.tone} />
         </From>
         <View style={styles.words}>
-          <FromText source={source} part="place" as="row" ink={color.ink}>
+          {/* Beside the photo, not on it, so it stays with the row and only the photo leaves. */}
+          <Txt as="row" numberOfLines={1}>
             {words.place}
-          </FromText>
-          <FromText source={source} part="dates" as="small" ink={color.inkMuted}>
+          </Txt>
+          <Txt as="small" tone="muted" numberOfLines={1}>
             {words.dates}
-          </FromText>
-          <FromText source={source} part="leave" as="small" ink={color.inkMuted}>
+          </Txt>
+          <Txt as="small" tone="muted" numberOfLines={1}>
             {words.leave}
-          </FromText>
-          <FromText source={source} part="price" as="strong" ink={color.ink} style={styles.price}>
+          </Txt>
+          <Txt as="strong" numberOfLines={1} style={styles.price}>
             {rupees(offer.price)}
-          </FromText>
+          </Txt>
         </View>
       </Press>
       <SaveButton slug={trip.slug} place={words.place} on="row" />

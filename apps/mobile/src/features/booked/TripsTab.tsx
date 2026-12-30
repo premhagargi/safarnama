@@ -9,7 +9,7 @@ import { useCatalogue } from "~/lib/catalogue";
 import { usePull } from "~/lib/pull";
 import { useGuest } from "~/lib/session";
 import { splitName } from "~/lib/trips";
-import { From, FromText, lift } from "~/morph/source";
+import { From, lift } from "~/morph/source";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
@@ -121,15 +121,15 @@ function BookedRow({ booking }: { booking: Booking }) {
         )}
       </View>
       <View style={styles.words}>
-        <FromText source={source} part="place" as="row" ink={color.ink}>
+        <Txt as="row" numberOfLines={1}>
           {place}
-        </FromText>
-        <FromText source={source} part="dates" as="small" ink={color.inkMuted}>
+        </Txt>
+        <Txt as="small" tone="muted" numberOfLines={1}>
           {dates}
-        </FromText>
-        <FromText source={source} part="leave" as="small" ink={color.inkMuted}>
+        </Txt>
+        <Txt as="small" tone="muted" numberOfLines={1}>
           {when}
-        </FromText>
+        </Txt>
         {needs ? (
           <Txt as="smallStrong" tone="action" numberOfLines={2} style={styles.needs}>
             {needs}

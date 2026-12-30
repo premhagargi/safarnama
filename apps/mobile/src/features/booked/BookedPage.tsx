@@ -29,13 +29,14 @@ import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { RowLink } from "~/ui/RowLink";
 import { Ghost } from "~/ui/States";
+import { useParts } from "~/ui/later";
 import { toast } from "~/ui/toast";
 import { Txt } from "~/ui/Txt";
 import { AskCard } from "../notify/AskCard";
 import { shareTrip } from "../trip/shareTrip";
 import { TripHero } from "../trip/TripHero";
 import { DayByDay } from "../trip/TripSections";
-import { namesOf, placeOf, useDocs, viewOf, whenWords, type Booking } from "./bookings";
+import { namesOf, placeOf, useDocs, viewOf, type Booking } from "./bookings";
 import { Steps } from "./Steps";
 import { SplitPart, usePayShare } from "./SplitPart";
 
@@ -48,7 +49,9 @@ type Refresh = (opts?: { throwOnError: boolean }) => Promise<unknown>;
 export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** They paid a moment ago. */ fresh: boolean; refresh: Refresh }) {
   const insets = useSafeAreaInsets();
   const { hero } = useFrame();
-  const { t, scroll, close } = useMorph();
+  const { t, scroll, close, settled } = useMorph();
+  // What happens next comes with the photo; the plan and the papers are built once it has landed.
+  const parts = useParts(3, 0, settled);
   const { page, edge } = useDragBack();
   const { data } = useCatalogue();
   const docs = useDocs(booking);
@@ -100,7 +103,7 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
             contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}
             refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} colors={[color.action]} progressViewOffset={barHeight} />}
           >
-            {trip ? <TripHero trip={trip} words={{ place, tagline: "", dates, leave: whenWords(view, place), over: "" }} /> : <View style={{ height: barHeight }} />}
+            {trip ? <TripHero trip={trip} words={{ place, dates }} /> : <View style={{ height: barHeight }} />}
             <Arrive style={styles.body}>
               <View style={[styles.panel, { backgroundColor: GROUND[view.tone] }]} accessibilityLiveRegion="polite">
                 {fresh ? <Settled place={place} /> : null}
@@ -111,11 +114,11 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
                 <NextAct booking={booking} stage={view.stage} slug={trip?.slug} refresh={refresh} />
               </View>
 
-              {booking.status === "CONFIRMED" && view.stage !== "done" && !waiting ? (
+              {parts > 0 && booking.status === "CONFIRMED" && view.stage !== "done" && !waiting ? (
                 <AskCard what={docs.data ? `When a ${docs.data.visa ? "passport or visa" : "document"} is due, when to set off, and if anything changes.` : "When to set off, what each morning starts with, and if anything changes."} />
               ) : null}
 
-              {booking.split && !["CANCELLED", "EXPIRED", "REFUNDED"].includes(booking.status) ? (
+              {parts > 0 && booking.split && !["CANCELLED", "EXPIRED", "REFUNDED"].includes(booking.status) ? (
                 <View style={styles.part}>
                   <SplitPart bookingNumber={booking.bookingNumber} refresh={() => refresh()} />
                 </View>
@@ -136,7 +139,7 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
                 </View>
               ) : null}
 
-              {trip && view.stage !== "closed" ? (
+              {parts > 1 && trip && view.stage !== "closed" ? (
                 <View style={styles.part}>
                   <Txt as="title" accessibilityRole="header">
                     Day by day
@@ -145,6 +148,8 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
                 </View>
               ) : null}
 
+              {parts > 2 ? (
+              <>
               <View style={styles.part}>
                 <Txt as="title" accessibilityRole="header">
                   Your booking
@@ -172,6 +177,8 @@ export function BookedPage({ booking, fresh, refresh }: { booking: Booking; /** 
                 <RowLink icon="phone" title="Call us" detail={PHONE.display} onPress={() => void call()} />
                 {["set", "act", "eve", "pay"].includes(view.stage) ? <RowLink icon="close" title="Cancel this trip" detail="See what you’d get back first" onPress={() => router.push({ pathname: "/cancel/[number]", params: { number: booking.bookingNumber } })} /> : null}
               </View>
+              </>
+              ) : null}
             </Arrive>
           </Animated.ScrollView>
         </GestureDetector>

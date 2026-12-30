@@ -4,7 +4,9 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native"
 import { openPage } from "~/lib/openPage";
 import { useCatalogue } from "~/lib/catalogue";
 import { useRating } from "~/lib/reviews";
-import { isOwnWay, type CatalogueTrip, type OriginCity } from "~/lib/trips";
+import { isOwnWay, splitName, type CatalogueTrip, type OriginCity } from "~/lib/trips";
+import { Arrive, ToText } from "~/morph/target";
+import { useFrame } from "~/theme/frame";
 import { color, radius } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
@@ -42,7 +44,7 @@ function Underlined({ label, onPress, expanded }: { label: string; onPress: () =
   );
 }
 
-/** City and region, rating, the two facts that matter first, the one-line promise and the tags. */
+/** City and region, the name, rating, the two facts that matter first, the one-line promise and the tags. The place's name comes from the card. */
 export function TripHeader({ trip, city, cities, onCity, onReviews }: { trip: CatalogueTrip; city: OriginCity; /** Where this trip still has seats from. */ cities: OriginCity[]; onCity: (c: OriginCity) => void; onReviews: () => void }) {
   const { data } = useCatalogue();
   const rating = useRating(trip.slug);
@@ -60,13 +62,15 @@ export function TripHeader({ trip, city, cities, onCity, onReviews }: { trip: Ca
     <View style={styles.header}>
       <View style={styles.where}>
         {dest ? (
-          <Txt as="kicker" style={look.meta}>
-            {dest.city}, {dest.region}
-          </Txt>
+          <Arrive rise={0}>
+            <Txt as="kicker" style={look.meta}>
+              {dest.city}, {dest.region}
+            </Txt>
+          </Arrive>
         ) : null}
-        <Txt as="display" accessibilityRole="header" style={look.name}>
-          {trip.name}
-        </Txt>
+        <TripName name={trip.name} />
+      </View>
+      <Arrive style={[styles.under, rating ? styles.close : null]}>
         {rating ? (
           <Press onPress={onReviews} accessibilityHint="Goes to the reviews" style={styles.rating} accessibilityLabel={`Rated ${rating.average.toFixed(1)} out of 5 by ${rating.count} ${rating.count === 1 ? "guest" : "guests"}`}>
             <Stars rating={rating.average} size={17} />
@@ -78,7 +82,6 @@ export function TripHeader({ trip, city, cities, onCity, onReviews }: { trip: Ca
             </View>
           </Press>
         ) : null}
-      </View>
 
       <View style={styles.facts}>
         <View style={styles.fact} accessible>
@@ -111,6 +114,34 @@ export function TripHeader({ trip, city, cities, onCity, onReviews }: { trip: Ca
           </View>
         ))}
       </View>
+      </Arrive>
+    </View>
+  );
+}
+
+/**
+ * "Varanasi: River and Ritual". The place travels here from the card and lands exactly on its own word:
+ * the whole name is set as one text, so it breaks where it should, with that word left clear in it.
+ */
+function TripName({ name }: { name: string }) {
+  const { place } = splitName(name);
+  const whole = name.startsWith(place);
+  const { hero } = useFrame();
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={name}>
+      <Arrive rise={0} after={0.7}>
+        <Txt as="display" style={look.name}>
+          {whole ? <Txt as="display" style={[look.name, styles.clear]}>{place}</Txt> : null}
+          {whole ? name.slice(place.length) : name}
+        </Txt>
+      </Arrive>
+      {whole ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <ToText as="display" face={look.name} ink={color.ink} edge={hero}>
+            {place}
+          </ToText>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -255,8 +286,13 @@ export function Questions({ trip }: { trip: CatalogueTrip }) {
 
 const styles = StyleSheet.create({
   section: { paddingHorizontal: SIDE, paddingTop: BETWEEN, gap: UNDER },
-  header: { paddingHorizontal: SIDE, paddingTop: 6, gap: 20 },
+  // Over the photo, so the place can come off it.
+  header: { zIndex: 2, paddingHorizontal: SIDE, paddingTop: 6, gap: 20 },
   where: { gap: 8 },
+  under: { gap: 20 },
+  /** The rating belongs to the name. */
+  close: { marginTop: -12 },
+  clear: { color: "transparent" },
   rating: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40, alignSelf: "flex-start" },
   reviews: { alignSelf: "center", borderBottomColor: color.inkMuted },
   facts: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.paperLine },

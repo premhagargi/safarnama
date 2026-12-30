@@ -3,11 +3,11 @@ import { type ReactNode } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import Animated, { useAnimatedScrollHandler, useAnimatedStyle } from "react-native-reanimated";
+import Animated, { FadeIn, useAnimatedScrollHandler, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CatalogueTrip } from "~/lib/trips";
 import { between } from "~/morph/math";
-import { Arrive, ToPhoto, useDragBack, useMorph } from "~/morph/target";
+import { ToPhoto, useDragBack, useMorph } from "~/morph/target";
 import { color, space } from "~/theme/tokens";
 import { RoundButton } from "~/ui/Button";
 import { Txt } from "~/ui/Txt";
@@ -15,11 +15,11 @@ import { TopShade, TripPhoto } from "../TripPhoto";
 import { ScrollProvider } from "./scroll";
 import { usePast } from "./SitePage";
 
-/** A page that grows out of the card it was tapped on: the photo travels to the top, the rest comes in under it. */
+/** A page that grows out of the card it was tapped on: the photo travels to the top, then the rest is built and comes in under it. */
 export function Unfold({ trip, shape, title, over, right, children }: { /** Whose lead photo it wears. */ trip: CatalogueTrip | undefined; /** Width over height, the same as on the card. */ shape: number; title: string; /** Words that sit on the photo. */ over?: ReactNode; right?: ReactNode; children: ReactNode }) {
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
-  const { t, scroll, close, ready } = useMorph();
+  const { t, scroll, close, ready, settled } = useMorph();
   const { page, edge } = useDragBack();
   const tall = Math.round(width / shape);
   const bar = top + 60;
@@ -41,12 +41,16 @@ export function Unfold({ trip, shape, title, over, right, children }: { /** Whos
             <KeyboardAwareScrollView bottomOffset={96} onScroll={onScroll} scrollEventThrottle={16} bounces={false} overScrollMode="never" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottom + space.xl }}>
               <View style={{ width, height: tall, zIndex: 1 }}>
                 <ToPhoto style={StyleSheet.absoluteFill}>
-                  <Animated.View style={[StyleSheet.absoluteFill, sink]}>{photo && trip ? <TripPhoto photo={photo} tone={trip.tone} width={width} soft={Boolean(over)} arriving={t} onReady={ready} /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: trip?.tone ?? "#d8c7b2" }]} />}</Animated.View>
+                  <Animated.View style={[StyleSheet.absoluteFill, sink]}>{photo && trip ? <TripPhoto photo={photo} tone={trip.tone} width={settled ? width : 0} soft={Boolean(over)} arriving={t} onReady={ready} /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: trip?.tone ?? "#d8c7b2" }]} />}</Animated.View>
                   <TopShade height={top + 80} arriving={t} />
                 </ToPhoto>
                 {over ? <View style={styles.over}>{over}</View> : null}
               </View>
-              <Arrive style={styles.paper}>{children}</Arrive>
+              {settled ? (
+                <Animated.View entering={FadeIn.duration(220)} style={styles.paper}>
+                  {children}
+                </Animated.View>
+              ) : null}
             </KeyboardAwareScrollView>
           </GestureDetector>
           <View style={[styles.top, { height: bar, paddingTop: top + space.s }]} pointerEvents="box-none">

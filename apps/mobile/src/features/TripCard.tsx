@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { rupees } from "~/lib/money";
 import { useRating } from "~/lib/reviews";
 import { isOwnWay, openCities, type Live, type NextOffer, type OriginCity } from "~/lib/trips";
-import { From, FromText } from "~/morph/source";
+import { From, FromText, OnPhoto } from "~/morph/source";
 import { useFrame } from "~/theme/frame";
 import { color, radius, space } from "~/theme/tokens";
 import { Icon } from "~/ui/Icon";
@@ -51,16 +51,16 @@ export const TripCard = memo(function TripCard({ offer, live, list, width }: { o
           <From source={source} part="photo" look={{ radius: 20, soft: true }} style={[StyleSheet.absoluteFill, styles.photo]}>
             <TripPhoto photo={photo} tone={trip.tone} width={inside} soft />
           </From>
-          <View style={styles.badge}>
+          <OnPhoto source={source} style={styles.badge}>
             <Txt as="tab" tone="cream">
               {trip.type === "tour" ? "Small group tour" : "Stay-led vacation"}
             </Txt>
-          </View>
-          <View style={styles.over} pointerEvents="none">
+          </OnPhoto>
+          <OnPhoto source={source} style={styles.over} pointerEvents="none">
             <View style={styles.when}>
-              <FromText source={source} part="dates" as="small" ink={color.cream}>
+              <Txt as="small" tone="cream" numberOfLines={1}>
                 {words.dates}
-              </FromText>
+              </Txt>
               <Txt as="small" tone="cream">
                 {`· ${trip.days} days`}
               </Txt>
@@ -73,7 +73,7 @@ export const TripCard = memo(function TripCard({ offer, live, list, width }: { o
                 {words.tagline}
               </Txt>
             ) : null}
-          </View>
+          </OnPhoto>
         </View>
         <View style={styles.body}>
           <View style={styles.line}>
@@ -91,9 +91,9 @@ export const TripCard = memo(function TripCard({ offer, live, list, width }: { o
           </View>
           <View style={styles.foot}>
             <View>
-              <FromText source={source} part="price" as="heading" ink={color.ink}>
+              <Txt as="heading" numberOfLines={1}>
                 {rupees(offer.price)}
-              </FromText>
+              </Txt>
               <Txt as="small" tone="muted">
                 per person
               </Txt>
@@ -105,9 +105,9 @@ export const TripCard = memo(function TripCard({ offer, live, list, width }: { o
           </View>
         </View>
       </Press>
-      <View style={styles.save}>
+      <OnPhoto source={source} style={styles.save}>
         <SaveButton slug={trip.slug} place={words.place} on="photo" />
-      </View>
+      </OnPhoto>
     </Frame>
   );
 });

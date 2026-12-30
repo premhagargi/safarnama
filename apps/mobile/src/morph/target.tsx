@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BackHandler, StyleSheet, useWindowDimensions, type HostInstance, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
+import { BackHandler, StyleSheet, Text, View, useWindowDimensions, type HostInstance, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
 import { useNativeGesture, usePanGesture, useSimultaneousGestures } from "react-native-gesture-handler";
 import Animated, {
-  interpolateColor,
+  useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withSpring,
@@ -16,7 +17,7 @@ import { FADE, RETURN, TRAVEL } from "~/theme/motion";
 import { color, type, type TypeName } from "~/theme/tokens";
 import { growth, ON_PHOTO } from "~/ui/Txt";
 import { between, pose, shouldClose, type Box } from "./math";
-import { away, boxOf, flying, landed, type Flight, type Part } from "./source";
+import { away, boxOf, covered, flying, landed, type Flight, type Part } from "./source";
 
 interface Morph {
   flight: Flight | null;
@@ -26,7 +27,12 @@ interface Morph {
   close: () => void;
   /** The photo is on screen here, so the card can let go of it. */
   ready: () => void;
+  /** The move is over. What can't be seen until then is built after it, so nothing holds the move up. */
+  settled: boolean;
 }
+
+/** How far into the move the photo here has wholly taken over from the big card's. */
+const COVERED = 0.06;
 
 const MorphContext = createContext<Morph | null>(null);
 
@@ -53,12 +59,21 @@ export function MorphScreen({ ground = color.surface, children }: { /** The page
   const scroll = useSharedValue(0);
   const leaving = useRef(false);
   const started = useRef(false);
+  const [settled, setSettled] = useState(false);
 
   const ready = useCallback(() => {
     if (started.current) return;
     started.current = true;
     if (flight) away.set(flight.source);
-    t.set(calm ? withTiming(1, FADE) : withSpring(1, TRAVEL));
+    // Also when a finger took hold of the page on the way, but not when the guest is already going back.
+    const arrived = () => {
+      if (!leaving.current) setSettled(true);
+    };
+    const done = () => {
+      "worklet";
+      scheduleOnRN(arrived);
+    };
+    t.set(calm ? withTiming(1, FADE, done) : withSpring(1, TRAVEL, done));
   }, [calm, flight, t]);
 
   useEffect(() => {
@@ -70,6 +85,20 @@ export function MorphScreen({ ground = color.surface, children }: { /** The page
       if (flight && away.get() === flight.source) away.set(null);
     };
   }, [flight, ready]);
+
+  // A big card lets go of its photo once this one covers it, and takes it back for the last moment of the way home.
+  const big = flight?.parts.photo?.look.soft ? flight.source : null;
+  useAnimatedReaction(
+    () => t.get() >= COVERED,
+    (now, before) => {
+      if (!big || now === before) return;
+      if (now) covered.set(big);
+      else if (covered.get() === big) covered.set(null);
+    }
+  );
+  useEffect(() => () => {
+    if (big && covered.get() === big) covered.set(null);
+  }, [big]);
 
   const close = useCallback(() => {
     if (leaving.current) return;
@@ -94,7 +123,7 @@ export function MorphScreen({ ground = color.surface, children }: { /** The page
   );
 
   return (
-    <MorphContext.Provider value={{ flight, t, scroll, close, ready }}>
+    <MorphContext.Provider value={{ flight, t, scroll, close, ready, settled }}>
       <Backdrop ground={ground} />
       {children}
     </MorphContext.Provider>
@@ -108,7 +137,7 @@ function Backdrop({ ground }: { ground: string }) {
   return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: ground }, style]} />;
 }
 
-function useLanding(part: Part, fixed: boolean, during: readonly [number, number], startScale: (from: Box, to: Box) => number) {
+function useLanding(part: Part, startScale: (from: Box, to: Box) => number) {
   const { flight, t, scroll } = useMorph();
   const ref = useRef<HostInstance>(null);
   const to = useSharedValue<Box | null>(null);
@@ -120,17 +149,16 @@ function useLanding(part: Part, fixed: boolean, during: readonly [number, number
   const source = flight?.source ?? null;
   const style = useAnimatedStyle(() => {
     const now = t.get();
-    if (!box) return { opacity: between(now, 0.5, 1), transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
+    // Nothing to travel from: it comes in once the photo has reached the place where it stands.
+    if (!box) return { opacity: between(now, 0.75, 1), transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
     const place = to.get();
     // Unseen until it can sit exactly over the card.
     if (!place || (now === 0 && away.get() !== source)) return { opacity: 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
-    const p = pose(between(now, during[0], during[1]), box, place, startScale(box, place), fixed ? 0 : scroll.get());
+    const p = pose(now, box, place, startScale(box, place), scroll.get());
     return { opacity: 1, transform: [{ translateX: p.translateX }, { translateY: p.translateY }, { scale: p.scale }] };
   });
   return { ref, from, to, style };
 }
-
-const WHOLE = [0, 1] as const;
 
 const byWidth = (from: Box, to: Box) => {
   "worklet";
@@ -140,7 +168,7 @@ const byWidth = (from: Box, to: Box) => {
 /** The photo, landing. Its corners go from the card's to `radius`, counted against the scale so they look right all the way. */
 export function ToPhoto({ radius = 0, style, children }: { radius?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const { t } = useMorph();
-  const { ref, from, to, style: moving } = useLanding("photo", false, WHOLE, byWidth);
+  const { ref, from, to, style: moving } = useLanding("photo", byWidth);
   const start = from?.look.radius ?? radius;
   const box = from?.box;
   const stays = from?.look.soft === true;
@@ -151,8 +179,9 @@ export function ToPhoto({ radius = 0, style, children }: { radius?: number; styl
     const k = k0 + (1 - k0) * now;
     return { borderRadius: (start + (radius - start) * now) / k };
   });
-  // Over the very same photo, this one can fade in without being seen to.
-  const cover = useAnimatedStyle(() => (stays ? { opacity: between(t.get(), 0, 0.3) } : {}));
+  // Over the very same photo, this one can fade in without being seen to. All of it before the photo has
+  // moved more than a hair, or there would be two of them.
+  const cover = useAnimatedStyle(() => (stays ? { opacity: between(t.get(), 0, COVERED) } : {}));
   return (
     <Animated.View ref={ref} collapsable={false} style={[styles.corner, styles.clip, style, corners, moving, cover]}>
       {children}
@@ -161,30 +190,54 @@ export function ToPhoto({ radius = 0, style, children }: { radius?: number; styl
 }
 
 /**
- * A line of text, landing. `fixed` is for parts outside the scrolling page, like the price bar.
- * `during` is the stretch of the move it travels in. A line that crosses the screen goes in the gap between the
- * list leaving and the page arriving, so it never runs over other words.
+ * The place's name, landing. If it is another colour here, the old one fades out over the new one
+ * just as the words cross the photo's lower edge, which stands at `edge` once everything has landed.
+ * Changing the colour itself would draw the words again on every frame.
  */
-export function ToText({ part, as, ink, fixed = false, during = WHOLE, style, children, ...text }: { part: Part; as: TypeName; ink: string; fixed?: boolean; during?: readonly [number, number]; style?: StyleProp<ViewStyle> } & Omit<TextProps, "style">) {
+export function ToText({ as, face, ink, edge = 0, style, children, ...text }: { as: TypeName; /** Where the page has its own size for it. */ face?: TextStyle; ink: string; edge?: number; style?: StyleProp<ViewStyle> } & Omit<TextProps, "style">) {
   const { t, flight } = useMorph();
-  const size = type[as].fontSize;
-  const from = flight?.parts[part]?.look;
+  const size = face?.fontSize ?? type[as].fontSize;
+  const from = flight?.parts.place?.look;
   const k0 = (from?.fontSize ?? size) / size;
-  const { ref, style: moving } = useLanding(part, fixed, during, () => {
+  const { ref, to, style: moving } = useLanding("place", () => {
     "worklet";
     return k0;
   });
   const startInk = from?.color ?? ink;
-  // The colour changes over a short stretch, where the words cross from the page to the photo or back.
-  const [a, b] = fixed ? [during[0], during[0] + 0.1] : [0.22, 0.42];
-  const inked = useAnimatedStyle(() => ({ color: interpolateColor(t.get(), [a, b], [startInk, ink]) }));
+  const words = [type[as], face];
+  const name = flight?.parts.place?.box;
+  const photo = flight?.parts.photo?.box;
+  const over = name && photo ? photo.y + photo.height - (name.y + name.height / 2) : 0;
+  // Where on the way the middle of the words meets the photo's edge.
+  const crossing = useDerivedValue(() => {
+    const place = to.get();
+    if (!place || !edge) return 0.4;
+    const past = place.y + place.height / 2 - edge;
+    return over > 0 && past > 0 ? over / (over + past) : 0.4;
+  });
   return (
     <Animated.View ref={ref} collapsable={false} style={[styles.corner, styles.hug, style, moving]}>
-      <Animated.Text maxFontSizeMultiplier={growth(as)} numberOfLines={1} {...text} style={[type[as], ink === color.cream && ON_PHOTO, inked]}>
-        {children}
-      </Animated.Text>
+      <Fade t={t} at={crossing} still={startInk === ink} to={1}>
+        <Text maxFontSizeMultiplier={growth(as)} {...text} style={[words, { color: ink }, ink === color.cream && ON_PHOTO]}>
+          {children}
+        </Text>
+      </Fade>
+      {startInk === ink ? null : (
+        <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Fade t={t} at={crossing} to={0}>
+            <Text maxFontSizeMultiplier={growth(as)} style={[words, { color: startInk }, startInk === color.cream && ON_PHOTO]}>
+              {children}
+            </Text>
+          </Fade>
+        </View>
+      )}
     </Animated.View>
   );
+}
+
+function Fade({ t, at, to, still = false, children }: { t: SharedValue<number>; at: SharedValue<number>; to: 0 | 1; still?: boolean; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: still ? 1 : to === 1 ? between(t.get(), at.get() - 0.1, at.get() + 0.02) : 1 - between(t.get(), at.get() - 0.04, at.get() + 0.08) }));
+  return still ? children : <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /** What is new on this screen. It rises a little into place once the shared parts are on their way. */

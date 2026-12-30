@@ -17,6 +17,7 @@ import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Ghost, Notice, Trouble } from "~/ui/States";
+import { useParts } from "~/ui/later";
 import { Txt } from "~/ui/Txt";
 
 export default function Saved() {
@@ -36,6 +37,8 @@ export default function Saved() {
     const offer = trip ? nextOffer(trip, city, live) : null;
     return offer ? [offer] : [];
   });
+  // A screenful first, then the rest behind it, so the tab opens on the tap.
+  const parts = useParts(Math.ceil(kept.length / 3), 0);
   const closed = catalogue.data ? trips.filter((t) => saved.includes(t.slug) && !kept.some((o) => o.trip.slug === t.slug)) : [];
 
   return (
@@ -53,7 +56,7 @@ export default function Saved() {
           <Button label="Find a trip" onPress={() => router.navigate("/")} />
         </Notice>
       ) : catalogue.data ? (
-        kept.map((o) => (
+        kept.slice(0, 4 + parts * 3).map((o) => (
           <Animated.View key={o.trip.slug} layout={LinearTransition.duration(240)} exiting={FadeOut.duration(160)}>
             <TripRow offer={o} list="saved" />
             <Press onPress={() => router.push({ pathname: "/note/[slug]", params: { slug: o.trip.slug } })} accessibilityLabel={notes[o.trip.slug] ? `Your note: ${notes[o.trip.slug]}. Change it` : `Add a note on ${splitName(o.trip.name).place}`} style={[styles.note, notes[o.trip.slug] ? styles.written : null]}>

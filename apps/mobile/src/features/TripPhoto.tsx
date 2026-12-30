@@ -7,7 +7,7 @@ import type { CataloguePhoto } from "@/data/catalogue-types";
 import { photoUrl } from "~/lib/photos";
 import { between } from "~/morph/math";
 import { color, radius } from "~/theme/tokens";
-import { SoftFromTop } from "~/ui/Soft";
+import { SOFT_BLUR, SoftFromTop } from "~/ui/Soft";
 
 /** Cards and the page they open start from this one file, so the photo never reloads on the way. */
 const SHARED_WIDTH = 640;
@@ -64,7 +64,7 @@ function SoftEdge({ photo, arriving }: { photo: CataloguePhoto; arriving?: Share
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
       <SoftFromTop>
-        <Image source={photoUrl(photo, 320)} {...framed(photo)} blurRadius={24} />
+        <Image source={photoUrl(photo, 320)} {...framed(photo)} blurRadius={SOFT_BLUR} />
       </SoftFromTop>
     </Animated.View>
   );

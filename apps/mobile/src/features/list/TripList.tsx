@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useDeferredValue, useMemo } from "react";
 import { StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated";
 import { explain } from "~/lib/api";
@@ -10,12 +11,13 @@ import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Ghost, Notice, Trouble } from "~/ui/States";
+import { useParts } from "~/ui/later";
 import { growth, Txt } from "~/ui/Txt";
 import { matches } from "../search/find";
 import { Frame } from "../site/kit";
 import { PageHead, SitePage } from "../site/SitePage";
 import { TripCard } from "../TripCard";
-import { listed, PLAIN } from "./filter";
+import { listed, PLAIN, type ListFilter } from "./filter";
 import { FilterBar } from "./FilterBar";
 import { filterStore } from "./store";
 
@@ -35,7 +37,15 @@ export function TripList({ kind, inBar = false }: { kind: "tour" | "vacation"; i
   const mine = useCity();
   const words = HEAD[kind];
   const wide = Math.min(width - space.gutter * 2, 420);
-  const trips = catalogue.data ? listed(catalogue.data.trips, kind, f, mine, live).filter((o) => matches(o.trip, f.q)) : [];
+  // The letters show at once and the list follows, so typing never waits for the cards. The offers stay the
+  // same ones while only the words change, so a card that is still there isn't drawn again.
+  const q = useDeferredValue(f.q);
+  const kept = store.usePart((now) => JSON.stringify({ ...now, q: "" }));
+  const everything = catalogue.data?.trips;
+  const offers = useMemo(() => (everything ? listed(everything, kind, JSON.parse(kept) as ListFilter, mine, live) : []), [everything, kind, kept, mine, live]);
+  const trips = useMemo(() => offers.filter((o) => matches(o.trip, q)), [offers, q]);
+  // Two cards fill the screen. The rest are built behind them, two at a time.
+  const parts = useParts(Math.ceil(trips.length / 2));
   const clear = () => store.set((now) => ({ ...PLAIN, sort: now.sort }));
 
   return (
@@ -70,8 +80,8 @@ export function TripList({ kind, inBar = false }: { kind: "tour" | "vacation"; i
             <Txt as="label" tone="muted" accessibilityLiveRegion="polite">
               {trips.length} {trips.length === 1 ? "trip" : "trips"}
             </Txt>
-            {trips.map((o, i) => (
-              <Animated.View key={o.trip.slug} entering={FadeInDown.duration(300).delay(Math.min(i, 4) * 45)} layout={LinearTransition.duration(260)}>
+            {trips.slice(0, parts * 2).map((o, i) => (
+              <Animated.View key={o.trip.slug} entering={i < 2 ? FadeInDown.duration(300).delay(i * 45) : undefined} layout={LinearTransition.duration(260)}>
                 <TripCard offer={o} live={live} list={inBar ? `bar-${kind}` : kind} width={wide} />
               </Animated.View>
             ))}

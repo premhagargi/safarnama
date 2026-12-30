@@ -71,7 +71,7 @@ function PlacePage({ place }: { place: Destination }) {
               Destination {place.number}
             </Txt>
           </Arrive>
-          <ToText part="place" as="place" ink={color.cream} accessibilityRole="header">
+          <ToText as="place" ink={color.cream} accessibilityRole="header">
             {place.city}
           </ToText>
         </>

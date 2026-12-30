@@ -21,6 +21,7 @@ import { Button, RoundButton } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { Press } from "~/ui/Press";
 import { Ghost, Notice, Trouble } from "~/ui/States";
+import { useParts } from "~/ui/later";
 import { growth, Txt } from "~/ui/Txt";
 
 /** Everything we run, found by typing, by filter, or both. */
@@ -44,6 +45,8 @@ export function SearchScreen({ inBar = false }: { inBar?: boolean }) {
     const dates = (t: CatalogueTrip) => openCities(t, city, live).flatMap((c) => openDates(t, c, live).filter((d) => !d.full).map((d) => d.departure.start));
     return find(offers, asked, dates);
   }, [offers, asked, city, live]);
+  // A screenful first, then the rest behind it.
+  const rows = 6 + useParts(Math.ceil(Math.max(found.length - 6, 0) / 3), 0) * 3;
   const places = useMemo(() => (trips ? [...new Set(upcoming(trips, city, live).map((o) => splitName(o.trip.name).place))] : []), [trips, city, live]);
   const narrowed = typed || filterCount(filter) > 0;
   const pick = (next: string) => {
@@ -138,14 +141,14 @@ export function SearchScreen({ inBar = false }: { inBar?: boolean }) {
               <Txt as="heading" accessibilityRole="header" style={styles.all}>
                 Leaving next
               </Txt>
-              {found.map((o) => (
+              {found.slice(0, rows).map((o) => (
                 <TripRow key={o.trip.slug} offer={o} list={inBar ? "bar-search" : "search"} />
               ))}
             </View>
           </>
         ) : found.length > 0 ? (
           <View accessibilityLabel={`${found.length} ${found.length === 1 ? "trip" : "trips"}`} style={styles.list} onTouchStart={() => remember(text)}>
-            {found.map((o) => (
+            {found.slice(0, rows).map((o) => (
               <TripRow key={o.trip.slug} offer={o} list={inBar ? "bar-search" : "search"} />
             ))}
           </View>

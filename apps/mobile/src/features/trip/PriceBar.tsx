@@ -6,13 +6,13 @@ import { rupees } from "~/lib/money";
 import { PHONE } from "~/lib/site";
 import type { CatalogueTrip, OpenDate, OriginCity } from "~/lib/trips";
 import { between } from "~/morph/math";
-import { Arrive, ToText, useMorph } from "~/morph/target";
+import { Arrive, useMorph } from "~/morph/target";
 import { color, space } from "~/theme/tokens";
 import { Button } from "~/ui/Button";
 import { Txt } from "~/ui/Txt";
 import { call } from "~/lib/call";
 
-/** Always in reach: what it costs, and the one next step. The price lands here from the card. */
+/** Always in reach: what it costs, and the one next step. */
 export function PriceBar({ trip, date, city }: { trip: CatalogueTrip; date: OpenDate | undefined; city: OriginCity }) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useMorph();
@@ -23,16 +23,14 @@ export function PriceBar({ trip, date, city }: { trip: CatalogueTrip; date: Open
       <Animated.View style={[StyleSheet.absoluteFill, styles.ground, ground]} />
       {open ? (
         <>
-          <View style={styles.cost} accessible accessibilityLabel={`${rupees(date.price)} per person`}>
-            <ToText part="price" as="title" ink={color.ink} fixed during={[0.2, 0.64]}>
-              {rupees(date.price)}
-            </ToText>
-            <Arrive rise={0}>
+          <Arrive style={styles.cost}>
+            <View accessible accessibilityLabel={`${rupees(date.price)} per person`}>
+              <Txt as="title">{rupees(date.price)}</Txt>
               <Txt as="small" tone="muted">
                 per person
               </Txt>
-            </Arrive>
-          </View>
+            </View>
+          </Arrive>
           <Arrive>
             <Button label="Choose seats" onPress={() => router.push({ pathname: "/seats/[slug]", params: { slug: trip.slug, dep: date.departure.id, from: city } })} />
           </Arrive>
