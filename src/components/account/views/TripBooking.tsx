@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { DocumentsLink } from "@/components/documents/DocumentsLink";
 import { HouseIcon as Icon } from "@/components/ui/house-icons/HouseIcon";
 import { destinationName } from "@/data/destinations";
+import { emergencyFor } from "@/data/emergency";
 import { photosFor, photosForHighlights } from "@/data/media";
 import { originName } from "@/data/origins";
 import { tripPath } from "@/data/queries";
@@ -122,6 +123,9 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
       ? photosForHighlights([{ name: upNext?.title ?? today.title, line: upNext?.line ?? "" }], photosFor(trip.destination, destinationName(trip.destination)))?.[0]
       : null;
   const onTheWay = view.stage === "travel" || view.stage === "eve";
+  // From two weeks out until the trip ends, the numbers to call sit near the top.
+  const daysToGo = departure ? Math.round((Date.parse(`${departure.start}T00:00:00+05:30`) - now.getTime()) / 86_400_000) : null;
+  const showEmergency = booking.status === "CONFIRMED" && trip && departure && (onTheWay || view.stage === "act" || view.stage === "set") && daysToGo !== null && daysToGo <= 14 && Date.parse(`${departure.end}T23:59:59+05:30`) >= now.getTime();
 
   return (
     <article className="booking-pages grid gap-9 lg:gap-12">
@@ -156,6 +160,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
               <DayPlan rows={today.rows} past={view.now === null ? 0 : view.now} />
             </section>
           ) : null}
+          {showEmergency && trip ? <InAnEmergency destination={trip.destination} host={booking.host ?? null} /> : null}
           {view.steps.length > 0 ? (
             <section aria-labelledby="steps-h">
               <h2 id="steps-h" className="h-block">Where things stand</h2>
@@ -216,6 +221,7 @@ function BookedTrip({ booking }: { booking: CustomerBooking }) {
                 <Sub>{booking.emergencyContact.phone}</Sub>
               </Fact>
             ) : null}
+            {booking.status !== "CANCELLED" && booking.status !== "EXPIRED" ? <PhotoChoice bookingNumber={booking.bookingNumber} allowed={booking.photoConsent === true} /> : null}
             {booking.gstin ? (
               <Fact label="GST invoice">
                 {booking.companyName}
@@ -256,6 +262,87 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const Sub = ({ children }: { children: ReactNode }) => <span className="block text-sm font-normal leading-snug text-ink-muted">{children}</span>;
+
+/** The numbers to call on the trip: the host, us, and the local emergency line. */
+function InAnEmergency({ destination, host }: { destination: string; host: { name: string; phone: string | null } | null }) {
+  const local = emergencyFor(destination);
+  const us = supportPhone();
+  const row = "flex min-h-12 items-center justify-between gap-4 border-b border-paper-line/70 py-2.5 last:border-b-0";
+  const call = "inline-flex min-h-10 flex-none items-center gap-2 rounded-full bg-paper-100 px-4 text-[0.9375rem] font-semibold text-ink hover:bg-paper-line tnum";
+  return (
+    <section aria-labelledby="sos-h">
+      <h2 id="sos-h" className="h-block">In an emergency</h2>
+      <ul className="grid">
+        {host?.phone ? (
+          <li className={row}>
+            <span className="min-w-0">
+              <span className="block font-semibold text-ink">{host.name}, your host</span>
+              <span className="block text-sm text-ink-muted">With the group the whole trip</span>
+            </span>
+            <a className={call} href={`tel:${host.phone.replace(/[^\d+]/g, "")}`}>
+              <Icon name="phone" size={16} />
+              {host.phone}
+            </a>
+          </li>
+        ) : null}
+        <li className={row}>
+          <span className="min-w-0">
+            <span className="block font-semibold text-ink">One X Destiny</span>
+            <span className="block text-sm text-ink-muted">If you can&rsquo;t reach the host</span>
+          </span>
+          <a className={call} href={`tel:${us.e164}`}>
+            <Icon name="phone" size={16} />
+            {us.display}
+          </a>
+        </li>
+        {local.lines.map((l) => (
+          <li key={l.number} className={row}>
+            <span className="min-w-0">
+              <span className="block font-semibold text-ink">{l.label}</span>
+              <span className="block text-sm text-ink-muted">In {local.country}</span>
+            </span>
+            <a className={call} href={`tel:${l.number}`}>
+              <Icon name="phone" size={16} />
+              {l.number}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[0.9375rem] text-ink-muted">
+        If someone is hurt or in danger, call the local number first, then the host.
+        {local.abroad ? " Keep your passport and insurance policy number on your phone." : ""}
+      </p>
+    </section>
+  );
+}
+
+/** The lead guest's answer on trip photos, changeable any time. */
+function PhotoChoice({ bookingNumber, allowed }: { bookingNumber: string; allowed: boolean }) {
+  const qc = useQueryClient();
+  const change = useMutation({
+    mutationFn: (next: boolean) => api(`/api/user/bookings/${encodeURIComponent(bookingNumber)}/photos`, { method: "PATCH", body: { allowed: next } }),
+    onSuccess: async (_d, next) => {
+      await qc.invalidateQueries({ queryKey: ["customer", "bookings"] });
+      toast.success(next ? "You can appear in our trip photos" : "We'll keep you out of our posts");
+    },
+    onError: (e) => toastError("Couldn't save that", e, { fallback: "Nothing changed. Try again." }),
+  });
+  return (
+    <Fact label="Trip photos">
+      {allowed ? "You can appear in our posts" : "Kept out of our posts"}
+      <button
+        type="button"
+        onClick={() => change.mutate(!allowed)}
+        disabled={change.isPending}
+        aria-busy={change.isPending}
+        className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm font-semibold text-crimson underline-offset-4 hover:underline disabled:cursor-wait disabled:opacity-70 print:hidden"
+      >
+        {change.isPending ? <Spinner size={14} /> : null}
+        {allowed ? "Keep me out" : "Let me appear"}
+      </button>
+    </Fact>
+  );
+}
 
 /** Holds the page's shape while the booking loads. */
 function TripSkeleton() {

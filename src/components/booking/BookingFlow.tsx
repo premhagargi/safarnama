@@ -228,6 +228,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
   const [ref, setRef] = useState("");
   const [termsConsent, setTermsConsent] = useState(false);
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
+  const [photoConsent, setPhotoConsent] = useState(false);
   // Someone at home the trip host can call if something happens to the group.
   const [ecName, setEcName] = useState("");
   const [ecPhone, setEcPhone] = useState("");
@@ -463,6 +464,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
           referralCode: ref.trim() || undefined,
           idempotencyKey: idem.current.v,
           whatsappUpdates,
+          photoConsent,
           manifest: manifestData,
           emergencyContact: { name: ecName.trim(), phone: ecPhone.trim(), relation: ecRelation.trim() },
           dietary: "Standard",
@@ -766,6 +768,15 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
                 <span className="text-ink">Send updates about this booking to my phone on WhatsApp</span>
                 <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">
                   Your confirmation, a nudge if a payment doesn&rsquo;t go through, and replies from our team. Reply STOP any time.
+                </span>
+              </span>
+            </label>
+            <label className="check cursor-pointer !text-base" htmlFor="t1-photos">
+              <input id="t1-photos" type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} />
+              <span>
+                <span className="text-ink">Photos of me from the trip can appear in One X Destiny&rsquo;s posts</span>
+                <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">
+                  On our site and social pages. Leave it off and we&rsquo;ll keep you out of them. You can change this on your trip page, and we ask the others in your group on the trip.
                 </span>
               </span>
             </label>

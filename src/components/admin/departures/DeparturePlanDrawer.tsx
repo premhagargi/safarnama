@@ -62,6 +62,27 @@ export function DeparturePlanDrawer({ departure, onClose }: { departure: Departu
     }
   };
   const base = `/api/admin/departures/${encodeURIComponent(id)}/plan/`;
+
+  /** Copies the host's private link; replace first makes every older link stop opening. */
+  const hostLink = async (replace: boolean) => {
+    if (busy) return;
+    setBusy(replace ? "relink" : "link");
+    setProblem(null);
+    try {
+      const { url } = await api<{ url: string }>(`/api/admin/departures/${encodeURIComponent(id)}/host-link/`, { body: { replace } });
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success(replace ? "New link copied. The old one no longer opens." : "Host link copied");
+      } catch {
+        // Clipboard can be blocked (an older browser, no focus): show it to copy by hand.
+        window.prompt("Copy the host link", url);
+      }
+    } catch (e) {
+      setProblem(e instanceof ApiError ? e.message : "Couldn't make the link. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
   const m = plan.data?.margin;
 
   return (
@@ -93,11 +114,26 @@ export function DeparturePlanDrawer({ departure, onClose }: { departure: Departu
               <Field label="Briefing" optional hint="Meeting point, rooming, guests to look out for. The host reads this before the trip.">
                 {(p) => <Textarea {...p} rows={4} value={host.briefing} onChange={(e) => setHost({ ...host, briefing: e.target.value })} />}
               </Field>
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Button type="submit" size="sm" variant="primary" loading={busy === "host"}>
                   Save host
                 </Button>
+                {plan.data.host?.hostPhone ? (
+                  <>
+                    <Button type="button" size="sm" variant="secondary" icon="copy" loading={busy === "link"} onClick={() => void hostLink(false)}>
+                      Copy host link
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" loading={busy === "relink"} onClick={() => void hostLink(true)}>
+                      Replace link
+                    </Button>
+                  </>
+                ) : null}
               </div>
+              {plan.data.host?.hostPhone ? (
+                <p className="text-xs text-stone-500">
+                  The host link opens their travellers, rooms and emergency contacts on their phone, with no sign-in, until three days after the trip. Send it to {plan.data.host.hostPhone} only. Replace it if it went to anyone else.
+                </p>
+              ) : null}
             </form>
           </DrawerSection>
 

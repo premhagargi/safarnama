@@ -62,6 +62,10 @@ export interface CustomerBooking {
   } | null;
   gstin?: string | null;
   companyName?: string | null;
+  /** The lead guest's own answer: photos of them may appear in our posts. */
+  photoConsent?: boolean;
+  /** The trip's host, once the team has named one. */
+  host?: { name: string; phone: string | null } | null;
   paymentChoice?: string;
   payableAmount?: number;
 }

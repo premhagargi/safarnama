@@ -62,7 +62,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         hostPhone: typeof h.hostPhone === "string" && h.hostPhone.trim() ? h.hostPhone.trim().slice(0, 30) : null,
         briefing: typeof h.briefing === "string" && h.briefing.trim() ? h.briefing.trim().slice(0, 4000) : null,
       };
+      const before = await guard.prisma.departureHost.findUnique({ where: { departureId: id } });
       const host = await guard.prisma.departureHost.upsert({ where: { departureId: id }, create: { departureId: id, ...data }, update: data });
+      // A different person (or phone) means the old host's link stops opening. A briefing edit keeps it.
+      if (before && (before.hostName !== data.hostName || before.hostPhone !== data.hostPhone)) {
+        await guard.prisma.hostLink.update({ where: { departureId: id }, data: { version: { increment: 1 } } }).catch(() => null);
+      }
       return ok({ host });
     }
     if (!(await mayHandleMoney(guard.prisma, guard.admin))) return err("Only a super admin can add costs.", 403, "FORBIDDEN");

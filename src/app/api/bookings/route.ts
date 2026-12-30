@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
       emergency = { name, phone: ecPhone.normalized, relation: String(ecIn.relation ?? "").trim().slice(0, 40) };
     }
     const wantsWhatsApp = body.whatsappUpdates === true;
+    const photoConsent = body.photoConsent === true;
     if (!phoneResult.isValid) {
       return err("Please provide a valid phone number with country code");
     }
@@ -270,6 +271,8 @@ export async function POST(req: NextRequest) {
             paymentChoice: "full",
             payableAmount: totalAmount,
             whatsappUpdates: wantsWhatsApp,
+            photoConsent,
+            photoConsentAt: photoConsent ? new Date().toISOString() : null,
           },
         },
       });

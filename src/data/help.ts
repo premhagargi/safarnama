@@ -4,6 +4,7 @@
  * made is phrased as "confirmed before booking opens" rather than invented.
  */
 import type { FaqItem } from "./types";
+import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 
 export const HELP: { group: string; items: FaqItem[] }[] = [
   {
@@ -19,8 +20,8 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
     group: "Booking and payment",
     items: [
       { q: "When does booking open?", a: "Bookings are open for all listed departures. Select your preferred date and departure city on any trip page to reserve your place, or use “Get first word” for custom departures." },
-      { q: "How will I pay?", a: "On this website, through Razorpay: UPI, cards, netbanking and EMI. A booking is confirmed only after the payment is verified, and you get a WhatsApp confirmation within a minute." },
-      { q: "Will I pay a deposit or the full amount?", a: "The full amount is paid at booking, with flexible EMI options available at checkout." },
+      { q: "How will I pay?", a: PAYMENTS_ENABLED ? "On this website, through Razorpay: UPI, cards and netbanking. A booking is confirmed only after the payment is verified, and the confirmation arrives by email." : "For now, booking on this website reserves your seats and takes no money. Online payment by UPI, card and netbanking comes next." },
+      { q: "Will I pay a deposit or the full amount?", a: "The full amount, at booking." },
       { q: "What if a departure doesn’t reach its minimum?", a: "Each city has a minimum group size, shown as “Confirms at 12 travellers · 09 in”. Seven days before departure, an under-minimum city is either moved onto another city’s transit at our cost or cancelled with a full refund." },
     ],
   },
@@ -29,7 +30,9 @@ export const HELP: { group: string; items: FaqItem[] }[] = [
     items: [
       { q: "Who is the Host?", a: "A named One X Destiny person on the ground for every departure. They check everyone in, run the day, handle problems and hand over your card on the last evening." },
       { q: "What do I need to bring?", a: "For trips abroad we email a private link for your passport soon after you book; for trips in India we ask for ID only if a stay or permit needs it. A packing list arrives with your pickup reminder." },
-      { q: "What about food restrictions?", a: "Tell us at booking. Vegetarian, Jain and common allergy needs are handled on every trip." },
+      { q: "What about food restrictions?", a: "Write to us after you book and we pass it to your Host and the kitchens. Vegetarian, Jain and common allergy needs are handled on every trip." },
+      { q: "What happens in an emergency?", a: "Your Host is with the group for the whole trip. From two weeks before you leave, your trip page shows the Host’s number, ours and the local emergency numbers. If you’re hurt or unwell, the Host stays with you and gets you to care, and we call your emergency contact and help with your insurer." },
+      { q: "Will you post photos of me?", a: "Only if you said yes. At booking there’s a box for it, off unless you tick it, and you can change your answer on your trip page any time. We ask the others in your group on the trip." },
     ],
   },
   {

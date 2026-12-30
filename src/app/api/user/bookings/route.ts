@@ -97,6 +97,14 @@ export async function GET(req: NextRequest) {
       }
     });
 
+    // Each trip's host, for the "In an emergency" card. Before the hosts table
+    // exists (docs/db/2026-12-30-add-suppliers.sql) there are simply none.
+    const departureIds = [...new Set(bookings.map((b) => b.package?.slug.split("--").slice(0, 2).join("--")).filter((s): s is string => !!s))];
+    const hosts = await prisma.departureHost
+      .findMany({ where: { departureId: { in: departureIds } }, select: { departureId: true, hostName: true, hostPhone: true } })
+      .catch(() => []);
+    const hostOf = new Map(hosts.map((h) => [h.departureId, { name: h.hostName, phone: h.hostPhone }]));
+
     const enriched = bookings.map((b) => {
       const payload = inquiryMap.get(b.bookingNumber) || {};
       const manifest = Array.isArray(payload.manifest) ? payload.manifest : [];
@@ -149,6 +157,8 @@ export async function GET(req: NextRequest) {
         roomPreference: payload.roomPreference || "twin",
         dietary: payload.dietary || "Standard",
         emergencyContact: payload.emergencyContact || null,
+        photoConsent: payload.photoConsent === true,
+        host: hostOf.get(b.package?.slug.split("--").slice(0, 2).join("--") ?? "") ?? null,
         gstin: payload.gstin || null,
         companyName: payload.companyName || null,
         paymentChoice: payload.paymentChoice || "full",

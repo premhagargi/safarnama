@@ -1507,3 +1507,11 @@ model DepartureHost {
   briefing    String?
   updatedAt   DateTime @updatedAt
 }
+
+/// The version of a departure's private host link. Bumped when the host changes
+/// or the team presses "Replace link"; older links stop opening.
+model HostLink {
+  departureId String   @id
+  version     Int      @default(1)
+  updatedAt   DateTime @updatedAt
+}
