@@ -23,8 +23,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       as === "rooms"
         ? [["Room", "Type", "Guests", "Booking"], ...roomingFrom(lines).map((r) => [r.room, r.type, r.guests, r.bookings])]
         : [
-            ["Booking", "Status", "City", "Room", "#", "Name", "Age", "Gender", "Lead guest", "Lead phone", "Lead email", "Emergency contact", "Emergency phone", "Photos"],
-            ...lines.map((l) => [l.bookingNumber, l.status, l.city, l.room === "single" ? "Single" : "Twin share", l.index, l.name, l.age, l.gender, l.leadName, l.leadPhone, l.leadEmail, l.emergencyName, l.emergencyPhone, l.photos === "yes" ? "Agreed" : l.photos === "no" ? "Not agreed" : "Ask on the trip"]),
+            ["Booking", "Status", "City", "Room", "#", "Name", "Age", "Gender", "Lead guest", "Lead phone", "Lead email", "Emergency contact", "Emergency phone", "Photos", "Insurance"],
+            ...lines.map((l) => [l.bookingNumber, l.status, l.city, l.room === "single" ? "Single" : "Twin share", l.index, l.name, l.age, l.gender, l.leadName, l.leadPhone, l.leadEmail, l.emergencyName, l.emergencyPhone, l.photos === "yes" ? "Agreed" : l.photos === "no" ? "Not agreed" : "Ask on the trip", l.insured ? "Confirmed at booking" : ""]),
           ];
     const csv = table.map((r) => r.map(csvCell).join(",")).join("\r\n");
     const name = `${meta.trip.slug}-${meta.dep.start}-${as === "rooms" ? "rooming" : "manifest"}.csv`;

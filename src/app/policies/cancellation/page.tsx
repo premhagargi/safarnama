@@ -90,6 +90,10 @@ export default function Page() {
           h: "Changing your date or travellers",
           p: <p>Ask us up to 30 days before departure and we move you to another date of the same trip once, without a fee; you pay any difference in price. Members have longer, as set out in their membership. You can give your place to someone else up to 14 days before departure, if their details and documents reach us in time.</p>,
         },
+        {
+          h: "If your visa is refused",
+          p: <p>If a visa for the trip is refused before you travel, we refund what you paid less the visa fee, whatever the date. Send us the refusal so we can start it. This applies when the application was made in time, as your booking page asks.</p>,
+        },
         { h: "No-shows and leaving early", p: <p>There is no refund if you don&rsquo;t arrive for departure, are refused boarding or entry because your documents aren&rsquo;t in order, or leave a trip part-way. We recommend travel insurance that covers these.</p> },
         { h: "Questions and complaints", p: <CompanyDetails /> },
       ]}

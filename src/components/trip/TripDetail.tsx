@@ -22,6 +22,7 @@ import { relatedTripsFor, tripPath } from "@/data/queries";
 import type { Trip } from "@/data/types";
 import { tripReviews } from "@/lib/reviews/public";
 import { tripLd } from "@/lib/seo";
+import { AGE_LINE, INSURANCE_LINE, VISA_REFUSAL, isAbroadDestination, visaFor } from "@/lib/trip-rules";
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -62,6 +63,18 @@ export async function TripDetail({ trip }: { trip: Trip }) {
     { title: "Meals", items: trip.food.detail, text: [`${trip.food.summary}.`, ...trip.food.detail].join(" ") },
     { title: "Included", items: trip.included, text: "" },
     { title: "Not included", items: trip.excluded, text: "", muted: true },
+  ];
+
+  // The rules a guest should know before paying, from one place (src/lib/trip-rules.ts).
+  const visa = visaFor(trip.destination);
+  const beforeYouBook: { title: string; text: string }[] = [
+    { title: "Who it’s for", text: `${AGE_LINE} ${trip.pace} pace.` },
+    { title: "Travelling solo", text: "Choose “Pair me” to share a twin room with another solo traveller of the same gender, or take a room to yourself for the single supplement." },
+    {
+      title: "Insurance",
+      text: isAbroadDestination(trip.destination) ? `${INSURANCE_LINE} You confirm it at checkout.` : "Recommended, with medical cover. Not included in the price.",
+    },
+    ...(visa ? [{ title: "Visa", text: `${visa.line} ${VISA_REFUSAL}` }] : []),
   ];
 
   const facts: [string, React.ReactNode][] = [
@@ -215,6 +228,17 @@ export async function TripDetail({ trip }: { trip: Trip }) {
                     ))}
                   </div>
                 </details>
+
+                <Section id="before-you-book" title="Before you book">
+                  <dl className="grid gap-x-9 md:grid-cols-2">
+                    {beforeYouBook.map((row) => (
+                      <div key={row.title} className="grid content-start gap-1 border-t border-paper-line py-4">
+                        <dt className="t-body font-bold text-ink">{row.title}</dt>
+                        <dd className="t-body-sm leading-relaxed text-ink-muted">{row.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Section>
 
                 <Section id="faq" title="Questions about this trip">
                   <Faq items={trip.faqs} icon="chevron" />

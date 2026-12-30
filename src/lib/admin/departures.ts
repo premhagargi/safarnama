@@ -117,6 +117,8 @@ export type ManifestLine = {
   emergencyPhone: string;
   /** Only the lead guest is asked at booking; everyone else is asked on the trip. */
   photos: "yes" | "no" | "ask";
+  /** The lead guest confirmed travel insurance for everyone on the booking (trips abroad). */
+  insured: boolean;
 };
 
 /** One line per traveller on a departure, from each booking's checkout record. */
@@ -155,6 +157,7 @@ export async function manifestFor(prisma: PrismaClient, id: string): Promise<Man
         emergencyName: String(ec.name ?? ""),
         emergencyPhone: String(ec.phone ?? ""),
         photos: i === 0 ? (p.photoConsent === true ? "yes" : "no") : "ask",
+        insured: typeof p.insuranceConfirmed === "string",
       });
     }
   }

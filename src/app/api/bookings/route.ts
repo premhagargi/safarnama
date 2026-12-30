@@ -12,6 +12,7 @@
  * each account has daily limits (lib/demo-booking-limits.ts). With live payments a guest
  * may book without an account; the 15-minute hold and the payment itself guard the seats.
  */
+import { ageProblem } from "@/lib/trip-rules";
 import { NextRequest } from "next/server";
 import { PAYMENTS_ENABLED } from "@/lib/payments-mode";
 import { Prisma } from "@prisma/client";
@@ -83,6 +84,12 @@ export async function POST(req: NextRequest) {
     }
     const wantsWhatsApp = body.whatsappUpdates === true;
     const photoConsent = body.photoConsent === true;
+    // Ages, where the caller sent them (the site always does): 12 and up, under-18s with an adult.
+    const manifestAges = Array.isArray(body.manifest)
+      ? (body.manifest as { age?: unknown }[]).map((t) => (typeof t?.age === "number" ? t.age : typeof t?.age === "string" && t.age.trim() ? Number(t.age) : null))
+      : [];
+    const agesWrong = ageProblem(manifestAges);
+    if (agesWrong) return err(agesWrong, 400, "AGE_RULE");
     if (!phoneResult.isValid) {
       return err("Please provide a valid phone number with country code");
     }
@@ -272,6 +279,7 @@ export async function POST(req: NextRequest) {
             payableAmount: totalAmount,
             whatsappUpdates: wantsWhatsApp,
             photoConsent,
+            insuranceConfirmed: body.insuranceConfirmed === true ? new Date().toISOString() : null,
             photoConsentAt: photoConsent ? new Date().toISOString() : null,
           },
         },

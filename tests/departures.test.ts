@@ -10,7 +10,7 @@ import { bookingRequest, createMockRequest } from "./helpers";
 const admin = { sub: "admin_1", role: "SUPER_ADMIN" };
 const line = (booking: string, index: number, name: string, room: "twin" | "single" = "twin"): ManifestLine => ({
   bookingNumber: booking, status: "CONFIRMED", city: "Delhi", room, index, name, age: "", gender: "",
-  leadName: name, leadPhone: "", leadEmail: "", emergencyName: "", emergencyPhone: "", photos: "ask",
+  leadName: name, leadPhone: "", leadEmail: "", emergencyName: "", emergencyPhone: "", photos: "ask", insured: false,
 });
 
 describe("Rooming list (pure)", () => {

@@ -1,5 +1,5 @@
 /** The version of the terms and privacy policy people agree to. Bump it when the text changes. */
-export const POLICY_VERSION = "2026-12-30";
+export const POLICY_VERSION = "2026-12-30.2";
 export const POLICY_DATE = "30 December 2026";
 
 import { officeAddress, supportPhone } from "@/lib/site";

@@ -20,6 +20,13 @@ const STANDARD_EXCLUDED = [
   "Travel insurance (recommended)",
 ];
 
+/** Trips abroad: insurance is required (Prem, 30 Dec 2026), so it isn't "recommended". */
+const ABROAD_EXCLUDED = [
+  "Personal shopping and tips",
+  "Anything not listed under Included",
+  "Travel insurance with medical and evacuation cover (required)",
+];
+
 export const TRIPS: Trip[] = [
   /* ─────────────────────────────── TOURS ─────────────────────────────── */
   {
@@ -1351,7 +1358,7 @@ export const TRIPS: Trip[] = [
     },
     food: { summary: "Breakfast daily, plus 3 curated regional meals", detail: ["Breakfast at properties", "Chinatown street food trail", "Beachfront seafood dinner"] },
     included: ["5 nights boutique stays", "Daily breakfast & 3 meals", "Domestic Bangkok-Krabi flight", "Private boats in Phang Nga & Krabi", "Airport transfers"],
-    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    excluded: ["International flights from India", ...ABROAD_EXCLUDED],
     departures: [
       {
         id: "tha-2026-11-20",
@@ -1481,7 +1488,7 @@ export const TRIPS: Trip[] = [
     },
     food: { summary: "Breakfast daily plus 2 signature dinners", detail: ["Breakfast at hotel", "Private desert dune dinner", "Marina dinner cruise"] },
     included: ["4 nights luxury stay", "Daily breakfast & 2 dinners", "Private airport transfers", "Desert camp experience", "Yacht cruise"],
-    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    excluded: ["International flights from India", "UAE visa fee (we apply for you)", ...ABROAD_EXCLUDED],
     departures: [
       {
         id: "dxb-2026-11-18",
@@ -1619,7 +1626,7 @@ export const TRIPS: Trip[] = [
     },
     food: { summary: "Daily breakfast and 2 curated meals", detail: ["Breakfast daily", "Jalan Alor street food walk", "Beachfront dinner in Langkawi"] },
     included: ["5 nights accommodation", "Daily breakfast & 2 dinners", "KL-Langkawi domestic flight", "All transfers and entrance passes"],
-    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    excluded: ["International flights from India", "Malaysia eVISA fee, from 1 Jan 2027", ...ABROAD_EXCLUDED],
     departures: [
       {
         id: "mys-2026-11-25",
@@ -1739,7 +1746,7 @@ export const TRIPS: Trip[] = [
     },
     food: { summary: "Daily breakfast and 2 curated gourmet dining experiences", detail: ["Breakfast daily", "Hawker food discovery trail", "Marina Bay rooftop dinner"] },
     included: ["4 nights luxury accommodation", "Daily breakfast & 2 dinners", "All transfers and museum admissions", "Hawker food tasting"],
-    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    excluded: ["International flights from India", "Singapore visa fee (we apply for you)", ...ABROAD_EXCLUDED],
     departures: [
       {
         id: "sin-2026-11-22",
@@ -1879,7 +1886,7 @@ export const TRIPS: Trip[] = [
     },
     food: { summary: "Daily breakfast, all meals on cruise, plus 2 curated dinners", detail: ["Breakfast daily", "Full board on Ha Long cruise", "Hanoi street food trail", "Hoi An riverside dinner"] },
     included: ["6 nights accommodation", "All meals during cruise & daily breakfast", "Domestic flight Hanoi-Danang", "All private transfers and permits"],
-    excluded: ["International flights from India", ...STANDARD_EXCLUDED],
+    excluded: ["International flights from India", "Vietnam e-visa fee", ...ABROAD_EXCLUDED],
     departures: [
       {
         id: "vnm-2026-11-20",

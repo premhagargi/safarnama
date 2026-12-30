@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isAbroadDestination } from "@/lib/trip-rules";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -42,6 +43,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     nights: trip.nights,
     own: isOwnWay(trip),
     groupSize: trip.groupSize,
+    abroad: isAbroadDestination(trip.destination),
     departures: upcoming.map((d) => ({
       id: d.id,
       start: d.start,

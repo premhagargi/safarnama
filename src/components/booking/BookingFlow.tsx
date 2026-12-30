@@ -1,6 +1,7 @@
 "use client";
 
 import { useCountStep } from "@/components/analytics/CountStep";
+import { MIN_AGE, ageProblem } from "@/lib/trip-rules";
 import { PlaceName } from "@/components/trip/PlaceName";
 import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
@@ -47,6 +48,8 @@ export interface BookableTrip {
   nights: number;
   own: boolean;
   groupSize: string;
+  /** Trips abroad ask the guest to confirm travel insurance. */
+  abroad: boolean;
   departures: BookableDeparture[];
 }
 
@@ -231,6 +234,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
   const [termsConsent, setTermsConsent] = useState(false);
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [photoConsent, setPhotoConsent] = useState(false);
+  const [insured, setInsured] = useState(false);
   // Someone at home the trip host can call if something happens to the group.
   const [ecName, setEcName] = useState("");
   const [ecPhone, setEcPhone] = useState("");
@@ -405,11 +409,28 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
       return;
     }
 
+    const ageOk = (v: string) => /^\d{1,3}$/.test(v.trim()) && Number(v) >= 1 && Number(v) <= 120;
+    if (!ageOk(t1Age)) {
+      focusAndScroll("t1-age", "Add your age.");
+      return;
+    }
     for (let i = 0; i < companions.length; i++) {
       if (!companions[i].name.trim()) {
         focusAndScroll(`guest-name-${i}`, "Add their name as it is on their ID.");
         return;
       }
+      if (!ageOk(companions[i].age)) {
+        focusAndScroll(`guest-age-${i}`, "Add their age.");
+        return;
+      }
+    }
+    const ages = [Number(t1Age), ...companions.map((g) => Number(g.age))];
+    const agesWrong = ageProblem(ages);
+    if (agesWrong) {
+      const young = ages.findIndex((a) => a < MIN_AGE);
+      // Under 12: point at that traveller. Under 18 with no adult: point at the lead, who must be one.
+      focusAndScroll(young === 0 || young === -1 ? "t1-age" : `guest-age-${young - 1}`, agesWrong);
+      return;
     }
 
     if (!ecName.trim()) {
@@ -425,6 +446,10 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
       return;
     }
 
+    if (trip.abroad && !insured) {
+      focusAndScroll("b-insurance", "Confirm travel insurance before you pay. It's required on trips abroad.");
+      return;
+    }
     if (!termsConsent) {
       focusAndScroll("b-consent", "Please agree to these before you pay.");
       return;
@@ -467,6 +492,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
           idempotencyKey: idem.current.v,
           whatsappUpdates,
           photoConsent,
+          insuranceConfirmed: trip.abroad ? insured : undefined,
           manifest: manifestData,
           emergencyContact: { name: ecName.trim(), phone: ecPhone.trim(), relation: ecRelation.trim() },
           dietary: "Standard",
@@ -761,7 +787,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
               <TextField id="t1-name" label="Full name, as on your ID" autoComplete="name" value={t1Name} error={problem("t1-name")} onValue={(v) => { setT1Name(v); clear("t1-name"); }} className="sm:col-span-2" />
               <TextField id="t1-phone" label="Phone" type="tel" autoComplete="tel" value={t1Phone} error={problem("t1-phone")} onValue={(v) => { setT1Phone(v); clear("t1-phone"); }} />
               <TextField id="t1-email" label="Email" type="email" autoComplete="email" value={t1Email} error={problem("t1-email")} onValue={(v) => { setT1Email(v); clear("t1-email"); }} />
-              <TextField id="t1-age" label="Age" optional type="number" inputMode="numeric" min={1} max={120} value={t1Age} onValue={setT1Age} />
+              <TextField id="t1-age" label="Age" type="number" inputMode="numeric" min={1} max={120} value={t1Age} error={problem("t1-age")} onValue={(v) => { setT1Age(v); clear("t1-age"); }} />
               <GenderPick name="you" value={t1Gender} onChange={setT1Gender} />
             </div>
             <label className="check cursor-pointer !text-base" htmlFor="t1-whatsapp">
@@ -809,7 +835,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
                   onValue={(v) => { updateOtherTraveller(idx, "name", v); clear(`guest-name-${idx}`); }}
                   className="sm:col-span-2"
                 />
-                <TextField id={`guest-age-${idx}`} label="Age" optional type="number" inputMode="numeric" min={1} max={120} value={guest.age} onValue={(v) => updateOtherTraveller(idx, "age", v)} />
+                <TextField id={`guest-age-${idx}`} label="Age" type="number" inputMode="numeric" min={1} max={120} value={guest.age} error={problem(`guest-age-${idx}`)} onValue={(v) => { updateOtherTraveller(idx, "age", v); clear(`guest-age-${idx}`); }} />
                 <GenderPick name={`traveller ${idx + 2}`} value={guest.gender} onChange={(v) => updateOtherTraveller(idx, "gender", v)} />
               </div>
             </div>
@@ -886,6 +912,29 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
               ) : null}
             </div>
           </div>
+
+          {trip.abroad ? (
+            <div className="grid gap-2">
+              <label className="check cursor-pointer !text-base" htmlFor="b-insurance">
+                <input
+                  id="b-insurance"
+                  type="checkbox"
+                  checked={insured}
+                  aria-invalid={invalidField === "b-insurance" || undefined}
+                  aria-describedby={invalidField === "b-insurance" ? "b-insurance-error" : undefined}
+                  onChange={(e) => {
+                    setInsured(e.target.checked);
+                    if (e.target.checked) clear("b-insurance");
+                  }}
+                />
+                <span>
+                  <span className="text-ink">Everyone on this booking will have travel insurance with medical and evacuation cover for the whole trip</span>
+                  <span className="mt-0.5 block text-[0.9375rem] text-ink-muted">Required on trips abroad. Any visa fee is yours to pay too.</span>
+                </span>
+              </label>
+              {problem("b-insurance") ? <FieldError id="b-insurance-error">{error}</FieldError> : null}
+            </div>
+          ) : null}
 
           <div className="grid gap-2">
             <label className="check cursor-pointer !text-base" htmlFor="b-consent">
