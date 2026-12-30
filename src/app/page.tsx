@@ -1,5 +1,6 @@
 import { Signpost } from "@/components/art/Signpost";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Scene } from "@/components/art/Scene";
 import { CardBack, CardFront, type CardData } from "@/components/card/DestinationCard";
 import { Card3D } from "@/components/card/Card3D";
@@ -135,163 +136,182 @@ export default function HomePage() {
     serial: `${sampleDest.number} / 0001`,
   };
 
+  // Each part sits in its own <Suspense> so a phone can wake them one at a time, and first the one that's tapped.
   return (
     <>
       {/* 01 ─ Hero ───────────────────────────────────────────────────── */}
-      <HomeHero />
+      <Suspense>
+        <HomeHero />
+      </Suspense>
 
       {/* 02 ─ Upcoming trips, and seats left (Image cards rail) ─────── */}
       {season.length > 0 && (
-        <UpcomingTripsRail trips={season} />
+        <Suspense>
+          <UpcomingTripsRail trips={season} />
+        </Suspense>
       )}
 
       {/* 03 ─ What we do ─────────────────────────────────────────────── */}
-      <section id="society" className="surface-paper section scroll-mt-16 border-b border-paper-line" aria-labelledby="society-h">
-        <div className="wrap grid gap-12 lg:gap-16">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <Reveal className="grid max-w-3xl gap-5">
-              <p data-reveal-item className="t-meta text-crimson">What we do</p>
-              <h2 data-reveal-item data-split id="society-h" className="t-display-l text-ink">
-                Three ways to <em className="italic text-crimson">travel with us.</em>
-              </h2>
-            </Reveal>
-            <p className="measure max-w-[32ch] text-[0.975rem] text-ink-muted">
-              Join a tour or book a vacation. The club follows.
-            </p>
+      <Suspense>
+        <section id="society" className="surface-paper section scroll-mt-16 border-b border-paper-line" aria-labelledby="society-h">
+          <div className="wrap grid gap-12 lg:gap-16">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal className="grid max-w-3xl gap-5">
+                <p data-reveal-item className="t-meta text-crimson">What we do</p>
+                <h2 data-reveal-item data-split id="society-h" className="t-display-l text-ink">
+                  Three ways to <em className="italic text-crimson">travel with us.</em>
+                </h2>
+              </Reveal>
+              <p className="measure max-w-[32ch] text-[0.975rem] text-ink-muted">
+                Join a tour or book a vacation. The club follows.
+              </p>
+            </div>
+            <SocietyIndex doors={DOORS} />
           </div>
-          <SocietyIndex doors={DOORS} />
-        </div>
-      </section>
+        </section>
+      </Suspense>
 
       {/* 09 ─ How joining works ─────────────────────────────────────── */}
-      <section className="surface-paper section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="way-h">
-        <div className="wrap grid gap-14">
-          <Reveal className="grid max-w-3xl gap-5">
-            <p data-reveal-item className="t-meta text-crimson">Joining</p>
-            <h2 data-reveal-item data-split id="way-h" className="t-display-l text-ink">
-              The club is <em className="italic text-crimson">earned, not bought.</em>
-            </h2>
-          </Reveal>
-          <JoinSteps steps={WAY_IN} />
-          <div className="flex flex-wrap gap-3">
-            <Link href="/club/#join" className="btn btn-crimson">Join the club</Link>
-            <SignInTrigger className="btn btn-ghost-paper">Already travelled? Sign in</SignInTrigger>
-          </div>
-        </div>
-      </section>
-
-      {/* 10 ─ The card ──────────────────────────────────────────────── */}
-      <section className="surface-paper bg-paper-100/50 section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="card-h">
-        <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,380px)] lg:gap-24">
-          <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-crimson">At the end</p>
-            <h2 data-reveal-item data-split id="card-h" className="t-display-l text-ink">
-              A card with <em className="italic text-crimson">your name on it.</em>
-            </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
-              Every destination has a number. On the last night, your host gives you a card with that number, your name
-              and your dates — yours to keep.
-            </p>
-            <div data-reveal-item>
-              <Link href="/about/#the-card" className="link-arrow text-crimson">
-                How the card works <Icon name="arrow" size={16} />
-              </Link>
-            </div>
-          </Reveal>
-          <div className="mx-auto w-full max-w-[340px] lg:max-w-none">
-            <Card3D
-              scrollTurn
-              tone="paper"
-              label={`The Destination ${sampleDest.number} card, ${sampleDest.city}`}
-              front={<CardFront data={card} idSuffix="home" />}
-              back={<CardBack data={card} />}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 11 ─ What you can count on ──────────────────────────────────── */}
-      <section className="surface-paper section" aria-labelledby="why-h">
-        <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-          <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-brass">What you get</p>
-            <h2 data-reveal-item data-split id="why-h" className="t-display-m">
-              What you can <em className="font-normal italic">count on.</em>
-            </h2>
-          </Reveal>
-          <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
-            {PROMISES.map(([k, v]) => (
-              <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[220px_1fr] sm:items-baseline sm:gap-6">
-                <span className="t-heading-m">{k}</span>
-                <span className="text-ink-muted">{v}</span>
-              </li>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 12 ─ Stories ───────────────────────────────────────────────── */}
-      <section className="surface-paper section border-t border-paper-line" aria-labelledby="stories-h">
-        <div className="wrap grid gap-12">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <Reveal className="grid gap-5">
-              <p data-reveal-item className="t-meta text-brass">Stories</p>
-              <h2 data-reveal-item data-split id="stories-h" className="t-display-m">
-                Read before <em className="font-normal italic">you go.</em>
+      <Suspense>
+        <section className="surface-paper section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="way-h">
+          <div className="wrap grid gap-14">
+            <Reveal className="grid max-w-3xl gap-5">
+              <p data-reveal-item className="t-meta text-crimson">Joining</p>
+              <h2 data-reveal-item data-split id="way-h" className="t-display-l text-ink">
+                The club is <em className="italic text-crimson">earned, not bought.</em>
               </h2>
             </Reveal>
-            <Link href="/stories/" className="link-arrow">
-              All stories <Icon name="arrow" size={16} />
-            </Link>
-          </div>
-          {/* Phones: the stories stack, each sliding up over the last. */}
-          <div className="grid gap-6 md:grid-cols-3 md:gap-12">
-            {STORIES.slice(0, 3).map((s, i) => (
-              <div key={s.slug} className="sticky self-start md:static" style={{ top: `${84 + i * 14}px` }}>
-                <StoryCard story={s} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 13 ─ Questions ─────────────────────────────────────────────── */}
-      <section className="surface-paper section border-t border-paper-line" aria-labelledby="faq-h">
-        <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-          <Reveal className="grid content-start gap-5">
-            <p data-reveal-item className="t-meta text-brass">Before you ask</p>
-            <h2 data-reveal-item data-split id="faq-h" className="t-display-m">
-              Common <em className="font-normal italic">questions.</em>
-            </h2>
-            <p data-reveal-item className="text-ink-muted">
-              More on <Link href="/help/" className="text-ink underline underline-offset-4">Help</Link> and the{" "}
-              <Link href="/policies/cancellation/" className="text-ink underline underline-offset-4">cancellation policy</Link>.
-            </p>
-          </Reveal>
-          <Faq items={HOME_FAQ} />
-        </div>
-      </section>
-
-      {/* 14 ─ Ask us ────────────────────────────────────────────────── */}
-      <section id="enquire" className="surface-paper bg-paper-100/60 relative isolate overflow-hidden border-t border-paper-line" aria-labelledby="enquire-h">
-        <div className="wrap section grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
-          <Reveal className="grid gap-6">
-            <p data-reveal-item className="t-meta text-crimson">Ask us</p>
-            <h2 data-reveal-item data-split id="enquire-h" className="t-display-l text-ink">
-              Not sure <em className="italic text-crimson">where to go?</em>
-            </h2>
-            <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
-              Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
-            </p>
-            <Signpost className="mt-2 hidden h-auto w-full max-w-[360px] lg:block" />
-          </Reveal>
-          <div className="oxd-card">
-            <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-7">
-              <EnquiryForm tone="paper" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
+            <JoinSteps steps={WAY_IN} />
+            <div className="flex flex-wrap gap-3">
+              <Link href="/club/#join" className="btn btn-crimson">Join the club</Link>
+              <SignInTrigger className="btn btn-ghost-paper">Already travelled? Sign in</SignInTrigger>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Suspense>
+
+      {/* 10 ─ The card ──────────────────────────────────────────────── */}
+      <Suspense>
+        <section className="surface-paper bg-paper-100/50 section relative isolate overflow-hidden border-b border-paper-line" aria-labelledby="card-h">
+          <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,380px)] lg:gap-24">
+            <Reveal className="grid gap-6">
+              <p data-reveal-item className="t-meta text-crimson">At the end</p>
+              <h2 data-reveal-item data-split id="card-h" className="t-display-l text-ink">
+                A card with <em className="italic text-crimson">your name on it.</em>
+              </h2>
+              <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
+                Every destination has a number. On the last night, your host gives you a card with that number, your name
+                and your dates — yours to keep.
+              </p>
+              <div data-reveal-item>
+                <Link href="/about/#the-card" className="link-arrow text-crimson">
+                  How the card works <Icon name="arrow" size={16} />
+                </Link>
+              </div>
+            </Reveal>
+            <div className="mx-auto w-full max-w-[340px] lg:max-w-none">
+              <Card3D
+                scrollTurn
+                tone="paper"
+                label={`The Destination ${sampleDest.number} card, ${sampleDest.city}`}
+                front={<CardFront data={card} idSuffix="home" />}
+                back={<CardBack data={card} />}
+              />
+            </div>
+          </div>
+        </section>
+      </Suspense>
+
+      {/* 11 ─ What you can count on ──────────────────────────────────── */}
+      <Suspense>
+        <section className="surface-paper section" aria-labelledby="why-h">
+          <div className="wrap grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+            <Reveal className="grid content-start gap-5">
+              <p data-reveal-item className="t-meta text-brass">What you get</p>
+              <h2 data-reveal-item data-split id="why-h" className="t-display-m">
+                What you can <em className="font-normal italic">count on.</em>
+              </h2>
+            </Reveal>
+            <Reveal as="ol" stagger={0.1} className="grid border-t border-ink/80">
+              {PROMISES.map(([k, v]) => (
+                <li key={k} data-reveal-item className="grid gap-2 border-b border-paper-line py-6 sm:grid-cols-[220px_1fr] sm:items-baseline sm:gap-6">
+                  <span className="t-heading-m">{k}</span>
+                  <span className="text-ink-muted">{v}</span>
+                </li>
+              ))}
+            </Reveal>
+          </div>
+        </section>
+      </Suspense>
+
+      {/* 12 ─ Stories ───────────────────────────────────────────────── */}
+      <Suspense>
+        <section className="surface-paper section border-t border-paper-line" aria-labelledby="stories-h">
+          <div className="wrap grid gap-12">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal className="grid gap-5">
+                <p data-reveal-item className="t-meta text-brass">Stories</p>
+                <h2 data-reveal-item data-split id="stories-h" className="t-display-m">
+                  Read before <em className="font-normal italic">you go.</em>
+                </h2>
+              </Reveal>
+              <Link href="/stories/" className="link-arrow">
+                All stories <Icon name="arrow" size={16} />
+              </Link>
+            </div>
+            {/* Phones: the stories stack, each sliding up over the last. */}
+            <div className="grid gap-6 md:grid-cols-3 md:gap-12">
+              {STORIES.slice(0, 3).map((s, i) => (
+                <div key={s.slug} className="sticky self-start md:static" style={{ top: `${84 + i * 14}px` }}>
+                  <StoryCard story={s} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </Suspense>
+
+      {/* 13 ─ Questions ─────────────────────────────────────────────── */}
+      <Suspense>
+        <section className="surface-paper section border-t border-paper-line" aria-labelledby="faq-h">
+          <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+            <Reveal className="grid content-start gap-5">
+              <p data-reveal-item className="t-meta text-brass">Before you ask</p>
+              <h2 data-reveal-item data-split id="faq-h" className="t-display-m">
+                Common <em className="font-normal italic">questions.</em>
+              </h2>
+              <p data-reveal-item className="text-ink-muted">
+                More on <Link href="/help/" className="text-ink underline underline-offset-4">Help</Link> and the{" "}
+                <Link href="/policies/cancellation/" className="text-ink underline underline-offset-4">cancellation policy</Link>.
+              </p>
+            </Reveal>
+            <Faq items={HOME_FAQ} />
+          </div>
+        </section>
+      </Suspense>
+
+      {/* 14 ─ Ask us ────────────────────────────────────────────────── */}
+      <Suspense>
+        <section id="enquire" className="surface-paper bg-paper-100/60 relative isolate overflow-hidden border-t border-paper-line" aria-labelledby="enquire-h">
+          <div className="wrap section grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-24">
+            <Reveal className="grid gap-6">
+              <p data-reveal-item className="t-meta text-crimson">Ask us</p>
+              <h2 data-reveal-item data-split id="enquire-h" className="t-display-l text-ink">
+                Not sure <em className="italic text-crimson">where to go?</em>
+              </h2>
+              <p data-reveal-item className="measure text-[1.0625rem] leading-relaxed text-ink-soft">
+                Tell us what you like and when you&rsquo;re free. A real person replies, usually within a day.
+              </p>
+              <Signpost className="mt-2 hidden h-auto w-full max-w-[360px] lg:block" />
+            </Reveal>
+            <div className="oxd-card">
+              <div className="oxd-card__surface border border-paper-line/45 p-5 sm:p-7">
+                <EnquiryForm tone="paper" id="home-enquiry" trips={enquiryTrips()} places={enquiryPlaces()} />
+              </div>
+            </div>
+          </div>
+        </section>
+      </Suspense>
 
       <JsonLd data={faqLd(HOME_FAQ)} />
     </>

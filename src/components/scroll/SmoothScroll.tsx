@@ -6,7 +6,7 @@
  */
 
 import { useEffect } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 
 /** Smoothly scroll to a target (element, selector, or vertical offset). */
 export function scrollTo(
@@ -33,12 +33,15 @@ export function SmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) document.documentElement.classList.add("no-smooth");
-    // Keep GSAP synced to native high-refresh display timing without 33ms step clamping.
-    else gsap.ticker.lagSmoothing(0);
-    const raf = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-      // It puts the browser's own scroll memory back on; PageMoves looks after that here.
-      ScrollTrigger.clearScrollMemory("manual");
+    const stop = withGsap(({ gsap, ScrollTrigger }) => {
+      // Keep GSAP synced to native high-refresh display timing without 33ms step clamping.
+      if (!reduced) gsap.ticker.lagSmoothing(0);
+      const raf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        // It puts the browser's own scroll memory back on; PageMoves looks after that here.
+        ScrollTrigger.clearScrollMemory("manual");
+      });
+      return () => cancelAnimationFrame(raf);
     });
 
     // Handled here with motion off too: a plain jump leaves a history entry the router
@@ -65,7 +68,7 @@ export function SmoothScroll() {
     document.addEventListener("click", onClick);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       document.removeEventListener("click", onClick);
     };
   }, []);

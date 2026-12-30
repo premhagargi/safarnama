@@ -2,8 +2,8 @@
 
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { Suspense, useEffect, useRef } from "react";
+import { withGsap } from "@/lib/gsap-later";
 import { Icon } from "@/components/ui/Icon";
 import { HeroSearchBar } from "./HeroSearchBar";
 
@@ -12,7 +12,7 @@ import { HeroSearchBar } from "./HeroSearchBar";
  * editorial typography, two brand pill CTAs, and the floating glassmorphism search bar.
  */
 const HERO_PHOTO = {
-  src: "/media/home/hero-travel-valley.jpg",
+  src: "/media/home/hero-travel-valley.webp",
   pos: "50% 42%",
 };
 
@@ -44,16 +44,18 @@ function useHeroScroll() {
   useEffect(() => {
     const el = section.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
-      });
-      tl.fromTo(frame.current, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(7% 4% 14% 4% round 32px)" }, 0)
-        .fromTo(photo.current, { yPercent: 0, scale: 1.04 }, { yPercent: 14, scale: 1.14 }, 0)
-        .fromTo(copy.current, { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: "power1.in" }, 0);
-    }, el);
-    return () => ctx.revert();
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
+        });
+        tl.fromTo(frame.current, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(7% 4% 14% 4% round 32px)" }, 0)
+          .fromTo(photo.current, { yPercent: 0, scale: 1.04 }, { yPercent: 14, scale: 1.14 }, 0)
+          .fromTo(copy.current, { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: "power1.in" }, 0);
+      }, el);
+      return () => ctx.revert();
+    });
   }, []);
 
   return { section, frame, photo, copy };
@@ -78,7 +80,8 @@ export function HomeHero() {
           fetchPriority="high"
           decoding="async"
           className="h-full w-full object-cover"
-          style={{ objectPosition: HERO_PHOTO.pos }}
+          // A touch larger from the first paint: the scroll effect starts from there, and comes in later.
+          style={{ objectPosition: HERO_PHOTO.pos, transform: "scale(1.04)" }}
         />
       </div>
 
@@ -148,7 +151,9 @@ export function HomeHero() {
           Where do you want to go?
         </Link>
         <div className="hidden md:block">
-          <HeroSearchBar />
+          <Suspense>
+            <HeroSearchBar />
+          </Suspense>
         </div>
       </div>
     </section>

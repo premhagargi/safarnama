@@ -45,6 +45,8 @@ function getServerSnapshot() {
 }
 
 function notify(user: Me | null | undefined) {
+  // The same answer again changes nothing on the page, so nothing is drawn again.
+  if (user === globalMe || (user && globalMe && JSON.stringify(user) === JSON.stringify(globalMe))) return;
   globalMe = user;
   if (typeof window !== "undefined") {
     try {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 import { Icon } from "@/components/ui/Icon";
 
 export type Door = {
@@ -28,27 +28,29 @@ export function SocietyIndex({ doors }: { doors: Door[] }) {
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const mm = gsap.matchMedia(list);
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      list.querySelectorAll<HTMLElement>("[data-door-title]").forEach((title) => {
-        gsap.fromTo(
-          title,
-          { "--fill": "0%" },
-          { "--fill": "100%", ease: "none", scrollTrigger: { trigger: title, start: "top 90%", end: "top 52%", scrub: 0.4 } }
-        );
-      });
-    });
-    mm.add("(min-width: 1024px)", () => {
-      list.querySelectorAll<HTMLElement>(":scope > li").forEach((row, i) => {
-        ScrollTrigger.create({
-          trigger: row,
-          start: "top 55%",
-          end: "bottom 55%",
-          onToggle: (self) => self.isActive && setActive(i),
+    return withGsap(({ gsap, ScrollTrigger }) => {
+      const mm = gsap.matchMedia(list);
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        list.querySelectorAll<HTMLElement>("[data-door-title]").forEach((title) => {
+          gsap.fromTo(
+            title,
+            { "--fill": "0%" },
+            { "--fill": "100%", ease: "none", scrollTrigger: { trigger: title, start: "top 90%", end: "top 52%", scrub: 0.4 } }
+          );
         });
       });
+      mm.add("(min-width: 1024px)", () => {
+        list.querySelectorAll<HTMLElement>(":scope > li").forEach((row, i) => {
+          ScrollTrigger.create({
+            trigger: row,
+            start: "top 55%",
+            end: "bottom 55%",
+            onToggle: (self) => self.isActive && setActive(i),
+          });
+        });
+      });
+      return () => mm.revert();
     });
-    return () => mm.revert();
   }, [doors.length]);
 
   return (

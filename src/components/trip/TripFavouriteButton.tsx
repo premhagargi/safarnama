@@ -1,6 +1,6 @@
 "use client";
 
-import { useFavourites } from "@/components/trip/FavouritesContext";
+import { useFavourite } from "@/components/trip/FavouritesContext";
 import { HouseIcon } from "@/components/ui/house-icons/HouseIcon";
 
 export function TripFavouriteButton({
@@ -12,8 +12,7 @@ export function TripFavouriteButton({
   tripName: string;
   variant?: "circle" | "pill" | "block";
 }) {
-  const { isFavourite, toggleFavourite } = useFavourites();
-  const saved = isFavourite(tripSlug);
+  const { saved, toggleFavourite } = useFavourite(tripSlug);
 
   return (
     <button

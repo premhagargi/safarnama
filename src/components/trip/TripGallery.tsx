@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoStack, type PhotoStackHandle } from "@/components/media/PhotoStack";
 import type { Photo } from "@/data/media";
-import { gsap } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 import { canFly, fitInside, flyPhoto, type Box, type Flight } from "@/lib/photo-flight";
 import { TripPhoto } from "./TripPhoto";
 
@@ -59,33 +59,35 @@ function useGalleryScroll(
   gridRef: React.RefObject<HTMLDivElement | null>
 ) {
   useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
-      const grid = gridRef.current;
-      const cover = grid?.querySelector<HTMLElement>("button:first-child img");
-      if (!grid || !cover) return;
-      gsap.fromTo(
-        cover,
-        { yPercent: 0, scale: 1.12 },
-        {
-          yPercent: 8,
-          scale: 1,
-          ease: "none",
-          scrollTrigger: { trigger: grid, start: "top 30%", end: "bottom top", scrub: 0.5 },
-        }
-      );
-    });
-    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
-      const frame = mobileRef.current;
-      if (!frame) return;
-      gsap.to(frame, {
-        scale: 0.92,
-        opacity: 0.55,
-        ease: "none",
-        scrollTrigger: { trigger: frame, start: "top 15%", end: "bottom top", scrub: 0.4 },
+    return withGsap(({ gsap }) => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
+        const grid = gridRef.current;
+        const cover = grid?.querySelector<HTMLElement>("button:first-child img");
+        if (!grid || !cover) return;
+        gsap.fromTo(
+          cover,
+          { yPercent: 0, scale: 1.12 },
+          {
+            yPercent: 8,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: { trigger: grid, start: "top 30%", end: "bottom top", scrub: 0.5 },
+          }
+        );
       });
+      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
+        const frame = mobileRef.current;
+        if (!frame) return;
+        gsap.to(frame, {
+          scale: 0.92,
+          opacity: 0.55,
+          ease: "none",
+          scrollTrigger: { trigger: frame, start: "top 15%", end: "bottom top", scrub: 0.4 },
+        });
+      });
+      return () => mm.revert();
     });
-    return () => mm.revert();
   }, [mobileRef, gridRef]);
 }
 

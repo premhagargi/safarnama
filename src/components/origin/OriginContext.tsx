@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { DEFAULT_ORIGIN, ORIGINS, originName } from "@/data/origins";
 import type { OriginCity } from "@/data/types";
@@ -164,22 +164,27 @@ export function OriginProvider({ children }: { children: ReactNode }) {
     [applyOrigin]
   );
 
-  // 1. Initial localStorage hydration once
+  // 1. Initial localStorage hydration once. Not urgent: every part of the page reads this, and an urgent change
+  // would make React wake all of them in one go, with a tap waiting behind it.
   useEffect(() => {
+    let kept: OriginCity | null = null;
     try {
       const saved = window.localStorage.getItem(KEY) as OriginCity | null;
       const hasManual = window.localStorage.getItem(MANUAL_KEY) === "1";
       manualRef.current = hasManual;
 
       if (saved && ORIGINS.some((o) => o.slug === saved)) {
-        setO(saved);
+        kept = saved;
       } else if (me?.originCity && ORIGINS.some((o) => o.slug === me.originCity)) {
-        setO(me.originCity as OriginCity);
+        kept = me.originCity as OriginCity;
       }
     } catch {
       /* storage unavailable — keep default */
     }
-    setReady(true);
+    startTransition(() => {
+      if (kept) setO(kept);
+      setReady(true);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -258,7 +263,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (me?.originCity && ORIGINS.some((o) => o.slug === me.originCity)) {
       const userCity = me.originCity as OriginCity;
-      setO((prev) => {
+      startTransition(() => setO((prev) => {
         if (manualRef.current) return prev;
         // Runs while rendering: storage that throws (blocked cookies, some in-app browsers) must not take the page down.
         let saved: string | null = null;
@@ -271,7 +276,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
           return userCity;
         }
         return prev;
-      });
+      }));
     }
   }, [me?.originCity]);
 
@@ -296,11 +301,10 @@ export function OriginProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return (
-    <OriginCtx.Provider value={{ origin, setOrigin, detectOrigin, detecting, ready }}>
-      {children}
-    </OriginCtx.Provider>
-  );
+  // Kept the same while nothing in it changed: every trip on the page reads it, and a new one would draw
+  // them all again at once, while the page is still starting up.
+  const value = useMemo(() => ({ origin, setOrigin, detectOrigin, detecting, ready }), [origin, setOrigin, detectOrigin, detecting, ready]);
+  return <OriginCtx.Provider value={value}>{children}</OriginCtx.Provider>;
 }
 
 export const useOrigin = () => useContext(OriginCtx);

@@ -9,7 +9,7 @@ import type { Photo } from "@/data/media";
 import { originName } from "@/data/origins";
 import { originsForTrip } from "@/data/queries";
 import type { ItineraryDay, OriginCity, Trip } from "@/data/types";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 import { TripPhoto } from "./TripPhoto";
 
 /** Stops previewed on a day card before "See all". */
@@ -41,43 +41,45 @@ export function ItineraryDays({ trip, photos }: { trip: Trip; photos: Photo[] })
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const mm = gsap.matchMedia(list);
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const items = Array.from(list.querySelectorAll<HTMLElement>("[data-day]"));
-      const line = ScrollTrigger.create({
-        trigger: list,
-        start: "top 62%",
-        end: "bottom 62%",
-        onUpdate: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
-        onRefresh: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
+    return withGsap(({ gsap, ScrollTrigger }) => {
+      const mm = gsap.matchMedia(list);
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const items = Array.from(list.querySelectorAll<HTMLElement>("[data-day]"));
+        const line = ScrollTrigger.create({
+          trigger: list,
+          start: "top 62%",
+          end: "bottom 62%",
+          onUpdate: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
+          onRefresh: (self) => list.style.setProperty("--p", self.progress.toFixed(3)),
+        });
+        const dots = items.map((item) =>
+          ScrollTrigger.create({
+            trigger: item,
+            start: "top+=28 62%",
+            onEnter: () => (item.dataset.on = "true"),
+            onLeaveBack: () => (item.dataset.on = "false"),
+            onRefresh: (self) => (item.dataset.on = String(self.progress > 0 || self.isActive)),
+          })
+        );
+        return () => {
+          line.kill();
+          dots.forEach((d) => d.kill());
+          list.style.removeProperty("--p");
+          items.forEach((item) => delete item.dataset.on);
+        };
       });
-      const dots = items.map((item) =>
-        ScrollTrigger.create({
-          trigger: item,
-          start: "top+=28 62%",
-          onEnter: () => (item.dataset.on = "true"),
-          onLeaveBack: () => (item.dataset.on = "false"),
-          onRefresh: (self) => (item.dataset.on = String(self.progress > 0 || self.isActive)),
-        })
-      );
-      return () => {
-        line.kill();
-        dots.forEach((d) => d.kill());
-        list.style.removeProperty("--p");
-        items.forEach((item) => delete item.dataset.on);
-      };
-    });
-    mm.add("(min-width: 1024px)", () => {
-      list.querySelectorAll<HTMLElement>("[data-day]").forEach((item, i) => {
-        ScrollTrigger.create({
-          trigger: item,
-          start: "top 55%",
-          end: "bottom 55%",
-          onToggle: (self) => self.isActive && setActive(i),
+      mm.add("(min-width: 1024px)", () => {
+        list.querySelectorAll<HTMLElement>("[data-day]").forEach((item, i) => {
+          ScrollTrigger.create({
+            trigger: item,
+            start: "top 55%",
+            end: "bottom 55%",
+            onToggle: (self) => self.isActive && setActive(i),
+          });
         });
       });
+      return () => mm.revert();
     });
-    return () => mm.revert();
   }, [total]);
 
   return (

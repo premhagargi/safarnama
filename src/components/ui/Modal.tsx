@@ -233,7 +233,7 @@ export function Modal({
       {/* Brand charcoal backdrop */}
       <div
         data-closing={closing ? "true" : "false"}
-        className="oxd-modal-backdrop fixed inset-0 bg-night-900/65 backdrop-blur-xs"
+        className="oxd-modal-backdrop fixed inset-0 bg-night-900/70 lg:bg-night-900/65 lg:backdrop-blur-xs"
         onClick={() => {
           if (closeOnBackdrop && !busy) onClose();
         }}

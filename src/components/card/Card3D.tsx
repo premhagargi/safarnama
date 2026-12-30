@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { gsap } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 import { Icon } from "@/components/ui/Icon";
 
 /**
@@ -46,20 +46,22 @@ export function Card3D({
   useEffect(() => {
     const el = turnRef.current;
     if (!scrollTurn || !el || reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { rotateY: -165, rotateX: 8, y: 40 },
-        {
-          rotateY: 0,
-          rotateX: 0,
-          y: 0,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.7 },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          el,
+          { rotateY: -165, rotateX: 8, y: 40 },
+          {
+            rotateY: 0,
+            rotateX: 0,
+            y: 0,
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.7 },
+          }
+        );
+      }, el);
+      return () => ctx.revert();
+    });
   }, [scrollTurn, reduced]);
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {

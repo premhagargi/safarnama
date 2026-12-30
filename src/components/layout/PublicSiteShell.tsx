@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { OriginProvider } from "@/components/origin/OriginContext";
@@ -40,15 +40,18 @@ export function PublicSiteShell({ children }: { children: React.ReactNode }) {
           <SmoothScroll />
           <PageMoves />
           <GsapObserver />
-          {isAccount ? null : <SiteHeader />}
+          {/* On its own, so the menu answers a tap before the rest of the page is awake. */}
+          <Suspense>{isAccount ? null : <SiteHeader />}</Suspense>
           <main id="main">{children}</main>
-          {isAccount ? null : isSearchPage ? (
-            <div className="hidden md:block">
+          <Suspense>
+            {isAccount ? null : isSearchPage ? (
+              <div className="hidden md:block">
+                <SiteFooter />
+              </div>
+            ) : (
               <SiteFooter />
-            </div>
-          ) : (
-            <SiteFooter />
-          )}
+            )}
+          </Suspense>
           <PageTransition />
         </FavouritesProvider>
       </OriginProvider>

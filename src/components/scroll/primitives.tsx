@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, type ReactNode, type ElementType } from "react";
-import { gsap, SplitText } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 import { DURATION, EASE, STAGGER } from "@/lib/motion";
 
 const reduced = () =>
@@ -74,50 +74,52 @@ export function Reveal({
     const targets = el.querySelectorAll<HTMLElement>("[data-reveal-item]");
     const items = targets.length ? Array.from(targets) : [el];
 
-    const ctx = gsap.context(() => {}, el);
-    const disconnect = observeOnce(el, () => {
-      ctx.add(() => {
-        // Headlines marked data-split rise word by word out of a mask;
-        // everything else gets the plain rise.
-        const headlines = items.filter((i) => i.hasAttribute("data-split"));
-        const rest = items.filter((i) => !i.hasAttribute("data-split"));
-        headlines.forEach((h, n) => {
-          const split = SplitText.create(h, { type: "words", mask: "words", aria: "auto" });
-          gsap.fromTo(
-            split.words,
-            { yPercent: 110 },
-            {
-              yPercent: 0,
-              duration: DURATION.scene,
-              delay: delay + n * 0.1,
-              stagger: STAGGER.words,
-              ease: EASE.emphasis,
-              onComplete: () => split.revert(),
-            }
-          );
+    return withGsap(({ gsap, SplitText }) => {
+      const ctx = gsap.context(() => {}, el);
+      const disconnect = observeOnce(el, () => {
+        ctx.add(() => {
+          // Headlines marked data-split rise word by word out of a mask;
+          // everything else gets the plain rise.
+          const headlines = items.filter((i) => i.hasAttribute("data-split"));
+          const rest = items.filter((i) => !i.hasAttribute("data-split"));
+          headlines.forEach((h, n) => {
+            const split = SplitText.create(h, { type: "words", mask: "words", aria: "auto" });
+            gsap.fromTo(
+              split.words,
+              { yPercent: 110 },
+              {
+                yPercent: 0,
+                duration: DURATION.scene,
+                delay: delay + n * 0.1,
+                stagger: STAGGER.words,
+                ease: EASE.emphasis,
+                onComplete: () => split.revert(),
+              }
+            );
+          });
+          if (rest.length) {
+            gsap.fromTo(
+              rest,
+              { y, opacity: 0.01 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: DURATION.slow,
+                delay: delay + (headlines.length ? 0.18 : 0),
+                stagger,
+                ease: EASE.emphasis,
+                clearProps: "transform,opacity",
+              }
+            );
+          }
         });
-        if (rest.length) {
-          gsap.fromTo(
-            rest,
-            { y, opacity: 0.01 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: DURATION.slow,
-              delay: delay + (headlines.length ? 0.18 : 0),
-              stagger,
-              ease: EASE.emphasis,
-              clearProps: "transform,opacity",
-            }
-          );
-        }
       });
-    });
 
-    return () => {
-      disconnect();
-      ctx.revert();
-    };
+      return () => {
+        disconnect();
+        ctx.revert();
+      };
+    });
   }, [stagger, y, delay]);
 
   return (
@@ -149,23 +151,25 @@ export function MaskReveal({
     if (reduced()) return;
     const inner = el.firstElementChild as HTMLElement | null;
 
-    const ctx = gsap.context(() => {}, el);
-    const disconnect = observeOnce(el, () => {
-      ctx.add(() => {
-        if (inner) {
-          gsap.fromTo(
-            inner,
-            { scale: 1.08 },
-            { scale: 1, duration: DURATION.scene, ease: EASE.emphasis, clearProps: "transform" }
-          );
-        }
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {}, el);
+      const disconnect = observeOnce(el, () => {
+        ctx.add(() => {
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { scale: 1.08 },
+              { scale: 1, duration: DURATION.scene, ease: EASE.emphasis, clearProps: "transform" }
+            );
+          }
+        });
       });
-    });
 
-    return () => {
-      disconnect();
-      ctx.revert();
-    };
+      return () => {
+        disconnect();
+        ctx.revert();
+      };
+    });
   }, []);
 
   return (
@@ -212,18 +216,20 @@ export function KenBurns({
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { scale: from },
-        {
-          scale: to,
-          ease: "none",
-          scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          el,
+          { scale: from },
+          {
+            scale: to,
+            ease: "none",
+            scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+      }, el);
+      return () => ctx.revert();
+    });
   }, [from, to]);
 
   return (
@@ -256,28 +262,30 @@ export function LineRise({
     const lines = el.querySelectorAll<HTMLElement>(".hero-line > span");
     if (!lines.length) return;
 
-    const ctx = gsap.context(() => {}, el);
-    const run = () => {
-      ctx.add(() => {
-        gsap.fromTo(
-          lines,
-          { yPercent: 100 },
-          {
-            yPercent: 0,
-            duration: DURATION.slow,
-            delay,
-            stagger: STAGGER.items,
-            ease: EASE.emphasis,
-            clearProps: "transform",
-          }
-        );
-      });
-    };
-    const disconnect = trigger ? observeOnce(el, run) : (() => { run(); return () => {}; })();
-    return () => {
-      disconnect();
-      ctx.revert();
-    };
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {}, el);
+      const run = () => {
+        ctx.add(() => {
+          gsap.fromTo(
+            lines,
+            { yPercent: 100 },
+            {
+              yPercent: 0,
+              duration: DURATION.slow,
+              delay,
+              stagger: STAGGER.items,
+              ease: EASE.emphasis,
+              clearProps: "transform",
+            }
+          );
+        });
+      };
+      const disconnect = trigger ? observeOnce(el, run) : (() => { run(); return () => {}; })();
+      return () => {
+        disconnect();
+        ctx.revert();
+      };
+    });
   }, [delay, trigger]);
 
   return (
@@ -300,15 +308,17 @@ export function ScrubOpen({ children, className = "" }: { children: ReactNode; c
     const el = ref.current;
     if (!el || reduced()) return;
     const inner = el.firstElementChild as HTMLElement | null;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.6 },
-      });
-      tl.fromTo(el, { clipPath: "inset(40% 6% 40% 6% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, 0);
-      if (inner) tl.fromTo(inner, { scale: 1.3 }, { scale: 1 }, 0);
-    }, el);
-    return () => ctx.revert();
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: el, start: "top 95%", end: "center 55%", scrub: 0.6 },
+        });
+        tl.fromTo(el, { clipPath: "inset(40% 6% 40% 6% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, 0);
+        if (inner) tl.fromTo(inner, { scale: 1.3 }, { scale: 1 }, 0);
+      }, el);
+      return () => ctx.revert();
+    });
   }, []);
 
   return (

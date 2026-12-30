@@ -78,7 +78,7 @@ export function TripEditorialCard({
 
         {/* Top Bar: Type Badge */}
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full border border-white/25 bg-night-900/55 px-3 py-1 text-[0.6875rem] font-semibold tracking-wide text-ivory backdrop-blur-md">
+          <span className="inline-flex items-center rounded-full border border-white/25 bg-night-900/65 px-3 py-1 text-[0.6875rem] font-semibold tracking-wide text-ivory lg:bg-night-900/55 lg:backdrop-blur-md">
             {badge}
           </span>
 

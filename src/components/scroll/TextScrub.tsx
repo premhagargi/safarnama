@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 
 /**
  * A statement that is read by scrolling. Every word starts dim and lights up
@@ -33,19 +33,21 @@ export function TextScrub({
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const spans = el.querySelectorAll<HTMLElement>("[data-w]");
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        spans,
-        { opacity: 0.22 },
-        {
-          opacity: 1,
-          ease: "none",
-          stagger: 0.12,
-          scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 42%", scrub: true },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
+    return withGsap(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          spans,
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.12,
+            scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 42%", scrub: true },
+          }
+        );
+      }, el);
+      return () => ctx.revert();
+    });
   }, [text]);
 
   return (

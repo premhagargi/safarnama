@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CountStep } from "@/components/analytics/CountStep";
 import { flightsExcluded } from "@/lib/flights";
 import { Reveal } from "@/components/scroll/primitives";
@@ -26,15 +27,18 @@ import { AGE_LINE, INSURANCE_LINE, VISA_REFUSAL, isAbroadDestination, visaFor } 
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Each part in its own <Suspense>, so a phone wakes the page one part at a time, and first the one that's tapped. */
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <Reveal>
-        <h2 id={`${id}-h`} data-reveal-item data-split className="t-heading-l text-ink">
-          {title}
-        </h2>
-      </Reveal>
-      {children}
+      <Suspense>
+        <Reveal>
+          <h2 id={`${id}-h`} data-reveal-item data-split className="t-heading-l text-ink">
+            {title}
+          </h2>
+        </Reveal>
+        {children}
+      </Suspense>
     </section>
   );
 }
@@ -94,27 +98,29 @@ export async function TripDetail({ trip }: { trip: Trip }) {
             <Breadcrumbs items={[section, { name: dest.city, href: tripPath(trip) }]} tone="paper" />
           </div>
 
-          <TripGallery
-            photos={photos}
-            title={trip.name}
-            moveId={trip.slug}
-            mobileControls={
-              <>
-                <Link
-                  href={section.href}
-                  data-back
-                  aria-label="Back"
-                  className="grid h-10 w-10 place-items-center rounded-full bg-night-900/75 text-ivory backdrop-blur-xs transition-transform active:scale-95"
-                >
-                  <Icon name="arrow" size={18} className="rotate-180" />
-                </Link>
-                <div className="flex items-center gap-2">
-                  <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="circle" />
-                  <TripShareButton trip={trip} destination={dest} variant="circle" />
-                </div>
-              </>
-            }
-          />
+          <Suspense>
+            <TripGallery
+              photos={photos}
+              title={trip.name}
+              moveId={trip.slug}
+              mobileControls={
+                <>
+                  <Link
+                    href={section.href}
+                    data-back
+                    aria-label="Back"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-night-900/75 text-ivory backdrop-blur-xs transition-transform active:scale-95"
+                  >
+                    <Icon name="arrow" size={18} className="rotate-180" />
+                  </Link>
+                  <div className="flex items-center gap-2">
+                    <TripFavouriteButton tripSlug={trip.slug} tripName={trip.name} variant="circle" />
+                    <TripShareButton trip={trip} destination={dest} variant="circle" />
+                  </div>
+                </>
+              }
+            />
+          </Suspense>
 
           {/* One column on mobile, content plus booking card on desktop */}
           <div className="grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-12 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:px-0 lg:pb-20 lg:pt-12">
@@ -254,7 +260,9 @@ export async function TripDetail({ trip }: { trip: Trip }) {
             </div>
 
             <aside className="sticky top-24 hidden self-start lg:block" aria-label="Booking">
-              <TripPriceCard trip={trip} destination={dest} />
+              <Suspense>
+                <TripPriceCard trip={trip} destination={dest} />
+              </Suspense>
             </aside>
           </div>
         </div>
@@ -271,11 +279,13 @@ export async function TripDetail({ trip }: { trip: Trip }) {
             </div>
             <div className="w-full max-w-full overflow-hidden">
               <div className="rail" role="list">
-                {related.map((t) => (
-                  <div role="listitem" key={t.slug}>
-                    <TripCard trip={t} />
-                  </div>
-                ))}
+                <Suspense>
+                  {related.map((t) => (
+                    <div role="listitem" key={t.slug}>
+                      <TripCard trip={t} />
+                    </div>
+                  ))}
+                </Suspense>
               </div>
             </div>
           </div>
@@ -283,7 +293,9 @@ export async function TripDetail({ trip }: { trip: Trip }) {
       </div>
 
       {/* Mobile thumb-zone bar + smooth bottom sheet drawer */}
-      <MobileBookingBar trip={trip} />
+      <Suspense>
+        <MobileBookingBar trip={trip} />
+      </Suspense>
     </div>
   );
 }

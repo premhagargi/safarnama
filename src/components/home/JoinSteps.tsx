@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ScrollTrigger } from "@/lib/gsap";
+import { withGsap } from "@/lib/gsap-later";
 
 type Step = { step: string; title: string; line: string };
 
@@ -26,19 +26,21 @@ export function JoinSteps({ steps }: { steps: Step[] }) {
         item.dataset.on = String(reached);
       });
     };
-    const st = ScrollTrigger.create({
-      trigger: list,
-      start: "top 78%",
-      end: "bottom 62%",
-      onUpdate: (self) => paint(self.progress),
-      onRefresh: (self) => paint(self.progress),
+    return withGsap(({ ScrollTrigger }) => {
+      const st = ScrollTrigger.create({
+        trigger: list,
+        start: "top 78%",
+        end: "bottom 62%",
+        onUpdate: (self) => paint(self.progress),
+        onRefresh: (self) => paint(self.progress),
+      });
+      paint(st.progress);
+      return () => {
+        st.kill();
+        list.style.removeProperty("--p");
+        items.forEach((item) => delete item.dataset.on);
+      };
     });
-    paint(st.progress);
-    return () => {
-      st.kill();
-      list.style.removeProperty("--p");
-      items.forEach((item) => delete item.dataset.on);
-    };
   }, [steps.length]);
 
   return (

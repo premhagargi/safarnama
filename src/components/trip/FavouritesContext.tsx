@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/error-toast";
 import { api } from "@/lib/client-api";
@@ -14,13 +14,35 @@ export interface FavouriteItem {
   updatedAt: string;
 }
 
+const NONE: FavouriteItem[] = [];
+type Change = FavouriteItem[] | ((now: FavouriteItem[]) => FavouriteItem[]);
+
+/**
+ * The saved list, kept outside React's context. Every trip on a page has a save button, so a list in the
+ * context would redraw all of them on each save. Here only what reads the list, or one trip of it, is told.
+ */
+function savedList() {
+  let now: FavouriteItem[] = NONE;
+  const watching = new Set<() => void>();
+  return {
+    get: () => now,
+    set: (change: Change) => {
+      const next = typeof change === "function" ? change(now) : change;
+      if (next === now || (next.length === 0 && now.length === 0)) return;
+      now = next;
+      watching.forEach((tell) => tell());
+    },
+    watch: (tell: () => void) => {
+      watching.add(tell);
+      return () => void watching.delete(tell);
+    },
+  };
+}
 interface FavouritesContextValue {
-  favourites: FavouriteItem[];
+  list: ReturnType<typeof savedList>;
   loading: boolean;
   /** The signed-in list couldn't be loaded, so an empty list may not mean nothing is saved. */
   loadError: unknown;
-  isFavourite: (slug: string) => boolean;
-  getNote: (slug: string) => string | null;
   toggleFavourite: (slug: string, title?: string) => Promise<void>;
   /** Resolves false when the note didn't save, so the editor can keep what was typed. */
   updateNote: (slug: string, note: string | null) => Promise<boolean>;
@@ -31,11 +53,9 @@ interface FavouritesContextValue {
 const LOCAL_KEY = "onex.favourites";
 
 const FavouritesContext = createContext<FavouritesContextValue>({
-  favourites: [],
+  list: savedList(),
   loading: false,
   loadError: null,
-  isFavourite: () => false,
-  getNote: () => null,
   toggleFavourite: async () => {},
   updateNote: async () => false,
   removeFavourite: async () => {},
@@ -74,7 +94,10 @@ function writeLocalFavourites(items: FavouriteItem[]) {
 
 export function FavouritesProvider({ children }: { children: React.ReactNode }) {
   const { me, loading: sessionLoading } = useSession();
-  const [favourites, setFavourites] = useState<FavouriteItem[]>([]);
+  const userId = me?.id ?? null;
+  const signedIn = Boolean(me);
+  const [list] = useState(savedList);
+  const setFavourites = list.set;
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
   const syncedUserRef = useRef<string | null>(null);
@@ -86,7 +109,7 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
     setLoadError(null);
     try {
       const localItems = readLocalFavourites();
-      if (localItems.length > 0 && syncedUserRef.current !== me?.id) {
+      if (localItems.length > 0 && syncedUserRef.current !== userId) {
         const res = await api<{ favourites: FavouriteItem[] }>("/api/user/favourites", {
           method: "POST",
           body: {
@@ -95,11 +118,11 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         });
         setFavourites(res.favourites ?? []);
         writeLocalFavourites([]);
-        syncedUserRef.current = me?.id ?? null;
+        syncedUserRef.current = userId;
       } else {
         const res = await api<{ favourites: FavouriteItem[] }>("/api/user/favourites");
         setFavourites(res.favourites ?? []);
-        syncedUserRef.current = me?.id ?? null;
+        syncedUserRef.current = userId;
       }
     } catch (err) {
       // Keep what's on screen; the Saved page shows the failure with a retry.
@@ -107,7 +130,7 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [me?.id]);
+  }, [userId, setFavourites]);
 
   useEffect(() => {
     if (sessionLoading) return;
@@ -117,25 +140,15 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
       syncedUserRef.current = null;
       setFavourites(readLocalFavourites());
     }
-  }, [me, sessionLoading, loadFromServer]);
-
-  const isFavourite = useCallback(
-    (slug: string) => favourites.some((f) => f.tripSlug === slug),
-    [favourites]
-  );
-
-  const getNote = useCallback(
-    (slug: string) => favourites.find((f) => f.tripSlug === slug)?.note ?? null,
-    [favourites]
-  );
+  }, [me, sessionLoading, loadFromServer, setFavourites]);
 
   const removeFavourite = useCallback(
     async (slug: string, title?: string) => {
-      const prev = favourites;
+      const prev = list.get();
       const next = prev.filter((f) => f.tripSlug !== slug);
       setFavourites(next);
 
-      if (!me) {
+      if (!signedIn) {
         writeLocalFavourites(next);
         toast.info("Removed from Saved", { description: title });
         return;
@@ -149,12 +162,12 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         toastError(title ? `Couldn't remove ${title} from Saved` : "Couldn't remove it from Saved", err, { retry: () => void latest.current?.remove(slug, title) });
       }
     },
-    [favourites, me]
+    [list, setFavourites, signedIn]
   );
 
   const toggleFavourite = useCallback(
     async (slug: string, title?: string) => {
-      if (isFavourite(slug)) {
+      if (list.get().some((f) => f.tripSlug === slug)) {
         await removeFavourite(slug, title);
         return;
       }
@@ -167,11 +180,11 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         createdAt: now,
         updatedAt: now,
       };
-      const prev = favourites;
+      const prev = list.get();
       const next = [optimistic, ...prev];
       setFavourites(next);
 
-      if (!me) {
+      if (!signedIn) {
         writeLocalFavourites(next);
         toast.success(title ? `${title} saved` : "Trip saved", {
           description: "It's kept on this device. Sign in to see it on your other devices too.",
@@ -193,7 +206,7 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         toastError(title ? `Couldn't save ${title}` : "Couldn't save that trip", err, { retry: () => void latest.current?.toggle(slug, title) });
       }
     },
-    [favourites, isFavourite, me, removeFavourite]
+    [list, setFavourites, signedIn, removeFavourite]
   );
 
   useEffect(() => {
@@ -203,13 +216,13 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
   const updateNote = useCallback(
     async (slug: string, note: string | null) => {
       const cleaned = note?.trim().slice(0, 200) || null;
-      const prev = favourites;
+      const prev = list.get();
       const next = prev.map((f) =>
         f.tripSlug === slug ? { ...f, note: cleaned, updatedAt: new Date().toISOString() } : f
       );
       setFavourites(next);
 
-      if (!me) {
+      if (!signedIn) {
         writeLocalFavourites(next);
         toast.success(cleaned ? "Note saved" : "Note removed");
         return true;
@@ -234,34 +247,37 @@ export function FavouritesProvider({ children }: { children: React.ReactNode }) 
         return false;
       }
     },
-    [favourites, me]
+    [list, setFavourites, signedIn]
   );
 
   const refreshFavourites = useCallback(async () => {
-    if (me) {
+    if (signedIn) {
       await loadFromServer();
     } else {
       setFavourites(readLocalFavourites());
     }
-  }, [me, loadFromServer]);
+  }, [signedIn, loadFromServer, setFavourites]);
 
-  return (
-    <FavouritesContext.Provider
-      value={{
-        favourites,
-        loading,
-        loadError,
-        isFavourite,
-        getNote,
-        toggleFavourite,
-        updateNote,
-        removeFavourite,
-        refreshFavourites,
-      }}
-    >
-      {children}
-    </FavouritesContext.Provider>
+  // The same object while nothing in it changed, because every trip on the page reads it.
+  const value = useMemo(
+    () => ({ list, loading, loadError, toggleFavourite, updateNote, removeFavourite, refreshFavourites }),
+    [list, loading, loadError, toggleFavourite, updateNote, removeFavourite, refreshFavourites]
   );
+  return <FavouritesContext.Provider value={value}>{children}</FavouritesContext.Provider>;
 }
 
-export const useFavourites = () => useContext(FavouritesContext);
+const none = () => NONE;
+
+/** The whole saved list, for the pages that show it. */
+export function useFavourites() {
+  const saved = useContext(FavouritesContext);
+  const favourites = useSyncExternalStore(saved.list.watch, saved.list.get, none);
+  return { ...saved, favourites };
+}
+
+/** One trip's save button: drawn again only when that trip is saved or removed. */
+export function useFavourite(slug: string) {
+  const { list, toggleFavourite } = useContext(FavouritesContext);
+  const saved = useSyncExternalStore(list.watch, () => list.get().some((f) => f.tripSlug === slug), () => false);
+  return { saved, toggleFavourite };
+}
