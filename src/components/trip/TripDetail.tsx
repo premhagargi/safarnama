@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountStep } from "@/components/analytics/CountStep";
 import { flightsExcluded } from "@/lib/flights";
 import { Reveal } from "@/components/scroll/primitives";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -72,6 +73,7 @@ export async function TripDetail({ trip }: { trip: Trip }) {
   return (
     <div className="relative">
       <JsonLd data={tripLd(trip, dest)} />
+      <CountStep step="view" trip={trip.slug} />
 
       <div className="surface-paper overflow-x-clip">
         <div className="lg:mx-auto lg:w-full lg:max-w-[1200px] lg:px-6 lg:pt-6">

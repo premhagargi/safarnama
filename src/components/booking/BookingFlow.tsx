@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountStep } from "@/components/analytics/CountStep";
 import { PlaceName } from "@/components/trip/PlaceName";
 import { POLICY_SUMMARY } from "@/lib/cancellation-policy";
 import Link from "next/link";
@@ -115,6 +116,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
   const router = useRouter();
   const params = useSearchParams();
   const { origin } = useOrigin();
+  useCountStep("checkout", trip.slug);
 
   // ── Authentication Gate State ──────────────────────────────────────────────
   // The site-wide session is the one source of truth, so signing in from the

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useOverview, type OverviewData } from "@/components/admin/dashboard/use-overview";
 import { WaitingPanel } from "@/components/admin/dashboard/WaitingPanel";
 import { PipelineBar } from "@/components/admin/dashboard/PipelineBar";
+import { FunnelCard } from "@/components/admin/dashboard/FunnelCard";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { ButtonLink } from "@/components/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/admin/ui/Card";
@@ -120,6 +121,8 @@ function DashboardContent({ data }: { data: OverviewData }) {
           />
         </CardBody>
       </Card>
+
+      <FunnelCard />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card aria-labelledby="recent-bookings-title">

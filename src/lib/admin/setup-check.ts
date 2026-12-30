@@ -23,6 +23,7 @@ export const SQL_FILES: { file: string; tables: string[]; until: string }[] = [
   { file: "2026-12-30-add-suppliers.sql", tables: ["Supplier", "DepartureCost", "DepartureHost"], until: "suppliers, trip costs and hosts can't be saved" },
   { file: "2026-12-30-add-host-links.sql", tables: ["HostLink"], until: "hosts can't be sent their private trip page" },
   { file: "2026-12-30-add-staff-totp.sql", tables: ["StaffTotp"], until: "staff can't turn on two-step sign-in" },
+  { file: "2026-12-30-add-funnel.sql", tables: ["FunnelDay"], until: "the dashboard can't count trip page views and checkouts" },
   { file: "2026-12-30-add-staff-log.sql", tables: ["StaffAction", "StaffSignOut"], until: "staff changes aren't logged and Sign out everywhere does nothing" },
 ];
 

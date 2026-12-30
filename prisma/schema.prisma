@@ -1526,3 +1526,15 @@ model StaffTotp {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
+
+/// Daily counts of guests reaching each step from trip page to checkout, per trip.
+/// No cookies or ids: one row per day, trip and step. Bookings and payments come
+/// from their own tables.
+model FunnelDay {
+  day      String
+  tripSlug String
+  step     String
+  count    Int    @default(0)
+
+  @@id([day, tripSlug, step])
+}
