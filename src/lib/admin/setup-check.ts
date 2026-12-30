@@ -41,6 +41,11 @@ export function settingsItems(): SetupItem[] {
     },
     { name: "Grievance officer", ok: has("NEXT_PUBLIC_GRIEVANCE_OFFICER"), detail: "Name shown on the privacy page, as the e-commerce rules ask" },
     { name: "Support email", ok: has("NEXT_PUBLIC_COMPANY_EMAIL"), detail: "Shown in the footer and privacy page" },
+    {
+      name: "TCS on trips abroad",
+      ok: false,
+      detail: "Not collected yet. Once a CA confirms the rate and how GST applies, docs/TCS_PLAN.md lists what to switch on",
+    },
   ];
 }
 
