@@ -14,6 +14,7 @@ import { Callout } from "@/components/admin/ui/Callout";
 import { LoadingArea } from "@/components/admin/ui/Spinner";
 import type { DepartureRow } from "@/lib/admin/departures";
 import type { Margin } from "@/lib/admin/suppliers";
+import { BelowMinimumSection } from "./BelowMinimumSection";
 
 type Cost = { id: string; label: string; amount: number; perPerson: boolean; paidOn: string | null; supplier: { id: string; name: string } | null };
 type Plan = { ready: boolean; host: { hostName: string; hostPhone: string | null; briefing: string | null } | null; costs: Cost[]; margin: Margin | null };
@@ -93,6 +94,8 @@ export function DeparturePlanDrawer({ departure, onClose }: { departure: Departu
       subtitle={departure ? `${formatDate(departure.start)} to ${formatDate(departure.end)} · ${departure.sold} of ${departure.capacity} seats sold` : undefined}
       size="lg"
     >
+      {/* Front and centre when a date is short of its minimum; at the end otherwise. */}
+      {departure?.state === "below_minimum" ? <BelowMinimumSection departureId={departure.id} /> : null}
       {!plan.data ? (
         <LoadingArea label="Loading the departure" className="min-h-40" />
       ) : !plan.data.ready ? (
@@ -229,6 +232,7 @@ export function DeparturePlanDrawer({ departure, onClose }: { departure: Departu
           ) : null}
         </>
       )}
+      {departure && departure.state !== "past" && departure.state !== "below_minimum" ? <BelowMinimumSection departureId={departure.id} /> : null}
     </Drawer>
   );
 }

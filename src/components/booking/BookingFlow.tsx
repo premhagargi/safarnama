@@ -516,9 +516,11 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
         setPhase("paying");
         try {
           await api(`/api/user/bookings/${encodeURIComponent(b.bookingNumber)}/split`, { body: {} });
+          // The lead's own share first, as the group's organiser: it confirms the booking.
+          await api(`/api/user/bookings/${encodeURIComponent(b.bookingNumber)}/split`, { body: { pay: "mine" } });
         } catch (splitErr) {
           toast.error("Couldn't split the payment", {
-            description: `${guestMessage(splitErr, "Please try again.")} Booking ${b.bookingNumber} is saved; you can split it from your trip page.`,
+            description: `${guestMessage(splitErr, "Please try again.")} Booking ${b.bookingNumber} is saved. Finish paying your share on your trip page.`,
           });
           router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
           return;
@@ -529,7 +531,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
           /* ignore */
         }
         setPhase("waiting");
-        toast.success("Seats held. Send each person their link", { description: `Booking ${b.bookingNumber}` });
+        toast.success("Your share is paid and the booking is confirmed", { description: `Send each person their link. Booking ${b.bookingNumber}` });
         router.push(`/booking/?n=${encodeURIComponent(b.bookingNumber)}`);
         return;
       }
@@ -687,7 +689,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
           : !user
             ? "Sign in to pay"
             : splitting
-              ? "Book and get payment links"
+              ? `Pay my share, ${rupees(total - share * (t - 1))}`
               : `Pay ${rupees(total)}`;
 
   const lines = chosen ? (
@@ -915,7 +917,7 @@ export function BookingFlow({ trip, tripHref, thumb, photo }: { trip: BookableTr
                 checked={paySplit}
                 onSelect={() => setPaySplit(true)}
                 title="Each of us pays our share"
-                detail="You get a link for each person to pay within 48 hours. After that, you pay what's left and the booking stays."
+                detail="You pay your share now, which holds the seats. Each friend gets a link to pay theirs within 48 hours; after that, you pay what's left."
                 right={
                   <>
                     <span className="tnum block">{rupees(share)}</span>

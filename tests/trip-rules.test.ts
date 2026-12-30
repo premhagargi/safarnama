@@ -21,10 +21,14 @@ describe("Age rule", () => {
     expect(ageProblem([null, undefined])).toBeNull();
   });
   it("is enforced on bookings that send ages", async () => {
-    const child = await book([{ fullName: "A", age: 40 }, { fullName: "B", age: 9 }]);
+    const child = await book([{ fullName: "Anil", age: 40 }, { fullName: "Bina", age: 9 }]);
     expect(child.status).toBe(400);
     expect((await child.json()).code).toBe("AGE_RULE");
     expect((await book([{ fullName: "Teen", age: "16" }])).status).toBe(400);
+    // Every traveller needs a name and an age, from the site or the app.
+    const noAge = await book([{ fullName: "Parent", age: 44 }, { fullName: "Friend" }]);
+    expect((await noAge.json()).code).toBe("TRAVELLERS_REQUIRED");
+    expect((await (await book([{ fullName: "Only One", age: 30 }], { travellers: 2 })).json()).code).toBe("TRAVELLERS_REQUIRED");
     const family = await book([{ fullName: "Parent", age: 44 }, { fullName: "Teen", age: 14 }], { insuranceConfirmed: true });
     expect(family.status).toBe(201);
     const n = (await family.json()).data.bookingNumber;
@@ -34,6 +38,16 @@ describe("Age rule", () => {
 });
 
 describe("Trips abroad", () => {
+  it("need the insurance tick on every booking", async () => {
+    const res = await createBooking(
+      await bookingRequest({
+        body: { packageSlug: "dubai-skylines-and-desert-dunes--dxb-2027-02-10--delhi", travellers: 1, leadName: "Abroad Guest", leadEmail: `ins_${tag()}@example.com`, leadPhone: phone(), manifest: [{ fullName: "Abroad Guest", age: 30 }], insuranceConfirmed: false },
+      })
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("INSURANCE_REQUIRED");
+  });
+
   it("say insurance is required and name the visa fee where a visa is needed", () => {
     for (const t of allTrips()) {
       const abroad = insuranceRequired(t.destination);

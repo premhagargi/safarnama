@@ -71,5 +71,15 @@ export async function bookingRequest(options: Parameters<typeof createMockReques
   const { anonymous, ...rest } = options;
   const email = typeof rest.body?.leadEmail === "string" && rest.body.leadEmail.trim() ? rest.body.leadEmail : "fixture-guest@test.local";
   const token = anonymous || rest.token ? rest.token : await memberToken(email);
-  return createMockRequest("/api/bookings", { method: "POST", ...rest, ...(token ? { token } : {}) });
+  // Every booking names each traveller with an age, and ticks insurance abroad. Fill both for
+  // tests that aren't about them; a test that sends its own keeps its own.
+  const body = rest.body ? { ...rest.body } : undefined;
+  if (body) {
+    const n = typeof body.travellers === "number" ? body.travellers : 1;
+    if (!("manifest" in body)) {
+      body.manifest = Array.from({ length: n }, (_, i) => ({ fullName: i === 0 && typeof body.leadName === "string" && body.leadName.trim().length >= 2 ? body.leadName : `Traveller ${i + 1}`, age: 30 }));
+    }
+    if (!("insuranceConfirmed" in body)) body.insuranceConfirmed = true;
+  }
+  return createMockRequest("/api/bookings", { method: "POST", ...rest, ...(body ? { body } : {}), ...(token ? { token } : {}) });
 }

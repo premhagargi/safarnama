@@ -109,6 +109,15 @@ export type SettleResult = {
  * marks it as the one still owed), and the guest's money shows as owed until
  * the team sends the refund again. See failedCancellationRefund.
  */
+/** Whether another captured payment on the booking still has money not refunded or kept as a fee. */
+async function otherPaymentsUnsettled(tx: Tx, bookingId: string, exceptPaymentId: string): Promise<boolean> {
+  const others = await tx.payment.findMany({
+    where: { bookingId, id: { not: exceptPaymentId }, status: { in: ["CAPTURED", "PARTIAL_REFUND"] } },
+    select: { amount: true, refunds: { where: { status: { in: [...COUNTED_REFUND_STATUSES] } }, select: { amount: true, deductionAmount: true } } },
+  });
+  return others.some((p) => p.refunds.reduce((s, r) => s + toPaise(r.amount) + toPaise(r.deductionAmount), 0) < toPaise(p.amount));
+}
+
 export async function settlePaymentRefunds(
   tx: Tx,
   paymentId: string,
@@ -138,7 +147,10 @@ export async function settlePaymentRefunds(
   const settles = (rows: typeof accepted) => rows.reduce((sum, r) => sum + toPaise(r.amount) + toPaise(r.deductionAmount), 0);
   const settledPaise = settles(accepted);
   const settledOutPaise = settles(accepted.filter((r) => r.status === "PROCESSED"));
-  const bookingEnds = settledPaise > 0 && settledPaise >= paidPaise;
+  // A booking paid in more than one payment (a group's shares) ends only when every
+  // payment is settled: one share refunded leaves the others' money, and the booking, as they are.
+  const othersOpen = await otherPaymentsUnsettled(tx, payment.bookingId, payment.id);
+  const bookingEnds = !othersOpen && settledPaise > 0 && settledPaise >= paidPaise;
   const fullyPaidOut = settledOutPaise > 0 && settledOutPaise >= paidPaise;
 
   // Only payments that were actually captured move between these states.
@@ -159,7 +171,7 @@ export async function settlePaymentRefunds(
 
   let bookingStatus: string | null = null;
   let seatsReleased = 0;
-  if (fullyPaidOut) {
+  if (fullyPaidOut && !othersOpen) {
     const res = await releaseBooking(tx, payment.bookingId, "REFUNDED", now);
     bookingStatus = res.status;
     seatsReleased = res.seatsReleased;

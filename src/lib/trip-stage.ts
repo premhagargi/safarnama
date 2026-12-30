@@ -6,6 +6,7 @@
  * It only ever states what the data holds. Where the site doesn't know yet
  * (a host's name, a flight), it says nothing or who will send it.
  */
+import { RESERVATION_HOURS } from "@/lib/payments-mode";
 import { dateSpan, setOffAt } from "@/lib/leave";
 import { visaDoneBy, visaRuleFor, type VisaStatus } from "@/lib/visas/rules";
 import type { ItineraryRow, OriginCity, Trip, Departure } from "@/data/types";
@@ -221,8 +222,10 @@ export function tripView({ booking, trip, departure, origin, docs = null, fallba
   }
 
   if (booking.status === "PENDING" || booking.status === "PAYMENT_INITIATED") {
-    const held = booking.expiresAt ? new Date(booking.expiresAt) : null;
-    const until = held && held > now ? clock12(localNow(held, 5.5).time) : null;
+    // A gateway hold has its own end; a reservation keeps its seats for RESERVATION_HOURS.
+    const held = booking.expiresAt ? new Date(booking.expiresAt) : new Date(Date.parse(booking.createdAt) + RESERVATION_HOURS * 3_600_000);
+    const heldLocal = localNow(held, 5.5);
+    const until = held > now ? `${heldLocal.date === localNow(now, 5.5).date ? "" : `${shortDay(heldLocal.date)}, `}${clock12(heldLocal.time)}` : null;
     return {
       ...base,
       stage: "pay",

@@ -21,7 +21,7 @@ import {
   appendPaymentEvent,
   releaseStaleDemoReservations,
 } from "@/lib/refund-ledger";
-import { LedgerConflictError, releaseTravellers } from "@/lib/seat-ledger";
+import { LedgerConflictError, releaseBooking, releaseTravellers } from "@/lib/seat-ledger";
 import { parsePaidBack, type PaidBack } from "@/lib/offline-payment";
 
 export const REFUND_REASONS: readonly RefundReason[] = [
@@ -206,6 +206,11 @@ export async function issueRefund(
           adminNotes: input.adminNotes,
         },
       });
+      // Cancelling a booking paid in shares: end it now and give its seats back. Each other
+      // payment is then refunded on its own, and the booking reads Refunded once all are settled.
+      if (input.cancelBooking && (await tx.payment.count({ where: { bookingId: booking.id, status: { in: ["CAPTURED", "PARTIAL_REFUND"] } } })) > 1) {
+        await releaseBooking(tx, booking.id, "CANCELLED");
+      }
       if (offline) {
         // Already paid back: settle now, in the same transaction.
         const now = new Date();

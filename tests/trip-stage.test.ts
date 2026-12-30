@@ -44,7 +44,7 @@ describe("Trip stage", () => {
     expect(d).toMatchObject({ stage: "travel", day: 1 });
   });
   it("covers unpaid, balance, cancelled, refunded and finished trips", () => {
-    expect(jaisalmer("2026-12-23T12:00:00Z", { status: "PENDING", paidAmount: 0 })).toMatchObject({ stage: "pay", lead: "₹1,00,000 for 2, taxes included." });
+    expect(jaisalmer("2026-12-23T12:00:00Z", { status: "PENDING", paidAmount: 0 })).toMatchObject({ stage: "pay", lead: "₹1,00,000 for 2, taxes included. We’re holding them until 25 Dec, 2:30 pm." });
     expect(jaisalmer("2026-12-23T12:00:00Z", { paidAmount: 40000 }).lead).toBe("₹60,000 is due by 22 Jan.");
     expect(jaisalmer("2026-12-23T12:00:00Z", { status: "REFUND_PENDING", pendingRefundAmount: 97500 }).lead).toContain("₹97,500 is on its way");
     expect(jaisalmer("2026-12-23T12:00:00Z", { status: "CANCELLED", paidAmount: 0 }).lead).toContain("nothing to refund");

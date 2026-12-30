@@ -11,6 +11,7 @@
  * client verify + webhook, webhook retries) can therefore never both move seats.
  * Call these inside a transaction together with the related payment/refund writes.
  */
+import { RESERVATION_HOURS } from "@/lib/payments-mode";
 import type { BookingStatus, Prisma } from "@prisma/client";
 import { holdsSeats, isAwaitingPayment } from "./booking-status";
 
@@ -210,7 +211,12 @@ export async function expireLapsedHolds(
   const lapsed = await client.booking.findMany({
     where: {
       status: { in: ["PENDING", "PAYMENT_INITIATED"] },
-      expiresAt: { lt: now },
+      OR: [
+        { expiresAt: { lt: now } },
+        // Reserved without payment (demo checkout): the seats go back after RESERVATION_HOURS.
+        // The CRM's sample bookings (OXD-BK-DEMO-…) are left alone.
+        { expiresAt: null, createdAt: { lt: new Date(now.getTime() - RESERVATION_HOURS * 3_600_000) }, NOT: { bookingNumber: { startsWith: "OXD-BK-DEMO-" } } },
+      ],
       ...(opts.packageId ? { packageId: opts.packageId } : {}),
       // A booking with a captured payment must never expire; the webhook will confirm it.
       payments: { none: { status: { in: ["CAPTURED", "AUTHORIZED"] } } },
